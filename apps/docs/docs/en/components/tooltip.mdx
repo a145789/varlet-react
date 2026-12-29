@@ -1,0 +1,71 @@
+# Tooltip
+
+A hover/focus tooltip built on `@base-ui/react/tooltip`. Supports both **flat shorthand (`<Tooltip content="...">`)** and **compound subcomponents** (`Tooltip.Provider`, `Root`, `Trigger`, `Portal`, `Positioner`, `Popup`, `Arrow`).
+
+## Basic Usage
+
+Pass `content` for standalone usage (wrapped internally in `Tooltip.Provider`). Hide the arrow with `arrow={false}` or disable with `disabled`:
+
+```tsx file="../../../demos/tooltip/basic.tsx"
+```
+
+## Placement & Alignment
+
+Control placement via `side` and alignment via `align`:
+
+```tsx file="../../../demos/tooltip/placement.tsx"
+```
+
+## Colors
+
+Supports all 6 MD3 semantic colors (`default` uses `inverse-surface`):
+
+```tsx file="../../../demos/tooltip/colors.tsx"
+```
+
+## Delay & Controlled
+
+Customize open delay in milliseconds with `delay`, or control visibility via `open` and `onOpenChange`:
+
+```tsx file="../../../demos/tooltip/delay-and-controlled.tsx"
+```
+
+## Compound Components
+
+Use the compound namespace when you need custom trigger or popup composition:
+
+```tsx file="../../../demos/tooltip/compound.tsx"
+```
+
+## API
+
+### Tooltip Props (Flat Shorthand)
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `content` | Tooltip content | `ReactNode` | - |
+| `side` | Preferred side relative to trigger | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |
+| `align` | Alignment along the side axis | `'start' \| 'center' \| 'end'` | `'center'` |
+| `sideOffset` | Distance from trigger (px) | `number` | `8` |
+| `color` | Semantic color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
+| `open` | Controlled open state | `boolean` | - |
+| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
+| `onOpenChange` | Fired when open state changes | `(open: boolean) => void` | - |
+| `delay` | Hover delay before opening (ms) | `number` | `200` |
+| `disabled` | Disable tooltip | `boolean` | `false` |
+| `arrow` | Show directional arrow | `boolean` | `true` |
+| `className` | Custom popup class name | `string` | - |
+| `classNames` | Slot class overrides | `{ popup?: string; arrow?: string }` | - |
+| `children` | Trigger content | `ReactNode` | - |
+
+### Compound Subcomponents
+
+| Subcomponent | Description |
+| --- | --- |
+| `Tooltip.Provider` | Provides shared delay context (e.g. `delay`) |
+| `Tooltip.Root` | Holds open state for a single tooltip |
+| `Tooltip.Trigger` | Element that opens the tooltip; supports `render` |
+| `Tooltip.Portal` | Portals popup outside overflow containers |
+| `Tooltip.Positioner` | Controls placement (`side`, `align`, `sideOffset`) |
+| `Tooltip.Popup` | MD3-styled tooltip surface supporting `color` |
+| `Tooltip.Arrow` | Directional arrow supporting `color` |

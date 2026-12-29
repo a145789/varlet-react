@@ -1,0 +1,73 @@
+# Collapse 折叠面板
+
+基于 `@base-ui/react/accordion` 封装的折叠面板组件，提供平滑高度展开动画、水波纹反馈与 MD3 海拔阴影。
+
+## 基础用法
+
+默认支持同时展开多个面板，通过 `defaultValue` 指定初始展开项：
+
+```tsx file="../../../demos/collapse/basic.tsx"
+```
+
+## 手风琴模式（受控）
+
+设置 `multiple={false}` 开启手风琴互斥展开，配合 `value` / `onValueChange` 受控管理：
+
+```tsx file="../../../demos/collapse/accordion.tsx"
+```
+
+## 分割线与阴影
+
+通过 `divider={false}` 隐藏面板分割线，使用 `elevation` 调整或关闭海拔阴影：
+
+```tsx file="../../../demos/collapse/styles.tsx"
+```
+
+## 图标、隐藏箭头与禁用
+
+`Collapse.Trigger` 支持 `icon` 与 `hideArrow`；在 `Collapse.Item` 上设置 `disabled` 可禁用该项：
+
+```tsx file="../../../demos/collapse/icons-and-arrow.tsx"
+```
+
+## API
+
+### Collapse.Root Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 受控展开项标识数组 | `readonly (string \| number)[]` | - |
+| `defaultValue` | 非受控初始展开项 | `readonly (string \| number)[]` | - |
+| `onValueChange` | 展开项变化回调 | `(value: (string \| number)[]) => void` | - |
+| `multiple` | 是否允许同时展开多个面板 | `boolean` | `true` |
+| `disabled` | 是否禁用全部面板 | `boolean` | `false` |
+| `elevation` | 阴影层级（`true` 为层级 1） | `boolean \| number` | `true` |
+| `divider` | 是否显示分割线 | `boolean` | `true` |
+| `className` | 自定义类名 | `string` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+
+### Collapse.Item Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 面板唯一标识 | `string \| number` | - |
+| `disabled` | 是否禁用当前面板 | `boolean` | `false` |
+| `className` | 自定义类名 | `string` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+
+### Collapse.Trigger Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `icon` | 前置图标插槽 | `ReactNode` | - |
+| `hideArrow` | 是否隐藏右侧展开箭头 | `boolean` | `false` |
+| `className` | 自定义类名 | `string` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
+
+### Collapse.Panel Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `keepMounted` | 收起时是否保留 DOM 挂载 | `boolean` | `false` |
+| `className` | 自定义类名 | `string` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

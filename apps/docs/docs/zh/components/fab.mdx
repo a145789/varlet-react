@@ -1,0 +1,56 @@
+# Fab 悬浮动作按钮
+
+Material Design 3 悬浮动作按钮（Floating Action Button），既可作为独立主操作按钮使用，也可传入子元素展开快速拨号（Speed Dial）操作栈。
+
+## 基础用法与受控状态
+
+省略 `children` 时为独立按钮；传入 `children` 后点击可展开操作栈。以下预览示例设置 `fixed={false}` 放入相对定位容器中，避免与页面其他演示重叠：
+
+```tsx file="../../../demos/fab/basic.tsx"
+```
+
+## 语义色彩
+
+支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义配色：
+
+```tsx file="../../../demos/fab/colors.tsx"
+```
+
+## 位置与展开方向
+
+通过 `position` 切换四个角落位置，通过 `direction` 设置操作栈展开方向：
+
+```tsx file="../../../demos/fab/position-and-direction.tsx"
+```
+
+## 触发方式、自定义图标与禁用
+
+设置 `trigger="hover"` 切换为悬停展开；通过 `inactiveIcon` / `activeIcon` 自定义收起与展开状态图标：
+
+```tsx file="../../../demos/fab/trigger-and-icons.tsx"
+```
+
+## API
+
+### Fab Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `open` | 受控展开状态 | `boolean` | - |
+| `defaultOpen` | 非受控初始展开状态 | `boolean` | `false` |
+| `onOpenChange` | 展开状态变化回调 | `(open: boolean) => void` | - |
+| `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `position` | `fixed` 为 `true` 时的停靠角落位置 | `'left-top' \| 'right-top' \| 'left-bottom' \| 'right-bottom'` | `'right-bottom'` |
+| `direction` | 操作栈展开方向 | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |
+| `trigger` | 展开触发方式 | `'click' \| 'hover'` | `'click'` |
+| `fixed` | 是否使用 `fixed` 定位 | `boolean` | `true` |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `inactiveIcon` | 收起状态图标 | `ReactNode` | 内置 `+` SVG |
+| `activeIcon` | 展开状态图标 | `ReactNode` | 内置 `×` SVG |
+| `elevation` | 阴影层级（`true` 为层级 3） | `boolean \| number` | `true` |
+| `safeArea` | `fixed` 为 `true` 时是否开启安全区域偏移 | `boolean` | `true` |
+| `onClick` | 点击主按钮回调 | `MouseEventHandler<HTMLButtonElement>` | - |
+| `children` | 展开操作项 | `ReactNode` | - |
+| `className` | 根节点自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?: string; trigger?: string; actions?: string }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

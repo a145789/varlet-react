@@ -1,0 +1,71 @@
+# Tooltip 文字提示
+
+基于 `@base-ui/react/tooltip` 封装的悬停/聚焦提示组件，同时支持 **扁平快捷模式 `<Tooltip content="...">`** 与 **复合子组件模式**（`Tooltip.Provider` / `Root` / `Trigger` / `Portal` / `Positioner` / `Popup` / `Arrow`）。
+
+## 基础用法
+
+直接传入 `content` 即可独立使用（内部自动包裹 `Tooltip.Provider`）；支持 `arrow={false}` 隐藏箭头与 `disabled` 禁用提示：
+
+```tsx file="../../../demos/tooltip/basic.tsx"
+```
+
+## 位置与对齐
+
+通过 `side` 设置弹出方向，通过 `align` 设置对齐方式：
+
+```tsx file="../../../demos/tooltip/placement.tsx"
+```
+
+## 语义色彩
+
+支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义配色，`default` 使用 `inverse-surface` 反色背景：
+
+```tsx file="../../../demos/tooltip/colors.tsx"
+```
+
+## 延迟与受控模式
+
+使用 `delay` 自定义触发延迟（毫秒），或通过 `open` / `onOpenChange` 受控显示：
+
+```tsx file="../../../demos/tooltip/delay-and-controlled.tsx"
+```
+
+## 复合组件模式
+
+需要完全自定义触发器与弹出内容结构时，可使用 Base UI 命名空间子组件：
+
+```tsx file="../../../demos/tooltip/compound.tsx"
+```
+
+## API
+
+### Tooltip Props（扁平模式）
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `content` | 提示内容 | `ReactNode` | - |
+| `side` | 弹出方向 | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |
+| `align` | 对齐方式 | `'start' \| 'center' \| 'end'` | `'center'` |
+| `sideOffset` | 与触发元素的间距（px） | `number` | `8` |
+| `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
+| `open` | 受控显示状态 | `boolean` | - |
+| `defaultOpen` | 非受控初始显示状态 | `boolean` | `false` |
+| `onOpenChange` | 显示状态变化回调 | `(open: boolean) => void` | - |
+| `delay` | 悬停延迟显示时间（ms） | `number` | `200` |
+| `disabled` | 是否禁用提示 | `boolean` | `false` |
+| `arrow` | 是否显示指示箭头 | `boolean` | `true` |
+| `className` | 自定义弹出层类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ popup?: string; arrow?: string }` | - |
+| `children` | 触发元素 | `ReactNode` | - |
+
+### 复合子组件
+
+| 子组件 | 说明 |
+| --- | --- |
+| `Tooltip.Provider` | 配置全局或局部延迟上下文（如 `delay`） |
+| `Tooltip.Root` | 管理单个提示的开关状态 |
+| `Tooltip.Trigger` | 触发提示的元素，支持 `render` 多态渲染 |
+| `Tooltip.Portal` | 将弹出层渲染至 Portal |
+| `Tooltip.Positioner` | 控制定位（`side`、`align`、`sideOffset`） |
+| `Tooltip.Popup` | MD3 样式弹出气泡，支持 `color` |
+| `Tooltip.Arrow` | 气泡箭头，支持 `color` |

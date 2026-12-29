@@ -1,0 +1,52 @@
+# Menu
+
+An accessible dropdown menu built on `@base-ui/react/menu` using compound subcomponents: `Menu.Root`, `Menu.Trigger`, `Menu.Portal`, `Menu.Positioner`, `Menu.Popup`, `Menu.Item`, `Menu.Separator`, `Menu.Group`, and `Menu.GroupLabel`.
+
+## Basic Usage
+
+Compose trigger, portal, positioner, popup, and items with full keyboard navigation:
+
+```tsx file="../../../demos/menu/basic.tsx"
+```
+
+## Icons, Disabled & Danger
+
+`Menu.Item` supports `icon`, `disabled`, and `danger`, paired with `Menu.Separator` to isolate destructive actions:
+
+```tsx file="../../../demos/menu/icons-and-states.tsx"
+```
+
+## Grouped Items
+
+Organize related actions using `Menu.Group` and `Menu.GroupLabel`:
+
+```tsx file="../../../demos/menu/groups.tsx"
+```
+
+## API
+
+### Compound Subcomponents
+
+| Subcomponent | Description |
+| --- | --- |
+| `Menu.Root` | Manages menu open state |
+| `Menu.Trigger` | Trigger element (pass `render={<Button />}` to compose) |
+| `Menu.Portal` | Renders menu popup in a portal |
+| `Menu.Positioner` | Positioning wrapper (default `sideOffset={6}`) |
+| `Menu.Popup` | MD3 elevated surface (`surface-container` + `var-elevation-2`) |
+| `Menu.Item` | Selectable menu item |
+| `Menu.Separator` | Horizontal divider between items or groups |
+| `Menu.Group` | Groups related menu items |
+| `Menu.GroupLabel` | Accessible label for a `Menu.Group` |
+
+### Menu.Item Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `icon` | Leading icon slot | `ReactNode` | - |
+| `danger` | Applies destructive `text-danger` styling | `boolean` | `false` |
+| `disabled` | Disable interaction | `boolean` | `false` |
+| `onClick` | Click handler | `MouseEventHandler` | - |
+| `className` | Custom class name | `string` | - |
+| `children` | Item label/content | `ReactNode` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

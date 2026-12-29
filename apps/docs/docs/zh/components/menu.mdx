@@ -1,0 +1,52 @@
+# Menu 菜单
+
+基于 `@base-ui/react/menu` 封装的下拉操作菜单，采用命名空间复合组件结构：`Menu.Root`、`Menu.Trigger`、`Menu.Portal`、`Menu.Positioner`、`Menu.Popup`、`Menu.Item`、`Menu.Separator`、`Menu.Group` 与 `Menu.GroupLabel`。
+
+## 基础用法
+
+组合触发器、定位层与菜单项即可构建无障碍键盘导航菜单：
+
+```tsx file="../../../demos/menu/basic.tsx"
+```
+
+## 图标、禁用与危险操作
+
+`Menu.Item` 支持 `icon`、`disabled` 与 `danger` 属性，配合 `Menu.Separator` 分隔危险操作：
+
+```tsx file="../../../demos/menu/icons-and-states.tsx"
+```
+
+## 菜单分组
+
+使用 `Menu.Group` 与 `Menu.GroupLabel` 对相关选项进行语义分组：
+
+```tsx file="../../../demos/menu/groups.tsx"
+```
+
+## API
+
+### 复合子组件
+
+| 子组件 | 说明 |
+| --- | --- |
+| `Menu.Root` | 管理菜单开关状态 |
+| `Menu.Trigger` | 菜单触发器，推荐使用 `render` 传入 `Button` 等元素 |
+| `Menu.Portal` | 将菜单弹出层渲染至 Portal |
+| `Menu.Positioner` | 定位容器，默认 `sideOffset={6}` |
+| `Menu.Popup` | MD3 浮层容器（`surface-container` + `var-elevation-2`） |
+| `Menu.Item` | 菜单选项 |
+| `Menu.Separator` | 水平分割线 |
+| `Menu.Group` | 菜单分组容器 |
+| `Menu.GroupLabel` | 分组标题 |
+
+### Menu.Item Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `icon` | 前置图标插槽 | `ReactNode` | - |
+| `danger` | 危险操作样式（`text-danger`） | `boolean` | `false` |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `onClick` | 点击选项回调 | `MouseEventHandler` | - |
+| `className` | 自定义类名 | `string` | - |
+| `children` | 选项文案或内容 | `ReactNode` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

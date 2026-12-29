@@ -1,0 +1,50 @@
+# Link 链接
+
+文字超链接组件，支持 MD3 6 色语义色板、下划线显示模式、前置/后置图标、外部链接安全属性与禁用状态。
+
+## 语义色彩
+
+支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种颜色：
+
+```tsx file="../../../demos/link/colors.tsx"
+```
+
+## 下划线模式
+
+通过 `underline` 设置 `always`、`hover` 或 `none`：
+
+```tsx file="../../../demos/link/underline.tsx"
+```
+
+## 图标与外部链接
+
+通过 `startIcon`、`endIcon` 添加图标；开启 `external` 自动添加 `target="_blank" rel="noopener noreferrer"`：
+
+```tsx file="../../../demos/link/icons-and-external.tsx"
+```
+
+## 禁用状态
+
+设置 `disabled` 禁用链接交互并应用禁用样式：
+
+```tsx file="../../../demos/link/disabled.tsx"
+```
+
+## API
+
+### Link Props
+
+除以下属性外，还支持标准 `AnchorHTMLAttributes<HTMLAnchorElement>`：
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `underline` | 下划线显示模式 | `'always' \| 'hover' \| 'none'` | `'hover'` |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `external` | 是否为外部链接（自动添加 `target="_blank" rel="noopener noreferrer"`） | `boolean` | `false` |
+| `startIcon` | 前置图标插槽 | `ReactNode` | - |
+| `endIcon` | 后置图标插槽 | `ReactNode` | - |
+| `href` | 链接地址 | `string` | - |
+| `children` | 链接内容 | `ReactNode` | - |
+| `className` | 自定义类名 | `string` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLAnchorElement>` | - |

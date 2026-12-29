@@ -1,0 +1,56 @@
+# Fab
+
+Material Design 3 Floating Action Button. Works as a standalone primary action button or an expandable speed-dial stack when `children` are provided.
+
+## Basic & Controlled
+
+Omit `children` for a standalone FAB, or pass action buttons to expand a speed dial. Preview demos set `fixed={false}` inside a relative container so demos do not overlap:
+
+```tsx file="../../../demos/fab/basic.tsx"
+```
+
+## Colors
+
+Supports all 6 MD3 semantic colors:
+
+```tsx file="../../../demos/fab/colors.tsx"
+```
+
+## Position & Direction
+
+Place the FAB in any corner with `position` and control expansion with `direction`:
+
+```tsx file="../../../demos/fab/position-and-direction.tsx"
+```
+
+## Hover Trigger, Custom Icons & Disabled
+
+Use `trigger="hover"` for pointer-hover expansion and customize icons via `inactiveIcon` / `activeIcon`:
+
+```tsx file="../../../demos/fab/trigger-and-icons.tsx"
+```
+
+## API
+
+### Fab Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `open` | Controlled open state | `boolean` | - |
+| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
+| `onOpenChange` | Fired when open state changes | `(open: boolean) => void` | - |
+| `color` | Semantic color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `position` | Corner anchor position when `fixed` is `true` | `'left-top' \| 'right-top' \| 'left-bottom' \| 'right-bottom'` | `'right-bottom'` |
+| `direction` | Action stack expansion direction | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |
+| `trigger` | Expansion trigger mode | `'click' \| 'hover'` | `'click'` |
+| `fixed` | Use `position: fixed` | `boolean` | `true` |
+| `disabled` | Disable interaction | `boolean` | `false` |
+| `inactiveIcon` | Icon shown while collapsed | `ReactNode` | Inline `+` SVG |
+| `activeIcon` | Icon shown while expanded | `ReactNode` | Inline `×` SVG |
+| `elevation` | Elevation shadow level (`true` maps to `3`) | `boolean \| number` | `true` |
+| `safeArea` | Apply mobile safe-area inset offsets when `fixed` is `true` | `boolean` | `true` |
+| `onClick` | Trigger button click handler | `MouseEventHandler<HTMLButtonElement>` | - |
+| `children` | Speed-dial action items | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?: string; trigger?: string; actions?: string }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

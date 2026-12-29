@@ -1,0 +1,50 @@
+# Link
+
+Accessible anchor link component supporting the 6-color MD3 semantic palette, underline modes, leading/trailing icons, safe external link attributes, and disabled state.
+
+## Colors
+
+Supports `default`, `primary`, `info`, `success`, `warning`, and `danger`:
+
+```tsx file="../../../demos/link/colors.tsx"
+```
+
+## Underline Modes
+
+Choose from `always`, `hover`, or `none`:
+
+```tsx file="../../../demos/link/underline.tsx"
+```
+
+## Icons & External Links
+
+Add icons with `startIcon` and `endIcon`. Set `external` to automatically apply `target="_blank" rel="noopener noreferrer"`:
+
+```tsx file="../../../demos/link/icons-and-external.tsx"
+```
+
+## Disabled
+
+Use `disabled` to prevent navigation and apply disabled styling:
+
+```tsx file="../../../demos/link/disabled.tsx"
+```
+
+## API
+
+### Link Props
+
+Also accepts standard `AnchorHTMLAttributes<HTMLAnchorElement>`:
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `color` | Semantic color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `underline` | Underline visibility mode | `'always' \| 'hover' \| 'none'` | `'hover'` |
+| `disabled` | Disable interaction and navigation | `boolean` | `false` |
+| `external` | Open in a new tab with `rel="noopener noreferrer"` | `boolean` | `false` |
+| `startIcon` | Leading icon slot | `ReactNode` | - |
+| `endIcon` | Trailing icon slot | `ReactNode` | - |
+| `href` | Destination URL | `string` | - |
+| `children` | Link content | `ReactNode` | - |
+| `className` | Custom class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLAnchorElement>` | - |

@@ -1,0 +1,73 @@
+# Collapse
+
+An expandable accordion built on `@base-ui/react/accordion` featuring smooth CSS height transitions, MD3 ripple feedback, and configurable elevation.
+
+## Basic Usage
+
+Multiple panels can be open simultaneously by default. Use `defaultValue` for initial expanded items:
+
+```tsx file="../../../demos/collapse/basic.tsx"
+```
+
+## Accordion (Controlled)
+
+Set `multiple={false}` for single-panel accordion behavior and control state with `value` and `onValueChange`:
+
+```tsx file="../../../demos/collapse/accordion.tsx"
+```
+
+## Divider & Elevation
+
+Toggle separators with `divider={false}` and adjust or remove shadows with `elevation`:
+
+```tsx file="../../../demos/collapse/styles.tsx"
+```
+
+## Icons, Hidden Arrow & Disabled
+
+Pass `icon` or `hideArrow` to `Collapse.Trigger`, and `disabled` to `Collapse.Item`:
+
+```tsx file="../../../demos/collapse/icons-and-arrow.tsx"
+```
+
+## API
+
+### Collapse.Root Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled expanded item values | `readonly (string \| number)[]` | - |
+| `defaultValue` | Initial uncontrolled expanded values | `readonly (string \| number)[]` | - |
+| `onValueChange` | Fired when expanded values change | `(value: (string \| number)[]) => void` | - |
+| `multiple` | Allow multiple panels open at once | `boolean` | `true` |
+| `disabled` | Disable all items | `boolean` | `false` |
+| `elevation` | Elevation shadow level (`true` maps to `1`) | `boolean \| number` | `true` |
+| `divider` | Show hairline dividers between items | `boolean` | `true` |
+| `className` | Custom class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+
+### Collapse.Item Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Unique item identifier | `string \| number` | - |
+| `disabled` | Disable this item | `boolean` | `false` |
+| `className` | Custom class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+
+### Collapse.Trigger Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `icon` | Leading icon slot | `ReactNode` | - |
+| `hideArrow` | Hide trailing chevron arrow | `boolean` | `false` |
+| `className` | Custom class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
+
+### Collapse.Panel Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `keepMounted` | Keep panel mounted when collapsed | `boolean` | `false` |
+| `className` | Custom class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
