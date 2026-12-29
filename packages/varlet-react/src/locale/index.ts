@@ -1,3 +1,8 @@
+export { arEG } from './ar-EG'
 export { enUS } from './en-US'
+export { faIR } from './fa-IR'
+export { jaJP } from './ja-JP'
 export { zhCN } from './zh-CN'
+export { zhHK } from './zh-HK'
+export { zhTW } from './zh-TW'
 export type { LocaleDictEntry, MonthKey, VarletLocale, WeekKey } from './types'

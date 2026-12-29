@@ -12,7 +12,7 @@ export type {
 } from './provider'
 
 // Locales
-export { enUS, zhCN } from './locale'
+export { arEG, enUS, faIR, jaJP, zhCN, zhHK, zhTW } from './locale'
 export type { VarletLocale } from './locale'
 
 // Hooks
