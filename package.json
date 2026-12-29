@@ -2,11 +2,6 @@
   "name": "varlet-react-monorepo",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.31.0",
-  "engines": {
-    "node": ">=22.18.0",
-    "pnpm": ">=12.0.0"
-  },
   "scripts": {
     "dev:docs": "pnpm --filter @varlet-react/docs dev",
     "build": "pnpm --filter varlet-react build",
@@ -24,5 +19,10 @@
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
-  }
+  },
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=12.0.0"
+  },
+  "packageManager": "pnpm@12.31.0"
 }

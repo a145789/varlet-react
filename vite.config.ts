@@ -12,7 +12,14 @@ export default defineConfig({
   fmt: {
     singleQuote: true,
     semi: false,
-    ignorePatterns: ['**/dist/**', '**/doc_build/**', '**/.rspress/**', 'pnpm-lock.yaml', '**/*.md', '**/*.mdx'],
+    ignorePatterns: [
+      '**/dist/**',
+      '**/doc_build/**',
+      '**/.rspress/**',
+      'pnpm-lock.yaml',
+      '**/*.md',
+      '**/*.mdx',
+    ],
   },
   staged: {
     '*.{ts,tsx,js,mjs,css}': 'vp check --fix',

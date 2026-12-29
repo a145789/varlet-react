@@ -2,8 +2,13 @@
   "name": "varlet-react",
   "version": "0.1.0",
   "description": "A React 19 Material Design 3 component library inspired by Varlet UI.",
+  "files": [
+    "dist"
+  ],
   "type": "module",
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -12,7 +17,6 @@
     "./styles.css": "./dist/styles.css",
     "./icons.css": "./dist/icons.css"
   },
-  "files": ["dist"],
   "scripts": {
     "build": "vp pack && node scripts/build-styles.mjs",
     "dev": "vp pack --watch",
@@ -27,10 +31,6 @@
     "clsx": "catalog:",
     "tailwind-merge": "catalog:",
     "tailwind-variants": "catalog:"
-  },
-  "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@rolldown/plugin-babel": "catalog:",
@@ -48,5 +48,9 @@
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

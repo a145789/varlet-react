@@ -1,0 +1,109 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { enUS, zhCN } from '../locale'
+import { VarletProvider, useLocale, useTheme, useVarletContext } from './varlet-provider'
+
+vi.mock('../components/dialog/dialog-store', () => ({
+  DialogHost: () => null,
+}))
+
+function Consumer() {
+  const ctx = useVarletContext()
+  const theme = useTheme()
+  const locale = useLocale()
+
+  return (
+    <div
+      data-testid="consumer"
+      data-theme-value={theme}
+      data-locale={locale.lang}
+      data-confirm-text={locale.dialogConfirmButtonText}
+      data-ripple={String(ctx.ripple)}
+      data-button-variant={ctx.defaults.button?.variant ?? ''}
+      data-button-color={ctx.defaults.button?.color ?? ''}
+      data-button-size={ctx.defaults.button?.size ?? ''}
+      data-button-ripple={String(ctx.defaults.button?.ripple ?? '')}
+    />
+  )
+}
+
+describe('VarletProvider', () => {
+  it('provides light theme, zhCN locale, ripple=true, and empty defaults by default', () => {
+    const { container } = render(
+      <VarletProvider>
+        <Consumer />
+      </VarletProvider>,
+    )
+
+    const wrapper = container.firstElementChild as HTMLElement
+    expect(wrapper).toHaveAttribute('data-theme', 'light')
+    expect(wrapper).not.toHaveClass('dark')
+    expect(wrapper.style.display).toBe('contents')
+
+    const consumer = screen.getByTestId('consumer')
+    expect(consumer).toHaveAttribute('data-theme-value', 'light')
+    expect(consumer).toHaveAttribute('data-locale', zhCN.lang)
+    expect(consumer).toHaveAttribute('data-confirm-text', zhCN.dialogConfirmButtonText)
+    expect(consumer).toHaveAttribute('data-ripple', 'true')
+    expect(consumer).toHaveAttribute('data-button-variant', '')
+  })
+
+  it('applies dark theme attribute and class', () => {
+    const { container } = render(
+      <VarletProvider theme="dark">
+        <Consumer />
+      </VarletProvider>,
+    )
+
+    const wrapper = container.firstElementChild as HTMLElement
+    expect(wrapper).toHaveAttribute('data-theme', 'dark')
+    expect(wrapper).toHaveClass('dark')
+    expect(screen.getByTestId('consumer')).toHaveAttribute('data-theme-value', 'dark')
+  })
+
+  it('switches locale dictionary', () => {
+    render(
+      <VarletProvider locale={enUS}>
+        <Consumer />
+      </VarletProvider>,
+    )
+
+    const consumer = screen.getByTestId('consumer')
+    expect(consumer).toHaveAttribute('data-locale', enUS.lang)
+    expect(consumer).toHaveAttribute('data-confirm-text', enUS.dialogConfirmButtonText)
+  })
+
+  it('propagates component defaults and global ripple toggle', () => {
+    render(
+      <VarletProvider
+        ripple={false}
+        defaults={{
+          button: {
+            variant: 'tonal',
+            color: 'danger',
+            size: 'large',
+            ripple: false,
+          },
+        }}
+      >
+        <Consumer />
+      </VarletProvider>,
+    )
+
+    const consumer = screen.getByTestId('consumer')
+    expect(consumer).toHaveAttribute('data-ripple', 'false')
+    expect(consumer).toHaveAttribute('data-button-variant', 'tonal')
+    expect(consumer).toHaveAttribute('data-button-color', 'danger')
+    expect(consumer).toHaveAttribute('data-button-size', 'large')
+    expect(consumer).toHaveAttribute('data-button-ripple', 'false')
+  })
+
+  it('allows consumers to read defaults outside VarletProvider', () => {
+    render(<Consumer />)
+
+    const consumer = screen.getByTestId('consumer')
+    expect(consumer).toHaveAttribute('data-theme-value', 'light')
+    expect(consumer).toHaveAttribute('data-locale', 'zh-CN')
+    expect(consumer).toHaveAttribute('data-ripple', 'true')
+  })
+})
