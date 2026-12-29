@@ -1,0 +1,28 @@
+{
+  "name": "varlet-react-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=12.0.0"
+  },
+  "scripts": {
+    "dev:docs": "pnpm --filter @varlet-react/docs dev",
+    "build": "pnpm --filter varlet-react build",
+    "build:docs": "pnpm --filter @varlet-react/docs build",
+    "typecheck": "pnpm --filter varlet-react typecheck",
+    "test": "pnpm --filter varlet-react test",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
+    "fmt": "vp fmt",
+    "fmt:check": "vp fmt --check",
+    "check": "vp check",
+    "prepare": "vp config --hooks-dir .vite-hooks"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@varlet-react/docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "rspress dev",
+    "build": "rspress build",
+    "preview": "rspress preview"
+  },
+  "dependencies": {
+    "@varlet/icons": "catalog:",
+    "@varlet/touch-emulator": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "varlet-react": "workspace:*"
+  },
+  "devDependencies": {
+    "@rspress/core": "catalog:",
+    "@rspress/plugin-preview": "catalog:",
+    "@tailwindcss/postcss": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  }
+}
