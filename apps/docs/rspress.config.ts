@@ -9,6 +9,9 @@ export default defineConfig({
   lang: 'zh',
   title: 'Varlet React',
   description: '基于 React 19、Base UI 与 Tailwind CSS v4 的 MD3 组件库',
+  icon: '/logo.svg',
+  logo: '/logo.svg',
+  logoText: 'Varlet React',
   llms: true,
   locales: [
     {

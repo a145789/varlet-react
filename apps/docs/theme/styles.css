@@ -108,6 +108,11 @@ html.dark,
   --rp-iframe-nav-bg: var(--color-surface-container-high);
 }
 
+/* Prevent scroll-lock reflow jitter inside preview iframes and main docs */
+html {
+  scrollbar-gutter: stable;
+}
+
 /* Preview iframe layout polish */
 .rp-preview-container {
   display: flex;
@@ -127,6 +132,18 @@ html.dark,
 
 .rp-preview-container > :not(.rp-preview-nav) {
   padding-inline: 16px;
+}
+
+/* Hide scrollbar cleanly inside standalone mobile preview documents */
+body:has(.rp-preview-container),
+html:has(.rp-preview-container) {
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+
+html:has(.rp-preview-container)::-webkit-scrollbar,
+body:has(.rp-preview-container)::-webkit-scrollbar {
+  display: none;
 }
 
 /* Consistent demo section card inside the mobile preview iframe */
