@@ -13,11 +13,12 @@ export interface UseRippleOptions {
   color?: string
 }
 
-const MIN_VISIBLE_MS = 220
+const MIN_VISIBLE_MS = 250
 const EXIT_DURATION_MS = 180
+const TOUCH_MOVE_CANCEL_PX = 10
 
 /**
- * Returns a React 19 ref cleanup callback that attaches an MD3 ripple effect
+ * Returns a React 19 ref cleanup callback that attaches a silky GPU-accelerated MD3 ripple effect
  * using Pointer Events and keyboard activation (`Enter` / `Space`).
  */
 export function useRipple(options: UseRippleOptions = {}): (el: HTMLElement | null) => () => void {
@@ -31,11 +32,13 @@ export function useRipple(options: UseRippleOptions = {}): (el: HTMLElement | nu
     }
 
     const activeTimers = new Set<number>()
+    const activeRafs = new Set<number>()
     const waves = new Set<HTMLSpanElement>()
     let activeWave: HTMLSpanElement | null = null
     let isKeyboardActive = false
+    let cleanupPointerTracking: (() => void) | null = null
 
-    const schedule = (fn: () => void, ms: number): void => {
+    const scheduleTimer = (fn: () => void, ms: number): void => {
       const id = window.setTimeout(() => {
         activeTimers.delete(id)
         fn()
@@ -43,7 +46,18 @@ export function useRipple(options: UseRippleOptions = {}): (el: HTMLElement | nu
       activeTimers.add(id)
     }
 
+    const scheduleRaf = (fn: () => void): void => {
+      const id = window.requestAnimationFrame(() => {
+        activeRafs.delete(id)
+        fn()
+      })
+      activeRafs.add(id)
+    }
+
     const ensurePositioning = (): void => {
+      if (el.dataset.varRipplePos === '1') {
+        return
+      }
       const computed = window.getComputedStyle(el)
       if (computed.position === 'static') {
         el.style.position = 'relative'
@@ -51,9 +65,38 @@ export function useRipple(options: UseRippleOptions = {}): (el: HTMLElement | nu
       if (computed.overflow === 'visible') {
         el.style.overflow = 'hidden'
       }
+      el.dataset.varRipplePos = '1'
     }
 
-    const spawnWave = (clientX?: number, clientY?: number): void => {
+    const removeWaveNow = (wave: HTMLSpanElement): void => {
+      wave.remove()
+      waves.delete(wave)
+      if (activeWave === wave) {
+        activeWave = null
+      }
+    }
+
+    const dismissWave = (targetWave?: HTMLSpanElement | null): void => {
+      const wave = targetWave ?? activeWave
+      if (!wave) {
+        return
+      }
+      if (activeWave === wave) {
+        activeWave = null
+      }
+
+      const elapsed = performance.now() - Number(wave.dataset.createdAt || 0)
+      const waitMs = Math.max(0, MIN_VISIBLE_MS - elapsed)
+
+      scheduleTimer(() => {
+        wave.style.opacity = '0'
+        scheduleTimer(() => {
+          removeWaveNow(wave)
+        }, EXIT_DURATION_MS)
+      }, waitMs)
+    }
+
+    const spawnWave = (clientX?: number, clientY?: number): HTMLSpanElement => {
       ensurePositioning()
 
       const rect = el.getBoundingClientRect()
@@ -74,10 +117,8 @@ export function useRipple(options: UseRippleOptions = {}): (el: HTMLElement | nu
       wave.setAttribute('aria-hidden', 'true')
       wave.style.width = `${size}px`
       wave.style.height = `${size}px`
-      wave.style.setProperty('--var-ripple-x', `${startX}px`)
-      wave.style.setProperty('--var-ripple-y', `${startY}px`)
-      wave.style.setProperty('--var-ripple-cx', `${centerX}px`)
-      wave.style.setProperty('--var-ripple-cy', `${centerY}px`)
+      wave.style.opacity = '0'
+      wave.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale3d(0.3, 0.3, 1)`
       if (color !== undefined) {
         wave.style.setProperty('--var-ripple-color', color)
       }
@@ -86,36 +127,73 @@ export function useRipple(options: UseRippleOptions = {}): (el: HTMLElement | nu
       el.appendChild(wave)
       waves.add(wave)
       activeWave = wave
+
+      // Double rAF guarantees the browser paints the initial frame before transitioning (zero forced reflow)
+      scheduleRaf(() => {
+        scheduleRaf(() => {
+          if (!waves.has(wave) || wave.dataset.cancelled === '1') {
+            return
+          }
+          wave.style.transform = `translate3d(${centerX}px, ${centerY}px, 0) scale3d(1, 1, 1)`
+          wave.style.opacity = '0.25'
+        })
+      })
+
+      return wave
     }
 
-    const dismissWave = (): void => {
-      const wave = activeWave
-      if (!wave) {
-        return
+    const stopPointerTracking = (): void => {
+      if (cleanupPointerTracking) {
+        cleanupPointerTracking()
+        cleanupPointerTracking = null
       }
-      activeWave = null
-
-      const elapsed = performance.now() - Number(wave.dataset.createdAt || 0)
-      const waitMs = Math.max(0, MIN_VISIBLE_MS - elapsed)
-
-      schedule(() => {
-        wave.setAttribute('data-exiting', '')
-        schedule(() => {
-          wave.remove()
-          waves.delete(wave)
-        }, EXIT_DURATION_MS)
-      }, waitMs)
     }
 
     const handlePointerDown = (event: PointerEvent): void => {
       if (event.button !== 0 && event.pointerType === 'mouse') {
         return
       }
-      spawnWave(event.clientX, event.clientY)
-    }
 
-    const handlePointerEnd = (): void => {
-      dismissWave()
+      stopPointerTracking()
+      if (activeWave) {
+        dismissWave(activeWave)
+      }
+
+      const startX = event.clientX
+      const startY = event.clientY
+      const wave = spawnWave(startX, startY)
+
+      const finish = (): void => {
+        stopPointerTracking()
+        dismissWave(wave)
+      }
+
+      const handlePointerMove = (moveEvent: PointerEvent): void => {
+        if (moveEvent.pointerType !== 'touch') {
+          return
+        }
+        const dx = moveEvent.clientX - startX
+        const dy = moveEvent.clientY - startY
+        if (dx * dx + dy * dy > TOUCH_MOVE_CANCEL_PX * TOUCH_MOVE_CANCEL_PX) {
+          wave.dataset.cancelled = '1'
+          stopPointerTracking()
+          removeWaveNow(wave)
+        }
+      }
+
+      window.addEventListener('pointerup', finish, { once: true, passive: true })
+      window.addEventListener('pointercancel', finish, { once: true, passive: true })
+      if (event.pointerType === 'touch') {
+        window.addEventListener('pointermove', handlePointerMove, { passive: true })
+      }
+
+      cleanupPointerTracking = () => {
+        window.removeEventListener('pointerup', finish)
+        window.removeEventListener('pointercancel', finish)
+        if (event.pointerType === 'touch') {
+          window.removeEventListener('pointermove', handlePointerMove)
+        }
+      }
     }
 
     const handleKeyDown = (event: KeyboardEvent): void => {
@@ -140,21 +218,21 @@ export function useRipple(options: UseRippleOptions = {}): (el: HTMLElement | nu
     }
 
     el.addEventListener('pointerdown', handlePointerDown)
-    el.addEventListener('pointerup', handlePointerEnd)
-    el.addEventListener('pointercancel', handlePointerEnd)
-    el.addEventListener('pointerleave', handlePointerEnd)
     el.addEventListener('keydown', handleKeyDown)
     el.addEventListener('keyup', handleKeyUp)
     el.addEventListener('blur', handleBlur)
 
     return () => {
+      stopPointerTracking()
       el.removeEventListener('pointerdown', handlePointerDown)
-      el.removeEventListener('pointerup', handlePointerEnd)
-      el.removeEventListener('pointercancel', handlePointerEnd)
-      el.removeEventListener('pointerleave', handlePointerEnd)
       el.removeEventListener('keydown', handleKeyDown)
       el.removeEventListener('keyup', handleKeyUp)
       el.removeEventListener('blur', handleBlur)
+
+      for (const rafId of activeRafs) {
+        window.cancelAnimationFrame(rafId)
+      }
+      activeRafs.clear()
 
       for (const timerId of activeTimers) {
         window.clearTimeout(timerId)

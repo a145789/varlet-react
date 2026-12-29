@@ -19,7 +19,7 @@ const sliderTv = tv({
     indicator: 'h-full rounded-full transition-[background-color] duration-200',
     thumb: [
       'relative h-4 w-4 rounded-full shadow-sm outline-none',
-      'transition-[transform,box-shadow,background-color] duration-150',
+      'transition-[scale,translate,transform,box-shadow,background-color] duration-150',
       'focus-visible:ring-4 data-[dragging]:scale-110 data-[dragging]:ring-4',
       'hover:ring-4',
       'data-[disabled]:cursor-not-allowed data-[disabled]:hover:ring-0',
@@ -27,7 +27,7 @@ const sliderTv = tv({
     label: [
       'pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2',
       'whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium shadow-sm',
-      'transition-[opacity,transform] duration-150',
+      'transition-[opacity,scale,translate,transform] duration-150',
     ],
   },
   variants: {

@@ -16,7 +16,7 @@ const switchTv = tv({
     thumb: [
       'pointer-events-none flex items-center justify-center rounded-full',
       'bg-outline text-surface-container-highest',
-      'transition-[transform,width,height,background-color,color] duration-200',
+      'transition-[translate,transform,width,height,background-color,color] duration-200 ease-[var(--cubic-bezier)]',
     ],
   },
   variants: {

@@ -176,10 +176,6 @@ export function DialogHost({ isFallback = false }: DialogHostProps): ReactNode {
     }
   }, [isFallback])
 
-  if (snapshot.id === 0) {
-    return null
-  }
-
   const { onConfirm, onCancel, onClose, ...restOptions } = snapshot.options
 
   return createElement(Dialog, {

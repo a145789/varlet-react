@@ -5,15 +5,16 @@ export type PopupPosition = 'center' | 'top' | 'bottom' | 'left' | 'right'
 const popupTv = tv({
   slots: {
     backdrop: [
-      'fixed inset-0 z-50 bg-black/40',
-      'transition-opacity duration-200',
+      'fixed inset-0 z-50 bg-black/60',
+      'will-change-[opacity] transition-opacity duration-250 ease-[var(--cubic-bezier)]',
       'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
     ],
     viewport: 'fixed inset-0 z-50 flex pointer-events-none',
     popup: [
       'pointer-events-auto relative outline-none overflow-auto',
       'bg-surface-container-high text-on-surface var-elevation-3',
-      'transition-[opacity,transform] duration-250 ease-out',
+      'will-change-[opacity,scale,translate,transform] transform-gpu',
+      'transition-[opacity,scale,translate,transform] duration-250 ease-[var(--cubic-bezier)]',
     ],
   },
   variants: {
@@ -22,8 +23,8 @@ const popupTv = tv({
         viewport: 'items-center justify-center p-4',
         popup: [
           'rounded-[28px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-32px)]',
-          'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',
-          'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
+          'data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.3]',
+          'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.3]',
         ],
       },
       top: {

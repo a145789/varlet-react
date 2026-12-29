@@ -11,7 +11,7 @@ const fabTv = tv({
     trigger: [
       'relative inline-flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center',
       'overflow-hidden rounded-[16px] select-none outline-none',
-      'transition-[background-color,color,box-shadow,transform,opacity] duration-200',
+      'transition-[background-color,color,box-shadow,scale,transform,opacity] duration-200',
       'focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2',
       'active:scale-95',
       'disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-disabled disabled:text-text-disabled disabled:shadow-none',
@@ -19,7 +19,7 @@ const fabTv = tv({
     ],
     actions: [
       'pointer-events-none absolute z-10 flex items-center justify-center gap-3',
-      'opacity-0 scale-90 transition-[opacity,transform] duration-200 ease-out',
+      'opacity-0 scale-90 transition-[opacity,scale,translate,transform] duration-200 ease-[var(--cubic-bezier)]',
       'data-[open]:pointer-events-auto data-[open]:opacity-100 data-[open]:scale-100',
     ],
   },

@@ -9,7 +9,8 @@ const snackbarTv = tv({
     root: [
       'pointer-events-auto flex min-w-[240px] max-w-[min(560px,calc(100vw-32px))] rounded-[12px]',
       'px-4 py-3 text-md leading-5 var-elevation-3',
-      'transition-[opacity,transform] duration-200',
+      'will-change-[opacity,translate,transform]',
+      'transition-[opacity,scale,translate,transform] duration-200 ease-[var(--cubic-bezier)]',
     ],
     content: 'flex min-w-0 flex-1 items-center gap-2.5 break-words',
     icon: 'h-5 w-5 shrink-0',

@@ -177,10 +177,6 @@ export function ActionSheetHost({ isFallback = false }: ActionSheetHostProps): R
     }
   }, [isFallback])
 
-  if (snapshot.id === 0) {
-    return null
-  }
-
   const { onSelect, ...restOptions } = snapshot.options
   const shouldCloseOnAction = restOptions.closeOnClickAction !== false
 

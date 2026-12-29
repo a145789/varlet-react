@@ -3,17 +3,18 @@ import { tv } from 'tailwind-variants'
 const dialogTv = tv({
   slots: {
     backdrop: [
-      'fixed inset-0 z-50 bg-black/40',
-      'transition-opacity duration-200',
+      'fixed inset-0 z-50 bg-black/60',
+      'will-change-[opacity] transition-opacity duration-250 ease-[var(--cubic-bezier)]',
       'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
     ],
     viewport: 'fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none',
     popup: [
       'pointer-events-auto relative w-[312px] max-w-[calc(100vw-32px)] rounded-[28px]',
       'bg-surface-container-high text-on-surface var-elevation-3 outline-none',
-      'transition-[opacity,transform] duration-200',
-      'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',
-      'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
+      'will-change-[opacity,scale,transform] transform-gpu',
+      'transition-[opacity,scale,transform] duration-250 ease-[var(--cubic-bezier)]',
+      'data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.3]',
+      'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.3]',
     ],
     closeButton: [
       'absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-full',

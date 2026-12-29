@@ -6,7 +6,8 @@ const menuTv = tv({
     popup: [
       'min-w-[160px] rounded-xl bg-surface-container py-1 text-on-surface var-elevation-2 outline-none',
       'origin-[var(--transform-origin)]',
-      'transition-[opacity,transform] duration-150 ease-out',
+      'will-change-[opacity,scale,transform] transform-gpu',
+      'transition-[opacity,scale,transform] duration-180 ease-[var(--cubic-bezier)]',
       'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',
       'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
       'data-[instant]:transition-none',

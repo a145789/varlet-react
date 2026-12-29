@@ -21,7 +21,7 @@ const radioTv = tv({
     ],
     indicator: [
       'flex items-center justify-center rounded-full',
-      'transition-[transform,opacity] duration-200 ease-out',
+      'transition-[scale,transform,opacity] duration-200 ease-[var(--cubic-bezier)]',
       'data-[starting-style]:scale-0 data-[starting-style]:opacity-0',
       'data-[ending-style]:scale-0 data-[ending-style]:opacity-0',
     ],
