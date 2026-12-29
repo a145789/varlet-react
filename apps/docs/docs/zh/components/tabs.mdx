@@ -1,0 +1,70 @@
+# Tabs 选项卡
+
+基于 `@base-ui/react/tabs` 封装的 Material Design 3 选项卡组件，采用 Base UI 命名空间风格组合：`Tabs.Root`、`Tabs.List`、`Tabs.Tab`、`Tabs.Indicator`、`Tabs.Panel`。
+
+> 在 `<Tabs.List>` 中渲染 `<Tabs.Indicator />` 即可获得带动画过渡的 MD3 激活指示条。
+
+## 基础用法
+
+支持受控与非受控状态，以及键盘方向键导航与禁用项：
+
+```tsx file="../../../demos/tabs/basic.tsx"
+```
+
+## 变体与语义色
+
+提供 `primary` 与 `secondary` 两种 MD3 变体，并支持 5 种语义颜色：
+
+```tsx file="../../../demos/tabs/variants.tsx"
+```
+
+## 带图标的选项卡
+
+通过 `Tabs.Tab` 的 `icon` 插槽传入任意 `ReactNode`：
+
+```tsx file="../../../demos/tabs/icons.tsx"
+```
+
+## 垂直方向
+
+将 `orientation` 设为 `'vertical'` 即可切换为纵向侧边选项卡布局：
+
+```tsx file="../../../demos/tabs/vertical.tsx"
+```
+
+## API
+
+### Tabs.Root Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 受控当前激活选项卡值 | `string \| number \| null` | - |
+| `defaultValue` | 非受控默认激活选项卡值 | `string \| number \| null` | - |
+| `onValueChange` | 激活选项卡变化回调 | `(value: string \| number \| null) => void` | - |
+| `orientation` | 排列方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `variant` | MD3 视觉变体 | `'primary' \| 'secondary'` | `'primary'` |
+| `color` | 语义颜色 | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+
+### Tabs.List Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `activateOnFocus` | 聚焦时是否自动激活选项卡 | `boolean` | `false` |
+| `loopFocus` | 键盘导航时是否循环聚焦 | `boolean` | `true` |
+
+### Tabs.Tab Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 选项卡唯一标识 | `string \| number \| null` | - |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `icon` | 图标插槽 | `ReactNode` | - |
+| `children` | 标签文案或节点 | `ReactNode` | - |
+
+### Tabs.Panel Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 对应的选项卡标识 | `string \| number \| null` | - |
+| `keepMounted` | 未激活时是否保留 DOM | `boolean` | `false` |
+| `children` | 面板内容 | `ReactNode` | - |

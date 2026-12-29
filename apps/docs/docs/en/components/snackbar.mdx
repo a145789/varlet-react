@@ -1,0 +1,60 @@
+# Snackbar
+
+Provides brief, non-blocking feedback messages. Supports both the **imperative `snackbar.*()` API** and the **declarative `<Snackbar />`** component.
+
+## Imperative API
+
+Call lowercase `snackbar.open()` to display a toast and receive a `{ close: () => void }` handle. Use `vertical` to stack actions below the message, or `snackbar.clear()` to dismiss all active snackbars:
+
+```tsx file="../../../demos/snackbar/basic.tsx"
+```
+
+## Types
+
+Shortcut methods are available for `info`, `success`, `warning`, `danger`, and `loading`:
+
+```tsx file="../../../demos/snackbar/types.tsx"
+```
+
+## Positions
+
+Display snackbars at `top`, `center`, or `bottom`:
+
+```tsx file="../../../demos/snackbar/positions.tsx"
+```
+
+## Declarative Snackbar
+
+Render `<Snackbar />` directly in JSX with controlled `open` / `onOpenChange` or uncontrolled `defaultOpen`:
+
+```tsx file="../../../demos/snackbar/declarative.tsx"
+```
+
+## API
+
+### Snackbar Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `open` | Controlled open state | `boolean` | - |
+| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
+| `onOpenChange` | Open state change callback | `(open: boolean) => void` | - |
+| `content` | Message text or node | `ReactNode` | - |
+| `type` | Snackbar semantic type | `'default' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'loading'` | `'default'` |
+| `position` | Screen placement | `'top' \| 'center' \| 'bottom'` | `'top'` |
+| `duration` | Auto-close delay in ms (`0` disables auto-close) | `number` | `3000` |
+| `action` | Action slot | `ReactNode` | - |
+| `vertical` | Stack action below content | `boolean` | `false` |
+| `classNames` | Slot class overrides | `{ root?, content?, action? }` | - |
+
+### Imperative API
+
+| Method | Description | Return Type |
+| --- | --- | --- |
+| `snackbar.open(options \| string)` | Open a snackbar | `{ close: () => void }` |
+| `snackbar.info(options \| string)` | Open an `info` snackbar | `{ close: () => void }` |
+| `snackbar.success(options \| string)` | Open a `success` snackbar | `{ close: () => void }` |
+| `snackbar.warning(options \| string)` | Open a `warning` snackbar | `{ close: () => void }` |
+| `snackbar.danger(options \| string)` | Open a `danger` snackbar | `{ close: () => void }` |
+| `snackbar.loading(options \| string)` | Open a `loading` snackbar | `{ close: () => void }` |
+| `snackbar.clear()` | Close all active snackbars | `void` |

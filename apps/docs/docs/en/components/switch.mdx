@@ -1,0 +1,48 @@
+# Switch
+
+A Material Design 3 toggle switch built on `@base-ui/react/switch` for switching between on and off states.
+
+## Basic Usage
+
+Supports both controlled (`checked` / `onCheckedChange`) and uncontrolled (`defaultChecked`) modes:
+
+```tsx file="../../../demos/switch/basic.tsx"
+```
+
+## Colors
+
+Supports `primary`, `info`, `success`, `warning`, and `danger`:
+
+```tsx file="../../../demos/switch/colors.tsx"
+```
+
+## Sizes
+
+Available sizes: `small`, `normal`, and `large`:
+
+```tsx file="../../../demos/switch/sizes.tsx"
+```
+
+## Loading, Disabled & ReadOnly
+
+Includes an inline SVG loading spinner and supports `loading`, `disabled`, and `readOnly` states:
+
+```tsx file="../../../demos/switch/states.tsx"
+```
+
+## API
+
+### Switch Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `checked` | Controlled checked state | `boolean` | - |
+| `defaultChecked` | Initial uncontrolled checked state | `boolean` | `false` |
+| `onCheckedChange` | Change callback | `(checked: boolean) => void` | - |
+| `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `size` | Switch size | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `loading` | Show inline loading spinner | `boolean` | `false` |
+| `disabled` | Disable interaction | `boolean` | `false` |
+| `readOnly` | Prevent state changes while remaining focusable | `boolean` | `false` |
+| `classNames` | Slot class overrides | `{ root?, thumb? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |

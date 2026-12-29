@@ -1,0 +1,70 @@
+# Tabs
+
+Material Design 3 tabs built on `@base-ui/react/tabs` using the Base UI namespace pattern: `Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Indicator`, and `Tabs.Panel`.
+
+> Always place `<Tabs.Indicator />` inside `<Tabs.List>` to render the animated MD3 active indicator bar.
+
+## Basic Usage
+
+Supports controlled/uncontrolled state, keyboard navigation, and disabled tabs:
+
+```tsx file="../../../demos/tabs/basic.tsx"
+```
+
+## Variants & Colors
+
+Choose between `primary` and `secondary` MD3 variants with any of the 5 semantic colors:
+
+```tsx file="../../../demos/tabs/variants.tsx"
+```
+
+## With Icons
+
+Pass any `ReactNode` to the `icon` prop on `Tabs.Tab`:
+
+```tsx file="../../../demos/tabs/icons.tsx"
+```
+
+## Vertical Orientation
+
+Set `orientation="vertical"` for side-aligned tab lists:
+
+```tsx file="../../../demos/tabs/vertical.tsx"
+```
+
+## API
+
+### Tabs.Root Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled active tab value | `string \| number \| null` | - |
+| `defaultValue` | Initial uncontrolled active tab value | `string \| number \| null` | - |
+| `onValueChange` | Active tab change callback | `(value: string \| number \| null) => void` | - |
+| `orientation` | Tabs layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `variant` | MD3 tab style variant | `'primary' \| 'secondary'` | `'primary'` |
+| `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+
+### Tabs.List Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `activateOnFocus` | Automatically activate tabs on focus | `boolean` | `false` |
+| `loopFocus` | Loop keyboard focus between first and last tab | `boolean` | `true` |
+
+### Tabs.Tab Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Unique tab identifier | `string \| number \| null` | - |
+| `disabled` | Disable tab interaction | `boolean` | `false` |
+| `icon` | Leading/top icon slot | `ReactNode` | - |
+| `children` | Tab label content | `ReactNode` | - |
+
+### Tabs.Panel Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Matching tab identifier | `string \| number \| null` | - |
+| `keepMounted` | Keep panel mounted when inactive | `boolean` | `false` |
+| `children` | Panel content | `ReactNode` | - |

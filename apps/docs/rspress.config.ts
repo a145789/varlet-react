@@ -67,11 +67,27 @@ export default defineConfig({
               items: [
                 { text: 'Button 按钮', link: '/components/button' },
                 { text: 'Icon 图标', link: '/components/icon' },
+                { text: 'Loading 加载', link: '/components/loading' },
               ],
             },
             {
+              text: '表单组件',
+              items: [
+                { text: 'Switch 开关', link: '/components/switch' },
+                { text: 'Checkbox 复选框', link: '/components/checkbox' },
+              ],
+            },
+            {
+              text: '导航组件',
+              items: [{ text: 'Tabs 选项卡', link: '/components/tabs' }],
+            },
+            {
               text: '反馈组件',
-              items: [{ text: 'Dialog 对话框', link: '/components/dialog' }],
+              items: [
+                { text: 'Dialog 对话框', link: '/components/dialog' },
+                { text: 'Popup 弹出层', link: '/components/popup' },
+                { text: 'Snackbar 消息条', link: '/components/snackbar' },
+              ],
             },
           ],
         },
@@ -109,11 +125,27 @@ export default defineConfig({
               items: [
                 { text: 'Button', link: '/en/components/button' },
                 { text: 'Icon', link: '/en/components/icon' },
+                { text: 'Loading', link: '/en/components/loading' },
               ],
             },
             {
+              text: 'Form Components',
+              items: [
+                { text: 'Switch', link: '/en/components/switch' },
+                { text: 'Checkbox', link: '/en/components/checkbox' },
+              ],
+            },
+            {
+              text: 'Navigation Components',
+              items: [{ text: 'Tabs', link: '/en/components/tabs' }],
+            },
+            {
               text: 'Feedback Components',
-              items: [{ text: 'Dialog', link: '/en/components/dialog' }],
+              items: [
+                { text: 'Dialog', link: '/en/components/dialog' },
+                { text: 'Popup', link: '/en/components/popup' },
+                { text: 'Snackbar', link: '/en/components/snackbar' },
+              ],
             },
           ],
         },

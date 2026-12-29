@@ -1,0 +1,61 @@
+# Checkbox
+
+Material Design 3 checkbox and group components built on `@base-ui/react/checkbox` and `@base-ui/react/checkbox-group`.
+
+## Basic Usage
+
+Supports controlled (`checked` / `onCheckedChange`), uncontrolled (`defaultChecked`), `disabled`, and `readOnly`:
+
+```tsx file="../../../demos/checkbox/basic.tsx"
+```
+
+## Colors & Sizes
+
+Choose from 5 semantic colors and `small`, `normal`, or `large` sizes:
+
+```tsx file="../../../demos/checkbox/colors.tsx"
+```
+
+## Indeterminate (Select All)
+
+Pair `indeterminate` with `CheckboxGroup`'s `allValues` to implement select-all controls cleanly:
+
+```tsx file="../../../demos/checkbox/indeterminate.tsx"
+```
+
+## Checkbox Group
+
+Use `CheckboxGroup` to coordinate multiple `<Checkbox value="..." />` items:
+
+```tsx file="../../../demos/checkbox/group.tsx"
+```
+
+## API
+
+### Checkbox Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `checked` | Controlled checked state | `boolean` | - |
+| `defaultChecked` | Initial uncontrolled checked state | `boolean` | `false` |
+| `onCheckedChange` | Change callback | `(checked: boolean) => void` | - |
+| `indeterminate` | Show indeterminate state | `boolean` | `false` |
+| `value` | Item value when inside `CheckboxGroup` | `string` | - |
+| `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `size` | Checkbox size | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `disabled` | Disable interaction | `boolean` | `false` |
+| `readOnly` | Prevent changes while focusable | `boolean` | `false` |
+| `children` | Label content | `ReactNode` | - |
+| `classNames` | Slot class overrides | `{ root?, control?, indicator?, label? }` | - |
+
+### CheckboxGroup Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled array of selected values | `string[]` | - |
+| `defaultValue` | Initial uncontrolled selected values | `string[]` | - |
+| `onValueChange` | Selection change callback | `(value: string[]) => void` | - |
+| `allValues` | Full list of values for select-all coordination | `string[]` | - |
+| `disabled` | Disable all checkboxes in the group | `boolean` | `false` |
+| `direction` | Layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `children` | Checkbox children | `ReactNode` | - |

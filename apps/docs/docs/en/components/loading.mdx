@@ -1,0 +1,46 @@
+# Loading
+
+Displays inline SVG loading indicators (`circle`, `wave`, `dots`) with zero dependency on external icon fonts.
+
+## Types
+
+Choose from `circle`, `wave`, and `dots` animations:
+
+```tsx file="../../../demos/loading/types.tsx"
+```
+
+## Sizes
+
+Available sizes: `mini`, `small`, `normal`, and `large`:
+
+```tsx file="../../../demos/loading/sizes.tsx"
+```
+
+## Colors
+
+Supports the 6-color semantic palette as well as any custom CSS color string:
+
+```tsx file="../../../demos/loading/colors.tsx"
+```
+
+## Content Overlay
+
+Wrap any content with `children` and toggle `loading` to display a centered overlay with an optional `description`:
+
+```tsx file="../../../demos/loading/overlay.tsx"
+```
+
+## API
+
+### Loading Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `type` | Animation type | `'circle' \| 'wave' \| 'dots'` | `'circle'` |
+| `size` | Indicator size | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
+| `color` | Semantic color token or custom CSS color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger' \| (string & {})` | `'primary'` |
+| `description` | Optional description text or node | `ReactNode` | - |
+| `loading` | Show overlay when wrapping `children` | `boolean` | `false` |
+| `children` | Wrapped content area | `ReactNode` | - |
+| `classNames` | Slot class overrides | `{ root?, indicator?, description?, overlay? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

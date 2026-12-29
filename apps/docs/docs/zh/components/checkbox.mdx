@@ -1,0 +1,61 @@
+# Checkbox 复选框
+
+基于 `@base-ui/react/checkbox` 与 `@base-ui/react/checkbox-group` 封装的 Material Design 3 复选框与复选框组。
+
+## 基础用法
+
+支持受控（`checked` / `onCheckedChange`）、非受控（`defaultChecked`）、`disabled` 与 `readOnly`：
+
+```tsx file="../../../demos/checkbox/basic.tsx"
+```
+
+## 颜色与尺寸
+
+支持 5 种语义颜色以及 `small`、`normal`、`large` 三种尺寸：
+
+```tsx file="../../../demos/checkbox/colors.tsx"
+```
+
+## 半选状态（全选联动）
+
+结合 `indeterminate` 与 `CheckboxGroup` 的 `allValues` 可轻松实现全选/反选联动：
+
+```tsx file="../../../demos/checkbox/indeterminate.tsx"
+```
+
+## 复选框组
+
+使用 `CheckboxGroup` 统一管理多个 `<Checkbox value="..." />` 的值与排列方向：
+
+```tsx file="../../../demos/checkbox/group.tsx"
+```
+
+## API
+
+### Checkbox Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `checked` | 受控选中状态 | `boolean` | - |
+| `defaultChecked` | 非受控初始选中状态 | `boolean` | `false` |
+| `onCheckedChange` | 选中状态变化回调 | `(checked: boolean) => void` | - |
+| `indeterminate` | 是否为半选状态 | `boolean` | `false` |
+| `value` | 在 `CheckboxGroup` 中的标识值 | `string` | - |
+| `color` | 语义颜色 | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `size` | 复选框尺寸 | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `readOnly` | 是否只读 | `boolean` | `false` |
+| `children` | 标签内容 | `ReactNode` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, control?, indicator?, label? }` | - |
+
+### CheckboxGroup Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 受控选中值数组 | `string[]` | - |
+| `defaultValue` | 非受控初始选中值数组 | `string[]` | - |
+| `onValueChange` | 选中值变化回调 | `(value: string[]) => void` | - |
+| `allValues` | 全选联动时的所有可选值列表 | `string[]` | - |
+| `disabled` | 是否禁用组内全部复选框 | `boolean` | `false` |
+| `direction` | 排列方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `children` | 子元素 | `ReactNode` | - |

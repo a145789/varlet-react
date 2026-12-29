@@ -1,0 +1,34 @@
+# Popup
+
+A Material Design 3 popup container built on `@base-ui/react/dialog`. Supports five placement positions, safe-area padding, and customizable backdrop behavior.
+
+## Positions
+
+Use `position` to slide or fade in from `center`, `top`, `bottom`, `left`, or `right`:
+
+```tsx file="../../../demos/popup/positions.tsx"
+```
+
+## Overlay Behavior
+
+Control backdrop rendering with `overlay`, and toggle dismissal behavior with `closeOnClickOverlay` and `closeOnEscape`:
+
+```tsx file="../../../demos/popup/overlay.tsx"
+```
+
+## API
+
+### Popup Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `open` | Controlled open state | `boolean` | - |
+| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
+| `onOpenChange` | Open state change callback | `(open: boolean) => void` | - |
+| `position` | Popup placement position | `'center' \| 'top' \| 'bottom' \| 'left' \| 'right'` | `'center'` |
+| `overlay` | Show backdrop overlay | `boolean` | `true` |
+| `closeOnClickOverlay` | Close when clicking the backdrop | `boolean` | `true` |
+| `closeOnEscape` | Close when pressing Escape | `boolean` | `true` |
+| `safeArea` | Apply mobile safe-area inset padding | `boolean` | `false` |
+| `classNames` | Slot class overrides | `{ backdrop?, popup? }` | - |
+| `children` | Popup content | `ReactNode` | - |
