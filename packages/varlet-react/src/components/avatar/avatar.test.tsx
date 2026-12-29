@@ -1,0 +1,128 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createRef } from 'react'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { Avatar, AvatarGroup } from './index'
+
+describe('Avatar', () => {
+  it('renders image with default cover fit, normal size, and round shape', () => {
+    render(<Avatar src="https://example.com/u.png" alt="Alice" />)
+    const img = screen.getByRole('img', { name: 'Alice' })
+    const root = img.parentElement
+
+    expect(img).toHaveAttribute('src', 'https://example.com/u.png')
+    expect(img).toHaveClass('object-cover')
+    expect(root).toHaveClass('w-12', 'h-12', 'rounded-full')
+  })
+
+  it('supports preset sizes, custom numeric size, square shape, fit, border, and color', () => {
+    const { container, rerender } = render(
+      <Avatar size="large" round={false} bordered borderColor="#ff0000" color="#123456">
+        AB
+      </Avatar>,
+    )
+    const root = container.firstChild as HTMLElement
+
+    expect(root).toHaveClass('w-16', 'h-16', 'rounded-[4px]', 'border-2')
+    expect(root).toHaveStyle({ borderColor: '#ff0000', backgroundColor: '#123456' })
+
+    rerender(<Avatar src="https://example.com/u.png" alt="Bob" size={40} fit="contain" />)
+    const img = screen.getByRole('img', { name: 'Bob' })
+    expect(img).toHaveClass('object-contain')
+    expect(img.parentElement).toHaveStyle({ width: '40px', height: '40px' })
+  })
+
+  it('falls back to children, fallback prop, alt initial, or default SVG icon when image errors', () => {
+    const onError = vi.fn()
+    const onLoad = vi.fn()
+    const { rerender, container } = render(
+      <Avatar
+        src="https://example.com/broken.png"
+        alt="Alice"
+        fallback="FB"
+        onError={onError}
+        onLoad={onLoad}
+      />,
+    )
+
+    const img = screen.getByRole('img', { name: 'Alice' })
+    fireEvent.load(img)
+    expect(onLoad).toHaveBeenCalledTimes(1)
+
+    fireEvent.error(img)
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('FB')).toBeInTheDocument()
+
+    // Changing src retries image loading
+    rerender(<Avatar src="https://example.com/valid.png" alt="Alice" fallback="FB" />)
+    expect(screen.getByRole('img', { name: 'Alice' })).toHaveAttribute(
+      'src',
+      'https://example.com/valid.png',
+    )
+
+    rerender(<Avatar alt="charlie" />)
+    expect(screen.getByText('C')).toBeInTheDocument()
+
+    rerender(<Avatar />)
+    expect(container.querySelector('svg')).toBeInTheDocument()
+  })
+
+  it('forwards native React 19 ref', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(<Avatar ref={ref}>U</Avatar>)
+
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
+  })
+})
+
+describe('AvatarGroup', () => {
+  it('cascades size via context and applies horizontal overlap offset', () => {
+    const { container } = render(
+      <AvatarGroup size="small" offset={-8}>
+        <Avatar>A</Avatar>
+        <Avatar>B</Avatar>
+        <Avatar>C</Avatar>
+      </AvatarGroup>,
+    )
+
+    const avatarA = screen.getByText('A').parentElement
+    const avatarB = screen.getByText('B').parentElement
+
+    expect(avatarA).toHaveClass('w-9', 'h-9')
+    expect(avatarB).toHaveClass('w-9', 'h-9')
+
+    const group = container.firstChild as HTMLElement
+    expect(group.children).toHaveLength(3)
+    expect(group.children[1]).toHaveStyle({ marginLeft: '-8px' })
+  })
+
+  it('supports vertical stacking and max overflow badge', () => {
+    const { container } = render(
+      <AvatarGroup vertical offset={-6} max={2}>
+        <Avatar>1</Avatar>
+        <Avatar>2</Avatar>
+        <Avatar>3</Avatar>
+        <Avatar>4</Avatar>
+      </AvatarGroup>,
+    )
+
+    const group = container.firstChild as HTMLElement
+    expect(group).toHaveAttribute('data-vertical', '')
+    expect(group).toHaveClass('flex-col')
+    expect(group.children[1]).toHaveStyle({ marginTop: '-6px' })
+    expect(screen.getByText('1')).toBeInTheDocument()
+    expect(screen.getByText('2')).toBeInTheDocument()
+    expect(screen.queryByText('3')).not.toBeInTheDocument()
+    expect(screen.getByText('+2')).toBeInTheDocument()
+  })
+
+  it('forwards native React 19 ref on AvatarGroup', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <AvatarGroup ref={ref}>
+        <Avatar>A</Avatar>
+      </AvatarGroup>,
+    )
+
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
+  })
+})

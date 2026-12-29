@@ -104,3 +104,51 @@ export type {
   TabsValue,
   TabsVariant,
 } from './components/tabs'
+
+export { Divider } from './components/divider'
+export type { DividerClassNames, DividerOrientation, DividerProps } from './components/divider'
+
+export { Badge } from './components/badge'
+export type { BadgeClassNames, BadgeColor, BadgePosition, BadgeProps } from './components/badge'
+
+export { Avatar, AvatarGroup } from './components/avatar'
+export type {
+  AvatarFit,
+  AvatarGroupContextValue,
+  AvatarGroupProps,
+  AvatarPresetSize,
+  AvatarProps,
+  AvatarSize,
+} from './components/avatar'
+
+export { Chip } from './components/chip'
+export type { ChipColor, ChipProps, ChipSize, ChipVariant } from './components/chip'
+
+export { Space } from './components/space'
+export type {
+  SpaceAlign,
+  SpaceDirection,
+  SpaceJustify,
+  SpacePresetSize,
+  SpaceProps,
+  SpaceSize,
+} from './components/space'
+
+export { Cell } from './components/cell'
+export type { CellClassNames, CellProps } from './components/cell'
+
+export { Card } from './components/card'
+export type {
+  CardBodyProps,
+  CardClassNames,
+  CardComponent,
+  CardFit,
+  CardFooterProps,
+  CardHeaderProps,
+  CardLayout,
+  CardProps,
+  CardVariant,
+} from './components/card'
+
+export { Alert } from './components/alert'
+export type { AlertClassNames, AlertColor, AlertProps, AlertVariant } from './components/alert'
