@@ -1,0 +1,53 @@
+# Slider 滑块
+
+基于 `@base-ui/react/slider` 封装的 Material Design 3 滑块组件，同时支持单值与范围双滑块模式。
+
+## 基础用法
+
+传入 `number` 即可使用单滑块模式，同时支持 `disabled` 与 `readOnly`：
+
+```tsx file="../../../demos/slider/basic.tsx"
+```
+
+## 范围选择
+
+将 `value` 或 `defaultValue` 设为数组即可开启范围双滑块模式：
+
+```tsx file="../../../demos/slider/range.tsx"
+```
+
+## 步长与标签格式
+
+使用 `min`、`max`、`step` 控制取值区间与步进；通过 `labelVisible` 控制浮动数值气泡的显示时机，并用 `formatLabel` 自定义显示格式：
+
+```tsx file="../../../demos/slider/step-and-label.tsx"
+```
+
+## 颜色
+
+支持 5 种 MD3 语义颜色：
+
+```tsx file="../../../demos/slider/colors.tsx"
+```
+
+## API
+
+### Slider Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 受控值（数组启用范围模式） | `number \| readonly number[]` | - |
+| `defaultValue` | 非受控初始值 | `number \| readonly number[]` | - |
+| `onValueChange` | 滑动过程中变化回调 | `(value: number \| readonly number[]) => void` | - |
+| `onValueCommitted` | 滑动结束提交回调 | `(value: number \| readonly number[]) => void` | - |
+| `min` | 最小值 | `number` | `0` |
+| `max` | 最大值 | `number` | `100` |
+| `step` | 步长 | `number` | `1` |
+| `color` | 语义颜色 | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `readOnly` | 是否只读 | `boolean` | `false` |
+| `labelVisible` | 数值气泡显示策略 | `'never' \| 'normal' \| 'always'` | `'normal'` |
+| `formatLabel` | 数值气泡格式化函数 | `(value: number) => ReactNode` | - |
+| `className` | 根元素自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, control?, track?, indicator?, thumb?, label? }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

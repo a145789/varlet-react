@@ -96,8 +96,14 @@ export default defineConfig({
             {
               text: '表单组件',
               items: [
-                { text: 'Switch 开关', link: '/components/switch' },
+                { text: 'Input 输入框', link: '/components/input' },
+                { text: 'Select 选择框', link: '/components/select' },
+                { text: 'Radio 单选框', link: '/components/radio' },
                 { text: 'Checkbox 复选框', link: '/components/checkbox' },
+                { text: 'Switch 开关', link: '/components/switch' },
+                { text: 'Slider 滑块', link: '/components/slider' },
+                { text: 'Counter 计数器', link: '/components/counter' },
+                { text: 'Form 表单', link: '/components/form' },
               ],
             },
             {
@@ -186,8 +192,14 @@ export default defineConfig({
             {
               text: 'Form Components',
               items: [
-                { text: 'Switch', link: '/en/components/switch' },
+                { text: 'Input', link: '/en/components/input' },
+                { text: 'Select', link: '/en/components/select' },
+                { text: 'Radio', link: '/en/components/radio' },
                 { text: 'Checkbox', link: '/en/components/checkbox' },
+                { text: 'Switch', link: '/en/components/switch' },
+                { text: 'Slider', link: '/en/components/slider' },
+                { text: 'Counter', link: '/en/components/counter' },
+                { text: 'Form', link: '/en/components/form' },
               ],
             },
             {

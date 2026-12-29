@@ -1,0 +1,77 @@
+# Select 选择框
+
+基于 `@base-ui/react/select` 封装的 Material Design 3 选择器，同时提供扁平 `options` 快捷模式与 `Select.Root / Trigger / Portal / Positioner / Popup / Option` 复合组件 API。
+
+## 基础用法
+
+通过 `options` 传入选项列表，支持 `standard` 与 `outlined` 两种外观：
+
+```tsx file="../../../demos/select/basic.tsx"
+```
+
+## 多选与清空
+
+开启 `multiple` 支持多选，开启 `clearable` 在存在选中值时显示清空按钮，单个选项支持 `disabled`：
+
+```tsx file="../../../demos/select/multiple-and-clearable.tsx"
+```
+
+## 状态与空态文案
+
+支持 `errorMessage`、`emptyText`、`disabled` 与 `readOnly`：
+
+```tsx file="../../../demos/select/states.tsx"
+```
+
+## 复合组件用法
+
+需要完全自定义选项内容时，可直接使用 `Select.Root`、`Select.Trigger`、`Select.Portal`、`Select.Positioner`、`Select.Popup` 与 `Select.Option`：
+
+```tsx file="../../../demos/select/compound.tsx"
+```
+
+## API
+
+### Select Props（快捷模式）
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `options` | 选项列表 | `readonly SelectOption[]` | - |
+| `value` | 受控选中值 | `string \| string[]` | - |
+| `defaultValue` | 非受控初始选中值 | `string \| string[]` | - |
+| `onValueChange` | 选中值变化回调 | `(value: string \| string[]) => void` | - |
+| `multiple` | 是否开启多选 | `boolean` | `false` |
+| `variant` | 外观变体 | `'standard' \| 'outlined'` | `'standard'` |
+| `size` | 触发器尺寸 | `'small' \| 'normal'` | `'normal'` |
+| `label` | 标签内容 | `ReactNode` | - |
+| `placeholder` | 占位提示文本 | `string` | - |
+| `hint` | 底部辅助提示 | `ReactNode` | - |
+| `errorMessage` | 校验错误文案 | `ReactNode` | - |
+| `clearable` | 是否显示清空按钮 | `boolean` | `false` |
+| `emptyText` | 无选项时展示的文案 | `ReactNode` | 当前语言 `selectEmptyText` |
+| `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
+| `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
+| `name` | 原生表单字段名 | `string` | - |
+| `className` | 根元素自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, trigger?, label?, popup?, option?, message? }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
+
+### SelectOption
+
+| 字段 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `label` | 显示内容 | `ReactNode` | - |
+| `value` | 选项唯一值 | `string` | - |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+
+### 复合子组件
+
+| 子组件 | 说明 |
+| --- | --- |
+| `Select.Root` | 状态管理根组件 |
+| `Select.Trigger` | 下拉触发按钮（支持 `variant`、`size`） |
+| `Select.Value` | 在触发器内渲染当前选中值或 `placeholder` |
+| `Select.Portal` | 将弹出菜单渲染至 Portal |
+| `Select.Positioner` | 定位容器 |
+| `Select.Popup` | MD3 弹出菜单面板 |
+| `Select.Option` | 单个选项 |

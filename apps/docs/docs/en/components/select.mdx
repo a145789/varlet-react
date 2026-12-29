@@ -1,0 +1,77 @@
+# Select
+
+A Material Design 3 select component built on `@base-ui/react/select`, offering both a flat `options` shorthand and compound `Select.Root / Trigger / Portal / Positioner / Popup / Option` subcomponents.
+
+## Basic Usage
+
+Pass an `options` array for rapid setup in either `standard` or `outlined` variants:
+
+```tsx file="../../../demos/select/basic.tsx"
+```
+
+## Multiple & Clearable
+
+Enable `multiple` for multi-select, `clearable` to show a clear button when a value is selected, and `disabled` on individual options:
+
+```tsx file="../../../demos/select/multiple-and-clearable.tsx"
+```
+
+## States & Empty Text
+
+Supports `errorMessage`, `emptyText`, `disabled`, and `readOnly`:
+
+```tsx file="../../../demos/select/states.tsx"
+```
+
+## Compound API
+
+Compose `Select.Root`, `Select.Trigger`, `Select.Portal`, `Select.Positioner`, `Select.Popup`, and `Select.Option` for full rendering control:
+
+```tsx file="../../../demos/select/compound.tsx"
+```
+
+## API
+
+### Select Props (Shorthand)
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `options` | Flat list of options | `readonly SelectOption[]` | - |
+| `value` | Controlled selected value(s) | `string \| string[]` | - |
+| `defaultValue` | Initial uncontrolled value(s) | `string \| string[]` | - |
+| `onValueChange` | Selection change callback | `(value: string \| string[]) => void` | - |
+| `multiple` | Enable multiple selection | `boolean` | `false` |
+| `variant` | Visual variant | `'standard' \| 'outlined'` | `'standard'` |
+| `size` | Trigger size | `'small' \| 'normal'` | `'normal'` |
+| `label` | Label content | `ReactNode` | - |
+| `placeholder` | Placeholder text | `string` | - |
+| `hint` | Helper text below the trigger | `ReactNode` | - |
+| `errorMessage` | Validation error message | `ReactNode` | - |
+| `clearable` | Show clear button when value is present | `boolean` | `false` |
+| `emptyText` | Empty state message | `ReactNode` | Active locale `selectEmptyText` |
+| `disabled` | Disable interaction (inherits from `Form`) | `boolean` | `false` |
+| `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
+| `name` | Native form field name | `string` | - |
+| `className` | Root element class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, trigger?, label?, popup?, option?, message? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
+
+### SelectOption
+
+| Field | Description | Type | Default |
+| --- | --- | --- | --- |
+| `label` | Display label | `ReactNode` | - |
+| `value` | Unique option value | `string` | - |
+| `disabled` | Disable this option | `boolean` | `false` |
+
+### Compound Subcomponents
+
+| Subcomponent | Description |
+| --- | --- |
+| `Select.Root` | State management root |
+| `Select.Trigger` | Dropdown trigger button (supports `variant`, `size`) |
+| `Select.Value` | Renders the selected value or `placeholder` inside the trigger |
+| `Select.Portal` | Renders popup in a portal |
+| `Select.Positioner` | Positioning wrapper |
+| `Select.Popup` | MD3 elevated option popup |
+| `Select.Option` | Individual selectable option |

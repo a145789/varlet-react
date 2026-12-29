@@ -1,0 +1,53 @@
+# Slider
+
+A Material Design 3 slider built on `@base-ui/react/slider` supporting both single-value and range modes.
+
+## Basic Usage
+
+Pass a `number` for single-thumb selection, with built-in `disabled` and `readOnly` states:
+
+```tsx file="../../../demos/slider/basic.tsx"
+```
+
+## Range Selection
+
+Pass an array to `value` or `defaultValue` to enable dual-thumb range selection:
+
+```tsx file="../../../demos/slider/range.tsx"
+```
+
+## Step & Label Formatting
+
+Control bounds and increment via `min`, `max`, and `step`. Use `labelVisible` to control floating value bubble visibility and `formatLabel` to format the displayed value:
+
+```tsx file="../../../demos/slider/step-and-label.tsx"
+```
+
+## Colors
+
+Supports all 5 MD3 semantic accent colors:
+
+```tsx file="../../../demos/slider/colors.tsx"
+```
+
+## API
+
+### Slider Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled value (array enables range mode) | `number \| readonly number[]` | - |
+| `defaultValue` | Initial uncontrolled value | `number \| readonly number[]` | - |
+| `onValueChange` | Callback fired continuously during dragging | `(value: number \| readonly number[]) => void` | - |
+| `onValueCommitted` | Callback fired when dragging commits | `(value: number \| readonly number[]) => void` | - |
+| `min` | Minimum value | `number` | `0` |
+| `max` | Maximum value | `number` | `100` |
+| `step` | Step increment | `number` | `1` |
+| `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `disabled` | Disable interaction | `boolean` | `false` |
+| `readOnly` | Prevent changes while focusable | `boolean` | `false` |
+| `labelVisible` | Value bubble visibility mode | `'never' \| 'normal' \| 'always'` | `'normal'` |
+| `formatLabel` | Custom value bubble formatter | `(value: number) => ReactNode` | - |
+| `className` | Root element class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, control?, track?, indicator?, thumb?, label? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

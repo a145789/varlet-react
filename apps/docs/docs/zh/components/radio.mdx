@@ -1,0 +1,57 @@
+# Radio 单选框
+
+基于 `@base-ui/react/radio` 与 `@base-ui/react/radio-group` 封装的 Material Design 3 单选框与单选框组。
+
+## 基础用法
+
+配合 `RadioGroup` 管理选中值，支持受控（`value` / `onValueChange`）、非受控（`defaultValue`）、`disabled` 与 `readOnly`：
+
+```tsx file="../../../demos/radio/basic.tsx"
+```
+
+## 排列方向
+
+通过 `direction` 在水平（`horizontal`）与垂直（`vertical`）布局间切换：
+
+```tsx file="../../../demos/radio/direction.tsx"
+```
+
+## 颜色与尺寸
+
+支持 5 种语义颜色以及 `small`、`normal`、`large` 三种尺寸，既可在 `RadioGroup` 上统一配置，也可在单个 `Radio` 上覆盖：
+
+```tsx file="../../../demos/radio/colors-and-sizes.tsx"
+```
+
+## API
+
+### RadioGroup Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 受控选中值 | `string \| number` | - |
+| `defaultValue` | 非受控初始选中值 | `string \| number` | - |
+| `onValueChange` | 选中值变化回调 | `(value: string \| number) => void` | - |
+| `direction` | 排列方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `color` | 语义颜色（传递给子项） | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `size` | 尺寸（传递给子项） | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `disabled` | 是否禁用全部子项 | `boolean` | `false` |
+| `readOnly` | 是否只读 | `boolean` | `false` |
+| `name` | 原生表单字段名 | `string` | - |
+| `className` | 自定义类名 | `string` | - |
+| `children` | `Radio` 子元素 | `ReactNode` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+
+### Radio Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 单选框标识值 | `string \| number` | - |
+| `color` | 语义颜色（覆盖组配置） | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `size` | 单选框尺寸（覆盖组配置） | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `readOnly` | 是否只读 | `boolean` | `false` |
+| `children` | 标签内容 | `ReactNode` | - |
+| `className` | 根元素自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, control?, indicator?, label? }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |

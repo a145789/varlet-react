@@ -1,0 +1,64 @@
+# Input
+
+A Material Design 3 text input and textarea built on `@base-ui/react/input` that automatically inherits `disabled` and `readOnly` from `Form` context.
+
+## Basic Usage
+
+Supports `standard` (underline) and `outlined` (bordered container) variants alongside `small` and `normal` sizes:
+
+```tsx file="../../../demos/input/basic.tsx"
+```
+
+## Icons & Clearable
+
+Use `prefix` / `suffix` for leading and trailing adornments, and enable `clearable` for one-click clearing:
+
+```tsx file="../../../demos/input/icons-and-clearable.tsx"
+```
+
+## Textarea & Character Count
+
+Enable `textarea` for multiline input, paired with `rows`, `maxLength`, and `showCount`:
+
+```tsx file="../../../demos/input/textarea-and-count.tsx"
+```
+
+## Validation, Disabled & ReadOnly
+
+Display error feedback with `errorMessage`, and toggle `disabled` or `readOnly`:
+
+```tsx file="../../../demos/input/states.tsx"
+```
+
+## API
+
+### Input Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled value | `string` | - |
+| `defaultValue` | Initial uncontrolled value | `string` | - |
+| `onValueChange` | Value change callback | `(value: string) => void` | - |
+| `variant` | Visual variant | `'standard' \| 'outlined'` | `'standard'` |
+| `size` | Input size | `'small' \| 'normal'` | `'normal'` |
+| `type` | Native input type | `HTMLInputTypeAttribute` | `'text'` |
+| `textarea` | Render as multiline `<textarea>` | `boolean` | `false` |
+| `rows` | Number of rows for textarea | `number` | `3` |
+| `label` | Label content | `ReactNode` | - |
+| `placeholder` | Placeholder text | `string` | - |
+| `hint` | Helper text below the field | `ReactNode` | - |
+| `errorMessage` | Validation error message | `ReactNode` | - |
+| `clearable` | Show clear button when non-empty | `boolean` | `false` |
+| `maxLength` | Maximum character length | `number` | - |
+| `showCount` | Display character counter | `boolean` | `false` |
+| `prefix` | Leading adornment slot | `ReactNode` | - |
+| `suffix` | Trailing adornment slot | `ReactNode` | - |
+| `disabled` | Disable input (inherits from `Form`) | `boolean` | `false` |
+| `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
+| `required` | Mark field as required | `boolean` | `false` |
+| `name` | Native form field name | `string` | - |
+| `id` | Native element id | `string` | - |
+| `onClear` | Callback fired when clear button is clicked | `() => void` | - |
+| `className` | Root element class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, wrapper?, label?, input?, clearButton?, message? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLInputElement \| HTMLTextAreaElement>` | - |

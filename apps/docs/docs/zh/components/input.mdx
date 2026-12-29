@@ -1,0 +1,64 @@
+# Input 输入框
+
+基于 `@base-ui/react/input` 封装的 Material Design 3 文本输入框与多行文本域，支持与 `Form` 上下文自动继承 `disabled` 与 `readOnly`。
+
+## 基础用法
+
+支持 `standard`（下划线）与 `outlined`（描边容器）两种外观，以及 `small` 和 `normal` 尺寸：
+
+```tsx file="../../../demos/input/basic.tsx"
+```
+
+## 图标与一键清除
+
+通过 `prefix` / `suffix` 添加前后缀内容，开启 `clearable` 显示清空按钮：
+
+```tsx file="../../../demos/input/icons-and-clearable.tsx"
+```
+
+## 文本域与字数统计
+
+开启 `textarea` 切换为多行文本域，配合 `rows`、`maxLength` 与 `showCount` 实现字数统计：
+
+```tsx file="../../../demos/input/textarea-and-count.tsx"
+```
+
+## 校验错误与状态
+
+使用 `errorMessage` 展示错误信息，并支持 `disabled` 与 `readOnly`：
+
+```tsx file="../../../demos/input/states.tsx"
+```
+
+## API
+
+### Input Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 受控输入值 | `string` | - |
+| `defaultValue` | 非受控初始值 | `string` | - |
+| `onValueChange` | 输入值变化回调 | `(value: string) => void` | - |
+| `variant` | 外观变体 | `'standard' \| 'outlined'` | `'standard'` |
+| `size` | 输入框尺寸 | `'small' \| 'normal'` | `'normal'` |
+| `type` | 原生 input 类型 | `HTMLInputTypeAttribute` | `'text'` |
+| `textarea` | 是否渲染为多行文本域 | `boolean` | `false` |
+| `rows` | 文本域行数 | `number` | `3` |
+| `label` | 标签内容 | `ReactNode` | - |
+| `placeholder` | 占位提示文本 | `string` | - |
+| `hint` | 底部辅助提示 | `ReactNode` | - |
+| `errorMessage` | 校验错误文案 | `ReactNode` | - |
+| `clearable` | 是否显示清空按钮 | `boolean` | `false` |
+| `maxLength` | 最大字符数 | `number` | - |
+| `showCount` | 是否显示字数统计 | `boolean` | `false` |
+| `prefix` | 前缀插槽 | `ReactNode` | - |
+| `suffix` | 后缀插槽 | `ReactNode` | - |
+| `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
+| `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
+| `required` | 是否必填 | `boolean` | `false` |
+| `name` | 原生表单字段名 | `string` | - |
+| `id` | 原生元素 id | `string` | - |
+| `onClear` | 点击清空按钮回调 | `() => void` | - |
+| `className` | 根元素自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, wrapper?, label?, input?, clearButton?, message? }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLInputElement \| HTMLTextAreaElement>` | - |

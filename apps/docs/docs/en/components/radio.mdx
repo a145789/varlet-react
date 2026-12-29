@@ -1,0 +1,57 @@
+# Radio
+
+Material Design 3 radio button and group components built on `@base-ui/react/radio` and `@base-ui/react/radio-group`.
+
+## Basic Usage
+
+Coordinate selections with `RadioGroup` using controlled (`value` / `onValueChange`) or uncontrolled (`defaultValue`) state, along with `disabled` and `readOnly`:
+
+```tsx file="../../../demos/radio/basic.tsx"
+```
+
+## Layout Direction
+
+Switch between `horizontal` and `vertical` layouts via `direction`:
+
+```tsx file="../../../demos/radio/direction.tsx"
+```
+
+## Colors & Sizes
+
+Choose from 5 semantic colors and `small`, `normal`, or `large` sizes on `RadioGroup` or override per `Radio`:
+
+```tsx file="../../../demos/radio/colors-and-sizes.tsx"
+```
+
+## API
+
+### RadioGroup Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled selected value | `string \| number` | - |
+| `defaultValue` | Initial uncontrolled value | `string \| number` | - |
+| `onValueChange` | Selection change callback | `(value: string \| number) => void` | - |
+| `direction` | Layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `color` | Semantic color propagated to items | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `size` | Size propagated to items | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `disabled` | Disable all radios in the group | `boolean` | `false` |
+| `readOnly` | Prevent changes while focusable | `boolean` | `false` |
+| `name` | Native form field name | `string` | - |
+| `className` | Custom class name | `string` | - |
+| `children` | `Radio` children | `ReactNode` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+
+### Radio Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Value identifying this radio item | `string \| number` | - |
+| `color` | Semantic color (overrides group) | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `size` | Radio size (overrides group) | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `disabled` | Disable interaction | `boolean` | `false` |
+| `readOnly` | Prevent changes while focusable | `boolean` | `false` |
+| `children` | Label content | `ReactNode` | - |
+| `className` | Root element class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, control?, indicator?, label? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |

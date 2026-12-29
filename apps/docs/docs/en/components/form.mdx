@@ -1,0 +1,80 @@
+# Form
+
+Form and field components built on `@base-ui/react/form` and `@base-ui/react/field`. Exposes imperative `FormHandle` methods (`validate`, `reset`, `resetValidation`) and supports both sync/async validator functions and **Standard Schema v1 (`~standard`)** for zero-dependency interoperability with Zod, Valibot, ArkType, and more.
+
+## Sync & Async Validation
+
+Call `ref.current.validate()`, `resetValidation()`, or `reset()` to control validation state imperatively. `rules` accepts a single rule or an array of sync/async functions:
+
+```tsx file="../../../demos/form/basic.tsx"
+```
+
+## Standard Schema (~standard)
+
+Any object implementing the Standard Schema v1 (`~standard.validate`) protocol can be passed directly to `Field`'s `rules` prop. The example below uses a zero-dependency inline schema:
+
+```tsx file="../../../demos/form/standard-schema.tsx"
+```
+
+In production apps, pass Zod, Valibot, or ArkType schemas directly:
+
+```tsx pure
+import { z } from 'zod'
+import { Field, Form, Input } from 'varlet-react'
+
+const emailSchema = z.string().email('Please enter a valid email')
+
+<Form>
+  <Field name="email" label="Email" value={email} rules={emailSchema}>
+    <Input variant="outlined" value={email} onValueChange={setEmail} />
+  </Field>
+</Form>
+```
+
+## Form-Level Disabled & ReadOnly
+
+Setting `disabled` or `readOnly` on `Form` propagates automatically via React 19 Context to nested `Input` and `Select` controls:
+
+```tsx file="../../../demos/form/states.tsx"
+```
+
+## API
+
+### FormHandle (`ref` methods)
+
+| Method | Description | Type |
+| --- | --- | --- |
+| `validate` | Validate all registered `Field` items | `() => Promise<boolean>` |
+| `reset` | Reset all fields (invokes each `onReset`) and clear errors | `() => void` |
+| `resetValidation` | Clear validation errors only | `() => void` |
+
+### Form Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `disabled` | Disable nested form controls | `boolean` | `false` |
+| `readOnly` | Mark nested form controls read-only | `boolean` | `false` |
+| `onSubmit` | Native form submit handler | `FormEventHandler<HTMLFormElement>` | - |
+| `onValidationSubmit` | Callback fired after submit validation completes | `(valid: boolean) => void` | - |
+| `className` | Custom class name | `string` | - |
+| `children` | Form content | `ReactNode` | - |
+| `ref` | Native React 19 ref (`FormHandle`) | `Ref<FormHandle>` | - |
+
+### Field Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `name` | Field name | `string` | - |
+| `label` | Field label | `ReactNode` | - |
+| `description` | Helper description text | `ReactNode` | - |
+| `value` | Current value passed to validation rules | `unknown` | - |
+| `rules` | Sync/async rule functions or Standard Schema v1 | `ValidationRule \| readonly ValidationRule[]` | - |
+| `errorMessage` | Externally controlled error message | `ReactNode` | - |
+| `disabled` | Disable field | `boolean` | `false` |
+| `readOnly` | Read-only field | `boolean` | `false` |
+| `required` | Show required indicator | `boolean` | `false` |
+| `onReset` | Callback invoked by `form.reset()` | `() => void` | - |
+| `children` | Control element | `ReactNode` | - |
+| `className` | Root element class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, label?, control?, description?, error? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

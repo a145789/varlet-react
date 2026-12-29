@@ -1,0 +1,47 @@
+# Counter
+
+A Material Design 3 numeric stepper built on `@base-ui/react/number-field`.
+
+## Basic Usage
+
+Supports controlled (`value` / `onValueChange`) and uncontrolled (`defaultValue`) modes with `min`, `max`, and `step` constraints:
+
+```tsx file="../../../demos/counter/basic.tsx"
+```
+
+## Colors & Sizes
+
+Choose from 5 semantic colors and `small`, `normal`, or `large` sizes:
+
+```tsx file="../../../demos/counter/colors-and-sizes.tsx"
+```
+
+## States & Direct Input
+
+Supports `disabled`, `readOnly`, and disabling keyboard editing via `allowInput={false}`:
+
+```tsx file="../../../demos/counter/states.tsx"
+```
+
+## API
+
+### Counter Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled numeric value | `number \| null` | - |
+| `defaultValue` | Initial uncontrolled value | `number` | - |
+| `onValueChange` | Change callback | `(value: number \| null) => void` | - |
+| `min` | Minimum allowed value | `number` | - |
+| `max` | Maximum allowed value | `number` | - |
+| `step` | Increment/decrement step | `number` | `1` |
+| `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `size` | Counter size | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `disabled` | Disable interaction | `boolean` | `false` |
+| `readOnly` | Prevent changes while focusable | `boolean` | `false` |
+| `disableDecrement` | Disable decrement button | `boolean` | `false` |
+| `disableIncrement` | Disable increment button | `boolean` | `false` |
+| `allowInput` | Allow typing directly into the input | `boolean` | `true` |
+| `className` | Root element class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, decrement?, input?, increment? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
