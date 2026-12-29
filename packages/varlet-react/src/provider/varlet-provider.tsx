@@ -1,6 +1,7 @@
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { DialogHost } from '../components/dialog/dialog-store'
+import { SnackbarHost } from '../components/snackbar/snackbar-store'
 import { zhCN } from '../locale/zh-CN'
 import type { VarletLocale } from '../locale/types'
 import { cn } from '../utils/cn'
@@ -140,6 +141,7 @@ export function VarletProvider({
       >
         {children}
         <DialogHost />
+        <SnackbarHost />
       </div>
     </VarletContext>
   )

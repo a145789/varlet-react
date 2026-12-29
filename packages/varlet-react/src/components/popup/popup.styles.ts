@@ -1,0 +1,116 @@
+import { tv } from 'tailwind-variants'
+
+export type PopupPosition = 'center' | 'top' | 'bottom' | 'left' | 'right'
+
+const popupTv = tv({
+  slots: {
+    backdrop: [
+      'fixed inset-0 z-50 bg-black/40',
+      'transition-opacity duration-200',
+      'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
+    ],
+    viewport: 'fixed inset-0 z-50 flex pointer-events-none',
+    popup: [
+      'pointer-events-auto relative outline-none overflow-auto',
+      'bg-surface-container-high text-on-surface var-elevation-3',
+      'transition-[opacity,transform] duration-250 ease-out',
+    ],
+  },
+  variants: {
+    position: {
+      center: {
+        viewport: 'items-center justify-center p-4',
+        popup: [
+          'rounded-[28px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-32px)]',
+          'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',
+          'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
+        ],
+      },
+      top: {
+        viewport: 'items-start justify-center',
+        popup: [
+          'w-full max-h-[85vh] rounded-b-[28px]',
+          'data-[starting-style]:-translate-y-full',
+          'data-[ending-style]:-translate-y-full',
+        ],
+      },
+      bottom: {
+        viewport: 'items-end justify-center',
+        popup: [
+          'w-full max-h-[85vh] rounded-t-[28px]',
+          'data-[starting-style]:translate-y-full',
+          'data-[ending-style]:translate-y-full',
+        ],
+      },
+      left: {
+        viewport: 'items-center justify-start',
+        popup: [
+          'h-full max-w-[85vw] rounded-r-[28px]',
+          'data-[starting-style]:-translate-x-full',
+          'data-[ending-style]:-translate-x-full',
+        ],
+      },
+      right: {
+        viewport: 'items-center justify-end',
+        popup: [
+          'h-full max-w-[85vw] rounded-l-[28px]',
+          'data-[starting-style]:translate-x-full',
+          'data-[ending-style]:translate-x-full',
+        ],
+      },
+    },
+    safeArea: {
+      true: {},
+      false: {},
+    },
+  },
+  compoundVariants: [
+    {
+      position: 'top',
+      safeArea: true,
+      class: { popup: 'pt-[env(safe-area-inset-top)]' },
+    },
+    {
+      position: 'bottom',
+      safeArea: true,
+      class: { popup: 'pb-[env(safe-area-inset-bottom)]' },
+    },
+    {
+      position: 'left',
+      safeArea: true,
+      class: { popup: 'pl-[env(safe-area-inset-left)]' },
+    },
+    {
+      position: 'right',
+      safeArea: true,
+      class: { popup: 'pr-[env(safe-area-inset-right)]' },
+    },
+    {
+      position: 'center',
+      safeArea: true,
+      class: {
+        popup:
+          'pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]',
+      },
+    },
+  ],
+  defaultVariants: {
+    position: 'center',
+    safeArea: false,
+  },
+})
+
+export interface PopupSlots {
+  backdrop: string
+  viewport: string
+  popup: string
+}
+
+export function getPopupStyles(position: PopupPosition = 'center', safeArea = false): PopupSlots {
+  const slots = popupTv({ position, safeArea })
+  return {
+    backdrop: slots.backdrop(),
+    viewport: slots.viewport(),
+    popup: slots.popup(),
+  }
+}
