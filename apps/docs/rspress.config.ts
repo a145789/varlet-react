@@ -1,0 +1,146 @@
+import path from 'node:path'
+import { defineConfig } from '@rspress/core'
+import { pluginPreview } from '@rspress/plugin-preview'
+
+const previewWrapperPath = path.resolve(import.meta.dirname, 'theme/preview-wrapper.tsx')
+
+export default defineConfig({
+  root: 'docs',
+  lang: 'zh',
+  title: 'Varlet React',
+  description: '基于 React 19、Base UI 与 Tailwind CSS v4 的 MD3 组件库',
+  llms: true,
+  locales: [
+    {
+      lang: 'zh',
+      label: '简体中文',
+      title: 'Varlet React',
+      description: '基于 React 19、Base UI 与 Tailwind CSS v4 的 MD3 组件库',
+    },
+    {
+      lang: 'en',
+      label: 'English',
+      title: 'Varlet React',
+      description:
+        'A React 19 Material Design 3 component library built with Base UI and Tailwind CSS v4',
+    },
+  ],
+  themeConfig: {
+    socialLinks: [
+      {
+        icon: 'github',
+        mode: 'link',
+        content: 'https://github.com/varletjs/varlet',
+      },
+    ],
+    locales: [
+      {
+        lang: 'zh',
+        label: '简体中文',
+        outlineTitle: '本页目录',
+        prevPageText: '上一页',
+        nextPageText: '下一页',
+        searchPlaceholderText: '搜索文档...',
+        nav: [
+          {
+            text: '指南',
+            link: '/guide/quick-start',
+            activeMatch: '^/guide/',
+          },
+          {
+            text: '组件',
+            link: '/components/button',
+            activeMatch: '^/components/',
+          },
+        ],
+        sidebar: {
+          '/': [
+            {
+              text: '指南',
+              items: [
+                { text: '快速开始', link: '/guide/quick-start' },
+                { text: '主题定制', link: '/guide/theme' },
+              ],
+            },
+            {
+              text: '基础组件',
+              items: [
+                { text: 'Button 按钮', link: '/components/button' },
+                { text: 'Icon 图标', link: '/components/icon' },
+              ],
+            },
+            {
+              text: '反馈组件',
+              items: [{ text: 'Dialog 对话框', link: '/components/dialog' }],
+            },
+          ],
+        },
+      },
+      {
+        lang: 'en',
+        label: 'English',
+        outlineTitle: 'On this page',
+        prevPageText: 'Previous page',
+        nextPageText: 'Next page',
+        searchPlaceholderText: 'Search docs...',
+        nav: [
+          {
+            text: 'Guide',
+            link: '/en/guide/quick-start',
+            activeMatch: '^/en/guide/',
+          },
+          {
+            text: 'Components',
+            link: '/en/components/button',
+            activeMatch: '^/en/components/',
+          },
+        ],
+        sidebar: {
+          '/en/': [
+            {
+              text: 'Guide',
+              items: [
+                { text: 'Quick Start', link: '/en/guide/quick-start' },
+                { text: 'Theme', link: '/en/guide/theme' },
+              ],
+            },
+            {
+              text: 'Basic Components',
+              items: [
+                { text: 'Button', link: '/en/components/button' },
+                { text: 'Icon', link: '/en/components/icon' },
+              ],
+            },
+            {
+              text: 'Feedback Components',
+              items: [{ text: 'Dialog', link: '/en/components/dialog' }],
+            },
+          ],
+        },
+      },
+    ],
+  },
+  plugins: [
+    pluginPreview({
+      defaultRenderMode: 'preview',
+      defaultPreviewMode: 'iframe-fixed',
+      iframeOptions: {
+        devPort: 7890,
+        customEntry: ({ demoPath }) => `
+import { createRoot } from 'react-dom/client';
+import { PreviewWrapper } from ${JSON.stringify(previewWrapperPath)};
+import Demo from ${JSON.stringify(demoPath)};
+
+const container = document.getElementById('root');
+if (container) {
+  createRoot(container).render(
+    <PreviewWrapper>
+      <Demo />
+    </PreviewWrapper>
+  );
+}
+`,
+      },
+    }),
+  ],
+})

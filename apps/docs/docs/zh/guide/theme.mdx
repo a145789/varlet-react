@@ -1,0 +1,61 @@
+# 主题定制
+
+Varlet React 仅提供 **Material Design 3 Light** 与 **Dark** 两套现代主题（不再保留 MD2 变量），并通过统一的 **6 色语义调色板** 驱动所有组件样式。
+
+## 切换明暗主题
+
+通过 `<VarletProvider theme="...">` 控制主题，支持 `'light'`、`'dark'` 与 `'system'`：
+
+```tsx pure
+import { VarletProvider } from 'varlet-react'
+
+export function App() {
+  return (
+    <VarletProvider theme="system">
+      {/* 跟随系统 prefers-color-scheme 自动切换 Light / Dark */}
+    </VarletProvider>
+  )
+}
+```
+
+你也可以直接在 HTML 根节点切换 `data-theme="dark"` 或 `.dark` 类名，所有 CSS 变量会立即响应：
+
+- Light 选择器：`:root, [data-theme='light']`
+- Dark 选择器：`[data-theme='dark'], .dark`
+
+## 6 色语义调色板
+
+所有支持语义色的组件（如 `Button`）统一使用以下颜色值：
+
+| 颜色名 | CSS 变量 | Tailwind 工具类 | 用途说明 |
+| --- | --- | --- | --- |
+| `default` | `--color-surface-container-high` | `bg-surface-container-high` | 默认中性操作 |
+| `primary` | `--color-primary` | `bg-primary` / `text-primary` | 核心品牌与主操作 |
+| `info` | `--color-info` | `bg-info` / `text-info` | 次要信息提示 |
+| `success` | `--color-success` | `bg-success` / `text-success` | 成功与完成状态 |
+| `warning` | `--color-warning` | `bg-warning` / `text-warning` | 警告与注意状态 |
+| `danger` | `--color-danger` | `bg-danger` / `text-danger` | 危险与破坏性操作 |
+
+每个语义色都配套提供了 `on-*`、`*-container` 和 `on-*-container` 令牌，用于保证 MD3 对比度与层级关系。
+
+## 通过 CSS 变量自定义
+
+在引入 `varlet-react/styles.css` 之后覆盖任意 MD3 变量即可完成品牌换肤：
+
+```css pure
+:root,
+[data-theme='light'] {
+  --hsl-primary: 210, 90%, 45%;
+  --color-primary: hsla(var(--hsl-primary), 1);
+  --hsl-primary-container: 210, 95%, 92%;
+  --color-primary-container: hsla(var(--hsl-primary-container), 1);
+}
+
+[data-theme='dark'],
+.dark {
+  --hsl-primary: 210, 95%, 78%;
+  --color-primary: hsla(var(--hsl-primary), 1);
+  --hsl-primary-container: 210, 60%, 30%;
+  --color-primary-container: hsla(var(--hsl-primary-container), 1);
+}
+```

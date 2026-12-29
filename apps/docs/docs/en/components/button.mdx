@@ -1,0 +1,65 @@
+# Button
+
+Buttons trigger immediate actions. Built on `@base-ui/react/button`, `<Button>` follows the Material Design 3 button hierarchy and unified 6-color semantic palette.
+
+## Variants
+
+Choose from `filled`, `tonal`, `outlined`, `text`, and `elevated`:
+
+```tsx file="../../../demos/button/variants.tsx"
+```
+
+## Colors
+
+Supports `default`, `primary`, `info`, `success`, `warning`, and `danger`:
+
+```tsx file="../../../demos/button/colors.tsx"
+```
+
+## Sizes
+
+Available sizes: `mini`, `small`, `normal`, and `large`:
+
+```tsx file="../../../demos/button/sizes.tsx"
+```
+
+## Shapes & Block
+
+Use `shape` (`pill`, `round`, `fab`) and `block` to control button geometry:
+
+```tsx file="../../../demos/button/shapes.tsx"
+```
+
+## Loading & Auto Loading
+
+Pass `loading` for controlled spinners, or enable `autoLoading` to automatically spin while an async `onClick` Promise is pending:
+
+```tsx file="../../../demos/button/loading.tsx"
+```
+
+## Icons
+
+Pass any `ReactNode` to `startIcon` and `endIcon`:
+
+```tsx file="../../../demos/button/icons.tsx"
+```
+
+## API
+
+### Button Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `variant` | Visual button hierarchy | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | `'filled'` |
+| `color` | Semantic color token | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
+| `size` | Button height and padding | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
+| `shape` | Border radius and layout shape | `'pill' \| 'round' \| 'fab'` | `'pill'` |
+| `block` | Stretch button to full container width | `boolean` | `false` |
+| `loading` | Show inline SVG loading spinner | `boolean` | `false` |
+| `autoLoading` | Auto-load when `onClick` returns a Promise | `boolean` | `false` |
+| `ripple` | Enable pointer/keyboard ripple effect | `boolean` | From `VarletProvider` |
+| `elevation` | Shadow level (`0`–`24`); `elevated` defaults to `1` | `boolean \| number` | - |
+| `startIcon` | Leading icon slot | `ReactNode` | - |
+| `endIcon` | Trailing icon slot | `ReactNode` | - |
+| `render` | Base UI polymorphic render prop | `ReactElement \| ((props) => ReactElement)` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |

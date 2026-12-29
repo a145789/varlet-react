@@ -1,0 +1,54 @@
+# Quick Start
+
+Varlet React is a Material Design 3 component library built with **React 19**, **@base-ui/react**, and **Tailwind CSS v4**.
+
+## Installation
+
+Install `varlet-react` and the optional `@varlet/icons` font package:
+
+```bash pure
+pnpm add varlet-react @varlet/icons
+```
+
+## Import Styles
+
+Import Tailwind CSS v4, the Varlet React theme stylesheet, and `@varlet/icons` in your entry CSS file:
+
+```css pure
+@import 'tailwindcss';
+@import 'varlet-react/styles.css';
+@import '@varlet/icons/dist/css/varlet-icons.css';
+```
+
+:::tip
+`varlet-react/styles.css` includes `@source "./";` and `@theme inline` so Tailwind CSS v4 automatically scans component classes and registers all MD3 design tokens. Internal icons (such as close buttons and spinners) use inline SVGs, so components continue working even without loading the icon font.
+:::
+
+## Configure VarletProvider
+
+Wrap your root application with `<VarletProvider>` to configure MD3 theme mode (`light` / `dark` / `system`), locale (`zhCN` / `enUS`), global ripple behavior, and component defaults:
+
+```tsx pure
+import { Button, enUS, VarletProvider } from 'varlet-react'
+
+export function App() {
+  return (
+    <VarletProvider
+      theme="light"
+      locale={enUS}
+      ripple
+      defaults={{
+        button: {
+          variant: 'filled',
+          color: 'primary',
+          size: 'normal',
+        },
+      }}
+    >
+      <Button>Hello Varlet React</Button>
+    </VarletProvider>
+  )
+}
+```
+
+`<VarletProvider>` automatically mounts `<DialogHost />` so imperative `dialog.open()` calls work anywhere inside your app.

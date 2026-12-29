@@ -1,0 +1,61 @@
+# Theme
+
+Varlet React supports **Material Design 3 Light** and **Dark** themes exclusively (with zero MD2 legacy tokens), powered by a unified **6-color semantic palette**.
+
+## Switching Light & Dark Mode
+
+Pass `theme` to `<VarletProvider>` using `'light'`, `'dark'`, or `'system'`:
+
+```tsx pure
+import { VarletProvider } from 'varlet-react'
+
+export function App() {
+  return (
+    <VarletProvider theme="system">
+      {/* Automatically tracks prefers-color-scheme */}
+    </VarletProvider>
+  )
+}
+```
+
+You can also toggle `data-theme="dark"` or the `.dark` class directly on the document root:
+
+- Light selector: `:root, [data-theme='light']`
+- Dark selector: `[data-theme='dark'], .dark`
+
+## 6-Color Semantic Palette
+
+All semantic color props share the exact same 6 token names:
+
+| Color | CSS Variable | Tailwind Utility | Purpose |
+| --- | --- | --- | --- |
+| `default` | `--color-surface-container-high` | `bg-surface-container-high` | Neutral surface actions |
+| `primary` | `--color-primary` | `bg-primary` / `text-primary` | Primary brand actions |
+| `info` | `--color-info` | `bg-info` / `text-info` | Informational feedback |
+| `success` | `--color-success` | `bg-success` / `text-success` | Positive / completed state |
+| `warning` | `--color-warning` | `bg-warning` / `text-warning` | Caution state |
+| `danger` | `--color-danger` | `bg-danger` / `text-danger` | Destructive / error state |
+
+Each semantic color includes matching `on-*`, `*-container`, and `on-*-container` CSS variables to preserve MD3 contrast ratios.
+
+## Customizing Tokens
+
+Override any MD3 CSS variable after importing `varlet-react/styles.css`:
+
+```css pure
+:root,
+[data-theme='light'] {
+  --hsl-primary: 210, 90%, 45%;
+  --color-primary: hsla(var(--hsl-primary), 1);
+  --hsl-primary-container: 210, 95%, 92%;
+  --color-primary-container: hsla(var(--hsl-primary-container), 1);
+}
+
+[data-theme='dark'],
+.dark {
+  --hsl-primary: 210, 95%, 78%;
+  --color-primary: hsla(var(--hsl-primary), 1);
+  --hsl-primary-container: 210, 60%, 30%;
+  --color-primary-container: hsla(var(--hsl-primary-container), 1);
+}
+```

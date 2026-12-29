@@ -1,0 +1,46 @@
+# Icon 图标
+
+`<Icon>` 封装了 `@varlet/icons` 字体图标，并会在传入 URL 时自动渲染为 `<img>` 图片。
+
+## 字体图标
+
+引入 `@varlet/icons/dist/css/varlet-icons.css` 后，通过 `name` 指定图标名称：
+
+```tsx file="../../../demos/icon/basic.tsx"
+```
+
+## 尺寸与颜色
+
+`size` 支持数字（自动转为 `px`）或任意 CSS 单位；`color` 支持任意颜色值或 MD3 CSS 变量：
+
+```tsx file="../../../demos/icon/sizes-and-colors.tsx"
+```
+
+## 图片图标
+
+当 `name` 为 URL 时，组件会自动切换为 `<img>` 元素渲染：
+
+```tsx file="../../../demos/icon/image.tsx"
+```
+
+## 过渡动画
+
+设置 `transition`（毫秒）后，动态切换 `name` 将触发平滑的缩放切换动画：
+
+```tsx file="../../../demos/icon/transition.tsx"
+```
+
+## API
+
+### Icon Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `name` | `@varlet/icons` 图标名或图片 URL | `string` | - |
+| `size` | 图标尺寸，数字自动转换为 `px` | `number \| string` | - |
+| `color` | 图标颜色（字体图标生效） | `string` | - |
+| `namespace` | 图标字体类名前缀 | `string` | `'var-icon'` |
+| `transition` | 切换 `name` 时的过渡时长（ms） | `number` | `0` |
+| `animationClassName` | 过渡动画自定义类名 | `string` | `'var-icon-shrinking'` |
+| `alt` | 图片图标的替代文本 | `string` | `''` |
+| `ref` | React 19 原生 ref | `Ref<HTMLElement>` | - |

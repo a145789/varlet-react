@@ -1,0 +1,65 @@
+# Dialog
+
+A Material Design 3 dialog built on `@base-ui/react/dialog`. Supports **flat declarative props**, the **imperative `dialog.open()` API**, and **compound subcomponents (`Dialog.Root`)**.
+
+## Basic Declarative Usage
+
+Use `open` / `onOpenChange` with flat props for standard MD3 confirmation dialogs:
+
+```tsx file="../../../demos/dialog/basic.tsx"
+```
+
+## Imperative API
+
+Call lowercase `dialog.open()` to launch a dialog programmatically and await `'confirm' | 'cancel' | 'close'`:
+
+```tsx file="../../../demos/dialog/imperative.tsx"
+```
+
+## Compound Subcomponents
+
+Compose `Dialog.Root`, `Dialog.Trigger`, `Dialog.Portal`, `Dialog.Backdrop`, `Dialog.Popup`, `Dialog.Title`, `Dialog.Description`, and `Dialog.Close` for full layout control:
+
+```tsx file="../../../demos/dialog/compound.tsx"
+```
+
+## Async Close Interception
+
+Intercept closing via `onBeforeClose(action, done)` to perform validation or async saves:
+
+```tsx file="../../../demos/dialog/before-close.tsx"
+```
+
+## API
+
+### Dialog Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `open` | Controlled open state | `boolean` | - |
+| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
+| `onOpenChange` | Open state change callback | `(open: boolean) => void` | - |
+| `title` | Heading text or node | `ReactNode` | Locale default |
+| `message` | Body message text or node | `ReactNode` | - |
+| `confirmButton` | Show confirm button | `boolean` | `true` |
+| `cancelButton` | Show cancel button | `boolean` | `true` |
+| `confirmButtonText` | Confirm button text | `ReactNode` | Locale default |
+| `cancelButtonText` | Cancel button text | `ReactNode` | Locale default |
+| `showCloseButton` | Show inline SVG close button | `boolean` | `false` |
+| `closeOnClickOverlay` | Close when clicking the backdrop | `boolean` | `true` |
+| `closeOnEscape` | Close when pressing Escape | `boolean` | `true` |
+| `onConfirm` | Confirm action callback | `() => void` | - |
+| `onCancel` | Cancel action callback | `() => void` | - |
+| `onBeforeClose` | Interceptor before closing | `(action, done) => boolean \| void \| Promise<boolean \| void>` | - |
+| `classNames` | Slot class overrides | `{ backdrop?, viewport?, popup?, closeButton?, title?, message?, actions? }` | - |
+
+### Imperative API
+
+| Method | Description | Return Type |
+| --- | --- | --- |
+| `dialog.open(options \| string)` | Open a dialog imperatively | `Promise<'confirm' \| 'cancel' \| 'close'>` |
+| `dialog.close()` | Programmatically close the active dialog | `void` |
+
+### Compound Subcomponents
+
+`Dialog.Root`, `Dialog.Trigger`, `Dialog.Portal`, `Dialog.Backdrop`, `Dialog.Popup`, `Dialog.Title`, `Dialog.Description`, `Dialog.Close`.

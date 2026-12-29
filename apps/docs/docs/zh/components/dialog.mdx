@@ -1,0 +1,65 @@
+# Dialog 对话框
+
+基于 `@base-ui/react/dialog` 封装的 Material Design 3 对话框，同时支持 **扁平声明式 Props**、**命令式 `dialog.open()`** 以及 **复合子组件 `Dialog.Root`** 三种用法。
+
+## 基础声明式用法
+
+通过 `open` / `onOpenChange` 与扁平属性快速渲染标准 MD3 对话框：
+
+```tsx file="../../../demos/dialog/basic.tsx"
+```
+
+## 命令式调用
+
+调用小写的 `dialog.open()` 可直接唤起对话框，并通过 Promise 获取用户操作结果（`'confirm' | 'cancel' | 'close'`）：
+
+```tsx file="../../../demos/dialog/imperative.tsx"
+```
+
+## 复合组件模式
+
+需要完全自定义结构时，可组合使用 `Dialog.Root`、`Dialog.Trigger`、`Dialog.Portal`、`Dialog.Backdrop`、`Dialog.Popup`、`Dialog.Title`、`Dialog.Description` 与 `Dialog.Close`：
+
+```tsx file="../../../demos/dialog/compound.tsx"
+```
+
+## 异步关闭拦截
+
+通过 `onBeforeClose(action, done)` 在关闭前执行异步校验或提交请求：
+
+```tsx file="../../../demos/dialog/before-close.tsx"
+```
+
+## API
+
+### Dialog Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `open` | 受控显示状态 | `boolean` | - |
+| `defaultOpen` | 非受控初始显示状态 | `boolean` | `false` |
+| `onOpenChange` | 显示状态变化回调 | `(open: boolean) => void` | - |
+| `title` | 标题，默认取当前语言 `dialogTitle` | `ReactNode` | 语言包默认 |
+| `message` | 内容文案 | `ReactNode` | - |
+| `confirmButton` | 是否显示确认按钮 | `boolean` | `true` |
+| `cancelButton` | 是否显示取消按钮 | `boolean` | `true` |
+| `confirmButtonText` | 确认按钮文案 | `ReactNode` | 语言包默认 |
+| `cancelButtonText` | 取消按钮文案 | `ReactNode` | 语言包默认 |
+| `showCloseButton` | 是否显示右上角关闭按钮（内联 SVG） | `boolean` | `false` |
+| `closeOnClickOverlay` | 点击遮罩层是否关闭 | `boolean` | `true` |
+| `closeOnEscape` | 按下 Esc 键是否关闭 | `boolean` | `true` |
+| `onConfirm` | 点击确认回调 | `() => void` | - |
+| `onCancel` | 点击取消回调 | `() => void` | - |
+| `onBeforeClose` | 关闭前拦截器 | `(action, done) => boolean \| void \| Promise<boolean \| void>` | - |
+| `classNames` | 插槽自定义类名 | `{ backdrop?, viewport?, popup?, closeButton?, title?, message?, actions? }` | - |
+
+### 命令式 API
+
+| 方法 | 说明 | 返回值 |
+| --- | --- | --- |
+| `dialog.open(options \| string)` | 打开对话框 | `Promise<'confirm' \| 'cancel' \| 'close'>` |
+| `dialog.close()` | 主动关闭当前命令式对话框 | `void` |
+
+### 复合子组件
+
+`Dialog.Root`、`Dialog.Trigger`、`Dialog.Portal`、`Dialog.Backdrop`、`Dialog.Popup`、`Dialog.Title`、`Dialog.Description`、`Dialog.Close`。

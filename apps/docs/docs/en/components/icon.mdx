@@ -1,0 +1,46 @@
+# Icon
+
+`<Icon>` wraps `@varlet/icons` font icons and automatically renders an `<img>` element when given an image URL.
+
+## Font Icons
+
+After importing `@varlet/icons/dist/css/varlet-icons.css`, pass any icon name:
+
+```tsx file="../../../demos/icon/basic.tsx"
+```
+
+## Sizes & Colors
+
+Numbers passed to `size` are converted to `px`. `color` accepts any CSS color or MD3 variable:
+
+```tsx file="../../../demos/icon/sizes-and-colors.tsx"
+```
+
+## Image URL
+
+When `name` is a URL, `<Icon>` automatically switches to rendering an `<img>`:
+
+```tsx file="../../../demos/icon/image.tsx"
+```
+
+## Transition
+
+Set `transition` (in milliseconds) to animate changes when switching `name`:
+
+```tsx file="../../../demos/icon/transition.tsx"
+```
+
+## API
+
+### Icon Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `name` | `@varlet/icons` name or image URL | `string` | - |
+| `size` | Icon size (numbers convert to `px`) | `number \| string` | - |
+| `color` | Foreground color (font icons only) | `string` | - |
+| `namespace` | Icon font CSS class namespace | `string` | `'var-icon'` |
+| `transition` | Transition duration in ms when `name` changes | `number` | `0` |
+| `animationClassName` | Custom animation class during transition | `string` | `'var-icon-shrinking'` |
+| `alt` | Alternative text for image URL icons | `string` | `''` |
+| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
