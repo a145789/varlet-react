@@ -1,0 +1,47 @@
+# AppBar
+
+AppBar displays top-level navigation, page titles, and quick actions following Material Design 3 styling.
+
+## Basic & Title Position
+
+Use `left` and `right` for leading/trailing actions and `titlePosition` to align the title `'left'` or `'center'`:
+
+```tsx file="../../../demos/app-bar/basic.tsx"
+```
+
+## Colors, Round & Elevation
+
+Choose from `default`, `primary`, `surface`, or any custom CSS color/gradient string paired with `textColor`, `round`, and `elevation`:
+
+```tsx file="../../../demos/app-bar/colors-and-style.tsx"
+```
+
+## Extended Content & Safe Area
+
+Pass additional elements as `children` (for example `<Tabs.Root>`) to extend the bar, and enable `safeAreaTop` for notched mobile screens:
+
+```tsx file="../../../demos/app-bar/with-content.tsx"
+```
+
+## API
+
+### AppBar Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `title` | Bar title | `ReactNode` | - |
+| `titlePosition` | Title alignment | `'left' \| 'center'` | `'left'` |
+| `left` | Leading action slot | `ReactNode` | - |
+| `right` | Trailing action slot | `ReactNode` | - |
+| `color` | Color preset or custom CSS background | `'default' \| 'primary' \| 'surface' \| (string & {})` | `'primary'` |
+| `textColor` | Custom text and icon color | `string` | - |
+| `elevation` | Shadow level (`true` maps to level `2`) | `boolean \| number` | `true` |
+| `round` | Rounded bottom corners | `boolean` | `false` |
+| `fixed` | Fixed positioning at the top | `boolean` | `false` |
+| `sticky` | Sticky positioning at the top | `boolean` | `false` |
+| `safeAreaTop` | Add top safe-area inset padding | `boolean` | `false` |
+| `zIndex` | Stacking order (`z-index`) | `number` | - |
+| `children` | Extended content area below the bar | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, left?, title?, right?, content? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |

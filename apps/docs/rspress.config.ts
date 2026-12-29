@@ -85,6 +85,9 @@ export default defineConfig({
                 { text: 'Badge 徽标', link: '/components/badge' },
                 { text: 'Card 卡片', link: '/components/card' },
                 { text: 'Chip 纸片', link: '/components/chip' },
+                { text: 'Image 图片', link: '/components/image' },
+                { text: 'Progress 进度条', link: '/components/progress' },
+                { text: 'Skeleton 骨架屏', link: '/components/skeleton' },
               ],
             },
             {
@@ -96,13 +99,19 @@ export default defineConfig({
             },
             {
               text: '导航组件',
-              items: [{ text: 'Tabs 选项卡', link: '/components/tabs' }],
+              items: [
+                { text: 'AppBar 导航栏', link: '/components/app-bar' },
+                { text: 'BottomNavigation 底部导航栏', link: '/components/bottom-navigation' },
+                { text: 'Tabs 选项卡', link: '/components/tabs' },
+              ],
             },
             {
               text: '反馈组件',
               items: [
+                { text: 'ActionSheet 动作面板', link: '/components/action-sheet' },
                 { text: 'Alert 警告提示', link: '/components/alert' },
                 { text: 'Dialog 对话框', link: '/components/dialog' },
+                { text: 'Overlay 遮罩层', link: '/components/overlay' },
                 { text: 'Popup 弹出层', link: '/components/popup' },
                 { text: 'Snackbar 消息条', link: '/components/snackbar' },
               ],
@@ -161,6 +170,9 @@ export default defineConfig({
                 { text: 'Badge', link: '/en/components/badge' },
                 { text: 'Card', link: '/en/components/card' },
                 { text: 'Chip', link: '/en/components/chip' },
+                { text: 'Image', link: '/en/components/image' },
+                { text: 'Progress', link: '/en/components/progress' },
+                { text: 'Skeleton', link: '/en/components/skeleton' },
               ],
             },
             {
@@ -172,13 +184,19 @@ export default defineConfig({
             },
             {
               text: 'Navigation Components',
-              items: [{ text: 'Tabs', link: '/en/components/tabs' }],
+              items: [
+                { text: 'AppBar', link: '/en/components/app-bar' },
+                { text: 'BottomNavigation', link: '/en/components/bottom-navigation' },
+                { text: 'Tabs', link: '/en/components/tabs' },
+              ],
             },
             {
               text: 'Feedback Components',
               items: [
+                { text: 'ActionSheet', link: '/en/components/action-sheet' },
                 { text: 'Alert', link: '/en/components/alert' },
                 { text: 'Dialog', link: '/en/components/dialog' },
+                { text: 'Overlay', link: '/en/components/overlay' },
                 { text: 'Popup', link: '/en/components/popup' },
                 { text: 'Snackbar', link: '/en/components/snackbar' },
               ],

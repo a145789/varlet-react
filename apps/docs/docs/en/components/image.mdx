@@ -1,0 +1,54 @@
+# Image
+
+Enhanced image component with sizing, border radius, `object-fit` modes, MD3 ripple feedback, lazy loading, and custom loading/error slots.
+
+## Basic, Radius & Ripple
+
+Control dimensions with `width` and `height`, round corners with `radius`, and enable interactive feedback with `ripple`:
+
+```tsx file="../../../demos/image/basic.tsx"
+```
+
+## Object Fit Modes
+
+Choose how the image fits inside its container with `fit`: `fill`, `contain`, `cover`, `none`, or `scale-down`:
+
+```tsx file="../../../demos/image/fit.tsx"
+```
+
+## Lazy Loading
+
+Set `lazy` to defer loading until the image enters the viewport via `IntersectionObserver` and native `loading="lazy"`:
+
+```tsx file="../../../demos/image/lazy.tsx"
+```
+
+## Loading & Error Slots
+
+Customize the loading and error states with `loadingSlot` and `errorSlot`:
+
+```tsx file="../../../demos/image/slots.tsx"
+```
+
+## API
+
+### Image Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `src` | Image source URL | `string` | - |
+| `alt` | Alternative text | `string` | - |
+| `width` | Container width | `number \| string` | - |
+| `height` | Container height | `number \| string` | - |
+| `radius` | Border radius | `number \| string` | - |
+| `fit` | CSS `object-fit` mode | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'fill'` |
+| `lazy` | Enable lazy loading via `IntersectionObserver` | `boolean` | `false` |
+| `ripple` | Enable MD3 ripple effect | `boolean` | `false` |
+| `block` | Render container as block-level element | `boolean` | `true` |
+| `loadingSlot` | Custom content displayed while loading | `ReactNode` | - |
+| `errorSlot` | Custom content displayed on load error | `ReactNode` | - |
+| `onLoad` | Image load event handler | `ReactEventHandler<HTMLImageElement>` | - |
+| `onError` | Image error event handler | `ReactEventHandler<HTMLImageElement>` | - |
+| `className` | Custom root class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?: string; img?: string }` | - |
+| `ref` | Native React 19 ref to the `<img>` element | `Ref<HTMLImageElement>` | - |

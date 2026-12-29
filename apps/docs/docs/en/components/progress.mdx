@@ -1,0 +1,51 @@
+# Progress
+
+Progress indicators communicate the status of an ongoing process in linear or circular form, built on `@base-ui/react/progress`.
+
+## Linear Progress
+
+Display determinate completion percentage with `value` and show the numeric percentage with `label`:
+
+```tsx file="../../../demos/progress/basic.tsx"
+```
+
+## Colors & Track
+
+Use any semantic color (`default`, `primary`, `info`, `success`, `warning`, `danger`) or a custom CSS color string. Customize track appearance with `trackColor`, `track`, and `lineWidth`:
+
+```tsx file="../../../demos/progress/colors-and-track.tsx"
+```
+
+## Indeterminate
+
+Set `indeterminate` for ongoing operations with unknown duration in either `linear` or `circle` mode:
+
+```tsx file="../../../demos/progress/indeterminate.tsx"
+```
+
+## Circle Mode
+
+Set `mode="circle"` to render a crisp SVG progress ring with optional centered `label` or custom `children`:
+
+```tsx file="../../../demos/progress/circle.tsx"
+```
+
+## API
+
+### Progress Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Determinate progress value (`0`–`100`) | `number` | `0` |
+| `mode` | Display mode | `'linear' \| 'circle'` | `'linear'` |
+| `indeterminate` | Enable indeterminate loading animation | `boolean` | `false` |
+| `color` | Semantic color token or custom CSS color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger' \| (string & {})` | `'primary'` |
+| `trackColor` | Custom track background/stroke color | `string` | - |
+| `track` | Whether to display the track | `boolean` | `true` |
+| `lineWidth` | Bar height or circle stroke width (px) | `number` | `4` |
+| `size` | Diameter in pixels for `circle` mode | `number` | `40` |
+| `label` | Display percentage label | `boolean` | `false` |
+| `children` | Custom centered label content | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?: string; track?: string; indicator?: string; label?: string }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

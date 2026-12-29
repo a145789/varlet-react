@@ -1,0 +1,41 @@
+# Overlay
+
+Overlay renders a full-viewport dimmed backdrop via a portal to emphasize foreground content, with optional scroll locking and click-to-dismiss behavior.
+
+## Basic Overlay
+
+Control visibility with `open` / `onOpenChange`. Clicking the backdrop closes the overlay by default:
+
+```tsx file="../../../demos/overlay/basic.tsx"
+```
+
+## Embedded Content
+
+Render custom content inside `<Overlay>`. Clicks on child content stop propagation so only backdrop clicks dismiss the overlay:
+
+```tsx file="../../../demos/overlay/content.tsx"
+```
+
+## Close, Scroll Lock & zIndex
+
+Disable backdrop dismissal with `closeOnClick={false}`, unlock background scroll with `lockScroll={false}`, or customize stacking order with `zIndex`:
+
+```tsx file="../../../demos/overlay/options.tsx"
+```
+
+## API
+
+### Overlay Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `open` | Controlled visibility state | `boolean` | - |
+| `defaultOpen` | Initial uncontrolled visibility state | `boolean` | `false` |
+| `onOpenChange` | Visibility change callback | `(open: boolean) => void` | - |
+| `zIndex` | Stacking order (`z-index`) | `number` | `1000` |
+| `lockScroll` | Lock body scrolling while open | `boolean` | `true` |
+| `closeOnClick` | Close when clicking the backdrop | `boolean` | `true` |
+| `children` | Foreground content rendered inside the overlay | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `style` | Inline root styles | `CSSProperties` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

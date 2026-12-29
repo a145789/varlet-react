@@ -1,0 +1,63 @@
+# ActionSheet
+
+A bottom-anchored menu sheet built on `Popup` for presenting contextual actions. Supports both declarative `<ActionSheet>` and imperative `actionSheet.open()`.
+
+## Basic Usage
+
+Provide `actions` and control visibility with `open` / `onOpenChange`:
+
+```tsx file="../../../demos/action-sheet/basic.tsx"
+```
+
+## Icons, Colors & Disabled
+
+Each action supports `icon`, `color`, and `disabled`. Customize the cancel button with `cancelButtonText` or prevent auto-closing with `closeOnClickAction={false}`:
+
+```tsx file="../../../demos/action-sheet/icons-and-states.tsx"
+```
+
+## Imperative API
+
+Call lowercase `actionSheet.open(options)` to launch an action sheet programmatically and await the chosen `ActionSheetAction` or `'close'`. Pass `title={null}` to hide the default locale title:
+
+```tsx file="../../../demos/action-sheet/imperative.tsx"
+```
+
+## API
+
+### ActionSheet Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `open` | Controlled open state | `boolean` | - |
+| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
+| `onOpenChange` | Open state change callback | `(open: boolean) => void` | - |
+| `title` | Sheet title (`null` hides it) | `ReactNode` | Locale default |
+| `actions` | List of selectable action items | `readonly ActionSheetAction[]` | `[]` |
+| `onSelect` | Fired when an enabled action is clicked | `(action: ActionSheetAction, index: number) => void` | - |
+| `cancelButton` | Show cancel button at the bottom | `boolean` | `true` |
+| `cancelButtonText` | Cancel button text | `ReactNode` | Locale default |
+| `closeOnClickAction` | Close sheet after selecting an action | `boolean` | `true` |
+| `closeOnClickOverlay` | Close when clicking the backdrop | `boolean` | `true` |
+| `closeOnEscape` | Close when pressing Escape | `boolean` | `true` |
+| `safeArea` | Apply mobile safe-area inset padding | `boolean` | `true` |
+| `className` | Custom root class name | `string` | - |
+| `classNames` | Slot class overrides | `{ backdrop?, popup?, title?, action?, cancelButton? }` | - |
+
+### ActionSheetAction
+
+| Field | Description | Type | Default |
+| --- | --- | --- | --- |
+| `name` | Action label | `ReactNode` | - |
+| `key` | Optional unique identifier | `string \| number` | - |
+| `icon` | Leading icon slot | `ReactNode` | - |
+| `color` | Custom text/icon color | `string` | - |
+| `disabled` | Disable interaction | `boolean` | `false` |
+| `className` | Custom item class name | `string` | - |
+
+### Imperative API
+
+| Method | Description | Return Type |
+| --- | --- | --- |
+| `actionSheet.open(options)` | Open an action sheet imperatively | `Promise<ActionSheetAction \| 'close'>` |
+| `actionSheet.close()` | Close the active imperative action sheet | `void` |

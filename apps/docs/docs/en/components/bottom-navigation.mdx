@@ -1,0 +1,56 @@
+# BottomNavigation
+
+A Material Design 3 bottom navigation bar composed with the namespace API: `BottomNavigation.Root` and `BottomNavigation.Item`.
+
+## Basic Navigation
+
+Supports both controlled (`value` / `onValueChange`) and uncontrolled (`defaultValue`) modes with MD3 active pill indicators and ripple feedback:
+
+```tsx file="../../../demos/bottom-navigation/basic.tsx"
+```
+
+## Badges & Disabled State
+
+Pass `true` for a dot badge or a number/node to `badge` on `BottomNavigation.Item`. Use `disabled` to prevent selection:
+
+```tsx file="../../../demos/bottom-navigation/badge-and-disabled.tsx"
+```
+
+## Border, Elevation & FAB
+
+Toggle top borders with `border`, apply shadow depth with `elevation`, or place a floating action button via `fab`:
+
+```tsx file="../../../demos/bottom-navigation/style-and-fab.tsx"
+```
+
+## API
+
+### BottomNavigation.Root Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled active item value | `string \| number` | - |
+| `defaultValue` | Initial uncontrolled active value | `string \| number` | - |
+| `onValueChange` | Active item change callback | `(value: string \| number) => void` | - |
+| `fixed` | Fixed positioning at the bottom | `boolean` | `false` |
+| `border` | Show top border | `boolean` | `false` |
+| `safeArea` | Add bottom safe-area inset padding | `boolean` | `false` |
+| `elevation` | Shadow level (`true` maps to level `3`) | `boolean \| number` | `false` |
+| `zIndex` | Stacking order (`z-index`) | `number` | - |
+| `fab` | Floating action button slot | `ReactNode` | - |
+| `children` | `BottomNavigation.Item` elements | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
+
+### BottomNavigation.Item Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Unique item identifier | `string \| number` | - |
+| `label` | Item label text or node | `ReactNode` | - |
+| `icon` | Item icon slot | `ReactNode` | - |
+| `badge` | Dot (`true`), count (`number`), or custom badge node | `ReactNode \| boolean \| number` | - |
+| `disabled` | Disable item interaction | `boolean` | `false` |
+| `children` | Custom item content | `ReactNode` | - |
+| `className` | Custom item class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |

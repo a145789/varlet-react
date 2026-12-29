@@ -1,0 +1,41 @@
+# Overlay 遮罩层
+
+通过 Portal 渲染全屏半透明遮罩层，用于强调前景内容，支持背景滚动锁定与点击关闭控制。
+
+## 基础用法
+
+通过 `open` / `onOpenChange` 控制显隐，默认点击遮罩层可关闭：
+
+```tsx file="../../../demos/overlay/basic.tsx"
+```
+
+## 嵌入内容
+
+在 `<Overlay>` 内部渲染自定义内容，点击子内容会阻止事件冒泡，避免误触关闭：
+
+```tsx file="../../../demos/overlay/content.tsx"
+```
+
+## 点击关闭、滚动锁定与层级
+
+设置 `closeOnClick={false}` 禁用点击关闭，设置 `lockScroll={false}` 解除页面滚动锁定，或通过 `zIndex` 调整层级：
+
+```tsx file="../../../demos/overlay/options.tsx"
+```
+
+## API
+
+### Overlay Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `open` | 受控显示状态 | `boolean` | - |
+| `defaultOpen` | 非受控初始显示状态 | `boolean` | `false` |
+| `onOpenChange` | 显示状态变化回调 | `(open: boolean) => void` | - |
+| `zIndex` | 层级（`z-index`） | `number` | `1000` |
+| `lockScroll` | 打开时是否锁定页面滚动 | `boolean` | `true` |
+| `closeOnClick` | 点击遮罩是否关闭 | `boolean` | `true` |
+| `children` | 遮罩层内部前景内容 | `ReactNode` | - |
+| `className` | 自定义根节点类名 | `string` | - |
+| `style` | 内联样式 | `CSSProperties` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |

@@ -1,0 +1,63 @@
+# ActionSheet 动作面板
+
+基于 `Popup` 封装的底部弹出动作面板，同时支持声明式 `<ActionSheet>` 与命令式 `actionSheet.open()` 调用。
+
+## 基础用法
+
+传入 `actions` 并通过 `open` / `onOpenChange` 控制显示状态：
+
+```tsx file="../../../demos/action-sheet/basic.tsx"
+```
+
+## 图标、颜色与禁用
+
+每项动作支持配置 `icon`、`color` 与 `disabled`，也可通过 `cancelButtonText` 自定义取消文案或设置 `closeOnClickAction={false}` 手动控制关闭：
+
+```tsx file="../../../demos/action-sheet/icons-and-states.tsx"
+```
+
+## 命令式调用
+
+调用小写 `actionSheet.open(options)` 可通过 Promise 获取用户选择的 `ActionSheetAction` 或 `'close'`；传入 `title={null}` 可隐藏默认标题：
+
+```tsx file="../../../demos/action-sheet/imperative.tsx"
+```
+
+## API
+
+### ActionSheet Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `open` | 受控显示状态 | `boolean` | - |
+| `defaultOpen` | 非受控初始显示状态 | `boolean` | `false` |
+| `onOpenChange` | 显示状态变化回调 | `(open: boolean) => void` | - |
+| `title` | 标题（传 `null` 隐藏） | `ReactNode` | 语言包默认 |
+| `actions` | 动作选项列表 | `readonly ActionSheetAction[]` | `[]` |
+| `onSelect` | 点击可用选项时触发 | `(action: ActionSheetAction, index: number) => void` | - |
+| `cancelButton` | 是否显示取消按钮 | `boolean` | `true` |
+| `cancelButtonText` | 取消按钮文案 | `ReactNode` | 语言包默认 |
+| `closeOnClickAction` | 选择动作后是否自动关闭 | `boolean` | `true` |
+| `closeOnClickOverlay` | 点击遮罩是否关闭 | `boolean` | `true` |
+| `closeOnEscape` | 按下 Esc 键是否关闭 | `boolean` | `true` |
+| `safeArea` | 是否开启底部安全区域内边距 | `boolean` | `true` |
+| `className` | 自定义根节点类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ backdrop?, popup?, title?, action?, cancelButton? }` | - |
+
+### ActionSheetAction
+
+| 字段 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `name` | 动作文案或节点 | `ReactNode` | - |
+| `key` | 可选唯一标识 | `string \| number` | - |
+| `icon` | 左侧图标插槽 | `ReactNode` | - |
+| `color` | 自定义文字/图标颜色 | `string` | - |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `className` | 自定义选项类名 | `string` | - |
+
+### 命令式 API
+
+| 方法 | 说明 | 返回值 |
+| --- | --- | --- |
+| `actionSheet.open(options)` | 命令式打开动作面板 | `Promise<ActionSheetAction \| 'close'>` |
+| `actionSheet.close()` | 关闭当前命令式动作面板 | `void` |

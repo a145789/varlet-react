@@ -1,0 +1,45 @@
+# Skeleton
+
+Skeleton displays placeholder shapes while content is loading, keeping layout stable and reducing perceived wait time.
+
+## Basic & Rows
+
+Show a title and multiple content rows, control row widths with `rowsWidth`, and disable pulse animation with `animated={false}`:
+
+```tsx file="../../../demos/skeleton/basic.tsx"
+```
+
+## Avatar & Card
+
+Enable `avatar` or `card` placeholders and adjust their dimensions with `avatarSize` and `cardHeight`:
+
+```tsx file="../../../demos/skeleton/avatar-and-card.tsx"
+```
+
+## Toggle Loading State
+
+Wrap real content as `children` and toggle `loading` to switch smoothly from placeholders to loaded content:
+
+```tsx file="../../../demos/skeleton/loading-toggle.tsx"
+```
+
+## API
+
+### Skeleton Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `loading` | Show skeleton placeholders instead of `children` | `boolean` | `true` |
+| `title` | Show title placeholder bar | `boolean` | `false` |
+| `titleWidth` | Width of the title placeholder | `number \| string` | `'50%'` |
+| `card` | Show card placeholder block | `boolean` | `false` |
+| `cardHeight` | Height of the card placeholder | `number \| string` | `160` |
+| `avatar` | Show circular avatar placeholder | `boolean` | `false` |
+| `avatarSize` | Diameter of the avatar placeholder | `number \| string` | `34` |
+| `rows` | Number of content row placeholders | `number` | `3` |
+| `rowsWidth` | Custom width for each row placeholder | `readonly (number \| string)[]` | - |
+| `fullscreen` | Render a fullscreen skeleton placeholder | `boolean` | `false` |
+| `animated` | Enable pulse animation | `boolean` | `true` |
+| `children` | Real content rendered when `loading` is `false` | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

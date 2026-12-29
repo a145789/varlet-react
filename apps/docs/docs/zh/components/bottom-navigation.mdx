@@ -1,0 +1,56 @@
+# BottomNavigation 底部导航栏
+
+遵循 Material Design 3 规范的底部导航栏，采用命名空间风格组合：`BottomNavigation.Root` 与 `BottomNavigation.Item`。
+
+## 基础用法
+
+支持受控（`value` / `onValueChange`）与非受控（`defaultValue`）模式，自带 MD3 胶囊激活态与水波纹反馈：
+
+```tsx file="../../../demos/bottom-navigation/basic.tsx"
+```
+
+## 徽标与禁用态
+
+向 `BottomNavigation.Item` 的 `badge` 传入 `true` 显示红点，或传入数字/自定义节点；通过 `disabled` 禁用选项：
+
+```tsx file="../../../demos/bottom-navigation/badge-and-disabled.tsx"
+```
+
+## 边框、阴影与悬浮按钮
+
+通过 `border` 显示顶部分割线，通过 `elevation` 调整阴影海拔，通过 `fab` 插入悬浮操作按钮：
+
+```tsx file="../../../demos/bottom-navigation/style-and-fab.tsx"
+```
+
+## API
+
+### BottomNavigation.Root Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 受控当前激活项的值 | `string \| number` | - |
+| `defaultValue` | 非受控默认激活项的值 | `string \| number` | - |
+| `onValueChange` | 激活项变化回调 | `(value: string \| number) => void` | - |
+| `fixed` | 是否固定在底部 | `boolean` | `false` |
+| `border` | 是否显示顶部边框 | `boolean` | `false` |
+| `safeArea` | 是否开启底部安全区域内边距 | `boolean` | `false` |
+| `elevation` | 阴影海拔等级（`true` 对应等级 `3`） | `boolean \| number` | `false` |
+| `zIndex` | 层级（`z-index`） | `number` | - |
+| `fab` | 悬浮按钮插槽 | `ReactNode` | - |
+| `children` | `BottomNavigation.Item` 子项 | `ReactNode` | - |
+| `className` | 自定义根节点类名 | `string` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLElement>` | - |
+
+### BottomNavigation.Item Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 唯一标识 | `string \| number` | - |
+| `label` | 标签文案或节点 | `ReactNode` | - |
+| `icon` | 图标插槽 | `ReactNode` | - |
+| `badge` | 红点（`true`）、数字或自定义徽标节点 | `ReactNode \| boolean \| number` | - |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `children` | 自定义选项内容 | `ReactNode` | - |
+| `className` | 自定义选项类名 | `string` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLButtonElement>` | - |

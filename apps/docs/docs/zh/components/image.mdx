@@ -1,0 +1,54 @@
+# Image 图片
+
+增强型图片组件，支持尺寸、圆角、`object-fit` 填充模式、MD3 水波纹反馈、懒加载以及自定义加载中/失败插槽。
+
+## 基础用法、圆角与水波纹
+
+通过 `width`、`height` 控制尺寸，`radius` 设置圆角，开启 `ripple` 获得点击水波纹反馈：
+
+```tsx file="../../../demos/image/basic.tsx"
+```
+
+## 填充模式
+
+通过 `fit` 设置图片在容器中的适配方式：`fill`、`contain`、`cover`、`none`、`scale-down`：
+
+```tsx file="../../../demos/image/fit.tsx"
+```
+
+## 懒加载
+
+开启 `lazy` 后结合 `IntersectionObserver` 与原生 `loading="lazy"` 实现视口懒加载：
+
+```tsx file="../../../demos/image/lazy.tsx"
+```
+
+## 加载与失败插槽
+
+通过 `loadingSlot` 与 `errorSlot` 自定义加载中和加载失败时的展示内容：
+
+```tsx file="../../../demos/image/slots.tsx"
+```
+
+## API
+
+### Image Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `src` | 图片地址 | `string` | - |
+| `alt` | 替代文本 | `string` | - |
+| `width` | 容器宽度 | `number \| string` | - |
+| `height` | 容器高度 | `number \| string` | - |
+| `radius` | 圆角大小 | `number \| string` | - |
+| `fit` | CSS `object-fit` 模式 | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'fill'` |
+| `lazy` | 是否开启懒加载 | `boolean` | `false` |
+| `ripple` | 是否开启水波纹效果 | `boolean` | `false` |
+| `block` | 是否以块级容器渲染 | `boolean` | `true` |
+| `loadingSlot` | 加载中自定义内容 | `ReactNode` | - |
+| `errorSlot` | 加载失败自定义内容 | `ReactNode` | - |
+| `onLoad` | 图片加载完成回调 | `ReactEventHandler<HTMLImageElement>` | - |
+| `onError` | 图片加载失败回调 | `ReactEventHandler<HTMLImageElement>` | - |
+| `className` | 自定义根节点类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?: string; img?: string }` | - |
+| `ref` | 指向 `<img>` 元素的原生 React 19 ref | `Ref<HTMLImageElement>` | - |

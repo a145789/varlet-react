@@ -1,0 +1,45 @@
+# Skeleton 骨架屏
+
+在内容加载期间展示占位轮廓，避免页面布局抖动并降低等待感知。
+
+## 基础与段落行数
+
+支持标题与多行内容占位，通过 `rowsWidth` 指定每行宽度，通过 `animated={false}` 关闭脉冲动画：
+
+```tsx file="../../../demos/skeleton/basic.tsx"
+```
+
+## 头像与卡片
+
+开启 `avatar` 或 `card` 占位块，并通过 `avatarSize` 与 `cardHeight` 自定义尺寸：
+
+```tsx file="../../../demos/skeleton/avatar-and-card.tsx"
+```
+
+## 切换加载状态
+
+将真实内容作为 `children` 传入，通过 `loading` 控制骨架屏与真实内容的切换：
+
+```tsx file="../../../demos/skeleton/loading-toggle.tsx"
+```
+
+## API
+
+### Skeleton Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `loading` | 是否显示骨架占位而非 `children` | `boolean` | `true` |
+| `title` | 是否显示标题占位条 | `boolean` | `false` |
+| `titleWidth` | 标题占位条宽度 | `number \| string` | `'50%'` |
+| `card` | 是否显示卡片占位块 | `boolean` | `false` |
+| `cardHeight` | 卡片占位块高度 | `number \| string` | `160` |
+| `avatar` | 是否显示圆形头像占位 | `boolean` | `false` |
+| `avatarSize` | 头像占位直径 | `number \| string` | `34` |
+| `rows` | 内容段落占位行数 | `number` | `3` |
+| `rowsWidth` | 自定义每行宽度 | `readonly (number \| string)[]` | - |
+| `fullscreen` | 是否启用全屏骨架屏 | `boolean` | `false` |
+| `animated` | 是否开启脉冲动画 | `boolean` | `true` |
+| `children` | `loading` 为 `false` 时渲染的真实内容 | `ReactNode` | - |
+| `className` | 自定义根节点类名 | `string` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |

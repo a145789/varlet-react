@@ -1,0 +1,47 @@
+# AppBar 导航栏
+
+遵循 Material Design 3 规范的顶部导航栏，用于展示页面标题与常用操作入口。
+
+## 基础与标题对齐
+
+通过 `left` 与 `right` 配置两侧操作区，通过 `titlePosition` 控制标题 `'left'` 或 `'center'` 对齐：
+
+```tsx file="../../../demos/app-bar/basic.tsx"
+```
+
+## 颜色、圆角与海拔阴影
+
+支持 `default`、`primary`、`surface` 或任意自定义 CSS 颜色/渐变字符串，配合 `textColor`、`round` 与 `elevation` 使用：
+
+```tsx file="../../../demos/app-bar/colors-and-style.tsx"
+```
+
+## 扩展内容与安全区域
+
+通过 `children` 在导航栏下方扩展内容（如 `<Tabs.Root>`），并开启 `safeAreaTop` 适配移动端顶部安全区域：
+
+```tsx file="../../../demos/app-bar/with-content.tsx"
+```
+
+## API
+
+### AppBar Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `title` | 标题内容 | `ReactNode` | - |
+| `titlePosition` | 标题对齐方式 | `'left' \| 'center'` | `'left'` |
+| `left` | 左侧操作区插槽 | `ReactNode` | - |
+| `right` | 右侧操作区插槽 | `ReactNode` | - |
+| `color` | 预设颜色或自定义背景色/渐变 | `'default' \| 'primary' \| 'surface' \| (string & {})` | `'primary'` |
+| `textColor` | 自定义文字与图标颜色 | `string` | - |
+| `elevation` | 阴影海拔等级（`true` 对应等级 `2`） | `boolean \| number` | `true` |
+| `round` | 是否开启底部圆角 | `boolean` | `false` |
+| `fixed` | 是否固定在顶部 | `boolean` | `false` |
+| `sticky` | 是否粘性定位在顶部 | `boolean` | `false` |
+| `safeAreaTop` | 是否开启顶部安全区域内边距 | `boolean` | `false` |
+| `zIndex` | 层级（`z-index`） | `number` | - |
+| `children` | 导航栏下方扩展内容 | `ReactNode` | - |
+| `className` | 自定义根节点类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, left?, title?, right?, content? }` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLElement>` | - |
