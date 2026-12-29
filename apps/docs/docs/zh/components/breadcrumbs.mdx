@@ -1,0 +1,47 @@
+# Breadcrumbs 面包屑
+
+面包屑用于显示当前页面的层级路径，基于无障碍 `<nav aria-label="Breadcrumb"><ol>` 结构实现，支持自定义分隔符、点击事件与禁用态。
+
+## 基础用法
+
+```tsx file="../../../demos/breadcrumbs/basic.tsx"
+```
+
+## 自定义分隔符
+
+支持全局分隔符、单项覆盖以及图标节点分隔符：
+
+```tsx file="../../../demos/breadcrumbs/separator.tsx"
+```
+
+## 点击事件与禁用项
+
+```tsx file="../../../demos/breadcrumbs/events.tsx"
+```
+
+## API
+
+### Breadcrumbs Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `separator` | 默认分隔符内容 | `ReactNode` | `'/'` |
+| `ariaLabel` | `<nav>` 地标的无障碍标签 | `string` | `'Breadcrumb'` |
+| `classNames` | 插槽类名覆盖 `{ list?: string }` | `BreadcrumbsClassNames` | - |
+| `className` | 根节点自定义类名 | `string` | - |
+| `children` | `<Breadcrumb />` 节点 | `ReactNode` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLElement>` | - |
+
+### Breadcrumb Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `separator` | 覆盖父级分隔符 | `ReactNode` | - |
+| `href` | 链接地址（未禁用且非当前项时渲染 `<a>`） | `string` | - |
+| `current` | 标记为当前页（`aria-current="page"`） | `boolean` | `false` |
+| `disabled` | 是否禁用点击 | `boolean` | `false` |
+| `onClick` | 点击回调 | `(event: MouseEvent<HTMLElement>) => void` | - |
+| `classNames` | 插槽类名覆盖 `{ content?: string; separator?: string }` | `BreadcrumbClassNames` | - |
+| `className` | `<li>` 自定义类名 | `string` | - |
+| `children` | 标签内容 | `ReactNode` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLLIElement>` | - |

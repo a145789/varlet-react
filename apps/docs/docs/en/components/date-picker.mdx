@@ -1,0 +1,29 @@
+# DatePicker
+
+A Material Design 3 calendar date picker supporting `date`, `month`, and `year` views, single/multiple/range selection, min/max constraints, `allowedDates`, and full localization.
+
+## Basic Usage
+
+```tsx file="../../../demos/date-picker/basic.tsx"
+```
+
+## API
+
+### DatePicker Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `type` | Granularity mode | `'date' \| 'month' \| 'year'` | `'date'` |
+| `value` | Controlled ISO value | `string \| string[]` | - |
+| `defaultValue` | Initial uncontrolled value | `string \| string[]` | - |
+| `onValueChange` | Value change callback | `(value: string \| string[]) => void` | - |
+| `multiple` | Enable multiple selection | `boolean` | `false` |
+| `range` | Enable range selection | `boolean` | `false` |
+| `min` | Minimum selectable ISO date | `string` | - |
+| `max` | Maximum selectable ISO date | `string` | - |
+| `allowedDates` | Custom allow predicate | `(date: string) => boolean` | - |
+| `firstDayOfWeek` | Week start day (`0` = Sun) | `number` | `0` |
+| `showTitle` | Show colored MD3 header | `boolean` | `true` |
+| `readonly` | Disable selection changes | `boolean` | `false` |
+| `elevation` | Elevation shadow level | `boolean \| number \| string` | `true` |
+| `actions` | Optional footer actions | `ReactNode` | - |

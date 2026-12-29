@@ -1,0 +1,36 @@
+# ShimmerText
+
+Animated gradient shimmer text powered by a hoisted CSS keyframe, respecting `prefers-reduced-motion` and the MD3 6-color semantic palette.
+
+## Basic Usage
+
+```tsx file="../../../demos/shimmer-text/basic.tsx"
+```
+
+## Semantic Colors
+
+Supports `default`, `primary`, `info`, `success`, `warning`, `danger`, or any custom CSS color:
+
+```tsx file="../../../demos/shimmer-text/colors.tsx"
+```
+
+## Duration & Disabled
+
+```tsx file="../../../demos/shimmer-text/controls.tsx"
+```
+
+## API
+
+### ShimmerText Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `color` | Base text color (semantic token or CSS color) | `ShimmerTextColor \| string` | `'default'` |
+| `shimmerColor` | Highlight sweep color | `string` | `color-mix(in srgb, var(--color-surface) 88%, white)` |
+| `duration` | Cycle duration (numbers are seconds) | `number \| string` | `2` |
+| `spread` | Gradient highlight width | `number \| string` | `'200%'` |
+| `disabled` | Disable shimmer animation | `boolean` | `false` |
+| `className` | Custom class name | `string` | - |
+| `style` | Inline styles | `CSSProperties` | - |
+| `children` | Text content | `ReactNode` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLSpanElement>` | - |

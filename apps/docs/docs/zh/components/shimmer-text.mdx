@@ -1,0 +1,36 @@
+# ShimmerText 流光文字
+
+使用平滑 CSS 关键帧实现的流光渐变文字效果，遵循 `prefers-reduced-motion` 并内置 MD3 6 色语义体系。
+
+## 基础用法
+
+```tsx file="../../../demos/shimmer-text/basic.tsx"
+```
+
+## 语义色彩
+
+支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 及任意自定义 CSS 颜色：
+
+```tsx file="../../../demos/shimmer-text/colors.tsx"
+```
+
+## 速度控制与禁用
+
+```tsx file="../../../demos/shimmer-text/controls.tsx"
+```
+
+## API
+
+### ShimmerText Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `color` | 基础文字颜色（语义色或 CSS 颜色） | `ShimmerTextColor \| string` | `'default'` |
+| `shimmerColor` | 高光扫描颜色 | `string` | `color-mix(in srgb, var(--color-surface) 88%, white)` |
+| `duration` | 单次流光周期（数字单位为秒） | `number \| string` | `2` |
+| `spread` | 高光渐变宽度 | `number \| string` | `'200%'` |
+| `disabled` | 是否禁用流光动画 | `boolean` | `false` |
+| `className` | 自定义类名 | `string` | - |
+| `style` | 内联样式 | `CSSProperties` | - |
+| `children` | 文字内容 | `ReactNode` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLSpanElement>` | - |

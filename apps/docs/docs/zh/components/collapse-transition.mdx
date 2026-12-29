@@ -1,0 +1,27 @@
+# CollapseTransition 折叠过渡
+
+基于 `@base-ui/react/collapsible` 封装的平滑高度与透明度折叠过渡容器。
+
+## 基础用法
+
+支持 Varlet 风格的 `expand` 或 Base UI 风格的 `open` 属性控制展开状态：
+
+```tsx file="../../../demos/collapse-transition/basic.tsx"
+```
+
+## API
+
+### CollapseTransition Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `open` | 受控展开状态（优先级高于 `expand`） | `boolean` | - |
+| `expand` | 受控展开状态（Varlet 别名） | `boolean` | - |
+| `defaultOpen` | 非受控初始展开状态 | `boolean` | `false` |
+| `onOpenChange` | 展开状态变化回调 | `(open: boolean) => void` | - |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `keepMounted` | 收起时是否保留 DOM 挂载 | `boolean` | `false` |
+| `className` | 根节点自定义类名 | `string` | - |
+| `panelClassName` | 面板节点自定义类名 | `string` | - |
+| `style` | 根节点内联样式 | `CSSProperties` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

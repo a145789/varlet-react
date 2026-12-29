@@ -1,0 +1,32 @@
+# Pagination 分页
+
+用于长列表或表格的数据分页导航，支持标准页码、简洁模式、每页条数切换、快速跳转及国际化文案。
+
+## 基础用法
+
+```tsx file="../../../demos/pagination/basic.tsx"
+```
+
+## API
+
+### Pagination Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `current` | 受控当前页码 | `number` | - |
+| `defaultCurrent` | 非受控初始页码 | `number` | `1` |
+| `onCurrentChange` | 页码变化回调 | `(current: number) => void` | - |
+| `size` | 受控每页条数 | `number` | - |
+| `defaultSize` | 非受控每页条数 | `number` | `10` |
+| `onSizeChange` | 每页条数变化回调 | `(size: number) => void` | - |
+| `total` | 数据总条数 | `number` | `0` |
+| `onChange` | 页码或每页条数变化回调 | `(current: number, size: number) => void` | - |
+| `maxPagerCount` | 最大可见页码按钮数 | `number` | `5` |
+| `showSizeChanger` | 显示每页条数选择器 | `boolean` | `false` |
+| `showQuickJumper` | 显示快速跳转输入框 | `boolean` | `false` |
+| `simple` | 开启简洁移动端模式 | `boolean` | `false` |
+| `showTotal` | 总条数渲染函数 | `(total: number, range: readonly [number, number]) => ReactNode` | - |
+| `sizeOption` | 可选每页条数列表 | `readonly number[]` | `[10, 20, 50, 100]` |
+| `disabled` | 禁用分页控件 | `boolean` | `false` |
+| `elevation` | 阴影层级 | `boolean \| number` | `false` |
+| `classNames` | 插槽自定义类名 | `PaginationClassNames` | - |

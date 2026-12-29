@@ -1,0 +1,47 @@
+# SegmentedButtons 分段按钮
+
+基于 `@base-ui/react/toggle-group` 与 `@base-ui/react/toggle` 封装的 Material Design 3 分段按钮组，支持单选/多选、选中态内联勾选图标与波纹反馈。
+
+## 单选与多选
+
+默认单选模式，`multiple` 开启多选模式：
+
+```tsx file="../../../demos/segmented-buttons/basic.tsx"
+```
+
+## 尺寸、颜色与垂直方向
+
+支持 6 种语义色彩、`small` / `normal` / `large` 尺寸与 `horizontal` / `vertical` 排列方向：
+
+```tsx file="../../../demos/segmented-buttons/variants.tsx"
+```
+
+## API
+
+### SegmentedButtons Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 受控选中值 | `string \| string[]` | - |
+| `defaultValue` | 非受控初始值 | `string \| string[]` | - |
+| `onValueChange` | 选中值变化回调 | `(value: string \| string[]) => void` | - |
+| `multiple` | 是否多选 | `boolean` | `false` |
+| `color` | 语义色彩 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `size` | 尺寸预设 | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `direction` | 排列方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `disabled` | 是否整体禁用（可继承 `Form`） | `boolean` | `false` |
+| `loopFocus` | 方向键是否循环聚焦 | `boolean` | `true` |
+| `showCheckIcon` | 选中时是否显示勾选图标 | `boolean` | `true` |
+| `className` | 根元素自定义类名 | `string` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+
+### SegmentedButton Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 唯一标识 | `string` | - |
+| `disabled` | 是否禁用当前按钮 | `boolean` | `false` |
+| `icon` | 前置图标插槽 | `ReactNode` | - |
+| `showCheckIcon` | 覆盖分组的勾选图标开关 | `boolean` | - |
+| `className` | 按钮自定义类名 | `string` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |

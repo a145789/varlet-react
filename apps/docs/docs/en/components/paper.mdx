@@ -1,0 +1,44 @@
+# Paper
+
+`Paper` is a Material Design 3 surface container supporting elevation shadows, dimensions/radius, hover/active state layers, and `useRipple`.
+
+## Elevation & Shapes
+
+```tsx file="../../../demos/paper/basic.tsx"
+```
+
+## Variants & Container
+
+```tsx file="../../../demos/paper/variants.tsx"
+```
+
+## Interactions
+
+Combine `ripple`, `hoverable`, and `active` for interactive MD3 surfaces:
+
+```tsx file="../../../demos/paper/interactions.tsx"
+```
+
+## API
+
+### Paper Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `elevation` | Elevation shadow level (`0`–`24`) | `boolean \| number \| string` | `false` |
+| `variant` | Surface visual variant | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
+| `surface` | Surface tone level | `'default' \| 'low'` | `'default'` |
+| `round` | Pill/circle border radius | `boolean` | `false` |
+| `radius` | Custom border radius | `number \| string` | - |
+| `width` | Width | `number \| string` | - |
+| `height` | Height | `number \| string` | - |
+| `inline` | Render as `inline-flex` | `boolean` | `false` |
+| `ripple` | Enable ripple effect via `useRipple` | `boolean \| PaperRippleOptions` | `false` |
+| `hoverable` | Enable hover state layer via `useHover` | `boolean \| PaperHoverableOptions` | `false` |
+| `active` | Show active overlay tint | `boolean \| PaperActiveOptions` | `false` |
+| `disabled` | Disable interaction | `boolean` | `false` |
+| `onClick` | Click callback | `(event: MouseEvent<HTMLDivElement>) => void` | - |
+| `className` | Custom class name | `string` | - |
+| `style` | Inline styles | `CSSProperties` | - |
+| `children` | Surface content | `ReactNode` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

@@ -2,6 +2,9 @@ import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { ActionSheetHost } from '../components/action-sheet/action-sheet-store'
 import { DialogHost } from '../components/dialog/dialog-store'
+import { ImagePreviewHost } from '../components/image-preview/image-preview-store'
+import { LoadingBarHost } from '../components/loading-bar/loading-bar-store'
+import { PickerHost } from '../components/picker/picker-store'
 import { SnackbarHost } from '../components/snackbar/snackbar-store'
 import { zhCN } from '../locale/zh-CN'
 import type { VarletLocale } from '../locale/types'
@@ -144,6 +147,9 @@ export function VarletProvider({
         <DialogHost />
         <SnackbarHost />
         <ActionSheetHost />
+        <ImagePreviewHost />
+        <LoadingBarHost />
+        <PickerHost />
       </div>
     </VarletContext>
   )

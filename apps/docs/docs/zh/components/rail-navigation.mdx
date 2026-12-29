@@ -1,0 +1,40 @@
+# RailNavigation 侧边导航栏
+
+遵循 Material Design 3 规范的垂直导航栏，支持紧凑与展开模式、选中图标切换、徽标提示及顶部/底部插槽。
+
+## 基础用法
+
+支持受控（`value` / `onValueChange`）与非受控（`defaultValue`）模式，通过 `expanded` 在紧凑与展开宽度间平滑切换：
+
+```tsx file="../../../demos/rail-navigation/basic.tsx"
+```
+
+## API
+
+### RailNavigation Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 受控当前激活项值 | `string \| number` | - |
+| `defaultValue` | 非受控默认激活项值 | `string \| number` | - |
+| `onValueChange` | 激活项变化回调 | `(value: string \| number) => void` | - |
+| `expanded` | 是否展开为横向标签模式 | `boolean` | `false` |
+| `showLabel` | 是否显示文字标签 | `boolean` | `true` |
+| `ripple` | 是否启用水波纹反馈 | `boolean` | `true` |
+| `border` | 是否显示右侧分割线 | `boolean` | `false` |
+| `safeArea` | 是否开启安全区域内边距 | `boolean` | `false` |
+| `start` | 顶部插槽内容 | `ReactNode` | - |
+| `end` | 底部插槽内容 | `ReactNode` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLElement>` | - |
+
+### RailNavigationItem Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 唯一标识 | `string \| number` | - |
+| `label` | 标签文本或节点 | `ReactNode` | - |
+| `icon` | 默认图标 | `ReactNode` | - |
+| `activeIcon` | 激活态图标 | `ReactNode` | - |
+| `badge` | 红点（`true`）、数字或自定义徽标 | `ReactNode \| boolean \| number` | - |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `ref` | 原生 React 19 ref | `Ref<HTMLButtonElement>` | - |

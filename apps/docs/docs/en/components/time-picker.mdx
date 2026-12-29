@@ -1,0 +1,27 @@
+# TimePicker
+
+A Material Design 3 analog clock face time picker supporting `ampm` and `24hr` formats, optional seconds, drag or click selection, min/max bounds, and `allowedTime` filters.
+
+## Basic Usage
+
+```tsx file="../../../demos/time-picker/basic.tsx"
+```
+
+## API
+
+### TimePicker Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `format` | Clock hour format | `'ampm' \| '24hr'` | `'ampm'` |
+| `useSeconds` | Enable seconds selection | `boolean` | `false` |
+| `value` | Controlled time string (`HH:mm` or `HH:mm:ss`) | `string` | - |
+| `defaultValue` | Initial uncontrolled value | `string` | `'00:00'` |
+| `onValueChange` | Value change callback | `(value: string) => void` | - |
+| `min` | Minimum selectable time | `string` | - |
+| `max` | Maximum selectable time | `string` | - |
+| `allowedTime` | Per-unit allow predicates | `{ hours?, minutes?, seconds? }` | - |
+| `showTitle` | Show colored MD3 header | `boolean` | `true` |
+| `readonly` | Disable time changes | `boolean` | `false` |
+| `elevation` | Elevation shadow level | `boolean \| number \| string` | `true` |
+| `actions` | Optional footer actions | `ReactNode` | - |

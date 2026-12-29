@@ -1,0 +1,47 @@
+# Layout (Row / Col)
+
+A 24-column responsive flexbox grid built with static Tailwind CSS v4 breakpoint utilities for SSR-safe layout.
+
+## Basic Grid & Gutter
+
+Use `span` for column width, `offset` for left spacing, and `gutter` for single-axis or `[horizontal, vertical]` gaps:
+
+```tsx file="../../../demos/layout/basic.tsx"
+```
+
+## Responsive Breakpoints & Alignment
+
+Configure `xs` / `sm` / `md` / `lg` / `xl` breakpoints alongside `justify` and `align`:
+
+```tsx file="../../../demos/layout/responsive.tsx"
+```
+
+## API
+
+### Row Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `gutter` | Column spacing (`x` or `[x, y]`) | `number \| string \| readonly [number \| string, number \| string]` | `0` |
+| `justify` | Main-axis justification | `'start' \| 'end' \| 'center' \| 'space-between' \| 'space-around' \| 'flex-start' \| 'flex-end'` | `'flex-start'` |
+| `align` | Cross-axis alignment | `'start' \| 'end' \| 'center' \| 'stretch' \| 'baseline' \| 'flex-start' \| 'flex-end'` | `'flex-start'` |
+| `wrap` | Whether columns wrap onto new rows | `boolean` | `true` |
+| `onClick` | Click event handler | `MouseEventHandler<HTMLDivElement>` | - |
+| `className` | Custom class name | `string` | - |
+| `style` | Inline styles | `CSSProperties` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+
+### Col Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `span` | Columns spanned out of 24 (`0` hides the column) | `number \| string` | `24` |
+| `offset` | Columns shifted from the left (0–24) | `number \| string` | `0` |
+| `direction` | Inner flex direction | `'row' \| 'column'` | `'row'` |
+| `justify` | Inner main-axis justification | `ColJustify` | - |
+| `align` | Inner cross-axis alignment | `ColAlign` | - |
+| `xs` / `sm` / `md` / `lg` / `xl` | Responsive span or `{ span, offset }` descriptor | `ColBreakpoint` | - |
+| `onClick` | Click event handler | `MouseEventHandler<HTMLDivElement>` | - |
+| `className` | Custom class name | `string` | - |
+| `style` | Inline styles | `CSSProperties` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

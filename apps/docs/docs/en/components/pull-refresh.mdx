@@ -1,0 +1,26 @@
+# PullRefresh
+
+A native Pointer Events pull-to-refresh container using GPU `translate3d`, built-in inline SVG arrow/spinner/check icons, and configurable status copy.
+
+## Basic Usage
+
+```tsx file="../../../demos/pull-refresh/basic.tsx"
+```
+
+## API
+
+### PullRefresh Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `refreshing` | Controlled refreshing state (`true` -> `false` shows success state) | `boolean` | `false` |
+| `onRefresh` | Fired when pulled past threshold and released | `() => void` | - |
+| `disabled` | Disables pull-to-refresh gestures | `boolean` | `false` |
+| `headHeight` | Header indicator height in px | `number` | `56` |
+| `pullDistance` | Pull threshold in px (defaults to `headHeight`) | `number` | `headHeight` |
+| `successDuration` | Duration in ms to show `successText` | `number` | `500` |
+| `pullingText` | Text shown while pulling below threshold | `ReactNode` | `'Pull down to refresh'` |
+| `loosingText` | Text shown when past threshold | `ReactNode` | `'Release to refresh'` |
+| `loadingText` | Text shown while refreshing | `ReactNode` | `'Refreshing...'` |
+| `successText` | Text shown briefly after refreshing completes | `ReactNode` | `'Refreshed'` |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

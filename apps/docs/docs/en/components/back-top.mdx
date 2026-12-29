@@ -1,0 +1,24 @@
+# BackTop
+
+A floating scroll-to-top button that appears after scrolling past a threshold, featuring an inline SVG arrow icon, MD3 ripple feedback, and smooth scrolling.
+
+## Basic Usage
+
+```tsx file="../../../demos/back-top/basic.tsx"
+```
+
+## API
+
+### BackTop Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `visibilityHeight` | Scroll offset in px before the button appears | `number` | `200` |
+| `right` | Distance from right edge | `number \| string` | `24` |
+| `bottom` | Distance from bottom edge | `number \| string` | `24` |
+| `duration` | Smooth scroll duration in ms | `number` | `300` |
+| `elevation` | Elevation shadow level for default button | `boolean \| number` | `true` |
+| `target` | Scroll container target (selector, element, `window`, or resolver) | `BackTopTarget` | Nearest scroller |
+| `fixed` | Uses `fixed` positioning (`false` renders `sticky`) | `boolean` | `true` |
+| `children` | Custom button content | `ReactNode` | Default circular button |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

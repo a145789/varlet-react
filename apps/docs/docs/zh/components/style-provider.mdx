@@ -1,0 +1,31 @@
+# StyleProvider 样式提供者
+
+`StyleProvider` 通过内联 `style` 对象向子树注入局部 CSS 自定义属性（主题变量），默认使用 `display: contents` 避免破坏 flex / grid 布局。
+
+## 基础用法
+
+动态切换 `styleVars` 实现局部主题覆盖：
+
+```tsx file="../../../demos/style-provider/basic.tsx"
+```
+
+## 自定义标签与局部容器
+
+通过 `tag` 与 `displayContents={false}` 将其渲染为语义化容器元素；不带 `--` 前缀的键名会自动补全 `--`：
+
+```tsx file="../../../demos/style-provider/custom-tag.tsx"
+```
+
+## API
+
+### StyleProvider Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `styleVars` | 需要注入的 CSS 自定义属性映射表 | `Record<string, string \| number \| null \| undefined> \| null` | - |
+| `tag` | 包裹元素的标签或组件 | `ElementType` | `'div'` |
+| `displayContents` | 是否应用 `display: contents` | `boolean` | `true` |
+| `style` | 与 `styleVars` 合并的内联样式 | `CSSProperties` | - |
+| `className` | 自定义类名 | `string` | - |
+| `children` | 子元素 | `ReactNode` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLElement>` | - |

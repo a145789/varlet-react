@@ -1,0 +1,38 @@
+# DataTable
+
+An MD3 data table supporting typed columns, sorting, multi-row checkbox selection, sticky headers/fixed height, loading overlay, localized empty text, and a pagination slot.
+
+## Basic Usage
+
+```tsx file="../../../demos/data-table/basic.tsx"
+```
+
+## API
+
+### DataTable Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `columns` | Column configuration list | `readonly DataTableColumn<T>[]` | - |
+| `data` | Row records | `readonly T[]` | - |
+| `rowKey` | Field name or getter for unique row keys | `string \| ((row: T, index: number) => string \| number)` | `'id'` |
+| `selectable` | Show checkbox selection column | `boolean` | `false` |
+| `selectedRowKeys` | Controlled selected row keys | `readonly (string \| number)[]` | - |
+| `defaultSelectedRowKeys` | Initial uncontrolled selection | `readonly (string \| number)[]` | `[]` |
+| `onSelectedRowKeysChange` | Fired when selection changes | `(keys: (string \| number)[], rows: T[]) => void` | - |
+| `sort` | Controlled sort state | `DataTableSortState \| null` | - |
+| `defaultSort` | Initial uncontrolled sort state | `DataTableSortState \| null` | `null` |
+| `onSortChange` | Fired when sorting changes | `(sort: DataTableSortState \| null) => void` | - |
+| `remote` | Disable client-side sorting | `boolean` | `false` |
+| `fixedHeader` | Stick header row while scrolling | `boolean` | `false` |
+| `height` | Max height of scroll wrapper | `string \| number` | - |
+| `loading` | Show loading overlay | `boolean` | `false` |
+| `emptyText` | Custom empty state (defaults to `useLocale().dataTableEmptyText`) | `ReactNode` | - |
+| `bordered` | Show table and cell borders | `boolean` | `false` |
+| `striped` | Alternating row shading | `boolean` | `false` |
+| `hoverable` | Highlight rows on hover | `boolean` | `true` |
+| `size` | Density preset | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `elevation` | Elevation shadow level | `boolean \| number` | `true` |
+| `pagination` | Footer pagination slot | `ReactNode` | - |
+| `onRowClick` | Fired when clicking a row | `(row: T, index: number) => void` | - |
+| `classNames` | Slot-level class overrides | `DataTableClassNames` | - |

@@ -1,0 +1,29 @@
+# DatePicker 日期选择器
+
+Material Design 3 日历日期选择器，支持日 / 月 / 年视图、单选 / 多选 / 范围选择、最大最小限制、`allowedDates` 过滤与完整国际化。
+
+## 基本使用
+
+```tsx file="../../../demos/date-picker/basic.tsx"
+```
+
+## API
+
+### DatePicker Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `type` | 选择粒度 | `'date' \| 'month' \| 'year'` | `'date'` |
+| `value` | 受控 ISO 日期值 | `string \| string[]` | - |
+| `defaultValue` | 非受控初始值 | `string \| string[]` | - |
+| `onValueChange` | 值变化回调 | `(value: string \| string[]) => void` | - |
+| `multiple` | 是否开启多选 | `boolean` | `false` |
+| `range` | 是否开启范围选择 | `boolean` | `false` |
+| `min` | 最小可选日期 | `string` | - |
+| `max` | 最大可选日期 | `string` | - |
+| `allowedDates` | 自定义可选过滤函数 | `(date: string) => boolean` | - |
+| `firstDayOfWeek` | 一周起始日（`0` 为周日） | `number` | `0` |
+| `showTitle` | 是否显示顶部标题栏 | `boolean` | `true` |
+| `readonly` | 是否只读 | `boolean` | `false` |
+| `elevation` | 阴影层级 | `boolean \| number \| string` | `true` |
+| `actions` | 底部操作插槽 | `ReactNode` | - |

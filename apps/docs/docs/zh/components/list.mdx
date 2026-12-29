@@ -1,0 +1,33 @@
+# List 无限滚动列表
+
+瀑布流滚动加载容器，内置加载中、全部加载完成、可点击重试的错误状态，并自动读取 `useLocale()` 多语言文案。
+
+## 基础用法
+
+```tsx file="../../../demos/list/basic.tsx"
+```
+
+## 错误重试
+
+```tsx file="../../../demos/list/error-retry.tsx"
+```
+
+## API
+
+### List Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `loading` | 是否处于加载状态 | `boolean` | `false` |
+| `finished` | 是否已加载全部数据 | `boolean` | `false` |
+| `error` | 是否加载失败 | `boolean` | `false` |
+| `offset` | 距离底部触发 `onLoad` 的阈值（px） | `number \| string` | `0` |
+| `immediateCheck` | 挂载后是否立即检查触底 | `boolean` | `true` |
+| `loadingText` | 加载提示内容 | `ReactNode` | `locale.listLoadingText` |
+| `finishedText` | 完成提示内容 | `ReactNode` | `locale.listFinishedText` |
+| `errorText` | 错误重试提示内容 | `ReactNode` | `locale.listErrorText` |
+| `onLoad` | 触底加载回调 | `() => void` | - |
+| `onErrorRetry` | 点击错误提示重试回调 | `() => void` | - |
+| `className` | 自定义类名 | `string` | - |
+| `style` | 内联样式 | `CSSProperties` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

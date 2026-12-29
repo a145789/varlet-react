@@ -1,0 +1,40 @@
+# Ellipsis
+
+Truncates single-line or multi-line text with an ellipsis, optional click-to-expand, controlled state, and automatic `Tooltip` preview on hover.
+
+## Basic Usage
+
+```tsx file="../../../demos/ellipsis/basic.tsx"
+```
+
+## Click to Expand & Controlled State
+
+```tsx file="../../../demos/ellipsis/expand.tsx"
+```
+
+## Tooltip Preview
+
+Customize tooltip color/content or enable `tooltipOnOverflow` to show it only when truncated:
+
+```tsx file="../../../demos/ellipsis/tooltip.tsx"
+```
+
+## API
+
+### Ellipsis Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `lineClamp` | Maximum number of lines before truncating | `number \| string` | - |
+| `expand` | Controlled expanded state | `boolean` | - |
+| `defaultExpand` | Initial expanded state when uncontrolled | `boolean` | `false` |
+| `onExpandChange` | Callback when expanded state changes | `(expand: boolean) => void` | - |
+| `expandTrigger` | Trigger to toggle expansion | `'click'` | - |
+| `expandableOnOverflow` | Only allow click expand when text overflows | `boolean` | `false` |
+| `tooltip` | Enable or configure `<Tooltip />` | `boolean \| EllipsisTooltipOptions` | `true` |
+| `tooltipOnOverflow` | Only show tooltip when text overflows | `boolean` | `false` |
+| `tooltipContent` | Custom tooltip content | `ReactNode` | `children` |
+| `className` | Custom class name | `string` | - |
+| `style` | Inline styles | `CSSProperties` | - |
+| `children` | Text content | `ReactNode` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

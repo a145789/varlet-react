@@ -1,0 +1,24 @@
+# BackTop 回到顶部
+
+滚动超过指定高度后浮现的返回顶部按钮，内置内联 SVG 箭头图标、MD3 水波纹反馈与平滑滚动动画。
+
+## 基础用法
+
+```tsx file="../../../demos/back-top/basic.tsx"
+```
+
+## API
+
+### BackTop Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `visibilityHeight` | 滚动多少像素后显示按钮 | `number` | `200` |
+| `right` | 距右侧距离 | `number \| string` | `24` |
+| `bottom` | 距底部距离 | `number \| string` | `24` |
+| `duration` | 返回顶部动画时长（ms） | `number` | `300` |
+| `elevation` | 默认按钮阴影等级 | `boolean \| number` | `true` |
+| `target` | 监听滚动的容器（选择器、元素、`window` 或返回容器的函数） | `BackTopTarget` | 父级滚动容器 |
+| `fixed` | 是否使用 `fixed` 定位（`false` 为 `sticky`） | `boolean` | `true` |
+| `children` | 自定义按钮内容 | `ReactNode` | 默认圆形按钮 |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |

@@ -1,0 +1,42 @@
+# Rate
+
+An accessible rating component with inline SVG stars, optional half-star precision, clearable values, custom icon slots, and full keyboard navigation (arrow keys, `Home`, `End`).
+
+## Basic & Half-Star Rating
+
+Enable `clearable` to reset when clicking the active score, and `half` for `0.5` increments:
+
+```tsx file="../../../demos/rate/basic.tsx"
+```
+
+## Custom Icons, Size & States
+
+Customize `icon`, `emptyIcon`, `color`, `emptyColor`, `size`, `gap`, and toggle `readOnly` or `disabled`:
+
+```tsx file="../../../demos/rate/custom.tsx"
+```
+
+## API
+
+### Rate Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `count` | Total number of items | `number` | `5` |
+| `value` | Controlled rating value | `number` | - |
+| `defaultValue` | Initial uncontrolled value | `number` | `0` |
+| `onValueChange` | Fired when rating changes | `(value: number) => void` | - |
+| `half` | Allow half-star increments | `boolean` | `false` |
+| `clearable` | Reset to `0` when clicking active score | `boolean` | `false` |
+| `color` | Active color (MD3 token or CSS color) | `RateColor` | `'warning'` |
+| `emptyColor` | Inactive CSS color | `string` | - |
+| `size` | Icon size | `number \| string` | `24` |
+| `gap` | Spacing between items | `number \| string` | `4` |
+| `icon` | Custom filled icon slot | `ReactNode` | - |
+| `emptyIcon` | Custom empty icon slot | `ReactNode` | - |
+| `disabled` | Disable interaction (inherits from `Form`) | `boolean` | `false` |
+| `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
+| `aria-label` | Accessible control label | `string` | `'Rate'` |
+| `className` | Root container class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, item?, icon? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

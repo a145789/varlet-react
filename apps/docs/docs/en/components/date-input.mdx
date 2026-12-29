@@ -1,0 +1,32 @@
+# DateInput
+
+A Material Design 3 date input field built with `FieldDecorator` and `<DatePicker>` inside a `@base-ui/react/popover`. Supports `standard`, `outlined`, and `filled` variants, floating labels, clearable button, validation messages, and `date` / `month` / `year` / `range` / `multiple` modes.
+
+## Basic Usage
+
+```tsx file="../../../demos/date-input/basic.tsx"
+```
+
+## API
+
+### DateInput Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled ISO value | `string \| string[]` | - |
+| `defaultValue` | Initial uncontrolled value | `string \| string[]` | - |
+| `onValueChange` | Value change callback | `(value: string \| string[]) => void` | - |
+| `variant` | MD3 field style | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
+| `size` | Height and typography preset | `'small' \| 'normal'` | `'normal'` |
+| `label` | Floating MD3 label | `ReactNode` | - |
+| `placeholder` | Empty placeholder | `string` | - |
+| `hint` | Helper text | `ReactNode` | - |
+| `errorMessage` | Validation error text | `ReactNode` | - |
+| `prefix` | Leading affix slot | `ReactNode` | - |
+| `suffix` | Trailing affix slot (defaults to calendar icon) | `ReactNode` | - |
+| `clearable` | Show inline clear button | `boolean` | `false` |
+| `type` | Date picker granularity | `'date' \| 'month' \| 'year'` | `'date'` |
+| `range` | Range selection mode | `boolean` | `false` |
+| `multiple` | Multiple selection mode | `boolean` | `false` |
+| `disabled` | Disable field | `boolean` | `false` |
+| `readOnly` | Read-only field | `boolean` | `false` |

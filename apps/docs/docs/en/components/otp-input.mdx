@@ -1,0 +1,47 @@
+# OtpInput
+
+A multi-slot one-time passcode input built on `@base-ui/react/otp-field` with paste distribution, arrow-key navigation, character masking, and automatic `Form` context inheritance.
+
+## Basic Usage & Variants
+
+Supports `outlined`, `filled`, and `standard` MD3 variants with configurable slot `length`:
+
+```tsx file="../../../demos/otp-input/basic.tsx"
+```
+
+## Mask, Text Mode & States
+
+Toggle character masking with `mask`, allow non-numeric characters with `type="text"`, and display validation feedback via `errorMessage`:
+
+```tsx file="../../../demos/otp-input/states.tsx"
+```
+
+## API
+
+### OtpInput Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `length` | Number of input slots | `number` | `6` |
+| `value` | Controlled OTP value | `string` | - |
+| `defaultValue` | Initial uncontrolled value | `string` | `''` |
+| `onValueChange` | Fired when the value changes | `(value: string) => void` | - |
+| `onComplete` | Fired when all slots are filled | `(value: string) => void` | - |
+| `onValueInvalid` | Fired when invalid characters are entered | `(value: string) => void` | - |
+| `mask` | Mask entered characters | `boolean` | `false` |
+| `type` | Input & validation mode | `'text' \| 'number'` | `'number'` |
+| `variant` | Visual variant | `'standard' \| 'outlined' \| 'filled'` | `'outlined'` |
+| `size` | Size preset | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `disabled` | Disable all slots (inherits from `Form`) | `boolean` | `false` |
+| `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
+| `autoFocus` | Auto-focus the first slot on mount | `boolean` | `false` |
+| `autoSubmit` | Submit owning form on completion | `boolean` | `false` |
+| `required` | Mark field as required | `boolean` | `false` |
+| `hint` | Helper text below the slots | `ReactNode` | - |
+| `errorMessage` | Validation error message | `ReactNode` | - |
+| `name` | Native form field name | `string` | - |
+| `id` | Base HTML id applied to the first slot | `string` | - |
+| `aria-label` | Accessible group label | `string` | - |
+| `className` | Root container class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, group?, input?, message? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

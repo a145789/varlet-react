@@ -2,11 +2,14 @@
 
 A modern **React 19 Material Design 3** component library inspired by [Varlet UI](https://github.com/varletjs/varlet), built for maximum **AI-agent comprehension**, React-native ergonomics, and zero legacy shims.
 
+- **Docs**: [https://a145789.github.io/varlet-react/](https://a145789.github.io/varlet-react/)
+- **Repository**: [https://github.com/a145789/varlet-react](https://github.com/a145789/varlet-react)
+
 ## Highlights
 
 - **React 19.3 Only**: Native `ref` props (zero `forwardRef`), `<Context value={...}>`, and ref cleanup callbacks.
 - **Oxc Rust React Compiler 1.0**: Pre-compiled library output via `oxc-transform-react` + `@vitejs/plugin-react` (`react({ compiler: { target: '19' } })`), with zero Babel dependencies.
-- **Base UI Primitives**: Accessible overlays, menus, tooltips, accordions, tabs, switches, checkboxes, radios, sliders, counters, selects, and forms built on `@base-ui/react`.
+- **Base UI Primitives**: Accessible overlays, menus, tooltips, accordions, collapsibles, tabs, switches, checkboxes, radios, sliders, counters, selects, autocomplete, OTP field, toggle groups, and forms built on `@base-ui/react`.
 - **MD3 Light & Dark + Tailwind CSS v4**: Pure Material Design 3 semantic color roles (`default`, `primary`, `info`, `success`, `warning`, `danger`) with `@theme inline`, `@source "./"`, and `tailwind-variants`.
 - **TypeScript 7 + `isolatedDeclarations`**: Fast, explicit declaration generation and full JSDoc prop contracts.
 - **7 Built-in Locales**: `zhCN`, `enUS`, `zhTW`, `zhHK`, `jaJP`, `arEG`, `faIR`.
@@ -44,14 +47,16 @@ export function App() {
 }
 ```
 
-## MVP Components (35 Families)
+## Components (75 Public Families + 4 Hooks)
 
-- **Basic**: `Button`, `Icon`, `Fab`, `Link`, `Loading`
-- **Layout**: `Space`, `Divider`, `Cell`
-- **Display**: `Avatar` (`AvatarGroup`), `Badge`, `Card`, `Chip`, `Collapse`, `Image`, `Progress`, `Skeleton`
-- **Navigation**: `AppBar`, `BottomNavigation`, `Tabs`
-- **Form**: `Input`, `Select`, `Radio` (`RadioGroup`), `Checkbox` (`CheckboxGroup`), `Switch`, `Slider`, `Counter`, `Form` (`Field`)
-- **Feedback & Overlay**: `Alert`, `Dialog` (`dialog`), `Popup`, `Overlay`, `ActionSheet` (`actionSheet`), `Snackbar` (`snackbar`), `Menu`, `Tooltip`
+- **Basic & Styling**: `StyleProvider`, `Button`, `ButtonGroup`, `Fab`, `Breadcrumbs` (`Breadcrumb`), `Link`, `Cell`, `Icon`, `Image`, `Avatar` (`AvatarGroup`), `Loading`, `Chip`, `Badge`, `Ellipsis`, `ShimmerText`, `Paper`
+- **Display & Layout**: `Space`, `Layout` (`Row`, `Col`), `Sticky`, `Divider`, `Card`, `Skeleton`, `Collapse`, `CollapseTransition`, `Progress`, `List`, `Swipe` (`SwipeItem`), `Steps` (`Step`), `ImagePreview` (`imagePreview`), `Result`, `Table`, `DataTable`, `Pagination`, `Watermark`, `Code`
+- **Navigation**: `Tabs`, `IndexBar` (`IndexAnchor`), `AppBar`, `BottomNavigation`, `RailNavigation` (`RailNavigationItem`), `TreeMenu`
+- **Feedback, Motion & Pickers**: `Alert`, `Drag`, `Snackbar` (`snackbar`), `ActionSheet` (`actionSheet`), `FloatingPanel`, `Dialog` (`dialog`), `PullRefresh`, `Overlay`, `Popup`, `Menu`, `MenuSelect` (`MenuOption`), `Tooltip`, `BackTop`, `LoadingBar` (`loadingBar`), `CountTo`, `Countdown`, `Picker` (`picker`), `DatePicker`, `TimePicker`, `Signature`
+- **Form**: `Form` (`Field`), `Input`, `DateInput`, `OtpInput`, `AutoComplete`, `Select`, `SegmentedButtons` (`SegmentedButton`), `Radio` (`RadioGroup`), `Checkbox` (`CheckboxGroup`), `Counter`, `Switch`, `Slider`, `Rate`, `Uploader`
+- **Hooks**: `useRipple`, `useInView` (Lazy), `useHover`, `useControllableState`
+
+*(Internal shared decorator `FieldDecorator` powers `Input`, `Select`, `DateInput`, and `AutoComplete`.)*
 
 ## Monorepo Commands
 

@@ -1,0 +1,49 @@
+# AutoComplete
+
+An MD3 autocomplete input combining `FieldDecorator` with `@base-ui/react/autocomplete`, featuring floating labels, clearable state, custom filtering, and conditional popup visibility.
+
+## Basic Usage & Variants
+
+Supports `standard`, `outlined`, and `filled` variants plus `small` / `normal` sizes with built-in substring filtering:
+
+```tsx file="../../../demos/auto-complete/basic.tsx"
+```
+
+## Custom Trigger (`getShow`)
+
+Use `getShow` to control when the suggestions popup opens (for example, after typing `@` in an email field):
+
+```tsx file="../../../demos/auto-complete/custom-trigger.tsx"
+```
+
+## API
+
+### AutoComplete Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `options` | Suggestion items | `readonly AutoCompleteOption[]` | `[]` |
+| `value` | Controlled input value | `string` | - |
+| `defaultValue` | Initial uncontrolled value | `string` | `''` |
+| `onValueChange` | Fired when input value changes | `(value: string) => void` | - |
+| `onSelect` | Fired when an option is selected | `(option: AutoCompleteOption) => void` | - |
+| `getShow` | Predicate controlling popup visibility | `(value: string) => boolean` | - |
+| `filter` | Filtering strategy | `boolean \| ((option: AutoCompleteOption, query: string) => boolean)` | `true` |
+| `openOnInputClick` | Open popup when clicking input | `boolean` | `true` |
+| `variant` | Visual variant | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
+| `size` | Size preset | `'small' \| 'normal'` | `'normal'` |
+| `label` | Floating label | `ReactNode` | - |
+| `placeholder` | Placeholder text | `string` | - |
+| `hint` | Helper text below the field | `ReactNode` | - |
+| `errorMessage` | Validation error message | `ReactNode` | - |
+| `emptyText` | Empty list message | `ReactNode` | - |
+| `clearable` | Show clear button when non-empty | `boolean` | `false` |
+| `prefix` | Leading adornment slot | `ReactNode` | - |
+| `suffix` | Trailing adornment slot | `ReactNode` | - |
+| `disabled` | Disable control (inherits from `Form`) | `boolean` | `false` |
+| `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
+| `required` | Mark field as required | `boolean` | `false` |
+| `onClear` | Fired when clear button is clicked | `() => void` | - |
+| `className` | Root container class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, wrapper?, label?, input?, clearButton?, popup?, option?, message? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLInputElement>` | - |

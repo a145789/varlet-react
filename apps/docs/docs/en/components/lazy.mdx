@@ -1,0 +1,27 @@
+# Lazy (useInView)
+
+`varlet-react` replaces Vue's `v-lazy` directive with `useInView`, an SSR-safe `IntersectionObserver` hook using React 19 ref cleanup callbacks.
+
+## Basic Lazy Images
+
+```tsx file="../../../demos/lazy/basic.tsx"
+```
+
+## Skeleton Placeholder & Repeat Observation
+
+Set `once={false}` to continuously update state as an element enters and leaves the viewport:
+
+```tsx file="../../../demos/lazy/placeholder.tsx"
+```
+
+## API
+
+### useInView(options?)
+
+Returns: `{ ref: (el: HTMLElement | null) => () => void; isInView: boolean }`.
+
+| Option | Description | Type | Default |
+| --- | --- | --- | --- |
+| `rootMargin` | `IntersectionObserver` `rootMargin` | `string` | - |
+| `threshold` | Intersection threshold(s) | `number \| number[]` | - |
+| `once` | Stop observing after first intersection | `boolean` | `true` |

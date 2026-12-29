@@ -1,0 +1,38 @@
+# MenuSelect
+
+A dropdown selection menu built on `@base-ui/react/menu`, supporting single and multiple selection, scrollable option lists, custom placement, and keyboard navigation.
+
+## Basic Usage
+
+Use `<MenuSelect>` with `<MenuOption>` items (or the shorthand `options` prop). Supports `multiple`, `closeOnSelect`, `scrollable`, and `placement`:
+
+```tsx file="../../../demos/menu-select/basic.tsx"
+```
+
+## API
+
+### MenuSelect Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `trigger` | Element that opens the menu | `ReactNode` | - |
+| `value` | Controlled selected value | `MenuSelectValue \| MenuSelectValue[]` | - |
+| `defaultValue` | Initial uncontrolled value | `MenuSelectValue \| MenuSelectValue[]` | - |
+| `onValueChange` | Value change callback | `(value) => void` | - |
+| `onSelect` | Fired when an option is clicked | `(value) => void` | - |
+| `multiple` | Enable multiple selection | `boolean` | `false` |
+| `closeOnSelect` | Close popup after selecting | `boolean` | `!multiple` |
+| `placement` | Popup placement | `'bottom' \| 'bottom-start' \| 'bottom-end' \| 'top' \| 'top-start' \| 'top-end' \| 'left' \| 'right'` | `'bottom-start'` |
+| `scrollable` | Constrain popup height and scroll | `boolean` | `false` |
+| `size` | Option row size | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
+| `options` | Shorthand options array | `MenuSelectOptionItem[]` | - |
+| `disabled` | Disable trigger | `boolean` | `false` |
+
+### MenuOption Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `label` | Display label | `ReactNode` | - |
+| `value` | Selection value | `string \| number` | `label` |
+| `icon` | Leading icon slot | `ReactNode` | - |
+| `disabled` | Disable option | `boolean` | `false` |

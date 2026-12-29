@@ -1,0 +1,24 @@
+# Ripple 水波纹（useRipple）
+
+`varlet-react` 通过 React 19 原生 ref 清理回调 Hook `useRipple` 提供 GPU 加速的 MD3 水波纹交互，支持 Pointer Events 与键盘 `Enter` / `Space` 触发，并自动遵循 `VarletProvider` 全局 `ripple` 开关。
+
+## 基础用法
+
+```tsx file="../../../demos/ripple/basic.tsx"
+```
+
+## 自定义颜色与禁用
+
+```tsx file="../../../demos/ripple/custom-color.tsx"
+```
+
+## API
+
+### useRipple(options?)
+
+返回值：`(el: HTMLElement | null) => () => void`（React 19 ref 清理回调）。
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `disabled` | 是否禁用该元素的水波纹效果 | `boolean` | `false` |
+| `color` | 自定义波纹 CSS 颜色 | `string` | `currentColor` |

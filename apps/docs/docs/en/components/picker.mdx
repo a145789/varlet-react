@@ -1,0 +1,36 @@
+# Picker
+
+A multi-column wheel picker supporting pointer drag, mouse wheel, click selection, and cascading option trees. Supports both **imperative `picker.open()`** (inside a bottom `<Popup>`) and **declarative `<Picker />`**.
+
+## Basic Usage
+
+```tsx file="../../../demos/picker/basic.tsx"
+```
+
+## API
+
+### Picker Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `columns` | Multi-column arrays or cascade option tree | `PickerColumn[] \| PickerColumnOption[]` | `[]` |
+| `cascade` | Enable cascading columns | `boolean` | `false` |
+| `columnsCount` | Max visible column depth | `number` | - |
+| `value` | Controlled selected values | `PickerValue[]` | - |
+| `defaultValue` | Initial uncontrolled values | `PickerValue[]` | - |
+| `onValueChange` | Change callback | `(values, indexes) => void` | - |
+| `onConfirm` | Confirm button callback | `(values, indexes) => void` | - |
+| `onCancel` | Cancel button callback | `(values, indexes) => void` | - |
+| `title` | Toolbar title | `ReactNode` | locale `pickerTitle` |
+| `confirmButtonText` | Confirm button label | `ReactNode` | locale |
+| `cancelButtonText` | Cancel button label | `ReactNode` | locale |
+| `toolbar` | Show toolbar | `boolean` | `true` |
+| `optionHeight` | Row height in px | `number` | `44` |
+| `visibleOptionCount` | Visible rows count | `number` | `5` |
+
+### Imperative API
+
+| Method | Description | Return Type |
+| --- | --- | --- |
+| `picker.open(options)` | Open bottom-sheet picker | `Promise<PickerResult>` |
+| `picker.close()` | Close active picker | `void` |

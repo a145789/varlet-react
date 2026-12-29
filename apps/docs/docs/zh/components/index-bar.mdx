@@ -1,0 +1,37 @@
+# IndexBar 索引栏
+
+用于列表的字母或分组索引导航，支持吸顶分组标题、当前索引高亮以及右侧索引栏指针拖拽快滑定位。
+
+## 基础用法
+
+在局部滚动容器中可设置 `listPosition="absolute"`，滚动或拖拽右侧索引栏即可跳转至对应分组：
+
+```tsx file="../../../demos/index-bar/basic.tsx"
+```
+
+## API
+
+### IndexBar Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `sticky` | 是否开启分组标题吸顶 | `boolean` | `true` |
+| `stickyOffsetTop` | 吸顶标题距顶部偏移量 | `number \| string` | `0` |
+| `hideList` | 是否隐藏右侧索引栏 | `boolean` | `false` |
+| `highlightColor` | 自定义激活索引高亮颜色 | `string` | - |
+| `zIndex` | 基础层级（索引栏为 `zIndex + 2`） | `number` | `1` |
+| `duration` | 跳转滚动动画时长（ms） | `number` | `0` |
+| `listPosition` | 右侧索引栏定位方式 | `'fixed' \| 'absolute'` | `'fixed'` |
+| `renderAnchorName` | 自定义右侧索引项渲染函数 | `(index: IndexBarValue) => ReactNode` | - |
+| `onChange` | 激活索引变化时触发 | `(value: IndexBarValue) => void` | - |
+| `onClick` | 点击或按下索引项时触发 | `(value: IndexBarValue) => void` | - |
+| `ref` | 原生 React 19 ref（暴露 `scrollTo` 方法） | `Ref<IndexBarHandle>` | - |
+
+### IndexAnchor Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `index` | 唯一索引标识 | `string \| number` | - |
+| `children` | 分组标题内容（默认显示 `index`） | `ReactNode` | - |
+| `className` | 自定义标题类名 | `string` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |

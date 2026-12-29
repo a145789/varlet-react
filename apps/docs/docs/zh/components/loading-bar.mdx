@@ -1,0 +1,35 @@
+# LoadingBar 加载条
+
+基于 GPU `scaleX` 变换的顶部细进度条，支持命令式 `loadingBar.*()` 与声明式 `<LoadingBar />`。
+
+## 基本使用
+
+调用 `loadingBar.start()`、`loadingBar.finish()`、`loadingBar.error()` 与 `loadingBar.setConfig()` 控制进度条：
+
+```tsx file="../../../demos/loading-bar/basic.tsx"
+```
+
+## API
+
+### LoadingBar Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `progress` | 进度百分比（`0–100`） | `number` | `0` |
+| `status` | 加载状态 | `'idle' \| 'loading' \| 'success' \| 'error'` | `'idle'` |
+| `visible` | 手动控制显示状态 | `boolean` | - |
+| `color` | 正常状态颜色 | `string` | - |
+| `errorColor` | 错误状态颜色 | `string` | - |
+| `height` | 进度条高度 | `number \| string` | `3` |
+| `top` | 顶部偏移量 | `number \| string` | `0` |
+
+### 命令式 API
+
+| 方法 | 说明 |
+| --- | --- |
+| `loadingBar.start()` | 显示加载条并渐进递增至 95% |
+| `loadingBar.finish()` | 推进至 100% 后淡出 |
+| `loadingBar.error()` | 切换至 `errorColor` 并推进至 100% 后淡出 |
+| `loadingBar.clear()` | 立即隐藏并重置进度为 `0` |
+| `loadingBar.setConfig(config)` | 更新默认 `color`、`errorColor`、`height`、`top` |
+| `loadingBar.resetConfig()` | 重置默认配置 |

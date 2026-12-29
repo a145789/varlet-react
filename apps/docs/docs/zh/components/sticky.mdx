@@ -1,0 +1,26 @@
+# Sticky 粘性布局
+
+将内容固定在视口或最近可滚动容器的顶部或底部，支持原生 CSS `sticky` 模式和监听滚动的 `fixed` 模式。
+
+## 基础用法
+
+```tsx file="../../../demos/sticky/basic.tsx"
+```
+
+## API
+
+### Sticky Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `offsetTop` | 吸顶距离（数字默认为 `px`） | `number \| string` | `0` |
+| `offsetBottom` | 吸底距离（数字默认为 `px`） | `number \| string` | `0` |
+| `position` | 固定位置 | `'top' \| 'bottom'` | `'top'` |
+| `zIndex` | 层级 | `number \| string` | `10` |
+| `disabled` | 是否禁用粘性定位 | `boolean` | `false` |
+| `cssMode` | 是否使用原生 CSS `position: sticky` | `boolean` | `false` |
+| `onChange` | 固定状态变化回调 | `(isFixed: boolean) => void` | - |
+| `onScroll` | 滚动回调 | `(offset: number, isFixed: boolean) => void` | - |
+| `className` | 自定义类名 | `string` | - |
+| `style` | 内联样式 | `CSSProperties` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

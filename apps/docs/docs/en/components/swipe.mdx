@@ -1,0 +1,26 @@
+# Swipe
+
+A touch- and pointer-friendly carousel supporting autoplay, looping, vertical sliding, custom indicator rendering, and imperative navigation via `ref`.
+
+## Basic Usage
+
+```tsx file="../../../demos/swipe/basic.tsx"
+```
+
+## API
+
+### Swipe Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `initialIndex` | Initial zero-based slide index | `number` | `0` |
+| `autoplay` | Autoplay interval in milliseconds | `number` | - |
+| `duration` | Transition duration in milliseconds | `number` | `300` |
+| `loop` | Wrap navigation from end to start | `boolean` | `true` |
+| `vertical` | Enable vertical sliding | `boolean` | `false` |
+| `indicator` | Show default dots or custom render function | `boolean \| ((props: SwipeIndicatorRenderProps) => ReactNode)` | `true` |
+| `indicatorColor` | Custom color for the active dot | `string` | - |
+| `touchable` | Enable drag gestures | `boolean` | `true` |
+| `onChange` | Fired when the active index changes | `(index: number) => void` | - |
+| `classNames` | Slot-level class overrides | `SwipeClassNames` | - |
+| `ref` | Imperative handle `{ prev, next, to }` | `Ref<SwipeHandle>` | - |

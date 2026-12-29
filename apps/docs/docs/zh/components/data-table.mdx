@@ -1,0 +1,38 @@
+# DataTable 数据表格
+
+MD3 风格的数据表格组件，支持列排序、多选复选框、固定表头/高度、加载态、国际化空状态及分页插槽。
+
+## 基础用法
+
+```tsx file="../../../demos/data-table/basic.tsx"
+```
+
+## API
+
+### DataTable Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `columns` | 列配置数组 | `readonly DataTableColumn<T>[]` | - |
+| `data` | 行数据数组 | `readonly T[]` | - |
+| `rowKey` | 行唯一键字段或函数 | `string \| ((row: T, index: number) => string \| number)` | `'id'` |
+| `selectable` | 是否显示多选列 | `boolean` | `false` |
+| `selectedRowKeys` | 受控选中行键数组 | `readonly (string \| number)[]` | - |
+| `defaultSelectedRowKeys` | 非受控默认选中行键 | `readonly (string \| number)[]` | `[]` |
+| `onSelectedRowKeysChange` | 选中变化回调 | `(keys: (string \| number)[], rows: T[]) => void` | - |
+| `sort` | 受控排序状态 | `DataTableSortState \| null` | - |
+| `defaultSort` | 默认排序状态 | `DataTableSortState \| null` | `null` |
+| `onSortChange` | 排序变化回调 | `(sort: DataTableSortState \| null) => void` | - |
+| `remote` | 是否禁用前端排序 | `boolean` | `false` |
+| `fixedHeader` | 是否固定表头 | `boolean` | `false` |
+| `height` | 表格滚动容器最大高度 | `string \| number` | - |
+| `loading` | 是否显示加载遮罩 | `boolean` | `false` |
+| `emptyText` | 自定义空状态内容（默认取 `useLocale().dataTableEmptyText`） | `ReactNode` | - |
+| `bordered` | 是否显示边框 | `boolean` | `false` |
+| `striped` | 是否启用斑马纹 | `boolean` | `false` |
+| `hoverable` | 悬停高亮行 | `boolean` | `true` |
+| `size` | 表格密度 | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `elevation` | 阴影层级 | `boolean \| number` | `true` |
+| `pagination` | 分页插槽 | `ReactNode` | - |
+| `onRowClick` | 行点击回调 | `(row: T, index: number) => void` | - |
+| `classNames` | 插槽自定义类名 | `DataTableClassNames` | - |

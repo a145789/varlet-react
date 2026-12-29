@@ -1,0 +1,109 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createRef } from 'react'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { TreeMenu } from './index'
+import type { TreeMenuItem } from './index'
+
+const sampleItems: TreeMenuItem[] = [
+  { key: 'overview', label: 'Overview' },
+  {
+    key: 'components',
+    label: 'Components',
+    children: [
+      { key: 'button', label: 'Button' },
+      { key: 'dialog', label: 'Dialog', disabled: true },
+    ],
+  },
+  {
+    key: 'guides',
+    label: 'Guides',
+    children: [{ key: 'theme', label: 'Theming' }],
+  },
+  { key: 'div-1', type: 'divider' },
+  {
+    key: 'grp',
+    type: 'group',
+    label: 'Meta',
+    children: [{ key: 'about', label: 'About' }],
+  },
+]
+
+describe('TreeMenu', () => {
+  it('toggles branches and selects leaf items in uncontrolled mode', () => {
+    const onValueChange = vi.fn()
+    const onExpandedKeysChange = vi.fn()
+
+    render(
+      <TreeMenu
+        items={sampleItems}
+        defaultValue="overview"
+        defaultExpandedKeys={['components']}
+        onValueChange={onValueChange}
+        onExpandedKeysChange={onExpandedKeysChange}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Overview' })).toHaveAttribute('data-active', '')
+    expect(screen.getByRole('button', { name: 'Components' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Button' }))
+    expect(onValueChange).toHaveBeenCalledWith('button', { key: 'button', label: 'Button' })
+    expect(screen.getByRole('button', { name: 'Button' })).toHaveAttribute('data-active', '')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dialog' }))
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Components' }))
+    expect(onExpandedKeysChange).toHaveBeenCalledWith([])
+    expect(screen.getByRole('button', { name: 'Components' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+
+  it('supports accordion mode, indentation, border, dividers, groups, and ref', () => {
+    const ref = createRef<HTMLElement>()
+    const onExpandedKeysChange = vi.fn()
+
+    render(
+      <TreeMenu
+        ref={ref}
+        items={sampleItems}
+        accordion
+        border
+        indent={24}
+        defaultExpandedKeys={['components']}
+        onExpandedKeysChange={onExpandedKeysChange}
+      />,
+    )
+
+    expect(ref.current).toHaveClass('border', 'border-outline')
+    expect(screen.getByRole('separator')).toBeInTheDocument()
+    expect(screen.getByText('Meta')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Button' })).toHaveStyle({ paddingLeft: '36px' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guides' }))
+    expect(onExpandedKeysChange).toHaveBeenCalledWith(['guides'])
+  })
+
+  it('respects controlled value and expandedKeys props', () => {
+    const onExpandedKeysChange = vi.fn()
+
+    render(
+      <TreeMenu
+        items={sampleItems}
+        value="button"
+        expandedKeys={['components']}
+        onExpandedKeysChange={onExpandedKeysChange}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Button' })).toHaveAttribute('data-active', '')
+    fireEvent.click(screen.getByRole('button', { name: 'Guides' }))
+    expect(onExpandedKeysChange).toHaveBeenCalledWith(['components', 'guides'])
+    expect(screen.getByRole('button', { name: 'Guides' })).toHaveAttribute('aria-expanded', 'false')
+  })
+})

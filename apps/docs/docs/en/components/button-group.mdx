@@ -1,0 +1,37 @@
+# ButtonGroup
+
+`ButtonGroup` joins multiple `Button` elements with connected Material Design 3 corner radii, shared `ButtonGroupContext`, and decoupled Tailwind child selector styling.
+
+## Basic Usage, Colors & Variants
+
+```tsx file="../../../demos/button-group/basic.tsx"
+```
+
+## Modes
+
+Choose from `normal`, `text`, and `icon-container`:
+
+```tsx file="../../../demos/button-group/modes.tsx"
+```
+
+## Direction & Sizes
+
+```tsx file="../../../demos/button-group/direction-and-size.tsx"
+```
+
+## API
+
+### ButtonGroup Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `variant` | Visual variant applied to child buttons | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | - |
+| `color` | Semantic color token | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | - |
+| `size` | Size applied to child buttons | `'mini' \| 'small' \| 'normal' \| 'large'` | - |
+| `mode` | Display mode and corner joining | `'text' \| 'normal' \| 'icon-container'` | `'normal'` |
+| `direction` | Layout direction | `'row' \| 'column'` | `'row'` |
+| `elevation` | Shadow level (`mode="normal"` only) | `boolean \| number \| string` | `false` |
+| `block` | Stretch group to container width | `boolean` | `false` |
+| `className` | Custom class name | `string` | - |
+| `children` | Child button elements | `ReactNode` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

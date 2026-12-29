@@ -1,0 +1,47 @@
+# OtpInput 验证码输入框
+
+基于 `@base-ui/react/otp-field` 封装的多格一次性验证码输入框，内置多格粘贴、方向键导航、掩码显示与表单上下文继承。
+
+## 基础用法与外观变体
+
+支持 `outlined`、`filled` 与 `standard` 三种 MD3 视觉变体，以及自定义格数 `length`：
+
+```tsx file="../../../demos/otp-input/basic.tsx"
+```
+
+## 掩码、文本模式与校验状态
+
+支持 `mask` 密码掩码、`type="text"` 允许字母输入、`errorMessage` 错误提示以及 `disabled` / `readOnly` 状态：
+
+```tsx file="../../../demos/otp-input/states.tsx"
+```
+
+## API
+
+### OtpInput Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `length` | 输入格数量 | `number` | `6` |
+| `value` | 受控验证码值 | `string` | - |
+| `defaultValue` | 非受控初始值 | `string` | `''` |
+| `onValueChange` | 值变化回调 | `(value: string) => void` | - |
+| `onComplete` | 全部填满时触发回调 | `(value: string) => void` | - |
+| `onValueInvalid` | 输入被拒绝字符时回调 | `(value: string) => void` | - |
+| `mask` | 是否掩码显示 | `boolean` | `false` |
+| `type` | 输入模式 | `'text' \| 'number'` | `'number'` |
+| `variant` | 外观变体 | `'standard' \| 'outlined' \| 'filled'` | `'outlined'` |
+| `size` | 尺寸预设 | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
+| `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
+| `autoFocus` | 是否自动聚焦首格 | `boolean` | `false` |
+| `autoSubmit` | 填满后是否自动提交所属表单 | `boolean` | `false` |
+| `required` | 是否必填 | `boolean` | `false` |
+| `hint` | 底部辅助提示 | `ReactNode` | - |
+| `errorMessage` | 校验错误文案 | `ReactNode` | - |
+| `name` | 原生表单字段名 | `string` | - |
+| `id` | 首格输入元素 id | `string` | - |
+| `aria-label` | 无障碍标签 | `string` | - |
+| `className` | 根元素自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, group?, input?, message? }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

@@ -1,0 +1,51 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { TimePicker } from './index'
+
+describe('TimePicker', () => {
+  it('selects hour, minute, and toggles AM/PM in ampm mode', () => {
+    const onValueChange = vi.fn()
+    render(<TimePicker defaultValue="09:15" onValueChange={onValueChange} />)
+
+    fireEvent.click(screen.getByRole('button', { name: '3' }))
+    expect(onValueChange).toHaveBeenLastCalledWith('03:15')
+
+    // Automatically advances to minute mode after picking hour
+    fireEvent.click(screen.getByRole('button', { name: '30' }))
+    expect(onValueChange).toHaveBeenLastCalledWith('03:30')
+
+    fireEvent.click(screen.getByRole('button', { name: 'PM' }))
+    expect(onValueChange).toHaveBeenLastCalledWith('15:30')
+  })
+
+  it('supports 24hr mode with seconds and inner ring hours', () => {
+    const onValueChange = vi.fn()
+    render(
+      <TimePicker format="24hr" useSeconds defaultValue="14:20:05" onValueChange={onValueChange} />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '18' }))
+    expect(onValueChange).toHaveBeenLastCalledWith('18:20:05')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select second' }))
+    fireEvent.click(screen.getByRole('button', { name: '45' }))
+    expect(onValueChange).toHaveBeenLastCalledWith('18:20:45')
+  })
+
+  it('disables hours outside min/max and allowedTime', () => {
+    render(
+      <TimePicker
+        format="24hr"
+        defaultValue="10:00"
+        min="08:00"
+        max="16:00"
+        allowedTime={{ hours: (h) => h % 2 === 0 }}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: '7' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '18' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '9' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '12' })).not.toBeDisabled()
+  })
+})

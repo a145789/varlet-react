@@ -1,0 +1,25 @@
+# Drag 拖拽
+
+基于原生 Pointer Events 与 GPU `translate3d` 的轻量拖拽容器，支持轴向限制、边界约束、边缘吸附与 `reset()` 重置。
+
+## 基础用法
+
+```tsx file="../../../demos/drag/basic.tsx"
+```
+
+## API
+
+### Drag Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `direction` | 允许拖拽的方向 | `'x' \| 'y' \| 'both'` | `'both'` |
+| `attraction` | 松手后自动吸附到最近边缘的轴向 | `'x' \| 'y' \| 'both'` | - |
+| `boundary` | 相对父容器或视口的边界内缩 `{ top, right, bottom, left }` | `DragBoundary` | - |
+| `disabled` | 是否禁用拖拽 | `boolean` | `false` |
+| `fixed` | 是否使用 `fixed` 视口定位 | `boolean` | `false` |
+| `zIndex` | 自定义层级 | `number` | - |
+| `onStart` | 开始拖拽回调 | `(pos: DragPosition, event: PointerEvent) => void` | - |
+| `onMove` | 拖拽中回调 | `(pos: DragPosition, event: PointerEvent) => void` | - |
+| `onEnd` | 结束拖拽回调 | `(pos: DragPosition, event: PointerEvent) => void` | - |
+| `ref` | 原生 React 19 ref（暴露 `reset()` 方法） | `Ref<DragHandle>` | - |

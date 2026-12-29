@@ -1,0 +1,31 @@
+# Table
+
+MD3-styled responsive scroll wrapper for semantic HTML `<table>`, `<thead>`, and `<tbody>` markup.
+
+## Basic Table
+
+```tsx file="../../../demos/table/basic.tsx"
+```
+
+## Scrollable Height & Border
+
+Set `scrollerHeight` for vertical scrolling with a sticky header, and `border` for cell outlines:
+
+```tsx file="../../../demos/table/scroll-border.tsx"
+```
+
+## API
+
+### Table Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `fullWidth` | Minimum inner table width (numbers default to `px`) | `number \| string` | `'100%'` |
+| `scrollerHeight` | Maximum scrollable height (enables sticky `<thead>`) | `number \| string` | - |
+| `border` | Shows outer and cell borders | `boolean` | `false` |
+| `elevation` | Shadow elevation level (`true` maps to `1`) | `boolean \| number \| string` | `true` |
+| `surface` | Background surface tone | `'default' \| 'low'` | `'default'` |
+| `plain` | Strips rounded corners, surface fill, and shadow | `boolean` | `false` |
+| `className` | Custom class name | `string` | - |
+| `style` | Inline styles | `CSSProperties` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

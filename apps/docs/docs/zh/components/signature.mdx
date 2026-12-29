@@ -1,0 +1,51 @@
+# Signature 签名板
+
+基于 HTML5 `<canvas>` 与 Pointer Events 的手写签名板，支持高清 DPR 缩放、自定义笔触与背景色，并通过 React 19 原生命令式 `ref` 导出图片与重置。
+
+## 基础用法
+
+在区域内绘制签名，调用 `ref.current.confirm()` 导出 data URL 或调用 `reset()` 清空画布：
+
+```tsx file="../../../demos/signature/basic.tsx"
+```
+
+## 自定义画笔与禁用状态
+
+通过 `strokeColor`、`lineWidth` 与 `backgroundColor` 自定义外观，并支持 `disabled`（可继承父级 `Form` 上下文）：
+
+```tsx file="../../../demos/signature/custom.tsx"
+```
+
+## API
+
+### Signature Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `strokeColor` | 画笔颜色（默认跟随当前文字颜色） | `string` | - |
+| `lineWidth` | 线条宽度（px） | `number` | `2` |
+| `backgroundColor` | 背景填充色 | `string` | - |
+| `dataUrlType` | 导出图片 MIME 类型 | `string` | `'image/png'` |
+| `dataUrlQuality` | 有损图片导出质量（`0`–`1`） | `number` | - |
+| `width` | 容器宽度 | `number \| string` | `'100%'` |
+| `height` | 容器高度 | `number \| string` | `180` |
+| `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
+| `onStart` | 开始书写回调 | `() => void` | - |
+| `onSigning` | 书写中回调 | `() => void` | - |
+| `onEnd` | 结束书写回调 | `() => void` | - |
+| `onConfirm` | 调用 `confirm()` 回调 | `(dataUrl: string) => void` | - |
+| `onReset` | 调用 `reset()` 回调 | `() => void` | - |
+| `aria-label` | 无障碍标签 | `string` | `'Signature pad'` |
+| `className` | 根元素自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, canvas? }` | - |
+| `style` | 根元素内联样式 | `CSSProperties` | - |
+| `ref` | React 19 命令式 ref | `Ref<SignatureRef>` | - |
+
+### SignatureRef
+
+| 方法 | 说明 | 类型 |
+| --- | --- | --- |
+| `confirm` | 导出 data URL 并触发 `onConfirm` | `() => string` |
+| `reset` | 清空画布并触发 `onReset` | `() => void` |
+| `getDataURL` | 获取指定格式的 data URL | `(type?: string, quality?: number) => string` |
+| `isEmpty` | 返回是否尚未绘制 | `() => boolean` |

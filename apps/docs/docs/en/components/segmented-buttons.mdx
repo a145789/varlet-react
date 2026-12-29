@@ -1,0 +1,47 @@
+# SegmentedButtons
+
+Material Design 3 connected segmented buttons built on `@base-ui/react/toggle-group` and `@base-ui/react/toggle`, with an inline check icon for pressed states and MD3 ripple feedback.
+
+## Single & Multiple Selection
+
+Operates in single-select mode by default; pass `multiple` for multi-selection:
+
+```tsx file="../../../demos/segmented-buttons/basic.tsx"
+```
+
+## Sizes, Colors & Direction
+
+Supports the 6-color semantic palette, `small` / `normal` / `large` sizes, and `horizontal` / `vertical` layouts:
+
+```tsx file="../../../demos/segmented-buttons/variants.tsx"
+```
+
+## API
+
+### SegmentedButtons Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled selected value | `string \| string[]` | - |
+| `defaultValue` | Initial uncontrolled value | `string \| string[]` | - |
+| `onValueChange` | Fired when selection changes | `(value: string \| string[]) => void` | - |
+| `multiple` | Allow multiple pressed buttons | `boolean` | `false` |
+| `color` | Semantic MD3 color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `size` | Size preset | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `direction` | Layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `disabled` | Disable group (inherits from `Form`) | `boolean` | `false` |
+| `loopFocus` | Loop arrow key focus | `boolean` | `true` |
+| `showCheckIcon` | Show check icon when pressed | `boolean` | `true` |
+| `className` | Group container class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+
+### SegmentedButton Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Unique button value | `string` | - |
+| `disabled` | Disable this button | `boolean` | `false` |
+| `icon` | Leading icon slot | `ReactNode` | - |
+| `showCheckIcon` | Overrides group `showCheckIcon` | `boolean` | - |
+| `className` | Button class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |

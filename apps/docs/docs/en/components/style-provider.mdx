@@ -1,0 +1,31 @@
+# StyleProvider
+
+`StyleProvider` injects scoped CSS custom properties (theme tokens) into its subtree via inline styles. It renders with `display: contents` by default so flex and grid layouts remain unaffected.
+
+## Basic Usage
+
+Toggle `styleVars` dynamically to override theme tokens within a subtree:
+
+```tsx file="../../../demos/style-provider/basic.tsx"
+```
+
+## Custom Tag & Scoped Container
+
+Pass `tag` and `displayContents={false}` to render a semantic container element. Keys without a leading `--` are automatically prefixed with `--`:
+
+```tsx file="../../../demos/style-provider/custom-tag.tsx"
+```
+
+## API
+
+### StyleProvider Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `styleVars` | Map of CSS custom properties to inject | `Record<string, string \| number \| null \| undefined> \| null` | - |
+| `tag` | HTML tag or component for the wrapper | `ElementType` | `'div'` |
+| `displayContents` | Apply `display: contents` on the wrapper | `boolean` | `true` |
+| `style` | Inline styles merged with `styleVars` | `CSSProperties` | - |
+| `className` | Custom class name | `string` | - |
+| `children` | Subtree content | `ReactNode` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |

@@ -1,0 +1,27 @@
+# TimePicker 时间选择器
+
+Material Design 3 模拟表盘时间选择器，支持 12/24 小时制、秒数选择、拖拽/点击表盘、范围限制与自定义过滤。
+
+## 基本使用
+
+```tsx file="../../../demos/time-picker/basic.tsx"
+```
+
+## API
+
+### TimePicker Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `format` | 小时制式 | `'ampm' \| '24hr'` | `'ampm'` |
+| `useSeconds` | 是否启用秒选择 | `boolean` | `false` |
+| `value` | 受控时间字符串（`HH:mm` 或 `HH:mm:ss`） | `string` | - |
+| `defaultValue` | 非受控初始值 | `string` | `'00:00'` |
+| `onValueChange` | 时间变化回调 | `(value: string) => void` | - |
+| `min` | 最小可选时间 | `string` | - |
+| `max` | 最大可选时间 | `string` | - |
+| `allowedTime` | 时分秒自定义过滤函数 | `{ hours?, minutes?, seconds? }` | - |
+| `showTitle` | 是否显示顶部标题栏 | `boolean` | `true` |
+| `readonly` | 是否只读 | `boolean` | `false` |
+| `elevation` | 阴影层级 | `boolean \| number \| string` | `true` |
+| `actions` | 底部操作插槽 | `ReactNode` | - |

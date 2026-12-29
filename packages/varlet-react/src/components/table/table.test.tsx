@@ -1,0 +1,68 @@
+import { render, screen } from '@testing-library/react'
+import { createRef } from 'react'
+import { describe, expect, it } from 'vite-plus/test'
+import { Table } from './index'
+
+describe('Table', () => {
+  it('renders semantic table content with default elevation', () => {
+    const rootRef = createRef<HTMLDivElement>()
+    render(
+      <Table ref={rootRef}>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ada</td>
+              <td>Engineer</td>
+            </tr>
+          </tbody>
+        </table>
+      </Table>,
+    )
+
+    expect(rootRef.current).toBeInstanceOf(HTMLDivElement)
+    expect(rootRef.current).toHaveClass('var-elevation-1')
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Name' })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Ada' })).toBeInTheDocument()
+  })
+
+  it('applies border, scrollerHeight, fullWidth, and plain props', () => {
+    const rootRef = createRef<HTMLDivElement>()
+    const { rerender } = render(
+      <Table ref={rootRef} border scrollerHeight={240} fullWidth={640} surface="low">
+        <table>
+          <tbody>
+            <tr>
+              <td>Cell</td>
+            </tr>
+          </tbody>
+        </table>
+      </Table>,
+    )
+
+    expect(rootRef.current).toHaveAttribute('data-table-border', '')
+    expect(rootRef.current).toHaveClass('border', 'bg-surface-container-low')
+    const scroller = rootRef.current!.firstElementChild as HTMLDivElement
+    expect(scroller).toHaveStyle({ maxHeight: '240px' })
+
+    rerender(
+      <Table ref={rootRef} plain elevation={4}>
+        <table>
+          <tbody>
+            <tr>
+              <td>Plain</td>
+            </tr>
+          </tbody>
+        </table>
+      </Table>,
+    )
+    expect(rootRef.current).not.toHaveClass('var-elevation-4')
+    expect(rootRef.current).toHaveClass('bg-transparent')
+  })
+})

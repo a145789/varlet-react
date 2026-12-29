@@ -1,0 +1,30 @@
+# FloatingPanel 浮动面板
+
+可拖拽的底部面板，支持多个高度锚点吸附、阻尼越界回弹以及可选的内容区拖拽。
+
+## 基础用法
+
+在局部演示容器中可设置 `fixed={false}` 使用绝对定位：
+
+```tsx file="../../../demos/floating-panel/basic.tsx"
+```
+
+## API
+
+### FloatingPanel Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `anchors` | 可吸附的高度锚点数组（px） | `number[]` | `[100, 320]` |
+| `anchor` | 受控当前锚点高度 | `number` | - |
+| `defaultAnchor` | 非受控默认锚点高度 | `number` | `anchors[0]` |
+| `onAnchorChange` | 释放后吸附锚点变化回调 | `(anchor: number) => void` | - |
+| `contentDraggable` | 是否允许从内容区拖拽面板 | `boolean` | `true` |
+| `duration` | 吸附动画时长（ms） | `number` | `300` |
+| `elevation` | 阴影海拔等级 | `boolean \| number` | `3` |
+| `safeArea` | 是否开启底部安全区域内边距 | `boolean` | `false` |
+| `fixed` | 是否固定在视口底部 | `boolean` | `true` |
+| `zIndex` | 层级 | `number` | `100` |
+| `header` | 自定义顶部拖拽把手插槽 | `ReactNode` | - |
+| `classNames` | 各插槽自定义类名 `{ header, handle, content }` | `FloatingPanelClassNames` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |

@@ -1,0 +1,24 @@
+# Ripple (useRipple)
+
+`varlet-react` provides the `useRipple` React 19 ref cleanup hook for GPU-accelerated MD3 ripple waves driven by Pointer Events and keyboard `Enter` / `Space`, respecting `<VarletProvider ripple>`.
+
+## Basic Usage
+
+```tsx file="../../../demos/ripple/basic.tsx"
+```
+
+## Custom Color & Disabled
+
+```tsx file="../../../demos/ripple/custom-color.tsx"
+```
+
+## API
+
+### useRipple(options?)
+
+Returns: `(el: HTMLElement | null) => () => void` (React 19 ref cleanup callback).
+
+| Option | Description | Type | Default |
+| --- | --- | --- | --- |
+| `disabled` | Disable ripple on this element | `boolean` | `false` |
+| `color` | Custom ripple CSS color | `string` | `currentColor` |

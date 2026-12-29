@@ -1,0 +1,30 @@
+# FloatingPanel
+
+A draggable bottom sheet panel with smooth cubic-bezier anchor snapping, damped over-drag resistance, and optional content-area dragging.
+
+## Basic Usage
+
+Set `fixed={false}` when embedding inside a local demo container:
+
+```tsx file="../../../demos/floating-panel/basic.tsx"
+```
+
+## API
+
+### FloatingPanel Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `anchors` | Snap heights in pixels from the bottom edge | `number[]` | `[100, 320]` |
+| `anchor` | Controlled current anchor height | `number` | - |
+| `defaultAnchor` | Initial uncontrolled anchor height | `number` | `anchors[0]` |
+| `onAnchorChange` | Fired when snapping to a new anchor on release | `(anchor: number) => void` | - |
+| `contentDraggable` | Allows dragging from inside the content area | `boolean` | `true` |
+| `duration` | Snap animation duration in ms | `number` | `300` |
+| `elevation` | Elevation shadow level | `boolean \| number` | `3` |
+| `safeArea` | Adds bottom safe-area inset padding | `boolean` | `false` |
+| `fixed` | Uses `fixed` viewport positioning | `boolean` | `true` |
+| `zIndex` | Stacking order (`z-index`) | `number` | `100` |
+| `header` | Custom header replacing the default pill handle | `ReactNode` | - |
+| `classNames` | Per-slot class names `{ header, handle, content }` | `FloatingPanelClassNames` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

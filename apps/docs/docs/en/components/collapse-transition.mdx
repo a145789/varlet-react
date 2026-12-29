@@ -1,0 +1,27 @@
+# CollapseTransition
+
+A smooth height and opacity expand/collapse container built on `@base-ui/react/collapsible`.
+
+## Basic Usage
+
+Control visibility with Base UI `open` or the Varlet alias `expand`:
+
+```tsx file="../../../demos/collapse-transition/basic.tsx"
+```
+
+## API
+
+### CollapseTransition Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `open` | Controlled open state (takes precedence over `expand`) | `boolean` | - |
+| `expand` | Controlled expanded state (Varlet alias) | `boolean` | - |
+| `defaultOpen` | Initial open state when uncontrolled | `boolean` | `false` |
+| `onOpenChange` | Fired when open state changes | `(open: boolean) => void` | - |
+| `disabled` | Disables interaction | `boolean` | `false` |
+| `keepMounted` | Keeps panel mounted when collapsed | `boolean` | `false` |
+| `className` | Custom root class name | `string` | - |
+| `panelClassName` | Custom panel class name | `string` | - |
+| `style` | Root inline styles | `CSSProperties` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

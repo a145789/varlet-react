@@ -1,0 +1,39 @@
+# ImagePreview 图片预览
+
+全屏图片预览灯箱组件，支持组件式与函数式调用（`imagePreview.open` / `imagePreview.close`），支持捏合/双击/滚轮缩放、左右滑动及键盘快捷键（`Esc`、`ArrowLeft`、`ArrowRight`）。
+
+## 基础用法
+
+```tsx file="../../../demos/image-preview/basic.tsx"
+```
+
+## API
+
+### ImagePreview Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `open` | 受控显示状态 | `boolean` | - |
+| `defaultOpen` | 非受控初始状态 | `boolean` | `false` |
+| `onOpenChange` | 显示状态变化回调 | `(open: boolean) => void` | - |
+| `images` | 图片地址数组 | `readonly string[]` | `[]` |
+| `initialIndex` | 初始预览索引 | `number` | `0` |
+| `zoom` | 双击/双指放大倍率 | `number` | `2` |
+| `loop` | 是否循环切换 | `boolean` | `true` |
+| `indicator` | 是否显示页码或自定义渲染 | `boolean \| ((info: ImagePreviewIndicatorInfo) => ReactNode)` | `true` |
+| `closeable` | 是否显示右上角关闭按钮 | `boolean` | `false` |
+| `closeOnClickOverlay` | 点击背景关闭 | `boolean` | `true` |
+| `closeOnKeyEscape` | 按 `Escape` 键关闭 | `boolean` | `true` |
+| `lockScroll` | 是否锁定背景滚动 | `boolean` | `true` |
+| `zIndex` | 遮罩层级 | `number` | `1100` |
+| `onChange` | 切换图片回调 | `(index: number) => void` | - |
+| `onClose` | 关闭回调 | `() => void` | - |
+| `classNames` | 插槽自定义类名 | `ImagePreviewClassNames` | - |
+
+### 函数式 API
+
+```tsx pure
+imagePreview.open(['https://example.com/1.jpg', 'https://example.com/2.jpg'])
+imagePreview.open({ images, initialIndex: 1, closeable: true })
+imagePreview.close()
+```

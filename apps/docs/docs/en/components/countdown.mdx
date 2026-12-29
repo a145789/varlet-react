@@ -1,0 +1,29 @@
+# Countdown
+
+A millisecond-precision countdown timer with customizable format tokens, render props, change/end callbacks, and imperative `start` / `pause` / `reset` controls.
+
+## Basic Usage
+
+```tsx file="../../../demos/countdown/basic.tsx"
+```
+
+## API
+
+### Countdown Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `time` | Duration in milliseconds | `number \| string` | - |
+| `format` | Format string (`DD`, `HH`, `mm`, `ss`, `SSS`, `SS`, `S`) | `string` | `'HH:mm:ss'` |
+| `autoStart` | Start immediately on mount | `boolean` | `true` |
+| `onChange` | Called on each animation frame | `(timeData: CountdownTimeData) => void` | - |
+| `onEnd` | Called when timer reaches zero | `() => void` | - |
+| `children` | Render prop | `(timeData: CountdownTimeData) => ReactNode` | - |
+
+### Imperative Ref Handle
+
+| Method | Description |
+| --- | --- |
+| `start()` | Start or resume countdown |
+| `pause()` | Pause countdown |
+| `reset()` | Reset remaining time to `time` |

@@ -1,0 +1,35 @@
+# LoadingBar
+
+A thin top progress bar driven by GPU-accelerated `scaleX` transforms. Supports both the imperative `loadingBar.*()` API and the declarative `<LoadingBar />` component.
+
+## Basic Usage
+
+Trigger `loadingBar.start()`, `loadingBar.finish()`, `loadingBar.error()`, and `loadingBar.setConfig()`:
+
+```tsx file="../../../demos/loading-bar/basic.tsx"
+```
+
+## API
+
+### LoadingBar Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `progress` | Progress percentage (`0–100`) | `number` | `0` |
+| `status` | Bar status | `'idle' \| 'loading' \| 'success' \| 'error'` | `'idle'` |
+| `visible` | Explicit visibility override | `boolean` | - |
+| `color` | Bar color | `string` | - |
+| `errorColor` | Error state color | `string` | - |
+| `height` | Bar thickness | `number \| string` | `3` |
+| `top` | Viewport top offset | `number \| string` | `0` |
+
+### Imperative API
+
+| Method | Description |
+| --- | --- |
+| `loadingBar.start()` | Show bar and increment asymptotically toward 95% |
+| `loadingBar.finish()` | Advance to 100% and fade out |
+| `loadingBar.error()` | Switch to `errorColor`, advance to 100%, and fade out |
+| `loadingBar.clear()` | Immediately hide and reset progress to `0` |
+| `loadingBar.setConfig(config)` | Update default `color`, `errorColor`, `height`, `top` |
+| `loadingBar.resetConfig()` | Reset configuration to defaults |

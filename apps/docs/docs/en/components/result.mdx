@@ -1,0 +1,25 @@
+# Result
+
+Status and empty-state feedback view featuring built-in MD3 inline SVG illustrations for all 6 types, adapting automatically to light and dark themes.
+
+## All Status Types
+
+```tsx file="../../../demos/result/basic.tsx"
+```
+
+## API
+
+### Result Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `type` | Illustration status type | `'info' \| 'success' \| 'warning' \| 'error' \| 'question' \| 'empty'` | `'success'` |
+| `title` | Primary heading | `ReactNode` | - |
+| `description` | Explanatory description | `ReactNode` | - |
+| `image` | Custom illustration or image slot | `ReactNode` | - |
+| `imageSize` | Built-in illustration size (numbers default to `px`) | `number \| string` | `80` |
+| `footer` | Action buttons slot | `ReactNode` | - |
+| `animation` | Enables subtle pulsing halo animation | `boolean` | `true` |
+| `className` | Custom class name | `string` | - |
+| `style` | Inline styles | `CSSProperties` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

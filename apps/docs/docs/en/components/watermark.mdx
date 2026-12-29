@@ -1,0 +1,34 @@
+# Watermark
+
+Canvas-based repeating watermark overlay supporting text, multi-line arrays, images, fullscreen mode, and automatic MD3 light/dark ink adaptation.
+
+## Basic Text Watermark
+
+```tsx file="../../../demos/watermark/basic.tsx"
+```
+
+## Custom Style & Fullscreen
+
+```tsx file="../../../demos/watermark/image-and-style.tsx"
+```
+
+## API
+
+### Watermark Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `content` | Watermark text string or array of lines | `string \| readonly string[]` | - |
+| `image` | Image URL watermark (overrides `content`) | `string` | - |
+| `width` | Single tile width in `px` | `number` | `120` |
+| `height` | Single tile height in `px` | `number` | `64` |
+| `rotate` | Rotation angle in degrees | `number` | `-22` |
+| `gap` | Spacing `[gapX, gapY]` between repeated tiles | `readonly [number, number]` | `[0, 0]` |
+| `offset` | Background position offset `[offsetX, offsetY]` | `readonly [number, number]` | - |
+| `opacity` | Overlay opacity (`0`–`1`) | `number` | `0.5` |
+| `zIndex` | Overlay `z-index` | `number` | `10` |
+| `fullscreen` | Covers the viewport using `position: fixed` | `boolean` | `false` |
+| `font` | Font style options (`color` adapts to theme by default) | `WatermarkFont` | - |
+| `className` | Custom class name | `string` | - |
+| `style` | Inline styles | `CSSProperties` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

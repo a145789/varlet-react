@@ -1,0 +1,27 @@
+# TreeMenu
+
+A recursive collapsible tree navigation menu with groups, dividers, accordion mode, configurable indentation, and controlled/uncontrolled selection and expansion states.
+
+## Basic Usage
+
+```tsx file="../../../demos/tree-menu/basic.tsx"
+```
+
+## API
+
+### TreeMenu Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `items` | Tree menu item definitions | `TreeMenuItem[]` | - |
+| `value` | Controlled active leaf key | `string \| number` | - |
+| `defaultValue` | Initial uncontrolled active key | `string \| number` | - |
+| `onValueChange` | Fired when a leaf item is selected | `(key: TreeMenuKey, item: TreeMenuItem) => void` | - |
+| `expandedKeys` | Controlled list of expanded branch keys | `(string \| number)[]` | - |
+| `defaultExpandedKeys` | Initial uncontrolled expanded keys | `(string \| number)[]` | `[]` |
+| `onExpandedKeysChange` | Fired when expanded keys change | `(keys: TreeMenuKey[]) => void` | - |
+| `accordion` | Keeps only one sibling branch expanded | `boolean` | `false` |
+| `indent` | Indentation per nesting level in px | `number` | `20` |
+| `border` | Renders an outer hairline border | `boolean` | `false` |
+| `disabled` | Disables all menu items | `boolean` | `false` |
+| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |

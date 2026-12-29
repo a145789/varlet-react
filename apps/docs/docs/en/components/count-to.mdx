@@ -1,0 +1,32 @@
+# CountTo
+
+Animates a numeric value smoothly using `requestAnimationFrame`, supporting decimal precision, thousands separators, custom easing functions, render props, and imperative ref controls.
+
+## Basic Usage
+
+```tsx file="../../../demos/count-to/basic.tsx"
+```
+
+## API
+
+### CountTo Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `from` | Starting numeric value | `number` | `0` |
+| `to` | Target numeric value | `number` | - |
+| `duration` | Animation duration in ms | `number` | `1000` |
+| `precision` | Decimal places | `number` | `0` |
+| `autoStart` | Start automatically on mount | `boolean` | `true` |
+| `separator` | Thousands separator | `string` | - |
+| `timingFunction` | Custom easing function | `(progress: number) => number` | linear |
+| `onEnd` | Callback when animation completes | `() => void` | - |
+| `children` | Render prop | `(value: number, formatted: string) => ReactNode` | - |
+
+### Imperative Ref Handle
+
+| Method | Description |
+| --- | --- |
+| `start()` | Start or resume animation |
+| `pause()` | Pause animation |
+| `reset()` | Reset value to `from` |

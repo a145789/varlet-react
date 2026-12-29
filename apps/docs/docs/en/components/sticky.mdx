@@ -1,0 +1,26 @@
+# Sticky
+
+Pins content to the top or bottom edge of the viewport or nearest scrollable ancestor, supporting both native CSS `sticky` mode and scroll-measured `fixed` mode.
+
+## Basic Usage
+
+```tsx file="../../../demos/sticky/basic.tsx"
+```
+
+## API
+
+### Sticky Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `offsetTop` | Top offset when `position="top"` (numbers default to `px`) | `number \| string` | `0` |
+| `offsetBottom` | Bottom offset when `position="bottom"` (numbers default to `px`) | `number \| string` | `0` |
+| `position` | Sticky edge alignment | `'top' \| 'bottom'` | `'top'` |
+| `zIndex` | CSS `z-index` while sticky/fixed | `number \| string` | `10` |
+| `disabled` | Disables sticky behavior | `boolean` | `false` |
+| `cssMode` | Uses native CSS `position: sticky` | `boolean` | `false` |
+| `onChange` | Fired when fixed state toggles | `(isFixed: boolean) => void` | - |
+| `onScroll` | Fired on scroll with offset and fixed state | `(offset: number, isFixed: boolean) => void` | - |
+| `className` | Custom class name | `string` | - |
+| `style` | Inline styles | `CSSProperties` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

@@ -1,0 +1,26 @@
+# PullRefresh 下拉刷新
+
+基于原生 Pointer Events 与 GPU `translate3d` 的下拉刷新容器，内置轻量内联 SVG 箭头、加载动画与完成提示。
+
+## 基础用法
+
+```tsx file="../../../demos/pull-refresh/basic.tsx"
+```
+
+## API
+
+### PullRefresh Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `refreshing` | 是否处于刷新中状态（从 `true` 变为 `false` 时展示成功态） | `boolean` | `false` |
+| `onRefresh` | 下拉超过阈值并释放时触发 | `() => void` | - |
+| `disabled` | 是否禁用下拉刷新 | `boolean` | `false` |
+| `headHeight` | 顶部提示区域高度（px） | `number` | `56` |
+| `pullDistance` | 触发刷新的下拉阈值（px，默认等于 `headHeight`） | `number` | `headHeight` |
+| `successDuration` | 刷新成功态停留时长（ms） | `number` | `500` |
+| `pullingText` | 下拉过程提示文案 | `ReactNode` | `'Pull down to refresh'` |
+| `loosingText` | 超过阈值提示文案 | `ReactNode` | `'Release to refresh'` |
+| `loadingText` | 刷新中提示文案 | `ReactNode` | `'Refreshing...'` |
+| `successText` | 刷新成功提示文案 | `ReactNode` | `'Refreshed'` |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |

@@ -1,0 +1,24 @@
+# Hover (useHover)
+
+`varlet-react` replaces Vue's `v-hover` directive with `useHover`, managing `mouseenter` and `mouseleave` listeners via a React 19 ref cleanup callback.
+
+## Basic Usage
+
+```tsx file="../../../demos/hover/basic.tsx"
+```
+
+## Hover Overlay Reveal
+
+```tsx file="../../../demos/hover/overlay.tsx"
+```
+
+## API
+
+### useHover(options?)
+
+Returns: `{ ref: (el: HTMLElement | null) => () => void; isHovered: boolean }`.
+
+| Option | Description | Type | Default |
+| --- | --- | --- | --- |
+| `disabled` | Disable tracking and force `isHovered` to `false` | `boolean` | `false` |
+| `onHoverChange` | Fired when hover state changes | `(isHovered: boolean) => void` | - |

@@ -1,0 +1,32 @@
+# Pagination
+
+Navigation control for paginating long lists and data tables with full pager buttons, compact `simple` mode, page-size selector, quick jumper, and locale labels.
+
+## Basic Usage
+
+```tsx file="../../../demos/pagination/basic.tsx"
+```
+
+## API
+
+### Pagination Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `current` | Controlled current page (1-based) | `number` | - |
+| `defaultCurrent` | Initial uncontrolled page | `number` | `1` |
+| `onCurrentChange` | Fired when page changes | `(current: number) => void` | - |
+| `size` | Controlled items per page | `number` | - |
+| `defaultSize` | Initial uncontrolled page size | `number` | `10` |
+| `onSizeChange` | Fired when page size changes | `(size: number) => void` | - |
+| `total` | Total number of items | `number` | `0` |
+| `onChange` | Fired when page or size changes | `(current: number, size: number) => void` | - |
+| `maxPagerCount` | Maximum visible page buttons | `number` | `5` |
+| `showSizeChanger` | Show page-size selector | `boolean` | `false` |
+| `showQuickJumper` | Show quick jump input | `boolean` | `false` |
+| `simple` | Compact mobile layout | `boolean` | `false` |
+| `showTotal` | Total summary renderer | `(total: number, range: readonly [number, number]) => ReactNode` | - |
+| `sizeOption` | Selectable page sizes | `readonly number[]` | `[10, 20, 50, 100]` |
+| `disabled` | Disable all controls | `boolean` | `false` |
+| `elevation` | Elevation shadow level | `boolean \| number` | `false` |
+| `classNames` | Slot-level class overrides | `PaginationClassNames` | - |

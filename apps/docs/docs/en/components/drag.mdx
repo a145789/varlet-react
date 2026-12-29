@@ -1,0 +1,25 @@
+# Drag
+
+A lightweight native Pointer Events draggable wrapper using GPU `translate3d`, supporting axis constraints, boundary clamping, edge attraction, and `reset()`.
+
+## Basic Usage
+
+```tsx file="../../../demos/drag/basic.tsx"
+```
+
+## API
+
+### Drag Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `direction` | Allowed drag axis | `'x' \| 'y' \| 'both'` | `'both'` |
+| `attraction` | Axis to snap toward nearest edge on release | `'x' \| 'y' \| 'both'` | - |
+| `boundary` | Boundary inset `{ top, right, bottom, left }` | `DragBoundary` | - |
+| `disabled` | Disables dragging | `boolean` | `false` |
+| `fixed` | Uses `fixed` viewport positioning | `boolean` | `false` |
+| `zIndex` | Stacking order (`z-index`) | `number` | - |
+| `onStart` | Fired when dragging starts | `(pos: DragPosition, event: PointerEvent) => void` | - |
+| `onMove` | Fired while dragging | `(pos: DragPosition, event: PointerEvent) => void` | - |
+| `onEnd` | Fired when dragging ends | `(pos: DragPosition, event: PointerEvent) => void` | - |
+| `ref` | Native React 19 ref exposing `{ reset }` | `Ref<DragHandle>` | - |

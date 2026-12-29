@@ -1,0 +1,40 @@
+# RailNavigation
+
+A Material Design 3 vertical navigation rail supporting compact and expanded layouts, active icon swapping, badges, and top/bottom slots.
+
+## Basic Usage
+
+Supports controlled (`value` / `onValueChange`) and uncontrolled (`defaultValue`) modes with smooth toggling via `expanded`:
+
+```tsx file="../../../demos/rail-navigation/basic.tsx"
+```
+
+## API
+
+### RailNavigation Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Controlled active item value | `string \| number` | - |
+| `defaultValue` | Initial uncontrolled active value | `string \| number` | - |
+| `onValueChange` | Fired when the active item changes | `(value: string \| number) => void` | - |
+| `expanded` | Switches between compact and expanded modes | `boolean` | `false` |
+| `showLabel` | Displays item labels | `boolean` | `true` |
+| `ripple` | Enables ripple feedback on items | `boolean` | `true` |
+| `border` | Displays a right hairline border | `boolean` | `false` |
+| `safeArea` | Adds safe-area inset padding | `boolean` | `false` |
+| `start` | Slot rendered at the top of the rail | `ReactNode` | - |
+| `end` | Slot rendered at the bottom of the rail | `ReactNode` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
+
+### RailNavigationItem Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Unique item identifier | `string \| number` | - |
+| `label` | Label text or node | `ReactNode` | - |
+| `icon` | Default icon slot | `ReactNode` | - |
+| `activeIcon` | Icon rendered when active | `ReactNode` | - |
+| `badge` | Dot (`true`), count, or custom badge node | `ReactNode \| boolean \| number` | - |
+| `disabled` | Disables interaction | `boolean` | `false` |
+| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |

@@ -1,0 +1,27 @@
+# TreeMenu 树形菜单
+
+递归可折叠的树形导航菜单，支持 `group` 分组、`divider` 分割线、手风琴模式、层级缩进及受控/非受控选中与展开状态。
+
+## 基础用法
+
+```tsx file="../../../demos/tree-menu/basic.tsx"
+```
+
+## API
+
+### TreeMenu Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `items` | 树形菜单数据源 | `TreeMenuItem[]` | - |
+| `value` | 受控当前选中项 `key` | `string \| number` | - |
+| `defaultValue` | 非受控默认选中项 `key` | `string \| number` | - |
+| `onValueChange` | 选中叶子节点回调 | `(key: TreeMenuKey, item: TreeMenuItem) => void` | - |
+| `expandedKeys` | 受控展开分支 `key` 列表 | `(string \| number)[]` | - |
+| `defaultExpandedKeys` | 非受控默认展开 `key` 列表 | `(string \| number)[]` | `[]` |
+| `onExpandedKeysChange` | 展开项变化回调 | `(keys: TreeMenuKey[]) => void` | - |
+| `accordion` | 是否开启手风琴模式 | `boolean` | `false` |
+| `indent` | 每级缩进像素值 | `number` | `20` |
+| `border` | 是否显示外边框 | `boolean` | `false` |
+| `disabled` | 是否禁用整棵菜单 | `boolean` | `false` |
+| `ref` | 原生 React 19 ref | `Ref<HTMLElement>` | - |

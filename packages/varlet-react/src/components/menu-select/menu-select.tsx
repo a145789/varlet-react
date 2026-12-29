@@ -1,0 +1,375 @@
+import { Menu as BaseMenu } from '@base-ui/react/menu'
+import { createContext, isValidElement, useContext } from 'react'
+import type { Context, ReactElement, ReactNode, Ref } from 'react'
+import { useControllableState } from '../../hooks/use-controllable-state'
+import { cn } from '../../utils/cn'
+import { getMenuSelectStyles } from './menu-select.styles'
+import type { MenuSelectPlacement, MenuSelectSize } from './menu-select.styles'
+
+export type { MenuSelectPlacement, MenuSelectSize }
+
+export type MenuSelectValue = string | number
+
+export interface MenuSelectOptionItem {
+  /**
+   * Display label shown in the option row.
+   */
+  label: ReactNode
+  /**
+   * Selection value for this option. Defaults to `label` when string or number.
+   */
+  value?: MenuSelectValue
+  /**
+   * Disables selection for this option.
+   * @default false
+   */
+  disabled?: boolean
+  /**
+   * Optional leading icon element.
+   */
+  icon?: ReactNode
+}
+
+export interface MenuSelectClassNames {
+  /**
+   * Custom class name for the popup menu container.
+   */
+  popup?: string
+  /**
+   * Custom class name for each menu option item.
+   */
+  option?: string
+}
+
+interface MenuSelectContextValue {
+  selectedValues: MenuSelectValue[]
+  multiple: boolean
+  closeOnSelect: boolean
+  size: MenuSelectSize
+  optionClassName?: string
+  selectOption: (value: MenuSelectValue) => void
+}
+
+const MenuSelectContext: Context<MenuSelectContextValue | null> =
+  createContext<MenuSelectContextValue | null>(null)
+
+export interface MenuSelectProps {
+  /**
+   * Trigger element that toggles the selection menu.
+   */
+  trigger: ReactNode
+  /**
+   * Controlled selected value (`MenuSelectValue` in single mode, `MenuSelectValue[]` in multiple mode).
+   */
+  value?: MenuSelectValue | MenuSelectValue[]
+  /**
+   * Initial selected value when uncontrolled.
+   */
+  defaultValue?: MenuSelectValue | MenuSelectValue[]
+  /**
+   * Callback fired when the selected value changes.
+   */
+  onValueChange?: (value: MenuSelectValue | MenuSelectValue[]) => void
+  /**
+   * Callback fired whenever an option is selected.
+   */
+  onSelect?: (value: MenuSelectValue) => void
+  /**
+   * Allows selecting multiple options simultaneously.
+   * @default false
+   */
+  multiple?: boolean
+  /**
+   * Whether selecting an option closes the menu popup.
+   * Defaults to `true` in single mode and `false` in multiple mode.
+   */
+  closeOnSelect?: boolean
+  /**
+   * Popup placement relative to the trigger element.
+   * @default 'bottom-start'
+   */
+  placement?: MenuSelectPlacement
+  /**
+   * Offset distance in pixels between the trigger and popup.
+   * @default 6
+   */
+  sideOffset?: number
+  /**
+   * Constrains popup height and enables vertical scrolling for long lists.
+   * @default false
+   */
+  scrollable?: boolean
+  /**
+   * Option row size preset.
+   * @default 'normal'
+   */
+  size?: MenuSelectSize
+  /**
+   * Disables opening the menu.
+   * @default false
+   */
+  disabled?: boolean
+  /**
+   * Controlled open state of the menu popup.
+   */
+  open?: boolean
+  /**
+   * Initial open state when uncontrolled.
+   * @default false
+   */
+  defaultOpen?: boolean
+  /**
+   * Callback fired when the menu open state changes.
+   */
+  onOpenChange?: (open: boolean) => void
+  /**
+   * Shorthand options list rendered when `children` is omitted.
+   */
+  options?: readonly MenuSelectOptionItem[]
+  /**
+   * Custom class name merged onto the popup container.
+   */
+  className?: string
+  /**
+   * Slot-level class name overrides.
+   */
+  classNames?: MenuSelectClassNames
+  /**
+   * `<MenuOption>` items rendered inside the menu popup.
+   */
+  children?: ReactNode
+}
+
+export interface MenuOptionProps {
+  /**
+   * Display label rendered inside the option.
+   */
+  label: ReactNode
+  /**
+   * Option value used for selection. Defaults to `label` when `label` is a string or number.
+   */
+  value?: MenuSelectValue
+  /**
+   * Disables this option.
+   * @default false
+   */
+  disabled?: boolean
+  /**
+   * Optional leading icon rendered before the label.
+   */
+  icon?: ReactNode
+  /**
+   * Custom class name merged onto the option element.
+   */
+  className?: string
+  /**
+   * Optional custom content overriding `label`.
+   */
+  children?: ReactNode
+  /**
+   * Native React 19 ref to the option element.
+   */
+  ref?: Ref<HTMLDivElement>
+}
+
+interface PlacementConfig {
+  side: 'top' | 'bottom' | 'left' | 'right'
+  align: 'start' | 'center' | 'end'
+}
+
+function resolvePlacement(placement: MenuSelectPlacement): PlacementConfig {
+  switch (placement) {
+    case 'bottom':
+      return { side: 'bottom', align: 'center' }
+    case 'bottom-end':
+      return { side: 'bottom', align: 'end' }
+    case 'top':
+      return { side: 'top', align: 'center' }
+    case 'top-start':
+      return { side: 'top', align: 'start' }
+    case 'top-end':
+      return { side: 'top', align: 'end' }
+    case 'left':
+      return { side: 'left', align: 'center' }
+    case 'right':
+      return { side: 'right', align: 'center' }
+    default:
+      return { side: 'bottom', align: 'start' }
+  }
+}
+
+function CheckIcon({ className }: { className: string }): ReactNode {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 8.5 6.5 11.5 12.5 4.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function normalizeSelectedValues(
+  value: MenuSelectValue | MenuSelectValue[] | undefined,
+  multiple: boolean,
+): MenuSelectValue[] {
+  if (value === undefined) {
+    return []
+  }
+  if (Array.isArray(value)) {
+    return value
+  }
+  return multiple ? [value] : [value]
+}
+
+export function MenuOption({
+  label,
+  value,
+  disabled = false,
+  icon,
+  className,
+  children,
+  ref,
+}: MenuOptionProps): ReactNode {
+  const ctx = useContext(MenuSelectContext)
+  const resolvedValue: MenuSelectValue =
+    value !== undefined
+      ? value
+      : typeof label === 'string' || typeof label === 'number'
+        ? label
+        : ''
+  const isSelected = ctx ? ctx.selectedValues.includes(resolvedValue) : false
+  const styles = getMenuSelectStyles(false, ctx?.size ?? 'normal')
+  const closeOnClick = ctx ? ctx.closeOnSelect : true
+
+  function handleClick(): void {
+    if (disabled || !ctx) {
+      return
+    }
+    ctx.selectOption(resolvedValue)
+  }
+
+  return (
+    <BaseMenu.Item
+      ref={ref}
+      disabled={disabled}
+      closeOnClick={closeOnClick}
+      aria-selected={isSelected}
+      data-selected={isSelected ? '' : undefined}
+      onClick={handleClick}
+      className={cn(styles.option, ctx?.optionClassName, className)}
+    >
+      <span className={styles.optionContent}>
+        {icon !== undefined && icon !== null && (
+          <span className={styles.optionIcon} aria-hidden="true">
+            {icon}
+          </span>
+        )}
+        <span className="min-w-0 flex-1 truncate">{children ?? label}</span>
+      </span>
+      {isSelected && <CheckIcon className={styles.checkIcon} />}
+    </BaseMenu.Item>
+  )
+}
+
+export function MenuSelect({
+  trigger,
+  value,
+  defaultValue,
+  onValueChange,
+  onSelect,
+  multiple = false,
+  closeOnSelect,
+  placement = 'bottom-start',
+  sideOffset = 6,
+  scrollable = false,
+  size = 'normal',
+  disabled = false,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  options,
+  className,
+  classNames,
+  children,
+}: MenuSelectProps): ReactNode {
+  const [rawValue, setRawValue] = useControllableState<MenuSelectValue | MenuSelectValue[]>({
+    value,
+    defaultValue: defaultValue ?? (multiple ? [] : ''),
+    onChange: onValueChange,
+  })
+  const [open, setOpen] = useControllableState<boolean>({
+    value: openProp,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+  })
+
+  const selectedValues = normalizeSelectedValues(rawValue, multiple).filter(
+    (item) => item !== '' || value === '' || defaultValue === '',
+  )
+  const resolvedCloseOnSelect = closeOnSelect ?? !multiple
+  const { side, align } = resolvePlacement(placement)
+  const styles = getMenuSelectStyles(scrollable, size)
+
+  function selectOption(optionValue: MenuSelectValue): void {
+    onSelect?.(optionValue)
+    if (multiple) {
+      const current = Array.isArray(rawValue) ? rawValue : []
+      const exists = current.includes(optionValue)
+      const next = exists
+        ? current.filter((item) => item !== optionValue)
+        : [...current, optionValue]
+      setRawValue(next)
+      return
+    }
+    setRawValue(optionValue)
+  }
+
+  const contextValue: MenuSelectContextValue = {
+    selectedValues,
+    multiple,
+    closeOnSelect: resolvedCloseOnSelect,
+    size,
+    optionClassName: classNames?.option,
+    selectOption,
+  }
+
+  const triggerNode = isValidElement(trigger) ? (
+    <BaseMenu.Trigger disabled={disabled} render={trigger as ReactElement} />
+  ) : (
+    <BaseMenu.Trigger disabled={disabled}>{trigger}</BaseMenu.Trigger>
+  )
+
+  return (
+    <BaseMenu.Root open={open} onOpenChange={(nextOpen) => setOpen(nextOpen)}>
+      {triggerNode}
+      <BaseMenu.Portal>
+        <BaseMenu.Positioner
+          side={side}
+          align={align}
+          sideOffset={sideOffset}
+          className={styles.positioner}
+        >
+          <BaseMenu.Popup className={cn(styles.popup, classNames?.popup, className)}>
+            <MenuSelectContext value={contextValue}>
+              {children !== undefined
+                ? children
+                : options?.map((option, index) => (
+                    <MenuOption
+                      key={option.value !== undefined ? String(option.value) : String(index)}
+                      label={option.label}
+                      value={option.value}
+                      disabled={option.disabled}
+                      icon={option.icon}
+                    />
+                  ))}
+            </MenuSelectContext>
+          </BaseMenu.Popup>
+        </BaseMenu.Positioner>
+      </BaseMenu.Portal>
+    </BaseMenu.Root>
+  )
+}

@@ -1,0 +1,47 @@
+# Layout 布局（Row / Col）
+
+24 列响应式 Flexbox 栅格布局系统，纯 CSS 断点类实现，兼容 SSR 与 Tailwind CSS v4。
+
+## 基础栅格与间距
+
+通过 `span` 设置列宽，`offset` 设置左侧偏移，`gutter` 支持单值或 `[水平间距, 垂直间距]`：
+
+```tsx file="../../../demos/layout/basic.tsx"
+```
+
+## 响应式断点与对齐
+
+支持 `xs` / `sm` / `md` / `lg` / `xl` 断点配置，配合 `justify`、`align` 控制排列：
+
+```tsx file="../../../demos/layout/responsive.tsx"
+```
+
+## API
+
+### Row Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `gutter` | 列间距（单值或 `[x, y]`） | `number \| string \| readonly [number \| string, number \| string]` | `0` |
+| `justify` | 水平对齐方式 | `'start' \| 'end' \| 'center' \| 'space-between' \| 'space-around' \| 'flex-start' \| 'flex-end'` | `'flex-start'` |
+| `align` | 垂直对齐方式 | `'start' \| 'end' \| 'center' \| 'stretch' \| 'baseline' \| 'flex-start' \| 'flex-end'` | `'flex-start'` |
+| `wrap` | 是否允许换行 | `boolean` | `true` |
+| `onClick` | 点击回调 | `MouseEventHandler<HTMLDivElement>` | - |
+| `className` | 自定义类名 | `string` | - |
+| `style` | 内联样式 | `CSSProperties` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+
+### Col Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `span` | 栅格占据列数（0–24，0 为隐藏） | `number \| string` | `24` |
+| `offset` | 左侧偏移列数（0–24） | `number \| string` | `0` |
+| `direction` | 内部 Flex 方向 | `'row' \| 'column'` | `'row'` |
+| `justify` | 内部主轴对齐 | `ColJustify` | - |
+| `align` | 内部交叉轴对齐 | `ColAlign` | - |
+| `xs` / `sm` / `md` / `lg` / `xl` | 响应式断点列宽或 `{ span, offset }` | `ColBreakpoint` | - |
+| `onClick` | 点击回调 | `MouseEventHandler<HTMLDivElement>` | - |
+| `className` | 自定义类名 | `string` | - |
+| `style` | 内联样式 | `CSSProperties` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

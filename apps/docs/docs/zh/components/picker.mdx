@@ -1,0 +1,36 @@
+# Picker 多列选择器
+
+支持指针拖拽、滚轮、点击选中与级联数据的多列滚轮选择器，同时支持命令式 `picker.open()` 与声明式 `<Picker />`。
+
+## 基本使用
+
+```tsx file="../../../demos/picker/basic.tsx"
+```
+
+## API
+
+### Picker Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `columns` | 多列数组或级联选项树 | `PickerColumn[] \| PickerColumnOption[]` | `[]` |
+| `cascade` | 是否开启级联模式 | `boolean` | `false` |
+| `columnsCount` | 级联最大列数 | `number` | - |
+| `value` | 受控选中值数组 | `PickerValue[]` | - |
+| `defaultValue` | 非受控初始选中值数组 | `PickerValue[]` | - |
+| `onValueChange` | 选中变化回调 | `(values, indexes) => void` | - |
+| `onConfirm` | 点击确认回调 | `(values, indexes) => void` | - |
+| `onCancel` | 点击取消回调 | `(values, indexes) => void` | - |
+| `title` | 顶部标题 | `ReactNode` | 国际化默认文案 |
+| `confirmButtonText` | 确认按钮文本 | `ReactNode` | 国际化默认文案 |
+| `cancelButtonText` | 取消按钮文本 | `ReactNode` | 国际化默认文案 |
+| `toolbar` | 是否显示顶部工具栏 | `boolean` | `true` |
+| `optionHeight` | 选项行高（px） | `number` | `44` |
+| `visibleOptionCount` | 可见行数 | `number` | `5` |
+
+### 命令式 API
+
+| 方法 | 说明 | 返回值 |
+| --- | --- | --- |
+| `picker.open(options)` | 打开底部选择器 | `Promise<PickerResult>` |
+| `picker.close()` | 关闭当前选择器 | `void` |

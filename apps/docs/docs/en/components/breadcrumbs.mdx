@@ -1,0 +1,47 @@
+# Breadcrumbs
+
+Breadcrumbs display the current page's location within a navigational hierarchy using an accessible `<nav aria-label="Breadcrumb"><ol>` structure.
+
+## Basic Usage
+
+```tsx file="../../../demos/breadcrumbs/basic.tsx"
+```
+
+## Custom Separator
+
+Supports a group separator, per-item override, and custom icon nodes:
+
+```tsx file="../../../demos/breadcrumbs/separator.tsx"
+```
+
+## Click Handler & Disabled
+
+```tsx file="../../../demos/breadcrumbs/events.tsx"
+```
+
+## API
+
+### Breadcrumbs Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `separator` | Default separator between items | `ReactNode` | `'/'` |
+| `ariaLabel` | Accessible label for the `<nav>` landmark | `string` | `'Breadcrumb'` |
+| `classNames` | Slot class overrides `{ list?: string }` | `BreadcrumbsClassNames` | - |
+| `className` | Custom root class name | `string` | - |
+| `children` | `<Breadcrumb />` items | `ReactNode` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
+
+### Breadcrumb Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `separator` | Overrides parent separator | `ReactNode` | - |
+| `href` | Link destination (renders `<a>` when active) | `string` | - |
+| `current` | Marks item as current page (`aria-current="page"`) | `boolean` | `false` |
+| `disabled` | Disables interaction | `boolean` | `false` |
+| `onClick` | Click callback | `(event: MouseEvent<HTMLElement>) => void` | - |
+| `classNames` | Slot class overrides `{ content?: string; separator?: string }` | `BreadcrumbClassNames` | - |
+| `className` | Custom `<li>` class name | `string` | - |
+| `children` | Item label content | `ReactNode` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLLIElement>` | - |

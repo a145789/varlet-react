@@ -1,0 +1,25 @@
+# Code 代码块
+
+MD3 风格代码块展示组件，内置语言徽章、复制按钮（内联 SVG 图标）、可选行号、最大高度滚动与自动换行。
+
+## 基础用法
+
+```tsx file="../../../demos/code/basic.tsx"
+```
+
+## API
+
+### Code Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `code` | 代码字符串（也可通过 `children` 传入） | `string` | - |
+| `language` | 语言标识徽章 | `string` | - |
+| `showLineNumbers` | 是否显示行号 | `boolean` | `false` |
+| `copyable` | 是否显示复制按钮 | `boolean` | `true` |
+| `maxHeight` | 最大滚动高度 | `string \| number` | - |
+| `wordWrap` | 是否自动换行 | `boolean` | `false` |
+| `trim` | 是否去除首尾空白 | `boolean` | `true` |
+| `headerExtra` | 头部右侧附加内容 | `ReactNode` | - |
+| `onCopy` | 点击复制回调 | `(code: string) => void` | - |
+| `classNames` | 插槽自定义类名 | `CodeClassNames` | - |

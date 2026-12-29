@@ -1,0 +1,45 @@
+# Uploader
+
+A Material Design 3 thumbnail-grid file uploader with inline SVG icons, status badges (`loading` / `success` / `error`), size & count limits, and an optional drag-and-drop zone.
+
+## Basic Upload & Preview
+
+Supports multiple selection, `maxLength` capping, and image/file preview tiles:
+
+```tsx file="../../../demos/uploader/basic.tsx"
+```
+
+## Dropzone & Max Size
+
+Enable `dropzone` for a full-width drag-and-drop zone, paired with `maxSize` and `onOversize`:
+
+```tsx file="../../../demos/uploader/dropzone.tsx"
+```
+
+## API
+
+### Uploader Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `files` | Controlled file list | `readonly UploaderFile[]` | - |
+| `defaultFiles` | Initial uncontrolled file list | `readonly UploaderFile[]` | `[]` |
+| `onFilesChange` | Fired when files are added or removed | `(files: UploaderFile[]) => void` | - |
+| `accept` | Native input `accept` filter | `string` | - |
+| `multiple` | Allow multiple file selection | `boolean` | `false` |
+| `maxSize` | Maximum file size in bytes | `number` | - |
+| `maxLength` | Maximum number of files | `number` | - |
+| `disabled` | Disable interaction (inherits from `Form`) | `boolean` | `false` |
+| `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
+| `preview` | Render file preview thumbnails | `boolean` | `true` |
+| `removable` | Show remove button on tiles | `boolean` | `true` |
+| `dropzone` | Render a drag-and-drop zone trigger | `boolean` | `false` |
+| `capture` | Mobile camera capture hint | `'user' \| 'environment'` | - |
+| `uploadText` | Helper label inside upload trigger | `ReactNode` | - |
+| `onAfterRead` | Fired after valid files are read | `(files: UploaderFile[]) => void` | - |
+| `onOversize` | Fired for files exceeding `maxSize` | `(file: UploaderFile) => void` | - |
+| `onRemove` | Fired when a file is removed | `(file: UploaderFile, index: number) => void` | - |
+| `onClickFile` | Fired when a file preview is clicked | `(file: UploaderFile, index: number) => void` | - |
+| `className` | Root container class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, grid?, item?, thumbnail?, removeButton?, trigger?, status? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

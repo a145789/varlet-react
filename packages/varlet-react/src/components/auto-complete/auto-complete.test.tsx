@@ -1,0 +1,77 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { AutoComplete } from './index'
+
+const options = [
+  { value: 'user@gmail.com' },
+  { value: 'user@outlook.com' },
+  { value: 'admin@varlet.dev' },
+]
+
+describe('AutoComplete', () => {
+  it('filters options on input and selects an option', () => {
+    const onValueChange = vi.fn()
+    const onSelect = vi.fn()
+
+    render(
+      <AutoComplete
+        label="Email"
+        placeholder="Enter email"
+        options={options}
+        onValueChange={onValueChange}
+        onSelect={onSelect}
+      />,
+    )
+
+    const input = screen.getByLabelText('Email')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'varlet' } })
+
+    expect(onValueChange).toHaveBeenCalledWith('varlet')
+    const option = screen.getByRole('option', { name: 'admin@varlet.dev' })
+    expect(option).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'user@gmail.com' })).not.toBeInTheDocument()
+
+    fireEvent.click(option)
+    expect(onSelect).toHaveBeenCalledWith({ value: 'admin@varlet.dev' })
+  })
+
+  it('respects getShow predicate', () => {
+    render(<AutoComplete label="Domain" options={options} getShow={(val) => val.includes('@')} />)
+
+    const input = screen.getByLabelText('Domain')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'user' } })
+    expect(screen.queryByRole('option')).not.toBeInTheDocument()
+
+    fireEvent.change(input, { target: { value: 'user@' } })
+    expect(screen.getByRole('option', { name: 'user@gmail.com' })).toBeInTheDocument()
+  })
+
+  it('supports clearable button, hint, and errorMessage', () => {
+    const onValueChange = vi.fn()
+    const onClear = vi.fn()
+    const { rerender } = render(
+      <AutoComplete
+        label="Search"
+        defaultValue="hello"
+        clearable
+        hint="Type to search"
+        onValueChange={onValueChange}
+        onClear={onClear}
+        options={options}
+      />,
+    )
+
+    expect(screen.getByText('Type to search')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(onClear).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenCalledWith('')
+
+    rerender(
+      <AutoComplete label="Search" options={options} errorMessage="Required field" disabled />,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Required field')
+    expect(screen.getByLabelText('Search')).toBeDisabled()
+  })
+})

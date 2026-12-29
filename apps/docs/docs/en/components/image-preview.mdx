@@ -1,0 +1,39 @@
+# ImagePreview
+
+A full-screen image lightbox supporting both declarative and imperative (`imagePreview.open` / `imagePreview.close`) usage with pinch/double-tap/wheel zoom, swipe navigation, and keyboard shortcuts (`Esc`, `ArrowLeft`, `ArrowRight`).
+
+## Basic Usage
+
+```tsx file="../../../demos/image-preview/basic.tsx"
+```
+
+## API
+
+### ImagePreview Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `open` | Controlled visibility state | `boolean` | - |
+| `defaultOpen` | Initial uncontrolled visibility | `boolean` | `false` |
+| `onOpenChange` | Fired when visibility changes | `(open: boolean) => void` | - |
+| `images` | Array of image URLs | `readonly string[]` | `[]` |
+| `initialIndex` | Initial zero-based image index | `number` | `0` |
+| `zoom` | Double-tap zoom scale factor | `number` | `2` |
+| `loop` | Loop navigation across ends | `boolean` | `true` |
+| `indicator` | Show index badge or custom renderer | `boolean \| ((info: ImagePreviewIndicatorInfo) => ReactNode)` | `true` |
+| `closeable` | Show top-right close button | `boolean` | `false` |
+| `closeOnClickOverlay` | Close when clicking backdrop | `boolean` | `true` |
+| `closeOnKeyEscape` | Close when pressing `Escape` | `boolean` | `true` |
+| `lockScroll` | Lock body scrolling while open | `boolean` | `true` |
+| `zIndex` | Overlay `z-index` | `number` | `1100` |
+| `onChange` | Fired when active image changes | `(index: number) => void` | - |
+| `onClose` | Fired when closed | `() => void` | - |
+| `classNames` | Slot-level class overrides | `ImagePreviewClassNames` | - |
+
+### Imperative API
+
+```tsx pure
+imagePreview.open(['https://example.com/1.jpg', 'https://example.com/2.jpg'])
+imagePreview.open({ images, initialIndex: 1, closeable: true })
+imagePreview.close()
+```

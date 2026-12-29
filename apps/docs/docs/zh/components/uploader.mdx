@@ -1,0 +1,45 @@
+# Uploader 文件上传
+
+Material Design 3 风格的缩略图网格文件上传组件，内置内联 SVG 图标、上传状态角标（`loading` / `success` / `error`）、大小/数量校验与可选拖拽上传区域。
+
+## 基础上传与预览
+
+支持多选、数量限制 `maxLength` 以及图片/文件缩略图预览：
+
+```tsx file="../../../demos/uploader/basic.tsx"
+```
+
+## 拖拽上传与大小限制
+
+开启 `dropzone` 切换为拖拽上传区域，配合 `maxSize` 与 `onOversize` 拦截超大文件：
+
+```tsx file="../../../demos/uploader/dropzone.tsx"
+```
+
+## API
+
+### Uploader Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `files` | 受控文件列表 | `readonly UploaderFile[]` | - |
+| `defaultFiles` | 非受控初始文件列表 | `readonly UploaderFile[]` | `[]` |
+| `onFilesChange` | 文件列表变化回调 | `(files: UploaderFile[]) => void` | - |
+| `accept` | 原生 `accept` 类型限制 | `string` | - |
+| `multiple` | 是否允许多选 | `boolean` | `false` |
+| `maxSize` | 单文件最大字节数 | `number` | - |
+| `maxLength` | 最大文件数量 | `number` | - |
+| `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
+| `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
+| `preview` | 是否展示预览缩略图 | `boolean` | `true` |
+| `removable` | 是否显示删除按钮 | `boolean` | `true` |
+| `dropzone` | 是否使用拖拽上传区域 | `boolean` | `false` |
+| `capture` | 移动端相机唤起属性 | `'user' \| 'environment'` | - |
+| `uploadText` | 上传按钮辅助文案 | `ReactNode` | - |
+| `onAfterRead` | 文件读取完成回调 | `(files: UploaderFile[]) => void` | - |
+| `onOversize` | 文件超出大小回调 | `(file: UploaderFile) => void` | - |
+| `onRemove` | 移除文件回调 | `(file: UploaderFile, index: number) => void` | - |
+| `onClickFile` | 点击文件缩略图回调 | `(file: UploaderFile, index: number) => void` | - |
+| `className` | 根元素自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, grid?, item?, thumbnail?, removeButton?, trigger?, status? }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

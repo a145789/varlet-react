@@ -1,0 +1,31 @@
+# Table 表格
+
+MD3 风格的响应式滚动表格包装器，直接包裹语义化的 HTML `<table>` / `<thead>` / `<tbody>` 即可获得统一视觉样式。
+
+## 基础表格
+
+```tsx file="../../../demos/table/basic.tsx"
+```
+
+## 固定高度滚动与边框
+
+设置 `scrollerHeight` 后开启纵向滚动与表头吸顶，配合 `border` 显示完整单元格边框：
+
+```tsx file="../../../demos/table/scroll-border.tsx"
+```
+
+## API
+
+### Table Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `fullWidth` | 内部表格最小宽度（数字默认为 `px`） | `number \| string` | `'100%'` |
+| `scrollerHeight` | 滚动区域最大高度（开启表头吸顶） | `number \| string` | - |
+| `border` | 是否显示外边框与单元格边框 | `boolean` | `false` |
+| `elevation` | 海拔阴影层级（`true` 为层级 1） | `boolean \| number \| string` | `true` |
+| `surface` | 背景表面色调 | `'default' \| 'low'` | `'default'` |
+| `plain` | 是否移除圆角、背景色和阴影 | `boolean` | `false` |
+| `className` | 自定义类名 | `string` | - |
+| `style` | 内联样式 | `CSSProperties` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

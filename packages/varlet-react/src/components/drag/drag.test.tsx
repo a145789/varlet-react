@@ -1,0 +1,109 @@
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { createRef } from 'react'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { Drag } from './index'
+import type { DragHandle } from './index'
+
+function mockRect(el: Element, left: number, top: number, width: number, height: number): void {
+  vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+    left,
+    top,
+    right: left + width,
+    bottom: top + height,
+    width,
+    height,
+    x: left,
+    y: top,
+    toJSON: () => ({}),
+  })
+}
+
+describe('Drag', () => {
+  it('drags via pointer events, clamps to boundary, and resets via ref', () => {
+    const ref = createRef<DragHandle>()
+    const onStart = vi.fn()
+    const onMove = vi.fn()
+    const onEnd = vi.fn()
+
+    render(
+      <div data-testid="container">
+        <Drag
+          ref={ref}
+          data-testid="drag"
+          boundary={{ top: 0, right: 0, bottom: 0, left: 0 }}
+          onStart={onStart}
+          onMove={onMove}
+          onEnd={onEnd}
+        >
+          Handle
+        </Drag>
+      </div>,
+    )
+
+    const container = screen.getByTestId('container')
+    const dragEl = screen.getByTestId('drag')
+    mockRect(container, 0, 0, 300, 200)
+    mockRect(dragEl, 20, 20, 60, 40)
+
+    fireEvent.pointerDown(dragEl, { pointerId: 1, clientX: 50, clientY: 40, button: 0 })
+    expect(onStart).toHaveBeenCalledTimes(1)
+
+    fireEvent.pointerMove(dragEl, { pointerId: 1, clientX: 400, clientY: 300 })
+    expect(onMove).toHaveBeenCalled()
+    expect(dragEl.style.transform).toBe('translate3d(220px, 140px, 0)')
+
+    fireEvent.pointerUp(dragEl, { pointerId: 1, clientX: 400, clientY: 300 })
+    expect(onEnd).toHaveBeenCalledTimes(1)
+
+    act(() => {
+      ref.current?.reset()
+    })
+    expect(dragEl.style.transform).toBe('translate3d(0px, 0px, 0)')
+  })
+
+  it('snaps to nearest horizontal edge when attraction="x" and respects direction', () => {
+    const onEnd = vi.fn()
+
+    render(
+      <div data-testid="container">
+        <Drag
+          data-testid="drag"
+          direction="x"
+          attraction="x"
+          boundary={{ left: 10, right: 10 }}
+          onEnd={onEnd}
+        >
+          Chip
+        </Drag>
+      </div>,
+    )
+
+    const container = screen.getByTestId('container')
+    const dragEl = screen.getByTestId('drag')
+    mockRect(container, 0, 0, 200, 100)
+    mockRect(dragEl, 10, 10, 40, 40)
+
+    fireEvent.pointerDown(dragEl, { pointerId: 1, clientX: 30, clientY: 30, button: 0 })
+    fireEvent.pointerMove(dragEl, { pointerId: 1, clientX: 140, clientY: 90 })
+    expect(dragEl.style.transform).toBe('translate3d(110px, 0px, 0)')
+
+    fireEvent.pointerUp(dragEl, { pointerId: 1, clientX: 140, clientY: 90 })
+    expect(onEnd).toHaveBeenCalledWith({ x: 140, y: 0 }, expect.anything())
+    expect(dragEl.style.transform).toBe('translate3d(140px, 0px, 0)')
+  })
+
+  it('does not move when disabled', () => {
+    const onStart = vi.fn()
+    render(
+      <Drag data-testid="drag" disabled onStart={onStart}>
+        Locked
+      </Drag>,
+    )
+
+    const dragEl = screen.getByTestId('drag')
+    fireEvent.pointerDown(dragEl, { pointerId: 1, clientX: 10, clientY: 10, button: 0 })
+    fireEvent.pointerMove(dragEl, { pointerId: 1, clientX: 100, clientY: 100 })
+    expect(onStart).not.toHaveBeenCalled()
+    expect(dragEl.style.transform).toBe('translate3d(0px, 0px, 0)')
+  })
+})

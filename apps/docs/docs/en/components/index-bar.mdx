@@ -1,0 +1,37 @@
+# IndexBar
+
+An alphabet or section anchor jump list with sticky section headers, active index highlighting, and pointer drag scrubbing along the right index rail.
+
+## Basic Usage
+
+Use `listPosition="absolute"` when embedding inside a local scrollable container. Scroll the list or scrub the right index rail to jump between sections:
+
+```tsx file="../../../demos/index-bar/basic.tsx"
+```
+
+## API
+
+### IndexBar Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `sticky` | Keeps the active section header sticky | `boolean` | `true` |
+| `stickyOffsetTop` | Top offset for sticky headers | `number \| string` | `0` |
+| `hideList` | Hides the right index rail | `boolean` | `false` |
+| `highlightColor` | Custom active highlight color | `string` | - |
+| `zIndex` | Base `z-index` (rail uses `zIndex + 2`) | `number` | `1` |
+| `duration` | Smooth scroll duration in milliseconds | `number` | `0` |
+| `listPosition` | Positioning mode for the index rail | `'fixed' \| 'absolute'` | `'fixed'` |
+| `renderAnchorName` | Custom renderer for rail labels | `(index: IndexBarValue) => ReactNode` | - |
+| `onChange` | Fired when the active anchor changes | `(value: IndexBarValue) => void` | - |
+| `onClick` | Fired when a rail anchor is clicked or pressed | `(value: IndexBarValue) => void` | - |
+| `ref` | Native React 19 ref exposing `{ scrollTo }` | `Ref<IndexBarHandle>` | - |
+
+### IndexAnchor Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `index` | Unique anchor identifier | `string \| number` | - |
+| `children` | Custom header content (defaults to `index`) | `ReactNode` | - |
+| `className` | Custom header class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

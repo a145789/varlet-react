@@ -1,0 +1,25 @@
+# Result 结果
+
+用于展示操作反馈或空状态的结果页组件，内置全部 6 种状态的 MD3 内联 SVG 插画，自适应浅色与深色模式。
+
+## 全部状态类型
+
+```tsx file="../../../demos/result/basic.tsx"
+```
+
+## API
+
+### Result Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `type` | 结果状态类型 | `'info' \| 'success' \| 'warning' \| 'error' \| 'question' \| 'empty'` | `'success'` |
+| `title` | 主标题 | `ReactNode` | - |
+| `description` | 描述文案 | `ReactNode` | - |
+| `image` | 自定义插画或图片插槽 | `ReactNode` | - |
+| `imageSize` | 内置插画尺寸（数字默认为 `px`） | `number \| string` | `80` |
+| `footer` | 底部操作按钮插槽 | `ReactNode` | - |
+| `animation` | 是否开启动画光晕 | `boolean` | `true` |
+| `className` | 自定义类名 | `string` | - |
+| `style` | 内联样式 | `CSSProperties` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

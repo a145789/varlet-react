@@ -1,0 +1,25 @@
+# Code
+
+An MD3 code block display featuring a language badge, copy-to-clipboard button with inline SVG icons, optional line numbers, max-height scrolling, and word wrapping.
+
+## Basic Usage
+
+```tsx file="../../../demos/code/basic.tsx"
+```
+
+## API
+
+### Code Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `code` | Source code string (falls back to `children`) | `string` | - |
+| `language` | Language badge label | `string` | - |
+| `showLineNumbers` | Display line numbers | `boolean` | `false` |
+| `copyable` | Show copy button | `boolean` | `true` |
+| `maxHeight` | Max height of scroll area | `string \| number` | - |
+| `wordWrap` | Wrap long lines | `boolean` | `false` |
+| `trim` | Trim leading/trailing whitespace | `boolean` | `true` |
+| `headerExtra` | Extra content in header bar | `ReactNode` | - |
+| `onCopy` | Fired after copy button click | `(code: string) => void` | - |
+| `classNames` | Slot-level class overrides | `CodeClassNames` | - |

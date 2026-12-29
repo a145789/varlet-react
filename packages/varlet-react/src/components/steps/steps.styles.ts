@@ -1,0 +1,97 @@
+import { tv } from 'tailwind-variants'
+
+export type StepsDirection = 'horizontal' | 'vertical'
+export type StepStatus = 'wait' | 'process' | 'finish' | 'error'
+
+const stepsTv = tv({
+  slots: {
+    root: 'flex w-full',
+    step: 'relative flex flex-1',
+    indicatorRow: 'relative flex items-center',
+    tag: 'relative z-10 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-200',
+    line: 'bg-outline transition-colors duration-200',
+    content: 'flex flex-col',
+    title: 'text-sm font-medium leading-snug transition-colors duration-200',
+    description: 'mt-0.5 text-xs leading-relaxed text-on-surface-variant',
+  },
+  variants: {
+    direction: {
+      horizontal: {
+        root: 'flex-row items-start',
+        step: 'flex-col items-center text-center',
+        indicatorRow: 'w-full justify-center',
+        line: 'h-0.5 flex-1',
+        content: 'mt-2 px-1',
+      },
+      vertical: {
+        root: 'flex-col',
+        step: 'flex-row items-start gap-3 pb-6 last:pb-0 text-left',
+        indicatorRow: 'flex-col items-center self-stretch',
+        line: 'w-0.5 flex-1 mt-1',
+        content: 'pt-0.5 flex-1 min-w-0',
+      },
+    },
+    status: {
+      wait: {
+        tag: 'bg-surface-container-highest text-on-surface-variant border border-outline',
+        title: 'text-on-surface-variant',
+      },
+      process: {
+        tag: 'bg-primary text-on-primary',
+        title: 'text-primary font-semibold',
+      },
+      finish: {
+        tag: 'bg-primary text-on-primary',
+        title: 'text-on-surface',
+      },
+      error: {
+        tag: 'bg-danger text-on-danger',
+        title: 'text-danger',
+      },
+    },
+    clickable: {
+      true: {
+        step: 'cursor-pointer',
+      },
+      false: {},
+    },
+  },
+  defaultVariants: {
+    direction: 'horizontal',
+    status: 'wait',
+    clickable: false,
+  },
+})
+
+export interface StepsSlots {
+  root: string
+  step: string
+  indicatorRow: string
+  tag: string
+  line: string
+  content: string
+  title: string
+  description: string
+}
+
+export function getStepsRootClass(direction: StepsDirection): string {
+  return stepsTv({ direction }).root()
+}
+
+export function getStepStyles(
+  direction: StepsDirection,
+  status: StepStatus,
+  clickable: boolean,
+): StepsSlots {
+  const slots = stepsTv({ direction, status, clickable })
+  return {
+    root: slots.root(),
+    step: slots.step(),
+    indicatorRow: slots.indicatorRow(),
+    tag: slots.tag(),
+    line: slots.line(),
+    content: slots.content(),
+    title: slots.title(),
+    description: slots.description(),
+  }
+}

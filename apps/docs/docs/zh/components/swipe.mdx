@@ -1,0 +1,26 @@
+# Swipe 轮播
+
+支持触摸/指针拖拽、自动轮播、循环播放、垂直方向、自定义指示器及 `ref` 命令式控制的轮播组件。
+
+## 基础用法
+
+```tsx file="../../../demos/swipe/basic.tsx"
+```
+
+## API
+
+### Swipe Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `initialIndex` | 初始滑块索引 | `number` | `0` |
+| `autoplay` | 自动轮播间隔时间（毫秒） | `number` | - |
+| `duration` | 切换动画时长（毫秒） | `number` | `300` |
+| `loop` | 是否开启循环播放 | `boolean` | `true` |
+| `vertical` | 是否为垂直方向轮播 | `boolean` | `false` |
+| `indicator` | 是否显示指示器或自定义渲染函数 | `boolean \| ((props: SwipeIndicatorRenderProps) => ReactNode)` | `true` |
+| `indicatorColor` | 激活态指示器自定义颜色 | `string` | - |
+| `touchable` | 是否允许触摸/指针拖动 | `boolean` | `true` |
+| `onChange` | 索引变化时触发 | `(index: number) => void` | - |
+| `classNames` | 插槽自定义类名 | `SwipeClassNames` | - |
+| `ref` | 暴露 `{ prev, next, to }` 方法的原生 ref | `Ref<SwipeHandle>` | - |

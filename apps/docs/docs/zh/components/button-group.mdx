@@ -1,0 +1,37 @@
+# ButtonGroup 按钮组
+
+`ButtonGroup` 将多个 `Button` 组合在一起，提供 MD3 相连圆角、统一上下文配置（`ButtonGroupContext`）以及基于 Tailwind 子选择器的解耦样式继承。
+
+## 基础用法、色彩与变体
+
+```tsx file="../../../demos/button-group/basic.tsx"
+```
+
+## 展示模式
+
+支持 `normal`、`text` 与 `icon-container` 三种模式：
+
+```tsx file="../../../demos/button-group/modes.tsx"
+```
+
+## 垂直方向与尺寸
+
+```tsx file="../../../demos/button-group/direction-and-size.tsx"
+```
+
+## API
+
+### ButtonGroup Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `variant` | 按钮组视觉变体 | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | - |
+| `color` | 语义色彩 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | - |
+| `size` | 按钮尺寸 | `'mini' \| 'small' \| 'normal' \| 'large'` | - |
+| `mode` | 按钮组模式 | `'text' \| 'normal' \| 'icon-container'` | `'normal'` |
+| `direction` | 排列方向 | `'row' \| 'column'` | `'row'` |
+| `elevation` | 海拔阴影等级（`mode="normal"` 时生效） | `boolean \| number \| string` | `false` |
+| `block` | 是否撑满容器宽度 | `boolean` | `false` |
+| `className` | 自定义类名 | `string` | - |
+| `children` | 子按钮元素 | `ReactNode` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

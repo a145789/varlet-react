@@ -1,0 +1,35 @@
+# Steps
+
+Guides users through a multi-step workflow horizontally or vertically with automatic status derivation, error states, and click interaction.
+
+## Basic Usage
+
+```tsx file="../../../demos/steps/basic.tsx"
+```
+
+## API
+
+### Steps Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `active` | Zero-based active step index | `number` | `0` |
+| `direction` | Layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `activeColor` | Color for finished and active steps | `string` | - |
+| `inactiveColor` | Color for inactive steps | `string` | - |
+| `onClickStep` | Fired when a step is clicked | `(index: number) => void` | - |
+| `className` | Custom class name | `string` | - |
+
+### Step Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `status` | Override derived step status | `'wait' \| 'process' \| 'finish' \| 'error'` | - |
+| `title` | Primary step title (falls back to `children`) | `ReactNode` | - |
+| `description` | Secondary description text | `ReactNode` | - |
+| `activeIcon` | Custom icon for `'finish'` status | `ReactNode` | - |
+| `currentIcon` | Custom icon for `'process'` status | `ReactNode` | - |
+| `inactiveIcon` | Custom icon for `'wait'` status | `ReactNode` | - |
+| `errorIcon` | Custom icon for `'error'` status | `ReactNode` | - |
+| `index` | Explicit zero-based step index | `number` | - |
+| `classNames` | Slot-level class overrides | `StepClassNames` | - |

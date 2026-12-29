@@ -1,0 +1,27 @@
+# Lazy 懒加载（useInView）
+
+`varlet-react` 使用 `useInView` Hook 替代 Vue 的 `v-lazy` 指令，基于 `IntersectionObserver` 和 React 19 ref 清理回调实现视口懒加载，SSR 环境下自动安全回退。
+
+## 基础图片懒加载
+
+```tsx file="../../../demos/lazy/basic.tsx"
+```
+
+## 配合 Skeleton 骨架屏
+
+设置 `once={false}` 可在元素进入和离开视口时持续更新状态：
+
+```tsx file="../../../demos/lazy/placeholder.tsx"
+```
+
+## API
+
+### useInView(options?)
+
+返回值：`{ ref: (el: HTMLElement | null) => () => void; isInView: boolean }`。
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `rootMargin` | `IntersectionObserver` 的 `rootMargin` | `string` | - |
+| `threshold` | 触发回调的交叉比例阈值 | `number \| number[]` | - |
+| `once` | 首次进入视口后是否停止观察 | `boolean` | `true` |

@@ -1,0 +1,51 @@
+# Signature
+
+An HTML5 `<canvas>` drawing pad driven by Pointer Events with automatic DPR scaling, customizable stroke/background colors, and a React 19 imperative `ref` for exporting and resetting signatures.
+
+## Basic Usage
+
+Draw inside the canvas and invoke `ref.current.confirm()` to export a data URL or `reset()` to clear:
+
+```tsx file="../../../demos/signature/basic.tsx"
+```
+
+## Custom Stroke & Disabled
+
+Customize stroke appearance with `strokeColor`, `lineWidth`, and `backgroundColor`, or disable drawing via `disabled` (also inherited from `Form`):
+
+```tsx file="../../../demos/signature/custom.tsx"
+```
+
+## API
+
+### Signature Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `strokeColor` | Stroke color (defaults to computed `currentColor`) | `string` | - |
+| `lineWidth` | Stroke width in CSS pixels | `number` | `2` |
+| `backgroundColor` | Optional background fill color | `string` | - |
+| `dataUrlType` | Exported image MIME type | `string` | `'image/png'` |
+| `dataUrlQuality` | Encoder quality (`0`–`1`) for lossy formats | `number` | - |
+| `width` | Container width | `number \| string` | `'100%'` |
+| `height` | Container height | `number \| string` | `180` |
+| `disabled` | Disable drawing (inherits from `Form`) | `boolean` | `false` |
+| `onStart` | Fired when a stroke starts | `() => void` | - |
+| `onSigning` | Fired continuously while drawing | `() => void` | - |
+| `onEnd` | Fired when a stroke finishes | `() => void` | - |
+| `onConfirm` | Fired when `confirm()` is called | `(dataUrl: string) => void` | - |
+| `onReset` | Fired when `reset()` is called | `() => void` | - |
+| `aria-label` | Accessible label for the canvas | `string` | `'Signature pad'` |
+| `className` | Root container class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, canvas? }` | - |
+| `style` | Inline styles for the root container | `CSSProperties` | - |
+| `ref` | React 19 imperative ref | `Ref<SignatureRef>` | - |
+
+### SignatureRef
+
+| Method | Description | Type |
+| --- | --- | --- |
+| `confirm` | Exports a data URL and triggers `onConfirm` | `() => string` |
+| `reset` | Clears the canvas and triggers `onReset` | `() => void` |
+| `getDataURL` | Returns the encoded data URL string | `(type?: string, quality?: number) => string` |
+| `isEmpty` | Returns whether nothing has been drawn | `() => boolean` |

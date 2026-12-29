@@ -1,0 +1,32 @@
+# DateInput 日期输入框
+
+基于 `FieldDecorator` 与 `@base-ui/react/popover` + `<DatePicker>` 构建的 Material Design 3 日期输入框，支持 `standard`、`outlined`、`filled` 三种变体、浮动标签、清除按钮、校验提示以及日期 / 月份 / 年份 / 范围 / 多选模式。
+
+## 基本使用
+
+```tsx file="../../../demos/date-input/basic.tsx"
+```
+
+## API
+
+### DateInput Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 受控 ISO 日期值 | `string \| string[]` | - |
+| `defaultValue` | 非受控初始值 | `string \| string[]` | - |
+| `onValueChange` | 值变化回调 | `(value: string \| string[]) => void` | - |
+| `variant` | MD3 视觉变体 | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
+| `size` | 尺寸预设 | `'small' \| 'normal'` | `'normal'` |
+| `label` | 浮动标签 | `ReactNode` | - |
+| `placeholder` | 占位符文本 | `string` | - |
+| `hint` | 辅助提示文本 | `ReactNode` | - |
+| `errorMessage` | 校验错误提示 | `ReactNode` | - |
+| `prefix` | 前缀插槽 | `ReactNode` | - |
+| `suffix` | 后缀插槽（默认为日历图标） | `ReactNode` | - |
+| `clearable` | 是否显示清除按钮 | `boolean` | `false` |
+| `type` | 日期选择器粒度 | `'date' \| 'month' \| 'year'` | `'date'` |
+| `range` | 是否开启范围选择 | `boolean` | `false` |
+| `multiple` | 是否开启多选 | `boolean` | `false` |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `readOnly` | 是否只读 | `boolean` | `false` |

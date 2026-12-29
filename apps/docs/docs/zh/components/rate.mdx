@@ -1,0 +1,42 @@
+# Rate 评分
+
+支持整星/半星评分、可清空、自定义图标与完整键盘导航（方向键、`Home`、`End`）的评分组件，内置轻量内联 SVG 星形图标。
+
+## 基础用法与半星评分
+
+开启 `clearable` 再次点击当前分值可清零，开启 `half` 支持 `0.5` 半星选择：
+
+```tsx file="../../../demos/rate/basic.tsx"
+```
+
+## 自定义图标、尺寸与状态
+
+支持自定义 `icon` / `emptyIcon`、`color` / `emptyColor`、`size`、`gap`，以及 `readOnly` 与 `disabled`：
+
+```tsx file="../../../demos/rate/custom.tsx"
+```
+
+## API
+
+### Rate Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `count` | 评分总数 | `number` | `5` |
+| `value` | 受控评分值 | `number` | - |
+| `defaultValue` | 非受控初始值 | `number` | `0` |
+| `onValueChange` | 评分变化回调 | `(value: number) => void` | - |
+| `half` | 是否允许半星 | `boolean` | `false` |
+| `clearable` | 再次点击当前分值是否清零 | `boolean` | `false` |
+| `color` | 选中图标颜色（语义色或任意 CSS 颜色） | `RateColor` | `'warning'` |
+| `emptyColor` | 未选中图标颜色 | `string` | - |
+| `size` | 图标尺寸 | `number \| string` | `24` |
+| `gap` | 图标间距 | `number \| string` | `4` |
+| `icon` | 自定义选中图标 | `ReactNode` | - |
+| `emptyIcon` | 自定义未选中图标 | `ReactNode` | - |
+| `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
+| `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
+| `aria-label` | 无障碍标签 | `string` | `'Rate'` |
+| `className` | 根元素自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, item?, icon? }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

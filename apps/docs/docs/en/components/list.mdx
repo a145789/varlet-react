@@ -1,0 +1,33 @@
+# List
+
+Infinite-scroll list container with loading spinner, finished state, clickable error retry, and automatic `useLocale()` messages.
+
+## Basic Usage
+
+```tsx file="../../../demos/list/basic.tsx"
+```
+
+## Error Retry
+
+```tsx file="../../../demos/list/error-retry.tsx"
+```
+
+## API
+
+### List Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `loading` | Whether the next page is currently loading | `boolean` | `false` |
+| `finished` | Whether all items have been loaded | `boolean` | `false` |
+| `error` | Whether the last load failed | `boolean` | `false` |
+| `offset` | Distance threshold from the bottom (in `px`) | `number \| string` | `0` |
+| `immediateCheck` | Checks scroll position immediately on mount | `boolean` | `true` |
+| `loadingText` | Custom loading message or node | `ReactNode` | `locale.listLoadingText` |
+| `finishedText` | Custom finished message or node | `ReactNode` | `locale.listFinishedText` |
+| `errorText` | Custom error retry message or node | `ReactNode` | `locale.listErrorText` |
+| `onLoad` | Fired when reaching the bottom threshold | `() => void` | - |
+| `onErrorRetry` | Fired when clicking the error retry button | `() => void` | - |
+| `className` | Custom class name | `string` | - |
+| `style` | Inline styles | `CSSProperties` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
