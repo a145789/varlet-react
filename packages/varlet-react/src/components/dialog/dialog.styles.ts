@@ -1,0 +1,50 @@
+import { tv } from 'tailwind-variants'
+
+const dialogTv = tv({
+  slots: {
+    backdrop: [
+      'fixed inset-0 z-50 bg-black/40',
+      'transition-opacity duration-200',
+      'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
+    ],
+    viewport: 'fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none',
+    popup: [
+      'pointer-events-auto relative w-[312px] max-w-[calc(100vw-32px)] rounded-[28px]',
+      'bg-surface-container-high text-on-surface var-elevation-3 outline-none',
+      'transition-[opacity,transform] duration-200',
+      'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',
+      'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
+    ],
+    closeButton: [
+      'absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-full',
+      'text-on-surface-variant hover:bg-on-surface/8 transition-colors cursor-pointer',
+      'outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+    ],
+    title: 'px-6 pt-6 text-[20px] font-medium leading-7 text-on-surface',
+    message: 'px-6 pt-4 pb-6 text-md leading-6 text-on-surface-variant',
+    actions: 'flex items-center justify-end gap-2 px-6 pb-6',
+  },
+})
+
+export interface DialogSlots {
+  backdrop: string
+  viewport: string
+  popup: string
+  closeButton: string
+  title: string
+  message: string
+  actions: string
+}
+
+export function getDialogStyles(): DialogSlots {
+  const slots = dialogTv()
+  return {
+    backdrop: slots.backdrop(),
+    viewport: slots.viewport(),
+    popup: slots.popup(),
+    closeButton: slots.closeButton(),
+    title: slots.title(),
+    message: slots.message(),
+    actions: slots.actions(),
+  }
+}
