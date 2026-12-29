@@ -1,0 +1,52 @@
+# Cell
+
+Cells are versatile list and settings rows supporting icons, titles, descriptions, trailing extras, bottom dividers, and MD3 ripples.
+
+## Basic Usage
+
+Build structured rows quickly using `title`, `description`, and `extra`:
+
+```tsx file="../../../demos/cell/basic.tsx"
+```
+
+## Icons & Extra Slots
+
+Compose `Icon`, `Badge`, `Switch`, or any `ReactNode` inside `icon` and `extra`:
+
+```tsx file="../../../demos/cell/icons-and-extra.tsx"
+```
+
+## Borders & Border Offset
+
+Enable `border` for a bottom divider and indent it using `borderOffset`:
+
+```tsx file="../../../demos/cell/borders.tsx"
+```
+
+## Interactive, Ripple & Disabled
+
+Use `clickable` for interactive styling, `ripple` for MD3 touch feedback, and `disabled` to prevent interaction:
+
+```tsx file="../../../demos/cell/interactive.tsx"
+```
+
+## API
+
+### Cell Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `title` | Primary title content | `ReactNode` | - |
+| `description` | Secondary description text | `ReactNode` | - |
+| `icon` | Leading icon slot | `ReactNode` | - |
+| `extra` | Trailing content slot | `ReactNode` | - |
+| `border` | Show bottom divider | `boolean` | `false` |
+| `borderOffset` | Leading offset for the bottom divider | `number \| string` | - |
+| `ripple` | Enable MD3 ripple effect | `boolean` | `false` |
+| `clickable` | Show clickable hover/cursor states | `boolean` | `false` |
+| `disabled` | Disable interaction | `boolean` | `false` |
+| `onClick` | Click event handler | `MouseEventHandler<HTMLDivElement>` | - |
+| `children` | Custom body content | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `classNames` | Slot class names | `{ root?: string; icon?: string; content?: string; title?: string; description?: string; extra?: string }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

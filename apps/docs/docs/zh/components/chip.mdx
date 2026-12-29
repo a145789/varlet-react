@@ -1,0 +1,51 @@
+# Chip 纸片
+
+纸片用于展示标签、属性、筛选条件或可移除的选项，遵循 Material Design 3 纸片规范与 6 色语义体系。
+
+## 变体
+
+提供 `filled`、`tonal`、`outlined` 三种视觉变体：
+
+```tsx file="../../../demos/chip/variants.tsx"
+```
+
+## 语义色彩
+
+支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义颜色：
+
+```tsx file="../../../demos/chip/colors.tsx"
+```
+
+## 尺寸、形状与块级
+
+支持 `mini`、`small`、`normal`、`large` 四种尺寸，可通过 `round={false}` 切换为圆角矩形或设置 `block` 撑满容器宽度：
+
+```tsx file="../../../demos/chip/sizes-and-shapes.tsx"
+```
+
+## 图标、可关闭与禁用
+
+通过 `startIcon` / `endIcon` 插入图标，开启 `closable` 显示内联 SVG 关闭按钮并触发 `onClose`：
+
+```tsx file="../../../demos/chip/icons-and-closable.tsx"
+```
+
+## API
+
+### Chip Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `variant` | 纸片变体 | `'filled' \| 'tonal' \| 'outlined'` | `'filled'` |
+| `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
+| `size` | 纸片尺寸 | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
+| `round` | 是否为胶囊圆角 | `boolean` | `true` |
+| `block` | 是否为块级元素 | `boolean` | `false` |
+| `closable` | 是否显示关闭按钮 | `boolean` | `false` |
+| `onClose` | 点击关闭按钮回调 | `(e: MouseEvent<HTMLButtonElement>) => void` | - |
+| `startIcon` | 前置图标插槽 | `ReactNode` | - |
+| `endIcon` | 后置图标插槽 | `ReactNode` | - |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `children` | 内容 | `ReactNode` | - |
+| `className` | 根节点自定义类名 | `string` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLSpanElement>` | - |

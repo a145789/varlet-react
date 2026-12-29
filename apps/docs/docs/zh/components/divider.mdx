@@ -1,0 +1,40 @@
+# Divider 分割线
+
+分割线用于清晰地分隔列表、内容区块或行内元素，基于 `@base-ui/react/separator` 封装，支持水平/垂直方向、虚线、细线、缩进及描述文本。
+
+## 基础用法
+
+支持默认水平分割线，也可通过 `description` 或 `children` 在分割线中插入文本或节点：
+
+```tsx file="../../../demos/divider/basic.tsx"
+```
+
+## 虚线、细线与缩进
+
+通过 `dashed`、`hairline`（0.5px）与 `inset`（布尔值或具体尺寸）调整分割线样式：
+
+```tsx file="../../../demos/divider/styles.tsx"
+```
+
+## 垂直方向
+
+将 `orientation` 设为 `'vertical'` 可在行内元素之间展示垂直分割线：
+
+```tsx file="../../../demos/divider/vertical.tsx"
+```
+
+## API
+
+### Divider Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `orientation` | 分割线方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `dashed` | 是否为虚线 | `boolean` | `false` |
+| `hairline` | 是否显示 0.5px 细线 | `boolean` | `false` |
+| `inset` | 是否缩进（`true` 时水平默认 `72px`）或指定缩进距离 | `boolean \| number \| string` | `false` |
+| `description` | 水平分割线中间的描述内容 | `ReactNode` | - |
+| `children` | 水平分割线中间内容的别名 | `ReactNode` | - |
+| `className` | 根节点自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?: string; line?: string; description?: string }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

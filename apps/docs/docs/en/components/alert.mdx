@@ -1,0 +1,51 @@
+# Alert
+
+Alerts display prominent inline status messages, warnings, or errors. `danger` and `warning` render with `role="alert"`; other colors render with `role="status"`.
+
+## Variants
+
+Choose from `filled`, `tonal` (default), and `outlined`:
+
+```tsx file="../../../demos/alert/variants.tsx"
+```
+
+## Colors
+
+Supports all 6 semantic colors (`default`, `primary`, `info`, `success`, `warning`, `danger`) with matching default inline SVG icons:
+
+```tsx file="../../../demos/alert/colors.tsx"
+```
+
+## Icons & Actions
+
+Pass any `ReactNode` to `icon`, set `icon={false}` to hide it, or supply an `action` node:
+
+```tsx file="../../../demos/alert/icons-and-actions.tsx"
+```
+
+## Closable
+
+Enable `closable` to show a close button that hides the alert internally and triggers `onClose`:
+
+```tsx file="../../../demos/alert/closable.tsx"
+```
+
+## API
+
+### Alert Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `variant` | Visual style variant | `'filled' \| 'tonal' \| 'outlined'` | `'tonal'` |
+| `color` | Semantic color token | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'info'` |
+| `title` | Alert heading | `ReactNode` | - |
+| `message` | Alert body message | `ReactNode` | - |
+| `icon` | Icon slot; `true` uses default SVG, `false` hides icon | `ReactNode \| boolean` | `true` |
+| `closable` | Show inline SVG dismiss button | `boolean` | `false` |
+| `onClose` | Callback fired when dismissed | `() => void` | - |
+| `elevation` | Shadow level (`0`–`24`) | `boolean \| number` | - |
+| `action` | Trailing action slot | `ReactNode` | - |
+| `children` | Alias for alert message content | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `classNames` | Slot class names | `{ root?: string; icon?: string; content?: string; title?: string; message?: string; closeButton?: string }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

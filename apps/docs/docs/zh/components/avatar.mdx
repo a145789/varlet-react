@@ -1,0 +1,64 @@
+# Avatar 头像
+
+头像用于展示用户图片、文字缩写或回退图标，并提供 `AvatarGroup` 组件实现堆叠与最大数量折叠。
+
+## 基础用法与回退
+
+支持图片、文字与自定义 `fallback`；当图片加载失败时自动展示回退内容：
+
+```tsx file="../../../demos/avatar/basic.tsx"
+```
+
+## 尺寸、形状与填充模式
+
+内置 `mini`、`small`、`normal`、`large` 四档尺寸，也支持传入像素数值；通过 `round` 与 `fit` 控制圆角和图片裁切方式：
+
+```tsx file="../../../demos/avatar/sizes-and-shapes.tsx"
+```
+
+## 边框
+
+开启 `bordered` 显示描边，并可通过 `borderColor` 自定义边框颜色：
+
+```tsx file="../../../demos/avatar/bordered.tsx"
+```
+
+## 头像组
+
+使用 `AvatarGroup` 组合多个头像，支持 `max` 折叠为 `+N`、`offset` 偏移、统一 `size` 与 `vertical` 纵向堆叠：
+
+```tsx file="../../../demos/avatar/group.tsx"
+```
+
+## API
+
+### Avatar Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `src` | 图片地址 | `string` | - |
+| `alt` | 图片替代文本 | `string` | - |
+| `size` | 头像尺寸 | `'mini' \| 'small' \| 'normal' \| 'large' \| number` | `'normal'` |
+| `round` | 是否为圆形头像 | `boolean` | `true` |
+| `fit` | 图片适应模式 | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'cover'` |
+| `bordered` | 是否显示边框 | `boolean` | `false` |
+| `borderColor` | 边框颜色 | `string` | - |
+| `color` | 背景颜色 | `string` | - |
+| `fallback` | 图片加载失败或无图时的回退内容 | `ReactNode` | - |
+| `onError` | 图片加载失败回调 | `ReactEventHandler<HTMLImageElement>` | - |
+| `onLoad` | 图片加载完成回调 | `ReactEventHandler<HTMLImageElement>` | - |
+| `children` | 文字或自定义内容 | `ReactNode` | - |
+| `className` | 根节点自定义类名 | `string` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+
+### AvatarGroup Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `size` | 统一子头像尺寸 | `AvatarSize` | - |
+| `offset` | 相邻头像间距偏移量 | `number \| string` | `-10` |
+| `vertical` | 是否纵向排列 | `boolean` | `false` |
+| `max` | 最大显示数量，超出显示 `+N` | `number` | - |
+| `children` | `Avatar` 子元素列表 | `ReactNode` | - |
+| `className` | 根节点自定义类名 | `string` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

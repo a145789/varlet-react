@@ -1,0 +1,50 @@
+# Badge 徽标
+
+徽标用于在按钮、图标等元素角落展示通知数量或状态圆点，也支持独立行内渲染。
+
+## 基础用法与最大值
+
+未传入 `children` 时以独立徽标渲染；当 `value` 为数字且超过 `maxValue` 时自动显示为 `${maxValue}+`：
+
+```tsx file="../../../demos/badge/basic.tsx"
+```
+
+## 语义色彩
+
+支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义颜色：
+
+```tsx file="../../../demos/badge/colors.tsx"
+```
+
+## 圆点与隐藏
+
+设置 `dot` 渲染纯圆点状态徽标，通过 `hidden` 控制显示与隐藏：
+
+```tsx file="../../../demos/badge/dot-and-hidden.tsx"
+```
+
+## 位置与偏移
+
+通过 `position` 指定四角位置，并使用 `offsetX` / `offsetY` 微调偏移量：
+
+```tsx file="../../../demos/badge/position.tsx"
+```
+
+## API
+
+### Badge Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 徽标显示内容 | `number \| string` | - |
+| `maxValue` | 数字最大值，超出后显示 `${maxValue}+` | `number` | `99` |
+| `dot` | 是否显示为圆点 | `boolean` | `false` |
+| `hidden` | 是否隐藏徽标 | `boolean` | `false` |
+| `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'danger'` |
+| `position` | 徽标定位角落 | `'right-top' \| 'right-bottom' \| 'left-top' \| 'left-bottom'` | `'right-top'` |
+| `offsetX` | 水平方向偏移量 | `number \| string` | - |
+| `offsetY` | 垂直方向偏移量 | `number \| string` | - |
+| `children` | 被包裹的目标元素 | `ReactNode` | - |
+| `className` | 根节点自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?: string; content?: string }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

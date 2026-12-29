@@ -1,0 +1,52 @@
+# Cell 单元格
+
+单元格是移动端列表与设置页面的基础展示单元，支持图标、标题、描述、右侧扩展插槽、底部分割线与点击水波纹。
+
+## 基础用法
+
+通过 `title`、`description`、`extra` 快速构建信息行：
+
+```tsx file="../../../demos/cell/basic.tsx"
+```
+
+## 图标与扩展插槽
+
+在 `icon` 与 `extra` 中可自由组合 `Icon`、`Badge`、`Switch` 等任意 `ReactNode`：
+
+```tsx file="../../../demos/cell/icons-and-extra.tsx"
+```
+
+## 边框与缩进
+
+开启 `border` 显示底部分割线，并通过 `borderOffset` 设置左侧缩进：
+
+```tsx file="../../../demos/cell/borders.tsx"
+```
+
+## 交互、水波纹与禁用
+
+设置 `clickable` 启用可点击态，`ripple` 启用 MD3 水波纹反馈，`disabled` 禁用交互：
+
+```tsx file="../../../demos/cell/interactive.tsx"
+```
+
+## API
+
+### Cell Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `title` | 标题内容 | `ReactNode` | - |
+| `description` | 描述信息 | `ReactNode` | - |
+| `icon` | 左侧图标插槽 | `ReactNode` | - |
+| `extra` | 右侧扩展插槽 | `ReactNode` | - |
+| `border` | 是否显示底部分割线 | `boolean` | `false` |
+| `borderOffset` | 底部分割线左侧缩进 | `number \| string` | - |
+| `ripple` | 是否启用水波纹效果 | `boolean` | `false` |
+| `clickable` | 是否显示可点击交互态 | `boolean` | `false` |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `onClick` | 点击事件回调 | `MouseEventHandler<HTMLDivElement>` | - |
+| `children` | 自定义主体内容 | `ReactNode` | - |
+| `className` | 根节点自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?: string; icon?: string; content?: string; title?: string; description?: string; extra?: string }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

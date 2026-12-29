@@ -1,0 +1,50 @@
+# Badge
+
+Badges display notification counts or status dots on top of buttons, icons, and other elements, or render standalone inline.
+
+## Basic & Max Value
+
+Omitting `children` renders an inline badge. Numeric values exceeding `maxValue` display as `${maxValue}+`:
+
+```tsx file="../../../demos/badge/basic.tsx"
+```
+
+## Colors
+
+Supports `default`, `primary`, `info`, `success`, `warning`, and `danger`:
+
+```tsx file="../../../demos/badge/colors.tsx"
+```
+
+## Dot & Hidden
+
+Use `dot` for compact status indicators and `hidden` to toggle visibility:
+
+```tsx file="../../../demos/badge/dot-and-hidden.tsx"
+```
+
+## Position & Offset
+
+Choose any corner with `position` and fine-tune placement with `offsetX` / `offsetY`:
+
+```tsx file="../../../demos/badge/position.tsx"
+```
+
+## API
+
+### Badge Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `value` | Badge text or number | `number \| string` | - |
+| `maxValue` | Max numeric value before displaying `${maxValue}+` | `number` | `99` |
+| `dot` | Render as a compact status dot | `boolean` | `false` |
+| `hidden` | Hide the badge indicator | `boolean` | `false` |
+| `color` | Semantic color token | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'danger'` |
+| `position` | Anchor corner relative to children | `'right-top' \| 'right-bottom' \| 'left-top' \| 'left-bottom'` | `'right-top'` |
+| `offsetX` | Horizontal offset | `number \| string` | - |
+| `offsetY` | Vertical offset | `number \| string` | - |
+| `children` | Wrapped target element | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `classNames` | Slot class names | `{ root?: string; content?: string }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

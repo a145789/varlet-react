@@ -71,6 +71,23 @@ export default defineConfig({
               ],
             },
             {
+              text: '布局组件',
+              items: [
+                { text: 'Space 间隔', link: '/components/space' },
+                { text: 'Divider 分割线', link: '/components/divider' },
+                { text: 'Cell 单元格', link: '/components/cell' },
+              ],
+            },
+            {
+              text: '展示组件',
+              items: [
+                { text: 'Avatar 头像', link: '/components/avatar' },
+                { text: 'Badge 徽标', link: '/components/badge' },
+                { text: 'Card 卡片', link: '/components/card' },
+                { text: 'Chip 纸片', link: '/components/chip' },
+              ],
+            },
+            {
               text: '表单组件',
               items: [
                 { text: 'Switch 开关', link: '/components/switch' },
@@ -84,6 +101,7 @@ export default defineConfig({
             {
               text: '反馈组件',
               items: [
+                { text: 'Alert 警告提示', link: '/components/alert' },
                 { text: 'Dialog 对话框', link: '/components/dialog' },
                 { text: 'Popup 弹出层', link: '/components/popup' },
                 { text: 'Snackbar 消息条', link: '/components/snackbar' },
@@ -129,6 +147,23 @@ export default defineConfig({
               ],
             },
             {
+              text: 'Layout Components',
+              items: [
+                { text: 'Space', link: '/en/components/space' },
+                { text: 'Divider', link: '/en/components/divider' },
+                { text: 'Cell', link: '/en/components/cell' },
+              ],
+            },
+            {
+              text: 'Display Components',
+              items: [
+                { text: 'Avatar', link: '/en/components/avatar' },
+                { text: 'Badge', link: '/en/components/badge' },
+                { text: 'Card', link: '/en/components/card' },
+                { text: 'Chip', link: '/en/components/chip' },
+              ],
+            },
+            {
               text: 'Form Components',
               items: [
                 { text: 'Switch', link: '/en/components/switch' },
@@ -142,6 +177,7 @@ export default defineConfig({
             {
               text: 'Feedback Components',
               items: [
+                { text: 'Alert', link: '/en/components/alert' },
                 { text: 'Dialog', link: '/en/components/dialog' },
                 { text: 'Popup', link: '/en/components/popup' },
                 { text: 'Snackbar', link: '/en/components/snackbar' },

@@ -1,0 +1,48 @@
+# Space 间隔
+
+间隔组件用于控制子元素之间的统一间距，避免手动维护外边距，并支持横向/纵向排列、换行与弹性对齐。
+
+## 基础用法
+
+默认横向排列并自动换行：
+
+```tsx file="../../../demos/space/basic.tsx"
+```
+
+## 间距尺寸
+
+支持预设 `mini`、`small`、`normal`、`large`，也可传入自定义数值/字符串或 `[rowGap, columnGap]` 二元组：
+
+```tsx file="../../../demos/space/sizes.tsx"
+```
+
+## 排列方向与行内模式
+
+通过 `direction="column"` 切换为纵向堆叠，设置 `inline` 渲染为 `inline-flex`：
+
+```tsx file="../../../demos/space/direction.tsx"
+```
+
+## 对齐与分布
+
+支持 `align` 与 `justify` 属性控制交叉轴对齐与主轴分布：
+
+```tsx file="../../../demos/space/align-and-justify.tsx"
+```
+
+## API
+
+### Space Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `direction` | 排列方向 | `'row' \| 'column'` | `'row'` |
+| `size` | 间距大小，元组依次为行间距与列间距 | `'mini' \| 'small' \| 'normal' \| 'large' \| number \| string \| readonly [number \| string, number \| string]` | `'normal'` |
+| `align` | 交叉轴对齐方式 | `'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'` | - |
+| `justify` | 主轴排列方式 | `'start' \| 'center' \| 'end' \| 'space-around' \| 'space-between' \| 'space-evenly'` | - |
+| `wrap` | 是否自动换行 | `boolean` | `true` |
+| `inline` | 是否为行内弹性容器 | `boolean` | `false` |
+| `children` | 子元素 | `ReactNode` | - |
+| `className` | 根节点自定义类名 | `string` | - |
+| `style` | 根节点内联样式 | `CSSProperties` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

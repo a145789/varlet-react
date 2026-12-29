@@ -1,0 +1,59 @@
+# Card
+
+Cards group related content and actions following Material Design 3 card styles. `<Card>` supports both **flat props** and **compound subcomponents** (`Card.Header`, `Card.Body`, `Card.Footer`).
+
+## Variants
+
+Choose from `elevated`, `filled`, and `outlined`:
+
+```tsx file="../../../demos/card/variants.tsx"
+```
+
+## Media & Extra Actions
+
+Render cover imagery with `src`, `alt`, and `imageHeight`, and place buttons in `extra`:
+
+```tsx file="../../../demos/card/media.tsx"
+```
+
+## Horizontal Layout & Ripple
+
+Use `layout="row"` for side-by-side media layouts and `ripple` for interactive press feedback:
+
+```tsx file="../../../demos/card/horizontal.tsx"
+```
+
+## Compound Components
+
+Compose custom layouts using `Card.Header`, `Card.Body`, and `Card.Footer`:
+
+```tsx file="../../../demos/card/compound.tsx"
+```
+
+## API
+
+### Card Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `variant` | MD3 card style variant | `'elevated' \| 'filled' \| 'outlined'` | `'elevated'` |
+| `title` | Card title | `ReactNode` | - |
+| `subtitle` | Card subtitle | `ReactNode` | - |
+| `description` | Card body description | `ReactNode` | - |
+| `src` | Cover image URL | `string` | - |
+| `alt` | Cover image alt text | `string` | - |
+| `imageHeight` | Cover image height | `number \| string` | - |
+| `imageWidth` | Cover image width | `number \| string` | - |
+| `fit` | CSS `object-fit` mode for image | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'cover'` |
+| `layout` | Card content direction | `'column' \| 'row'` | `'column'` |
+| `extra` | Action bar slot | `ReactNode` | - |
+| `ripple` | Enable MD3 ripple effect | `boolean` | `false` |
+| `elevation` | Shadow level (`0`–`24`); `elevated` defaults to `1` | `boolean \| number` | - |
+| `children` | Custom card content | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `classNames` | Slot class names | `{ root?: string; image?: string; container?: string; title?: string; subtitle?: string; description?: string; extra?: string }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+
+### Compound Subcomponents
+
+`Card.Header`, `Card.Body`, and `Card.Footer` accept standard `HTMLAttributes<HTMLDivElement>` and native React 19 `ref`.

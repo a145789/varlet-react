@@ -1,0 +1,51 @@
+# Chip
+
+Chips represent compact tags, attributes, filters, or removable items using the Material Design 3 chip hierarchy and 6-color semantic palette.
+
+## Variants
+
+Choose from `filled`, `tonal`, and `outlined`:
+
+```tsx file="../../../demos/chip/variants.tsx"
+```
+
+## Colors
+
+Supports `default`, `primary`, `info`, `success`, `warning`, and `danger`:
+
+```tsx file="../../../demos/chip/colors.tsx"
+```
+
+## Sizes, Shapes & Block
+
+Available sizes: `mini`, `small`, `normal`, and `large`. Toggle `round={false}` for rounded rectangles or `block` to span the full container width:
+
+```tsx file="../../../demos/chip/sizes-and-shapes.tsx"
+```
+
+## Icons, Closable & Disabled
+
+Pass `startIcon` / `endIcon` for leading or trailing nodes, and enable `closable` for an inline SVG close button that calls `onClose`:
+
+```tsx file="../../../demos/chip/icons-and-closable.tsx"
+```
+
+## API
+
+### Chip Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `variant` | Visual style variant | `'filled' \| 'tonal' \| 'outlined'` | `'filled'` |
+| `color` | Semantic color token | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
+| `size` | Chip height and padding | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
+| `round` | Use pill-shaped border radius | `boolean` | `true` |
+| `block` | Stretch chip to full container width | `boolean` | `false` |
+| `closable` | Show inline SVG remove button | `boolean` | `false` |
+| `onClose` | Close button click handler | `(e: MouseEvent<HTMLButtonElement>) => void` | - |
+| `startIcon` | Leading icon slot | `ReactNode` | - |
+| `endIcon` | Trailing icon slot | `ReactNode` | - |
+| `disabled` | Disable chip interaction | `boolean` | `false` |
+| `children` | Chip label content | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLSpanElement>` | - |

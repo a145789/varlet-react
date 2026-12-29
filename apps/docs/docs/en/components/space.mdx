@@ -1,0 +1,48 @@
+# Space
+
+Space distributes consistent gaps between sibling elements without manual margins, supporting row/column layout, wrapping, and flex alignment.
+
+## Basic Usage
+
+Items lay out horizontally and wrap automatically by default:
+
+```tsx file="../../../demos/space/basic.tsx"
+```
+
+## Sizes & Tuple Gap
+
+Use presets (`mini`, `small`, `normal`, `large`), a custom number/string, or a `[rowGap, columnGap]` tuple:
+
+```tsx file="../../../demos/space/sizes.tsx"
+```
+
+## Direction & Inline
+
+Switch to vertical stacks with `direction="column"` or use `inline` for `inline-flex` containers:
+
+```tsx file="../../../demos/space/direction.tsx"
+```
+
+## Align & Justify
+
+Control cross-axis and main-axis alignment with `align` and `justify`:
+
+```tsx file="../../../demos/space/align-and-justify.tsx"
+```
+
+## API
+
+### Space Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `direction` | Flex layout direction | `'row' \| 'column'` | `'row'` |
+| `size` | Gap size or `[rowGap, columnGap]` tuple | `'mini' \| 'small' \| 'normal' \| 'large' \| number \| string \| readonly [number \| string, number \| string]` | `'normal'` |
+| `align` | Cross-axis alignment | `'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'` | - |
+| `justify` | Main-axis distribution | `'start' \| 'center' \| 'end' \| 'space-around' \| 'space-between' \| 'space-evenly'` | - |
+| `wrap` | Allow items to wrap across lines | `boolean` | `true` |
+| `inline` | Render as `inline-flex` | `boolean` | `false` |
+| `children` | Flex children | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `style` | Inline root styles | `CSSProperties` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

@@ -1,0 +1,64 @@
+# Avatar
+
+Avatars display user photos, initials, or fallback icons. Pair with `<AvatarGroup>` for stacked lists and overflow counts.
+
+## Basic Usage & Fallback
+
+Render images, text initials, or custom `fallback` content when an image fails to load:
+
+```tsx file="../../../demos/avatar/basic.tsx"
+```
+
+## Sizes, Shapes & Fit
+
+Choose from `mini`, `small`, `normal`, `large`, or a numeric pixel size. Control corners with `round` and image framing with `fit`:
+
+```tsx file="../../../demos/avatar/sizes-and-shapes.tsx"
+```
+
+## Bordered
+
+Enable `bordered` and customize the stroke with `borderColor`:
+
+```tsx file="../../../demos/avatar/bordered.tsx"
+```
+
+## Avatar Group
+
+Group avatars with `<AvatarGroup>` to share `size`, overlap with `offset`, cap visible items with `max` (`+N`), or stack vertically with `vertical`:
+
+```tsx file="../../../demos/avatar/group.tsx"
+```
+
+## API
+
+### Avatar Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `src` | Image URL | `string` | - |
+| `alt` | Image alt text | `string` | - |
+| `size` | Avatar size preset or pixel number | `'mini' \| 'small' \| 'normal' \| 'large' \| number` | `'normal'` |
+| `round` | Use circular shape | `boolean` | `true` |
+| `fit` | CSS `object-fit` mode | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'cover'` |
+| `bordered` | Render a border ring | `boolean` | `false` |
+| `borderColor` | Custom border color | `string` | - |
+| `color` | Custom background color | `string` | - |
+| `fallback` | Fallback node when image fails or is absent | `ReactNode` | - |
+| `onError` | Image error handler | `ReactEventHandler<HTMLImageElement>` | - |
+| `onLoad` | Image load handler | `ReactEventHandler<HTMLImageElement>` | - |
+| `children` | Text or custom content | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+
+### AvatarGroup Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `size` | Shared size passed to child avatars | `AvatarSize` | - |
+| `offset` | Overlap/spacing offset between avatars | `number \| string` | `-10` |
+| `vertical` | Stack avatars vertically | `boolean` | `false` |
+| `max` | Maximum avatars shown before rendering `+N` | `number` | - |
+| `children` | List of `Avatar` elements | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

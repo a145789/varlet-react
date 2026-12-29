@@ -1,0 +1,40 @@
+# Divider
+
+Dividers separate lists, content sections, or inline elements. Built on `@base-ui/react/separator`, `<Divider>` supports horizontal/vertical orientation, dashed and hairline styles, inset offsets, and inline descriptions.
+
+## Basic Usage
+
+Render a horizontal divider or insert text/nodes via `description` or `children`:
+
+```tsx file="../../../demos/divider/basic.tsx"
+```
+
+## Dashed, Hairline & Inset
+
+Customize divider appearance with `dashed`, `hairline` (`0.5px`), and `inset` (boolean or size value):
+
+```tsx file="../../../demos/divider/styles.tsx"
+```
+
+## Vertical
+
+Set `orientation="vertical"` to divide inline elements inside a flex row:
+
+```tsx file="../../../demos/divider/vertical.tsx"
+```
+
+## API
+
+### Divider Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `orientation` | Divider direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `dashed` | Use dashed border style | `boolean` | `false` |
+| `hairline` | Render a `0.5px` hairline | `boolean` | `false` |
+| `inset` | Apply leading inset (`72px` horizontal when `true`) or custom offset | `boolean \| number \| string` | `false` |
+| `description` | Centered description content for horizontal dividers | `ReactNode` | - |
+| `children` | Alias for centered description content | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
+| `classNames` | Slot class names | `{ root?: string; line?: string; description?: string }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

@@ -1,0 +1,51 @@
+# Alert 警告提示
+
+警告提示用于在页面内展示重要的状态、通知或错误反馈。`danger` 与 `warning` 会自动使用 `role="alert"`，其余颜色使用 `role="status"`。
+
+## 变体
+
+提供 `filled`、`tonal`（默认）、`outlined` 三种 MD3 视觉变体：
+
+```tsx file="../../../demos/alert/variants.tsx"
+```
+
+## 语义色彩
+
+支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义颜色，默认根据语义色自动渲染对应的内联 SVG 图标：
+
+```tsx file="../../../demos/alert/colors.tsx"
+```
+
+## 自定义图标与操作
+
+`icon` 支持传入任意 `ReactNode` 或 `false` 隐藏图标；`action` 用于放置右侧快捷操作按钮：
+
+```tsx file="../../../demos/alert/icons-and-actions.tsx"
+```
+
+## 可关闭
+
+开启 `closable` 后显示关闭按钮，点击时内部隐藏并触发 `onClose` 回调：
+
+```tsx file="../../../demos/alert/closable.tsx"
+```
+
+## API
+
+### Alert Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `variant` | 视觉变体 | `'filled' \| 'tonal' \| 'outlined'` | `'tonal'` |
+| `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'info'` |
+| `title` | 标题 | `ReactNode` | - |
+| `message` | 提示内容 | `ReactNode` | - |
+| `icon` | 图标插槽，`true` 使用默认内联 SVG，`false` 隐藏 | `ReactNode \| boolean` | `true` |
+| `closable` | 是否显示关闭按钮 | `boolean` | `false` |
+| `onClose` | 点击关闭按钮回调 | `() => void` | - |
+| `elevation` | 阴影层级（`0`–`24`） | `boolean \| number` | - |
+| `action` | 右侧操作插槽 | `ReactNode` | - |
+| `children` | 内容别名 | `ReactNode` | - |
+| `className` | 根节点自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?: string; icon?: string; content?: string; title?: string; message?: string; closeButton?: string }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

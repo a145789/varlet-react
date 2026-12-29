@@ -1,0 +1,59 @@
+# Card 卡片
+
+卡片用于聚合相关内容与操作，遵循 Material Design 3 卡片变体规范，同时支持 **扁平 Props** 与 **复合子组件 `Card.Header` / `Card.Body` / `Card.Footer`**。
+
+## 卡片变体
+
+提供 `elevated`、`filled`、`outlined` 三种 MD3 视觉变体：
+
+```tsx file="../../../demos/card/variants.tsx"
+```
+
+## 图片与操作栏
+
+通过 `src`、`alt`、`imageHeight` 展示顶部媒体图，并在 `extra` 中放置操作按钮：
+
+```tsx file="../../../demos/card/media.tsx"
+```
+
+## 横向布局与水波纹
+
+设置 `layout="row"` 切换为图文并排布局，开启 `ripple` 提供点击水波纹反馈：
+
+```tsx file="../../../demos/card/horizontal.tsx"
+```
+
+## 复合组件模式
+
+使用 `Card.Header`、`Card.Body`、`Card.Footer` 自由编排卡片内部结构：
+
+```tsx file="../../../demos/card/compound.tsx"
+```
+
+## API
+
+### Card Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `variant` | 卡片变体 | `'elevated' \| 'filled' \| 'outlined'` | `'elevated'` |
+| `title` | 标题 | `ReactNode` | - |
+| `subtitle` | 副标题 | `ReactNode` | - |
+| `description` | 描述内容 | `ReactNode` | - |
+| `src` | 封面图片地址 | `string` | - |
+| `alt` | 封面图片替代文本 | `string` | - |
+| `imageHeight` | 图片高度 | `number \| string` | - |
+| `imageWidth` | 图片宽度 | `number \| string` | - |
+| `fit` | 图片填充模式 | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'cover'` |
+| `layout` | 内容排列方向 | `'column' \| 'row'` | `'column'` |
+| `extra` | 操作区域插槽 | `ReactNode` | - |
+| `ripple` | 是否启用水波纹效果 | `boolean` | `false` |
+| `elevation` | 阴影层级（`0`–`24`），`elevated` 默认为 `1` | `boolean \| number` | - |
+| `children` | 子元素 | `ReactNode` | - |
+| `className` | 根节点自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?: string; image?: string; container?: string; title?: string; subtitle?: string; description?: string; extra?: string }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+
+### 复合子组件
+
+`Card.Header`、`Card.Body`、`Card.Footer` 均支持标准 `HTMLAttributes<HTMLDivElement>` 与 React 19 原生 `ref`。
