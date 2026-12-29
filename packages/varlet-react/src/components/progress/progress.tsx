@@ -1,0 +1,238 @@
+import { Progress as BaseProgress } from '@base-ui/react/progress'
+import type { CSSProperties, ReactNode, Ref } from 'react'
+import { cn } from '../../utils/cn'
+import {
+  getProgressStyles,
+  PROGRESS_BG_COLOR_CLASSES,
+  PROGRESS_STROKE_COLOR_CLASSES,
+} from './progress.styles'
+import type { ProgressColor, ProgressMode, ProgressSemanticColor } from './progress.styles'
+
+export type { ProgressColor, ProgressMode }
+
+export interface ProgressClassNames {
+  /**
+   * Custom class name for the root progress element.
+   */
+  root?: string
+  /**
+   * Custom class name for the track element (or SVG track circle).
+   */
+  track?: string
+  /**
+   * Custom class name for the indicator element (or SVG indicator circle).
+   */
+  indicator?: string
+  /**
+   * Custom class name for the label wrapper.
+   */
+  label?: string
+}
+
+export interface ProgressProps extends Omit<
+  BaseProgress.Root.Props,
+  'value' | 'className' | 'style' | 'color' | 'children'
+> {
+  /**
+   * Current progress value (0–100 by default, or between `min` and `max`).
+   * @default 0
+   */
+  value?: number
+  /**
+   * Display mode of the progress indicator.
+   * @default 'linear'
+   */
+  mode?: ProgressMode
+  /**
+   * Displays an indeterminate loading animation instead of a fixed value.
+   * @default false
+   */
+  indeterminate?: boolean
+  /**
+   * Semantic MD3 color token or custom CSS color string.
+   * @default 'primary'
+   */
+  color?: ProgressColor
+  /**
+   * Custom CSS color for the progress track.
+   */
+  trackColor?: string
+  /**
+   * Whether to show the background track.
+   * @default true
+   */
+  track?: boolean
+  /**
+   * Thickness of the progress bar or circle stroke in pixels.
+   * @default 4
+   */
+  lineWidth?: number
+  /**
+   * Diameter of the circular progress indicator in pixels.
+   * @default 40
+   */
+  size?: number
+  /**
+   * Whether to display the percentage label text.
+   * @default false
+   */
+  label?: boolean
+  /**
+   * Custom label content overriding the default percentage text.
+   */
+  children?: ReactNode
+  /**
+   * Custom class name merged onto the root container.
+   */
+  className?: string
+  /**
+   * Inline styles applied to the root container.
+   */
+  style?: CSSProperties
+  /**
+   * Slot-level class name overrides.
+   */
+  classNames?: ProgressClassNames
+  /**
+   * Native React 19 ref to the root progress element.
+   */
+  ref?: Ref<HTMLDivElement>
+}
+
+function isSemanticColor(color: ProgressColor): color is ProgressSemanticColor {
+  return color in PROGRESS_BG_COLOR_CLASSES
+}
+
+export function Progress({
+  value = 0,
+  min = 0,
+  max = 100,
+  mode = 'linear',
+  indeterminate = false,
+  color = 'primary',
+  trackColor,
+  track = true,
+  lineWidth = 4,
+  size = 40,
+  label = false,
+  children,
+  className,
+  classNames,
+  style,
+  ref,
+  ...rest
+}: ProgressProps): ReactNode {
+  const styles = getProgressStyles(mode, indeterminate)
+  const clampedValue = Math.min(max, Math.max(min, value))
+  const range = max - min
+  const percentage = range > 0 ? ((clampedValue - min) / range) * 100 : 0
+  const rootValue = indeterminate ? null : clampedValue
+  const semantic = isSemanticColor(color)
+  const hasChildren = children !== undefined && children !== null && children !== false
+  const showLabel = hasChildren || (label && !indeterminate)
+  const labelContent = hasChildren ? children : `${Math.round(percentage)}%`
+
+  if (mode === 'circle') {
+    const strokeWidth = Math.max(1, lineWidth)
+    const radius = Math.max(1, (size - strokeWidth) / 2)
+    const circumference = 2 * Math.PI * radius
+    const center = size / 2
+    const dashOffset = indeterminate ? circumference * 0.72 : circumference * (1 - percentage / 100)
+
+    const rootStyle: CSSProperties = {
+      width: size,
+      height: size,
+      ...style,
+    }
+    const trackStyle: CSSProperties | undefined = trackColor ? { stroke: trackColor } : undefined
+    const indicatorStyle: CSSProperties | undefined = semantic ? undefined : { stroke: color }
+
+    return (
+      <BaseProgress.Root
+        {...rest}
+        ref={ref}
+        min={min}
+        max={max}
+        value={rootValue}
+        data-mode={mode}
+        data-indeterminate={indeterminate ? '' : undefined}
+        style={rootStyle}
+        className={cn(styles.root, classNames?.root, className)}
+      >
+        <svg
+          className={styles.svg}
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          aria-hidden="true"
+        >
+          {track && (
+            <circle
+              cx={center}
+              cy={center}
+              r={radius}
+              fill="none"
+              strokeWidth={strokeWidth}
+              style={trackStyle}
+              className={cn(styles.track, classNames?.track)}
+            />
+          )}
+          <circle
+            cx={center}
+            cy={center}
+            r={radius}
+            fill="none"
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={dashOffset}
+            style={indicatorStyle}
+            className={cn(
+              styles.indicator,
+              semantic ? PROGRESS_STROKE_COLOR_CLASSES[color] : undefined,
+              classNames?.indicator,
+            )}
+          />
+        </svg>
+        {showLabel && <span className={cn(styles.label, classNames?.label)}>{labelContent}</span>}
+      </BaseProgress.Root>
+    )
+  }
+
+  const trackStyle: CSSProperties = {
+    height: lineWidth,
+    ...(track && trackColor ? { backgroundColor: trackColor } : undefined),
+  }
+  const indicatorStyle: CSSProperties | undefined = semantic
+    ? undefined
+    : { backgroundColor: color }
+
+  return (
+    <BaseProgress.Root
+      {...rest}
+      ref={ref}
+      min={min}
+      max={max}
+      value={rootValue}
+      data-mode={mode}
+      data-indeterminate={indeterminate ? '' : undefined}
+      style={style}
+      className={cn(styles.root, classNames?.root, className)}
+    >
+      <BaseProgress.Track
+        style={trackStyle}
+        className={cn(styles.track, !track && 'bg-transparent', classNames?.track)}
+      >
+        <BaseProgress.Indicator
+          style={indicatorStyle}
+          className={cn(
+            styles.indicator,
+            semantic ? PROGRESS_BG_COLOR_CLASSES[color] : undefined,
+            classNames?.indicator,
+          )}
+        />
+      </BaseProgress.Track>
+      {showLabel && <span className={cn(styles.label, classNames?.label)}>{labelContent}</span>}
+    </BaseProgress.Root>
+  )
+}

@@ -1,0 +1,88 @@
+import { render, screen } from '@testing-library/react'
+import { createRef } from 'react'
+import { describe, expect, it } from 'vite-plus/test'
+import { AppBar } from './index'
+
+describe('AppBar', () => {
+  it('renders with default primary color, left title, and elevation level 2', () => {
+    render(<AppBar title="Home" />)
+
+    const header = screen.getByRole('banner')
+    expect(header).toHaveClass('bg-primary', 'text-on-primary', 'var-elevation-2')
+    expect(header).toHaveAttribute('data-title-position', 'left')
+    expect(screen.getByText('Home')).toHaveClass('text-left')
+  })
+
+  it('supports surface and default preset colors as well as custom color and textColor', () => {
+    const { rerender } = render(<AppBar title="Surface" color="surface" elevation={false} />)
+    let header = screen.getByRole('banner')
+    expect(header).toHaveClass('bg-surface', 'text-on-surface')
+    expect(header).not.toHaveClass('var-elevation-2')
+
+    rerender(<AppBar title="Default" color="default" elevation={4} />)
+    header = screen.getByRole('banner')
+    expect(header).toHaveClass('bg-surface-container', 'text-on-surface', 'var-elevation-4')
+
+    rerender(<AppBar title="Custom" color="rgb(10, 20, 30)" textColor="rgb(240, 240, 240)" />)
+    header = screen.getByRole('banner')
+    expect(header).toHaveStyle({
+      backgroundColor: 'rgb(10, 20, 30)',
+      color: 'rgb(240, 240, 240)',
+    })
+  })
+
+  it('renders centered title, left/right slots, and extension children', () => {
+    render(
+      <AppBar
+        title="Settings"
+        titlePosition="center"
+        left={<button type="button">Back</button>}
+        right={<button type="button">Save</button>}
+        classNames={{
+          root: 'slot-root',
+          left: 'slot-left',
+          title: 'slot-title',
+          right: 'slot-right',
+          content: 'slot-content',
+        }}
+      >
+        <div>Extension tabs</div>
+      </AppBar>,
+    )
+
+    const header = screen.getByRole('banner')
+    expect(header).toHaveClass('slot-root')
+    expect(header).toHaveAttribute('data-title-position', 'center')
+    expect(screen.getByText('Settings')).toHaveClass('slot-title', 'text-center')
+    expect(screen.getByRole('button', { name: 'Back' }).parentElement).toHaveClass('slot-left')
+    expect(screen.getByRole('button', { name: 'Save' }).parentElement).toHaveClass('slot-right')
+    expect(screen.getByText('Extension tabs').parentElement).toHaveClass('slot-content')
+  })
+
+  it('applies round, fixed, sticky, safeAreaTop, zIndex, and forwards native ref', () => {
+    const ref = createRef<HTMLElement>()
+    render(
+      <AppBar ref={ref} title="Fixed" round fixed safeAreaTop zIndex={30} className="custom-bar" />,
+    )
+
+    const header = screen.getByRole('banner')
+    expect(ref.current).toBe(header)
+    expect(header).toHaveClass(
+      'rounded-lg',
+      'fixed',
+      'top-0',
+      'left-0',
+      'right-0',
+      'pt-[env(safe-area-inset-top)]',
+      'custom-bar',
+    )
+    expect(header).toHaveStyle({ zIndex: 30 })
+    expect(header).toHaveAttribute('data-fixed', '')
+    expect(header).toHaveAttribute('data-round', '')
+
+    render(<AppBar title="Sticky" sticky />)
+    const bars = screen.getAllByRole('banner')
+    expect(bars[1]).toHaveClass('sticky', 'top-0')
+    expect(bars[1]).toHaveAttribute('data-sticky', '')
+  })
+})

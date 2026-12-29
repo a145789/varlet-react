@@ -1,0 +1,175 @@
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
+import { cn } from '../../utils/cn'
+import { formatElevation } from '../../utils/style'
+import { getAppBarStyles } from './app-bar.styles'
+import type { AppBarPresetColor, AppBarTitlePosition } from './app-bar.styles'
+
+export type { AppBarPresetColor, AppBarTitlePosition }
+
+export interface AppBarClassNames {
+  /**
+   * Custom class name for the root `<header>` element.
+   */
+  root?: string
+  /**
+   * Custom class name for the left action container.
+   */
+  left?: string
+  /**
+   * Custom class name for the title element.
+   */
+  title?: string
+  /**
+   * Custom class name for the right action container.
+   */
+  right?: string
+  /**
+   * Custom class name for the extension content wrapper rendered below the toolbar.
+   */
+  content?: string
+}
+
+export interface AppBarProps extends Omit<
+  HTMLAttributes<HTMLElement>,
+  'title' | 'color' | 'className'
+> {
+  /**
+   * Heading text or node displayed in the toolbar.
+   */
+  title?: ReactNode
+  /**
+   * Horizontal alignment of the title within the toolbar.
+   * @default 'left'
+   */
+  titlePosition?: AppBarTitlePosition
+  /**
+   * Slot rendered on the leading (left) side of the toolbar.
+   */
+  left?: ReactNode
+  /**
+   * Slot rendered on the trailing (right) side of the toolbar.
+   */
+  right?: ReactNode
+  /**
+   * Background color preset (`'default' | 'primary' | 'surface'`) or any CSS color string.
+   * @default 'primary'
+   */
+  color?: AppBarPresetColor | (string & {})
+  /**
+   * Custom CSS text color applied to the app bar.
+   */
+  textColor?: string
+  /**
+   * Elevation shadow level. `true` maps to level `2`.
+   * @default true
+   */
+  elevation?: boolean | number
+  /**
+   * Applies rounded corners to the app bar.
+   * @default false
+   */
+  round?: boolean
+  /**
+   * Fixes the app bar to the top of the viewport.
+   * @default false
+   */
+  fixed?: boolean
+  /**
+   * Makes the app bar stick to the top of its scrolling container.
+   * @default false
+   */
+  sticky?: boolean
+  /**
+   * Adds top safe-area inset padding (`env(safe-area-inset-top)`).
+   * @default false
+   */
+  safeAreaTop?: boolean
+  /**
+   * Custom `z-index` applied when provided.
+   */
+  zIndex?: number
+  /**
+   * Optional extension content rendered below the toolbar row.
+   */
+  children?: ReactNode
+  /**
+   * Custom class name merged onto the root element.
+   */
+  className?: string
+  /**
+   * Slot-level class name overrides.
+   */
+  classNames?: AppBarClassNames
+  /**
+   * Native React 19 ref to the rendered `<header>` element.
+   */
+  ref?: Ref<HTMLElement>
+}
+
+function isPresetColor(color: string): color is AppBarPresetColor {
+  return color === 'default' || color === 'primary' || color === 'surface'
+}
+
+export function AppBar({
+  title,
+  titlePosition = 'left',
+  left,
+  right,
+  color = 'primary',
+  textColor,
+  elevation = true,
+  round = false,
+  fixed = false,
+  sticky = false,
+  safeAreaTop = false,
+  zIndex,
+  children,
+  className,
+  classNames,
+  style,
+  ref,
+  ...rest
+}: AppBarProps): ReactNode {
+  const colorVariant = isPresetColor(color) ? color : 'custom'
+  const styles = getAppBarStyles({
+    color: colorVariant,
+    titlePosition,
+    round,
+    fixed,
+    sticky,
+    safeAreaTop,
+  })
+  const elevationClass = formatElevation(elevation, 2)
+
+  const mergedStyle: CSSProperties = {
+    ...style,
+    ...(colorVariant === 'custom' ? { backgroundColor: color } : undefined),
+    ...(textColor !== undefined ? { color: textColor } : undefined),
+    ...(zIndex !== undefined ? { zIndex } : undefined),
+  }
+
+  const hasLeft = left !== undefined && left !== null && left !== false
+  const hasTitle = title !== undefined && title !== null && title !== false && title !== ''
+  const hasRight = right !== undefined && right !== null && right !== false
+  const hasChildren = children !== undefined && children !== null && children !== false
+
+  return (
+    <header
+      {...rest}
+      ref={ref}
+      style={Object.keys(mergedStyle).length > 0 ? mergedStyle : undefined}
+      data-title-position={titlePosition}
+      data-fixed={fixed ? '' : undefined}
+      data-sticky={sticky ? '' : undefined}
+      data-round={round ? '' : undefined}
+      className={cn(styles.root, elevationClass, classNames?.root, className)}
+    >
+      <div className={styles.toolbar}>
+        {hasLeft && <div className={cn(styles.left, classNames?.left)}>{left}</div>}
+        {hasTitle && <div className={cn(styles.title, classNames?.title)}>{title}</div>}
+        {hasRight && <div className={cn(styles.right, classNames?.right)}>{right}</div>}
+      </div>
+      {hasChildren && <div className={cn(styles.content, classNames?.content)}>{children}</div>}
+    </header>
+  )
+}
