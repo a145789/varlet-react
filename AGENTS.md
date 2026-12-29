@@ -23,7 +23,7 @@ Reference repo (read-only): `d:\work_space\fork\varlet` (use for MD3 tokens, loc
   - Accept `ref` directly as a regular prop. **NEVER use `forwardRef`**.
   - Use `<Context value={...}>`. **NEVER use `<Context.Provider>`**.
   - Use ref cleanup callbacks (`ref={(el) => { ...; return () => cleanup() }}`) for imperative DOM listeners.
-- **React Compiler 1.0**: enabled in both library build (`vp pack`) and tests (`vp test`) with `target: '19'`.
+- **React Compiler 1.0 (Oxc Rust)**: enabled natively in Rust via `oxc-transform-react` + `@vitejs/plugin-react` (`react({ compiler: { target: '19' } })`) in both library build (`vp pack`) and tests (`vp test`), with zero Babel dependencies.
   - **DO NOT manually write `useMemo`, `useCallback`, or `React.memo`** unless proven necessary for a non-React external subscription identity edge case.
   - Strictly obey Rules of React (`react/rules-of-hooks: error`, pure render, never mutate props/state/context).
 - **RSC Compatibility**: Library entry bundle includes `'use client';` banner so Next.js / RSC consumers work out of the box.

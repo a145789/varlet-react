@@ -17,8 +17,7 @@ catalog:
   tailwind-variants: 4.2.2
   tailwind-merge: 3.7.3
   clsx: 2.1.1
-  babel-plugin-react-compiler: 1.0.0
-  '@rolldown/plugin-babel': 0.3.2
+  oxc-transform-react: 0.164.0
   '@vitejs/plugin-react': 6.4.0
   '@varlet/icons': 3.21.0
   '@varlet/shared': 3.20.12

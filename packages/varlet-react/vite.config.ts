@@ -1,36 +1,46 @@
-import babel from '@rolldown/plugin-babel'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite-plus'
 
+const neverBundle = [
+  'react',
+  'react-dom',
+  'react/jsx-runtime',
+  'react/compiler-runtime',
+  '@base-ui/react',
+  /^@base-ui\/react\//,
+  '@varlet/icons',
+  '@varlet/shared',
+  'tailwind-variants',
+  'tailwind-merge',
+  'clsx',
+]
+
 export default defineConfig({
-  plugins: [react(), babel({ presets: [reactCompilerPreset({ target: '19' })] })],
-  pack: {
-    entry: ['src/index.ts'],
-    format: ['esm'],
-    outDir: 'dist',
-    dts: true,
-    clean: true,
-    fixedExtension: false,
-    banner: {
-      js: "'use client';",
+  plugins: [react({ compiler: { target: '19' } })],
+  pack: [
+    {
+      entry: ['src/index.ts'],
+      format: ['esm'],
+      outDir: 'dist',
+      dts: false,
+      clean: true,
+      fixedExtension: false,
+      banner: {
+        js: "'use client';",
+      },
+      plugins: [react({ compiler: { target: '19' } })],
+      deps: { neverBundle },
     },
-    plugins: [babel({ presets: [reactCompilerPreset({ target: '19' })] })],
-    deps: {
-      neverBundle: [
-        'react',
-        'react-dom',
-        'react/jsx-runtime',
-        'react/compiler-runtime',
-        '@base-ui/react',
-        /^@base-ui\/react\//,
-        '@varlet/icons',
-        '@varlet/shared',
-        'tailwind-variants',
-        'tailwind-merge',
-        'clsx',
-      ],
+    {
+      entry: ['src/index.ts'],
+      format: ['esm'],
+      outDir: 'dist',
+      dts: { dtsOnly: true },
+      clean: false,
+      fixedExtension: false,
+      deps: { neverBundle },
     },
-  },
+  ],
   test: {
     environment: 'happy-dom',
     setupFiles: ['./src/test/setup.ts'],
