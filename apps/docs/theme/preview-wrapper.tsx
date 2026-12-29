@@ -10,7 +10,17 @@ function readInitialTheme(): boolean {
   if (typeof window === 'undefined') {
     return false
   }
-  return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark'
+  const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
+  if (stored === 'dark') {
+    return true
+  }
+  if (stored === 'light') {
+    return false
+  }
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  )
 }
 
 function readInitialLang(): 'zh' | 'en' {
@@ -36,7 +46,9 @@ export function PreviewWrapper({ children }: { children: ReactNode }): ReactNode
   useEffect(() => {
     const handleMessage = (event: MessageEvent): void => {
       if (event.data?.type === 'theme-change') {
-        setIsDark(Boolean(event.data.dark))
+        const nextDark = Boolean(event.data.dark)
+        setIsDark(nextDark)
+        window.localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light')
       }
       if (event.data?.type === 'lang-change') {
         setLang(event.data.lang === 'en' ? 'en' : 'zh')
@@ -44,6 +56,9 @@ export function PreviewWrapper({ children }: { children: ReactNode }): ReactNode
     }
 
     window.addEventListener('message', handleMessage)
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'varlet-preview-ready' }, '*')
+    }
     return () => window.removeEventListener('message', handleMessage)
   }, [])
 
