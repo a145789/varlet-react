@@ -1,0 +1,151 @@
+import { tv } from 'tailwind-variants'
+
+export type FabColor = 'default' | 'primary' | 'info' | 'success' | 'warning' | 'danger'
+export type FabPosition = 'left-top' | 'right-top' | 'left-bottom' | 'right-bottom'
+export type FabDirection = 'top' | 'bottom' | 'left' | 'right'
+export type FabTrigger = 'click' | 'hover'
+
+const fabTv = tv({
+  slots: {
+    root: 'inline-flex items-center justify-center',
+    trigger: [
+      'relative inline-flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center',
+      'overflow-hidden rounded-[16px] select-none outline-none',
+      'transition-[background-color,color,box-shadow,transform,opacity] duration-200',
+      'focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2',
+      'active:scale-95',
+      'disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-disabled disabled:text-text-disabled disabled:shadow-none',
+      'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:bg-disabled data-[disabled]:text-text-disabled data-[disabled]:shadow-none',
+    ],
+    actions: [
+      'pointer-events-none absolute z-10 flex items-center justify-center gap-3',
+      'opacity-0 scale-90 transition-[opacity,transform] duration-200 ease-out',
+      'data-[open]:pointer-events-auto data-[open]:opacity-100 data-[open]:scale-100',
+    ],
+  },
+  variants: {
+    color: {
+      default: {
+        trigger: 'bg-surface-container-high text-on-surface hover:brightness-95',
+      },
+      primary: {
+        trigger: 'bg-primary text-on-primary hover:brightness-95',
+      },
+      info: {
+        trigger: 'bg-info text-on-info hover:brightness-95',
+      },
+      success: {
+        trigger: 'bg-success text-on-success hover:brightness-95',
+      },
+      warning: {
+        trigger: 'bg-warning text-on-warning hover:brightness-95',
+      },
+      danger: {
+        trigger: 'bg-danger text-on-danger hover:brightness-95',
+      },
+    },
+    fixed: {
+      true: {
+        root: 'fixed z-40',
+      },
+      false: {
+        root: 'relative',
+      },
+    },
+    safeArea: {
+      true: {},
+      false: {},
+    },
+    position: {
+      'left-top': {},
+      'right-top': {},
+      'left-bottom': {},
+      'right-bottom': {},
+    },
+    direction: {
+      top: {
+        actions: 'bottom-full left-1/2 -translate-x-1/2 flex-col-reverse pb-3',
+      },
+      bottom: {
+        actions: 'top-full left-1/2 -translate-x-1/2 flex-col pt-3',
+      },
+      left: {
+        actions: 'right-full top-1/2 -translate-y-1/2 flex-row-reverse pr-3',
+      },
+      right: {
+        actions: 'left-full top-1/2 -translate-y-1/2 flex-row pl-3',
+      },
+    },
+  },
+  compoundVariants: [
+    // fixed positions without safe-area insets
+    { fixed: true, safeArea: false, position: 'left-top', class: { root: 'top-4 left-4' } },
+    { fixed: true, safeArea: false, position: 'right-top', class: { root: 'top-4 right-4' } },
+    { fixed: true, safeArea: false, position: 'left-bottom', class: { root: 'bottom-4 left-4' } },
+    { fixed: true, safeArea: false, position: 'right-bottom', class: { root: 'bottom-4 right-4' } },
+
+    // fixed positions with safe-area insets
+    {
+      fixed: true,
+      safeArea: true,
+      position: 'left-top',
+      class: {
+        root: 'top-[calc(1rem+env(safe-area-inset-top,0px))] left-[calc(1rem+env(safe-area-inset-left,0px))]',
+      },
+    },
+    {
+      fixed: true,
+      safeArea: true,
+      position: 'right-top',
+      class: {
+        root: 'top-[calc(1rem+env(safe-area-inset-top,0px))] right-[calc(1rem+env(safe-area-inset-right,0px))]',
+      },
+    },
+    {
+      fixed: true,
+      safeArea: true,
+      position: 'left-bottom',
+      class: {
+        root: 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-[calc(1rem+env(safe-area-inset-left,0px))]',
+      },
+    },
+    {
+      fixed: true,
+      safeArea: true,
+      position: 'right-bottom',
+      class: {
+        root: 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-[calc(1rem+env(safe-area-inset-right,0px))]',
+      },
+    },
+  ],
+  defaultVariants: {
+    color: 'primary',
+    position: 'right-bottom',
+    direction: 'top',
+    fixed: true,
+    safeArea: true,
+  },
+})
+
+export interface FabStyleOptions {
+  color?: FabColor
+  position?: FabPosition
+  direction?: FabDirection
+  fixed?: boolean
+  safeArea?: boolean
+}
+
+export interface FabSlots {
+  root: string
+  trigger: string
+  actions: string
+}
+
+export function getFabStyles(options: FabStyleOptions = {}): FabSlots {
+  const slots = fabTv(options)
+  return {
+    root: slots.root(),
+    trigger: slots.trigger(),
+    actions: slots.actions(),
+  }
+}

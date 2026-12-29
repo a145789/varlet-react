@@ -1,0 +1,161 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { Collapse } from './index'
+import type { CollapseValue } from './index'
+
+describe('Collapse', () => {
+  it('toggles multiple panels by default in uncontrolled mode', () => {
+    const onValueChange = vi.fn()
+    render(
+      <Collapse.Root defaultValue={['one']} onValueChange={onValueChange}>
+        <Collapse.Item value="one">
+          <Collapse.Trigger>Section One</Collapse.Trigger>
+          <Collapse.Panel>Content One</Collapse.Panel>
+        </Collapse.Item>
+        <Collapse.Item value="two">
+          <Collapse.Trigger>Section Two</Collapse.Trigger>
+          <Collapse.Panel>Content Two</Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>,
+    )
+
+    const triggerOne = screen.getByRole('button', { name: 'Section One' })
+    const triggerTwo = screen.getByRole('button', { name: 'Section Two' })
+
+    expect(triggerOne).toHaveAttribute('aria-expanded', 'true')
+    expect(triggerTwo).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByText('Content One')).toBeInTheDocument()
+    expect(screen.queryByText('Content Two')).not.toBeInTheDocument()
+
+    fireEvent.click(triggerTwo)
+    expect(triggerOne).toHaveAttribute('aria-expanded', 'true')
+    expect(triggerTwo).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('Content Two')).toBeInTheDocument()
+    expect(onValueChange).toHaveBeenCalledWith(['one', 'two'])
+  })
+
+  it('supports single-item accordion mode when multiple is false', () => {
+    render(
+      <Collapse.Root multiple={false} defaultValue={['one']}>
+        <Collapse.Item value="one">
+          <Collapse.Trigger>First</Collapse.Trigger>
+          <Collapse.Panel>First Body</Collapse.Panel>
+        </Collapse.Item>
+        <Collapse.Item value="two">
+          <Collapse.Trigger>Second</Collapse.Trigger>
+          <Collapse.Panel>Second Body</Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>,
+    )
+
+    const first = screen.getByRole('button', { name: 'First' })
+    const second = screen.getByRole('button', { name: 'Second' })
+
+    expect(first).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(second)
+    expect(first).toHaveAttribute('aria-expanded', 'false')
+    expect(second).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('supports controlled value updates', () => {
+    function Controlled(): ReactNode {
+      const [value, setValue] = useState<CollapseValue[]>(['a'])
+      return (
+        <Collapse.Root value={value} onValueChange={setValue}>
+          <Collapse.Item value="a">
+            <Collapse.Trigger>Item A</Collapse.Trigger>
+            <Collapse.Panel>Body A</Collapse.Panel>
+          </Collapse.Item>
+          <Collapse.Item value="b">
+            <Collapse.Trigger>Item B</Collapse.Trigger>
+            <Collapse.Panel>Body B</Collapse.Panel>
+          </Collapse.Item>
+        </Collapse.Root>
+      )
+    }
+
+    render(<Controlled />)
+    expect(screen.getByText('Body A')).toBeInTheDocument()
+    expect(screen.queryByText('Body B')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Item B' }))
+    expect(screen.getByText('Body A')).toBeInTheDocument()
+    expect(screen.getByText('Body B')).toBeInTheDocument()
+  })
+
+  it('respects disabled on root and individual items', () => {
+    render(
+      <Collapse.Root disabled>
+        <Collapse.Item value="a">
+          <Collapse.Trigger>Root Disabled</Collapse.Trigger>
+          <Collapse.Panel>Hidden</Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>,
+    )
+
+    const rootTrigger = screen.getByRole('button', { name: 'Root Disabled' })
+    expect(rootTrigger).toHaveAttribute('data-disabled', '')
+    fireEvent.click(rootTrigger)
+    expect(rootTrigger).toHaveAttribute('aria-expanded', 'false')
+
+    render(
+      <Collapse.Root>
+        <Collapse.Item value="b" disabled>
+          <Collapse.Trigger>Item Disabled</Collapse.Trigger>
+          <Collapse.Panel>Hidden Item</Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>,
+    )
+
+    const itemTrigger = screen.getByRole('button', { name: 'Item Disabled' })
+    expect(itemTrigger).toHaveAttribute('data-disabled', '')
+    fireEvent.click(itemTrigger)
+    expect(itemTrigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('supports elevation, divider, custom icon, hideArrow, keepMounted, and native refs', () => {
+    const rootRef = createRef<HTMLDivElement>()
+    const itemRef = createRef<HTMLDivElement>()
+    const triggerRef = createRef<HTMLButtonElement>()
+    const panelRef = createRef<HTMLDivElement>()
+
+    render(
+      <Collapse.Root ref={rootRef} elevation={3} divider={false}>
+        <Collapse.Item ref={itemRef} value="a">
+          <Collapse.Trigger ref={triggerRef} icon={<svg data-testid="custom-icon" />} hideArrow>
+            Heading
+          </Collapse.Trigger>
+          <Collapse.Panel ref={panelRef} keepMounted>
+            Kept Mounted Body
+          </Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>,
+    )
+
+    expect(rootRef.current).toBeInstanceOf(HTMLDivElement)
+    expect(rootRef.current).toHaveClass('var-elevation-3')
+    expect(rootRef.current).not.toHaveClass('divide-y')
+    expect(itemRef.current).toBeInstanceOf(HTMLDivElement)
+    expect(triggerRef.current).toBeInstanceOf(HTMLButtonElement)
+    expect(panelRef.current).toBeInstanceOf(HTMLDivElement)
+    expect(screen.getByTestId('custom-icon')).toBeInTheDocument()
+    expect(triggerRef.current?.querySelectorAll('svg')).toHaveLength(1)
+    expect(screen.getByText('Kept Mounted Body')).toBeInTheDocument()
+  })
+
+  it('applies default elevation level 1 and divider', () => {
+    const rootRef = createRef<HTMLDivElement>()
+    render(
+      <Collapse.Root ref={rootRef}>
+        <Collapse.Item value="a">
+          <Collapse.Trigger>Title</Collapse.Trigger>
+          <Collapse.Panel>Body</Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>,
+    )
+
+    expect(rootRef.current).toHaveClass('var-elevation-1', 'divide-y')
+  })
+})

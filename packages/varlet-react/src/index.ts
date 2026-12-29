@@ -198,3 +198,50 @@ export type {
   BottomNavigationRootProps,
   BottomNavigationValue,
 } from './components/bottom-navigation'
+
+export { Tooltip } from './components/tooltip'
+export type {
+  TooltipAlign,
+  TooltipArrowProps,
+  TooltipClassNames,
+  TooltipColor,
+  TooltipComponent,
+  TooltipPopupProps,
+  TooltipPositionerProps,
+  TooltipProps,
+  TooltipSide,
+} from './components/tooltip'
+
+export { Menu } from './components/menu'
+export type {
+  MenuComponent,
+  MenuGroupLabelProps,
+  MenuGroupProps,
+  MenuItemProps,
+  MenuPopupProps,
+  MenuPositionerProps,
+  MenuSeparatorProps,
+} from './components/menu'
+
+export { Collapse } from './components/collapse'
+export type {
+  CollapseComponent,
+  CollapseItemProps,
+  CollapsePanelProps,
+  CollapseRootProps,
+  CollapseTriggerProps,
+  CollapseValue,
+} from './components/collapse'
+
+export { Fab } from './components/fab'
+export type {
+  FabClassNames,
+  FabColor,
+  FabDirection,
+  FabPosition,
+  FabProps,
+  FabTrigger,
+} from './components/fab'
+
+export { Link } from './components/link'
+export type { LinkColor, LinkProps, LinkUnderline } from './components/link'

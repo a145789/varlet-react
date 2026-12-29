@@ -1,0 +1,62 @@
+import { tv } from 'tailwind-variants'
+
+const menuTv = tv({
+  slots: {
+    positioner: 'z-50 outline-none',
+    popup: [
+      'min-w-[160px] rounded-xl bg-surface-container py-1 text-on-surface var-elevation-2 outline-none',
+      'origin-[var(--transform-origin)]',
+      'transition-[opacity,transform] duration-150 ease-out',
+      'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',
+      'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
+      'data-[instant]:transition-none',
+    ],
+    item: [
+      'flex w-full cursor-pointer select-none items-center gap-2.5 px-3 py-2 text-sm leading-5 text-on-surface outline-none',
+      'transition-colors',
+      'data-[highlighted]:bg-on-surface/8',
+      'data-[disabled]:pointer-events-none data-[disabled]:opacity-[var(--opacity-disabled)]',
+    ],
+    itemIcon: 'inline-flex shrink-0 items-center justify-center text-on-surface-variant',
+    separator: [
+      'my-1 h-px bg-outline/50',
+      'data-[orientation=vertical]:mx-1 data-[orientation=vertical]:my-0 data-[orientation=vertical]:h-auto data-[orientation=vertical]:w-px',
+    ],
+    group: 'flex flex-col',
+    groupLabel: 'select-none px-3 py-1.5 text-xs font-medium leading-4 text-on-surface-variant',
+  },
+  variants: {
+    danger: {
+      true: {
+        item: 'text-danger data-[highlighted]:bg-danger/8',
+        itemIcon: 'text-danger',
+      },
+    },
+  },
+})
+
+export interface MenuSlots {
+  positioner: string
+  popup: string
+  item: string
+  itemIcon: string
+  separator: string
+  group: string
+  groupLabel: string
+}
+
+/**
+ * Resolves Tailwind v4 MD3 slot class names for Menu.
+ */
+export function getMenuStyles(danger = false): MenuSlots {
+  const slots = menuTv({ danger })
+  return {
+    positioner: slots.positioner(),
+    popup: slots.popup(),
+    item: slots.item(),
+    itemIcon: slots.itemIcon(),
+    separator: slots.separator(),
+    group: slots.group(),
+    groupLabel: slots.groupLabel(),
+  }
+}
