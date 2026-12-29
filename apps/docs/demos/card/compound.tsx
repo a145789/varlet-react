@@ -1,32 +1,46 @@
 import type { ReactNode } from 'react'
-import { Avatar, Button, Card, Space } from 'varlet-react'
+import { Button, Card, Divider } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const ZH = {
+  sectionTitle: '组合模式',
+  headerTitle: '复合卡片标题',
+  headerSub: 'Card.Header / Body / Footer',
+  bodyText: '通过复合子组件自由组合标题、正文、分割线与底部操作区，满足复杂卡片布局。',
+  cancel: '取消',
+  confirm: '确定',
+}
+
+const EN = {
+  sectionTitle: 'Compound Mode',
+  headerTitle: 'Compound Card Title',
+  headerSub: 'Card.Header / Body / Footer',
+  bodyText:
+    'Compose Card.Header, Card.Body, Divider, and Card.Footer freely for custom card structures.',
+  cancel: 'Cancel',
+  confirm: 'Confirm',
+}
 
 export default function CardCompoundDemo(): ReactNode {
+  const t = useDemoLocale(ZH, EN)
+
   return (
     <section className="demo-section">
-      <h3 className="demo-title">Compound Components</h3>
+      <h3 className="demo-title">{t.sectionTitle}</h3>
       <Card variant="outlined">
-        <Card.Header className="flex items-center gap-3">
-          <Avatar color="var(--color-primary)" size="small">
-            V
-          </Avatar>
-          <div>
-            <div className="text-sm font-medium text-on-surface">Release Notes</div>
-            <div className="text-xs text-on-surface-variant">Updated 2 hours ago</div>
-          </div>
+        <Card.Header>
+          <div className="text-[18px] font-medium text-on-surface">{t.headerTitle}</div>
+          <div className="text-xs text-on-surface-variant">{t.headerSub}</div>
         </Card.Header>
-        <Card.Body className="text-sm text-on-surface-variant">
-          Compose custom headers, bodies, and footers with Card.Header, Card.Body, and Card.Footer.
-        </Card.Body>
-        <Card.Footer className="flex justify-end">
-          <Space size="small">
-            <Button variant="text" size="small">
-              Dismiss
-            </Button>
-            <Button variant="tonal" color="primary" size="small">
-              View Changes
-            </Button>
-          </Space>
+        <Divider />
+        <Card.Body>{t.bodyText}</Card.Body>
+        <Card.Footer>
+          <Button variant="text" color="default" size="small">
+            {t.cancel}
+          </Button>
+          <Button color="primary" size="small">
+            {t.confirm}
+          </Button>
         </Card.Footer>
       </Card>
     </section>

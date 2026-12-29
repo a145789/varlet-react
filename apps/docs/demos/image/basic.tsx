@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Image, Space } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const SAMPLE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
@@ -17,22 +18,48 @@ const SAMPLE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
 )}`
 
 export default function ImageBasicDemo(): ReactNode {
+  const t = useDemoLocale(
+    {
+      basic: '基础用法',
+      radius: '设置圆角',
+      ripple: '开启水波纹',
+      altBasic: '山景图片',
+      altRounded: '圆角图片',
+      altCircle: '圆形图片',
+      altRipple: '带水波纹图片',
+    },
+    {
+      basic: 'Basic Usage',
+      radius: 'Set Radius',
+      ripple: 'Use Ripple',
+      altBasic: 'Mountain landscape',
+      altRounded: 'Rounded landscape',
+      altCircle: 'Circular landscape',
+      altRipple: 'Landscape with ripple',
+    },
+  )
+
   return (
     <section className="demo-section">
-      <h3 className="demo-title">Basic, Radius &amp; Ripple</h3>
-      <Space wrap size="small">
-        <Image src={SAMPLE_SVG} alt="Mountain landscape" width={120} height={84} />
-        <Image src={SAMPLE_SVG} alt="Rounded landscape" width={120} height={84} radius={16} />
-        <Image
-          src={SAMPLE_SVG}
-          alt="Circular landscape with ripple"
-          width={84}
-          height={84}
-          radius="50%"
-          fit="cover"
-          ripple
-        />
+      <h3 className="demo-title">{t.basic}</h3>
+      <Image src={SAMPLE_SVG} alt={t.altBasic} width="100%" height={140} fit="cover" />
+
+      <h3 className="demo-title">{t.radius}</h3>
+      <Space wrap size="normal">
+        <Image src={SAMPLE_SVG} alt={t.altRounded} width={88} height={88} radius={10} fit="cover" />
+        <Image src={SAMPLE_SVG} alt={t.altCircle} width={88} height={88} radius="50%" fit="cover" />
       </Space>
+
+      <h3 className="demo-title">{t.ripple}</h3>
+      <Image
+        src={SAMPLE_SVG}
+        alt={t.altRipple}
+        width="100%"
+        height={132}
+        radius={12}
+        fit="cover"
+        ripple
+      />
     </section>
   )
 }

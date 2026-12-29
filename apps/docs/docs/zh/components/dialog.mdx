@@ -45,11 +45,14 @@
 | `cancelButton` | 是否显示取消按钮 | `boolean` | `true` |
 | `confirmButtonText` | 确认按钮文案 | `ReactNode` | 语言包默认 |
 | `cancelButtonText` | 取消按钮文案 | `ReactNode` | 语言包默认 |
+| `confirmButtonProps` | 透传给确认按钮的 Props（如 `color`、`variant`、`loading`、`disabled`） | `Omit<ButtonProps, 'children'>` | - |
+| `cancelButtonProps` | 透传给取消按钮的 Props（如 `color`、`variant`、`loading`、`disabled`） | `Omit<ButtonProps, 'children'>` | - |
 | `showCloseButton` | 是否显示右上角关闭按钮（内联 SVG） | `boolean` | `false` |
 | `closeOnClickOverlay` | 点击遮罩层是否关闭 | `boolean` | `true` |
 | `closeOnEscape` | 按下 Esc 键是否关闭 | `boolean` | `true` |
 | `onConfirm` | 点击确认回调 | `() => void` | - |
 | `onCancel` | 点击取消回调 | `() => void` | - |
+| `onClose` | 点击关闭按钮、遮罩或按 Esc 关闭回调 | `() => void` | - |
 | `onBeforeClose` | 关闭前拦截器 | `(action, done) => boolean \| void \| Promise<boolean \| void>` | - |
 | `classNames` | 插槽自定义类名 | `{ backdrop?, viewport?, popup?, closeButton?, title?, message?, actions? }` | - |
 

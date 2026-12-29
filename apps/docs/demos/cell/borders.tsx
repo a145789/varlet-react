@@ -1,25 +1,31 @@
 import type { ReactNode } from 'react'
-import { Cell, Icon } from 'varlet-react'
+import { Cell } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const ZH = {
+  title: '显示边框',
+  content: '这是单元格',
+  offset: '带缩进边框 (borderOffset={56})',
+}
+
+const EN = {
+  title: 'Show Border',
+  content: 'This is Cell',
+  offset: 'Inset border (borderOffset={56})',
+}
 
 export default function CellBordersDemo(): ReactNode {
+  const t = useDemoLocale(ZH, EN)
+
   return (
     <section className="demo-section">
-      <h3 className="demo-title">Borders &amp; Border Offset</h3>
-      <div className="overflow-hidden rounded-2xl bg-surface-container-low">
-        <Cell
-          title="Wi-Fi"
-          icon={<Icon name="wifi" size={20} />}
-          extra="Connected"
-          border
-          borderOffset={48}
-        />
-        <Cell
-          title="Privacy"
-          icon={<Icon name="lock" size={20} />}
-          extra={<Icon name="chevron-right" size={18} />}
-          border
-        />
-        <Cell title="About" description="Version 1.0.0" />
+      <h3 className="demo-title">{t.title}</h3>
+      <div className="overflow-hidden rounded-xl bg-surface-container-low">
+        <Cell border>{t.content}</Cell>
+        <Cell border borderOffset={56}>
+          {t.offset}
+        </Cell>
+        <Cell>{t.content}</Cell>
       </div>
     </section>
   )

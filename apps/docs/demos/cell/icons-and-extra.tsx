@@ -1,33 +1,53 @@
 import type { ReactNode } from 'react'
-import { useState } from 'react'
-import { Badge, Cell, Icon, Switch } from 'varlet-react'
+import { Cell, Icon } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const ZH = {
+  iconTitle: '显示图标',
+  descTitle: '图标与描述',
+  content: '这是单元格',
+  description: '描述信息',
+}
+
+const EN = {
+  iconTitle: 'Show Icon',
+  descTitle: 'Icon & Description',
+  content: 'This is Cell',
+  description: 'Description',
+}
 
 export default function CellIconsAndExtraDemo(): ReactNode {
-  const [darkMode, setDarkMode] = useState(false)
+  const t = useDemoLocale(ZH, EN)
 
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">Icons &amp; Extra Slots</h3>
-      <div className="overflow-hidden rounded-2xl bg-surface-container-low">
-        <Cell
-          title="Profile"
-          description="Edit your public info"
-          icon={<Icon name="account-circle" size={22} color="var(--color-primary)" />}
-          extra={<Icon name="chevron-right" size={20} />}
-          border
-        />
-        <Cell
-          title="Messages"
-          icon={<Icon name="email-outline" size={22} color="var(--color-info)" />}
-          extra={<Badge value={6} color="danger" />}
-          border
-        />
-        <Cell
-          title="Dark Mode"
-          icon={<Icon name="palette" size={22} color="var(--color-warning)" />}
-          extra={<Switch checked={darkMode} onCheckedChange={setDarkMode} />}
-        />
-      </div>
-    </section>
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.iconTitle}</h3>
+        <div className="overflow-hidden rounded-xl bg-surface-container-low">
+          <Cell
+            icon={<Icon name="fire" size={20} />}
+            title={t.content}
+            extra={<Icon name="information" size={20} />}
+          />
+          <Cell
+            icon={<Icon name="fire" size={20} />}
+            title={t.content}
+            extra={<Icon name="information" size={20} />}
+          />
+        </div>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.descTitle}</h3>
+        <div className="overflow-hidden rounded-xl bg-surface-container-low">
+          <Cell
+            icon={<Icon name="fire" size={20} />}
+            title={t.content}
+            description={t.description}
+            extra={<Icon name="information" size={20} />}
+          />
+        </div>
+      </section>
+    </div>
   )
 }

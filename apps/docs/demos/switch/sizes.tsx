@@ -1,10 +1,20 @@
 import type { ReactNode } from 'react'
 import { Switch } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
 
 export default function SwitchSizesDemo(): ReactNode {
+  const t = useDemoLocale(
+    {
+      title: '不同尺寸',
+    },
+    {
+      title: 'Sizes',
+    },
+  )
+
   return (
     <section className="demo-section">
-      <h3 className="demo-title">Sizes</h3>
+      <h3 className="demo-title">{t.title}</h3>
       <div className="demo-row gap-4">
         <Switch defaultChecked size="small" />
         <Switch defaultChecked size="normal" />

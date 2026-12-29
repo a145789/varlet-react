@@ -45,11 +45,14 @@ Intercept closing via `onBeforeClose(action, done)` to perform validation or asy
 | `cancelButton` | Show cancel button | `boolean` | `true` |
 | `confirmButtonText` | Confirm button text | `ReactNode` | Locale default |
 | `cancelButtonText` | Cancel button text | `ReactNode` | Locale default |
+| `confirmButtonProps` | Extra props forwarded to the confirm button (`color`, `variant`, `loading`, `disabled`, etc.) | `Omit<ButtonProps, 'children'>` | - |
+| `cancelButtonProps` | Extra props forwarded to the cancel button (`color`, `variant`, `loading`, `disabled`, etc.) | `Omit<ButtonProps, 'children'>` | - |
 | `showCloseButton` | Show inline SVG close button | `boolean` | `false` |
 | `closeOnClickOverlay` | Close when clicking the backdrop | `boolean` | `true` |
 | `closeOnEscape` | Close when pressing Escape | `boolean` | `true` |
 | `onConfirm` | Confirm action callback | `() => void` | - |
 | `onCancel` | Cancel action callback | `() => void` | - |
+| `onClose` | Callback when closed via close button, backdrop, or Escape | `() => void` | - |
 | `onBeforeClose` | Interceptor before closing | `(action, done) => boolean \| void \| Promise<boolean \| void>` | - |
 | `classNames` | Slot class overrides | `{ backdrop?, viewport?, popup?, closeButton?, title?, message?, actions? }` | - |
 

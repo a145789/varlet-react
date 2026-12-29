@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Image } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
 
 function makeBanner(title: string, from: string, to: string): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -17,23 +18,32 @@ function makeBanner(title: string, from: string, to: string): string {
 }
 
 const ITEMS = [
-  { id: 1, title: 'Lazy Image 1', src: makeBanner('Image 1', '#6750a4', '#9a82db') },
-  { id: 2, title: 'Lazy Image 2', src: makeBanner('Image 2', '#0061a4', '#53a2e6') },
-  { id: 3, title: 'Lazy Image 3', src: makeBanner('Image 3', '#146c2e', '#6dd58c') },
-  { id: 4, title: 'Lazy Image 4', src: makeBanner('Image 4', '#8e4e00', '#ffb951') },
+  { id: 1, label: 'Image 1', src: makeBanner('Image 1', '#6750a4', '#9a82db') },
+  { id: 2, label: 'Image 2', src: makeBanner('Image 2', '#0061a4', '#53a2e6') },
+  { id: 3, label: 'Image 3', src: makeBanner('Image 3', '#146c2e', '#6dd58c') },
+  { id: 4, label: 'Image 4', src: makeBanner('Image 4', '#8e4e00', '#ffb951') },
 ]
 
 export default function ImageLazyDemo(): ReactNode {
+  const t = useDemoLocale(
+    {
+      title: '开启懒加载（在容器内滚动）',
+    },
+    {
+      title: 'Lazy Loading (Scroll Inside Box)',
+    },
+  )
+
   return (
     <section className="demo-section">
-      <h3 className="demo-title">Lazy Loading (Scroll Inside Box)</h3>
+      <h3 className="demo-title">{t.title}</h3>
       <div className="h-56 overflow-y-auto rounded-xl border border-outline/40 bg-surface-container-low p-3">
         <div className="flex flex-col gap-3">
           {ITEMS.map((item) => (
             <Image
               key={item.id}
               src={item.src}
-              alt={item.title}
+              alt={item.label}
               width="100%"
               height={120}
               radius={10}

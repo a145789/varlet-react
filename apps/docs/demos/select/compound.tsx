@@ -1,20 +1,41 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Icon, Select } from 'varlet-react'
-
-const CITY_LABELS: Record<string, string> = {
-  tokyo: 'Tokyo',
-  shanghai: 'Shanghai',
-  'san-francisco': 'San Francisco',
-  london: 'London',
-}
+import { useDemoLocale } from '../_shared/use-demo-locale'
 
 export default function SelectCompoundDemo(): ReactNode {
   const [city, setCity] = useState<string>('tokyo')
+  const t = useDemoLocale(
+    {
+      title: '组合式 API 与自定义图标',
+      placeholder: '选择城市',
+      tokyo: '东京',
+      shanghai: '上海',
+      sf: '旧金山',
+      london: '伦敦（不可选）',
+      selected: '当前城市',
+    },
+    {
+      title: 'Compound API & Custom Icons',
+      placeholder: 'Select a city',
+      tokyo: 'Tokyo',
+      shanghai: 'Shanghai',
+      sf: 'San Francisco',
+      london: 'London (Unavailable)',
+      selected: 'Selected city',
+    },
+  )
+
+  const cityLabels: Record<string, string> = {
+    tokyo: t.tokyo,
+    shanghai: t.shanghai,
+    'san-francisco': t.sf,
+    london: t.london,
+  }
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">Compound API</h3>
+      <h3 className="demo-title">{t.title}</h3>
       <Select.Root
         value={city}
         onValueChange={(next) => {
@@ -22,8 +43,8 @@ export default function SelectCompoundDemo(): ReactNode {
         }}
       >
         <Select.Trigger variant="outlined" className="w-full">
-          <Select.Value placeholder="Select a city">
-            {(val) => (typeof val === 'string' ? (CITY_LABELS[val] ?? val) : null)}
+          <Select.Value placeholder={t.placeholder}>
+            {(val) => (typeof val === 'string' ? (cityLabels[val] ?? val) : null)}
           </Select.Value>
         </Select.Trigger>
         <Select.Portal>
@@ -32,32 +53,34 @@ export default function SelectCompoundDemo(): ReactNode {
               <Select.Option value="tokyo">
                 <span className="inline-flex items-center gap-2">
                   <Icon name="map-marker-outline" size={16} />
-                  Tokyo
+                  {t.tokyo}
                 </span>
               </Select.Option>
               <Select.Option value="shanghai">
                 <span className="inline-flex items-center gap-2">
                   <Icon name="map-marker-outline" size={16} />
-                  Shanghai
+                  {t.shanghai}
                 </span>
               </Select.Option>
               <Select.Option value="san-francisco">
                 <span className="inline-flex items-center gap-2">
                   <Icon name="map-marker-outline" size={16} />
-                  San Francisco
+                  {t.sf}
                 </span>
               </Select.Option>
               <Select.Option value="london" disabled>
                 <span className="inline-flex items-center gap-2">
                   <Icon name="map-marker-outline" size={16} />
-                  London (Unavailable)
+                  {t.london}
                 </span>
               </Select.Option>
             </Select.Popup>
           </Select.Positioner>
         </Select.Portal>
       </Select.Root>
-      <p className="demo-status">Selected city: {city}</p>
+      <p className="demo-status">
+        {t.selected}: {cityLabels[city] ?? city}
+      </p>
     </section>
   )
 }

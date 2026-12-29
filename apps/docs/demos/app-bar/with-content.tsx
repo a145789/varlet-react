@@ -1,12 +1,34 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { AppBar, Button, Icon, Tabs } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
 
 export default function AppBarWithContentDemo(): ReactNode {
+  const [tab, setTab] = useState<string | number>('all')
+  const t = useDemoLocale(
+    {
+      title: '扩展内容与安全区域',
+      barTitle: '探索',
+      tabAll: '全部',
+      tabPopular: '热门',
+      tabLatest: '最新',
+      current: '当前选项卡',
+    },
+    {
+      title: 'Extended Content & Safe Area',
+      barTitle: 'Explore',
+      tabAll: 'All',
+      tabPopular: 'Popular',
+      tabLatest: 'Latest',
+      current: 'Active tab',
+    },
+  )
+
   return (
     <section className="demo-section">
-      <h3 className="demo-title">Extended Content &amp; Safe Area</h3>
+      <h3 className="demo-title">{t.title}</h3>
       <AppBar
-        title="Explore"
+        title={t.barTitle}
         color="surface"
         safeAreaTop
         left={
@@ -20,15 +42,18 @@ export default function AppBarWithContentDemo(): ReactNode {
           </Button>
         }
       >
-        <Tabs.Root defaultValue="all" color="primary">
-          <Tabs.List>
-            <Tabs.Tab value="all">All</Tabs.Tab>
-            <Tabs.Tab value="popular">Popular</Tabs.Tab>
-            <Tabs.Tab value="latest">Latest</Tabs.Tab>
+        <Tabs.Root value={tab} onValueChange={setTab} color="primary">
+          <Tabs.List className="bg-transparent">
+            <Tabs.Tab value="all">{t.tabAll}</Tabs.Tab>
+            <Tabs.Tab value="popular">{t.tabPopular}</Tabs.Tab>
+            <Tabs.Tab value="latest">{t.tabLatest}</Tabs.Tab>
             <Tabs.Indicator />
           </Tabs.List>
         </Tabs.Root>
       </AppBar>
+      <p className="demo-status">
+        {t.current}: {String(tab)}
+      </p>
     </section>
   )
 }

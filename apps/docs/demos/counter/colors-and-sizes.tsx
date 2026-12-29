@@ -1,10 +1,22 @@
 import type { ReactNode } from 'react'
 import { Counter } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
 
 export default function CounterColorsAndSizesDemo(): ReactNode {
+  const t = useDemoLocale(
+    {
+      colors: '语义颜色',
+      sizes: '不同尺寸',
+    },
+    {
+      colors: 'Colors',
+      sizes: 'Sizes',
+    },
+  )
+
   return (
     <section className="demo-section">
-      <h3 className="demo-title">Colors</h3>
+      <h3 className="demo-title">{t.colors}</h3>
       <div className="demo-row gap-4">
         <Counter defaultValue={1} color="primary" />
         <Counter defaultValue={2} color="info" />
@@ -13,7 +25,7 @@ export default function CounterColorsAndSizesDemo(): ReactNode {
         <Counter defaultValue={5} color="danger" />
       </div>
 
-      <h3 className="demo-title">Sizes</h3>
+      <h3 className="demo-title">{t.sizes}</h3>
       <div className="demo-row gap-4">
         <Counter defaultValue={1} size="small" />
         <Counter defaultValue={2} size="normal" />

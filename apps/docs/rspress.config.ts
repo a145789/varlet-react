@@ -3,6 +3,7 @@ import { defineConfig } from '@rspress/core'
 import { pluginPreview } from '@rspress/plugin-preview'
 
 const previewWrapperPath = path.resolve(import.meta.dirname, 'theme/preview-wrapper.tsx')
+const demoLocalePath = path.resolve(import.meta.dirname, 'demos/_shared/use-demo-locale.ts')
 
 export default defineConfig({
   root: 'docs',
@@ -237,6 +238,13 @@ export default defineConfig({
       defaultPreviewMode: 'iframe-fixed',
       iframeOptions: {
         devPort: 7890,
+        builderConfig: {
+          resolve: {
+            alias: {
+              '../_shared/use-demo-locale': demoLocalePath,
+            },
+          },
+        },
         customEntry: ({ demoPath }) => `
 import { createRoot } from 'react-dom/client';
 import { PreviewWrapper } from ${JSON.stringify(previewWrapperPath)};

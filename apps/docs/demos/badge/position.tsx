@@ -1,37 +1,67 @@
 import type { ReactNode } from 'react'
-import { Badge } from 'varlet-react'
+import { Badge, Chip, Space } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const ZH = {
+  positionTitle: '不同定位徽标',
+  offsetTitle: '自定义偏移量',
+  rightTop: '右上',
+  rightBottom: '右下',
+  leftTop: '左上',
+  leftBottom: '左下',
+  badge: '徽标',
+}
+
+const EN = {
+  positionTitle: 'Different Positions',
+  offsetTitle: 'Custom Offset',
+  rightTop: 'Upper Right',
+  rightBottom: 'Lower Right',
+  leftTop: 'Upper Left',
+  leftBottom: 'Lower Left',
+  badge: 'Badge',
+}
 
 export default function BadgePositionDemo(): ReactNode {
+  const t = useDemoLocale(ZH, EN)
+
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">Position &amp; Offset</h3>
-      <div className="demo-row gap-4">
-        <Badge value={3} position="right-top">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-container-high text-xs text-on-surface-variant">
-            RT
-          </div>
-        </Badge>
-        <Badge value={3} position="right-bottom">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-container-high text-xs text-on-surface-variant">
-            RB
-          </div>
-        </Badge>
-        <Badge value={3} position="left-top">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-container-high text-xs text-on-surface-variant">
-            LT
-          </div>
-        </Badge>
-        <Badge value={3} position="left-bottom">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-container-high text-xs text-on-surface-variant">
-            LB
-          </div>
-        </Badge>
-        <Badge dot position="right-top" offsetX={-4} offsetY={4}>
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-container-high text-xs text-on-surface-variant">
-            Off
-          </div>
-        </Badge>
-      </div>
-    </section>
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.positionTitle}</h3>
+        <Space size={[16, 20]}>
+          <Badge color="danger" value={5} position="right-top">
+            <Chip>{t.rightTop}</Chip>
+          </Badge>
+          <Badge color="danger" value={5} position="right-bottom">
+            <Chip>{t.rightBottom}</Chip>
+          </Badge>
+          <Badge color="danger" value={5} position="left-top">
+            <Chip>{t.leftTop}</Chip>
+          </Badge>
+          <Badge color="danger" value={5} position="left-bottom">
+            <Chip>{t.leftBottom}</Chip>
+          </Badge>
+        </Space>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.offsetTitle}</h3>
+        <Space size={[16, 20]}>
+          <Badge color="danger" value={8} offsetX={6} offsetY={6} position="right-top">
+            <Chip>{t.badge}</Chip>
+          </Badge>
+          <Badge color="danger" value={8} offsetX={6} offsetY={6} position="right-bottom">
+            <Chip>{t.badge}</Chip>
+          </Badge>
+          <Badge color="danger" value={8} offsetX={6} offsetY={6} position="left-top">
+            <Chip>{t.badge}</Chip>
+          </Badge>
+          <Badge color="danger" value={8} offsetX={6} offsetY={6} position="left-bottom">
+            <Chip>{t.badge}</Chip>
+          </Badge>
+        </Space>
+      </section>
+    </div>
   )
 }

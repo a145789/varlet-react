@@ -1,18 +1,42 @@
 import type { ReactNode } from 'react'
-import { Divider } from 'varlet-react'
+import { Divider, Icon } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const ZH = {
+  basic: '基本使用',
+  withDesc: '带有文字描述的分割线',
+  desc: '文字描述',
+  custom: '自定义描述内容',
+}
+
+const EN = {
+  basic: 'Basic Usage',
+  withDesc: 'Description Text',
+  desc: 'Description',
+  custom: 'Custom Description',
+}
 
 export default function DividerBasicDemo(): ReactNode {
+  const t = useDemoLocale(ZH, EN)
+
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">Basic Usage</h3>
-      <div className="flex flex-col gap-3 text-sm text-on-surface">
-        <span>Section A</span>
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.basic}</h3>
         <Divider />
-        <span>Section B</span>
-        <Divider description="OR" />
-        <span>Section C</span>
-        <Divider>Custom Content</Divider>
-      </div>
-    </section>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.withDesc}</h3>
+        <Divider description={t.desc} />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.custom}</h3>
+        <Divider>
+          <Icon name="heart-outline" className="mx-3 text-danger" />
+        </Divider>
+      </section>
+    </div>
   )
 }

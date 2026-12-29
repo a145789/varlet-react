@@ -1,32 +1,65 @@
 import type { ReactNode } from 'react'
-import { Chip } from 'varlet-react'
+import { Chip, Space } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const ZH = {
+  sizeTitle: '纸片尺寸',
+  shapeTitle: '非圆角纸片',
+  blockTitle: '块级纸片',
+  normal: '常规纸片',
+  small: '小型纸片',
+  mini: '迷你纸片',
+  large: '大型纸片',
+  nonRound: '非圆角纸片',
+  block: '块级纸片',
+}
+
+const EN = {
+  sizeTitle: 'Chip Size',
+  shapeTitle: 'Non-Round Chip',
+  blockTitle: 'Block Chip',
+  normal: 'Normal',
+  small: 'Small',
+  mini: 'Mini',
+  large: 'Large',
+  nonRound: 'Non-Round',
+  block: 'Block Chip',
+}
 
 export default function ChipSizesAndShapesDemo(): ReactNode {
+  const t = useDemoLocale(ZH, EN)
+
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">Sizes, Shapes &amp; Block</h3>
-      <div className="demo-row">
-        <Chip size="mini" color="primary">
-          Mini
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.sizeTitle}</h3>
+        <Space align="center" size={[10, 10]}>
+          <Chip color="primary">{t.normal}</Chip>
+          <Chip color="success" size="small">
+            {t.small}
+          </Chip>
+          <Chip color="warning" size="mini">
+            {t.mini}
+          </Chip>
+          <Chip color="danger" size="large">
+            {t.large}
+          </Chip>
+        </Space>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.shapeTitle}</h3>
+        <Chip round={false} color="primary">
+          {t.nonRound}
         </Chip>
-        <Chip size="small" color="primary">
-          Small
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.blockTitle}</h3>
+        <Chip block color="primary">
+          {t.block}
         </Chip>
-        <Chip size="normal" color="primary">
-          Normal
-        </Chip>
-        <Chip size="large" color="primary">
-          Large
-        </Chip>
-      </div>
-      <div className="demo-row mt-1">
-        <Chip round={false} variant="tonal" color="info">
-          Rounded Rect
-        </Chip>
-        <Chip block variant="outlined" color="primary">
-          Block Chip
-        </Chip>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

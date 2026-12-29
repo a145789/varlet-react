@@ -1,28 +1,75 @@
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Switch } from 'varlet-react'
+import { Button, Field, Form, Switch } from 'varlet-react'
+import type { FormHandle } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
 
 export default function SwitchStatesDemo(): ReactNode {
+  const formRef = useRef<FormHandle>(null)
+  const [validValue, setValidValue] = useState(false)
+  const t = useDemoLocale(
+    {
+      title: '加载、禁用与只读',
+      loading: '加载中',
+      disabled: '禁用',
+      disabledOff: '禁用关闭',
+      readonly: '只读',
+      validateTitle: '值校验（必须开启）',
+      validateError: '需要打开开关',
+      validateBtn: '校验',
+    },
+    {
+      title: 'Loading, Disabled & ReadOnly',
+      loading: 'Loading',
+      disabled: 'Disabled',
+      disabledOff: 'Disabled Off',
+      readonly: 'ReadOnly',
+      validateTitle: 'Validation (must be ON)',
+      validateError: 'Switch must be turned on',
+      validateBtn: 'Validate',
+    },
+  )
+
   return (
     <section className="demo-section">
-      <h3 className="demo-title">Loading, Disabled & ReadOnly</h3>
+      <h3 className="demo-title">{t.title}</h3>
       <div className="demo-row gap-4">
         <div className="flex flex-col items-center gap-1">
           <Switch defaultChecked loading />
-          <span className="text-xs text-on-surface-variant">Loading</span>
+          <span className="text-xs text-on-surface-variant">{t.loading}</span>
         </div>
         <div className="flex flex-col items-center gap-1">
           <Switch defaultChecked disabled />
-          <span className="text-xs text-on-surface-variant">Disabled</span>
+          <span className="text-xs text-on-surface-variant">{t.disabled}</span>
         </div>
         <div className="flex flex-col items-center gap-1">
           <Switch defaultChecked={false} disabled />
-          <span className="text-xs text-on-surface-variant">Disabled Off</span>
+          <span className="text-xs text-on-surface-variant">{t.disabledOff}</span>
         </div>
         <div className="flex flex-col items-center gap-1">
           <Switch defaultChecked readOnly />
-          <span className="text-xs text-on-surface-variant">ReadOnly</span>
+          <span className="text-xs text-on-surface-variant">{t.readonly}</span>
         </div>
       </div>
+
+      <h3 className="demo-title">{t.validateTitle}</h3>
+      <Form ref={formRef} className="flex flex-col gap-3">
+        <Field name="enabled" value={validValue} rules={(val) => val === true || t.validateError}>
+          <Switch checked={validValue} onCheckedChange={setValidValue} />
+        </Field>
+        <div className="demo-row">
+          <Button
+            type="button"
+            variant="tonal"
+            size="small"
+            onClick={() => {
+              void formRef.current?.validate()
+            }}
+          >
+            {t.validateBtn}
+          </Button>
+        </div>
+      </Form>
     </section>
   )
 }

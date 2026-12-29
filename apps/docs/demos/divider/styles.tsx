@@ -1,32 +1,51 @@
 import type { ReactNode } from 'react'
 import { Divider } from 'varlet-react'
+import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const ZH = {
+  dashed: '虚线',
+  hairline: '0.5px 分割线',
+  inset: '缩进',
+  defaultInset: '默认缩进 (72px)',
+  customInset: '自定义缩进 (36px)',
+}
+
+const EN = {
+  dashed: 'Dashed Divider',
+  hairline: '0.5px Hairline Divider',
+  inset: 'Inset Divider',
+  defaultInset: 'Default inset (72px)',
+  customInset: 'Custom inset (36px)',
+}
 
 export default function DividerStylesDemo(): ReactNode {
+  const t = useDemoLocale(ZH, EN)
+
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">Dashed, Hairline &amp; Inset</h3>
-      <div className="flex flex-col gap-4 text-sm text-on-surface-variant">
-        <div>
-          <span className="mb-2 block">Dashed</span>
-          <Divider dashed />
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.dashed}</h3>
+        <Divider dashed />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.hairline}</h3>
+        <Divider hairline />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.inset}</h3>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-on-surface-variant">{t.defaultInset}</span>
+            <Divider inset />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-on-surface-variant">{t.customInset}</span>
+            <Divider inset={36} />
+          </div>
         </div>
-        <div>
-          <span className="mb-2 block">Hairline (0.5px)</span>
-          <Divider hairline />
-        </div>
-        <div>
-          <span className="mb-2 block">Inset (default)</span>
-          <Divider inset />
-        </div>
-        <div>
-          <span className="mb-2 block">Inset (32px)</span>
-          <Divider inset={32} />
-        </div>
-        <div>
-          <span className="mb-2 block">Dashed with Description</span>
-          <Divider dashed description="More Details" />
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }
