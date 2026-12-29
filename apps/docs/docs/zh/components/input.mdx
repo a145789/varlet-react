@@ -4,7 +4,7 @@
 
 ## 基础用法
 
-支持 `standard`（下划线）与 `outlined`（描边容器）两种外观，以及 `small` 和 `normal` 尺寸：
+支持 `standard`（下划线 + 中心展开聚焦条）、`outlined`（描边容器 + 动态 `<fieldset>/<legend>` 缺口）与 `filled`（填充容器）三种外观，以及 `small` 和 `normal` 尺寸。`label` 为 MD3 浮动标签，聚焦或有值时平滑上浮；同时传入 `placeholder` 时会在标签上浮后再显示，避免文字重叠：
 
 ```tsx file="../../../demos/input/basic.tsx"
 ```
@@ -39,7 +39,7 @@
 | `value` | 受控输入值 | `string` | - |
 | `defaultValue` | 非受控初始值 | `string` | - |
 | `onValueChange` | 输入值变化回调 | `(value: string) => void` | - |
-| `variant` | 外观变体 | `'standard' \| 'outlined'` | `'standard'` |
+| `variant` | 外观变体 | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
 | `size` | 输入框尺寸 | `'small' \| 'normal'` | `'normal'` |
 | `type` | 原生 input 类型 | `HTMLInputTypeAttribute` | `'text'` |
 | `textarea` | 是否渲染为多行文本域 | `boolean` | `false` |

@@ -4,21 +4,22 @@ import { Select } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 export default function SelectBasicDemo(): ReactNode {
-  const [framework, setFramework] = useState<string>('react')
+  const [framework, setFramework] = useState<string>('')
+  const [theme, setTheme] = useState<string>('')
   const [action, setAction] = useState<string>('')
   const t = useDemoLocale(
     {
-      title: '标准与描边',
+      title: '标准、描边与填充',
       framework: '框架',
       frameworkPlaceholder: '请选择框架',
-      frameworkHint: '扁平 options 简写用法',
+      frameworkHint: '标准 MD3 下划线，展开或有值时标签上浮',
       theme: '主题模式',
       themePlaceholder: '选择主题',
       light: '浅色',
       dark: '深色',
       system: '跟随系统',
-      relation: '文本与值关联',
-      relationPlaceholder: '请选择',
+      filled: '填充风格',
+      filledPlaceholder: '请选择',
       eat: '吃饭',
       sleep: '睡觉',
       play: '玩耍（禁用）',
@@ -26,17 +27,17 @@ export default function SelectBasicDemo(): ReactNode {
       selected: '当前选择',
     },
     {
-      title: 'Standard & Outlined',
+      title: 'Standard, Outlined & Filled',
       framework: 'Framework',
       frameworkPlaceholder: 'Select a framework',
-      frameworkHint: 'Flat options shorthand',
+      frameworkHint: 'Standard MD3 underline with floating label',
       theme: 'Theme Mode',
       themePlaceholder: 'Choose a theme',
       light: 'Light',
       dark: 'Dark',
       system: 'System',
-      relation: 'Label & Value Relation',
-      relationPlaceholder: 'Choose an item',
+      filled: 'Filled Style',
+      filledPlaceholder: 'Choose an item',
       eat: 'Eat',
       sleep: 'Sleep',
       play: 'Play (disabled)',
@@ -48,7 +49,7 @@ export default function SelectBasicDemo(): ReactNode {
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.title}</h3>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         <Select
           variant="standard"
           label={t.framework}
@@ -74,13 +75,15 @@ export default function SelectBasicDemo(): ReactNode {
             { label: t.dark, value: 'dark' },
             { label: t.system, value: 'system' },
           ]}
-          defaultValue="system"
+          value={theme}
+          onValueChange={(next) => {
+            if (typeof next === 'string') setTheme(next)
+          }}
         />
         <Select
-          variant="outlined"
-          size="small"
-          label={`${t.relation} (${t.small})`}
-          placeholder={t.relationPlaceholder}
+          variant="filled"
+          label={t.filled}
+          placeholder={t.filledPlaceholder}
           options={[
             { label: t.eat, value: '1' },
             { label: t.sleep, value: '2' },
@@ -91,9 +94,20 @@ export default function SelectBasicDemo(): ReactNode {
             if (typeof next === 'string') setAction(next)
           }}
         />
+        <Select
+          variant="outlined"
+          size="small"
+          label={t.small}
+          placeholder={t.themePlaceholder}
+          options={[
+            { label: t.light, value: 'light' },
+            { label: t.dark, value: 'dark' },
+          ]}
+          defaultValue="light"
+        />
       </div>
       <p className="demo-status">
-        {t.selected}: {framework} {action ? `/ ${action}` : ''}
+        {t.selected}: {framework || '-'} {action ? `/ ${action}` : ''}
       </p>
     </section>
   )

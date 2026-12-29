@@ -154,4 +154,66 @@ describe('Select', () => {
       expect(trigger).toHaveTextContent('b')
     })
   })
+
+  it('floats label when open, focused, or filled and resets when cleared and blurred', async () => {
+    const user = userEvent.setup()
+    render(<Select label="Fruit" placeholder="Pick a fruit" options={OPTIONS} clearable />)
+
+    const trigger = screen.getByRole('combobox')
+    const label = screen.getByText('Fruit')
+    expect(label).not.toHaveAttribute('data-floating')
+
+    await user.click(trigger)
+    await waitFor(() => {
+      expect(label).toHaveAttribute('data-floating')
+    })
+
+    await user.click(screen.getByRole('option', { name: 'Apple' }))
+    await waitFor(() => {
+      expect(trigger).toHaveTextContent('Apple')
+      expect(label).toHaveAttribute('data-floating')
+    })
+
+    fireEvent.blur(trigger)
+    expect(label).toHaveAttribute('data-floating')
+
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    await waitFor(() => {
+      expect(trigger).toHaveTextContent('Pick a fruit')
+      expect(label).not.toHaveAttribute('data-floating')
+    })
+  })
+
+  it('supports standard, outlined (with fieldset/legend notch), and filled variants', () => {
+    const { container, rerender } = render(
+      <Select variant="standard" label="Std" options={OPTIONS} />,
+    )
+    expect(container.querySelector('fieldset')).toBeNull()
+
+    rerender(<Select variant="outlined" label="Out" options={OPTIONS} />)
+    expect(container.querySelector('fieldset')).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelector('legend')).toHaveTextContent('Out')
+
+    rerender(<Select variant="filled" label="Fill" options={OPTIONS} />)
+    expect(container.querySelector('fieldset')).toBeNull()
+    expect(screen.getByRole('combobox')).toBeInTheDocument()
+  })
+
+  it('supports filled variant on compound Select.Trigger', () => {
+    render(
+      <Select.Root defaultValue="a">
+        <Select.Trigger aria-label="Filled Compound" variant="filled">
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Option value="a">Alpha</Select.Option>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>,
+    )
+    expect(screen.getByRole('combobox', { name: 'Filled Compound' })).toBeInTheDocument()
+  })
 })

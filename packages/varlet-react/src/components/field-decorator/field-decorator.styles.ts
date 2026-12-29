@@ -1,0 +1,301 @@
+import { tv } from 'tailwind-variants'
+
+export type FieldVariant = 'standard' | 'outlined' | 'filled'
+export type FieldSize = 'small' | 'normal'
+
+const fieldDecoratorTv = tv({
+  slots: {
+    root: 'group/field flex w-full flex-col gap-1',
+    wrapper: [
+      'relative flex w-full gap-2 text-on-surface transition-colors duration-200',
+      'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
+    ],
+    middle: 'relative flex min-w-0 flex-1',
+    affix:
+      'inline-flex shrink-0 items-center justify-center text-on-surface-variant transition-colors duration-200',
+    label: [
+      'pointer-events-none absolute top-0 left-0 z-[1] inline-flex items-center gap-0.5 truncate origin-top-left select-none text-on-surface-variant',
+      'max-w-[calc(100%-var(--var-field-prefix-offset,0px)-16px)]',
+      'transition-[transform,color] duration-[280ms] ease-[var(--cubic-bezier)] will-change-transform',
+      'data-[focused]:text-primary',
+      'data-[invalid]:text-danger data-[invalid]:data-[focused]:text-danger',
+      'data-[disabled]:text-text-disabled',
+    ],
+    requiredMark: 'text-danger',
+    fieldset: [
+      'pointer-events-none absolute inset-x-0 bottom-0 m-0 min-w-0 rounded-[4px] border border-outline transition-colors duration-200',
+      'group-hover/field:border-on-surface',
+      'data-[focused]:border-2 data-[focused]:border-primary',
+      'data-[invalid]:border-danger data-[invalid]:group-hover/field:border-danger data-[invalid]:data-[focused]:border-danger',
+      'data-[disabled]:border-disabled data-[disabled]:group-hover/field:border-disabled',
+    ],
+    legend: [
+      'invisible block max-w-0 overflow-hidden whitespace-nowrap p-0 transition-[max-width] duration-[200ms] ease-[var(--cubic-bezier)]',
+      'data-[floating]:max-w-full',
+    ],
+    legendText: 'inline-block px-[4px]',
+    line: [
+      'pointer-events-none absolute inset-x-0 bottom-0 h-px bg-outline transition-colors duration-200',
+      'group-hover/field:bg-on-surface',
+      'data-[invalid]:bg-danger data-[disabled]:bg-disabled data-[disabled]:group-hover/field:bg-disabled',
+    ],
+    focusLine: [
+      'pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-center [transform:scaleX(0)] bg-primary',
+      'transition-[transform,background-color] duration-[280ms] ease-[var(--cubic-bezier)] will-change-transform',
+      'data-[focused]:[transform:scaleX(1)]',
+      'data-[invalid]:bg-danger',
+    ],
+    footer: 'flex min-h-4 items-start justify-between gap-2 text-[12px] leading-[16px]',
+    message: 'text-on-surface-variant data-[invalid]:text-danger',
+    count: 'ml-auto shrink-0 tabular-nums text-on-surface-variant',
+  },
+  variants: {
+    variant: {
+      standard: {
+        wrapper: 'rounded-none bg-transparent px-0',
+      },
+      outlined: {
+        wrapper: 'rounded-[4px] bg-transparent',
+      },
+      filled: {
+        wrapper:
+          'rounded-t-[4px] bg-surface-container-highest hover:bg-on-surface/[0.08] data-[disabled]:hover:bg-surface-container-highest',
+      },
+    },
+    size: {
+      small: {
+        label: 'text-[14px] leading-[20px]',
+        fieldset: '-top-[7.5px] px-[7px] data-[focused]:px-[6px]',
+        legend: 'h-[15px] text-[10.5px] leading-[15px]',
+      },
+      normal: {
+        label: 'text-[16px] leading-[24px]',
+        fieldset: '-top-[9px] px-[9px] data-[focused]:px-[8px]',
+        legend: 'h-[18px] text-[12px] leading-[18px]',
+      },
+    },
+    multiline: {
+      true: {
+        wrapper: 'items-start',
+        middle: 'items-start',
+      },
+      false: {
+        wrapper: 'items-center',
+        middle: 'items-center',
+      },
+    },
+    hasLabel: {
+      true: {},
+      false: {},
+    },
+  },
+  compoundVariants: [
+    // Wrapper horizontal padding for outlined & filled
+    { variant: ['outlined', 'filled'], size: 'normal', class: { wrapper: 'px-[14px]' } },
+    { variant: ['outlined', 'filled'], size: 'small', class: { wrapper: 'px-[12px]' } },
+
+    // Middle vertical padding
+    {
+      variant: 'standard',
+      size: 'normal',
+      hasLabel: true,
+      class: { middle: 'pt-[20px] pb-[6px]', affix: 'pt-[20px] pb-[6px]' },
+    },
+    {
+      variant: 'standard',
+      size: 'normal',
+      hasLabel: false,
+      class: { middle: 'py-[8px]', affix: 'py-[8px]' },
+    },
+    {
+      variant: 'standard',
+      size: 'small',
+      hasLabel: true,
+      class: { middle: 'pt-[16px] pb-[4px]', affix: 'pt-[16px] pb-[4px]' },
+    },
+    {
+      variant: 'standard',
+      size: 'small',
+      hasLabel: false,
+      class: { middle: 'py-[6px]', affix: 'py-[6px]' },
+    },
+    { variant: 'outlined', size: 'normal', class: { middle: 'py-[14px]' } },
+    { variant: 'outlined', size: 'small', class: { middle: 'py-[8px]' } },
+    { variant: 'outlined', size: 'normal', multiline: true, class: { affix: 'pt-[14px]' } },
+    { variant: 'outlined', size: 'small', multiline: true, class: { affix: 'pt-[8px]' } },
+    {
+      variant: 'filled',
+      size: 'normal',
+      hasLabel: true,
+      class: { middle: 'pt-[22px] pb-[6px]' },
+    },
+    {
+      variant: 'filled',
+      size: 'normal',
+      hasLabel: false,
+      class: { middle: 'py-[12px]' },
+    },
+    {
+      variant: 'filled',
+      size: 'small',
+      hasLabel: true,
+      class: { middle: 'pt-[18px] pb-[4px]' },
+    },
+    {
+      variant: 'filled',
+      size: 'small',
+      hasLabel: false,
+      class: { middle: 'py-[8px]' },
+    },
+    {
+      variant: 'filled',
+      size: 'normal',
+      multiline: true,
+      hasLabel: true,
+      class: { affix: 'pt-[22px]' },
+    },
+    {
+      variant: 'filled',
+      size: 'normal',
+      multiline: true,
+      hasLabel: false,
+      class: { affix: 'pt-[12px]' },
+    },
+    {
+      variant: 'filled',
+      size: 'small',
+      multiline: true,
+      hasLabel: true,
+      class: { affix: 'pt-[18px]' },
+    },
+    {
+      variant: 'filled',
+      size: 'small',
+      multiline: true,
+      hasLabel: false,
+      class: { affix: 'pt-[8px]' },
+    },
+
+    // Floating label resting & floating GPU transforms
+    {
+      variant: 'standard',
+      size: 'normal',
+      class: {
+        label: [
+          '[transform:translate3d(var(--var-field-prefix-offset,0px),20px,0)_scale(1)]',
+          'data-[floating]:max-w-[133%] data-[floating]:[transform:translate3d(0px,2px,0)_scale(0.75)]',
+        ],
+      },
+    },
+    {
+      variant: 'standard',
+      size: 'small',
+      class: {
+        label: [
+          '[transform:translate3d(var(--var-field-prefix-offset,0px),16px,0)_scale(1)]',
+          'data-[floating]:max-w-[133%] data-[floating]:[transform:translate3d(0px,1px,0)_scale(0.75)]',
+        ],
+      },
+    },
+    {
+      variant: 'outlined',
+      size: 'normal',
+      class: {
+        label: [
+          '[transform:translate3d(calc(14px+var(--var-field-prefix-offset,0px)),14px,0)_scale(1)]',
+          'data-[floating]:max-w-[calc(133%-28px)] data-[floating]:[transform:translate3d(14px,-9px,0)_scale(0.75)]',
+        ],
+      },
+    },
+    {
+      variant: 'outlined',
+      size: 'small',
+      class: {
+        label: [
+          '[transform:translate3d(calc(12px+var(--var-field-prefix-offset,0px)),8px,0)_scale(1)]',
+          'data-[floating]:max-w-[calc(133%-24px)] data-[floating]:[transform:translate3d(12px,-7.5px,0)_scale(0.75)]',
+        ],
+      },
+    },
+    {
+      variant: 'filled',
+      size: 'normal',
+      class: {
+        label: [
+          '[transform:translate3d(calc(14px+var(--var-field-prefix-offset,0px)),14px,0)_scale(1)]',
+          'data-[floating]:max-w-[calc(133%-28px)] data-[floating]:[transform:translate3d(calc(14px+var(--var-field-prefix-offset,0px)),4px,0)_scale(0.75)]',
+        ],
+      },
+    },
+    {
+      variant: 'filled',
+      size: 'small',
+      class: {
+        label: [
+          '[transform:translate3d(calc(12px+var(--var-field-prefix-offset,0px)),11px,0)_scale(1)]',
+          'data-[floating]:max-w-[calc(133%-24px)] data-[floating]:[transform:translate3d(calc(12px+var(--var-field-prefix-offset,0px)),3px,0)_scale(0.75)]',
+        ],
+      },
+    },
+  ],
+  defaultVariants: {
+    variant: 'standard',
+    size: 'normal',
+    multiline: false,
+    hasLabel: false,
+  },
+})
+
+export interface FieldDecoratorSlots {
+  root: string
+  wrapper: string
+  middle: string
+  affix: string
+  label: string
+  requiredMark: string
+  fieldset: string
+  legend: string
+  legendText: string
+  line: string
+  focusLine: string
+  footer: string
+  message: string
+  count: string
+}
+
+export interface GetFieldDecoratorStylesOptions {
+  variant?: FieldVariant
+  size?: FieldSize
+  multiline?: boolean
+  hasLabel?: boolean
+}
+
+/**
+ * Resolves Tailwind v4 MD3 slot class names for FieldDecorator.
+ */
+export function getFieldDecoratorStyles(
+  options: GetFieldDecoratorStylesOptions = {},
+): FieldDecoratorSlots {
+  const slots = fieldDecoratorTv({
+    variant: options.variant ?? 'standard',
+    size: options.size ?? 'normal',
+    multiline: options.multiline ?? false,
+    hasLabel: options.hasLabel ?? false,
+  })
+  return {
+    root: slots.root(),
+    wrapper: slots.wrapper(),
+    middle: slots.middle(),
+    affix: slots.affix(),
+    label: slots.label(),
+    requiredMark: slots.requiredMark(),
+    fieldset: slots.fieldset(),
+    legend: slots.legend(),
+    legendText: slots.legendText(),
+    line: slots.line(),
+    focusLine: slots.focusLine(),
+    footer: slots.footer(),
+    message: slots.message(),
+    count: slots.count(),
+  }
+}

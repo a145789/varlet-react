@@ -4,7 +4,7 @@
 
 ## 基础用法
 
-通过 `options` 传入选项列表，支持 `standard` 与 `outlined` 两种外观：
+通过 `options` 传入选项列表，支持 `standard`、`outlined`（带动态边框缺口）与 `filled` 三种外观。`label` 为 MD3 浮动标签，展开、聚焦或选中值时平滑上浮，`placeholder` 在标签上浮后显示：
 
 ```tsx file="../../../demos/select/basic.tsx"
 ```
@@ -41,10 +41,11 @@
 | `defaultValue` | 非受控初始选中值 | `string \| string[]` | - |
 | `onValueChange` | 选中值变化回调 | `(value: string \| string[]) => void` | - |
 | `multiple` | 是否开启多选 | `boolean` | `false` |
-| `variant` | 外观变体 | `'standard' \| 'outlined'` | `'standard'` |
+| `variant` | 外观变体 | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
 | `size` | 触发器尺寸 | `'small' \| 'normal'` | `'normal'` |
 | `label` | 标签内容 | `ReactNode` | - |
 | `placeholder` | 占位提示文本 | `string` | - |
+| `prefix` | 前缀插槽 | `ReactNode` | - |
 | `hint` | 底部辅助提示 | `ReactNode` | - |
 | `errorMessage` | 校验错误文案 | `ReactNode` | - |
 | `clearable` | 是否显示清空按钮 | `boolean` | `false` |

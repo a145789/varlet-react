@@ -1,8 +1,9 @@
 import { Input as BaseInput } from '@base-ui/react/input'
-import { useId } from 'react'
-import type { ChangeEvent, HTMLInputTypeAttribute, ReactNode, Ref } from 'react'
+import { useId, useRef, useState } from 'react'
+import type { ChangeEvent, HTMLInputTypeAttribute, MouseEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
+import { FieldDecorator } from '../field-decorator'
 import { useFormContext } from '../form/form-context'
 import { getInputStyles } from './input.styles'
 import type { InputSize, InputVariant } from './input.styles'
@@ -19,7 +20,7 @@ export interface InputClassNames {
    */
   wrapper?: string
   /**
-   * Custom class name for the label element.
+   * Custom class name for the floating label element.
    */
   label?: string
   /**
@@ -76,11 +77,11 @@ export interface InputProps {
    */
   rows?: number
   /**
-   * Optional label rendered above the input control.
+   * Floating MD3 label rendered inside the control and animated upward on focus or when filled.
    */
   label?: ReactNode
   /**
-   * Placeholder text shown when the input is empty.
+   * Placeholder text shown when the input is empty (waits for `label` to float when both are set).
    */
   placeholder?: string
   /**
@@ -191,12 +192,15 @@ export function Input({
   ref,
 }: InputProps): ReactNode {
   const generatedId = useId()
+  const controlRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const formContext = useFormContext()
   const [currentValue, setValue] = useControllableState<string>({
     value,
     defaultValue,
     onChange: onValueChange,
   })
+  const [isFocused, setIsFocused] = useState(false)
+  const [isComposing, setIsComposing] = useState(false)
 
   const inputId = id ?? generatedId
   const isDisabled = disabled || Boolean(formContext?.disabled)
@@ -206,11 +210,33 @@ export function Input({
     errorMessage !== null &&
     errorMessage !== false &&
     errorMessage !== ''
-  const hasHint = hint !== undefined && hint !== null && hint !== false && hint !== ''
   const hasLabel = label !== undefined && label !== null && label !== false && label !== ''
-  const showClearButton = clearable && currentValue.length > 0 && !isDisabled && !isReadOnly
-  const showFooter = hasError || hasHint || showCount
-  const styles = getInputStyles({ variant, size, textarea })
+  const hasValue = currentValue.length > 0
+  const isFloating = hasLabel && (isFocused || hasValue || isComposing)
+  const hidePlaceholder = hasLabel && !isFloating
+  const showClearButton = clearable && hasValue && !isDisabled && !isReadOnly
+  const hasSuffixContent = suffix !== undefined && suffix !== null && suffix !== false
+  const styles = getInputStyles({ size, textarea, hidePlaceholder })
+
+  function setControlRef(node: HTMLInputElement | HTMLTextAreaElement | null): void {
+    controlRef.current = node
+    if (typeof ref === 'function') {
+      ref(node)
+    } else if (ref) {
+      ;(ref as { current: HTMLInputElement | HTMLTextAreaElement | null }).current = node
+    }
+  }
+
+  function handleControlClick(event: MouseEvent<HTMLDivElement>): void {
+    if (isDisabled) {
+      return
+    }
+    const target = event.target
+    if (target instanceof Element && (target.closest('button') || target === controlRef.current)) {
+      return
+    }
+    controlRef.current?.focus()
+  }
 
   function handleClear(): void {
     setValue('')
@@ -221,102 +247,101 @@ export function Input({
     setValue(event.target.value)
   }
 
-  const countText =
-    maxLength !== undefined ? `${currentValue.length}/${maxLength}` : `${currentValue.length}`
+  const countText = showCount
+    ? maxLength !== undefined
+      ? `${currentValue.length}/${maxLength}`
+      : `${currentValue.length}`
+    : undefined
+
+  const clearButtonNode = showClearButton ? (
+    <button
+      type="button"
+      aria-label="Clear"
+      onClick={handleClear}
+      className={cn(styles.clearButton, classNames?.clearButton)}
+    >
+      <ClearIcon />
+    </button>
+  ) : null
+
+  const suffixNode =
+    clearButtonNode && hasSuffixContent ? (
+      <span className={styles.suffixGroup}>
+        {clearButtonNode}
+        {suffix}
+      </span>
+    ) : (
+      (clearButtonNode ?? (hasSuffixContent ? suffix : undefined))
+    )
 
   return (
-    <div
-      className={cn('group/input', styles.root, classNames?.root, className)}
-      data-disabled={isDisabled ? '' : undefined}
-      data-readonly={isReadOnly ? '' : undefined}
-      data-invalid={hasError ? '' : undefined}
+    <FieldDecorator
+      variant={variant}
+      size={size}
+      label={label}
+      htmlFor={inputId}
+      required={required}
+      focused={isFocused}
+      floating={isFloating}
+      disabled={isDisabled}
+      readOnly={isReadOnly}
+      invalid={hasError}
+      multiline={textarea}
+      prefix={prefix}
+      suffix={suffixNode}
+      hint={hint}
+      errorMessage={errorMessage}
+      countText={countText}
+      onControlClick={handleControlClick}
+      className={className}
+      classNames={{
+        root: classNames?.root,
+        wrapper: classNames?.wrapper,
+        label: classNames?.label,
+        message: classNames?.message,
+      }}
     >
-      {hasLabel && (
-        <label
-          htmlFor={inputId}
-          className={cn(styles.label, classNames?.label)}
-          data-disabled={isDisabled ? '' : undefined}
-          data-invalid={hasError ? '' : undefined}
-        >
-          {label}
-          {required && (
-            <span className={styles.requiredMark} aria-hidden="true">
-              *
-            </span>
-          )}
-        </label>
+      {textarea ? (
+        <textarea
+          ref={setControlRef}
+          id={inputId}
+          name={name}
+          rows={rows}
+          value={currentValue}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          disabled={isDisabled}
+          readOnly={isReadOnly}
+          required={required}
+          aria-invalid={hasError || undefined}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          onCompositionStart={() => setIsComposing(true)}
+          onCompositionEnd={() => setIsComposing(false)}
+          onChange={handleTextareaChange}
+          className={cn(styles.input, classNames?.input)}
+        />
+      ) : (
+        <BaseInput
+          ref={setControlRef as Ref<HTMLElement>}
+          id={inputId}
+          name={name}
+          type={type}
+          value={currentValue}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          disabled={isDisabled}
+          readOnly={isReadOnly}
+          required={required}
+          aria-invalid={hasError || undefined}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          onCompositionStart={() => setIsComposing(true)}
+          onCompositionEnd={() => setIsComposing(false)}
+          onValueChange={(nextValue) => setValue(nextValue)}
+          className={cn(styles.input, classNames?.input)}
+        />
       )}
-
-      <div
-        className={cn(styles.wrapper, classNames?.wrapper)}
-        data-disabled={isDisabled ? '' : undefined}
-        data-readonly={isReadOnly ? '' : undefined}
-        data-invalid={hasError ? '' : undefined}
-      >
-        {prefix !== undefined && prefix !== null && <span className={styles.affix}>{prefix}</span>}
-
-        {textarea ? (
-          <textarea
-            ref={ref as Ref<HTMLTextAreaElement>}
-            id={inputId}
-            name={name}
-            rows={rows}
-            value={currentValue}
-            placeholder={placeholder}
-            maxLength={maxLength}
-            disabled={isDisabled}
-            readOnly={isReadOnly}
-            required={required}
-            aria-invalid={hasError || undefined}
-            onChange={handleTextareaChange}
-            className={cn(styles.input, classNames?.input)}
-          />
-        ) : (
-          <BaseInput
-            ref={ref as Ref<HTMLElement>}
-            id={inputId}
-            name={name}
-            type={type}
-            value={currentValue}
-            placeholder={placeholder}
-            maxLength={maxLength}
-            disabled={isDisabled}
-            readOnly={isReadOnly}
-            required={required}
-            aria-invalid={hasError || undefined}
-            onValueChange={(nextValue) => setValue(nextValue)}
-            className={cn(styles.input, classNames?.input)}
-          />
-        )}
-
-        {showClearButton && (
-          <button
-            type="button"
-            aria-label="Clear"
-            onClick={handleClear}
-            className={cn(styles.clearButton, classNames?.clearButton)}
-          >
-            <ClearIcon />
-          </button>
-        )}
-
-        {suffix !== undefined && suffix !== null && <span className={styles.affix}>{suffix}</span>}
-      </div>
-
-      {showFooter && (
-        <div className={styles.footer}>
-          {(hasError || hasHint) && (
-            <span
-              className={cn(styles.message, classNames?.message)}
-              data-invalid={hasError ? '' : undefined}
-              role={hasError ? 'alert' : undefined}
-            >
-              {hasError ? errorMessage : hint}
-            </span>
-          )}
-          {showCount && <span className={styles.count}>{countText}</span>}
-        </div>
-      )}
-    </div>
+    </FieldDecorator>
   )
 }

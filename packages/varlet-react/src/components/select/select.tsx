@@ -5,11 +5,13 @@ import type {
   SelectPositionerProps as BaseSelectPositionerProps,
   SelectTriggerProps as BaseSelectTriggerProps,
 } from '@base-ui/react/select'
-import { Fragment } from 'react'
-import type { ReactNode, Ref } from 'react'
+import { Fragment, useRef, useState } from 'react'
+import type { MouseEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useLocale } from '../../provider/varlet-provider'
 import { cn } from '../../utils/cn'
+import { FieldDecorator } from '../field-decorator'
+import type { FieldDecoratorLabelRenderProps } from '../field-decorator'
 import { useFormContext } from '../form/form-context'
 import { getSelectStyles } from './select.styles'
 import type { SelectSize, SelectVariant } from './select.styles'
@@ -42,7 +44,7 @@ export interface SelectClassNames {
    */
   trigger?: string
   /**
-   * Custom class name for the label element.
+   * Custom class name for the floating label element.
    */
   label?: string
   /**
@@ -92,13 +94,17 @@ export interface SelectProps {
    */
   size?: SelectSize
   /**
-   * Optional label rendered above the select trigger.
+   * Floating MD3 label rendered inside the control and animated upward when open, focused, or filled.
    */
   label?: ReactNode
   /**
-   * Placeholder displayed when no option is selected.
+   * Placeholder displayed when no option is selected (waits for `label` to float when both are set).
    */
   placeholder?: string
+  /**
+   * Content rendered before the select value inside the control wrapper.
+   */
+  prefix?: ReactNode
   /**
    * Helper text rendered below the select when there is no `errorMessage`.
    */
@@ -296,6 +302,7 @@ function SelectFlat({
   size = 'normal',
   label,
   placeholder,
+  prefix,
   hint,
   errorMessage,
   clearable = false,
@@ -310,12 +317,15 @@ function SelectFlat({
 }: SelectProps): ReactNode {
   const locale = useLocale()
   const formContext = useFormContext()
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
   const fallbackDefault: string | string[] = multiple ? [] : ''
   const [rawValue, setRawValue] = useControllableState<string | string[]>({
     value,
     defaultValue: defaultValue ?? fallbackDefault,
     onChange: onValueChange,
   })
+  const [isOpen, setIsOpen] = useState(false)
+  const [isFocused, setIsFocused] = useState(false)
 
   const isDisabled = disabled || Boolean(formContext?.disabled)
   const isReadOnly = readOnly || Boolean(formContext?.readOnly)
@@ -324,7 +334,6 @@ function SelectFlat({
     errorMessage !== null &&
     errorMessage !== false &&
     errorMessage !== ''
-  const hasHint = hint !== undefined && hint !== null && hint !== false && hint !== ''
   const hasLabel = label !== undefined && label !== null && label !== false && label !== ''
   const resolvedEmptyText = emptyText ?? locale.selectEmptyText
   const styles = getSelectStyles({ variant, size })
@@ -332,9 +341,32 @@ function SelectFlat({
   const selectedMultiple: string[] = Array.isArray(rawValue) ? rawValue : rawValue ? [rawValue] : []
   const selectedSingle = typeof rawValue === 'string' ? rawValue : (rawValue[0] ?? '')
   const hasValue = multiple ? selectedMultiple.length > 0 : selectedSingle.length > 0
+  const isFloating = hasLabel && (isOpen || isFocused || hasValue)
+  const hidePlaceholder = hasLabel && !hasValue && !isFloating
   const showClearButton = clearable && hasValue && !isDisabled && !isReadOnly
 
-  function handleClear(): void {
+  function setTriggerRef(node: HTMLButtonElement | null): void {
+    triggerRef.current = node
+    if (typeof ref === 'function') {
+      ref(node)
+    } else if (ref) {
+      ;(ref as { current: HTMLButtonElement | null }).current = node
+    }
+  }
+
+  function handleControlClick(event: MouseEvent<HTMLDivElement>): void {
+    if (isDisabled || isReadOnly) {
+      return
+    }
+    const target = event.target
+    if (target instanceof Element && target.closest('button')) {
+      return
+    }
+    triggerRef.current?.click()
+  }
+
+  function handleClear(event: MouseEvent<HTMLButtonElement>): void {
+    event.stopPropagation()
     setRawValue(multiple ? [] : '')
   }
 
@@ -357,6 +389,10 @@ function SelectFlat({
     }
 
     return formatOptionLabel(String(currentVal), options)
+  }
+
+  function renderSelectLabel(labelProps: FieldDecoratorLabelRenderProps): ReactNode {
+    return <BaseSelect.Label {...labelProps} />
   }
 
   const popupContent = (
@@ -393,99 +429,83 @@ function SelectFlat({
     </BaseSelect.Portal>
   )
 
-  const triggerAndWrapper = (
-    <div className={styles.triggerWrapper}>
+  const clearButtonNode = showClearButton ? (
+    <button type="button" aria-label="Clear" onClick={handleClear} className={styles.clearButton}>
+      <ClearIcon />
+    </button>
+  ) : undefined
+
+  const fieldDecoratorContent = (
+    <FieldDecorator
+      variant={variant}
+      size={size}
+      label={label}
+      renderLabel={hasLabel ? renderSelectLabel : undefined}
+      focused={isOpen || isFocused}
+      floating={isFloating}
+      disabled={isDisabled}
+      readOnly={isReadOnly}
+      invalid={hasError}
+      prefix={prefix}
+      suffix={clearButtonNode}
+      hint={hint}
+      errorMessage={errorMessage}
+      onControlClick={handleControlClick}
+      className={className}
+      classNames={{
+        root: classNames?.root,
+        label: classNames?.label,
+        message: classNames?.message,
+      }}
+    >
       <BaseSelect.Trigger
-        ref={ref}
+        ref={setTriggerRef}
         data-invalid={hasError ? '' : undefined}
-        className={cn(styles.trigger, showClearButton && 'pr-14', classNames?.trigger)}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        className={cn(styles.flatTrigger, classNames?.trigger)}
       >
-        <span className={styles.value}>
+        <span className={cn(styles.value, hidePlaceholder && 'opacity-0')}>
           <BaseSelect.Value placeholder={placeholder}>{renderValueContent}</BaseSelect.Value>
         </span>
         <BaseSelect.Icon className={styles.icon}>
           <ChevronDownIcon />
         </BaseSelect.Icon>
       </BaseSelect.Trigger>
-      {showClearButton && (
-        <button
-          type="button"
-          aria-label="Clear"
-          onClick={handleClear}
-          className={styles.clearButton}
-        >
-          <ClearIcon />
-        </button>
-      )}
-    </div>
+    </FieldDecorator>
   )
 
   const rootItems = options
     ? options.map((option) => ({ label: option.label, value: option.value }))
     : undefined
 
-  return (
-    <div
-      className={cn(styles.root, classNames?.root, className)}
-      data-disabled={isDisabled ? '' : undefined}
-      data-readonly={isReadOnly ? '' : undefined}
-      data-invalid={hasError ? '' : undefined}
+  return multiple ? (
+    <BaseSelect.Root<string, true>
+      multiple
+      items={rootItems}
+      value={selectedMultiple}
+      onValueChange={(nextValue) => setRawValue(nextValue)}
+      onOpenChange={(nextOpen) => setIsOpen(nextOpen)}
+      disabled={isDisabled}
+      readOnly={isReadOnly}
+      name={name}
     >
-      {multiple ? (
-        <BaseSelect.Root<string, true>
-          multiple
-          items={rootItems}
-          value={selectedMultiple}
-          onValueChange={(nextValue) => setRawValue(nextValue)}
-          disabled={isDisabled}
-          readOnly={isReadOnly}
-          name={name}
-        >
-          {hasLabel && (
-            <BaseSelect.Label
-              className={cn(styles.label, classNames?.label)}
-              data-disabled={isDisabled ? '' : undefined}
-              data-invalid={hasError ? '' : undefined}
-            >
-              {label}
-            </BaseSelect.Label>
-          )}
-          {triggerAndWrapper}
-          {popupContent}
-        </BaseSelect.Root>
-      ) : (
-        <BaseSelect.Root<string, false>
-          items={rootItems}
-          value={selectedSingle || null}
-          onValueChange={(nextValue) => setRawValue(nextValue ?? '')}
-          disabled={isDisabled}
-          readOnly={isReadOnly}
-          name={name}
-        >
-          {hasLabel && (
-            <BaseSelect.Label
-              className={cn(styles.label, classNames?.label)}
-              data-disabled={isDisabled ? '' : undefined}
-              data-invalid={hasError ? '' : undefined}
-            >
-              {label}
-            </BaseSelect.Label>
-          )}
-          {triggerAndWrapper}
-          {popupContent}
-        </BaseSelect.Root>
-      )}
-
-      {(hasError || hasHint) && (
-        <span
-          className={cn(styles.message, classNames?.message)}
-          data-invalid={hasError ? '' : undefined}
-          role={hasError ? 'alert' : undefined}
-        >
-          {hasError ? errorMessage : hint}
-        </span>
-      )}
-    </div>
+      {fieldDecoratorContent}
+      {popupContent}
+    </BaseSelect.Root>
+  ) : (
+    <BaseSelect.Root<string, false>
+      items={rootItems}
+      value={selectedSingle || null}
+      onValueChange={(nextValue) => setRawValue(nextValue ?? '')}
+      onOpenChange={(nextOpen) => setIsOpen(nextOpen)}
+      disabled={isDisabled}
+      readOnly={isReadOnly}
+      name={name}
+    >
+      {fieldDecoratorContent}
+      {popupContent}
+    </BaseSelect.Root>
   )
 }
 

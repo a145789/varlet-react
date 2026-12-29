@@ -4,7 +4,7 @@ A Material Design 3 text input and textarea built on `@base-ui/react/input` that
 
 ## Basic Usage
 
-Supports `standard` (underline) and `outlined` (bordered container) variants alongside `small` and `normal` sizes:
+Supports `standard` (underline with center-expanding focus bar), `outlined` (bordered container with dynamic `<fieldset>/<legend>` notch), and `filled` (tinted surface container) variants alongside `small` and `normal` sizes. `label` acts as the MD3 floating label and animates upward on focus or value, while `placeholder` fades in once floated so text never overlaps:
 
 ```tsx file="../../../demos/input/basic.tsx"
 ```
@@ -39,7 +39,7 @@ Display error feedback with `errorMessage`, and toggle `disabled` or `readOnly`:
 | `value` | Controlled value | `string` | - |
 | `defaultValue` | Initial uncontrolled value | `string` | - |
 | `onValueChange` | Value change callback | `(value: string) => void` | - |
-| `variant` | Visual variant | `'standard' \| 'outlined'` | `'standard'` |
+| `variant` | Visual variant | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
 | `size` | Input size | `'small' \| 'normal'` | `'normal'` |
 | `type` | Native input type | `HTMLInputTypeAttribute` | `'text'` |
 | `textarea` | Render as multiline `<textarea>` | `boolean` | `false` |

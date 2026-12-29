@@ -4,7 +4,7 @@ A Material Design 3 select component built on `@base-ui/react/select`, offering 
 
 ## Basic Usage
 
-Pass an `options` array for rapid setup in either `standard` or `outlined` variants:
+Pass an `options` array for rapid setup in `standard`, `outlined` (with dynamic legend notch), or `filled` variants. `label` acts as the MD3 floating label that lifts when open, focused, or filled, while `placeholder` fades in once floated:
 
 ```tsx file="../../../demos/select/basic.tsx"
 ```
@@ -41,10 +41,11 @@ Compose `Select.Root`, `Select.Trigger`, `Select.Portal`, `Select.Positioner`, `
 | `defaultValue` | Initial uncontrolled value(s) | `string \| string[]` | - |
 | `onValueChange` | Selection change callback | `(value: string \| string[]) => void` | - |
 | `multiple` | Enable multiple selection | `boolean` | `false` |
-| `variant` | Visual variant | `'standard' \| 'outlined'` | `'standard'` |
+| `variant` | Visual variant | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
 | `size` | Trigger size | `'small' \| 'normal'` | `'normal'` |
 | `label` | Label content | `ReactNode` | - |
 | `placeholder` | Placeholder text | `string` | - |
+| `prefix` | Leading adornment slot | `ReactNode` | - |
 | `hint` | Helper text below the trigger | `ReactNode` | - |
 | `errorMessage` | Validation error message | `ReactNode` | - |
 | `clearable` | Show clear button when value is present | `boolean` | `false` |

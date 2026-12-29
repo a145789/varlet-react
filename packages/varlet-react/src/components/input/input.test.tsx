@@ -124,4 +124,50 @@ describe('Input', () => {
     render(<Input ref={inputRef} label="Name" />)
     expect(inputRef.current).toBeInstanceOf(HTMLInputElement)
   })
+
+  it('floats label on focus, value, or composition and hides placeholder until floated', () => {
+    const { container, rerender } = render(
+      <Input label="Email" placeholder="name@example.com" defaultValue="" />,
+    )
+
+    const input = screen.getByLabelText('Email')
+    const label = container.querySelector('label')
+    expect(label).not.toBeNull()
+    expect(label).not.toHaveAttribute('data-floating')
+    expect(input).toHaveClass('placeholder:opacity-0')
+
+    fireEvent.focus(input)
+    expect(label).toHaveAttribute('data-floating')
+    expect(input).toHaveClass('placeholder:opacity-100')
+
+    fireEvent.blur(input)
+    expect(label).not.toHaveAttribute('data-floating')
+    expect(input).toHaveClass('placeholder:opacity-0')
+
+    fireEvent.compositionStart(input)
+    expect(label).toHaveAttribute('data-floating')
+    fireEvent.compositionEnd(input)
+    expect(label).not.toHaveAttribute('data-floating')
+
+    rerender(<Input label="Email" placeholder="name@example.com" value="hi@varlet.dev" />)
+    expect(label).toHaveAttribute('data-floating')
+    expect(input).toHaveClass('placeholder:opacity-100')
+  })
+
+  it('renders standard, outlined (with fieldset/legend notch), and filled variants', () => {
+    const { container, rerender } = render(
+      <Input variant="standard" label="Standard" placeholder="Type here" />,
+    )
+    expect(container.querySelector('fieldset')).toBeNull()
+
+    rerender(<Input variant="outlined" label="Outlined" placeholder="Type here" />)
+    const fieldset = container.querySelector('fieldset')
+    const legend = container.querySelector('legend')
+    expect(fieldset).toHaveAttribute('aria-hidden', 'true')
+    expect(legend).toHaveTextContent('Outlined')
+
+    rerender(<Input variant="filled" label="Filled" placeholder="Type here" />)
+    expect(container.querySelector('fieldset')).toBeNull()
+    expect(screen.getByLabelText('Filled')).toBeInTheDocument()
+  })
 })
