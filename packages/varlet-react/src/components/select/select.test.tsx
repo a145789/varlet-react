@@ -1,0 +1,157 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createRef } from 'react'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { enUS } from '../../locale/en-US'
+import { VarletProvider } from '../../provider/varlet-provider'
+import { Form } from '../form'
+import { Select } from './index'
+import type { SelectOption } from './index'
+
+const OPTIONS: readonly SelectOption[] = [
+  { label: 'Apple', value: 'apple' },
+  { label: 'Banana', value: 'banana' },
+  { label: 'Cherry', value: 'cherry', disabled: true },
+]
+
+describe('Select', () => {
+  it('renders flat options shorthand, selects an option, and supports clearable', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(
+      <Select
+        label="Fruit"
+        placeholder="Pick a fruit"
+        options={OPTIONS}
+        clearable
+        onValueChange={onValueChange}
+      />,
+    )
+
+    const trigger = screen.getByRole('combobox')
+    expect(trigger).toHaveTextContent('Pick a fruit')
+
+    await user.click(trigger)
+
+    await waitFor(() => {
+      expect(screen.getByRole('listbox')).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('option', { name: 'Banana' }))
+
+    await waitFor(() => {
+      expect(onValueChange).toHaveBeenCalledWith('banana')
+      expect(trigger).toHaveTextContent('Banana')
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
+
+    await waitFor(() => {
+      expect(onValueChange).toHaveBeenCalledWith('')
+      expect(trigger).toHaveTextContent('Pick a fruit')
+    })
+  })
+
+  it('supports multiple selection mode', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(
+      <Select
+        label="Fruits"
+        multiple
+        placeholder="Select fruits"
+        options={OPTIONS}
+        defaultValue={['apple']}
+        onValueChange={onValueChange}
+      />,
+    )
+
+    const trigger = screen.getByRole('combobox')
+    expect(trigger).toHaveTextContent('Apple')
+
+    await user.click(trigger)
+    await waitFor(() => {
+      expect(screen.getByRole('listbox')).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('option', { name: 'Banana' }))
+
+    await waitFor(() => {
+      expect(onValueChange).toHaveBeenCalledWith(['apple', 'banana'])
+      expect(trigger).toHaveTextContent('Apple, Banana')
+    })
+  })
+
+  it('renders localized emptyText when options array is empty', async () => {
+    render(
+      <VarletProvider locale={enUS}>
+        <Select label="Empty" options={[]} placeholder="None" />
+      </VarletProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('combobox'))
+
+    await waitFor(() => {
+      expect(screen.getByText(enUS.selectEmptyText)).toBeInTheDocument()
+    })
+  })
+
+  it('renders errorMessage and inherits disabled/readOnly from FormContext', () => {
+    const triggerRef = createRef<HTMLButtonElement>()
+    render(
+      <Form disabled readOnly>
+        <Select
+          ref={triggerRef}
+          label="Choice"
+          options={OPTIONS}
+          defaultValue="apple"
+          clearable
+          variant="outlined"
+          size="small"
+          errorMessage="Required selection"
+        />
+      </Form>,
+    )
+
+    expect(triggerRef.current).toBeInstanceOf(HTMLButtonElement)
+    expect(screen.getByRole('combobox')).toHaveAttribute('data-disabled')
+    expect(screen.getByRole('combobox')).toHaveAttribute('data-readonly')
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Required selection')
+  })
+
+  it('supports Base UI compound subcomponents', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(
+      <Select.Root defaultValue="a" onValueChange={onValueChange}>
+        <Select.Trigger aria-label="Compound Select" variant="outlined">
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup>
+              <Select.Option value="a">Alpha</Select.Option>
+              <Select.Option value="b">Beta</Select.Option>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>,
+    )
+
+    const trigger = screen.getByRole('combobox', { name: 'Compound Select' })
+    expect(trigger).toHaveTextContent('a')
+
+    await user.click(trigger)
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: 'Beta' })).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('option', { name: 'Beta' }))
+
+    await waitFor(() => {
+      expect(onValueChange).toHaveBeenCalledWith('b', expect.anything())
+      expect(trigger).toHaveTextContent('b')
+    })
+  })
+})

@@ -1,0 +1,127 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createRef } from 'react'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { Form } from '../form'
+import { Input } from './index'
+
+describe('Input', () => {
+  it('renders uncontrolled input and updates value via onValueChange', () => {
+    const onValueChange = vi.fn()
+    render(
+      <Input
+        label="Username"
+        placeholder="Enter username"
+        defaultValue="init"
+        onValueChange={onValueChange}
+      />,
+    )
+
+    const input = screen.getByLabelText('Username')
+    expect(input).toHaveValue('init')
+    expect(input).toHaveAttribute('placeholder', 'Enter username')
+
+    fireEvent.change(input, { target: { value: 'alice' } })
+    expect(input).toHaveValue('alice')
+    expect(onValueChange).toHaveBeenCalledWith('alice')
+  })
+
+  it('supports controlled value, clearable button, and onClear callback', () => {
+    const onValueChange = vi.fn()
+    const onClear = vi.fn()
+    const { rerender } = render(
+      <Input
+        label="Search"
+        value="query"
+        clearable
+        onValueChange={onValueChange}
+        onClear={onClear}
+      />,
+    )
+
+    const clearBtn = screen.getByRole('button', { name: 'Clear' })
+    fireEvent.click(clearBtn)
+
+    expect(onValueChange).toHaveBeenCalledWith('')
+    expect(onClear).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <Input label="Search" value="" clearable onValueChange={onValueChange} onClear={onClear} />,
+    )
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument()
+  })
+
+  it('renders textarea mode with rows, maxLength, and showCount', () => {
+    const textareaRef = createRef<HTMLTextAreaElement>()
+    render(
+      <Input
+        ref={textareaRef}
+        textarea
+        rows={5}
+        label="Notes"
+        defaultValue="hello"
+        maxLength={20}
+        showCount
+      />,
+    )
+
+    const textarea = screen.getByLabelText('Notes')
+    expect(textarea.tagName).toBe('TEXTAREA')
+    expect(textarea).toHaveAttribute('rows', '5')
+    expect(textarea).toHaveAttribute('maxlength', '20')
+    expect(textareaRef.current).toBe(textarea)
+    expect(screen.getByText('5/20')).toBeInTheDocument()
+  })
+
+  it('renders prefix, suffix, hint, and errorMessage (error overrides hint)', () => {
+    const { rerender } = render(
+      <Input
+        label="Price"
+        prefix={<span>$</span>}
+        suffix={<span>USD</span>}
+        hint="Enter net amount"
+        variant="outlined"
+        size="small"
+      />,
+    )
+
+    expect(screen.getByText('$')).toBeInTheDocument()
+    expect(screen.getByText('USD')).toBeInTheDocument()
+    expect(screen.getByText('Enter net amount')).toBeInTheDocument()
+
+    rerender(
+      <Input
+        label="Price"
+        prefix={<span>$</span>}
+        suffix={<span>USD</span>}
+        hint="Enter net amount"
+        errorMessage="Invalid amount"
+        variant="outlined"
+        size="small"
+      />,
+    )
+
+    expect(screen.queryByText('Enter net amount')).not.toBeInTheDocument()
+    const errorEl = screen.getByRole('alert')
+    expect(errorEl).toHaveTextContent('Invalid amount')
+    expect(screen.getByLabelText('Price')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('inherits disabled and readOnly from FormContext and hides clear button', () => {
+    render(
+      <Form disabled readOnly>
+        <Input label="Field" defaultValue="abc" clearable />
+      </Form>,
+    )
+
+    const input = screen.getByLabelText('Field')
+    expect(input).toBeDisabled()
+    expect(input).toHaveAttribute('readonly')
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument()
+  })
+
+  it('forwards native ref to HTMLInputElement', () => {
+    const inputRef = createRef<HTMLInputElement>()
+    render(<Input ref={inputRef} label="Name" />)
+    expect(inputRef.current).toBeInstanceOf(HTMLInputElement)
+  })
+})
