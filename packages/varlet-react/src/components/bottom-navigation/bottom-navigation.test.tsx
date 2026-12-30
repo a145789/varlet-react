@@ -126,7 +126,7 @@ describe('BottomNavigation', () => {
       'left-0',
       'right-0',
       'border-t',
-      'border-outline',
+      'border-outline-variant',
       'pb-[env(safe-area-inset-bottom)]',
       'var-elevation-3',
       'custom-nav',

@@ -6,7 +6,7 @@ Welcome, AI Agent. This document is the authoritative contract for building and 
 
 1. **AI Agent Comprehension First** — flat, explicit, self-contained files; zero metaprogramming or dynamic prop factories.
 2. **React 19 + Base UI Idioms** — follow native React 19 patterns and `@base-ui/react` conventions instead of porting Vue patterns.
-3. **Varlet MD3 Visual & Feature Parity** — match Material Design 3 styling and practical capabilities of the original Vue library.
+3. **Varlet Visual & Interaction Parity** — only Vue's legacy MD2 *theme* is dropped (MD3 Light & Dark themes only); component silhouettes, variants, proportions, and mobile preview interactions should closely match Vue Varlet.
 
 Reference repo (read-only): `d:\work_space\fork\varlet` (use for MD3 tokens, locale strings, icon names, docs copy, and demo scenarios).
 
@@ -52,7 +52,9 @@ Reference repo (read-only): `d:\work_space\fork\varlet` (use for MD3 tokens, loc
 
 ## 5. Styling System (MD3 Only + Tailwind CSS v4)
 
-- **MD3 Light & Dark only** — NO MD2 tokens or legacy overrides.
+- **MD3 Light & Dark themes only** — NO legacy MD2 theme packs; component default shapes/variants should still match Vue Varlet's visual identity in the mobile preview.
+- **Border token roles**: use `outline` (`#79747E` light / `#938F99` dark) for interactive control boundaries (`Switch`, `Input`, `Select`, `Outlined` buttons/chips, etc.) and `outline-variant` (`#CBC4CF` light / `#49454F` dark) for subtle dividers and hairlines.
+- **Standard Tailwind v4 text scale**: do NOT override `--text-xs`, `--text-sm`, or `--text-lg` in `@theme inline` (`text-xs = 12px`, `text-sm = 14px`, `text-base = 16px`, `text-lg = 18px`). `--text-md` is aliased to `0.875rem` (`14px`).
 - **Unified 6-color semantic palette**: `default | primary | info | success | warning | danger` across all component props and Tailwind v4 MD3 tokens. Never mix `error` and `danger` (only form validation messages use `errorMessage`).
 - Default target: **Tailwind CSS v4** projects (`varlet-react/styles.css` includes `@source "./";` and `@theme inline`).
 - Primary themes live in `packages/varlet-react/src/styles/theme.css`:

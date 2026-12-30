@@ -70,8 +70,10 @@
   --color-surface-container-highest: hsla(var(--hsl-surface-container-highest), 1);
   --hsl-inverse-surface: 270, 6%, 20%;
   --color-inverse-surface: hsla(var(--hsl-inverse-surface), 1);
-  --hsl-outline: 270, 11%, 79%;
+  --hsl-outline: 270, 4%, 47%;
   --color-outline: hsla(var(--hsl-outline), 1);
+  --hsl-outline-variant: 270, 11%, 79%;
+  --color-outline-variant: hsla(var(--hsl-outline-variant), 1);
   --hsl-on-surface-variant: 264, 7%, 29%;
   --color-on-surface-variant: hsla(var(--hsl-on-surface-variant), 1);
   --opacity-disabled: 0.6;
@@ -147,8 +149,10 @@
   --color-surface-container-highest: hsla(var(--hsl-surface-container-highest), 1);
   --hsl-inverse-surface: 280, 17%, 90%;
   --color-inverse-surface: hsla(var(--hsl-inverse-surface), 1);
-  --hsl-outline: 264, 7%, 29%;
+  --hsl-outline: 264, 5%, 58%;
   --color-outline: hsla(var(--hsl-outline), 1);
+  --hsl-outline-variant: 264, 7%, 29%;
+  --color-outline-variant: hsla(var(--hsl-outline-variant), 1);
   --hsl-on-surface-variant: 270, 11%, 79%;
   --color-on-surface-variant: hsla(var(--hsl-on-surface-variant), 1);
   --opacity-disabled: 0.6;
@@ -170,6 +174,7 @@
   --color-surface-container-highest: var(--color-surface-container-highest);
   --color-inverse-surface: var(--color-inverse-surface);
   --color-outline: var(--color-outline);
+  --color-outline-variant: var(--color-outline-variant);
   --color-disabled: var(--color-disabled);
   --color-text-disabled: var(--color-text-disabled);
 
@@ -198,8 +203,5 @@
   --color-danger-container: var(--color-danger-container);
   --color-on-danger-container: var(--color-on-danger-container);
 
-  --text-xs: var(--font-size-xs);
-  --text-sm: var(--font-size-sm);
-  --text-md: var(--font-size-md);
-  --text-lg: var(--font-size-lg);
+  --text-md: 0.875rem;
 }

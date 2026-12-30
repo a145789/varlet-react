@@ -23,7 +23,7 @@ describe('Card', () => {
 
     rerender(<Card variant="outlined" />)
     el = container.firstElementChild as HTMLDivElement
-    expect(el).toHaveClass('border', 'border-outline', 'bg-surface')
+    expect(el).toHaveClass('border', 'border-outline-variant', 'bg-surface')
 
     rerender(<Card variant="elevated" elevation={4} />)
     el = container.firstElementChild as HTMLDivElement

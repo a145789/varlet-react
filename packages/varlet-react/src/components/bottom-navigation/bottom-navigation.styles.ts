@@ -34,7 +34,7 @@ const bottomNavigationTv = tv({
     },
     border: {
       true: {
-        root: 'border-t border-outline',
+        root: 'border-t border-outline-variant',
       },
       false: {},
     },

@@ -10,7 +10,7 @@ describe('Divider', () => {
 
     expect(separator).toBeInTheDocument()
     expect(separator).toHaveAttribute('data-orientation', 'horizontal')
-    expect(separator).toHaveClass('w-full', 'border-t', 'border-outline')
+    expect(separator).toHaveClass('w-full', 'border-t', 'border-outline-variant')
   })
 
   it('supports vertical orientation', () => {
@@ -19,7 +19,7 @@ describe('Divider', () => {
 
     expect(separator).toHaveAttribute('aria-orientation', 'vertical')
     expect(separator).toHaveAttribute('data-orientation', 'vertical')
-    expect(separator).toHaveClass('border-l', 'border-outline')
+    expect(separator).toHaveClass('border-l', 'border-outline-variant')
   })
 
   it('supports dashed and hairline styles', () => {

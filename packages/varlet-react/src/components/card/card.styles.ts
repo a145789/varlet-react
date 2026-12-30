@@ -30,7 +30,7 @@ const cardTv = tv({
         root: 'bg-surface-container-highest',
       },
       outlined: {
-        root: 'border border-outline bg-surface',
+        root: 'border border-outline-variant bg-surface',
       },
     },
     layout: {

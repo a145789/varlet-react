@@ -4,7 +4,7 @@ const treeMenuTv = tv({
   slots: {
     root: 'flex flex-col w-full bg-surface text-on-surface select-none',
     groupLabel: 'px-4 pt-3 pb-1 text-xs font-medium text-on-surface-variant tracking-wide',
-    divider: 'my-2 h-px w-full bg-outline/50',
+    divider: 'my-2 h-px w-full bg-outline-variant',
     item: [
       'relative flex items-center w-full min-h-[40px] pr-3 py-2 rounded-full',
       'bg-transparent border-0 outline-none cursor-pointer text-left text-sm',
@@ -25,7 +25,7 @@ const treeMenuTv = tv({
   variants: {
     border: {
       true: {
-        root: 'border border-outline rounded-2xl p-2',
+        root: 'border border-outline-variant rounded-2xl p-2',
       },
       false: {},
     },

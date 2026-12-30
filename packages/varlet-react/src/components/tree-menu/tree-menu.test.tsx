@@ -80,7 +80,7 @@ describe('TreeMenu', () => {
       />,
     )
 
-    expect(ref.current).toHaveClass('border', 'border-outline')
+    expect(ref.current).toHaveClass('border', 'border-outline-variant')
     expect(screen.getByRole('separator')).toBeInTheDocument()
     expect(screen.getByText('Meta')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Button' })).toHaveStyle({ paddingLeft: '36px' })

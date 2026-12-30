@@ -19,7 +19,7 @@ html:not(.rp-dark) {
   --rp-c-bg-soft: var(--color-surface-container-low);
   --rp-c-bg-mute: var(--color-surface-container);
   --rp-c-bg-alt: var(--color-surface-container-high);
-  --rp-c-divider: var(--color-outline);
+  --rp-c-divider: var(--color-outline-variant);
   --rp-c-divider-light: rgba(103, 80, 164, 0.16);
   --rp-c-text-0: #1d1b20;
   --rp-c-text-1: #1d1b20;
@@ -73,7 +73,7 @@ html.dark,
   --rp-c-bg-soft: var(--color-surface-container-low);
   --rp-c-bg-mute: var(--color-surface-container);
   --rp-c-bg-alt: var(--color-surface-container-high);
-  --rp-c-divider: var(--color-outline);
+  --rp-c-divider: var(--color-outline-variant);
   --rp-c-divider-light: rgba(208, 188, 255, 0.16);
   --rp-c-text-0: #e6e0e9;
   --rp-c-text-1: #e6e0e9;
