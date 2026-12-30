@@ -32,16 +32,12 @@ const switchTv = tv({
     variant: {
       classic: {
         track: [
-          'opacity-60 border border-outline-variant/60 bg-surface-container-low',
-          "[[data-theme='dark']_&]:border-transparent [[data-theme='dark']_&]:bg-[#727272]",
-          '[.dark_&]:border-transparent [.dark_&]:bg-[#727272]',
+          'opacity-60 border border-[var(--switch-classic-track-border)] bg-[var(--switch-classic-track-bg)]',
           'data-[checked]:border-transparent',
         ],
         ripple: '[transform:translate3d(0,0,0)]',
         thumb: [
-          'border border-outline-variant/40 bg-surface-container-low',
-          "[[data-theme='dark']_&]:border-transparent [[data-theme='dark']_&]:bg-[#727272]",
-          '[.dark_&]:border-transparent [.dark_&]:bg-[#727272]',
+          'border border-[var(--switch-classic-handle-border)] bg-[var(--switch-classic-handle-bg)]',
           'data-[checked]:border-transparent',
         ],
       },

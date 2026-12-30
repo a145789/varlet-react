@@ -219,4 +219,21 @@ describe('Switch', () => {
     expect(onCheckedChange).toHaveBeenCalledWith(true)
     expect(control).toHaveAttribute('aria-checked', 'false')
   })
+
+  it('uses theme tokens instead of arbitrary dark overrides on classic track and thumb', () => {
+    render(<Switch aria-label="Theme tokens" variant="classic" defaultChecked />)
+
+    const control = screen.getByRole('switch', { name: 'Theme tokens' })
+    const track = control.querySelector('span[aria-hidden="true"]') as HTMLElement
+    const ripple = control.querySelectorAll(':scope > span')[1] as HTMLElement
+    const thumb = ripple.firstElementChild as HTMLElement
+
+    for (const el of [track, thumb]) {
+      expect(el.className).not.toContain('[.dark_&]:bg-[#727272]')
+      expect(el.className).not.toContain("[[data-theme='dark']_&]:bg-[#727272]")
+      expect(el).toHaveClass('data-[checked]:bg-primary')
+    }
+    expect(track).toHaveClass('bg-[var(--switch-classic-track-bg)]')
+    expect(thumb).toHaveClass('bg-[var(--switch-classic-handle-bg)]')
+  })
 })

@@ -83,6 +83,11 @@
   --shadow-key-umbra-opacity: rgba(0, 0, 0, 0.2);
   --shadow-key-penumbra-opacity: rgba(0, 0, 0, 0.14);
   --shadow-key-ambient-opacity: rgba(0, 0, 0, 0.12);
+  --shimmer-text-highlight-color: #fff;
+  --switch-classic-track-bg: var(--color-surface-container-low);
+  --switch-classic-handle-bg: var(--color-surface-container-low);
+  --switch-classic-track-border: color-mix(in oklab, var(--color-outline-variant) 60%, transparent);
+  --switch-classic-handle-border: color-mix(in oklab, var(--color-outline-variant) 40%, transparent);
 }
 
 [data-theme='dark'],
@@ -162,6 +167,11 @@
   --shadow-key-umbra-opacity: rgba(0, 0, 0, 0.2);
   --shadow-key-penumbra-opacity: rgba(0, 0, 0, 0.14);
   --shadow-key-ambient-opacity: rgba(0, 0, 0, 0.12);
+  --shimmer-text-highlight-color: #000;
+  --switch-classic-track-bg: #727272;
+  --switch-classic-handle-bg: #727272;
+  --switch-classic-track-border: transparent;
+  --switch-classic-handle-border: transparent;
 }
 
 @theme inline {

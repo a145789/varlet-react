@@ -24,7 +24,7 @@ export interface ShimmerTextProps extends Omit<
   color?: ShimmerTextColor | (string & {})
   /**
    * Highlight sheen color swept across the text.
-   * @default '#fff'
+   * Defaults to the `--shimmer-text-highlight-color` theme token (`#fff` in light mode, `#000` in dark mode).
    */
   shimmerColor?: string
   /**
@@ -74,7 +74,7 @@ function formatSpread(spread: number | string): string {
  */
 export function ShimmerText({
   color = 'default',
-  shimmerColor = '#fff',
+  shimmerColor,
   duration = 1.4,
   spread = '200%',
   disabled = false,
@@ -99,7 +99,9 @@ export function ShimmerText({
     : {
         ['--shimmer-base' as string]: baseColor,
         ['--shimmer-text-color' as string]: baseColor,
-        ['--shimmer-text-highlight-color' as string]: shimmerColor,
+        ...(shimmerColor !== undefined
+          ? { ['--shimmer-text-highlight-color' as string]: shimmerColor }
+          : undefined),
         ['--shimmer-text-duration' as string]: resolvedDuration,
         backgroundSize: `${resolvedSpread} 100%, 100% 100%`,
         animation: `var-shimmer-text ${resolvedDuration} linear infinite`,

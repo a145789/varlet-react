@@ -13,9 +13,10 @@ describe('ShimmerText', () => {
     expect(el).toHaveClass('var-shimmer-text', 'bg-clip-text', 'text-transparent')
     expect(el.style.animation).toContain('var-shimmer-text')
     expect(el.style.animation).toContain('1.4s')
+    expect(el.style.getPropertyValue('--shimmer-text-highlight-color')).toBe('')
   })
 
-  it('supports semantic color, custom CSS color, and custom duration', () => {
+  it('supports semantic color, custom CSS color, custom shimmerColor, and custom duration', () => {
     const { rerender } = render(
       <ShimmerText color="primary" duration="1500ms">
         Thinking
@@ -25,14 +26,16 @@ describe('ShimmerText', () => {
     const el = screen.getByText('Thinking')
     expect(el.style.getPropertyValue('--shimmer-base')).toBe('var(--color-primary)')
     expect(el.style.getPropertyValue('--shimmer-text-color')).toBe('var(--color-primary)')
+    expect(el.style.getPropertyValue('--shimmer-text-highlight-color')).toBe('')
     expect(el.style.animation).toContain('1500ms')
 
     rerender(
-      <ShimmerText color="#ff5722" duration={3.5}>
+      <ShimmerText color="#ff5722" shimmerColor="#ffe0b2" duration={3.5}>
         Thinking
       </ShimmerText>,
     )
     expect(el.style.getPropertyValue('--shimmer-base')).toBe('#ff5722')
+    expect(el.style.getPropertyValue('--shimmer-text-highlight-color')).toBe('#ffe0b2')
     expect(el.style.animation).toContain('3.5s')
   })
 
