@@ -1,6 +1,7 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
 import { useId } from 'react'
 import type { ReactNode, Ref } from 'react'
+import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { useCheckboxGroupStyleContext } from './checkbox-group'
 import { getCheckboxStyles } from './checkbox.styles'
@@ -157,6 +158,7 @@ export function Checkbox({
   const resolvedColor = color ?? groupContext?.color ?? 'primary'
   const resolvedSize = size ?? groupContext?.size ?? 'normal'
   const isDisabled = disabled || Boolean(groupContext?.disabled)
+  const rippleRef = useRipple({ disabled: isDisabled || readOnly })
   const styles = getCheckboxStyles({ color: resolvedColor, size: resolvedSize })
   const hasLabel = children !== undefined && children !== null && children !== false
   const controlId = id ?? generatedId
@@ -181,6 +183,7 @@ export function Checkbox({
       aria-labelledby={ariaLabelledBy ?? labelId}
       className={cn(styles.control, classNames?.control, !hasLabel && className)}
     >
+      <span ref={rippleRef} aria-hidden="true" className={styles.ripple} />
       <BaseCheckbox.Indicator
         className={cn(styles.indicator, classNames?.indicator)}
         render={(indicatorProps, state) => (

@@ -19,8 +19,9 @@ const rateTv = tv({
       'data-[disabled]:pointer-events-none data-[disabled]:before:hidden',
       'data-[readonly]:cursor-default data-[readonly]:before:hidden data-[readonly]:hover:scale-100 data-[readonly]:active:scale-100',
     ],
-    icon: 'inline-flex items-center justify-center',
-    halfOverlay: 'pointer-events-none absolute inset-y-0 left-0 w-1/2 overflow-hidden',
+    ripple: 'absolute -inset-1 z-0 overflow-hidden rounded-full text-on-surface',
+    icon: 'pointer-events-none relative z-[1] inline-flex items-center justify-center',
+    halfOverlay: 'pointer-events-none absolute inset-y-0 left-0 z-[1] w-1/2 overflow-hidden',
     halfInner: 'inline-flex items-center justify-center',
   },
 })
@@ -37,6 +38,7 @@ const SEMANTIC_COLOR_MAP: Record<RateSemanticColor, string> = {
 export interface RateSlots {
   root: string
   item: string
+  ripple: string
   icon: string
   halfOverlay: string
   halfInner: string
@@ -60,6 +62,7 @@ export function getRateStyles(): RateSlots {
   return {
     root: slots.root(),
     item: slots.item(),
+    ripple: slots.ripple(),
     icon: slots.icon(),
     halfOverlay: slots.halfOverlay(),
     halfInner: slots.halfInner(),

@@ -1,6 +1,7 @@
 import { Radio as BaseRadio } from '@base-ui/react/radio'
 import { useId } from 'react'
 import type { ReactNode, Ref } from 'react'
+import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { useRadioGroupStyleContext } from './radio-group'
 import { getRadioStyles } from './radio.styles'
@@ -103,6 +104,7 @@ export function Radio({
   const resolvedSize = size ?? groupContext?.size ?? 'normal'
   const isDisabled = disabled || Boolean(groupContext?.disabled)
   const isReadOnly = readOnly || Boolean(groupContext?.readOnly)
+  const rippleRef = useRipple({ disabled: isDisabled || isReadOnly })
   const styles = getRadioStyles({ color: resolvedColor, size: resolvedSize })
   const hasLabel = children !== undefined && children !== null && children !== false
   const controlId = id ?? generatedId
@@ -121,6 +123,7 @@ export function Radio({
       aria-labelledby={ariaLabelledBy ?? labelId}
       className={cn(styles.control, classNames?.control, !hasLabel && className)}
     >
+      <span ref={rippleRef} aria-hidden="true" className={styles.ripple} />
       <BaseRadio.Indicator className={cn(styles.indicator, classNames?.indicator)} />
     </BaseRadio.Root>
   )

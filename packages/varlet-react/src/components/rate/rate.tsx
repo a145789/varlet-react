@@ -1,10 +1,11 @@
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
+import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { toSizeUnit } from '../../utils/style'
 import { useFormContext } from '../form/form-context'
 import { getRateStyles, resolveRateColorClass } from './rate.styles'
-import type { RateSemanticColor } from './rate.styles'
+import type { RateSemanticColor, RateSlots } from './rate.styles'
 
 export type { RateSemanticColor }
 
@@ -143,6 +144,95 @@ function StarEmptyIcon({ size }: { size: string }): ReactNode {
   )
 }
 
+interface RateItemProps {
+  index: number
+  isFull: boolean
+  isHalf: boolean
+  isDisabled: boolean
+  isReadOnly: boolean
+  isInteractive: boolean
+  sizeCss: string
+  colorClass?: string
+  activeStyle?: CSSProperties
+  inactiveStyle?: CSSProperties
+  emptyColor?: string
+  filledNode: ReactNode
+  emptyNode: ReactNode
+  styles: RateSlots
+  itemClassName?: string
+  iconClassName?: string
+  onItemClick: (index: number, event: MouseEvent<HTMLSpanElement>) => void
+}
+
+function RateItem({
+  index,
+  isFull,
+  isHalf,
+  isDisabled,
+  isReadOnly,
+  isInteractive,
+  sizeCss,
+  colorClass,
+  activeStyle,
+  inactiveStyle,
+  emptyColor,
+  filledNode,
+  emptyNode,
+  styles,
+  itemClassName,
+  iconClassName,
+  onItemClick,
+}: RateItemProps): ReactNode {
+  const rippleRef = useRipple({ disabled: !isInteractive })
+  const isActive = isFull || isHalf
+
+  return (
+    <span
+      data-disabled={isDisabled ? '' : undefined}
+      data-readonly={isReadOnly ? '' : undefined}
+      data-state={isFull ? 'full' : isHalf ? 'half' : 'empty'}
+      onClick={(event) => onItemClick(index, event)}
+      style={{ width: sizeCss, height: sizeCss }}
+      className={cn(styles.item, itemClassName)}
+    >
+      <span
+        ref={rippleRef}
+        aria-hidden="true"
+        className={cn(styles.ripple, isActive ? colorClass : undefined)}
+        style={isActive ? activeStyle : undefined}
+      />
+
+      {isFull ? (
+        <span className={cn(styles.icon, colorClass, iconClassName)} style={activeStyle}>
+          {filledNode}
+        </span>
+      ) : (
+        <span
+          className={cn(
+            styles.icon,
+            emptyColor ? undefined : 'text-on-surface-variant',
+            iconClassName,
+          )}
+          style={inactiveStyle}
+        >
+          {emptyNode}
+        </span>
+      )}
+
+      {isHalf && (
+        <span className={styles.halfOverlay} aria-hidden="true">
+          <span
+            className={cn(styles.halfInner, colorClass, iconClassName)}
+            style={{ width: sizeCss, height: sizeCss, ...activeStyle }}
+          >
+            {filledNode}
+          </span>
+        </span>
+      )}
+    </span>
+  )
+}
+
 export function Rate({
   count = 5,
   value,
@@ -255,43 +345,26 @@ export function Rate({
         const isHalf = half && !isFull && clampedValue >= index + 0.5
 
         return (
-          <span
+          <RateItem
             key={index}
-            data-disabled={isDisabled ? '' : undefined}
-            data-readonly={isReadOnly ? '' : undefined}
-            data-state={isFull ? 'full' : isHalf ? 'half' : 'empty'}
-            onClick={(event) => handleItemClick(index, event)}
-            style={{ width: sizeCss, height: sizeCss }}
-            className={cn(styles.item, classNames?.item)}
-          >
-            {isFull ? (
-              <span className={cn(styles.icon, colorClass, classNames?.icon)} style={activeStyle}>
-                {filledNode}
-              </span>
-            ) : (
-              <span
-                className={cn(
-                  styles.icon,
-                  emptyColor ? undefined : 'text-on-surface-variant',
-                  classNames?.icon,
-                )}
-                style={inactiveStyle}
-              >
-                {emptyNode}
-              </span>
-            )}
-
-            {isHalf && (
-              <span className={styles.halfOverlay} aria-hidden="true">
-                <span
-                  className={cn(styles.halfInner, colorClass, classNames?.icon)}
-                  style={{ width: sizeCss, height: sizeCss, ...activeStyle }}
-                >
-                  {filledNode}
-                </span>
-              </span>
-            )}
-          </span>
+            index={index}
+            isFull={isFull}
+            isHalf={isHalf}
+            isDisabled={isDisabled}
+            isReadOnly={isReadOnly}
+            isInteractive={isInteractive}
+            sizeCss={sizeCss}
+            colorClass={colorClass}
+            activeStyle={activeStyle}
+            inactiveStyle={inactiveStyle}
+            emptyColor={emptyColor}
+            filledNode={filledNode}
+            emptyNode={emptyNode}
+            styles={styles}
+            itemClassName={classNames?.item}
+            iconClassName={classNames?.icon}
+            onItemClick={handleItemClick}
+          />
         )
       })}
     </div>
