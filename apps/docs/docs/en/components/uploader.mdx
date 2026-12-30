@@ -16,6 +16,13 @@ Enable `dropzone` for a full-width drag-and-drop zone, paired with `maxSize` and
 ```tsx file="../../../demos/uploader/dropzone.tsx"
 ```
 
+## Variants, Resolve Type & States
+
+Switch between `standard`, `outlined`, and `filled` appearances with `variant`, choose file resolution strategy with `resolveType` (`'default'`, `'file'`, or `'data-url'`), and showcase upload states, disabled/read-only modes, and custom triggers:
+
+```tsx file="../../../demos/uploader/variants-and-states.tsx"
+```
+
 ## API
 
 ### Uploader Props
@@ -29,6 +36,8 @@ Enable `dropzone` for a full-width drag-and-drop zone, paired with `maxSize` and
 | `multiple` | Allow multiple file selection | `boolean` | `false` |
 | `maxSize` | Maximum file size in bytes | `number` | - |
 | `maxLength` | Maximum number of files | `number` | - |
+| `variant` | Visual style for tiles and trigger | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
+| `resolveType` | File resolution mode (`'default'`, `'file'`, `'data-url'`) | `'default' \| 'file' \| 'data-url'` | `'default'` |
 | `disabled` | Disable interaction (inherits from `Form`) | `boolean` | `false` |
 | `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
 | `preview` | Render file preview thumbnails | `boolean` | `true` |

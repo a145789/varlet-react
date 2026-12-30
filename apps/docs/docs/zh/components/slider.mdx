@@ -23,6 +23,13 @@
 ```tsx file="../../../demos/slider/step-and-label.tsx"
 ```
 
+## 垂直方向
+
+设置 `direction="vertical"` 可开启垂直滑块模式，支持单值与范围双滑块（需为父容器提供明确高度）：
+
+```tsx file="../../../demos/slider/vertical.tsx"
+```
+
 ## 颜色
 
 支持 5 种 MD3 语义颜色：
@@ -44,6 +51,7 @@
 | `max` | 最大值 | `number` | `100` |
 | `step` | 步长 | `number` | `1` |
 | `color` | 语义颜色 | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `direction` | 滑块方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `disabled` | 是否禁用 | `boolean` | `false` |
 | `readOnly` | 是否只读 | `boolean` | `false` |
 | `labelVisible` | 数值气泡显示策略 | `'never' \| 'normal' \| 'always'` | `'normal'` |

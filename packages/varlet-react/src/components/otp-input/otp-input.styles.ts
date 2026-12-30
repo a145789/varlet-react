@@ -2,11 +2,12 @@ import { tv } from 'tailwind-variants'
 
 export type OtpInputVariant = 'standard' | 'outlined' | 'filled'
 export type OtpInputSize = 'small' | 'normal' | 'large'
+export type OtpInputAlign = 'start' | 'center' | 'end'
 
 const otpInputTv = tv({
   slots: {
-    root: 'inline-flex flex-col gap-1.5',
-    group: 'inline-flex items-center gap-2',
+    root: 'flex w-full flex-col gap-1.5',
+    group: 'flex w-full items-center gap-2',
     input: [
       'text-center font-medium text-on-surface caret-primary outline-none',
       'transition-[border-color,background-color,box-shadow,color] duration-200 ease-[var(--cubic-bezier)]',
@@ -21,6 +22,20 @@ const otpInputTv = tv({
     ],
   },
   variants: {
+    align: {
+      start: {
+        group: 'justify-start',
+        message: 'text-left',
+      },
+      center: {
+        group: 'justify-center',
+        message: 'text-center',
+      },
+      end: {
+        group: 'justify-end',
+        message: 'text-right',
+      },
+    },
     variant: {
       outlined: {
         input: [
@@ -66,6 +81,7 @@ const otpInputTv = tv({
     },
   },
   defaultVariants: {
+    align: 'center',
     variant: 'outlined',
     size: 'normal',
   },
@@ -81,6 +97,7 @@ export interface OtpInputSlots {
 export interface GetOtpInputStylesOptions {
   variant?: OtpInputVariant
   size?: OtpInputSize
+  align?: OtpInputAlign
 }
 
 /**
@@ -90,6 +107,7 @@ export function getOtpInputStyles(options: GetOtpInputStylesOptions = {}): OtpIn
   const slots = otpInputTv({
     variant: options.variant ?? 'outlined',
     size: options.size ?? 'normal',
+    align: options.align ?? 'center',
   })
   return {
     root: slots.root(),

@@ -23,6 +23,13 @@ Supports `errorMessage`, `Form` / `Field` rule + Standard Schema validation, `em
 ```tsx file="../../../demos/select/states.tsx"
 ```
 
+## Menu Radius & Text Alignment
+
+Use `menuRadius="normal"` (`4px`) or `menuRadius="large"` (`12px`) to control popup corner radius, and `textAlign` (`'left'`, `'center'`, `'right'`) to align selected value and option text:
+
+```tsx file="../../../demos/select/radius-and-align.tsx"
+```
+
 ## Compound API
 
 Compose `Select.Root`, `Select.Trigger`, `Select.Portal`, `Select.Positioner`, `Select.Popup` (`largeRadius`), and `Select.Option` (`checkbox`) for full rendering control:
@@ -42,7 +49,9 @@ Compose `Select.Root`, `Select.Trigger`, `Select.Portal`, `Select.Positioner`, `
 | `onValueChange` | Selection change callback | `(value: string \| string[]) => void` | - |
 | `multiple` | Enable multiple selection (with left checkboxes) | `boolean` | `false` |
 | `chip` | Render selected items as closable chips when `multiple` | `boolean` | `false` |
-| `largeRadius` | Use `16px` popup border radius instead of `4px` | `boolean` | `false` |
+| `menuRadius` | Popup menu corner radius (`'normal'`: `4px`, `'large'`: `12px`) | `'normal' \| 'large'` | `'normal'` |
+| `largeRadius` | Legacy alias using `16px` popup radius (prefer `menuRadius`) | `boolean` | `false` |
+| `textAlign` | Horizontal text alignment of value and options | `'left' \| 'center' \| 'right'` | `'left'` |
 | `variant` | Visual variant | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
 | `size` | Trigger size | `'small' \| 'normal'` | `'normal'` |
 | `label` | Floating label content | `ReactNode` | - |

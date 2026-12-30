@@ -124,4 +124,29 @@ describe('Slider', () => {
     expect(ref.current?.querySelector('.custom-thumb')).toBeInTheDocument()
     expect(ref.current?.querySelector('.custom-label')).toBeInTheDocument()
   })
+
+  it('supports vertical direction with Base UI orientation and vertical styles', () => {
+    const onValueChange = vi.fn()
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <Slider
+        ref={ref}
+        direction="vertical"
+        defaultValue={40}
+        labelVisible="always"
+        onValueChange={onValueChange}
+        aria-label="Vertical volume"
+      />,
+    )
+
+    expect(ref.current).toHaveAttribute('data-direction', 'vertical')
+    expect(ref.current).toHaveAttribute('data-orientation', 'vertical')
+
+    const input = screen.getByRole('slider', { name: 'Vertical volume' })
+    expect(input).toHaveAttribute('aria-orientation', 'vertical')
+
+    fireEvent.keyDown(input, { key: 'ArrowUp' })
+    expect(onValueChange).toHaveBeenCalledWith(41)
+    expect(screen.getByText('41')).toHaveClass('left-full')
+  })
 })

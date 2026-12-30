@@ -3,6 +3,7 @@ import type { FieldSize, FieldVariant } from '../field-decorator'
 
 export type AutoCompleteVariant = FieldVariant
 export type AutoCompleteSize = FieldSize
+export type AutoCompleteMenuRadius = 'normal' | 'large'
 
 const autoCompleteTv = tv({
   slots: {
@@ -22,7 +23,7 @@ const autoCompleteTv = tv({
     suffixGroup: 'inline-flex items-center gap-1.5',
     positioner: 'z-50 outline-none',
     popup: [
-      'min-w-[var(--anchor-width)] max-h-64 overflow-y-auto rounded-xl bg-surface-container-high py-1.5 text-on-surface var-elevation-3 outline-none',
+      'min-w-[var(--anchor-width)] max-h-64 overflow-y-auto bg-surface-container-high py-1.5 text-on-surface var-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,transform] transform-gpu',
       'transition-[opacity,transform] duration-200 ease-[var(--cubic-bezier)]',
@@ -47,6 +48,14 @@ const autoCompleteTv = tv({
         input: 'text-[16px] leading-[24px]',
       },
     },
+    menuRadius: {
+      normal: {
+        popup: 'rounded-[4px]',
+      },
+      large: {
+        popup: 'rounded-[12px]',
+      },
+    },
     hidePlaceholder: {
       true: {
         input: 'placeholder:opacity-0',
@@ -58,6 +67,7 @@ const autoCompleteTv = tv({
   },
   defaultVariants: {
     size: 'normal',
+    menuRadius: 'normal',
     hidePlaceholder: false,
   },
 })
@@ -75,6 +85,7 @@ export interface AutoCompleteSlots {
 
 export interface GetAutoCompleteStylesOptions {
   size?: AutoCompleteSize
+  menuRadius?: AutoCompleteMenuRadius
   hidePlaceholder?: boolean
 }
 
@@ -86,6 +97,7 @@ export function getAutoCompleteStyles(
 ): AutoCompleteSlots {
   const slots = autoCompleteTv({
     size: options.size ?? 'normal',
+    menuRadius: options.menuRadius ?? 'normal',
     hidePlaceholder: options.hidePlaceholder ?? false,
   })
   return {

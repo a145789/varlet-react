@@ -74,4 +74,32 @@ describe('AutoComplete', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Required field')
     expect(screen.getByLabelText('Search')).toBeDisabled()
   })
+
+  it('supports menuRadius normal (4px) and large (12px)', () => {
+    const { rerender } = render(
+      <AutoComplete
+        label="Framework"
+        options={options}
+        menuRadius="normal"
+        classNames={{ popup: 'ac-popup' }}
+      />,
+    )
+
+    const input = screen.getByLabelText('Framework')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'user' } })
+    expect(document.querySelector('.ac-popup')).toHaveClass('rounded-[4px]')
+    expect(document.querySelector('.ac-popup')).toHaveAttribute('data-menu-radius', 'normal')
+
+    rerender(
+      <AutoComplete
+        label="Framework"
+        options={options}
+        menuRadius="large"
+        classNames={{ popup: 'ac-popup' }}
+      />,
+    )
+    expect(document.querySelector('.ac-popup')).toHaveClass('rounded-[12px]')
+    expect(document.querySelector('.ac-popup')).toHaveAttribute('data-menu-radius', 'large')
+  })
 })

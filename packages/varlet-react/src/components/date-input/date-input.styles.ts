@@ -25,6 +25,18 @@ const dateInputTv = tv({
       'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
       'data-[instant]:transition-none',
     ],
+    datetimePanel: 'flex flex-col gap-2 border-t border-outline-variant/60 px-3 py-2.5',
+    datetimeRow: 'flex items-center justify-center gap-2',
+    datetimeRangeRow: 'flex flex-wrap items-center justify-center gap-1.5',
+    timeGroup: 'inline-flex items-center gap-1',
+    timeSelect: [
+      'h-8 min-w-[48px] cursor-pointer rounded-[6px] border border-outline bg-surface-container-lowest px-1.5 text-center text-xs font-medium text-on-surface outline-none',
+      'transition-[border-color] duration-200 ease-[var(--cubic-bezier)]',
+      'hover:border-on-surface focus:border-primary focus:ring-1 focus:ring-primary',
+      'disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]',
+    ],
+    timeSeparator: 'text-xs font-semibold text-on-surface-variant',
+    rangeArrow: 'text-xs text-on-surface-variant',
   },
   variants: {
     size: {
@@ -50,6 +62,13 @@ export interface DateInputSlots {
   calendarIcon: string
   positioner: string
   popup: string
+  datetimePanel: string
+  datetimeRow: string
+  datetimeRangeRow: string
+  timeGroup: string
+  timeSelect: string
+  timeSeparator: string
+  rangeArrow: string
 }
 
 /**
@@ -66,5 +85,12 @@ export function getDateInputStyles(size: 'small' | 'normal' = 'normal'): DateInp
     calendarIcon: slots.calendarIcon(),
     positioner: slots.positioner(),
     popup: slots.popup(),
+    datetimePanel: slots.datetimePanel(),
+    datetimeRow: slots.datetimeRow(),
+    datetimeRangeRow: slots.datetimeRangeRow(),
+    timeGroup: slots.timeGroup(),
+    timeSelect: slots.timeSelect(),
+    timeSeparator: slots.timeSeparator(),
+    rangeArrow: slots.rangeArrow(),
   }
 }

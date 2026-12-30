@@ -7,6 +7,27 @@ MD3 风格的数据表格组件，支持列排序、多选复选框、固定表�
 ```tsx file="../../../demos/data-table/basic.tsx"
 ```
 
+## 排序与列对齐
+
+支持单列排序（`sortMode="single"`）与多列优先级排序（`sortMode="multiple"` + `sorters` / `onSortersChange`），以及列级 `align` 对齐：
+
+```tsx file="../../../demos/data-table/sorting.tsx"
+```
+
+## 表格布局与固定列
+
+通过 `tableLayout="auto" | "fixed"` 控制列宽算法，配合 `fixedHeader` / `height` 固定表头，并使用 `column.fixed` 实现左右固定列：
+
+```tsx file="../../../demos/data-table/layout-and-fixed.tsx"
+```
+
+## 加载态、空状态与密度
+
+支持半透明加载遮罩、自定义空态文案、三种密度预设与斑马纹样式：
+
+```tsx file="../../../demos/data-table/states.tsx"
+```
+
 ## API
 
 ### DataTable Props
@@ -22,7 +43,12 @@ MD3 风格的数据表格组件，支持列排序、多选复选框、固定表�
 | `onSelectedRowKeysChange` | 选中变化回调 | `(keys: (string \| number)[], rows: T[]) => void` | - |
 | `sort` | 受控排序状态 | `DataTableSortState \| null` | - |
 | `defaultSort` | 默认排序状态 | `DataTableSortState \| null` | `null` |
-| `onSortChange` | 排序变化回调 | `(sort: DataTableSortState \| null) => void` | - |
+| `onSortChange` | 主排序变化回调 | `(sort: DataTableSortState \| null) => void` | - |
+| `sorters` | 受控多列排序优先级数组 | `readonly DataTableSortState[]` | - |
+| `defaultSorters` | 非受控初始排序数组 | `readonly DataTableSortState[]` | `[]` |
+| `onSortersChange` | 排序数组变化回调 | `(sorters: DataTableSortState[]) => void` | - |
+| `sortMode` | 单列或多列排序模式 | `'single' \| 'multiple'` | `'single'` |
+| `tableLayout` | CSS 表格布局算法 | `'auto' \| 'fixed'` | `'auto'` |
 | `remote` | 是否禁用前端排序 | `boolean` | `false` |
 | `fixedHeader` | 是否固定表头 | `boolean` | `false` |
 | `height` | 表格滚动容器最大高度 | `string \| number` | - |

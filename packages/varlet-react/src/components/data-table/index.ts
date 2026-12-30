@@ -5,6 +5,8 @@ export type {
   DataTableColumn,
   DataTableProps,
   DataTableSize,
+  DataTableSortMode,
   DataTableSortOrder,
   DataTableSortState,
+  DataTableTableLayout,
 } from './data-table'

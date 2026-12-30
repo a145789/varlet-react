@@ -23,6 +23,13 @@
 ```tsx file="../../../demos/select/states.tsx"
 ```
 
+## 菜单圆角与文本对齐
+
+通过 `menuRadius` 控制下拉菜单圆角（`'normal'` 为 `4px`，`'large'` 为 `12px`），通过 `textAlign` 控制选中文本与选项的水平对齐方式：
+
+```tsx file="../../../demos/select/radius-and-align.tsx"
+```
+
 ## 复合组件用法
 
 需要完全自定义选项内容时，可直接使用 `Select.Root`、`Select.Trigger`、`Select.Portal`、`Select.Positioner`、`Select.Popup`（支持 `largeRadius`）与 `Select.Option`（支持 `checkbox`）：
@@ -42,7 +49,9 @@
 | `onValueChange` | 选中值变化回调 | `(value: string \| string[]) => void` | - |
 | `multiple` | 是否开启多选（菜单左侧带复选框） | `boolean` | `false` |
 | `chip` | 多选模式下是否使用可关闭纸片展示已选项 | `boolean` | `false` |
-| `largeRadius` | 弹出菜单是否使用大圆角（`16px`） | `boolean` | `false` |
+| `menuRadius` | 弹出菜单圆角（`'normal'`：`4px`，`'large'`：`12px`） | `'normal' \| 'large'` | `'normal'` |
+| `largeRadius` | 兼容旧版的大圆角开关（`16px`，推荐使用 `menuRadius`） | `boolean` | `false` |
+| `textAlign` | 选中值与选项文本的水平对齐方式 | `'left' \| 'center' \| 'right'` | `'left'` |
 | `variant` | 外观变体 | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
 | `size` | 触发器尺寸 | `'small' \| 'normal'` | `'normal'` |
 | `label` | 浮动标签内容 | `ReactNode` | - |

@@ -16,6 +16,13 @@
 ```tsx file="../../../demos/auto-complete/custom-trigger.tsx"
 ```
 
+## 菜单圆角与只读状态
+
+通过 `menuRadius` 控制建议弹层的圆角大小（`'normal'` 为 `4px`，`'large'` 为 `12px`）：
+
+```tsx file="../../../demos/auto-complete/menu-radius.tsx"
+```
+
 ## API
 
 ### AutoComplete Props
@@ -30,6 +37,7 @@
 | `getShow` | 控制弹层显示的条件函数 | `(value: string) => boolean` | - |
 | `filter` | 选项过滤逻辑 | `boolean \| ((option: AutoCompleteOption, query: string) => boolean)` | `true` |
 | `openOnInputClick` | 点击输入框时是否打开弹层 | `boolean` | `true` |
+| `menuRadius` | 建议弹层圆角（`'normal'`：`4px`，`'large'`：`12px`） | `'normal' \| 'large'` | `'normal'` |
 | `variant` | 外观变体 | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
 | `size` | 尺寸预设 | `'small' \| 'normal'` | `'normal'` |
 | `label` | 浮动标签 | `ReactNode` | - |

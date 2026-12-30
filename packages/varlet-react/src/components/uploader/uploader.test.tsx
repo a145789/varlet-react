@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { Uploader } from './index'
 
@@ -79,5 +79,50 @@ describe('Uploader', () => {
 
     rerender(<Uploader disabled uploadText="Upload" />)
     expect(screen.getByRole('button', { name: 'Upload' })).toBeDisabled()
+  })
+
+  it('supports standard, outlined, and filled variants', () => {
+    const { container, rerender } = render(<Uploader variant="standard" uploadText="Std" />)
+    expect(container.firstChild).toHaveAttribute('data-variant', 'standard')
+    expect(screen.getByRole('button', { name: 'Std' })).toHaveClass('var-elevation-2')
+
+    rerender(<Uploader variant="outlined" uploadText="Out" />)
+    expect(container.firstChild).toHaveAttribute('data-variant', 'outlined')
+    expect(screen.getByRole('button', { name: 'Out' })).toHaveClass(
+      'border-outline',
+      'bg-transparent',
+    )
+
+    rerender(<Uploader variant="filled" uploadText="Fill" />)
+    expect(container.firstChild).toHaveAttribute('data-variant', 'filled')
+    expect(screen.getByRole('button', { name: 'Fill' })).toHaveClass('bg-surface-container-highest')
+  })
+
+  it('supports resolveType file and data-url modes', async () => {
+    const onAfterReadFile = vi.fn()
+    const { container, rerender } = render(
+      <Uploader resolveType="file" onAfterRead={onAfterReadFile} />,
+    )
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    const txtFile = new File(['hello'], 'note.txt', { type: 'text/plain' })
+    fireEvent.change(input, { target: { files: [txtFile] } })
+
+    expect(onAfterReadFile).toHaveBeenCalledTimes(1)
+    expect(onAfterReadFile.mock.calls[0][0][0].url).toBeUndefined()
+    expect(onAfterReadFile.mock.calls[0][0][0].file).toBe(txtFile)
+
+    const onAfterReadDataUrl = vi.fn()
+    rerender(<Uploader resolveType="data-url" onAfterRead={onAfterReadDataUrl} />)
+    const imgFile = new File(['png-bytes'], 'avatar.png', { type: 'image/png' })
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [imgFile] },
+    })
+
+    await waitFor(() => {
+      expect(onAfterReadDataUrl).toHaveBeenCalledTimes(1)
+    })
+    expect(onAfterReadDataUrl.mock.calls[0][0][0].url).toMatch(/^data:image\/png;base64,/)
+    expect(onAfterReadDataUrl.mock.calls[0][0][0].cover).toMatch(/^data:image\/png;base64,/)
   })
 })

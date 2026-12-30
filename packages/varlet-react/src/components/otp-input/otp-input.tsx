@@ -4,11 +4,15 @@ import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
 import { useFormContext } from '../form/form-context'
 import { getOtpInputStyles } from './otp-input.styles'
-import type { OtpInputSize, OtpInputVariant } from './otp-input.styles'
+import type { OtpInputAlign, OtpInputSize, OtpInputVariant } from './otp-input.styles'
 
-export type { OtpInputSize, OtpInputVariant }
+export type { OtpInputAlign, OtpInputSize, OtpInputVariant }
 
-export type OtpInputType = 'text' | 'number'
+/**
+ * Accepted character validation presets for `OtpInput`.
+ * `'number'` is preserved as a backward-compatible alias for `'digit'`.
+ */
+export type OtpInputType = 'digit' | 'text' | 'alphanumeric' | 'number'
 
 export interface OtpInputClassNames {
   /**
@@ -63,9 +67,17 @@ export interface OtpInputProps {
   mask?: boolean
   /**
    * Input mode & validation preset for slots.
-   * @default 'number'
+   * - `'digit'` (alias `'number'`): numeric digits only (`inputMode="numeric"`)
+   * - `'alphanumeric'`: ASCII letters and digits (`inputMode="text"`)
+   * - `'text'`: any non-whitespace character (`inputMode="text"`)
+   * @default 'digit'
    */
   type?: OtpInputType
+  /**
+   * Horizontal alignment of the slot row and message line.
+   * @default 'center'
+   */
+  align?: OtpInputAlign
   /**
    * Material Design 3 visual variant for each slot.
    * @default 'outlined'
@@ -143,7 +155,8 @@ export function OtpInput({
   onComplete,
   onValueInvalid,
   mask = false,
-  type = 'number',
+  type = 'digit',
+  align = 'center',
   variant = 'outlined',
   size = 'normal',
   disabled = false,
@@ -175,15 +188,22 @@ export function OtpInput({
     errorMessage !== false &&
     errorMessage !== ''
   const hasHint = hint !== undefined && hint !== null && hint !== false && hint !== ''
-  const validationType = type === 'number' ? 'numeric' : 'none'
+  const validationType =
+    type === 'digit' || type === 'number'
+      ? 'numeric'
+      : type === 'alphanumeric'
+        ? 'alphanumeric'
+        : 'none'
+  const inputMode = type === 'digit' || type === 'number' ? 'numeric' : 'text'
   const safeLength = Math.max(1, Math.floor(length))
   const slotIndexes = Array.from({ length: safeLength }, (_, index) => index)
-  const styles = getOtpInputStyles({ variant, size })
+  const styles = getOtpInputStyles({ variant, size, align })
   const invalidAttr = hasError ? '' : undefined
 
   return (
     <div
       className={cn(styles.root, classNames?.root, className)}
+      data-align={align}
       data-disabled={isDisabled ? '' : undefined}
       data-readonly={isReadOnly ? '' : undefined}
       data-invalid={invalidAttr}
@@ -198,7 +218,7 @@ export function OtpInput({
         onValueComplete={(completedValue) => onComplete?.(completedValue)}
         onValueInvalid={onValueInvalid ? (invalidValue) => onValueInvalid(invalidValue) : undefined}
         validationType={validationType}
-        inputMode={type === 'number' ? 'numeric' : 'text'}
+        inputMode={inputMode}
         mask={mask}
         disabled={isDisabled}
         readOnly={isReadOnly}

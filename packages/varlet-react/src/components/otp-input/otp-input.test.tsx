@@ -73,4 +73,55 @@ describe('OtpInput', () => {
 
     expect(onComplete).toHaveBeenCalledWith('ab12')
   })
+
+  it('supports digit and alphanumeric types with proper inputMode and filtering', () => {
+    const onValueChange = vi.fn()
+    const onInvalid = vi.fn()
+    const { rerender } = render(
+      <OtpInput
+        length={4}
+        type="digit"
+        onValueChange={onValueChange}
+        onValueInvalid={onInvalid}
+        aria-label="Digit OTP"
+      />,
+    )
+
+    let inputs = screen.getAllByRole('textbox') as HTMLInputElement[]
+    expect(inputs[0]).toHaveAttribute('inputmode', 'numeric')
+    fireEvent.paste(inputs[0], {
+      clipboardData: { getData: () => '1a2b' },
+    })
+    expect(onValueChange).toHaveBeenLastCalledWith('12')
+
+    rerender(
+      <OtpInput
+        length={4}
+        type="alphanumeric"
+        defaultValue=""
+        onValueChange={onValueChange}
+        aria-label="Alphanumeric OTP"
+      />,
+    )
+    inputs = screen.getAllByRole('textbox') as HTMLInputElement[]
+    expect(inputs[0]).toHaveAttribute('inputmode', 'text')
+    fireEvent.paste(inputs[0], {
+      clipboardData: { getData: () => 'A-1b!' },
+    })
+    expect(onValueChange).toHaveBeenLastCalledWith('A1b')
+  })
+
+  it('supports align start, center, and end classes', () => {
+    const { container, rerender } = render(<OtpInput length={4} align="start" />)
+    expect(container.firstChild).toHaveAttribute('data-align', 'start')
+    expect(container.querySelector('[role="group"]')).toHaveClass('justify-start')
+
+    rerender(<OtpInput length={4} align="center" />)
+    expect(container.firstChild).toHaveAttribute('data-align', 'center')
+    expect(container.querySelector('[role="group"]')).toHaveClass('justify-center')
+
+    rerender(<OtpInput length={4} align="end" />)
+    expect(container.firstChild).toHaveAttribute('data-align', 'end')
+    expect(container.querySelector('[role="group"]')).toHaveClass('justify-end')
+  })
 })

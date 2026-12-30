@@ -2,21 +2,22 @@ import { tv } from 'tailwind-variants'
 
 export type SliderColor = 'primary' | 'info' | 'success' | 'warning' | 'danger'
 export type SliderLabelVisible = 'never' | 'normal' | 'always'
+export type SliderDirection = 'horizontal' | 'vertical'
 
 const sliderTv = tv({
   slots: {
     root: [
-      'relative flex w-full touch-none flex-col justify-center select-none',
+      'relative touch-none select-none',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
       'data-[readonly]:cursor-default',
     ],
     control: [
-      'relative flex w-full cursor-pointer items-center py-3',
+      'relative flex cursor-pointer items-center',
       'data-[disabled]:cursor-not-allowed',
       'data-[readonly]:pointer-events-none data-[readonly]:cursor-default',
     ],
-    track: 'relative h-1 w-full rounded-[4px] bg-surface-container-highest',
-    indicator: 'h-full rounded-[4px] transition-[background-color] duration-200',
+    track: 'relative rounded-[4px] bg-surface-container-highest',
+    indicator: 'rounded-[4px] transition-[background-color] duration-200',
     thumb: [
       'relative h-4 w-4 rounded-full var-elevation-1 outline-none',
       'transition-[scale,background-color,box-shadow] duration-200 ease-[var(--cubic-bezier)]',
@@ -28,14 +29,36 @@ const sliderTv = tv({
       'data-[disabled]:cursor-not-allowed data-[disabled]:before:hidden data-[disabled]:hover:var-elevation-1',
     ],
     label: [
-      'pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2',
+      'pointer-events-none absolute',
       'inline-flex h-6 min-w-6 items-center justify-center whitespace-nowrap rounded-full px-2 text-xs font-medium var-elevation-2',
-      "after:pointer-events-none after:absolute after:-bottom-1 after:left-1/2 after:h-2 after:w-2 after:-translate-x-1/2 after:rotate-45 after:bg-inherit after:content-['']",
-      'origin-bottom transition-[opacity,scale,translate] duration-300 ease-[var(--cubic-bezier)]',
-      'starting:opacity-0 starting:scale-0 starting:translate-y-2',
+      "after:pointer-events-none after:absolute after:h-2 after:w-2 after:rotate-45 after:bg-inherit after:content-['']",
+      'transition-[opacity,scale,translate] duration-300 ease-[var(--cubic-bezier)]',
+      'starting:opacity-0 starting:scale-0',
     ],
   },
   variants: {
+    direction: {
+      horizontal: {
+        root: 'flex w-full flex-col justify-center',
+        control: 'w-full py-3',
+        track: 'h-1 w-full',
+        indicator: 'h-full',
+        label: [
+          'bottom-full left-1/2 mb-3 -translate-x-1/2 origin-bottom starting:translate-y-2',
+          'after:-bottom-1 after:left-1/2 after:-translate-x-1/2',
+        ],
+      },
+      vertical: {
+        root: 'inline-flex h-full min-h-32 w-auto flex-col items-center justify-center',
+        control: 'h-full w-auto flex-col justify-center px-3',
+        track: 'h-full w-1',
+        indicator: 'w-full',
+        label: [
+          'left-full top-1/2 ml-3 -translate-y-1/2 origin-left starting:-translate-x-2',
+          'after:-left-1 after:top-1/2 after:-translate-y-1/2',
+        ],
+      },
+    },
     color: {
       primary: {
         indicator: 'bg-primary',
@@ -65,12 +88,14 @@ const sliderTv = tv({
     },
   },
   defaultVariants: {
+    direction: 'horizontal',
     color: 'primary',
   },
 })
 
 export interface SliderStyleOptions {
   color?: SliderColor
+  direction?: SliderDirection
 }
 
 export interface SliderSlots {

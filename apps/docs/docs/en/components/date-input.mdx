@@ -7,15 +7,22 @@ A Material Design 3 date input field built with `FieldDecorator` and `<DatePicke
 ```tsx file="../../../demos/date-input/basic.tsx"
 ```
 
+## Year, DateTime & Value Format
+
+Use `type="datetime"` for combined date and time selection (`useSeconds={false}` omits seconds), and use `valueFormat="timestamp"` or `valueFormat="date"` to emit numeric timestamps or `Date` instances instead of strings:
+
+```tsx file="../../../demos/date-input/datetime-and-format.tsx"
+```
+
 ## API
 
 ### DateInput Props
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| `value` | Controlled ISO value | `string \| string[]` | - |
-| `defaultValue` | Initial uncontrolled value | `string \| string[]` | - |
-| `onValueChange` | Value change callback | `(value: string \| string[]) => void` | - |
+| `value` | Controlled value (ISO string, timestamp, or `Date`) | `DateInputValue \| DateInputValue[]` | - |
+| `defaultValue` | Initial uncontrolled value | `DateInputValue \| DateInputValue[]` | - |
+| `onValueChange` | Value change callback | `(value: DateInputValue \| DateInputValue[]) => void` | - |
 | `variant` | MD3 field style | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
 | `size` | Height and typography preset | `'small' \| 'normal'` | `'normal'` |
 | `label` | Floating MD3 label | `ReactNode` | - |
@@ -25,7 +32,9 @@ A Material Design 3 date input field built with `FieldDecorator` and `<DatePicke
 | `prefix` | Leading affix slot | `ReactNode` | - |
 | `suffix` | Trailing affix slot (defaults to calendar icon) | `ReactNode` | - |
 | `clearable` | Show inline clear button | `boolean` | `false` |
-| `type` | Date picker granularity | `'date' \| 'month' \| 'year'` | `'date'` |
+| `type` | Date picker granularity | `'year' \| 'month' \| 'date' \| 'datetime'` | `'date'` |
+| `valueFormat` | Output value format (strings when omitted) | `'timestamp' \| 'date'` | - |
+| `useSeconds` | Show seconds selector in `datetime` mode | `boolean` | `true` |
 | `range` | Range selection mode | `boolean` | `false` |
 | `multiple` | Multiple selection mode | `boolean` | `false` |
 | `disabled` | Disable field | `boolean` | `false` |

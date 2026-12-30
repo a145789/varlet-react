@@ -3,17 +3,19 @@ import type { FieldSize, FieldVariant } from '../field-decorator'
 
 export type SelectVariant = FieldVariant
 export type SelectSize = FieldSize
+export type SelectMenuRadius = 'normal' | 'large'
+export type SelectTextAlign = 'left' | 'center' | 'right'
 
 const selectTv = tv({
   slots: {
     trigger: [
-      'flex w-full cursor-pointer items-center justify-between gap-2 text-left text-on-surface outline-none transition-colors',
+      'flex w-full cursor-pointer items-center justify-between gap-2 text-on-surface outline-none transition-colors',
       'data-[placeholder]:text-on-surface-variant/60',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
       'data-[readonly]:cursor-default',
     ],
     flatTrigger: [
-      'flex w-full cursor-pointer items-center justify-between gap-2 bg-transparent p-0 text-left text-on-surface outline-none',
+      'flex w-full cursor-pointer items-center justify-between gap-2 bg-transparent p-0 text-on-surface outline-none',
       'data-[placeholder]:text-on-surface-variant/60',
       'data-[disabled]:cursor-not-allowed',
       'data-[readonly]:cursor-default',
@@ -113,19 +115,46 @@ const selectTv = tv({
         flatTrigger: 'text-[16px] leading-[24px]',
       },
     },
-    largeRadius: {
-      true: {
+    popupRadius: {
+      normal: {
+        popup: 'rounded-[4px]',
+      },
+      large: {
+        popup: 'rounded-[12px]',
+      },
+      xlarge: {
         popup: 'rounded-[16px]',
       },
-      false: {
-        popup: 'rounded-[4px]',
+    },
+    textAlign: {
+      left: {
+        trigger: 'text-left',
+        flatTrigger: 'text-left',
+        value: 'text-left',
+        chipsValue: 'justify-start',
+        optionText: 'text-left',
+      },
+      center: {
+        trigger: 'text-center',
+        flatTrigger: 'text-center',
+        value: 'text-center',
+        chipsValue: 'justify-center',
+        optionText: 'text-center',
+      },
+      right: {
+        trigger: 'text-right',
+        flatTrigger: 'text-right',
+        value: 'text-right',
+        chipsValue: 'justify-end',
+        optionText: 'text-right',
       },
     },
   },
   defaultVariants: {
     variant: 'standard',
     size: 'normal',
-    largeRadius: false,
+    popupRadius: 'normal',
+    textAlign: 'left',
   },
 })
 
@@ -153,17 +182,28 @@ export interface SelectSlots {
 export interface GetSelectStylesOptions {
   variant?: SelectVariant
   size?: SelectSize
+  menuRadius?: SelectMenuRadius
   largeRadius?: boolean
+  textAlign?: SelectTextAlign
 }
 
 /**
  * Resolves Tailwind v4 MD3 slot class names for Select.
  */
 export function getSelectStyles(options: GetSelectStylesOptions = {}): SelectSlots {
+  const popupRadius =
+    options.menuRadius === 'large'
+      ? 'large'
+      : options.menuRadius === 'normal'
+        ? 'normal'
+        : options.largeRadius
+          ? 'xlarge'
+          : 'normal'
   const slots = selectTv({
     variant: options.variant ?? 'standard',
     size: options.size ?? 'normal',
-    largeRadius: options.largeRadius ?? false,
+    popupRadius,
+    textAlign: options.textAlign ?? 'left',
   })
   return {
     trigger: slots.trigger(),

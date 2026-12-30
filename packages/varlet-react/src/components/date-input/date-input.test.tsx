@@ -53,4 +53,66 @@ describe('DateInput', () => {
 
     expect(screen.getByText('2025-05-01 ~ 2025-05-08')).toBeInTheDocument()
   })
+
+  it('supports year and datetime types with time selectors', () => {
+    const onValueChange = vi.fn()
+    const { rerender } = render(
+      <DateInput label="Year" type="year" defaultValue="2025" onValueChange={onValueChange} />,
+    )
+    expect(screen.getByRole('button', { name: 'Year' })).toHaveTextContent('2025')
+
+    rerender(
+      <DateInput
+        key="datetime"
+        label="Meeting"
+        type="datetime"
+        defaultValue="2025-05-10 14:30:15"
+        onValueChange={onValueChange}
+      />,
+    )
+    const trigger = screen.getByRole('button', { name: 'Meeting' })
+    expect(trigger).toHaveTextContent('2025-05-10 14:30:15')
+
+    fireEvent.click(trigger)
+    fireEvent.change(screen.getByLabelText('Time hour'), { target: { value: '18' } })
+    expect(onValueChange).toHaveBeenLastCalledWith('2025-05-10 18:30:15')
+  })
+
+  it('supports timestamp and Date valueFormat while keeping string compatibility', () => {
+    const onValueChange = vi.fn()
+    const initialDate = new Date(2025, 4, 10, 0, 0, 0, 0)
+    const { rerender } = render(
+      <DateInput
+        label="Timestamp"
+        valueFormat="timestamp"
+        defaultValue={initialDate.getTime()}
+        onValueChange={onValueChange}
+      />,
+    )
+
+    const tsTrigger = screen.getByRole('button', { name: 'Timestamp' })
+    expect(tsTrigger).toHaveTextContent('2025-05-10')
+    fireEvent.click(tsTrigger)
+    fireEvent.click(screen.getByRole('button', { name: '2025-05-20' }))
+    const expectedTs = new Date(2025, 4, 20, 0, 0, 0, 0).getTime()
+    expect(onValueChange).toHaveBeenLastCalledWith(expectedTs)
+
+    const onDateChange = vi.fn()
+    rerender(
+      <DateInput
+        key="date-format"
+        label="DateObject"
+        valueFormat="date"
+        defaultValue={initialDate}
+        onValueChange={onDateChange}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'DateObject' }))
+    fireEvent.click(screen.getByRole('button', { name: '2025-05-21' }))
+    const emitted = onDateChange.mock.calls[0][0] as Date
+    expect(emitted).toBeInstanceOf(Date)
+    expect(emitted.getFullYear()).toBe(2025)
+    expect(emitted.getMonth()).toBe(4)
+    expect(emitted.getDate()).toBe(21)
+  })
 })

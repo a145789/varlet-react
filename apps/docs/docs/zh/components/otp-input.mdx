@@ -16,6 +16,13 @@
 ```tsx file="../../../demos/otp-input/states.tsx"
 ```
 
+## 输入类型、对齐方式与尺寸
+
+通过 `type` 控制输入过滤（`'digit'`、`'alphanumeric'`、`'text'`），通过 `align` 控制水平对齐（`'start'`、`'center'`、`'end'`），通过 `size` 切换格位尺寸：
+
+```tsx file="../../../demos/otp-input/types-and-align.tsx"
+```
+
 ## API
 
 ### OtpInput Props
@@ -29,7 +36,8 @@
 | `onComplete` | 全部填满时触发回调 | `(value: string) => void` | - |
 | `onValueInvalid` | 输入被拒绝字符时回调 | `(value: string) => void` | - |
 | `mask` | 是否掩码显示 | `boolean` | `false` |
-| `type` | 输入模式 | `'text' \| 'number'` | `'number'` |
+| `type` | 输入模式（`'number'` 为 `'digit'` 兼容别名） | `'digit' \| 'text' \| 'alphanumeric' \| 'number'` | `'digit'` |
+| `align` | 格位与提示文本的水平对齐方式 | `'start' \| 'center' \| 'end'` | `'center'` |
 | `variant` | 外观变体 | `'standard' \| 'outlined' \| 'filled'` | `'outlined'` |
 | `size` | 尺寸预设 | `'small' \| 'normal' \| 'large'` | `'normal'` |
 | `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |

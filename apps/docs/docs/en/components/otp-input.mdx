@@ -16,6 +16,13 @@ Toggle character masking with `mask`, allow non-numeric characters with `type="t
 ```tsx file="../../../demos/otp-input/states.tsx"
 ```
 
+## Types, Alignment & Sizes
+
+Control input filtering via `type` (`'digit'`, `'alphanumeric'`, or `'text'`), horizontal layout via `align` (`'start'`, `'center'`, `'end'`), and slot size via `size`:
+
+```tsx file="../../../demos/otp-input/types-and-align.tsx"
+```
+
 ## API
 
 ### OtpInput Props
@@ -29,7 +36,8 @@ Toggle character masking with `mask`, allow non-numeric characters with `type="t
 | `onComplete` | Fired when all slots are filled | `(value: string) => void` | - |
 | `onValueInvalid` | Fired when invalid characters are entered | `(value: string) => void` | - |
 | `mask` | Mask entered characters | `boolean` | `false` |
-| `type` | Input & validation mode | `'text' \| 'number'` | `'number'` |
+| `type` | Input & validation mode (`'number'` aliases `'digit'`) | `'digit' \| 'text' \| 'alphanumeric' \| 'number'` | `'digit'` |
+| `align` | Horizontal alignment of slots and message | `'start' \| 'center' \| 'end'` | `'center'` |
 | `variant` | Visual variant | `'standard' \| 'outlined' \| 'filled'` | `'outlined'` |
 | `size` | Size preset | `'small' \| 'normal' \| 'large'` | `'normal'` |
 | `disabled` | Disable all slots (inherits from `Form`) | `boolean` | `false` |

@@ -1,5 +1,7 @@
 import { tv } from 'tailwind-variants'
 
+export type UploaderVariant = 'standard' | 'outlined' | 'filled'
+
 const uploaderTv = tv({
   slots: {
     root: [
@@ -8,8 +10,8 @@ const uploaderTv = tv({
     ],
     grid: 'flex flex-wrap gap-2.5',
     item: [
-      'group relative flex h-20 w-20 shrink-0 flex-col items-center justify-center overflow-hidden rounded-[8px] border border-outline-variant bg-surface-container-low [[data-theme=dark]_&]:bg-surface-container-highest text-on-surface',
-      'transition-[background-color,border-color] duration-200 ease-[var(--cubic-bezier)]',
+      'group relative flex h-20 w-20 shrink-0 flex-col items-center justify-center overflow-hidden rounded-[8px] text-on-surface',
+      'transition-[background-color,border-color,box-shadow] duration-200 ease-[var(--cubic-bezier)]',
     ],
     thumbnail: 'h-full w-full cursor-pointer object-cover',
     filePlaceholder:
@@ -28,22 +30,59 @@ const uploaderTv = tv({
       'data-[state=error]:bg-danger/90 data-[state=error]:text-on-danger',
     ],
     trigger: [
-      'relative flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-[8px] border border-dashed border-outline bg-surface-container-low [[data-theme=dark]_&]:bg-surface-container-highest text-on-surface-variant',
-      'transition-[background-color,border-color,color] duration-200 ease-[var(--cubic-bezier)]',
-      'hover:border-primary hover:bg-primary/[0.08] hover:text-primary',
+      'relative flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-[8px] text-on-surface-variant',
+      'transition-[background-color,border-color,color,box-shadow] duration-200 ease-[var(--cubic-bezier)]',
+      'hover:text-primary',
       'focus-visible:outline-2 focus-visible:outline-primary',
       'data-[dragging]:border-primary data-[dragging]:bg-primary/[var(--opacity-hover)] data-[dragging]:text-primary',
-      'data-[disabled]:cursor-not-allowed data-[disabled]:hover:border-outline data-[disabled]:hover:bg-surface-container-low data-[disabled]:[[data-theme=dark]_&]:hover:bg-surface-container-highest data-[disabled]:hover:text-on-surface-variant',
+      'data-[disabled]:cursor-not-allowed data-[disabled]:hover:text-on-surface-variant',
     ],
     dropzone: [
-      'relative flex min-h-24 w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[8px] border border-dashed border-outline bg-surface-container-low [[data-theme=dark]_&]:bg-surface-container-highest px-4 py-5 text-sm text-on-surface-variant',
+      'relative flex min-h-24 w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[8px] border border-dashed border-outline px-4 py-5 text-sm text-on-surface-variant',
       'transition-[background-color,border-color,color] duration-200 ease-[var(--cubic-bezier)]',
       'hover:border-primary hover:bg-primary/[0.08] hover:text-primary',
       'focus-visible:outline-2 focus-visible:outline-primary',
       'data-[dragging]:border-primary data-[dragging]:bg-primary/[var(--opacity-hover)] data-[dragging]:text-primary',
-      'data-[disabled]:cursor-not-allowed data-[disabled]:hover:border-outline data-[disabled]:hover:bg-surface-container-low data-[disabled]:[[data-theme=dark]_&]:hover:bg-surface-container-highest data-[disabled]:hover:text-on-surface-variant',
+      'data-[disabled]:cursor-not-allowed data-[disabled]:hover:border-outline data-[disabled]:hover:text-on-surface-variant',
     ],
     input: 'hidden',
+  },
+  variants: {
+    variant: {
+      standard: {
+        item: 'border border-outline-variant bg-surface-container-low var-elevation-2 [[data-theme=dark]_&]:bg-surface-container-highest',
+        trigger: [
+          'border border-dashed border-outline bg-surface-container-low var-elevation-2 [[data-theme=dark]_&]:bg-surface-container-highest',
+          'hover:border-primary hover:bg-primary/[0.08]',
+          'data-[disabled]:hover:border-outline data-[disabled]:hover:bg-surface-container-low data-[disabled]:[[data-theme=dark]_&]:hover:bg-surface-container-highest',
+        ],
+        dropzone: [
+          'bg-surface-container-low [[data-theme=dark]_&]:bg-surface-container-highest',
+          'data-[disabled]:hover:bg-surface-container-low data-[disabled]:[[data-theme=dark]_&]:hover:bg-surface-container-highest',
+        ],
+      },
+      outlined: {
+        item: 'border border-outline bg-transparent',
+        trigger: [
+          'border border-outline bg-transparent',
+          'hover:border-primary hover:bg-primary/[0.06]',
+          'data-[disabled]:hover:border-outline data-[disabled]:hover:bg-transparent',
+        ],
+        dropzone: 'bg-transparent data-[disabled]:hover:bg-transparent',
+      },
+      filled: {
+        item: 'border border-transparent bg-surface-container-highest',
+        trigger: [
+          'border border-transparent bg-surface-container-highest',
+          'hover:bg-on-surface/[0.08]',
+          'data-[disabled]:hover:bg-surface-container-highest',
+        ],
+        dropzone: 'bg-surface-container-highest data-[disabled]:hover:bg-surface-container-highest',
+      },
+    },
+  },
+  defaultVariants: {
+    variant: 'standard',
   },
 })
 
@@ -61,11 +100,15 @@ export interface UploaderSlots {
   input: string
 }
 
+export interface GetUploaderStylesOptions {
+  variant?: UploaderVariant
+}
+
 /**
  * Resolves Tailwind v4 MD3 slot class names for Uploader.
  */
-export function getUploaderStyles(): UploaderSlots {
-  const slots = uploaderTv()
+export function getUploaderStyles(options: GetUploaderStylesOptions = {}): UploaderSlots {
+  const slots = uploaderTv({ variant: options.variant ?? 'standard' })
   return {
     root: slots.root(),
     grid: slots.grid(),

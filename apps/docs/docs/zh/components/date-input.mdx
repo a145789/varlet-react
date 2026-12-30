@@ -7,15 +7,22 @@
 ```tsx file="../../../demos/date-input/basic.tsx"
 ```
 
+## 年份、日期时间与值格式
+
+设置 `type="datetime"` 可同时选择日期与时间（`useSeconds={false}` 可隐藏秒），配合 `valueFormat="timestamp"` 或 `valueFormat="date"` 输出时间戳或 `Date` 对象：
+
+```tsx file="../../../demos/date-input/datetime-and-format.tsx"
+```
+
 ## API
 
 ### DateInput Props
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `value` | 受控 ISO 日期值 | `string \| string[]` | - |
-| `defaultValue` | 非受控初始值 | `string \| string[]` | - |
-| `onValueChange` | 值变化回调 | `(value: string \| string[]) => void` | - |
+| `value` | 受控值（ISO 字符串、时间戳或 `Date`） | `DateInputValue \| DateInputValue[]` | - |
+| `defaultValue` | 非受控初始值 | `DateInputValue \| DateInputValue[]` | - |
+| `onValueChange` | 值变化回调 | `(value: DateInputValue \| DateInputValue[]) => void` | - |
 | `variant` | MD3 视觉变体 | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
 | `size` | 尺寸预设 | `'small' \| 'normal'` | `'normal'` |
 | `label` | 浮动标签 | `ReactNode` | - |
@@ -25,7 +32,9 @@
 | `prefix` | 前缀插槽 | `ReactNode` | - |
 | `suffix` | 后缀插槽（默认为日历图标） | `ReactNode` | - |
 | `clearable` | 是否显示清除按钮 | `boolean` | `false` |
-| `type` | 日期选择器粒度 | `'date' \| 'month' \| 'year'` | `'date'` |
+| `type` | 日期选择器粒度 | `'year' \| 'month' \| 'date' \| 'datetime'` | `'date'` |
+| `valueFormat` | 输出值格式（默认返回字符串） | `'timestamp' \| 'date'` | - |
+| `useSeconds` | `datetime` 模式下是否显示秒 | `boolean` | `true` |
 | `range` | 是否开启范围选择 | `boolean` | `false` |
 | `multiple` | 是否开启多选 | `boolean` | `false` |
 | `disabled` | 是否禁用 | `boolean` | `false` |

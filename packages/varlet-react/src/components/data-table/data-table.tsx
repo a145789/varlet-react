@@ -5,9 +5,11 @@ import { cn } from '../../utils/cn'
 import { formatElevation, toSizeUnit } from '../../utils/style'
 import { Checkbox } from '../checkbox'
 import { ALIGN_CLASS, getDataTableStyles, HEADER_JUSTIFY_CLASS } from './data-table.styles'
-import type { DataTableAlign, DataTableSize } from './data-table.styles'
+import type { DataTableAlign, DataTableSize, DataTableTableLayout } from './data-table.styles'
 
-export type { DataTableAlign, DataTableSize }
+export type { DataTableAlign, DataTableSize, DataTableTableLayout }
+
+export type DataTableSortMode = 'single' | 'multiple'
 
 export type DataTableSortOrder = 'asc' | 'desc'
 
@@ -48,6 +50,10 @@ export interface DataTableColumn<T extends Record<string, unknown> = Record<stri
    * @default 'left'
    */
   align?: DataTableAlign
+  /**
+   * Pins the column to the left or right edge while horizontally scrolling.
+   */
+  fixed?: 'left' | 'right'
   /**
    * Enables sorting on this column (`true` for default comparator, or pass a custom comparator).
    * @default false
@@ -137,7 +143,7 @@ export interface DataTableProps<
    */
   onSelectedRowKeysChange?: (keys: (string | number)[], rows: T[]) => void
   /**
-   * Controlled sort state (`{ key, order } | null`).
+   * Controlled sort state (`{ key, order } | null`). Used in single-sort mode or as fallback for the primary sorter.
    */
   sort?: DataTableSortState | null
   /**
@@ -146,9 +152,32 @@ export interface DataTableProps<
    */
   defaultSort?: DataTableSortState | null
   /**
-   * Callback fired when the active sort state changes.
+   * Callback fired when the primary sort state changes.
    */
   onSortChange?: (sort: DataTableSortState | null) => void
+  /**
+   * Controlled list of active sorters (ordered by priority) for `sortMode="multiple"`.
+   */
+  sorters?: readonly DataTableSortState[]
+  /**
+   * Initial list of active sorters when uncontrolled.
+   * @default []
+   */
+  defaultSorters?: readonly DataTableSortState[]
+  /**
+   * Callback fired whenever the active sorters array changes.
+   */
+  onSortersChange?: (sorters: DataTableSortState[]) => void
+  /**
+   * Sorting strategy: `'single'` allows one sorted column at a time, `'multiple'` allows stacked multi-column sorting.
+   * @default 'single'
+   */
+  sortMode?: DataTableSortMode
+  /**
+   * CSS `table-layout` strategy (`'auto'` or `'fixed'`).
+   * @default 'auto'
+   */
+  tableLayout?: DataTableTableLayout
   /**
    * Disables built-in client-side sorting when sorting is performed on the server.
    * @default false
@@ -220,6 +249,21 @@ export interface DataTableProps<
 }
 
 const EMPTY_KEYS: readonly (string | number)[] = []
+const EMPTY_SORTERS: readonly DataTableSortState[] = []
+const SELECTION_COL_WIDTH = 44
+
+function parseNumericWidth(width: string | number | undefined): number {
+  if (typeof width === 'number' && Number.isFinite(width)) {
+    return width
+  }
+  if (typeof width === 'string') {
+    const match = /^(\d+(?:\.\d+)?)px$/i.exec(width.trim())
+    if (match) {
+      return Number(match[1])
+    }
+  }
+  return 120
+}
 
 function resolveRowKey<T extends Record<string, unknown>>(
   row: T,
@@ -252,29 +296,40 @@ function defaultCompare(a: unknown, b: unknown): number {
   return String(a).localeCompare(String(b))
 }
 
-function SortIcon({ order }: { order: DataTableSortOrder | undefined }): ReactNode {
+function SortIcon({
+  order,
+  priority,
+  priorityClassName,
+}: {
+  order: DataTableSortOrder | undefined
+  priority?: number
+  priorityClassName?: string
+}): ReactNode {
   return (
-    <span className="inline-flex flex-col items-center justify-center" aria-hidden="true">
-      <svg
-        className={cn(
-          'h-2.5 w-2.5 -mb-0.5',
-          order === 'asc' ? 'text-primary' : 'text-on-surface-variant/45',
-        )}
-        viewBox="0 0 12 8"
-        fill="currentColor"
-      >
-        <path d="M6 1 11 7H1L6 1Z" />
-      </svg>
-      <svg
-        className={cn(
-          'h-2.5 w-2.5 -mt-0.5',
-          order === 'desc' ? 'text-primary' : 'text-on-surface-variant/45',
-        )}
-        viewBox="0 0 12 8"
-        fill="currentColor"
-      >
-        <path d="M6 7 1 1h10L6 7Z" />
-      </svg>
+    <span className="inline-flex items-center" aria-hidden="true">
+      <span className="inline-flex flex-col items-center justify-center">
+        <svg
+          className={cn(
+            'h-2.5 w-2.5 -mb-0.5',
+            order === 'asc' ? 'text-primary' : 'text-on-surface-variant/45',
+          )}
+          viewBox="0 0 12 8"
+          fill="currentColor"
+        >
+          <path d="M6 1 11 7H1L6 1Z" />
+        </svg>
+        <svg
+          className={cn(
+            'h-2.5 w-2.5 -mt-0.5',
+            order === 'desc' ? 'text-primary' : 'text-on-surface-variant/45',
+          )}
+          viewBox="0 0 12 8"
+          fill="currentColor"
+        >
+          <path d="M6 7 1 1h10L6 7Z" />
+        </svg>
+      </span>
+      {priority !== undefined && <span className={priorityClassName}>{priority}</span>}
     </span>
   )
 }
@@ -308,6 +363,11 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
   sort: sortProp,
   defaultSort = null,
   onSortChange,
+  sorters: sortersProp,
+  defaultSorters = EMPTY_SORTERS,
+  onSortersChange,
+  sortMode = 'single',
+  tableLayout = 'auto',
   remote = false,
   fixedHeader = false,
   height,
@@ -331,22 +391,51 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
     value: selectedRowKeysProp,
     defaultValue: defaultSelectedRowKeys,
   })
-  const [sort, setSort] = useControllableState<DataTableSortState | null>({
-    value: sortProp,
-    defaultValue: defaultSort,
-    onChange: onSortChange,
+  const controlledSorters: readonly DataTableSortState[] | undefined =
+    sortersProp !== undefined
+      ? sortersProp
+      : sortProp !== undefined
+        ? sortProp
+          ? [sortProp]
+          : []
+        : undefined
+  const initialSorters: readonly DataTableSortState[] =
+    defaultSorters.length > 0 ? defaultSorters : defaultSort ? [defaultSort] : EMPTY_SORTERS
+  const [activeSorters, setActiveSorters] = useControllableState<readonly DataTableSortState[]>({
+    value: controlledSorters,
+    defaultValue: initialSorters,
+    onChange: (next) => {
+      onSortersChange?.([...next])
+      onSortChange?.(next[0] ?? null)
+    },
   })
 
-  const activeColumn = sort ? columns.find((col) => col.key === sort.key) : undefined
+  const sortableColumnMap = new Map<string, DataTableColumn<T>>()
+  for (const col of columns) {
+    if (col.sortable) {
+      sortableColumnMap.set(col.key, col)
+    }
+  }
+
+  const applicableSorters = activeSorters.filter((sorter) => sortableColumnMap.has(sorter.key))
   const displayedData: readonly T[] =
-    !remote && sort && activeColumn?.sortable
+    !remote && applicableSorters.length > 0
       ? [...data].sort((a, b) => {
-          const factor = sort.order === 'asc' ? 1 : -1
-          if (typeof activeColumn.sortable === 'function') {
-            return activeColumn.sortable(a, b) * factor
+          for (const sorter of applicableSorters) {
+            const col = sortableColumnMap.get(sorter.key)
+            if (!col) {
+              continue
+            }
+            const factor = sorter.order === 'asc' ? 1 : -1
+            const result =
+              typeof col.sortable === 'function'
+                ? col.sortable(a, b)
+                : defaultCompare(a[col.dataIndex ?? col.key], b[col.dataIndex ?? col.key])
+            if (result !== 0) {
+              return result * factor
+            }
           }
-          const field = activeColumn.dataIndex ?? activeColumn.key
-          return defaultCompare(a[field], b[field]) * factor
+          return 0
         })
       : data
 
@@ -355,6 +444,29 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
   const selectedCountInView = rowKeys.filter((k) => selectedKeySet.has(k)).length
   const allSelected = rowKeys.length > 0 && selectedCountInView === rowKeys.length
   const someSelected = selectedCountInView > 0 && !allSelected
+
+  // Compute sticky left/right offsets for fixed columns
+  const fixedLeftOffsets = new Map<string, number>()
+  const fixedRightOffsets = new Map<string, number>()
+  let lastFixedLeftKey: string | undefined
+  let firstFixedRightKey: string | undefined
+  let leftAcc = selectable ? SELECTION_COL_WIDTH : 0
+  for (const col of columns) {
+    if (col.fixed === 'left') {
+      fixedLeftOffsets.set(col.key, leftAcc)
+      leftAcc += parseNumericWidth(col.width)
+      lastFixedLeftKey = col.key
+    }
+  }
+  let rightAcc = 0
+  for (let i = columns.length - 1; i >= 0; i -= 1) {
+    const col = columns[i]
+    if (col.fixed === 'right') {
+      fixedRightOffsets.set(col.key, rightAcc)
+      rightAcc += parseNumericWidth(col.width)
+      firstFixedRightKey = col.key
+    }
+  }
 
   function emitSelection(nextKeys: (string | number)[]): void {
     const nextKeySet = new Set(nextKeys)
@@ -388,18 +500,36 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
   }
 
   function handleSortClick(columnKey: string): void {
-    if (!sort || sort.key !== columnKey) {
-      setSort({ key: columnKey, order: 'asc' })
-    } else if (sort.order === 'asc') {
-      setSort({ key: columnKey, order: 'desc' })
+    const existing = activeSorters.find((sorter) => sorter.key === columnKey)
+
+    if (sortMode === 'multiple') {
+      if (!existing) {
+        setActiveSorters([...activeSorters, { key: columnKey, order: 'asc' }])
+      } else if (existing.order === 'asc') {
+        setActiveSorters(
+          activeSorters.map((sorter) =>
+            sorter.key === columnKey ? { ...sorter, order: 'desc' } : sorter,
+          ),
+        )
+      } else {
+        setActiveSorters(activeSorters.filter((sorter) => sorter.key !== columnKey))
+      }
+      return
+    }
+
+    if (!existing) {
+      setActiveSorters([{ key: columnKey, order: 'asc' }])
+    } else if (existing.order === 'asc') {
+      setActiveSorters([{ key: columnKey, order: 'desc' }])
     } else {
-      setSort(null)
+      setActiveSorters([])
     }
   }
 
   const effectiveFixedHeader = fixedHeader || height !== undefined
   const styles = getDataTableStyles({
     size,
+    tableLayout,
     bordered,
     fixedHeader: effectiveFixedHeader,
     hoverable,
@@ -410,12 +540,15 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
   const wrapperStyle: CSSProperties | undefined =
     height !== undefined ? { maxHeight: toSizeUnit(height) } : undefined
   const colSpan = columns.length + (selectable ? 1 : 0)
+  const hasFixedLeft = fixedLeftOffsets.size > 0
 
   return (
     <div
       {...rest}
       ref={ref}
       style={style}
+      data-table-layout={tableLayout}
+      data-sort-mode={sortMode}
       aria-busy={loading || undefined}
       className={cn(styles.root, elevationClass, classNames?.root, className)}
     >
@@ -424,7 +557,13 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
           <thead className={cn(styles.thead, classNames?.header)}>
             <tr className={styles.headerRow}>
               {selectable && (
-                <th className={cn(styles.headerCell, styles.selectionCell)}>
+                <th
+                  className={cn(
+                    styles.headerCell,
+                    styles.selectionCell,
+                    hasFixedLeft && 'sticky left-0 z-[15] bg-surface-container',
+                  )}
+                >
                   <Checkbox
                     size="small"
                     aria-label="Select all rows"
@@ -437,13 +576,22 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
               )}
               {columns.map((column) => {
                 const align: DataTableAlign = column.align ?? 'left'
-                const isSorted = sort?.key === column.key
-                const sortOrder = isSorted ? sort.order : undefined
+                const sorterIndex = activeSorters.findIndex((sorter) => sorter.key === column.key)
+                const sortOrder = sorterIndex >= 0 ? activeSorters[sorterIndex].order : undefined
+                const showPriority =
+                  sortMode === 'multiple' && activeSorters.length > 1 && sorterIndex >= 0
+                const leftOffset = fixedLeftOffsets.get(column.key)
+                const rightOffset = fixedRightOffsets.get(column.key)
                 const cellStyle: CSSProperties | undefined =
-                  column.width !== undefined || column.minWidth !== undefined
+                  column.width !== undefined ||
+                  column.minWidth !== undefined ||
+                  leftOffset !== undefined ||
+                  rightOffset !== undefined
                     ? {
                         width: toSizeUnit(column.width),
                         minWidth: toSizeUnit(column.minWidth),
+                        left: leftOffset !== undefined ? `${leftOffset}px` : undefined,
+                        right: rightOffset !== undefined ? `${rightOffset}px` : undefined,
                       }
                     : undefined
 
@@ -460,7 +608,15 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
                             : 'none'
                         : undefined
                     }
-                    className={cn(styles.headerCell, ALIGN_CLASS[align])}
+                    className={cn(
+                      styles.headerCell,
+                      ALIGN_CLASS[align],
+                      (leftOffset !== undefined || rightOffset !== undefined) &&
+                        'sticky z-[15] bg-surface-container',
+                      column.key === lastFixedLeftKey && 'shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]',
+                      column.key === firstFixedRightKey &&
+                        'shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)]',
+                    )}
                   >
                     {column.sortable ? (
                       <button
@@ -469,7 +625,11 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
                         className={cn(styles.sortButton, HEADER_JUSTIFY_CLASS[align])}
                       >
                         <span>{column.title}</span>
-                        <SortIcon order={sortOrder} />
+                        <SortIcon
+                          order={sortOrder}
+                          priority={showPriority ? sorterIndex + 1 : undefined}
+                          priorityClassName={styles.sortPriority}
+                        />
                       </button>
                     ) : (
                       <span className={cn(styles.headerInner, HEADER_JUSTIFY_CLASS[align])}>
@@ -507,7 +667,12 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
                   >
                     {selectable && (
                       <td
-                        className={cn(styles.cell, styles.selectionCell, classNames?.cell)}
+                        className={cn(
+                          styles.cell,
+                          styles.selectionCell,
+                          hasFixedLeft && 'sticky left-0 z-[5] bg-surface-container-low',
+                          classNames?.cell,
+                        )}
                         onClick={(event) => event.stopPropagation()}
                       >
                         <Checkbox
@@ -525,11 +690,31 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
                       const content: ReactNode = column.render
                         ? column.render(value, row, rowIndex)
                         : (value as ReactNode)
+                      const leftOffset = fixedLeftOffsets.get(column.key)
+                      const rightOffset = fixedRightOffsets.get(column.key)
+                      const tdStyle: CSSProperties | undefined =
+                        leftOffset !== undefined || rightOffset !== undefined
+                          ? {
+                              left: leftOffset !== undefined ? `${leftOffset}px` : undefined,
+                              right: rightOffset !== undefined ? `${rightOffset}px` : undefined,
+                            }
+                          : undefined
 
                       return (
                         <td
                           key={column.key}
-                          className={cn(styles.cell, ALIGN_CLASS[align], classNames?.cell)}
+                          style={tdStyle}
+                          className={cn(
+                            styles.cell,
+                            ALIGN_CLASS[align],
+                            (leftOffset !== undefined || rightOffset !== undefined) &&
+                              'sticky z-[5] bg-surface-container-low',
+                            column.key === lastFixedLeftKey &&
+                              'shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]',
+                            column.key === firstFixedRightKey &&
+                              'shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)]',
+                            classNames?.cell,
+                          )}
                         >
                           {content}
                         </td>

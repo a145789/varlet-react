@@ -12,6 +12,21 @@ import { getDateInputStyles } from './date-input.styles'
 
 export type { DatePickerType, FieldSize, FieldVariant }
 
+/**
+ * Selection granularity mode for `DateInput`.
+ */
+export type DateInputType = 'year' | 'month' | 'date' | 'datetime'
+
+/**
+ * Supported value type when reading or emitting values from `DateInput`.
+ */
+export type DateInputValue = string | number | Date
+
+/**
+ * Output value format for `DateInput`. When omitted, formatted strings are emitted.
+ */
+export type DateInputValueFormat = 'timestamp' | 'date'
+
 export interface DateInputClassNames {
   /** Custom class name for the outer root container. */
   root?: string
@@ -27,17 +42,17 @@ export interface DateInputClassNames {
 
 export interface DateInputProps {
   /**
-   * Controlled ISO date string (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`), or `string[]` when `multiple` or `range` is `true`.
+   * Controlled value (ISO string, timestamp number, or `Date`), or an array when `multiple` or `range` is `true`.
    */
-  value?: string | string[]
+  value?: DateInputValue | DateInputValue[]
   /**
    * Initial uncontrolled value.
    */
-  defaultValue?: string | string[]
+  defaultValue?: DateInputValue | DateInputValue[]
   /**
    * Callback fired whenever the selected date value changes.
    */
-  onValueChange?: (value: string | string[]) => void
+  onValueChange?: (value: DateInputValue | DateInputValue[]) => void
   /**
    * Material Design 3 field visual style.
    * @default 'standard'
@@ -93,10 +108,20 @@ export interface DateInputProps {
    */
   required?: boolean
   /**
-   * Selection granularity mode passed to `<DatePicker>`.
+   * Selection granularity mode (`'year'`, `'month'`, `'date'`, or `'datetime'`).
    * @default 'date'
    */
-  type?: DatePickerType
+  type?: DateInputType
+  /**
+   * Format of emitted values (`'timestamp'` emits Unix ms numbers, `'date'` emits `Date` instances).
+   * When omitted, formatted strings (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`, `YYYY-MM-DD HH:mm:ss`) are emitted.
+   */
+  valueFormat?: DateInputValueFormat
+  /**
+   * Whether to include seconds when `type="datetime"`.
+   * @default true
+   */
+  useSeconds?: boolean
   /**
    * Enables selecting a `[start, end]` range.
    * @default false
@@ -126,7 +151,7 @@ export interface DateInputProps {
   firstDayOfWeek?: number
   /**
    * Closes the popover automatically after completing selection.
-   * Defaults to `true` for single selection and range completion, `false` for `multiple`.
+   * Defaults to `true` for single non-datetime selection and range completion, `false` for `multiple` and `datetime`.
    */
   closeOnSelect?: boolean
   /**
@@ -155,6 +180,130 @@ export interface DateInputProps {
   ref?: Ref<HTMLButtonElement>
 }
 
+interface DateTimeParts {
+  year: number
+  month: number
+  day: number
+  hour: number
+  minute: number
+  second: number
+}
+
+const HOURS = Array.from({ length: 24 }, (_, i) => i)
+const MINUTES_OR_SECONDS = Array.from({ length: 60 }, (_, i) => i)
+const DATE_TIME_RE =
+  /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?(?:[T ](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/
+
+function pad2(num: number): string {
+  return String(num).padStart(2, '0')
+}
+
+function partsFromDate(date: Date): DateTimeParts | null {
+  if (Number.isNaN(date.getTime())) {
+    return null
+  }
+  return {
+    year: date.getFullYear(),
+    month: date.getMonth() + 1,
+    day: date.getDate(),
+    hour: date.getHours(),
+    minute: date.getMinutes(),
+    second: date.getSeconds(),
+  }
+}
+
+function parseDateTimeParts(value: DateInputValue | undefined): DateTimeParts | null {
+  if (value === undefined || value === null || value === '') {
+    return null
+  }
+  if (value instanceof Date) {
+    return partsFromDate(value)
+  }
+  if (typeof value === 'number') {
+    return partsFromDate(new Date(value))
+  }
+  const trimmed = value.trim()
+  const match = DATE_TIME_RE.exec(trimmed)
+  if (match) {
+    return {
+      year: Number(match[1]),
+      month: match[2] ? Number(match[2]) : 1,
+      day: match[3] ? Number(match[3]) : 1,
+      hour: match[4] ? Number(match[4]) : 0,
+      minute: match[5] ? Number(match[5]) : 0,
+      second: match[6] ? Number(match[6]) : 0,
+    }
+  }
+  return partsFromDate(new Date(trimmed))
+}
+
+function getDefaultTodayParts(): DateTimeParts {
+  const now = new Date()
+  return {
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+    day: now.getDate(),
+    hour: 0,
+    minute: 0,
+    second: 0,
+  }
+}
+
+function formatPickerString(parts: DateTimeParts, pickerType: DatePickerType): string {
+  if (pickerType === 'year') {
+    return String(parts.year)
+  }
+  if (pickerType === 'month') {
+    return `${parts.year}-${pad2(parts.month)}`
+  }
+  return `${parts.year}-${pad2(parts.month)}-${pad2(parts.day)}`
+}
+
+function formatDisplayString(
+  parts: DateTimeParts,
+  type: DateInputType,
+  useSeconds: boolean,
+): string {
+  if (type === 'year') {
+    return String(parts.year)
+  }
+  if (type === 'month') {
+    return `${parts.year}-${pad2(parts.month)}`
+  }
+  const datePart = `${parts.year}-${pad2(parts.month)}-${pad2(parts.day)}`
+  if (type === 'datetime') {
+    const timePart = useSeconds
+      ? `${pad2(parts.hour)}:${pad2(parts.minute)}:${pad2(parts.second)}`
+      : `${pad2(parts.hour)}:${pad2(parts.minute)}`
+    return `${datePart} ${timePart}`
+  }
+  return datePart
+}
+
+function partsToDate(parts: DateTimeParts): Date {
+  return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second, 0)
+}
+
+function toExternalValue(
+  parts: DateTimeParts,
+  type: DateInputType,
+  valueFormat: DateInputValueFormat | undefined,
+  useSeconds: boolean,
+): DateInputValue {
+  if (valueFormat === 'timestamp') {
+    return partsToDate(parts).getTime()
+  }
+  if (valueFormat === 'date') {
+    return partsToDate(parts)
+  }
+  return formatDisplayString(parts, type, useSeconds)
+}
+
+function serializeHiddenValue(value: DateInputValue | DateInputValue[]): string {
+  const list = Array.isArray(value) ? value : [value]
+  return list.map((item) => (item instanceof Date ? item.toISOString() : String(item))).join(',')
+}
+
 function CalendarIcon({ className }: { className: string }): ReactNode {
   return (
     <svg className={className} viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -177,21 +326,80 @@ function ClearIcon(): ReactNode {
   )
 }
 
-function formatDisplayValue(value: string | string[], range: boolean, multiple: boolean): string {
-  if (Array.isArray(value)) {
-    if (value.length === 0) {
-      return ''
-    }
-    if (range) {
-      const sorted = [...value].sort()
-      return sorted.length === 2 ? `${sorted[0]} ~ ${sorted[1]}` : (sorted[0] ?? '')
-    }
-    if (multiple) {
-      return value.join(', ')
-    }
-    return value[0] ?? ''
-  }
-  return value
+interface TimeSelectGroupProps {
+  labelPrefix: string
+  parts: DateTimeParts
+  useSeconds: boolean
+  disabled: boolean
+  selectClassName: string
+  groupClassName: string
+  separatorClassName: string
+  onChange: (next: DateTimeParts) => void
+}
+
+function TimeSelectGroup({
+  labelPrefix,
+  parts,
+  useSeconds,
+  disabled,
+  selectClassName,
+  groupClassName,
+  separatorClassName,
+  onChange,
+}: TimeSelectGroupProps): ReactNode {
+  return (
+    <div className={groupClassName}>
+      <select
+        aria-label={`${labelPrefix} hour`}
+        disabled={disabled}
+        value={parts.hour}
+        onChange={(event) => onChange({ ...parts, hour: Number(event.target.value) })}
+        className={selectClassName}
+      >
+        {HOURS.map((h) => (
+          <option key={h} value={h}>
+            {pad2(h)}
+          </option>
+        ))}
+      </select>
+      <span className={separatorClassName} aria-hidden="true">
+        :
+      </span>
+      <select
+        aria-label={`${labelPrefix} minute`}
+        disabled={disabled}
+        value={parts.minute}
+        onChange={(event) => onChange({ ...parts, minute: Number(event.target.value) })}
+        className={selectClassName}
+      >
+        {MINUTES_OR_SECONDS.map((m) => (
+          <option key={m} value={m}>
+            {pad2(m)}
+          </option>
+        ))}
+      </select>
+      {useSeconds && (
+        <>
+          <span className={separatorClassName} aria-hidden="true">
+            :
+          </span>
+          <select
+            aria-label={`${labelPrefix} second`}
+            disabled={disabled}
+            value={parts.second}
+            onChange={(event) => onChange({ ...parts, second: Number(event.target.value) })}
+            className={selectClassName}
+          >
+            {MINUTES_OR_SECONDS.map((s) => (
+              <option key={s} value={s}>
+                {pad2(s)}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
+    </div>
+  )
 }
 
 export function DateInput({
@@ -211,6 +419,8 @@ export function DateInput({
   readOnly = false,
   required = false,
   type = 'date',
+  valueFormat,
+  useSeconds = true,
   range = false,
   multiple = false,
   min,
@@ -228,8 +438,12 @@ export function DateInput({
   const generatedId = useId()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const formContext = useFormContext()
-  const isArrayMode = multiple || range
-  const [rawValue, setRawValue] = useControllableState<string | string[]>({
+  const isDatetime = type === 'datetime'
+  const isMultiple = multiple && !isDatetime
+  const isArrayMode = isMultiple || range
+  const pickerType: DatePickerType = isDatetime ? 'date' : type
+
+  const [rawValue, setRawValue] = useControllableState<DateInputValue | DateInputValue[]>({
     value,
     defaultValue: defaultValue ?? (isArrayMode ? [] : ''),
     onChange: onValueChange,
@@ -246,12 +460,45 @@ export function DateInput({
     errorMessage !== false &&
     errorMessage !== ''
   const hasLabel = label !== undefined && label !== null && label !== false && label !== ''
-  const displayText = formatDisplayValue(rawValue, range, multiple)
+
+  const parsedPartsList: DateTimeParts[] = Array.isArray(rawValue)
+    ? rawValue.map(parseDateTimeParts).filter((item): item is DateTimeParts => item !== null)
+    : (() => {
+        const single = parseDateTimeParts(rawValue)
+        return single ? [single] : []
+      })()
+
+  const pickerValue: string | string[] = isArrayMode
+    ? parsedPartsList.map((parts) => formatPickerString(parts, pickerType))
+    : parsedPartsList[0]
+      ? formatPickerString(parsedPartsList[0], pickerType)
+      : ''
+
+  const pickerMin = isDatetime && min ? min.split(/[T ]/)[0] : min
+  const pickerMax = isDatetime && max ? max.split(/[T ]/)[0] : max
+
+  const displayText = (() => {
+    if (parsedPartsList.length === 0) {
+      return ''
+    }
+    if (isArrayMode) {
+      if (range) {
+        const sorted = [...parsedPartsList].sort(
+          (a, b) => partsToDate(a).getTime() - partsToDate(b).getTime(),
+        )
+        const formatted = sorted.map((p) => formatDisplayString(p, type, useSeconds))
+        return formatted.length === 2 ? `${formatted[0]} ~ ${formatted[1]}` : (formatted[0] ?? '')
+      }
+      return parsedPartsList.map((p) => formatDisplayString(p, type, useSeconds)).join(', ')
+    }
+    return formatDisplayString(parsedPartsList[0], type, useSeconds)
+  })()
+
   const hasValue = displayText.length > 0
   const isFloating = hasLabel && (isOpen || isFocused || hasValue)
   const hidePlaceholder = hasLabel && !isFloating && !hasValue
   const showClearButton = clearable && hasValue && !isDisabled && !isReadOnly
-  const shouldCloseOnSelect = closeOnSelect ?? !multiple
+  const shouldCloseOnSelect = closeOnSelect ?? (!isMultiple && !isDatetime)
   const styles = getDateInputStyles(size)
 
   function setTriggerRef(node: HTMLButtonElement | null): void {
@@ -280,20 +527,76 @@ export function DateInput({
     onClear?.()
   }
 
-  function handlePickerChange(nextValue: string | string[]): void {
-    setRawValue(nextValue)
-    if (!shouldCloseOnSelect) {
+  function emitPartsList(nextList: DateTimeParts[]): void {
+    if (isArrayMode) {
+      setRawValue(nextList.map((p) => toExternalValue(p, type, valueFormat, useSeconds)))
       return
     }
-    if (range) {
-      if (Array.isArray(nextValue) && nextValue.length === 2) {
+    const first = nextList[0]
+    setRawValue(first ? toExternalValue(first, type, valueFormat, useSeconds) : '')
+  }
+
+  function handlePickerChange(nextValue: string | string[]): void {
+    if (Array.isArray(nextValue)) {
+      const nextParts = nextValue
+        .map((dateStr, index) => {
+          const parsed = parseDateTimeParts(dateStr)
+          if (!parsed) {
+            return null
+          }
+          const existing = parsedPartsList[index]
+          return isDatetime && existing
+            ? {
+                ...parsed,
+                hour: existing.hour,
+                minute: existing.minute,
+                second: existing.second,
+              }
+            : parsed
+        })
+        .filter((item): item is DateTimeParts => item !== null)
+      emitPartsList(nextParts)
+
+      if (shouldCloseOnSelect && range && nextParts.length === 2) {
         setIsOpen(false)
       }
       return
     }
-    if (!multiple) {
+
+    const parsed = parseDateTimeParts(nextValue)
+    if (!parsed) {
+      setRawValue('')
+      return
+    }
+    const existing = parsedPartsList[0]
+    const merged: DateTimeParts =
+      isDatetime && existing
+        ? {
+            ...parsed,
+            hour: existing.hour,
+            minute: existing.minute,
+            second: existing.second,
+          }
+        : parsed
+    emitPartsList([merged])
+
+    if (shouldCloseOnSelect && !isMultiple) {
       setIsOpen(false)
     }
+  }
+
+  function handleSingleTimeChange(next: DateTimeParts): void {
+    emitPartsList([next])
+  }
+
+  function handleRangeTimeChange(index: 0 | 1, next: DateTimeParts): void {
+    if (parsedPartsList.length < 2) {
+      return
+    }
+    const updated: DateTimeParts[] = [...parsedPartsList]
+    updated[index] = next
+    updated.sort((a, b) => partsToDate(a).getTime() - partsToDate(b).getTime())
+    emitPartsList(updated)
   }
 
   const clearButtonNode = showClearButton ? (
@@ -313,6 +616,51 @@ export function DateInput({
   ) : (
     trailingIcon
   )
+
+  const datetimeActionsNode = isDatetime ? (
+    <div className={styles.datetimePanel}>
+      {range ? (
+        <div className={styles.datetimeRangeRow}>
+          <TimeSelectGroup
+            labelPrefix="Start"
+            parts={parsedPartsList[0] ?? getDefaultTodayParts()}
+            useSeconds={useSeconds}
+            disabled={isDisabled || isReadOnly || parsedPartsList.length < 2}
+            selectClassName={styles.timeSelect}
+            groupClassName={styles.timeGroup}
+            separatorClassName={styles.timeSeparator}
+            onChange={(next) => handleRangeTimeChange(0, next)}
+          />
+          <span className={styles.rangeArrow} aria-hidden="true">
+            →
+          </span>
+          <TimeSelectGroup
+            labelPrefix="End"
+            parts={parsedPartsList[1] ?? getDefaultTodayParts()}
+            useSeconds={useSeconds}
+            disabled={isDisabled || isReadOnly || parsedPartsList.length < 2}
+            selectClassName={styles.timeSelect}
+            groupClassName={styles.timeGroup}
+            separatorClassName={styles.timeSeparator}
+            onChange={(next) => handleRangeTimeChange(1, next)}
+          />
+        </div>
+      ) : (
+        <div className={styles.datetimeRow}>
+          <TimeSelectGroup
+            labelPrefix="Time"
+            parts={parsedPartsList[0] ?? getDefaultTodayParts()}
+            useSeconds={useSeconds}
+            disabled={isDisabled || isReadOnly}
+            selectClassName={styles.timeSelect}
+            groupClassName={styles.timeGroup}
+            separatorClassName={styles.timeSeparator}
+            onChange={handleSingleTimeChange}
+          />
+        </div>
+      )}
+    </div>
+  ) : undefined
 
   return (
     <BasePopover.Root
@@ -367,29 +715,29 @@ export function DateInput({
             {hasValue ? displayText : placeholder}
           </span>
         </BasePopover.Trigger>
-        {name && (
-          <input
-            type="hidden"
-            name={name}
-            value={Array.isArray(rawValue) ? rawValue.join(',') : rawValue}
-          />
-        )}
+        {name && <input type="hidden" name={name} value={serializeHiddenValue(rawValue)} />}
       </FieldDecorator>
 
       <BasePopover.Portal>
         <BasePopover.Positioner sideOffset={6} align="start" className={styles.positioner}>
-          <BasePopover.Popup className={cn(styles.popup, classNames?.popup)}>
+          <BasePopover.Popup
+            data-type={type}
+            data-value-format={valueFormat}
+            className={cn(styles.popup, classNames?.popup)}
+          >
             <DatePicker
-              type={type}
-              value={rawValue}
+              type={pickerType}
+              value={pickerValue}
               onValueChange={handlePickerChange}
               range={range}
-              multiple={multiple}
-              min={min}
-              max={max}
+              multiple={isMultiple}
+              min={pickerMin}
+              max={pickerMax}
               allowedDates={allowedDates}
               firstDayOfWeek={firstDayOfWeek}
+              showTitle={!isDatetime}
               elevation={false}
+              actions={datetimeActionsNode}
             />
           </BasePopover.Popup>
         </BasePopover.Positioner>

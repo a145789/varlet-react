@@ -16,6 +16,13 @@ Use `getShow` to control when the suggestions popup opens (for example, after ty
 ```tsx file="../../../demos/auto-complete/custom-trigger.tsx"
 ```
 
+## Menu Radius & ReadOnly
+
+Use `menuRadius="normal"` (`4px`) or `menuRadius="large"` (`12px`) to control the suggestions popup corner radius:
+
+```tsx file="../../../demos/auto-complete/menu-radius.tsx"
+```
+
 ## API
 
 ### AutoComplete Props
@@ -30,6 +37,7 @@ Use `getShow` to control when the suggestions popup opens (for example, after ty
 | `getShow` | Predicate controlling popup visibility | `(value: string) => boolean` | - |
 | `filter` | Filtering strategy | `boolean \| ((option: AutoCompleteOption, query: string) => boolean)` | `true` |
 | `openOnInputClick` | Open popup when clicking input | `boolean` | `true` |
+| `menuRadius` | Suggestions popup corner radius (`'normal'`: `4px`, `'large'`: `12px`) | `'normal' \| 'large'` | `'normal'` |
 | `variant` | Visual variant | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
 | `size` | Size preset | `'small' \| 'normal'` | `'normal'` |
 | `label` | Floating label | `ReactNode` | - |

@@ -3,9 +3,9 @@ import { useState } from 'react'
 import type { ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { getSliderStyles } from './slider.styles'
-import type { SliderColor, SliderLabelVisible } from './slider.styles'
+import type { SliderColor, SliderDirection, SliderLabelVisible } from './slider.styles'
 
-export type { SliderColor, SliderLabelVisible }
+export type { SliderColor, SliderDirection, SliderLabelVisible }
 
 export interface SliderClassNames {
   /**
@@ -72,6 +72,11 @@ export interface SliderProps {
    */
   color?: SliderColor
   /**
+   * Layout direction of the slider track.
+   * @default 'horizontal'
+   */
+  direction?: SliderDirection
+  /**
    * Whether the slider ignores user interaction.
    * @default false
    */
@@ -124,6 +129,7 @@ export function Slider({
   max = 100,
   step = 1,
   color = 'primary',
+  direction = 'horizontal',
   disabled = false,
   readOnly = false,
   labelVisible = 'normal',
@@ -136,7 +142,7 @@ export function Slider({
 }: SliderProps): ReactNode {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
-  const styles = getSliderStyles({ color })
+  const styles = getSliderStyles({ color, direction })
   const sourceValue = value ?? defaultValue
   const thumbCount = Array.isArray(sourceValue) ? sourceValue.length : 1
 
@@ -145,6 +151,7 @@ export function Slider({
       ref={ref}
       value={value}
       defaultValue={defaultValue}
+      orientation={direction}
       onValueChange={(nextValue, eventDetails) => {
         if (disabled || readOnly) {
           eventDetails.cancel()
@@ -164,6 +171,7 @@ export function Slider({
       disabled={disabled}
       name={name}
       aria-readonly={readOnly || undefined}
+      data-direction={direction}
       data-readonly={readOnly ? '' : undefined}
       className={cn(styles.root, classNames?.root, className)}
     >

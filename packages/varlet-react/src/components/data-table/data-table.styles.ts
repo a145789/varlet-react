@@ -2,6 +2,7 @@ import { tv } from 'tailwind-variants'
 
 export type DataTableAlign = 'left' | 'center' | 'right'
 export type DataTableSize = 'small' | 'normal' | 'large'
+export type DataTableTableLayout = 'auto' | 'fixed'
 
 const dataTableTv = tv({
   slots: {
@@ -16,6 +17,7 @@ const dataTableTv = tv({
     sortButton:
       'inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-inherit text-inherit hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary',
     sortIcons: 'inline-flex flex-col items-center leading-none',
+    sortPriority: 'ml-0.5 text-[10px] font-semibold leading-none text-primary',
     body: 'divide-y divide-outline/40',
     row: 'transition-colors duration-150',
     cell: 'text-on-surface',
@@ -27,6 +29,14 @@ const dataTableTv = tv({
       'flex items-center justify-end border-t border-outline/40 bg-surface-container-low px-4 py-2.5',
   },
   variants: {
+    tableLayout: {
+      auto: {
+        table: 'table-auto',
+      },
+      fixed: {
+        table: 'table-fixed',
+      },
+    },
     size: {
       small: {
         headerCell: 'px-3 py-2 text-xs',
@@ -75,6 +85,7 @@ const dataTableTv = tv({
     },
   },
   defaultVariants: {
+    tableLayout: 'auto',
     size: 'normal',
     bordered: false,
     fixedHeader: false,
@@ -106,6 +117,7 @@ export interface DataTableSlots {
   headerInner: string
   sortButton: string
   sortIcons: string
+  sortPriority: string
   body: string
   row: string
   cell: string
@@ -117,6 +129,7 @@ export interface DataTableSlots {
 
 export function getDataTableStyles(options: {
   size: DataTableSize
+  tableLayout: DataTableTableLayout
   bordered: boolean
   fixedHeader: boolean
   hoverable: boolean
@@ -134,6 +147,7 @@ export function getDataTableStyles(options: {
     headerInner: slots.headerInner(),
     sortButton: slots.sortButton(),
     sortIcons: slots.sortIcons(),
+    sortPriority: slots.sortPriority(),
     body: slots.body(),
     row: slots.row(),
     cell: slots.cell(),

@@ -16,6 +16,13 @@ Material Design 3 风格的缩略图网格文件上传组件，内置内联 SVG 
 ```tsx file="../../../demos/uploader/dropzone.tsx"
 ```
 
+## 外观变体、解析模式与状态
+
+支持 `standard`、`outlined`、`filled` 三种外观变体，通过 `resolveType` 选择文件解析策略（`'default'`、`'file'`、`'data-url'`），并展示上传状态、禁用/只读及自定义触发按钮：
+
+```tsx file="../../../demos/uploader/variants-and-states.tsx"
+```
+
 ## API
 
 ### Uploader Props
@@ -29,6 +36,8 @@ Material Design 3 风格的缩略图网格文件上传组件，内置内联 SVG 
 | `multiple` | 是否允许多选 | `boolean` | `false` |
 | `maxSize` | 单文件最大字节数 | `number` | - |
 | `maxLength` | 最大文件数量 | `number` | - |
+| `variant` | 外观变体 | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
+| `resolveType` | 文件解析模式（`'default'`、`'file'`、`'data-url'`） | `'default' \| 'file' \| 'data-url'` | `'default'` |
 | `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
 | `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
 | `preview` | 是否展示预览缩略图 | `boolean` | `true` |

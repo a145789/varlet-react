@@ -15,9 +15,9 @@ import { FieldDecorator } from '../field-decorator'
 import type { FieldDecoratorLabelRenderProps } from '../field-decorator'
 import { useFormContext } from '../form/form-context'
 import { getSelectStyles } from './select.styles'
-import type { SelectSize, SelectVariant } from './select.styles'
+import type { SelectMenuRadius, SelectSize, SelectTextAlign, SelectVariant } from './select.styles'
 
-export type { SelectSize, SelectVariant }
+export type { SelectMenuRadius, SelectSize, SelectTextAlign, SelectVariant }
 
 export interface SelectOption {
   /**
@@ -94,10 +94,22 @@ export interface SelectProps {
    */
   chip?: boolean
   /**
+   * Corner radius preset for the dropdown popup menu (`'normal'`: `4px`, `'large'`: `12px`).
+   * Takes precedence over `largeRadius` when provided.
+   * @default 'normal'
+   */
+  menuRadius?: SelectMenuRadius
+  /**
    * Uses a larger MD3 corner radius (`16px`) for the dropdown popup menu instead of `4px`.
+   * Preserved for backward compatibility; prefer `menuRadius`.
    * @default false
    */
   largeRadius?: boolean
+  /**
+   * Horizontal text alignment of the selected value and option labels.
+   * @default 'left'
+   */
+  textAlign?: SelectTextAlign
   /**
    * Material Design 3 trigger visual style.
    * @default 'standard'
@@ -185,6 +197,11 @@ export interface SelectTriggerProps extends BaseSelectTriggerProps {
    * @default 'normal'
    */
   size?: SelectSize
+  /**
+   * Horizontal text alignment inside the trigger button.
+   * @default 'left'
+   */
+  textAlign?: SelectTextAlign
 }
 
 export interface SelectPositionerProps extends BaseSelectPositionerProps {
@@ -196,6 +213,12 @@ export interface SelectPositionerProps extends BaseSelectPositionerProps {
 }
 
 export interface SelectPopupProps extends BaseSelectPopupProps {
+  /**
+   * Corner radius preset for the dropdown popup menu (`'normal'`: `4px`, `'large'`: `12px`).
+   * Takes precedence over `largeRadius` when provided.
+   * @default 'normal'
+   */
+  menuRadius?: SelectMenuRadius
   /**
    * Uses a larger MD3 corner radius (`16px`) for the dropdown popup menu instead of `4px`.
    * @default false
@@ -209,6 +232,11 @@ export interface SelectOptionProps extends BaseSelectItemProps {
    * @default false
    */
   checkbox?: boolean
+  /**
+   * Horizontal text alignment of the option label.
+   * @default 'left'
+   */
+  textAlign?: SelectTextAlign
 }
 
 function ChevronDownIcon(): ReactNode {
@@ -272,14 +300,16 @@ function mergeRefs<T extends HTMLElement>(
 function SelectTrigger({
   variant = 'standard',
   size = 'normal',
+  textAlign = 'left',
   className,
   children,
   ...rest
 }: SelectTriggerProps): ReactNode {
-  const styles = getSelectStyles({ variant, size })
+  const styles = getSelectStyles({ variant, size, textAlign })
   return (
     <BaseSelect.Trigger
       {...rest}
+      data-align={textAlign}
       className={(state) =>
         cn(styles.trigger, typeof className === 'function' ? className(state) : className)
       }
@@ -311,11 +341,17 @@ function SelectPositioner({
   )
 }
 
-function SelectPopup({ largeRadius = false, className, ...rest }: SelectPopupProps): ReactNode {
-  const styles = getSelectStyles({ largeRadius })
+function SelectPopup({
+  menuRadius,
+  largeRadius = false,
+  className,
+  ...rest
+}: SelectPopupProps): ReactNode {
+  const styles = getSelectStyles({ menuRadius, largeRadius })
   return (
     <BaseSelect.Popup
       {...rest}
+      data-menu-radius={menuRadius ?? (largeRadius ? 'large' : 'normal')}
       className={(state) =>
         cn(styles.popup, typeof className === 'function' ? className(state) : className)
       }
@@ -325,13 +361,14 @@ function SelectPopup({ largeRadius = false, className, ...rest }: SelectPopupPro
 
 function SelectOptionItem({
   checkbox = false,
+  textAlign = 'left',
   disabled,
   className,
   children,
   ref,
   ...rest
 }: SelectOptionProps): ReactNode {
-  const styles = getSelectStyles()
+  const styles = getSelectStyles({ textAlign })
   const rippleRef = useRipple({ disabled: Boolean(disabled) })
   return (
     <BaseSelect.Item
@@ -364,7 +401,9 @@ function SelectFlat({
   onValueChange,
   multiple = false,
   chip = false,
+  menuRadius,
   largeRadius = false,
+  textAlign = 'left',
   variant = 'standard',
   size = 'normal',
   label,
@@ -404,7 +443,7 @@ function SelectFlat({
     errorMessage !== ''
   const hasLabel = label !== undefined && label !== null && label !== false && label !== ''
   const resolvedEmptyText = emptyText ?? locale.selectEmptyText
-  const styles = getSelectStyles({ variant, size, largeRadius })
+  const styles = getSelectStyles({ variant, size, menuRadius, largeRadius, textAlign })
 
   const selectedMultiple: string[] = Array.isArray(rawValue) ? rawValue : rawValue ? [rawValue] : []
   const selectedSingle = typeof rawValue === 'string' ? rawValue : (rawValue[0] ?? '')
@@ -527,7 +566,10 @@ function SelectFlat({
         alignItemWithTrigger={false}
         className={styles.positioner}
       >
-        <BaseSelect.Popup className={cn(styles.popup, classNames?.popup)}>
+        <BaseSelect.Popup
+          data-menu-radius={menuRadius ?? (largeRadius ? 'large' : 'normal')}
+          className={cn(styles.popup, classNames?.popup)}
+        >
           <BaseSelect.List className={styles.list}>
             {children !== undefined ? (
               children
@@ -538,6 +580,7 @@ function SelectFlat({
                   value={option.value}
                   disabled={option.disabled}
                   checkbox={multiple}
+                  textAlign={textAlign}
                   className={classNames?.option}
                 >
                   {option.label}
@@ -594,6 +637,7 @@ function SelectFlat({
     >
       <BaseSelect.Trigger
         ref={setTriggerRef}
+        data-align={textAlign}
         data-invalid={hasError ? '' : undefined}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}

@@ -270,4 +270,47 @@ describe('Select', () => {
     )
     expect(screen.getByRole('combobox', { name: 'Filled Compound' })).toBeInTheDocument()
   })
+
+  it('supports menuRadius normal (4px) and large (12px) plus textAlign', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(
+      <Select
+        label="Align"
+        menuRadius="large"
+        textAlign="center"
+        defaultValue="apple"
+        options={OPTIONS}
+        classNames={{ popup: 'radius-popup' }}
+      />,
+    )
+
+    const trigger = screen.getByRole('combobox')
+    expect(trigger).toHaveAttribute('data-align', 'center')
+    expect(trigger).toHaveClass('text-center')
+
+    await user.click(trigger)
+    await waitFor(() => {
+      const popup = document.querySelector('.radius-popup')
+      expect(popup).toHaveAttribute('data-menu-radius', 'large')
+      expect(popup).toHaveClass('rounded-[12px]')
+    })
+
+    rerender(
+      <Select
+        label="Align"
+        menuRadius="normal"
+        textAlign="right"
+        defaultValue="apple"
+        options={OPTIONS}
+        classNames={{ popup: 'radius-popup' }}
+      />,
+    )
+    expect(screen.getByRole('combobox')).toHaveAttribute('data-align', 'right')
+    expect(screen.getByRole('combobox')).toHaveClass('text-right')
+    const popup = document.querySelector('.radius-popup')
+    if (popup) {
+      expect(popup).toHaveAttribute('data-menu-radius', 'normal')
+      expect(popup).toHaveClass('rounded-[4px]')
+    }
+  })
 })

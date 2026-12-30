@@ -6,9 +6,13 @@ import { cn } from '../../utils/cn'
 import { FieldDecorator } from '../field-decorator'
 import { useFormContext } from '../form/form-context'
 import { getAutoCompleteStyles } from './auto-complete.styles'
-import type { AutoCompleteSize, AutoCompleteVariant } from './auto-complete.styles'
+import type {
+  AutoCompleteMenuRadius,
+  AutoCompleteSize,
+  AutoCompleteVariant,
+} from './auto-complete.styles'
 
-export type { AutoCompleteSize, AutoCompleteVariant }
+export type { AutoCompleteMenuRadius, AutoCompleteSize, AutoCompleteVariant }
 
 export interface AutoCompleteOption {
   /**
@@ -100,6 +104,11 @@ export interface AutoCompleteProps {
    * @default true
    */
   openOnInputClick?: boolean
+  /**
+   * Corner radius preset for the suggestions popup menu (`'normal'`: `4px`, `'large'`: `12px`).
+   * @default 'normal'
+   */
+  menuRadius?: AutoCompleteMenuRadius
   /**
    * Material Design 3 input visual style.
    * @default 'standard'
@@ -212,6 +221,7 @@ export function AutoComplete({
   getShow,
   filter = true,
   openOnInputClick = true,
+  menuRadius = 'normal',
   variant = 'standard',
   size = 'normal',
   label,
@@ -275,7 +285,7 @@ export function AutoComplete({
   const effectiveOpen =
     !isDisabled && !isReadOnly && canShowByPredicate && hasPopupContent && isOpen
 
-  const styles = getAutoCompleteStyles({ size, hidePlaceholder })
+  const styles = getAutoCompleteStyles({ size, menuRadius, hidePlaceholder })
 
   function setInputRef(node: HTMLInputElement | null): void {
     inputRef.current = node
@@ -390,7 +400,10 @@ export function AutoComplete({
 
       <BaseAutocomplete.Portal>
         <BaseAutocomplete.Positioner sideOffset={4} className={styles.positioner}>
-          <BaseAutocomplete.Popup className={cn(styles.popup, classNames?.popup)}>
+          <BaseAutocomplete.Popup
+            data-menu-radius={menuRadius}
+            className={cn(styles.popup, classNames?.popup)}
+          >
             {hasEmptyText && (
               <BaseAutocomplete.Empty className={styles.empty}>{emptyText}</BaseAutocomplete.Empty>
             )}

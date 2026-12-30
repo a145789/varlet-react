@@ -7,6 +7,27 @@ An MD3 data table supporting typed columns, sorting, multi-row checkbox selectio
 ```tsx file="../../../demos/data-table/basic.tsx"
 ```
 
+## Sorting & Alignment
+
+Use `sortMode="single"` (default) or `sortMode="multiple"` with `sorters` / `onSortersChange` for multi-column sorting and priority badges, alongside per-column `align`:
+
+```tsx file="../../../demos/data-table/sorting.tsx"
+```
+
+## Table Layout & Fixed Columns
+
+Control column sizing with `tableLayout="auto" | "fixed"`, pin the header with `fixedHeader` / `height`, and pin columns horizontally using `column.fixed`:
+
+```tsx file="../../../demos/data-table/layout-and-fixed.tsx"
+```
+
+## Loading, Empty & Sizes
+
+Display a translucent loading overlay, custom empty state content, density presets, and striped rows:
+
+```tsx file="../../../demos/data-table/states.tsx"
+```
+
 ## API
 
 ### DataTable Props
@@ -22,7 +43,12 @@ An MD3 data table supporting typed columns, sorting, multi-row checkbox selectio
 | `onSelectedRowKeysChange` | Fired when selection changes | `(keys: (string \| number)[], rows: T[]) => void` | - |
 | `sort` | Controlled sort state | `DataTableSortState \| null` | - |
 | `defaultSort` | Initial uncontrolled sort state | `DataTableSortState \| null` | `null` |
-| `onSortChange` | Fired when sorting changes | `(sort: DataTableSortState \| null) => void` | - |
+| `onSortChange` | Fired when primary sorting changes | `(sort: DataTableSortState \| null) => void` | - |
+| `sorters` | Controlled multi-sort priority array | `readonly DataTableSortState[]` | - |
+| `defaultSorters` | Initial uncontrolled sorters array | `readonly DataTableSortState[]` | `[]` |
+| `onSortersChange` | Fired when active sorters change | `(sorters: DataTableSortState[]) => void` | - |
+| `sortMode` | Single or multi-column sorting mode | `'single' \| 'multiple'` | `'single'` |
+| `tableLayout` | CSS table layout algorithm | `'auto' \| 'fixed'` | `'auto'` |
 | `remote` | Disable client-side sorting | `boolean` | `false` |
 | `fixedHeader` | Stick header row while scrolling | `boolean` | `false` |
 | `height` | Max height of scroll wrapper | `string \| number` | - |

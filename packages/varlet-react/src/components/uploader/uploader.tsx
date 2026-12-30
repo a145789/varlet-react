@@ -5,6 +5,17 @@ import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { useFormContext } from '../form/form-context'
 import { getUploaderStyles } from './uploader.styles'
+import type { UploaderVariant } from './uploader.styles'
+
+export type { UploaderVariant }
+
+/**
+ * How selected files are resolved into `UploaderFile` preview fields.
+ * - `'default'`: synchronously attaches an object URL for preview
+ * - `'file'`: attaches only the raw `File` instance without generating `url`/`cover`
+ * - `'data-url'`: asynchronously reads each file as a Base64 data URL
+ */
+export type UploaderResolveType = 'default' | 'file' | 'data-url'
 
 export type UploaderFileState = 'loading' | 'success' | 'error'
 
@@ -105,6 +116,16 @@ export interface UploaderProps {
    * Maximum total number of files allowed.
    */
   maxLength?: number
+  /**
+   * Material Design 3 visual style for preview tiles and the upload trigger.
+   * @default 'standard'
+   */
+  variant?: UploaderVariant
+  /**
+   * Controls how selected browser `File` objects are resolved into `UploaderFile` entries.
+   * @default 'default'
+   */
+  resolveType?: UploaderResolveType
   /**
    * Disables file picking and removal. Also inherited from parent `<Form disabled>`.
    * @default false
@@ -290,6 +311,19 @@ function revokeObjectUrlSafe(url: string | undefined): void {
   URL.revokeObjectURL(url)
 }
 
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (typeof FileReader === 'undefined') {
+      resolve('')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '')
+    reader.onerror = () => reject(reader.error ?? new Error('Failed to read file'))
+    reader.readAsDataURL(file)
+  })
+}
+
 export function Uploader({
   files,
   defaultFiles = [],
@@ -298,6 +332,8 @@ export function Uploader({
   multiple = false,
   maxSize,
   maxLength,
+  variant = 'standard',
+  resolveType = 'default',
   disabled = false,
   readOnly = false,
   preview = true,
@@ -330,7 +366,7 @@ export function Uploader({
   const rippleRef = useRipple({ disabled: !isInteractive })
   const reachedMaxLength = maxLength !== undefined && currentFiles.length >= maxLength
   const showTrigger = !reachedMaxLength
-  const styles = getUploaderStyles()
+  const styles = getUploaderStyles({ variant })
 
   useEffect(() => {
     const ownedUrls = ownedUrlsRef.current
@@ -349,10 +385,10 @@ export function Uploader({
 
     const remaining =
       maxLength !== undefined ? Math.max(0, maxLength - currentFiles.length) : rawFiles.length
-    const accepted: UploaderFile[] = []
+    const validFiles: File[] = []
 
     for (const file of rawFiles) {
-      if (accepted.length >= remaining) {
+      if (validFiles.length >= remaining) {
         break
       }
 
@@ -367,25 +403,62 @@ export function Uploader({
         continue
       }
 
+      validFiles.push(file)
+    }
+
+    if (validFiles.length === 0) {
+      return
+    }
+
+    if (resolveType === 'data-url') {
+      void Promise.all(
+        validFiles.map(async (file): Promise<UploaderFile> => {
+          const dataUrl = await readFileAsDataUrl(file)
+          const isImage = file.type.startsWith('image/') || IMAGE_EXT_RE.test(file.name)
+          return {
+            id: createUploaderId(),
+            file,
+            name: file.name,
+            url: dataUrl || undefined,
+            cover: isImage && dataUrl ? dataUrl : undefined,
+            type: file.type,
+          }
+        }),
+      ).then((accepted) => {
+        const nextFiles = [...currentFiles, ...accepted]
+        setFiles(nextFiles)
+        onAfterRead?.(accepted)
+      })
+      return
+    }
+
+    const accepted: UploaderFile[] = validFiles.map((file) => {
+      if (resolveType === 'file') {
+        return {
+          id: createUploaderId(),
+          file,
+          name: file.name,
+          type: file.type,
+        }
+      }
+
       const objectUrl = createObjectUrlSafe(file)
       if (objectUrl) {
         ownedUrlsRef.current.add(objectUrl)
       }
 
-      accepted.push({
+      return {
         id: createUploaderId(),
         file,
         name: file.name,
         url: objectUrl,
         type: file.type,
-      })
-    }
+      }
+    })
 
-    if (accepted.length > 0) {
-      const nextFiles = [...currentFiles, ...accepted]
-      setFiles(nextFiles)
-      onAfterRead?.(accepted)
-    }
+    const nextFiles = [...currentFiles, ...accepted]
+    setFiles(nextFiles)
+    onAfterRead?.(accepted)
   }
 
   function handleInputChange(event: ChangeEvent<HTMLInputElement>): void {
@@ -470,6 +543,7 @@ export function Uploader({
   return (
     <div
       ref={ref}
+      data-variant={variant}
       data-disabled={isDisabled ? '' : undefined}
       data-readonly={isReadOnly ? '' : undefined}
       className={cn(styles.root, classNames?.root, className)}

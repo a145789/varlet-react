@@ -93,4 +93,72 @@ describe('DataTable', () => {
     )
     expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
   })
+
+  it('supports tableLayout auto and fixed plus fixed left/right columns', () => {
+    const fixedColumns: DataTableColumn<UserRow>[] = [
+      { key: 'name', title: 'Name', fixed: 'left', width: 120 },
+      { key: 'age', title: 'Age', fixed: 'right', width: 80 },
+    ]
+    const { container, rerender } = render(
+      <DataTable columns={fixedColumns} data={DATA} tableLayout="fixed" />,
+    )
+
+    expect(container.firstChild).toHaveAttribute('data-table-layout', 'fixed')
+    expect(container.querySelector('table')).toHaveClass('table-fixed')
+    const headerCells = screen.getAllByRole('columnheader')
+    expect(headerCells[0]).toHaveClass('sticky')
+    expect(headerCells[1]).toHaveClass('sticky')
+
+    rerender(<DataTable columns={fixedColumns} data={DATA} tableLayout="auto" />)
+    expect(container.firstChild).toHaveAttribute('data-table-layout', 'auto')
+    expect(container.querySelector('table')).toHaveClass('table-auto')
+  })
+
+  it('supports multiple sortMode preserving priority order', () => {
+    const multiData: UserRow[] = [
+      { id: 1, name: 'Bob', age: 30 },
+      { id: 2, name: 'Alice', age: 24 },
+      { id: 3, name: 'Alice', age: 32 },
+    ]
+    const onSortersChange = vi.fn()
+    render(
+      <DataTable
+        columns={COLUMNS}
+        data={multiData}
+        sortMode="multiple"
+        onSortersChange={onSortersChange}
+      />,
+    )
+
+    const nameBtn = screen.getByRole('button', { name: 'Name' })
+    const ageBtn = screen.getByRole('button', { name: 'Age' })
+
+    fireEvent.click(nameBtn)
+    expect(onSortersChange).toHaveBeenLastCalledWith([{ key: 'name', order: 'asc' }])
+
+    fireEvent.click(ageBtn)
+    expect(onSortersChange).toHaveBeenLastCalledWith([
+      { key: 'name', order: 'asc' },
+      { key: 'age', order: 'asc' },
+    ])
+
+    let rows = screen.getAllByRole('row')
+    expect(rows[1]).toHaveTextContent('Alice')
+    expect(rows[1]).toHaveTextContent('24 yrs')
+    expect(rows[2]).toHaveTextContent('Alice')
+    expect(rows[2]).toHaveTextContent('32 yrs')
+
+    fireEvent.click(ageBtn)
+    expect(onSortersChange).toHaveBeenLastCalledWith([
+      { key: 'name', order: 'asc' },
+      { key: 'age', order: 'desc' },
+    ])
+
+    rows = screen.getAllByRole('row')
+    expect(rows[1]).toHaveTextContent('32 yrs')
+    expect(rows[2]).toHaveTextContent('24 yrs')
+
+    fireEvent.click(ageBtn)
+    expect(onSortersChange).toHaveBeenLastCalledWith([{ key: 'name', order: 'asc' }])
+  })
 })

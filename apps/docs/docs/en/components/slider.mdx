@@ -23,6 +23,13 @@ Control bounds and increment via `min`, `max`, and `step`. Use `labelVisible` to
 ```tsx file="../../../demos/slider/step-and-label.tsx"
 ```
 
+## Vertical Direction
+
+Set `direction="vertical"` to render a vertical slider track in single or range mode (ensure the parent container defines an explicit height):
+
+```tsx file="../../../demos/slider/vertical.tsx"
+```
+
 ## Colors
 
 Supports all 5 MD3 semantic accent colors:
@@ -44,6 +51,7 @@ Supports all 5 MD3 semantic accent colors:
 | `max` | Maximum value | `number` | `100` |
 | `step` | Step increment | `number` | `1` |
 | `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `direction` | Layout orientation of the slider track | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `disabled` | Disable interaction | `boolean` | `false` |
 | `readOnly` | Prevent changes while focusable | `boolean` | `false` |
 | `labelVisible` | Value bubble visibility mode | `'never' \| 'normal' \| 'always'` | `'normal'` |
