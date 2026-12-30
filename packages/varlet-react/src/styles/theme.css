@@ -87,7 +87,11 @@
   --switch-classic-track-bg: var(--color-surface-container-low);
   --switch-classic-handle-bg: var(--color-surface-container-low);
   --switch-classic-track-border: color-mix(in oklab, var(--color-outline-variant) 60%, transparent);
-  --switch-classic-handle-border: color-mix(in oklab, var(--color-outline-variant) 40%, transparent);
+  --switch-classic-handle-border: color-mix(
+    in oklab,
+    var(--color-outline-variant) 40%,
+    transparent
+  );
 }
 
 [data-theme='dark'],
