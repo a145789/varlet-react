@@ -222,4 +222,33 @@ describe('Dialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     expect(await promise).toBe('confirm')
   })
+
+  it('applies width, style, dialogStyle, and overlayStyle props', () => {
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <Dialog
+          open
+          message="Sized dialog"
+          width={400}
+          style={{ padding: 8 }}
+          dialogStyle={{ padding: 12, backgroundColor: 'red' }}
+          overlayStyle={{ backgroundColor: 'blue' }}
+        />
+      </VarletProvider>,
+    )
+
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.style.width).toBe('400px')
+    expect(dialog.style.padding).toBe('12px')
+    expect(dialog.style.backgroundColor).toBe('red')
+    const backdrop = document.querySelector('.bg-black\\/60') as HTMLElement
+    expect(backdrop.style.backgroundColor).toBe('blue')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <Dialog open message="Sized dialog" width="50%" />
+      </VarletProvider>,
+    )
+    expect(screen.getByRole('dialog').style.width).toBe('50%')
+  })
 })

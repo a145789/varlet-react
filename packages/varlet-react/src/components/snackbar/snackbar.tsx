@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, Ref, TransitionEvent } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
+import { formatElevation } from '../../utils/style'
 import { Loading } from '../loading'
 import { getSnackbarStyles } from './snackbar.styles'
 import type { SnackbarPosition, SnackbarType } from './snackbar.styles'
@@ -61,6 +62,11 @@ export interface SnackbarProps {
    * Optional trailing action element (e.g., an Undo button or close trigger).
    */
   action?: ReactNode
+  /**
+   * Elevation shadow level (`0–24`) or boolean. `true` maps to level `4`.
+   * @default true
+   */
+  elevation?: boolean | number | string
   /**
    * Stacks the action below the content instead of placing it inline.
    * @default false
@@ -161,6 +167,7 @@ export function Snackbar({
   position = 'bottom',
   duration,
   action,
+  elevation = true,
   vertical = false,
   className,
   classNames,
@@ -222,6 +229,7 @@ export function Snackbar({
   }
 
   const styles = getSnackbarStyles(type, position, vertical)
+  const elevationClass = formatElevation(elevation, 4)
   const body = content ?? children
   const icon = renderTypeIcon(type, styles.icon)
 
@@ -245,7 +253,7 @@ export function Snackbar({
         data-position={position}
         data-vertical={vertical ? '' : undefined}
         onTransitionEnd={handleTransitionEnd}
-        className={cn(styles.root, classNames?.root, className)}
+        className={cn(styles.root, elevationClass, classNames?.root, className)}
       >
         <div className={cn(styles.content, classNames?.content)}>
           {icon}

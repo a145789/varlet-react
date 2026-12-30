@@ -73,6 +73,11 @@ export interface ProgressProps extends Omit<
    */
   size?: number
   /**
+   * Rotation angle in degrees applied to the circular progress indicator.
+   * @default 0
+   */
+  rotate?: number
+  /**
    * Whether to display the percentage label text.
    * @default false
    */
@@ -116,6 +121,7 @@ export function Progress({
   track = true,
   lineWidth = 4,
   size = 40,
+  rotate = 0,
   label = false,
   children,
   className,
@@ -172,6 +178,7 @@ export function Progress({
           width={size}
           height={size}
           viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
+          style={{ transform: `rotate(${rotate}deg)` }}
           aria-hidden="true"
         >
           {track && (

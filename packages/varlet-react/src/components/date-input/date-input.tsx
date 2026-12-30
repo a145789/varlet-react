@@ -133,6 +133,16 @@ export interface DateInputProps {
    */
   multiple?: boolean
   /**
+   * Separator inserted between formatted values in `multiple` mode.
+   * @default ', '
+   */
+  separator?: string
+  /**
+   * Separator inserted between start and end values in `range` mode.
+   * @default ' ~ '
+   */
+  rangeSeparator?: string
+  /**
    * Minimum selectable ISO string passed to `<DatePicker>`.
    */
   min?: string
@@ -423,6 +433,8 @@ export function DateInput({
   useSeconds = true,
   range = false,
   multiple = false,
+  separator = ', ',
+  rangeSeparator = ' ~ ',
   min,
   max,
   allowedDates,
@@ -487,9 +499,11 @@ export function DateInput({
           (a, b) => partsToDate(a).getTime() - partsToDate(b).getTime(),
         )
         const formatted = sorted.map((p) => formatDisplayString(p, type, useSeconds))
-        return formatted.length === 2 ? `${formatted[0]} ~ ${formatted[1]}` : (formatted[0] ?? '')
+        return formatted.length === 2
+          ? `${formatted[0]}${rangeSeparator}${formatted[1]}`
+          : (formatted[0] ?? '')
       }
-      return parsedPartsList.map((p) => formatDisplayString(p, type, useSeconds)).join(', ')
+      return parsedPartsList.map((p) => formatDisplayString(p, type, useSeconds)).join(separator)
     }
     return formatDisplayString(parsedPartsList[0], type, useSeconds)
   })()

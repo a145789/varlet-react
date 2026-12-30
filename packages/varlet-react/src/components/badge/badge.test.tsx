@@ -103,4 +103,17 @@ describe('Badge', () => {
 
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
   })
+
+  it('renders icon content when dot is false and value is empty', () => {
+    const { rerender } = render(<Badge icon={<span data-testid="badge-icon">★</span>} />)
+    expect(screen.getByTestId('badge-icon')).toBeInTheDocument()
+    expect(screen.getByTestId('badge-icon').parentElement?.parentElement).toHaveClass(
+      'p-1',
+      'min-w-0',
+    )
+
+    rerender(<Badge icon={<span data-testid="badge-icon">★</span>} value={3} />)
+    expect(screen.queryByTestId('badge-icon')).not.toBeInTheDocument()
+    expect(screen.getByText('3')).toBeInTheDocument()
+  })
 })

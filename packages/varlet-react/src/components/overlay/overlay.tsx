@@ -45,6 +45,15 @@ export interface OverlayProps extends Omit<
    */
   closeOnClick?: boolean
   /**
+   * Whether pressing the Escape key closes the overlay.
+   * @default true
+   */
+  closeOnKeyEscape?: boolean
+  /**
+   * Callback invoked when the Escape key is pressed while the overlay is open.
+   */
+  onKeyEscape?: () => void
+  /**
    * Content rendered inside the overlay. Clicks on content stop propagation to the backdrop.
    */
   children?: ReactNode
@@ -74,6 +83,8 @@ export function Overlay({
   zIndex = 1000,
   lockScroll = true,
   closeOnClick = true,
+  closeOnKeyEscape = true,
+  onKeyEscape,
   children,
   className,
   style,
@@ -114,6 +125,28 @@ export function Overlay({
       }
     }
   }, [open, lockScroll])
+
+  useEffect(() => {
+    if (!open || typeof window === 'undefined') {
+      return
+    }
+
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') {
+        return
+      }
+      onKeyEscape?.()
+      if (closeOnKeyEscape) {
+        event.preventDefault()
+        setOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open, closeOnKeyEscape, onKeyEscape, setOpen])
 
   useEffect(() => {
     if (open || !rendered || typeof window === 'undefined') {

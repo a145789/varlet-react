@@ -115,4 +115,27 @@ describe('DateInput', () => {
     expect(emitted.getMonth()).toBe(4)
     expect(emitted.getDate()).toBe(21)
   })
+
+  it('supports custom separator and rangeSeparator props', () => {
+    const { rerender } = render(
+      <DateInput
+        label="Trip"
+        range
+        rangeSeparator=" to "
+        defaultValue={['2025-05-01', '2025-05-08']}
+      />,
+    )
+    expect(screen.getByText('2025-05-01 to 2025-05-08')).toBeInTheDocument()
+
+    rerender(
+      <DateInput
+        key="multiple"
+        label="Days"
+        multiple
+        separator=" | "
+        defaultValue={['2025-05-01', '2025-05-03']}
+      />,
+    )
+    expect(screen.getByText('2025-05-01 | 2025-05-03')).toBeInTheDocument()
+  })
 })

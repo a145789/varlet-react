@@ -9,6 +9,7 @@ import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
 import { useButtonGroupContext } from '../button-group'
 import { Loading } from '../loading'
+import type { LoadingColor, LoadingSize } from '../loading'
 import { getButtonClasses } from './button.styles'
 import type { ButtonShape } from './button.styles'
 
@@ -59,6 +60,25 @@ export interface ButtonProps extends Omit<BaseButtonProps, 'className' | 'color'
    * @default 'circle'
    */
   loadingType?: ButtonLoadingType
+  /**
+   * Size preset passed to the internal `<Loading />` indicator.
+   * Defaults to `'mini'` when omitted.
+   */
+  loadingSize?: LoadingSize
+  /**
+   * Color passed to the internal `<Loading />` indicator.
+   * @default 'currentColor'
+   */
+  loadingColor?: LoadingColor
+  /**
+   * Radius passed to the internal `<Loading />` indicator.
+   */
+  loadingRadius?: number | string
+  /**
+   * Whether the button can receive keyboard focus. When `false`, `tabIndex` is set to `-1`.
+   * @default true
+   */
+  focusable?: boolean
   /**
    * Automatically activates the loading state when `onClick` returns a Promise,
    * clearing it once the Promise settles.
@@ -117,13 +137,26 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   )
 }
 
-function ButtonLoadingIndicator({ type }: { type: ButtonLoadingType }): ReactNode {
+interface ButtonLoadingIndicatorProps {
+  type: ButtonLoadingType
+  size: LoadingSize
+  color: LoadingColor
+  radius?: number | string
+}
+
+function ButtonLoadingIndicator({
+  type,
+  size,
+  color,
+  radius,
+}: ButtonLoadingIndicatorProps): ReactNode {
   if (type === 'circle' || type === 'wave') {
     return (
       <Loading
         type={type}
-        size="mini"
-        color="currentColor"
+        size={size}
+        color={color}
+        radius={radius}
         className="pointer-events-none gap-0"
         data-loading-type={type}
       />
@@ -237,7 +270,11 @@ export function Button({
   block = false,
   loading = false,
   loadingType = 'circle',
+  loadingSize,
+  loadingColor = 'currentColor',
+  loadingRadius,
   autoLoading = false,
+  focusable = true,
   background,
   textColor,
   ripple,
@@ -249,6 +286,7 @@ export function Button({
   className,
   onClick,
   children,
+  tabIndex,
   ref,
   ...rest
 }: ButtonProps): ReactNode {
@@ -326,6 +364,7 @@ export function Button({
       {...rest}
       ref={setButtonRef}
       disabled={isDisabled}
+      tabIndex={focusable ? tabIndex : -1}
       data-loading={isLoading ? '' : undefined}
       aria-busy={isLoading || undefined}
       style={mergedStyle}
@@ -349,7 +388,12 @@ export function Button({
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
           aria-hidden="true"
         >
-          <ButtonLoadingIndicator type={loadingType} />
+          <ButtonLoadingIndicator
+            type={loadingType}
+            size={loadingSize ?? 'mini'}
+            color={loadingColor}
+            radius={loadingRadius}
+          />
         </span>
       )}
       <span

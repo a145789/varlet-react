@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
+import { formatElevation } from '../../utils/style'
 import { getSwitchStyles } from './switch.styles'
 import type { SwitchColor, SwitchSize, SwitchVariant } from './switch.styles'
 
@@ -67,6 +68,19 @@ export interface SwitchProps {
    */
   inactiveColor?: string
   /**
+   * Custom CSS color applied when unchecked (Vue Varlet parity alias; `inactiveColor` takes precedence when both are set).
+   */
+  closeColor?: string
+  /**
+   * Elevation shadow level for the switch thumb (`true` maps to level `2`).
+   * @default true
+   */
+  buttonElevation?: boolean | number | string
+  /**
+   * Custom CSS color applied to the loading spinner inside the thumb.
+   */
+  loadingColor?: string
+  /**
    * Validation error message displayed below the switch with danger track and thumb styling.
    */
   errorMessage?: ReactNode
@@ -129,12 +143,13 @@ export interface SwitchProps {
   ref?: Ref<HTMLButtonElement>
 }
 
-function SwitchSpinner(): ReactNode {
+function SwitchSpinner({ color }: { color?: string }): ReactNode {
   return (
     <svg
       className="h-[75%] w-[75%] shrink-0 animate-[var-spin_0.75s_linear_infinite]"
       viewBox="0 0 24 24"
       fill="none"
+      style={color !== undefined ? { color } : undefined}
       aria-hidden="true"
     >
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" strokeOpacity="0.25" />
@@ -152,6 +167,9 @@ export function Switch({
   size = 'normal',
   activeColor,
   inactiveColor,
+  closeColor,
+  buttonElevation = true,
+  loadingColor,
   errorMessage,
   beforeChange,
   loading = false,
@@ -181,7 +199,12 @@ export function Switch({
     errorMessage !== ''
   const isLoading = loading || pending
   const isDisabled = disabled || isLoading
-  const rippleColor = hasError ? 'var(--color-danger)' : isChecked ? activeColor : inactiveColor
+  const resolvedInactiveColor = inactiveColor ?? closeColor
+  const rippleColor = hasError
+    ? 'var(--color-danger)'
+    : isChecked
+      ? activeColor
+      : resolvedInactiveColor
   const rippleRef = useRipple({
     disabled: isDisabled || readOnly,
     color: rippleColor,
@@ -194,6 +217,7 @@ export function Switch({
     loading: isLoading,
     error: hasError,
   })
+  const thumbElevationClass = formatElevation(buttonElevation, 2)
 
   const checkedAttr = isChecked ? '' : undefined
   const uncheckedAttr = isChecked ? undefined : ''
@@ -210,16 +234,16 @@ export function Switch({
         variant === 'classic'
           ? { backgroundColor: activeColor, borderColor: 'transparent' }
           : { color: activeColor }
-    } else if (!isChecked && inactiveColor) {
+    } else if (!isChecked && resolvedInactiveColor) {
       trackStyle =
         variant === 'classic'
-          ? { backgroundColor: inactiveColor, borderColor: 'transparent' }
-          : { borderColor: inactiveColor }
-      rippleStyle = { color: inactiveColor }
+          ? { backgroundColor: resolvedInactiveColor, borderColor: 'transparent' }
+          : { borderColor: resolvedInactiveColor }
+      rippleStyle = { color: resolvedInactiveColor }
       thumbStyle =
         variant === 'classic'
-          ? { backgroundColor: inactiveColor, borderColor: 'transparent' }
-          : { backgroundColor: inactiveColor }
+          ? { backgroundColor: resolvedInactiveColor, borderColor: 'transparent' }
+          : { backgroundColor: resolvedInactiveColor }
     }
   }
 
@@ -298,9 +322,9 @@ export function Switch({
         <BaseSwitch.Thumb
           data-invalid={hasError ? '' : undefined}
           style={thumbStyle}
-          className={cn(styles.thumb, classNames?.thumb)}
+          className={cn(styles.thumb, thumbElevationClass, classNames?.thumb)}
         >
-          {isLoading && <SwitchSpinner />}
+          {isLoading && <SwitchSpinner color={loadingColor} />}
         </BaseSwitch.Thumb>
       </span>
     </BaseSwitch.Root>

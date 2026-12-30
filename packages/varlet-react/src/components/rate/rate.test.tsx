@@ -77,4 +77,12 @@ describe('Rate', () => {
     fireEvent.keyDown(slider, { key: 'ArrowRight' })
     expect(onValueChange).not.toHaveBeenCalled()
   })
+
+  it('applies disabledColor to all icons when disabled', () => {
+    render(<Rate defaultValue={2} disabled disabledColor="#00aa00" />)
+    const slider = screen.getByRole('slider')
+    const icons = slider.querySelectorAll('svg')
+    expect(icons[0].parentElement?.style.color).toBe('#00aa00')
+    expect(icons[2].parentElement?.style.color).toBe('#00aa00')
+  })
 })

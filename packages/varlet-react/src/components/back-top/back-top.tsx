@@ -34,6 +34,10 @@ export interface BackTopProps extends Omit<HTMLAttributes<HTMLDivElement>, 'clas
    */
   elevation?: boolean | number
   /**
+   * Size (width and height) of the default circular button. Numbers are converted to `px`.
+   */
+  size?: number | string
+  /**
    * Custom scroll container target (CSS selector, element, `window`, or resolver function).
    */
   target?: BackTopTarget
@@ -128,6 +132,7 @@ export function BackTop({
   bottom = 24,
   duration = 300,
   elevation = true,
+  size,
   target,
   fixed = true,
   children,
@@ -232,6 +237,8 @@ export function BackTop({
 
   const styles = getBackTopStyles({ fixed, visible })
   const elevationClass = formatElevation(elevation, 3)
+  const sizeUnit = toSizeUnit(size)
+  const buttonStyle = sizeUnit !== undefined ? { width: sizeUnit, height: sizeUnit } : undefined
 
   return (
     <div
@@ -252,6 +259,7 @@ export function BackTop({
           type="button"
           aria-label="Back to top"
           tabIndex={visible ? 0 : -1}
+          style={buttonStyle}
           className={cn(styles.button, elevationClass)}
         >
           <ArrowUpSvg />

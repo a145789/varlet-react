@@ -1,6 +1,7 @@
-import type { HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
+import type { CSSProperties, HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
+import { formatElevation } from '../../utils/style'
 import { getChipClasses } from './chip.styles'
 import type { ChipColor, ChipSize, ChipVariant } from './chip.styles'
 
@@ -42,6 +43,15 @@ export interface ChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'classN
    * @default false
    */
   ripple?: boolean
+  /**
+   * Elevation shadow level (`0–24`) or boolean. `true` maps to level `1`.
+   * @default false
+   */
+  elevation?: boolean | number | string
+  /**
+   * Custom CSS text color applied to the chip root.
+   */
+  textColor?: string
   /**
    * Callback fired when the close button is clicked.
    */
@@ -95,6 +105,8 @@ export function Chip({
   block = false,
   closable = false,
   ripple = false,
+  elevation = false,
+  textColor,
   onClose,
   startIcon,
   endIcon,
@@ -102,12 +114,18 @@ export function Chip({
   onClick,
   children,
   className,
+  style,
   ref,
   ...rest
 }: ChipProps): ReactNode {
   const interactive = (ripple || onClick !== undefined) && !disabled
   const rippleRef = useRipple({ disabled: !interactive })
   const styles = getChipClasses({ variant, color, size, round, block, interactive, disabled })
+  const elevationClass = formatElevation(elevation, 1)
+  const mergedStyle: CSSProperties | undefined =
+    textColor !== undefined || style !== undefined
+      ? { ...style, ...(textColor !== undefined ? { color: textColor } : undefined) }
+      : undefined
 
   function setChipRef(node: HTMLSpanElement | null): () => void {
     const cleanupRipple = rippleRef(node)
@@ -145,7 +163,8 @@ export function Chip({
       onClick={disabled ? undefined : onClick}
       data-disabled={disabled ? '' : undefined}
       aria-disabled={disabled || undefined}
-      className={cn(styles.root, className)}
+      style={mergedStyle}
+      className={cn(styles.root, elevationClass, className)}
     >
       {startIcon}
       {children}

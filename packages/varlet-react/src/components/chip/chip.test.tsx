@@ -116,4 +116,23 @@ describe('Chip', () => {
 
     expect(ref.current).toBeInstanceOf(HTMLSpanElement)
   })
+
+  it('applies elevation and textColor props', () => {
+    const { rerender } = render(
+      <Chip elevation textColor="#ff0000">
+        Styled
+      </Chip>,
+    )
+    const chip = screen.getByText('Styled')
+    expect(chip).toHaveClass('var-elevation-1')
+    expect(chip.style.color).toBe('#ff0000')
+
+    rerender(
+      <Chip elevation={false} textColor="#00ff00">
+        Styled
+      </Chip>,
+    )
+    expect(chip).not.toHaveClass('var-elevation-1')
+    expect(chip.style.color).toBe('#00ff00')
+  })
 })

@@ -4,10 +4,11 @@ import type { Context, ReactElement, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
+import { formatElevation } from '../../utils/style'
 import { getMenuSelectStyles } from './menu-select.styles'
-import type { MenuSelectPlacement, MenuSelectSize } from './menu-select.styles'
+import type { MenuSelectPlacement, MenuSelectRadius, MenuSelectSize } from './menu-select.styles'
 
-export type { MenuSelectPlacement, MenuSelectSize }
+export type { MenuSelectPlacement, MenuSelectRadius, MenuSelectSize }
 
 export type MenuSelectValue = string | number
 
@@ -105,6 +106,16 @@ export interface MenuSelectProps {
    * @default 'normal'
    */
   size?: MenuSelectSize
+  /**
+   * Popup corner radius preset.
+   * @default 'normal'
+   */
+  radius?: MenuSelectRadius
+  /**
+   * Popup elevation shadow level (`true` maps to level `2`).
+   * @default true
+   */
+  elevation?: boolean | number | string
   /**
    * Disables opening the menu.
    * @default false
@@ -310,6 +321,8 @@ export function MenuSelect({
   sideOffset = 6,
   scrollable = false,
   size = 'normal',
+  radius = 'normal',
+  elevation = true,
   disabled = false,
   open: openProp,
   defaultOpen = false,
@@ -335,7 +348,8 @@ export function MenuSelect({
   )
   const resolvedCloseOnSelect = closeOnSelect ?? !multiple
   const { side, align } = resolvePlacement(placement)
-  const styles = getMenuSelectStyles(scrollable, size)
+  const styles = getMenuSelectStyles(scrollable, size, radius)
+  const elevationClass = formatElevation(elevation, 2)
 
   function selectOption(optionValue: MenuSelectValue): void {
     onSelect?.(optionValue)
@@ -376,7 +390,9 @@ export function MenuSelect({
           sideOffset={sideOffset}
           className={styles.positioner}
         >
-          <BaseMenu.Popup className={cn(styles.popup, classNames?.popup, className)}>
+          <BaseMenu.Popup
+            className={cn(styles.popup, elevationClass, classNames?.popup, className)}
+          >
             <MenuSelectContext value={contextValue}>
               {children !== undefined
                 ? children

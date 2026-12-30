@@ -87,6 +87,14 @@ export interface PickerProps {
    */
   cancelButtonText?: ReactNode
   /**
+   * Custom CSS text color applied to the confirm button.
+   */
+  confirmButtonTextColor?: string
+  /**
+   * Custom CSS text color applied to the cancel button.
+   */
+  cancelButtonTextColor?: string
+  /**
    * Whether to show the top toolbar with cancel/title/confirm controls.
    * @default true
    */
@@ -368,6 +376,8 @@ export function Picker({
   title,
   confirmButtonText,
   cancelButtonText,
+  confirmButtonTextColor,
+  cancelButtonTextColor,
   toolbar = true,
   optionHeight = 44,
   visibleOptionCount = 5,
@@ -431,11 +441,25 @@ export function Picker({
     <div ref={ref} className={cn(styles.root, elevationClass, classNames?.root, className)}>
       {toolbar && (
         <div className={cn(styles.toolbar, classNames?.toolbar)}>
-          <button type="button" onClick={handleCancel} className={styles.cancelButton}>
+          <button
+            type="button"
+            onClick={handleCancel}
+            style={
+              cancelButtonTextColor !== undefined ? { color: cancelButtonTextColor } : undefined
+            }
+            className={styles.cancelButton}
+          >
             {cancelButtonText ?? locale.pickerCancelButtonText}
           </button>
           <div className={styles.title}>{title ?? locale.pickerTitle}</div>
-          <button type="button" onClick={handleConfirm} className={styles.confirmButton}>
+          <button
+            type="button"
+            onClick={handleConfirm}
+            style={
+              confirmButtonTextColor !== undefined ? { color: confirmButtonTextColor } : undefined
+            }
+            className={styles.confirmButton}
+          >
             {confirmButtonText ?? locale.pickerConfirmButtonText}
           </button>
         </div>

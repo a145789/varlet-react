@@ -50,6 +50,11 @@ export interface ImageProps extends Omit<
    */
   fit?: ImageFit
   /**
+   * CSS `object-position` applied to the image.
+   * @default '50% 50%'
+   */
+  position?: string
+  /**
    * Defers image loading using native `loading="lazy"` and `useInView`.
    * @default false
    */
@@ -101,6 +106,7 @@ export function Image({
   height,
   radius,
   fit = 'fill',
+  position = '50% 50%',
   lazy = false,
   ripple = false,
   block = true,
@@ -187,6 +193,7 @@ export function Image({
           src={src}
           alt={alt}
           loading={lazy ? 'lazy' : undefined}
+          style={{ objectPosition: position }}
           onLoad={handleLoad}
           onError={handleError}
           className={cn(

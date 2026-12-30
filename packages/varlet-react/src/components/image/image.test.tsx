@@ -142,4 +142,11 @@ describe('Image', () => {
     fireEvent.pointerDown(root, { button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 })
     expect(root.querySelector('.var-ripple-wave')).toBeInTheDocument()
   })
+
+  it('applies object-position via the position prop', () => {
+    render(<Image src="https://example.com/position.png" alt="Positioned" position="top left" />)
+    expect(screen.getByRole('img', { name: 'Positioned' })).toHaveStyle({
+      objectPosition: 'top left',
+    })
+  })
 })

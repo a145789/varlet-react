@@ -71,5 +71,11 @@ describe('Skeleton', () => {
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toHaveAttribute('data-fullscreen', '')
     expect(ref.current).toHaveClass('fixed', 'inset-0', 'var-skeleton-shimmer')
+    expect(ref.current).toHaveStyle({ zIndex: '100' })
+  })
+
+  it('applies fullscreenZIndex to the fullscreen overlay', () => {
+    render(<Skeleton fullscreen fullscreenZIndex={200} />)
+    expect(screen.getByRole('status')).toHaveStyle({ zIndex: '200' })
   })
 })

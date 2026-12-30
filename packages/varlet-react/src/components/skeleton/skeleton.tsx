@@ -54,6 +54,11 @@ export interface SkeletonProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
    */
   fullscreen?: boolean
   /**
+   * `z-index` applied to the fullscreen overlay.
+   * @default 100
+   */
+  fullscreenZIndex?: number | string
+  /**
    * Enables the sweeping shimmer animation on placeholder shapes.
    * @default true
    */
@@ -83,9 +88,11 @@ export function Skeleton({
   rows = 3,
   rowsWidth,
   fullscreen = false,
+  fullscreenZIndex = 100,
   animated = true,
   children,
   className,
+  style,
   ref,
   ...rest
 }: SkeletonProps): ReactNode {
@@ -105,6 +112,7 @@ export function Skeleton({
         ref={ref}
         data-fullscreen=""
         data-animated={animated ? '' : undefined}
+        style={{ ...style, zIndex: fullscreenZIndex }}
         className={cn(styles.fullscreen, className)}
       />
     )
@@ -124,6 +132,7 @@ export function Skeleton({
       {...rest}
       ref={ref}
       data-animated={animated ? '' : undefined}
+      style={style}
       className={cn(styles.root, className)}
     >
       {card && (

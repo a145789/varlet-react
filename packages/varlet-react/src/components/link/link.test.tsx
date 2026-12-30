@@ -69,4 +69,22 @@ describe('Link', () => {
     fireEvent.click(link)
     expect(onClick).not.toHaveBeenCalled()
   })
+
+  it('applies textSize and textColor props', () => {
+    const { rerender } = render(
+      <Link textSize={18} textColor="#ff0000">
+        Styled Link
+      </Link>,
+    )
+    const link = screen.getByText('Styled Link')
+    expect(link.style.fontSize).toBe('18px')
+    expect(link.style.color).toBe('#ff0000')
+
+    rerender(
+      <Link disabled textColor="#ff0000">
+        Styled Link
+      </Link>,
+    )
+    expect(link.style.color).toBe('')
+  })
 })

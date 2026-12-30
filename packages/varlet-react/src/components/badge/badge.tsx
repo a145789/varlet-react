@@ -30,6 +30,10 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'classN
    */
   dot?: boolean
   /**
+   * Icon element rendered inside the badge when `dot` is false and `value` is empty.
+   */
+  icon?: ReactNode
+  /**
    * Hides the badge indicator while keeping wrapped `children` visible.
    * @default false
    */
@@ -74,6 +78,7 @@ export function Badge({
   value,
   maxValue = 99,
   dot = false,
+  icon,
   hidden = false,
   color = 'danger',
   position = 'right-top',
@@ -86,13 +91,16 @@ export function Badge({
   ...rest
 }: BadgeProps): ReactNode {
   const positioned = children !== undefined && children !== null
-  const styles = getBadgeClasses({ color, dot, positioned, position })
+  const hasIcon =
+    !dot &&
+    icon !== undefined &&
+    icon !== null &&
+    icon !== false &&
+    (value === undefined || value === null || value === '')
+  const styles = getBadgeClasses({ color, dot, icon: hasIcon, positioned, position })
 
-  const displayValue = dot
-    ? null
-    : typeof value === 'number' && value > maxValue
-      ? `${maxValue}+`
-      : value
+  const displayValue =
+    dot || hasIcon ? null : typeof value === 'number' && value > maxValue ? `${maxValue}+` : value
 
   const offsetXUnit = toSizeUnit(offsetX)
   const offsetYUnit = toSizeUnit(offsetY)
@@ -120,11 +128,12 @@ export function Badge({
       {!hidden && (
         <span
           data-dot={dot ? '' : undefined}
+          data-icon={hasIcon ? '' : undefined}
           data-position={positioned ? position : undefined}
           style={contentStyle}
           className={cn(styles.content, classNames?.content)}
         >
-          {displayValue}
+          {hasIcon ? <span className={styles.icon}>{icon}</span> : displayValue}
         </span>
       )}
     </div>

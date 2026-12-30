@@ -8,7 +8,7 @@ const snackbarTv = tv({
     container: 'pointer-events-none fixed inset-x-0 z-50 flex justify-center px-6',
     root: [
       'pointer-events-auto flex min-w-[256px] max-w-[min(560px,calc(100vw-48px))] rounded-[4px]',
-      'text-md leading-5 var-elevation-3',
+      'text-md leading-5',
       'will-change-[opacity,scale,translate,transform] transform-gpu',
       'transition-[opacity,scale,translate,transform] duration-300 ease-[var(--cubic-bezier)]',
       'starting:opacity-0',

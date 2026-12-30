@@ -1,5 +1,6 @@
-import type { AnchorHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
+import type { AnchorHTMLAttributes, CSSProperties, MouseEvent, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
+import { toSizeUnit } from '../../utils/style'
 import { getLinkClasses } from './link.styles'
 import type { LinkColor, LinkUnderline } from './link.styles'
 
@@ -35,6 +36,14 @@ export interface LinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>,
    */
   endIcon?: ReactNode
   /**
+   * Font size of the link text. Numbers are converted to `px`.
+   */
+  textSize?: number | string
+  /**
+   * Custom CSS text color (ignored while `disabled` is true).
+   */
+  textColor?: string
+  /**
    * Destination URL.
    */
   href?: string
@@ -62,6 +71,8 @@ export function Link({
   external = false,
   startIcon,
   endIcon,
+  textSize,
+  textColor,
   href,
   target,
   rel,
@@ -69,11 +80,21 @@ export function Link({
   onClick,
   children,
   className,
+  style,
   ref,
   ...rest
 }: LinkProps): ReactNode {
   const resolvedTarget = target ?? (external ? '_blank' : undefined)
   const resolvedRel = rel ?? (external ? 'noopener noreferrer' : undefined)
+  const fontSize = toSizeUnit(textSize)
+  const mergedStyle: CSSProperties | undefined =
+    fontSize !== undefined || (!disabled && textColor !== undefined) || style !== undefined
+      ? {
+          ...style,
+          ...(fontSize !== undefined ? { fontSize } : undefined),
+          ...(!disabled && textColor !== undefined ? { color: textColor } : undefined),
+        }
+      : undefined
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>): void {
     if (disabled) {
@@ -95,6 +116,7 @@ export function Link({
       aria-disabled={disabled ? 'true' : undefined}
       data-disabled={disabled ? '' : undefined}
       onClick={handleClick}
+      style={mergedStyle}
       className={cn(getLinkClasses({ color, underline, disabled }), className)}
     >
       {startIcon !== undefined && startIcon !== null && (

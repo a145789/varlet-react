@@ -55,4 +55,15 @@ describe('BackTop', () => {
     expect(ref.current).toHaveClass('sticky')
     expect(screen.getByText('TOP')).toBeInTheDocument()
   })
+
+  it('applies custom size to the default button', () => {
+    render(
+      <VarletProvider>
+        <BackTop size={48} />
+      </VarletProvider>,
+    )
+
+    const button = screen.getByRole('button', { name: 'Back to top' })
+    expect(button).toHaveStyle({ width: '48px', height: '48px' })
+  })
 })

@@ -11,12 +11,13 @@ export type MenuSelectPlacement =
   | 'right'
 
 export type MenuSelectSize = 'mini' | 'small' | 'normal' | 'large'
+export type MenuSelectRadius = 'normal' | 'large'
 
 const menuSelectTv = tv({
   slots: {
     positioner: 'z-50 outline-none',
     popup: [
-      'min-w-[140px] rounded-[4px] bg-surface-container py-0 text-on-surface var-elevation-2 outline-none',
+      'min-w-[140px] bg-surface-container py-0 text-on-surface outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale,transform] duration-200 ease-[var(--cubic-bezier)]',
@@ -40,6 +41,14 @@ const menuSelectTv = tv({
         popup: 'max-h-[278px] overflow-y-auto',
       },
     },
+    radius: {
+      normal: {
+        popup: 'rounded-[4px]',
+      },
+      large: {
+        popup: 'rounded-[8px]',
+      },
+    },
     size: {
       mini: {
         option: 'min-h-[24px] px-3 text-[10px] leading-4',
@@ -58,6 +67,7 @@ const menuSelectTv = tv({
   defaultVariants: {
     scrollable: false,
     size: 'normal',
+    radius: 'normal',
   },
 })
 
@@ -76,8 +86,9 @@ export interface MenuSelectSlots {
 export function getMenuSelectStyles(
   scrollable = false,
   size: MenuSelectSize = 'normal',
+  radius: MenuSelectRadius = 'normal',
 ): MenuSelectSlots {
-  const slots = menuSelectTv({ scrollable, size })
+  const slots = menuSelectTv({ scrollable, size, radius })
   return {
     positioner: slots.positioner(),
     popup: slots.popup(),

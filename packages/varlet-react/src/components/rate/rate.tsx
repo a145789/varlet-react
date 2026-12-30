@@ -65,6 +65,10 @@ export interface RateProps {
    */
   emptyColor?: string
   /**
+   * Icon color applied to all icons while the rate is disabled.
+   */
+  disabledColor?: string
+  /**
    * Icon width and height in pixels or CSS size unit.
    * @default 24
    */
@@ -155,7 +159,6 @@ interface RateItemProps {
   colorClass?: string
   activeStyle?: CSSProperties
   inactiveStyle?: CSSProperties
-  emptyColor?: string
   filledNode: ReactNode
   emptyNode: ReactNode
   styles: RateSlots
@@ -175,7 +178,6 @@ function RateItem({
   colorClass,
   activeStyle,
   inactiveStyle,
-  emptyColor,
   filledNode,
   emptyNode,
   styles,
@@ -210,7 +212,7 @@ function RateItem({
         <span
           className={cn(
             styles.icon,
-            emptyColor ? undefined : 'text-on-surface-variant',
+            inactiveStyle ? undefined : 'text-on-surface-variant',
             iconClassName,
           )}
           style={inactiveStyle}
@@ -242,6 +244,7 @@ export function Rate({
   clearable = false,
   color = 'primary',
   emptyColor,
+  disabledColor,
   size = 24,
   gap = 4,
   icon,
@@ -268,9 +271,13 @@ export function Rate({
   const step = half ? 0.5 : 1
   const sizeCss = toSizeUnit(size) ?? '24px'
   const gapCss = toSizeUnit(gap) ?? '4px'
-  const colorClass = resolveRateColorClass(color)
-  const activeStyle: CSSProperties | undefined = colorClass ? undefined : { color }
-  const inactiveStyle: CSSProperties | undefined = emptyColor ? { color: emptyColor } : undefined
+  const colorClass = isDisabled && disabledColor ? undefined : resolveRateColorClass(color)
+  const disabledStyle: CSSProperties | undefined =
+    isDisabled && disabledColor ? { color: disabledColor } : undefined
+  const activeStyle: CSSProperties | undefined =
+    disabledStyle ?? (colorClass ? undefined : { color })
+  const inactiveStyle: CSSProperties | undefined =
+    disabledStyle ?? (emptyColor ? { color: emptyColor } : undefined)
   const styles = getRateStyles()
 
   const items = Array.from({ length: safeCount }, (_, index) => index)
@@ -357,7 +364,6 @@ export function Rate({
             colorClass={colorClass}
             activeStyle={activeStyle}
             inactiveStyle={inactiveStyle}
-            emptyColor={emptyColor}
             filledNode={filledNode}
             emptyNode={emptyNode}
             styles={styles}

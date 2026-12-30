@@ -77,4 +77,38 @@ describe('MenuSelect', () => {
     expect(popup).toHaveClass('overflow-y-auto')
     expect(screen.getByRole('menuitem', { name: 'Option 12' })).toBeInTheDocument()
   })
+
+  it('supports radius and elevation props', () => {
+    const { rerender } = render(
+      <MenuSelect
+        trigger={<button type="button">Open</button>}
+        options={[{ label: 'A', value: 'a' }]}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    let popup = screen.getByRole('menu')
+    expect(popup).toHaveClass('rounded-[4px]', 'var-elevation-2')
+
+    rerender(
+      <MenuSelect
+        open
+        radius="large"
+        elevation={4}
+        trigger={<button type="button">Open</button>}
+        options={[{ label: 'A', value: 'a' }]}
+      />,
+    )
+    popup = screen.getByRole('menu')
+    expect(popup).toHaveClass('rounded-[8px]', 'var-elevation-4')
+
+    rerender(
+      <MenuSelect
+        open
+        elevation={false}
+        trigger={<button type="button">Open</button>}
+        options={[{ label: 'A', value: 'a' }]}
+      />,
+    )
+    expect(screen.getByRole('menu')).not.toHaveClass('var-elevation-2')
+  })
 })

@@ -180,4 +180,20 @@ describe('Switch', () => {
     expect(ref.current?.querySelector('.custom-ripple')).toBeInTheDocument()
     expect(ref.current?.querySelector('.custom-thumb')).toBeInTheDocument()
   })
+
+  it('supports closeColor, buttonElevation, and loadingColor props', () => {
+    const { rerender } = render(<Switch aria-label="Sw" closeColor="#112233" />)
+    const control = screen.getByRole('switch', { name: 'Sw' })
+    const track = control.querySelector('span[aria-hidden="true"]') as HTMLElement
+    expect(track.style.backgroundColor).toBe('#112233')
+    const ripple = control.querySelectorAll(':scope > span')[1] as HTMLElement
+    expect(ripple.firstElementChild).toHaveClass('var-elevation-2')
+
+    rerender(<Switch aria-label="Sw" closeColor="#112233" buttonElevation={false} />)
+    expect(ripple.firstElementChild).not.toHaveClass('var-elevation-2')
+
+    rerender(<Switch aria-label="Sw" loading loadingColor="#ff8800" />)
+    const spinner = control.querySelector('svg') as SVGElement
+    expect(spinner.style.color).toBe('#ff8800')
+  })
 })

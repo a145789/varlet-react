@@ -48,4 +48,9 @@ describe('TimePicker', () => {
     expect(screen.getByRole('button', { name: '9' })).toBeDisabled()
     expect(screen.getByRole('button', { name: '12' })).not.toBeDisabled()
   })
+
+  it('renders custom hint text', () => {
+    render(<TimePicker hint="Select time" />)
+    expect(screen.getByText('Select time')).toBeInTheDocument()
+  })
 })

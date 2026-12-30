@@ -132,4 +132,15 @@ describe('Loading', () => {
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toBe(screen.getByRole('status'))
   })
+
+  it('applies radius as diameter and overrides the size preset', () => {
+    const { rerender } = render(<Loading radius={20} size="large" />)
+    const indicator = screen.getByRole('status').firstElementChild as HTMLElement
+    expect(indicator).toHaveStyle({ width: '40px', height: '40px' })
+    expect(indicator.firstElementChild).toHaveStyle({ width: '40px', height: '40px' })
+
+    rerender(<Loading radius="1.5rem" />)
+    const customIndicator = screen.getByRole('status').firstElementChild as HTMLElement
+    expect(customIndicator.style.width).toBe('3rem')
+  })
 })

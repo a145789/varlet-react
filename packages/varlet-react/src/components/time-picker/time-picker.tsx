@@ -71,6 +71,10 @@ export interface TimePickerProps {
    */
   showTitle?: boolean
   /**
+   * Custom hint text displayed in the header banner. Defaults to the active locale's `timePickerHint`.
+   */
+  hint?: string
+  /**
    * Disables time changes while keeping clock preview visible.
    * @default false
    */
@@ -211,6 +215,7 @@ export function TimePicker({
   max,
   allowedTime,
   showTitle = true,
+  hint,
   readonly = false,
   elevation = true,
   actions,
@@ -322,7 +327,7 @@ export function TimePicker({
     >
       {showTitle && (
         <div className={cn(styles.title, classNames?.title)}>
-          <span className={styles.hint}>{locale.timePickerHint}</span>
+          <span className={styles.hint}>{hint ?? locale.timePickerHint}</span>
           <div className={styles.timeRow}>
             <div className={styles.segments}>
               <button

@@ -93,4 +93,9 @@ describe('Divider', () => {
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toHaveAttribute('role', 'separator')
   })
+
+  it('applies custom margin style', () => {
+    render(<Divider margin="8px 16px" />)
+    expect(screen.getByRole('separator')).toHaveStyle({ margin: '8px 16px' })
+  })
 })

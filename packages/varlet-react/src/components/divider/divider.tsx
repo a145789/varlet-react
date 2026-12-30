@@ -42,6 +42,10 @@ export interface DividerProps extends Omit<
    */
   inset?: boolean | number | string
   /**
+   * CSS margin applied to the divider root element (e.g. `'8px 16px'`).
+   */
+  margin?: string
+  /**
    * Optional text or node displayed inside a horizontal divider.
    */
   description?: ReactNode
@@ -74,6 +78,7 @@ export function Divider({
   dashed = false,
   hairline = false,
   inset,
+  margin,
   description,
   children,
   className,
@@ -95,9 +100,11 @@ export function Divider({
         : { marginBlock: insetUnit }
       : undefined
 
+  const marginStyle: CSSProperties | undefined = margin !== undefined ? { margin } : undefined
+
   const mergedStyle: CSSProperties | undefined =
-    insetStyle !== undefined || style !== undefined
-      ? { ...insetStyle, ...(style as CSSProperties | undefined) }
+    insetStyle !== undefined || marginStyle !== undefined || style !== undefined
+      ? { ...insetStyle, ...marginStyle, ...(style as CSSProperties | undefined) }
       : undefined
 
   if (withDescription) {

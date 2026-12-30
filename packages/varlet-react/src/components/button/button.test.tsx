@@ -240,4 +240,21 @@ describe('Button', () => {
 
     expect(button).toHaveClass('bg-primary-container', 'text-on-primary-container', 'h-11')
   })
+
+  it('supports loadingSize, loadingColor, loadingRadius, and focusable props', () => {
+    const { rerender, container } = render(
+      <Button loading loadingSize="large" loadingColor="#ff0000" loadingRadius={12}>
+        Save
+      </Button>,
+    )
+    const status = container.querySelector('[role="status"]') as HTMLElement
+    expect(status.style.color).toBe('#ff0000')
+    expect(status.firstElementChild).toHaveStyle({ width: '24px', height: '24px' })
+
+    rerender(<Button focusable={false}>No focus</Button>)
+    expect(screen.getByRole('button', { name: 'No focus' })).toHaveAttribute('tabindex', '-1')
+
+    rerender(<Button>Focusable</Button>)
+    expect(screen.getByRole('button', { name: 'Focusable' })).not.toHaveAttribute('tabindex', '-1')
+  })
 })

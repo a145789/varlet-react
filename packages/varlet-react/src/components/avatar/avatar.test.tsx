@@ -125,4 +125,13 @@ describe('AvatarGroup', () => {
 
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
   })
+
+  it('applies hoverable hover styles', () => {
+    const { rerender } = render(<Avatar hoverable>A</Avatar>)
+    const avatar = screen.getByText('A').parentElement as HTMLElement
+    expect(avatar).toHaveClass('hover:scale-110', 'cursor-pointer')
+
+    rerender(<Avatar>A</Avatar>)
+    expect(avatar).not.toHaveClass('hover:scale-110')
+  })
 })

@@ -25,11 +25,16 @@ const avatarTv = tv({
       true: 'border-2 border-surface',
       false: '',
     },
+    hoverable: {
+      true: 'hover:scale-110 cursor-pointer',
+      false: '',
+    },
   },
   defaultVariants: {
     size: 'normal',
     round: true,
     bordered: false,
+    hoverable: false,
   },
 })
 
@@ -66,6 +71,7 @@ export interface AvatarStyleOptions {
   size?: AvatarPresetSize
   round?: boolean
   bordered?: boolean
+  hoverable?: boolean
 }
 
 export function getAvatarClasses(options: AvatarStyleOptions = {}): string {

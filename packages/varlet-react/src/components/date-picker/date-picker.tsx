@@ -71,6 +71,11 @@ export interface DatePickerProps {
    */
   showTitle?: boolean
   /**
+   * Custom hint text displayed in the header banner across all views.
+   * Defaults to the active locale's date picker hints.
+   */
+  hint?: string
+  /**
    * Disables selection changes while keeping calendar navigation usable.
    * @default false
    */
@@ -205,6 +210,7 @@ export function DatePicker({
   allowedDates,
   firstDayOfWeek = 0,
   showTitle = true,
+  hint,
   readonly = false,
   elevation = true,
   actions,
@@ -385,11 +391,12 @@ export function DatePicker({
   const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i)
 
   const hintText =
-    activeView === 'year'
+    hint ??
+    (activeView === 'year'
       ? locale.datePickerYearHint
       : activeView === 'month'
         ? locale.datePickerMonthHint
-        : locale.datePickerHint
+        : locale.datePickerHint)
 
   return (
     <div

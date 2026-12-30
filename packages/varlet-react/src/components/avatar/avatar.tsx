@@ -47,6 +47,11 @@ export interface AvatarProps extends Omit<
    */
   bordered?: boolean
   /**
+   * Enlarges the avatar and shows a pointer cursor on hover.
+   * @default false
+   */
+  hoverable?: boolean
+  /**
    * Custom border color applied when `bordered` is enabled (or explicitly set).
    */
   borderColor?: string
@@ -132,6 +137,7 @@ export function Avatar({
   round = true,
   fit = 'cover',
   bordered = false,
+  hoverable = false,
   borderColor,
   color,
   fallback,
@@ -206,6 +212,7 @@ export function Avatar({
           size: isPresetSize(resolvedSize) ? resolvedSize : undefined,
           round,
           bordered: hasBorder,
+          hoverable,
         }),
         className,
       )}

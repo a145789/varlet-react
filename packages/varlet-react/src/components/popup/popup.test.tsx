@@ -111,4 +111,25 @@ describe('Popup', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(ref.current).toBe(screen.getByRole('dialog'))
   })
+
+  it('supports zIndex, style, overlayStyle, and safeAreaTop props', () => {
+    render(
+      <Popup
+        open
+        zIndex={1200}
+        style={{ maxWidth: '500px' }}
+        overlayStyle={{ backgroundColor: 'rgb(1, 2, 3)' }}
+        safeAreaTop
+      >
+        <div>Styled popup</div>
+      </Popup>,
+    )
+
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.style.zIndex).toBe('1200')
+    expect(dialog.style.maxWidth).toBe('500px')
+    expect(dialog).toHaveClass('pt-[env(safe-area-inset-top)]')
+    const backdrop = document.querySelector('.bg-black\\/60') as HTMLElement
+    expect(backdrop.style.backgroundColor).toBe('rgb(1, 2, 3)')
+  })
 })

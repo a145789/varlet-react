@@ -92,4 +92,20 @@ describe('DatePicker', () => {
     fireEvent.click(screen.getByRole('button', { name: '2026' }))
     expect(onYearChange).toHaveBeenCalledWith('2026')
   })
+
+  it('renders custom hint text', () => {
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <DatePicker hint="Choose a date" />
+      </VarletProvider>,
+    )
+    expect(screen.getByText('Choose a date')).toBeInTheDocument()
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <DatePicker type="year" hint="Choose a year" />
+      </VarletProvider>,
+    )
+    expect(screen.getByText('Choose a year')).toBeInTheDocument()
+  })
 })

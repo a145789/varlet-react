@@ -7,10 +7,11 @@ import type {
   DialogTitleProps,
 } from '@base-ui/react/dialog'
 import { useRef } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useLocale } from '../../provider/varlet-provider'
 import { cn } from '../../utils/cn'
+import { toSizeUnit } from '../../utils/style'
 import { Button } from '../button/button'
 import type { ButtonProps } from '../button/button'
 import { getDialogStyles } from './dialog.styles'
@@ -166,6 +167,22 @@ export interface DialogProps {
    * Custom class name applied to the dialog popup surface.
    */
   className?: string
+  /**
+   * Width of the dialog popup surface. Numbers are converted to `px`.
+   */
+  width?: number | string
+  /**
+   * Inline styles applied to the dialog popup surface.
+   */
+  style?: CSSProperties
+  /**
+   * Inline styles applied to the dialog popup surface (alias kept for Vue Varlet parity, merged after `style`).
+   */
+  dialogStyle?: CSSProperties
+  /**
+   * Inline styles applied to the backdrop overlay.
+   */
+  overlayStyle?: CSSProperties
 }
 
 function CloseIcon(): ReactNode {
@@ -248,6 +265,10 @@ function DialogFlat({
   onBeforeClose,
   classNames,
   className,
+  width,
+  style,
+  dialogStyle,
+  overlayStyle,
 }: DialogProps): ReactNode {
   const locale = useLocale()
   const [open, setOpen] = useControllableState<boolean>({
@@ -258,6 +279,15 @@ function DialogFlat({
   const closingApprovedRef = useRef(false)
 
   const styles = getDialogStyles({ messageAlign })
+  const widthUnit = toSizeUnit(width)
+  const popupStyle: CSSProperties | undefined =
+    widthUnit !== undefined || style !== undefined || dialogStyle !== undefined
+      ? {
+          ...(widthUnit !== undefined ? { width: widthUnit } : undefined),
+          ...style,
+          ...dialogStyle,
+        }
+      : undefined
   const resolvedTitle = title === undefined ? locale.dialogTitle : title
   const resolvedConfirmText = confirmButtonText ?? locale.dialogConfirmButtonText
   const resolvedCancelText = cancelButtonText ?? locale.dialogCancelButtonText
@@ -358,9 +388,15 @@ function DialogFlat({
       onOpenChange={handleRootOpenChange}
     >
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className={cn(styles.backdrop, classNames?.backdrop)} />
+        <BaseDialog.Backdrop
+          className={cn(styles.backdrop, classNames?.backdrop)}
+          style={overlayStyle}
+        />
         <BaseDialog.Viewport className={cn(styles.viewport, classNames?.viewport)}>
-          <BaseDialog.Popup className={cn(styles.popup, classNames?.popup, className)}>
+          <BaseDialog.Popup
+            className={cn(styles.popup, classNames?.popup, className)}
+            style={popupStyle}
+          >
             {showCloseButton && (
               <button
                 type="button"

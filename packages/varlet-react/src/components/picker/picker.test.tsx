@@ -103,4 +103,19 @@ describe('Picker', () => {
       indexes: [2],
     })
   })
+
+  it('applies confirmButtonTextColor and cancelButtonTextColor props', () => {
+    render(
+      <VarletProvider locale={enUS}>
+        <Picker
+          columns={[[{ text: 'A' }, { text: 'B' }]]}
+          confirmButtonTextColor="#ff0000"
+          cancelButtonTextColor="#00ff00"
+        />
+      </VarletProvider>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Confirm' }).style.color).toBe('#ff0000')
+    expect(screen.getByRole('button', { name: 'Cancel' }).style.color).toBe('#00ff00')
+  })
 })

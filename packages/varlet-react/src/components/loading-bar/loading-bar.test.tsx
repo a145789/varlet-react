@@ -98,4 +98,11 @@ describe('LoadingBar', () => {
 
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
   })
+
+  it('applies opacity and transitionDuration styles', () => {
+    render(<LoadingBar status="loading" progress={40} opacity={0.5} transitionDuration={500} />)
+    const bar = screen.getByRole('progressbar')
+    expect(bar.style.opacity).toBe('0.5')
+    expect(bar.style.transitionDuration).toBe('500ms')
+  })
 })

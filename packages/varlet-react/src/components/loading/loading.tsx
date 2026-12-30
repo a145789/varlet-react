@@ -42,6 +42,11 @@ export interface LoadingProps extends Omit<HTMLAttributes<HTMLDivElement>, 'colo
    */
   size?: LoadingSize
   /**
+   * Radius of the circular indicator. When set, the circle diameter becomes `radius * 2`
+   * and takes precedence over the `size` preset.
+   */
+  radius?: number | string
+  /**
    * Semantic color token or custom CSS color string.
    * @default 'primary'
    */
@@ -82,7 +87,29 @@ function isSemanticColor(color: LoadingColor): color is LoadingSemanticColor {
   return color in LOADING_SEMANTIC_COLOR_CLASSES
 }
 
-function renderIndicator(type: LoadingType, styles: LoadingSlots): ReactNode {
+function resolveRadiusDiameter(radius: number | string): string | undefined {
+  if (typeof radius === 'number') {
+    return Number.isNaN(radius) ? undefined : `${radius * 2}px`
+  }
+  const trimmed = radius.trim()
+  if (trimmed === '') {
+    return undefined
+  }
+  if (/^-?(?:\d+\.?\d*|\.\d+)$/.test(trimmed)) {
+    return `${Number(trimmed) * 2}px`
+  }
+  const unitMatch = /^(-?(?:\d+\.?\d*|\.\d+))([a-z%]+)$/i.exec(trimmed)
+  if (unitMatch) {
+    return `${Number(unitMatch[1]) * 2}${unitMatch[2]}`
+  }
+  return `calc(${radius} * 2)`
+}
+
+function renderIndicator(
+  type: LoadingType,
+  styles: LoadingSlots,
+  radiusStyle?: CSSProperties,
+): ReactNode {
   if (type === 'wave') {
     return (
       <span className={styles.wave} aria-hidden="true">
@@ -124,7 +151,7 @@ function renderIndicator(type: LoadingType, styles: LoadingSlots): ReactNode {
   }
 
   return (
-    <span className={styles.circle} aria-hidden="true">
+    <span className={styles.circle} style={radiusStyle} aria-hidden="true">
       <svg className={styles.circleSvg} viewBox="25 25 50 50" fill="none" aria-hidden="true">
         <circle
           cx="50"
@@ -144,6 +171,7 @@ function renderIndicator(type: LoadingType, styles: LoadingSlots): ReactNode {
 export function Loading({
   type = 'circle',
   size = 'normal',
+  radius,
   color = 'primary',
   description,
   loading = false,
@@ -160,6 +188,10 @@ export function Loading({
     description !== undefined && description !== null && description !== false && description !== ''
   const colorClass = isSemanticColor(color) ? LOADING_SEMANTIC_COLOR_CLASSES[color] : undefined
   const customColorStyle: CSSProperties | undefined = isSemanticColor(color) ? undefined : { color }
+  const radiusDiameter =
+    radius !== undefined && type === 'circle' ? resolveRadiusDiameter(radius) : undefined
+  const radiusStyle: CSSProperties | undefined =
+    radiusDiameter !== undefined ? { width: radiusDiameter, height: radiusDiameter } : undefined
 
   if (hasChildren) {
     return (
@@ -182,8 +214,8 @@ export function Loading({
               style={customColorStyle}
               className={cn(styles.root, colorClass)}
             >
-              <span className={cn(styles.indicator, classNames?.indicator)}>
-                {renderIndicator(type, styles)}
+              <span className={cn(styles.indicator, classNames?.indicator)} style={radiusStyle}>
+                {renderIndicator(type, styles, radiusStyle)}
               </span>
               {hasDescription && (
                 <span className={cn(styles.description, classNames?.description)}>
@@ -209,8 +241,8 @@ export function Loading({
       style={mergedStyle}
       className={cn(styles.root, colorClass, classNames?.root, className)}
     >
-      <span className={cn(styles.indicator, classNames?.indicator)}>
-        {renderIndicator(type, styles)}
+      <span className={cn(styles.indicator, classNames?.indicator)} style={radiusStyle}>
+        {renderIndicator(type, styles, radiusStyle)}
       </span>
       {hasDescription && (
         <span className={cn(styles.description, classNames?.description)}>{description}</span>

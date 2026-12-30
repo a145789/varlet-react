@@ -40,6 +40,15 @@ export interface LoadingBarProps {
    */
   top?: number | string
   /**
+   * Opacity applied to the bar root. Defaults to `1` while visible and `0` while hidden.
+   * @default 0
+   */
+  opacity?: number
+  /**
+   * Transition duration in milliseconds applied to the bar root.
+   */
+  transitionDuration?: number
+  /**
    * Custom class name merged onto the root container.
    */
   className?: string
@@ -61,6 +70,8 @@ export function LoadingBar({
   errorColor,
   height = 3,
   top = 0,
+  opacity,
+  transitionDuration,
   className,
   style,
   ref,
@@ -72,9 +83,14 @@ export function LoadingBar({
   const resolvedTop = toSizeUnit(top) ?? '0px'
   const scale = clamped / 100
 
+  const resolvedOpacity = opacity ?? (isVisible ? 1 : 0)
   const rootStyle: CSSProperties = {
     height: resolvedHeight,
     top: resolvedTop,
+    opacity: resolvedOpacity,
+    ...(transitionDuration !== undefined
+      ? { transitionDuration: `${transitionDuration}ms` }
+      : undefined),
     ...style,
   }
 

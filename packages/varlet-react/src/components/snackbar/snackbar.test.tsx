@@ -194,4 +194,15 @@ describe('Snackbar', () => {
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
+
+  it('applies elevation prop with default level 4', () => {
+    const { rerender } = render(<Snackbar open content="Elevated" />)
+    expect(screen.getByRole('status')).toHaveClass('var-elevation-4')
+
+    rerender(<Snackbar open content="Elevated" elevation={2} />)
+    expect(screen.getByRole('status')).toHaveClass('var-elevation-2')
+
+    rerender(<Snackbar open content="Elevated" elevation={false} />)
+    expect(screen.getByRole('status')).not.toHaveClass('var-elevation-2')
+  })
 })

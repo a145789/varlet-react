@@ -39,7 +39,7 @@ const switchTv = tv({
         ],
         ripple: '[transform:translate3d(0,0,0)]',
         thumb: [
-          'border border-outline-variant/40 bg-surface-container-low var-elevation-2',
+          'border border-outline-variant/40 bg-surface-container-low',
           "[[data-theme='dark']_&]:border-transparent [[data-theme='dark']_&]:bg-[#727272]",
           '[.dark_&]:border-transparent [.dark_&]:bg-[#727272]',
           'data-[checked]:border-transparent',

@@ -64,6 +64,12 @@ const popupTv = tv({
       true: {},
       false: {},
     },
+    safeAreaTop: {
+      true: {
+        popup: 'pt-[env(safe-area-inset-top)]',
+      },
+      false: {},
+    },
   },
   compoundVariants: [
     {
@@ -98,6 +104,7 @@ const popupTv = tv({
   defaultVariants: {
     position: 'center',
     safeArea: false,
+    safeAreaTop: false,
   },
 })
 
@@ -107,8 +114,12 @@ export interface PopupSlots {
   popup: string
 }
 
-export function getPopupStyles(position: PopupPosition = 'center', safeArea = false): PopupSlots {
-  const slots = popupTv({ position, safeArea })
+export function getPopupStyles(
+  position: PopupPosition = 'center',
+  safeArea = false,
+  safeAreaTop = false,
+): PopupSlots {
+  const slots = popupTv({ position, safeArea, safeAreaTop })
   return {
     backdrop: slots.backdrop(),
     viewport: slots.viewport(),

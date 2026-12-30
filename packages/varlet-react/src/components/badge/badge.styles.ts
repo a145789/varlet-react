@@ -12,6 +12,7 @@ const badgeTv = tv({
       'transition-[background-color,color,opacity,scale,translate,transform] duration-[150ms] ease-[var(--cubic-bezier)]',
       'starting:opacity-0 starting:scale-75',
     ],
+    icon: 'inline-flex items-center justify-center text-xs leading-none [&>*]:h-[1em] [&>*]:w-[1em]',
   },
   variants: {
     color: {
@@ -41,6 +42,12 @@ const badgeTv = tv({
       false: {
         content: 'min-w-4 px-1.5 py-0.5 text-xs',
       },
+    },
+    icon: {
+      true: {
+        content: 'p-1 min-w-0',
+      },
+      false: {},
     },
     positioned: {
       true: {
@@ -92,6 +99,7 @@ const badgeTv = tv({
   defaultVariants: {
     color: 'danger',
     dot: false,
+    icon: false,
     positioned: false,
     position: 'right-top',
   },
@@ -100,6 +108,7 @@ const badgeTv = tv({
 export interface BadgeStyleOptions {
   color?: BadgeColor
   dot?: boolean
+  icon?: boolean
   positioned?: boolean
   position?: BadgePosition
 }
@@ -107,6 +116,7 @@ export interface BadgeStyleOptions {
 export interface BadgeStyleClasses {
   root: string
   content: string
+  icon: string
 }
 
 export function getBadgeClasses(options: BadgeStyleOptions = {}): BadgeStyleClasses {
@@ -114,5 +124,6 @@ export function getBadgeClasses(options: BadgeStyleOptions = {}): BadgeStyleClas
   return {
     root: slots.root(),
     content: slots.content(),
+    icon: slots.icon(),
   }
 }

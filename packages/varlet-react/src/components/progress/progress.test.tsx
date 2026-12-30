@@ -102,4 +102,10 @@ describe('Progress', () => {
     render(<Progress ref={ref} value={60} />)
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
   })
+
+  it('rotates the circular SVG by the rotate prop', () => {
+    render(<Progress mode="circle" value={50} rotate={90} />)
+    const svg = screen.getByRole('progressbar').querySelector('svg') as SVGSVGElement
+    expect(svg.style.transform).toBe('rotate(90deg)')
+  })
 })

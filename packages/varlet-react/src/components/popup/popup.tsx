@@ -1,6 +1,6 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import type { DialogRootChangeEventDetails } from '@base-ui/react/dialog'
-import type { ReactNode, Ref } from 'react'
+import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
 import { getPopupStyles } from './popup.styles'
@@ -59,6 +59,23 @@ export interface PopupProps {
    */
   safeArea?: boolean
   /**
+   * Whether to apply top safe-area inset padding (`env(safe-area-inset-top)`).
+   * @default false
+   */
+  safeAreaTop?: boolean
+  /**
+   * Custom `z-index` applied to the popup surface.
+   */
+  zIndex?: number
+  /**
+   * Inline styles applied to the popup surface.
+   */
+  style?: CSSProperties
+  /**
+   * Inline styles applied to the backdrop overlay.
+   */
+  overlayStyle?: CSSProperties
+  /**
    * Custom class name merged onto the popup surface.
    */
   className?: string
@@ -85,6 +102,10 @@ export function Popup({
   closeOnClickOverlay = true,
   closeOnEscape = true,
   safeArea = false,
+  safeAreaTop = false,
+  zIndex,
+  style,
+  overlayStyle,
   className,
   classNames,
   children,
@@ -96,7 +117,14 @@ export function Popup({
     onChange: onOpenChange,
   })
 
-  const styles = getPopupStyles(position, safeArea)
+  const styles = getPopupStyles(position, safeArea, safeAreaTop)
+  const popupStyle: CSSProperties | undefined =
+    zIndex !== undefined || style !== undefined
+      ? {
+          ...(zIndex !== undefined ? { zIndex } : undefined),
+          ...style,
+        }
+      : undefined
 
   function handleRootOpenChange(
     nextOpen: boolean,
@@ -127,11 +155,17 @@ export function Popup({
       onOpenChange={handleRootOpenChange}
     >
       <BaseDialog.Portal>
-        {overlay && <BaseDialog.Backdrop className={cn(styles.backdrop, classNames?.backdrop)} />}
+        {overlay && (
+          <BaseDialog.Backdrop
+            className={cn(styles.backdrop, classNames?.backdrop)}
+            style={overlayStyle}
+          />
+        )}
         <BaseDialog.Viewport className={styles.viewport}>
           <BaseDialog.Popup
             ref={ref}
             data-position={position}
+            style={popupStyle}
             className={cn(styles.popup, classNames?.popup, className)}
           >
             {children}

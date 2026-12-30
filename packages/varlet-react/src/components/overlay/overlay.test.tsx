@@ -90,4 +90,32 @@ describe('Overlay', () => {
     expect(document.body.style.overflow).toBe('')
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
   })
+
+  it('handles Escape key via closeOnKeyEscape and onKeyEscape', () => {
+    const onOpenChange = vi.fn()
+    const onKeyEscape = vi.fn()
+    const { rerender } = render(
+      <Overlay open onOpenChange={onOpenChange} onKeyEscape={onKeyEscape} data-testid="backdrop" />,
+    )
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onKeyEscape).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+
+    onOpenChange.mockClear()
+    onKeyEscape.mockClear()
+
+    rerender(
+      <Overlay
+        open
+        closeOnKeyEscape={false}
+        onOpenChange={onOpenChange}
+        onKeyEscape={onKeyEscape}
+        data-testid="backdrop"
+      />,
+    )
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onKeyEscape).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
 })
