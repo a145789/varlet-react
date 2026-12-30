@@ -105,10 +105,10 @@ describe('Pagination', () => {
     const next = screen.getByRole('button', { name: 'Next page' })
 
     expect(nav).not.toHaveClass('var-elevation-2')
-    expect(prev).toHaveClass('var-elevation-2', 'rounded-[4px]', 'bg-surface-container')
-    expect(page1).toHaveClass('var-elevation-2', 'rounded-[4px]', 'bg-surface-container')
+    expect(prev).toHaveClass('var-elevation-2', 'rounded-shape-xs', 'bg-surface-container')
+    expect(page1).toHaveClass('var-elevation-2', 'rounded-shape-xs', 'bg-surface-container')
     expect(page2).toHaveClass('var-elevation-2', 'bg-primary', 'text-on-primary')
-    expect(next).toHaveClass('var-elevation-2', 'rounded-[4px]', 'bg-surface-container')
+    expect(next).toHaveClass('var-elevation-2', 'rounded-shape-xs', 'bg-surface-container')
 
     rerender(<Pagination key="page-1" simple={false} total={50} defaultCurrent={1} />)
     expect(screen.getByRole('button', { name: 'Previous page' })).not.toHaveClass('var-elevation-2')

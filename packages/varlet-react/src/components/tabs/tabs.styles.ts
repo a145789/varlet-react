@@ -11,18 +11,18 @@ export type TabsIndicatorVariant = 'full' | 'short'
 const tabsTv = tv({
   slots: {
     root: 'flex overflow-hidden rounded-[2px]',
-    list: 'relative flex shrink-0 border-outline-variant bg-surface transition-[background-color] duration-[250ms]',
+    list: 'relative flex shrink-0 border-outline-variant bg-surface transition-[background-color] duration-250',
     tab: [
       'relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden',
       'whitespace-nowrap px-3 text-sm font-normal text-on-surface-variant',
-      'transition-[color,background-color] duration-[250ms] ease-[var(--cubic-bezier)] select-none outline-none',
+      'transition-[color,background-color] duration-250 ease-standard select-none outline-none',
       'hover:bg-on-surface/[0.06]',
       'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40',
       'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     indicator: [
-      'pointer-events-none absolute z-[1] flex items-center justify-center',
-      'transition-[width,height,translate,transform,background-color] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'pointer-events-none absolute z-[var(--z-base)] flex items-center justify-center',
+      'transition-[width,height,translate,transform,background-color] duration-250 ease-standard',
     ],
     indicatorInner: 'rounded-[inherit]',
     panel:
@@ -65,7 +65,7 @@ const tabsTv = tv({
     },
     fixedBottom: {
       true: {
-        root: 'fixed bottom-0 left-0 right-0 z-[99] w-full',
+        root: 'fixed bottom-0 left-0 right-0 z-[var(--z-nav)] w-full',
       },
       false: {},
     },
@@ -83,8 +83,7 @@ const tabsTv = tv({
     },
     animated: {
       true: {
-        panel:
-          'transition-[transform,opacity] duration-[250ms] ease-[var(--cubic-bezier)] will-change-transform',
+        panel: 'transition-[transform,opacity] duration-250 ease-standard will-change-transform',
       },
       false: {},
     },

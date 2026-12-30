@@ -22,7 +22,7 @@ describe('Avatar', () => {
     )
     const root = container.firstChild as HTMLElement
 
-    expect(root).toHaveClass('w-16', 'h-16', 'rounded-[4px]', 'border-2')
+    expect(root).toHaveClass('w-16', 'h-16', 'rounded-shape-xs', 'border-2')
     expect(root).toHaveStyle({ borderColor: '#ff0000', backgroundColor: '#123456' })
 
     rerender(<Avatar src="https://example.com/u.png" alt="Bob" size={40} fit="contain" />)

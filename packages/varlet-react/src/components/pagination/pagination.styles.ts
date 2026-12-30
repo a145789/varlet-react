@@ -5,7 +5,7 @@ const paginationTv = tv({
     root: 'inline-flex w-fit flex-wrap items-center gap-3 text-sm text-[var(--pagination-text-color)]',
     total: 'whitespace-nowrap text-sm text-[var(--pagination-text-color)]',
     list: 'm-0 flex list-none items-center gap-3 p-0',
-    item: 'relative inline-flex h-8 min-w-8 cursor-pointer items-center justify-center overflow-hidden rounded-[4px] border-0 bg-surface-container px-2 text-sm font-normal text-[var(--pagination-text-color)] transition-[color,background-color,box-shadow] duration-[250ms] ease-[var(--cubic-bezier)] select-none hover:bg-on-surface/8 focus-visible:outline-2 focus-visible:outline-primary',
+    item: 'relative inline-flex h-8 min-w-8 cursor-pointer items-center justify-center overflow-hidden rounded-shape-xs border-0 bg-surface-container px-2 text-sm font-normal text-[var(--pagination-text-color)] transition-[color,background-color,box-shadow] duration-250 ease-standard select-none hover:bg-on-surface/8 focus-visible:outline-2 focus-visible:outline-primary',
     simpleItem: 'rounded-full bg-transparent shadow-none hover:bg-on-surface/8',
     active: 'bg-primary text-on-primary hover:bg-primary',
     disabledItem:

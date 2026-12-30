@@ -5,20 +5,21 @@ export type SnackbarPosition = 'top' | 'center' | 'bottom'
 
 const snackbarTv = tv({
   slots: {
-    container: 'pointer-events-none fixed inset-x-0 z-50 flex justify-center px-6',
-    forbidClick: 'fixed inset-0 z-50 pointer-events-auto bg-transparent',
+    container: 'pointer-events-none fixed inset-x-0 z-[var(--z-toast)] flex justify-center px-6',
+    forbidClick: 'fixed inset-0 z-[var(--z-toast)] pointer-events-auto bg-transparent',
     root: [
-      'pointer-events-auto relative overflow-hidden flex min-w-[256px] max-w-[min(560px,calc(100vw-48px))] rounded-[4px]',
+      'pointer-events-auto relative overflow-hidden flex min-w-[256px] max-w-[min(560px,calc(100vw-48px))] rounded-shape-xs',
       'text-md leading-5',
       'will-change-[opacity,scale,translate,transform] transform-gpu',
-      'transition-[opacity,scale,translate,transform] duration-300 ease-[var(--cubic-bezier)]',
+      'transition-[opacity,scale,translate,transform] duration-300 ease-standard',
       'starting:opacity-0',
       'data-[ending-style]:opacity-0 data-[ending-style]:pointer-events-none',
     ],
     content: 'flex min-w-0 flex-1 items-center gap-2 break-words px-4 py-[14px]',
     icon: 'h-5 w-5 shrink-0',
     action: 'flex shrink-0 items-center gap-2',
-    progress: 'pointer-events-none absolute inset-x-0 bottom-0 h-1 overflow-hidden rounded-b-[4px]',
+    progress:
+      'pointer-events-none absolute inset-x-0 bottom-0 h-1 overflow-hidden rounded-b-shape-xs',
     progressBar: 'h-full w-full origin-left bg-current opacity-40 will-change-transform',
   },
   variants: {

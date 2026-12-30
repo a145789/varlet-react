@@ -523,7 +523,7 @@ export function DatePicker({
         key={activeView}
         className={cn(
           styles.body,
-          'transition-[opacity,scale] duration-300 ease-[var(--cubic-bezier)] starting:opacity-0 starting:scale-[0.98]',
+          'transition-[opacity,scale] duration-300 ease-standard starting:opacity-0 starting:scale-[0.98]',
           classNames?.body,
         )}
       >

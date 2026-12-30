@@ -397,7 +397,7 @@ export function TimePicker({
           ref={clockRef}
           className={cn(
             styles.clock,
-            'transition-opacity duration-300 ease-[var(--cubic-bezier)] starting:opacity-0',
+            'transition-opacity duration-300 ease-standard starting:opacity-0',
             classNames?.clock,
           )}
           onPointerDown={(e) => {
@@ -427,8 +427,7 @@ export function TimePicker({
             className={cn(
               styles.hand,
               '[transform:translateX(-50%)_rotate(0deg)]',
-              !isDragging &&
-                'transition-[transform,height] duration-200 ease-[var(--cubic-bezier)]',
+              !isDragging && 'transition-[transform,height] duration-200 ease-standard',
             )}
             style={{
               height: `${handLength}px`,

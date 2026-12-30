@@ -4,12 +4,12 @@ export type TooltipColor = 'default' | 'primary' | 'info' | 'success' | 'warning
 
 const tooltipTv = tv({
   slots: {
-    positioner: 'z-50 outline-none',
+    positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'relative max-w-[260px] rounded-[4px] px-4 py-2 text-md font-normal leading-5 var-elevation-2',
+      'relative max-w-[260px] rounded-shape-xs px-4 py-2 text-md font-normal leading-5 var-elevation-2',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
-      'transition-[opacity,scale,transform] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[opacity,scale,transform] duration-200 ease-standard',
       'data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.8]',
       'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.8]',
       'data-[instant]:transition-none',

@@ -16,15 +16,15 @@ const switchTv = tv({
       'data-[readonly]:cursor-default',
     ],
     track: [
-      'pointer-events-none block rounded-full transition-[background-color,border-color,opacity] duration-[250ms]',
+      'pointer-events-none block rounded-full transition-[background-color,border-color,opacity] duration-250',
     ],
     ripple: [
       'absolute top-1/2 flex shrink-0 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full outline-none',
-      'transition-[transform] duration-300 ease-[var(--cubic-bezier)] will-change-transform',
+      'transition-[transform] duration-300 ease-standard will-change-transform',
     ],
     thumb: [
       'pointer-events-none flex shrink-0 items-center justify-center rounded-full outline-none',
-      'transition-[background-color,color,border-color,transform] duration-200 ease-[var(--cubic-bezier)] will-change-transform',
+      'transition-[background-color,color,border-color,transform] duration-200 ease-standard will-change-transform',
     ],
     errorMessage: 'text-xs leading-4 text-danger',
   },

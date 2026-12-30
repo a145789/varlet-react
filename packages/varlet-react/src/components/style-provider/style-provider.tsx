@@ -1,9 +1,11 @@
 import { createElement } from 'react'
 import type { CSSProperties, ElementType, HTMLAttributes, ReactNode, Ref } from 'react'
+import type { VarletTokenName } from '../../tokens'
 import { cn } from '../../utils/cn'
 import { getStyleProviderClasses } from './style-provider.styles'
 
-export type StyleVars = Record<string, string | number | null | undefined>
+export type StyleVars = Partial<Record<VarletTokenName, string | number | null>> &
+  Record<string, string | number | null | undefined>
 
 export interface StyleProviderProps extends Omit<
   HTMLAttributes<HTMLElement>,

@@ -252,7 +252,11 @@ export function Step({
     status === 'error'
       ? undefined
       : isActive && ctx.activeColor
-        ? { backgroundColor: ctx.activeColor, borderColor: ctx.activeColor, color: '#ffffff' }
+        ? {
+            backgroundColor: ctx.activeColor,
+            borderColor: ctx.activeColor,
+            color: 'var(--color-on-primary)',
+          }
         : !isActive && ctx.inactiveColor
           ? { borderColor: ctx.inactiveColor, color: ctx.inactiveColor }
           : undefined

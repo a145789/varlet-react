@@ -5,11 +5,11 @@ export type LoadingBarStatus = 'idle' | 'loading' | 'success' | 'error'
 const loadingBarTv = tv({
   slots: {
     root: [
-      'pointer-events-none fixed inset-x-0 top-0 z-[999] overflow-hidden transition-opacity duration-200',
+      'pointer-events-none fixed inset-x-0 top-0 z-[var(--z-toast)] overflow-hidden transition-opacity duration-200',
     ],
     bar: [
       'h-full w-full origin-left transform-gpu will-change-transform',
-      'transition-[transform,background-color] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[transform,background-color] duration-200 ease-standard',
     ],
   },
   variants: {

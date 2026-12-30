@@ -3,16 +3,16 @@ import { tv } from 'tailwind-variants'
 const skeletonTv = tv({
   slots: {
     root: 'w-full',
-    card: 'relative overflow-hidden w-full rounded-[4px] bg-[var(--skeleton-card-background-color)] mb-4 transition-colors duration-[250ms]',
+    card: 'relative overflow-hidden w-full rounded-shape-xs bg-[var(--skeleton-card-background-color)] mb-4 transition-colors duration-250',
     article: 'flex w-full',
     avatar:
-      'relative overflow-hidden shrink-0 rounded-full bg-[var(--skeleton-avatar-background-color)] mr-4 transition-colors duration-[250ms]',
+      'relative overflow-hidden shrink-0 rounded-full bg-[var(--skeleton-avatar-background-color)] mr-4 transition-colors duration-250',
     section: 'flex-1 min-w-0 pt-2',
     title:
-      'relative overflow-hidden h-3 rounded-[10px] bg-[var(--skeleton-title-background-color)] transition-colors duration-[250ms]',
-    row: 'relative overflow-hidden h-3 w-full rounded-[10px] bg-[var(--skeleton-title-background-color)] transition-colors duration-[250ms]',
+      'relative overflow-hidden h-3 rounded-[10px] bg-[var(--skeleton-title-background-color)] transition-colors duration-250',
+    row: 'relative overflow-hidden h-3 w-full rounded-[10px] bg-[var(--skeleton-title-background-color)] transition-colors duration-250',
     fullscreen:
-      'fixed inset-0 z-50 overflow-hidden bg-[var(--skeleton-title-background-color)] transition-colors duration-[250ms]',
+      'fixed inset-0 z-[var(--z-overlay)] overflow-hidden bg-[var(--skeleton-title-background-color)] transition-colors duration-250',
   },
   variants: {
     animated: {

@@ -54,18 +54,31 @@ Reference repo (read-only): `d:\work_space\fork\varlet` (use for MD3 tokens, loc
 - External icon slots (`startIcon`, `endIcon`, `prefix`, `suffix`, etc.) MUST be typed as `ReactNode` (never locked to `string`).
 - `<Icon>` wraps `@varlet/icons` font CSS (`varlet-react/icons.css`) and supports image URLs automatically.
 
-## 5. Styling System (MD3 Only + Tailwind CSS v4)
+## 5. Design Token & CSS Contract (MD3 Only + Tailwind CSS v4)
 
 - **MD3 Light & Dark themes only** — NO legacy MD2 theme packs; component default shapes/variants should still match Vue Varlet's visual identity in the mobile preview.
-- **Border token roles**: use `outline` (`#79747E` light / `#938F99` dark) for interactive control boundaries (`Switch`, `Input`, `Select`, `Outlined` buttons/chips, etc.) and `outline-variant` (`#CBC4CF` light / `#49454F` dark) for subtle dividers and hairlines.
-- **Standard Tailwind v4 text scale**: do NOT override `--text-xs`, `--text-sm`, or `--text-lg` in `@theme inline` (`text-xs = 12px`, `text-sm = 14px`, `text-base = 16px`, `text-lg = 18px`). `--text-md` is aliased to `0.875rem` (`14px`).
-- **Unified 6-color semantic palette**: `default | primary | info | success | warning | danger` across all component props and Tailwind v4 MD3 tokens. Never mix `error` and `danger` (only form validation messages use `errorMessage`).
+- **3-tier token architecture** (`packages/varlet-react/src/styles/theme.css`, mirrored 1:1 in typed `packages/varlet-react/src/tokens/tokens.ts` and exported as `md3LightTokens` / `md3DarkTokens` / `VarletTokenName`):
+  1. **Tier 1A (`:root`)** — theme-invariant global tokens (typography, icon sizes, `--shape-*`, motion curves & durations, `--z-*`, state opacities, elevation shadow opacities, fixed scrim/media overlay colors).
+  2. **Tier 1B & Tier 2 (`:root, [data-theme='light']` and `[data-theme='dark'], .dark`)** — MD3 semantic `--hsl-*` / `--color-*` palette plus Vue Varlet component-scoped tokens.
+  3. **Tier 3 (`@theme inline`)** — Tailwind CSS v4 bridge mapping Tier 1 tokens to utility classes.
+- **CSS inheritance invariant**: Because CSS custom properties resolve `var(...)` at computed-value time and inherit into nested `<div data-theme="dark">` subtrees rendered by `<VarletProvider theme="dark">`, **EVERY** theme-dependent Tier 1 and Tier 2 token MUST be declared in BOTH `:root, [data-theme='light']` AND `[data-theme='dark'], .dark`.
+- **Canonical token tables (single source of truth — never improvise outside these scales)**:
+  - **Colors / Surfaces / Outlines**: `surface`, `on-surface`, `on-surface-ink`, `on-surface-variant`, `surface-container-{lowest,low,,high,highest}`, `inverse-surface`, `inverse-on-surface`, `outline` (interactive control boundaries: `#79747E` light / `#938F99` dark), `outline-variant` (subtle dividers/hairlines: `#CBC4CF` light / `#49454F` dark), `disabled`, `text-disabled`, and unified 6-color semantic palette `default | primary | info | success | warning | danger` (with `on-*`, `*-container`, `on-*-container`). Never mix `error` and `danger` (only form validation messages use `errorMessage`).
+  - **Scrim, State Layers & Media Overlays**: `bg-scrim` (`rgba(0,0,0,0.6)`), `state-hover`, `state-pressed`, `media-backdrop`, `media-control-bg`, `media-control-hover-bg`, `media-control-subtle-bg`, `media-control-text`, `media-control-muted`, `media-indicator-text`.
+  - **Shape Scale** (prefixed `--shape-*` to avoid colliding with Tailwind's `--radius-*`): `rounded-shape-none` (`0px`), `rounded-shape-xs` (`4px`), `rounded-shape-sm` (`8px`), `rounded-shape-md` (`12px`), `rounded-shape-lg` (`16px`), `rounded-shape-picker` (`20px`), `rounded-shape-xl` (`28px`), `rounded-shape-full` (`9999px`).
+  - **Motion Scale**: easings `ease-standard` (`var(--cubic-bezier)` = `cubic-bezier(0.25, 0.8, 0.5, 1)`) and `ease-ripple` (`var(--ripple-cubic-bezier)` = `cubic-bezier(0.68, 0.01, 0.62, 0.6)`); durations `duration-150` (`--duration-fast`), `duration-200` (`--duration-normal`), `duration-250` (`--duration-standard`), `duration-300` (`--duration-slow`).
+  - **Z-Index Scale**: `z-[var(--z-base)]` (`1`), `z-[var(--z-sticky)]` (`10`), `z-[var(--z-nav)]` (`40`), `z-[var(--z-overlay)]` (`50`), `z-[var(--z-popover)]` (`60`), `z-[var(--z-toast)]` (`70`). Local stacking within a component may use `z-0`, `z-10`, `z-20`.
+  - **Elevation**: `var-elevation-0` .. `var-elevation-24` (from `src/styles/elevation.css`, via `formatElevation()`).
+  - **Typography & Icons**: `--font-size-{xs,sm,md,lg}` (`10/12/14/16px`) and `--icon-size-{xs,sm,md,lg}` (`16/18/20/22px`). Do NOT override Tailwind's `--text-xs/sm/base/lg`, `--radius-xs/sm/md/lg/xl`, or `--ease-in/out/in-out`. `--text-md` maps to `14px`, and `--text-var-{xs,sm,md,lg}` mirror `--font-size-*`.
+- **Forbidden CSS patterns** (enforced by `pnpm check:tokens`):
+  - No raw `#hex`, `rgb(...)`, `rgba(...)`, `hsl(...)`, `hsla(...)` color literals in `**/*.styles.ts`.
+  - No Tailwind default color palette classes (`slate|gray|zinc|neutral|stone|red|...|white|black`) in `components/**/*.{ts,tsx}`.
+  - No undefined semantic Tailwind color classes or unreferenced dead Tier 2 tokens.
+  - No `ease-[...]`, `ease-in`, `ease-out`, `ease-in-out`, `duration-[...]`, or durations outside `{150, 200, 250, 300}`.
+  - No arbitrary MD3 radii (`rounded-[4|8|12|16|20|28px]`) or default `rounded-{sm,md,lg,xl,2xl,3xl}`.
+  - No Tailwind shadows (`shadow-{sm,md,lg,xl,2xl}`), placeholder animations (`animate-{pulse,bounce,spin}`), or arbitrary numeric `z-[\d+]`.
 - Default target: **Tailwind CSS v4** projects (`varlet-react/styles.css` includes `@source "./";` and `@theme inline`).
-- Primary themes live in `packages/varlet-react/src/styles/theme.css`:
-  - `:root, [data-theme='light']` → MD3 Light CSS variables
-  - `[data-theme='dark'], .dark` → MD3 Dark CSS variables
-  - `@theme inline` → maps MD3 roles into Tailwind v4 tokens (`bg-primary`, `text-on-primary`, `bg-danger`, `bg-surface-container-high`, `text-on-surface-variant`, `border-outline`, etc.)
-- Define component styles in `<name>.styles.ts` using `tailwind-variants` (`tv`). Merge user `className` with `cn()` (`clsx` + `tailwind-merge`).
+- Define component styles in `<name>.styles.ts` using `tailwind-variants` (`tv`). Merge user `className` with `cn()` (`clsx` + extended `tailwind-merge` aware of `shape-*`, `text-md`/`text-var-*`, `ease-standard`/`ease-ripple`).
 - Only put complex animations, keyframes, and elevation shadows into plain CSS files wrapped in `@layer components`.
 - **CSS bundling invariant**: `scripts/build-styles.mjs` only bundles `src/styles/{theme,elevation,animations}.css`. Put reusable `@keyframes` and complex animation rules in `src/styles/animations.css` wrapped in `@layer components` instead of creating unbundled per-component `.css` files.
 
@@ -104,8 +117,9 @@ packages/varlet-react/src/components/<name>/
 - **Demo parity check**: Run `node scripts/check-demo-parity.mjs <slug...>` before committing visual/demo alignment batches.
 - **Vue MD3 spec & parity audit**: Run `node scripts/extract-vue-spec.mjs <slug...>` to inspect Vue Varlet MD3 light/dark tokens, transitions, `@keyframes`, and directive flags; run `node scripts/audit-parity.mjs` (`--json` supported) to audit visual/motion gaps across components.
 - **Verification workflow** (run from repo root after any change):
-  1. `pnpm typecheck`
-  2. `pnpm build`
-  3. `pnpm test`
-  4. `vp check` (lint + format)
-  5. `pnpm build:docs` (when docs or public exports change)
+  1. `pnpm check:tokens` (CSS token & Tailwind v4 contract guardrail)
+  2. `pnpm typecheck`
+  3. `pnpm build`
+  4. `pnpm test`
+  5. `vp check` (lint + format)
+  6. `pnpm build:docs` (when docs or public exports change)

@@ -3,7 +3,7 @@ import { tv } from 'tailwind-variants'
 const floatingPanelTv = tv({
   slots: {
     root: [
-      'left-0 right-0 bottom-0 flex flex-col rounded-t-[28px]',
+      'left-0 right-0 bottom-0 flex flex-col rounded-t-shape-xl',
       'bg-surface-container-low text-on-surface will-change-transform touch-none',
       'after:content-[""] after:block after:absolute after:-bottom-[100vh] after:h-[100vh] after:w-full after:bg-inherit after:pointer-events-none',
     ],

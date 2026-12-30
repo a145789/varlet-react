@@ -77,7 +77,7 @@ describe('AppBar', () => {
     const header = screen.getByRole('banner')
     expect(ref.current).toBe(header)
     expect(header).toHaveClass(
-      'rounded-[4px]',
+      'rounded-shape-xs',
       'fixed',
       'top-0',
       'left-0',

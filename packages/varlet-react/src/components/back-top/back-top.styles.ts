@@ -3,24 +3,24 @@ import { tv } from 'tailwind-variants'
 const backTopTv = tv({
   slots: {
     root: [
-      'inline-flex items-center justify-center rounded-[12px]',
-      'transition-[opacity,scale,transform] duration-300 ease-[var(--cubic-bezier)]',
+      'inline-flex items-center justify-center rounded-shape-md',
+      'transition-[opacity,scale,transform] duration-300 ease-standard',
       'starting:opacity-0 starting:scale-0',
     ],
     button: [
-      'relative inline-flex items-center justify-center w-10 h-10 rounded-[12px] overflow-hidden',
+      'relative inline-flex items-center justify-center w-10 h-10 rounded-shape-md overflow-hidden',
       'bg-primary text-on-primary border-0 outline-none cursor-pointer',
-      'transition-[background-color,box-shadow] duration-[200ms] ease-[var(--cubic-bezier)]',
+      'transition-[background-color,box-shadow] duration-200 ease-standard',
       'hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary/40',
     ],
   },
   variants: {
     fixed: {
       true: {
-        root: 'fixed z-40',
+        root: 'fixed z-[var(--z-nav)]',
       },
       false: {
-        root: 'sticky z-40',
+        root: 'sticky z-[var(--z-nav)]',
       },
     },
     visible: {

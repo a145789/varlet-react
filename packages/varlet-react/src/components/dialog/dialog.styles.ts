@@ -5,16 +5,17 @@ export type DialogMessageAlign = 'left' | 'center' | 'right'
 const dialogTv = tv({
   slots: {
     backdrop: [
-      'fixed inset-0 z-50 bg-black/60',
-      'will-change-[opacity] transition-opacity duration-250 ease-[var(--cubic-bezier)]',
+      'fixed inset-0 z-[var(--z-overlay)] bg-scrim',
+      'will-change-[opacity] transition-opacity duration-250 ease-standard',
       'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
     ],
-    viewport: 'fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none',
+    viewport:
+      'fixed inset-0 z-[var(--z-overlay)] flex items-center justify-center p-4 pointer-events-none',
     popup: [
-      'pointer-events-auto relative w-[312px] max-w-[calc(100vw-32px)] rounded-[28px]',
+      'pointer-events-auto relative w-[312px] max-w-[calc(100vw-32px)] rounded-shape-xl',
       'bg-surface-container-high text-on-surface var-elevation-3 outline-none',
       'will-change-[opacity,scale,transform] transform-gpu',
-      'transition-[opacity,scale,transform] duration-250 ease-[var(--cubic-bezier)]',
+      'transition-[opacity,scale,transform] duration-250 ease-standard',
       'data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.3]',
       'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.3]',
     ],

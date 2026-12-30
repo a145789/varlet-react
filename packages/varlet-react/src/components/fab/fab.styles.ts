@@ -7,11 +7,11 @@ export type FabTrigger = 'click' | 'hover'
 
 const fabTv = tv({
   slots: {
-    root: 'inline-flex items-center justify-center transition-[opacity,scale,transform] duration-[250ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
+    root: 'inline-flex items-center justify-center transition-[opacity,scale,transform] duration-250 ease-standard',
     trigger: [
       'relative inline-flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center',
-      'overflow-hidden rounded-[16px] select-none outline-none',
-      'transition-[background-color,color,box-shadow,scale,transform,opacity] duration-[250ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
+      'overflow-hidden rounded-shape-lg select-none outline-none',
+      'transition-[background-color,color,box-shadow,scale,transform,opacity] duration-250 ease-standard',
       'focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2',
       'active:scale-95',
       'disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-disabled disabled:text-text-disabled disabled:shadow-none',
@@ -19,10 +19,10 @@ const fabTv = tv({
     ],
     actions: [
       'pointer-events-none absolute z-10 flex items-center justify-center gap-3',
-      'opacity-0 scale-90 transition-[opacity,scale,translate,transform] duration-[300ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
+      'opacity-0 scale-90 transition-[opacity,scale,translate,transform] duration-300 ease-standard',
       'data-[open]:pointer-events-auto data-[open]:opacity-100 data-[open]:scale-100',
-      '[&>button]:min-h-10 [&>button]:min-w-10 [&>button]:rounded-[12px]',
-      '[&>*]:opacity-0 [&>*]:scale-75 [&>*]:transition-[opacity,scale,translate,transform] [&>*]:duration-[250ms] [&>*]:ease-[cubic-bezier(0.4,0,0.2,1)]',
+      '[&>button]:min-h-10 [&>button]:min-w-10 [&>button]:rounded-shape-md',
+      '[&>*]:opacity-0 [&>*]:scale-75 [&>*]:transition-[opacity,scale,translate,transform] [&>*]:duration-250 [&>*]:ease-standard',
       'data-[open]:[&>*]:opacity-100 data-[open]:[&>*]:scale-100',
       'data-[open]:[&>*:nth-child(1)]:delay-[0ms]',
       'data-[open]:[&>*:nth-child(2)]:delay-[35ms]',
@@ -55,7 +55,7 @@ const fabTv = tv({
     },
     fixed: {
       true: {
-        root: 'fixed z-40',
+        root: 'fixed z-[var(--z-nav)]',
       },
       false: {
         root: 'relative',

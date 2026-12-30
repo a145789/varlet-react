@@ -9,7 +9,7 @@ const badgeTv = tv({
     content: [
       'inline-flex items-center justify-center shrink-0',
       'rounded-full font-medium leading-none text-center whitespace-nowrap',
-      'transition-[background-color,color,opacity,scale,translate,transform] duration-[150ms] ease-[var(--cubic-bezier)]',
+      'transition-[background-color,color,opacity,scale,translate,transform] duration-150 ease-standard',
       'starting:opacity-0 starting:scale-75',
     ],
     icon: 'inline-flex items-center justify-center text-xs leading-none [&>*]:h-[1em] [&>*]:w-[1em]',

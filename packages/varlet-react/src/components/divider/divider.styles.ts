@@ -4,8 +4,8 @@ export type DividerOrientation = 'horizontal' | 'vertical'
 
 const dividerTv = tv({
   slots: {
-    root: 'relative shrink-0 text-sm text-[var(--divider-text-color)] transition-[border-color,color] duration-[250ms]',
-    line: 'border-outline-variant transition-[border-color] duration-[250ms]',
+    root: 'relative shrink-0 text-sm text-[var(--divider-text-color)] transition-[border-color,color] duration-250',
+    line: 'border-outline-variant transition-[border-color] duration-250',
     description: 'inline-block shrink-0 px-2 leading-none whitespace-nowrap',
   },
   variants: {

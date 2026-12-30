@@ -1,6 +1,6 @@
-# Theme
+# Theme & Design Tokens
 
-Varlet React supports **Material Design 3 Light** and **Dark** themes exclusively (with zero MD2 legacy tokens), powered by a unified **6-color semantic palette**.
+Varlet React supports **Material Design 3 Light** and **Dark** themes exclusively (with zero MD2 legacy tokens), organized into a 3-tier **Design Token** architecture (theme-invariant globals, light/dark semantic & component tokens, and Tailwind CSS v4 `@theme inline` bridges).
 
 ## Switching Light & Dark Mode
 
@@ -38,9 +38,80 @@ All semantic color props share the exact same 6 token names:
 
 Each semantic color includes matching `on-*`, `*-container`, and `on-*-container` CSS variables to preserve MD3 contrast ratios.
 
-## Customizing Tokens
+## Surfaces, Outlines, Scrim & State Layers
 
-Override any MD3 CSS variable after importing `varlet-react/styles.css`:
+| Category | Token | Tailwind Utility | Purpose |
+| --- | --- | --- | --- |
+| Surfaces | `--color-surface-container-{lowest,low,,high,highest}` | `bg-surface-container-*` | 5-level MD3 container tones |
+| Ink | `--color-on-surface`, `--color-on-surface-ink`, `--color-on-surface-variant` | `text-on-surface*` | Body text, strong titles, secondary text |
+| Inverse | `--color-inverse-surface`, `--color-inverse-on-surface` | `bg-inverse-surface` / `text-inverse-on-surface` | Snackbar & Tooltip surfaces |
+| Outlines | `--color-outline`, `--color-outline-variant` | `border-outline*` | Control boundaries & subtle dividers |
+| States | `--color-state-hover`, `--color-state-pressed` | `bg-state-hover` / `bg-state-pressed` | Hover and pressed interaction layers |
+| Scrim | `--color-scrim` | `bg-scrim` | Dialog, Popup, and modal backdrop |
+| Media | `--color-media-*` | `bg-media-*` / `text-media-*` | Dark media viewers & carousel controls |
+
+## Shape Scale
+
+Component radii use `--shape-*` (`rounded-shape-*`) so Tailwind v4's built-in `--radius-*` utilities are never overridden:
+
+| Token | Value | Tailwind Utility | Typical Usage |
+| --- | --- | --- | --- |
+| `--shape-none` | `0px` | `rounded-shape-none` | Square containers, tables |
+| `--shape-xs` | `4px` | `rounded-shape-xs` | Input, Chip, Snackbar, Tooltip |
+| `--shape-sm` | `8px` | `rounded-shape-sm` | Uploader, time segment buttons |
+| `--shape-md` | `12px` | `rounded-shape-md` | Card, Code, Signature, BackTop |
+| `--shape-lg` | `16px` | `rounded-shape-lg` | FAB, large floating menus |
+| `--shape-picker` | `20px` | `rounded-shape-picker` | DatePicker, TimePicker |
+| `--shape-xl` | `28px` | `rounded-shape-xl` | Dialog, Popup |
+| `--shape-full` | `9999px` | `rounded-shape-full` | Button, Switch, Avatar |
+
+## Motion Scale
+
+| Role | Token / Utility | Value | Usage |
+| --- | --- | --- | --- |
+| Standard easing | `--cubic-bezier` / `ease-standard` | `cubic-bezier(0.25, 0.8, 0.5, 1)` | Default Vue Varlet easing |
+| Ripple easing | `--ripple-cubic-bezier` / `ease-ripple` | `cubic-bezier(0.68, 0.01, 0.62, 0.6)` | Ripple expansion curve |
+| Fast | `--duration-fast` / `duration-150` | `150ms` | State layers, micro interactions |
+| Normal | `--duration-normal` / `duration-200` | `200ms` | Buttons, inputs, standard controls |
+| Standard | `--duration-standard` / `duration-250` | `250ms` | Dialogs, popups, card transitions |
+| Slow | `--duration-slow` / `duration-300` | `300ms` | Drawers, snackbars, reveals |
+
+## Z-Index Scale & Elevation
+
+| Token | Value | Tailwind Usage | Layer |
+| --- | --- | --- | --- |
+| `--z-base` | `1` | `z-[var(--z-base)]` | Local raised icons, indicators |
+| `--z-sticky` | `10` | `z-[var(--z-sticky)]` | Sticky headers and anchors |
+| `--z-nav` | `40` | `z-[var(--z-nav)]` | AppBar, BottomNavigation, FAB, BackTop |
+| `--z-overlay` | `50` | `z-[var(--z-overlay)]` | Dialog, Popup, fullscreen Skeleton, Drag |
+| `--z-popover` | `60` | `z-[var(--z-popover)]` | Select, Menu, Tooltip, AutoComplete |
+| `--z-toast` | `70` | `z-[var(--z-toast)]` | Snackbar, LoadingBar |
+
+Material elevation shadows are available as `var-elevation-0` through `var-elevation-24` (or via `formatElevation()`).
+
+## Typography & Icon Sizes
+
+- `--font-size-{xs,sm,md,lg}`: `10px` / `12px` / `14px` / `16px` (available as `text-var-{xs,sm,md,lg}` and `text-md`).
+- `--icon-size-{xs,sm,md,lg}`: `16px` / `18px` / `20px` / `22px`.
+- Standard Tailwind text utilities (`text-xs`, `text-sm`, `text-base`, `text-lg`) remain untouched.
+
+## Typed Tokens & Scoped Overrides
+
+`varlet-react` exports `md3LightTokens`, `md3DarkTokens`, and `VarletTokenName` synced 1:1 with `theme.css` for typed overrides with `<StyleProvider />`:
+
+```tsx pure
+import { Button, StyleProvider, md3DarkTokens } from 'varlet-react'
+
+export function ScopedDark() {
+  return (
+    <StyleProvider styleVars={md3DarkTokens} displayContents={false} className="p-4 bg-surface">
+      <Button color="primary">Scoped Dark</Button>
+    </StyleProvider>
+  )
+}
+```
+
+Or override CSS variables globally after importing `varlet-react/styles.css`:
 
 ```css pure
 :root,
@@ -59,3 +130,5 @@ Override any MD3 CSS variable after importing `varlet-react/styles.css`:
   --color-primary-container: hsla(var(--hsl-primary-container), 1);
 }
 ```
+
+> Run `pnpm check:tokens` to validate that all component styles adhere strictly to the canonical token contract.

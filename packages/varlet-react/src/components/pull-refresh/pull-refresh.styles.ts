@@ -9,7 +9,7 @@ const pullRefreshTv = tv({
       'text-sm font-medium text-on-surface-variant pointer-events-none',
     ],
     icon: 'inline-flex items-center justify-center w-5 h-5 shrink-0',
-    arrow: 'w-4 h-4 transition-[transform] duration-150 ease-[var(--cubic-bezier)]',
+    arrow: 'w-4 h-4 transition-[transform] duration-150 ease-standard',
     spinner: 'var-loading-circle inline-block w-[18px] h-[18px] text-primary shrink-0',
     spinnerSvg: 'block w-full h-full',
     spinnerCircle: 'var-loading-circular',
@@ -33,7 +33,7 @@ const pullRefreshTv = tv({
     },
     transition: {
       true: {
-        track: 'transition-[transform] duration-300 ease-[var(--cubic-bezier)]',
+        track: 'transition-[transform] duration-300 ease-standard',
       },
       false: {},
     },

@@ -3,7 +3,7 @@ import { tv } from 'tailwind-variants'
 const signatureTv = tv({
   slots: {
     root: [
-      'relative block w-full overflow-hidden rounded-xl border border-outline bg-surface-container-low text-on-surface transition-colors',
+      'relative block w-full overflow-hidden rounded-shape-md border border-outline bg-surface-container-low text-on-surface transition-colors',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     canvas: [

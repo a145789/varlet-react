@@ -35,7 +35,7 @@ const buttonTv = tv({
     shape: {
       pill: 'rounded-full',
       round: 'rounded-full p-0 aspect-square',
-      fab: 'rounded-[16px] w-14 h-14 p-0',
+      fab: 'rounded-shape-lg w-14 h-14 p-0',
     },
     iconContainer: {
       true: 'aspect-square p-0',

@@ -6,7 +6,7 @@ export type AppBarPresetColor = 'default' | 'primary' | 'surface'
 
 const appBarTv = tv({
   slots: {
-    root: 'relative w-full transition-[background-color,color,box-shadow] duration-[250ms] ease-[var(--cubic-bezier)]',
+    root: 'relative w-full transition-[background-color,color,box-shadow] duration-250 ease-standard',
     toolbar: 'relative flex items-center px-1.5 gap-1.5',
     left: 'flex items-center shrink-0 h-full z-10',
     right: 'flex items-center shrink-0 h-full z-10',
@@ -51,19 +51,19 @@ const appBarTv = tv({
     },
     round: {
       true: {
-        root: 'rounded-[4px]',
+        root: 'rounded-shape-xs',
       },
       false: {},
     },
     fixed: {
       true: {
-        root: 'fixed top-0 left-0 right-0 z-40',
+        root: 'fixed top-0 left-0 right-0 z-[var(--z-nav)]',
       },
       false: {},
     },
     sticky: {
       true: {
-        root: 'sticky top-0 z-40',
+        root: 'sticky top-0 z-[var(--z-nav)]',
       },
       false: {},
     },

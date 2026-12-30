@@ -43,12 +43,12 @@ const selectTv = tv({
       'transition-colors hover:bg-on-surface/8 hover:text-on-surface',
       'focus-visible:outline-2 focus-visible:outline-primary',
     ],
-    positioner: 'z-50 outline-none',
+    positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
       'min-w-[var(--anchor-width)] max-h-[278px] overflow-y-auto bg-surface-container py-[6px] text-on-surface var-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,transform] transform-gpu',
-      'transition-[opacity,transform] duration-180 ease-[var(--cubic-bezier)]',
+      'transition-[opacity,transform] duration-200 ease-standard',
       'data-[starting-style]:opacity-0 data-[starting-style]:[transform:scale(0.95)]',
       'data-[ending-style]:opacity-0 data-[ending-style]:[transform:scale(0.95)]',
       'data-[instant]:transition-none',
@@ -67,7 +67,7 @@ const selectTv = tv({
       'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     optionCheckbox: [
-      'inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border-2 border-on-surface-variant bg-transparent',
+      'inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-shape-xs border-2 border-on-surface-variant bg-transparent',
       'transition-[background-color,border-color,color] duration-150',
       'group-data-[selected]/option:border-primary group-data-[selected]/option:bg-primary group-data-[selected]/option:text-on-primary',
     ],
@@ -91,7 +91,7 @@ const selectTv = tv({
       },
       outlined: {
         trigger: [
-          'rounded-[4px] border border-outline bg-transparent px-3',
+          'rounded-shape-xs border border-outline bg-transparent px-3',
           'hover:border-on-surface',
           'focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary',
           'data-[popup-open]:border-primary data-[popup-open]:ring-1 data-[popup-open]:ring-primary',
@@ -101,7 +101,7 @@ const selectTv = tv({
       },
       filled: {
         trigger: [
-          'rounded-t-[4px] border-b border-outline bg-surface-container-highest px-3',
+          'rounded-t-shape-xs border-b border-outline bg-surface-container-highest px-3',
           'hover:bg-on-surface/[0.08] hover:border-on-surface',
           'focus-visible:border-b-2 focus-visible:border-primary',
           'data-[popup-open]:border-b-2 data-[popup-open]:border-primary',
@@ -122,13 +122,13 @@ const selectTv = tv({
     },
     popupRadius: {
       normal: {
-        popup: 'rounded-[4px]',
+        popup: 'rounded-shape-xs',
       },
       large: {
-        popup: 'rounded-[12px]',
+        popup: 'rounded-shape-md',
       },
       xlarge: {
-        popup: 'rounded-[16px]',
+        popup: 'rounded-shape-lg',
       },
     },
     textAlign: {

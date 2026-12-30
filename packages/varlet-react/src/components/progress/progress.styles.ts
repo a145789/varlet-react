@@ -42,13 +42,14 @@ const progressTv = tv({
       linear: {
         root: 'flex w-full items-center gap-2',
         track: 'relative flex-1 overflow-hidden rounded-none bg-surface-container-highest',
-        indicator: 'h-full rounded-none transition-[width,background-color] duration-200 ease-out',
+        indicator:
+          'h-full rounded-none transition-[width,background-color] duration-200 ease-standard',
         label: 'shrink-0 text-xs',
       },
       circle: {
         root: 'relative inline-flex items-center justify-center shrink-0',
         track: 'stroke-surface-container-highest',
-        indicator: 'transition-[stroke-dashoffset,stroke] duration-200 ease-out',
+        indicator: 'transition-[stroke-dashoffset,stroke] duration-200 ease-standard',
         label: 'absolute inset-0 flex items-center justify-center text-xs',
         svg: 'block -rotate-90',
       },

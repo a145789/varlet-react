@@ -2,14 +2,14 @@ import { tv } from 'tailwind-variants'
 
 const codeTv = tv({
   slots: {
-    root: 'overflow-hidden rounded-xl border border-outline/60 bg-surface-container text-on-surface',
+    root: 'overflow-hidden rounded-shape-md border border-outline/60 bg-surface-container text-on-surface',
     header:
       'flex items-center justify-between gap-2 border-b border-outline/40 bg-surface-container-high px-3 py-1.5',
     language:
-      'inline-flex items-center rounded-md bg-primary-container px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide text-on-primary-container',
+      'inline-flex items-center rounded-shape-xs bg-primary-container px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide text-on-primary-container',
     headerRight: 'ml-auto flex items-center gap-1.5',
     copyButton:
-      'inline-flex cursor-pointer items-center gap-1 rounded-md border-0 bg-transparent px-2 py-1 text-xs font-medium text-on-surface-variant transition-colors duration-150 hover:bg-on-surface/8 hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary',
+      'inline-flex cursor-pointer items-center gap-1 rounded-shape-xs border-0 bg-transparent px-2 py-1 text-xs font-medium text-on-surface-variant transition-colors duration-150 hover:bg-on-surface/8 hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary',
     body: 'overflow-auto',
     pre: 'm-0 flex font-mono text-[13px] leading-relaxed',
     lineNumbers:

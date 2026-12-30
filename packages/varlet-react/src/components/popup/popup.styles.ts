@@ -5,15 +5,15 @@ export type PopupPosition = 'center' | 'top' | 'bottom' | 'left' | 'right'
 const popupTv = tv({
   slots: {
     backdrop: [
-      'fixed inset-0 z-50 bg-black/60',
-      'will-change-[opacity] transition-opacity duration-250 ease-[var(--cubic-bezier)]',
+      'fixed inset-0 z-[var(--z-overlay)] bg-scrim',
+      'will-change-[opacity] transition-opacity duration-250 ease-standard',
       'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
     ],
-    viewport: 'fixed inset-0 z-50 flex pointer-events-none',
+    viewport: 'fixed inset-0 z-[var(--z-overlay)] flex pointer-events-none',
     popup: [
       'pointer-events-auto relative outline-none overflow-auto [scrollbar-width:none]',
       'will-change-[opacity,scale,translate,transform] transform-gpu',
-      'transition-[opacity,scale,translate,transform] duration-250 ease-[var(--cubic-bezier)]',
+      'transition-[opacity,scale,translate,transform] duration-250 ease-standard',
     ],
   },
   variants: {
@@ -80,27 +80,27 @@ const popupTv = tv({
     {
       position: 'center',
       defaultStyle: true,
-      class: { popup: 'rounded-[28px]' },
+      class: { popup: 'rounded-shape-xl' },
     },
     {
       position: 'top',
       defaultStyle: true,
-      class: { popup: 'rounded-b-[28px]' },
+      class: { popup: 'rounded-b-shape-xl' },
     },
     {
       position: 'bottom',
       defaultStyle: true,
-      class: { popup: 'rounded-t-[28px]' },
+      class: { popup: 'rounded-t-shape-xl' },
     },
     {
       position: 'left',
       defaultStyle: true,
-      class: { popup: 'rounded-r-[28px]' },
+      class: { popup: 'rounded-r-shape-xl' },
     },
     {
       position: 'right',
       defaultStyle: true,
-      class: { popup: 'rounded-l-[28px]' },
+      class: { popup: 'rounded-l-shape-xl' },
     },
     {
       position: 'top',

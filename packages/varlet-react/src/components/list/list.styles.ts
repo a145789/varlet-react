@@ -9,7 +9,7 @@ const listTv = tv({
     ],
     errorButton: [
       'flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-1.5 px-4 py-3',
-      'text-sm text-on-surface-variant transition-[color,background-color] duration-[200ms] ease-[var(--cubic-bezier)]',
+      'text-sm text-on-surface-variant transition-[color,background-color] duration-200 ease-standard',
       'hover:bg-on-surface/[0.06] hover:text-primary',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40',
     ],

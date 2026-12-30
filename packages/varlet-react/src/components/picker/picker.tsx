@@ -338,7 +338,7 @@ function WheelColumn({
         className={cn(
           styles.columnList,
           '[transform:translate3d(0,0,0)]',
-          !isDragging && 'transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.68,1)]',
+          !isDragging && 'transition-transform duration-250 ease-standard',
         )}
         style={{ transform: `translate3d(0, ${translateY}px, 0)` }}
       >

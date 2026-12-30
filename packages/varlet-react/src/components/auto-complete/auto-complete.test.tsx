@@ -89,7 +89,7 @@ describe('AutoComplete', () => {
     const input = screen.getByLabelText('Framework')
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: 'user' } })
-    expect(document.querySelector('.ac-popup')).toHaveClass('rounded-[4px]')
+    expect(document.querySelector('.ac-popup')).toHaveClass('rounded-shape-xs')
     expect(document.querySelector('.ac-popup')).toHaveAttribute('data-menu-radius', 'normal')
 
     rerender(
@@ -100,7 +100,7 @@ describe('AutoComplete', () => {
         classNames={{ popup: 'ac-popup' }}
       />,
     )
-    expect(document.querySelector('.ac-popup')).toHaveClass('rounded-[12px]')
+    expect(document.querySelector('.ac-popup')).toHaveClass('rounded-shape-md')
     expect(document.querySelector('.ac-popup')).toHaveAttribute('data-menu-radius', 'large')
   })
 

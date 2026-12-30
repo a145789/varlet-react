@@ -25,6 +25,10 @@ export type { UseInViewOptions, UseInViewReturn } from './hooks/use-in-view'
 export { useRipple } from './hooks/use-ripple'
 export type { UseRippleOptions } from './hooks/use-ripple'
 
+// Tokens
+export { md3DarkTokens, md3LightTokens } from './tokens'
+export type { VarletComponentTokenName, VarletGlobalTokenName, VarletTokenName } from './tokens'
+
 // Utils
 export { cn } from './utils/cn'
 export { formatElevation, toSizeUnit } from './utils/style'

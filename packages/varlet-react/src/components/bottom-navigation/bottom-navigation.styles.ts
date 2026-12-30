@@ -5,35 +5,35 @@ const bottomNavigationTv = tv({
     root: [
       'relative flex w-full min-h-[50px] items-stretch',
       'bg-surface-container text-on-surface-variant',
-      'transition-[background-color,border-color] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'transition-[background-color,border-color] duration-250 ease-standard',
       'select-none',
     ],
     placeholder: 'w-full shrink-0',
     fab: [
       'absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-10',
-      'inline-flex items-center justify-center rounded-[12px]',
+      'inline-flex items-center justify-center rounded-shape-md',
     ],
     item: [
       'relative flex flex-1 flex-col items-center justify-center overflow-hidden px-1 py-1.5',
       'bg-transparent border-0 outline-none cursor-pointer',
-      'text-on-surface-variant transition-[color,background-color] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'text-on-surface-variant transition-[color,background-color] duration-250 ease-standard',
       'hover:text-on-surface',
       'disabled:text-text-disabled disabled:opacity-[var(--opacity-disabled)] disabled:cursor-not-allowed',
       'focus-visible:bg-on-surface/[0.08]',
     ],
     iconContainer: [
       'relative inline-flex items-center justify-center rounded-full',
-      'text-[22px] transition-[background-color,color,scale,opacity] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'text-[22px] transition-[background-color,color,scale,opacity] duration-250 ease-standard',
     ],
     label: [
       'mt-[5px] text-xs font-medium leading-none whitespace-nowrap truncate max-w-full',
-      'transition-[font-size,scale,transform] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[font-size,scale,transform] duration-200 ease-standard',
     ],
   },
   variants: {
     fixed: {
       true: {
-        root: 'fixed bottom-0 left-0 right-0 z-40',
+        root: 'fixed bottom-0 left-0 right-0 z-[var(--z-nav)]',
       },
       false: {},
     },

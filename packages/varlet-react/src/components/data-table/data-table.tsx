@@ -1337,7 +1337,7 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
                         isSelection && styles.selectionCell,
                         isExpand && styles.expandCell,
                         (leftOffset !== undefined || rightOffset !== undefined) &&
-                          cn('sticky z-[15]', stickyHeaderBg),
+                          cn('sticky z-20', stickyHeaderBg),
                         isLastLeft &&
                           'shadow-[2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
                         isFirstRight &&
@@ -1581,7 +1581,7 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
                               isSelection && styles.selectionCell,
                               isExpand && styles.expandCell,
                               (leftOffset !== undefined || rightOffset !== undefined) &&
-                                cn('sticky z-[5]', stickyBodyBg),
+                                cn('sticky z-10', stickyBodyBg),
                               isLastLeft &&
                                 'shadow-[2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
                               isFirstRight &&
@@ -1644,7 +1644,7 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
                           styles.footCell,
                           ALIGN_CLASS[align],
                           (leftOffset !== undefined || rightOffset !== undefined) &&
-                            cn('sticky z-[5]', stickyBodyBg),
+                            cn('sticky z-10', stickyBodyBg),
                         )}
                       >
                         {footCell.value}

@@ -6,9 +6,9 @@ export type AlertColor = 'default' | 'primary' | 'info' | 'success' | 'warning' 
 const alertTv = tv({
   slots: {
     root: [
-      'relative flex w-full items-start gap-3 rounded-[4px] px-4 py-4 text-md leading-normal',
+      'relative flex w-full items-start gap-3 rounded-shape-xs px-4 py-4 text-md leading-normal',
       'will-change-[opacity,scale,transform]',
-      'transition-[background-color,color,border-color,box-shadow,opacity,scale,transform] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[background-color,color,border-color,box-shadow,opacity,scale,transform] duration-200 ease-standard',
       'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.97] data-[ending-style]:pointer-events-none',
     ],
     icon: 'mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center',

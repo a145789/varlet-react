@@ -136,7 +136,7 @@ describe('Select', () => {
     await user.click(screen.getByRole('combobox'))
     await waitFor(() => {
       const popup = document.querySelector('.custom-popup')
-      expect(popup).toHaveClass('rounded-[16px]', 'max-h-[278px]', 'var-elevation-3')
+      expect(popup).toHaveClass('rounded-shape-lg', 'max-h-[278px]', 'var-elevation-3')
     })
   })
 
@@ -299,7 +299,7 @@ describe('Select', () => {
     await waitFor(() => {
       const popup = document.querySelector('.radius-popup')
       expect(popup).toHaveAttribute('data-menu-radius', 'large')
-      expect(popup).toHaveClass('rounded-[12px]')
+      expect(popup).toHaveClass('rounded-shape-md')
     })
 
     rerender(
@@ -317,7 +317,7 @@ describe('Select', () => {
     const popup = document.querySelector('.radius-popup')
     if (popup) {
       expect(popup).toHaveAttribute('data-menu-radius', 'normal')
-      expect(popup).toHaveClass('rounded-[4px]')
+      expect(popup).toHaveClass('rounded-shape-xs')
     }
   })
 

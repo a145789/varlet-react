@@ -27,14 +27,14 @@ const segmentedButtonTv = tv({
   slots: {
     button: [
       'group relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 overflow-hidden border border-[var(--segmented-buttons-border-color)] bg-transparent font-medium text-on-surface outline-none',
-      'transition-[background-color,color,border-color] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[background-color,color,border-color] duration-200 ease-standard',
       'hover:bg-on-surface/[var(--opacity-hover)]',
       'focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     checkIcon: [
       'inline-flex h-4 w-0 shrink-0 overflow-hidden opacity-0 scale-0 -mr-1.5',
-      'transition-[width,opacity,scale,margin] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[width,opacity,scale,margin] duration-200 ease-standard',
       'group-data-[pressed]:w-4 group-data-[pressed]:opacity-100 group-data-[pressed]:scale-100 group-data-[pressed]:mr-0',
     ],
     icon: 'inline-flex h-4 w-4 shrink-0 items-center justify-center',
@@ -46,7 +46,7 @@ const segmentedButtonTv = tv({
         button: 'first:rounded-l-full last:rounded-r-full [&:not(:first-child)]:-ml-px',
       },
       vertical: {
-        button: 'first:rounded-t-2xl last:rounded-b-2xl [&:not(:first-child)]:-mt-px',
+        button: 'first:rounded-t-shape-lg last:rounded-b-shape-lg [&:not(:first-child)]:-mt-px',
       },
     },
     size: {

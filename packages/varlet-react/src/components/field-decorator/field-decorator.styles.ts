@@ -7,52 +7,52 @@ const fieldDecoratorTv = tv({
   slots: {
     root: 'group/field flex w-full flex-col gap-1.5 text-[var(--field-decorator-text-color)]',
     wrapper: [
-      'relative flex w-full gap-2 transition-[background-color,color] duration-200 ease-[var(--cubic-bezier)]',
+      'relative flex w-full gap-2 transition-[background-color,color] duration-200 ease-standard',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     middle: 'relative flex min-w-0 flex-1',
     affix:
-      'inline-flex shrink-0 items-center justify-center text-[var(--field-decorator-text-color)] transition-colors duration-200 ease-[var(--cubic-bezier)]',
+      'inline-flex shrink-0 items-center justify-center text-[var(--field-decorator-text-color)] transition-colors duration-200 ease-standard',
     label: [
-      'pointer-events-none absolute top-0 left-0 z-[1] inline-flex items-center gap-0.5 truncate origin-top-left select-none text-[var(--field-decorator-blur-color)]',
+      'pointer-events-none absolute top-0 left-0 z-[var(--z-base)] inline-flex items-center gap-0.5 truncate origin-top-left select-none text-[var(--field-decorator-blur-color)]',
       'max-w-[calc(100%-var(--var-field-prefix-offset,0px)-16px)]',
-      'transition-[transform,color,max-width] duration-[280ms] ease-[var(--cubic-bezier)] will-change-transform',
+      'transition-[transform,color,max-width] duration-250 ease-standard will-change-transform',
       'data-[focused]:text-primary',
       'data-[invalid]:text-danger data-[invalid]:data-[focused]:text-danger',
       'data-[disabled]:text-text-disabled',
     ],
     requiredMark: 'text-danger',
     fieldset: [
-      'pointer-events-none absolute inset-x-0 bottom-0 m-0 min-w-0 rounded-[4px] border border-[var(--field-decorator-blur-color)] transition-colors duration-200 ease-[var(--cubic-bezier)]',
+      'pointer-events-none absolute inset-x-0 bottom-0 m-0 min-w-0 rounded-shape-xs border border-[var(--field-decorator-blur-color)] transition-colors duration-200 ease-standard',
       'group-hover/field:border-on-surface',
       'data-[focused]:border-2 data-[focused]:border-primary',
       'data-[invalid]:border-danger data-[invalid]:group-hover/field:border-danger data-[invalid]:data-[focused]:border-danger',
       'data-[disabled]:border-text-disabled data-[disabled]:group-hover/field:border-text-disabled',
     ],
     legend: [
-      'invisible block max-w-0 overflow-hidden whitespace-nowrap p-0 transition-[max-width] duration-[200ms] ease-[var(--cubic-bezier)]',
+      'invisible block max-w-0 overflow-hidden whitespace-nowrap p-0 transition-[max-width] duration-200 ease-standard',
       'data-[floating]:max-w-full',
     ],
     legendText: 'inline-block px-[4px]',
     line: [
-      'pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[var(--field-decorator-blur-color)] transition-colors duration-200 ease-[var(--cubic-bezier)]',
+      'pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[var(--field-decorator-blur-color)] transition-colors duration-200 ease-standard',
       'group-hover/field:bg-on-surface',
       'data-[invalid]:bg-danger data-[disabled]:bg-text-disabled data-[disabled]:group-hover/field:bg-text-disabled',
     ],
     focusLine: [
       'pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-center [transform:scaleX(0)] bg-primary',
-      'transition-[transform,background-color] duration-300 ease-[var(--cubic-bezier)] will-change-transform',
+      'transition-[transform,background-color] duration-300 ease-standard will-change-transform',
       'data-[focused]:[transform:scaleX(1)]',
       'data-[invalid]:bg-danger',
     ],
     footer: [
       'flex min-h-4 items-start justify-between gap-2 text-[12px] leading-[16px]',
-      'transition-[opacity,translate] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[opacity,translate] duration-200 ease-standard',
       'starting:opacity-0 starting:-translate-y-1',
     ],
     message: [
       'text-on-surface-variant data-[invalid]:text-danger',
-      'transition-[opacity,color] duration-200 ease-[var(--cubic-bezier)] starting:opacity-0',
+      'transition-[opacity,color] duration-200 ease-standard starting:opacity-0',
     ],
     count: 'ml-auto shrink-0 tabular-nums text-on-surface-variant',
   },
@@ -62,11 +62,11 @@ const fieldDecoratorTv = tv({
         wrapper: 'rounded-none bg-transparent px-0',
       },
       outlined: {
-        wrapper: 'rounded-[4px] bg-transparent',
+        wrapper: 'rounded-shape-xs bg-transparent',
       },
       filled: {
         wrapper:
-          'rounded-t-[4px] bg-surface-container-high hover:bg-surface-container-highest data-[disabled]:hover:bg-surface-container-high',
+          'rounded-t-shape-xs bg-surface-container-high hover:bg-surface-container-highest data-[disabled]:hover:bg-surface-container-high',
       },
     },
     size: {

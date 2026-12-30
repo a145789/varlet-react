@@ -33,7 +33,7 @@ describe('Popup', () => {
       'bg-surface-container-high',
       'text-on-surface',
       'var-elevation-3',
-      'rounded-[28px]',
+      'rounded-shape-xl',
       'custom-popup',
       'slot-popup',
     )
@@ -53,15 +53,15 @@ describe('Popup', () => {
 
   it('applies position-specific rounded corners and safe-area padding', () => {
     const cases = [
-      { position: 'center', rounded: 'rounded-[28px]', safe: 'pt-[env(safe-area-inset-top)]' },
-      { position: 'top', rounded: 'rounded-b-[28px]', safe: 'pt-[env(safe-area-inset-top)]' },
+      { position: 'center', rounded: 'rounded-shape-xl', safe: 'pt-[env(safe-area-inset-top)]' },
+      { position: 'top', rounded: 'rounded-b-shape-xl', safe: 'pt-[env(safe-area-inset-top)]' },
       {
         position: 'bottom',
-        rounded: 'rounded-t-[28px]',
+        rounded: 'rounded-t-shape-xl',
         safe: 'pb-[env(safe-area-inset-bottom)]',
       },
-      { position: 'left', rounded: 'rounded-r-[28px]', safe: 'pl-[env(safe-area-inset-left)]' },
-      { position: 'right', rounded: 'rounded-l-[28px]', safe: 'pr-[env(safe-area-inset-right)]' },
+      { position: 'left', rounded: 'rounded-r-shape-xl', safe: 'pl-[env(safe-area-inset-left)]' },
+      { position: 'right', rounded: 'rounded-l-shape-xl', safe: 'pr-[env(safe-area-inset-right)]' },
     ] as const
 
     for (const item of cases) {
@@ -129,7 +129,7 @@ describe('Popup', () => {
     expect(dialog.style.zIndex).toBe('1200')
     expect(dialog.style.maxWidth).toBe('500px')
     expect(dialog).toHaveClass('pt-[env(safe-area-inset-top)]')
-    const backdrop = document.querySelector('.bg-black\\/60') as HTMLElement
+    const backdrop = document.querySelector('.bg-scrim') as HTMLElement
     expect(backdrop.style.backgroundColor).toBe('rgb(1, 2, 3)')
   })
 
@@ -141,7 +141,11 @@ describe('Popup', () => {
     )
 
     const popup = screen.getByTestId('plain-popup')
-    expect(popup).not.toHaveClass('bg-surface-container-high', 'var-elevation-3', 'rounded-[28px]')
+    expect(popup).not.toHaveClass(
+      'bg-surface-container-high',
+      'var-elevation-3',
+      'rounded-shape-xl',
+    )
     expect(popup).toHaveClass('pointer-events-auto')
   })
 
@@ -186,7 +190,7 @@ describe('Popup', () => {
     const popup = screen.getByTestId('popup-rest')
     expect(popup).toHaveAttribute('id', 'my-popup')
 
-    const backdrop = document.querySelector('.bg-black\\/60') as HTMLElement
+    const backdrop = document.querySelector('.bg-scrim') as HTMLElement
     fireEvent.click(backdrop)
     expect(onClickOverlay).toHaveBeenCalledTimes(1)
     expect(onOpenChange).not.toHaveBeenCalled()

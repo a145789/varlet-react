@@ -6,22 +6,23 @@ const rateTv = tv({
   slots: {
     root: [
       'inline-flex w-fit items-center outline-none',
-      'focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+      'focus-visible:rounded-shape-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     item: [
       'relative inline-flex cursor-pointer select-none items-center justify-center rounded-full leading-none',
-      'transition-[scale,color] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[scale,color] duration-200 ease-standard',
       "before:pointer-events-none before:absolute before:-inset-1 before:rounded-full before:bg-on-surface before:opacity-0 before:scale-75 before:content-['']",
-      'before:transition-[opacity,scale] before:duration-200 before:ease-[var(--cubic-bezier)]',
+      'before:transition-[opacity,scale] before:duration-200 before:ease-standard',
       'hover:scale-110 hover:before:opacity-[var(--opacity-hover)] hover:before:scale-100',
       'active:scale-90 active:before:opacity-[var(--opacity-focus)]',
       'data-[disabled]:pointer-events-none data-[disabled]:before:hidden',
       'data-[readonly]:cursor-default data-[readonly]:before:hidden data-[readonly]:hover:scale-100 data-[readonly]:active:scale-100',
     ],
     ripple: 'absolute -inset-1 z-0 overflow-hidden rounded-full text-on-surface',
-    icon: 'pointer-events-none relative z-[1] inline-flex items-center justify-center',
-    halfOverlay: 'pointer-events-none absolute inset-y-0 left-0 z-[1] w-1/2 overflow-hidden',
+    icon: 'pointer-events-none relative z-[var(--z-base)] inline-flex items-center justify-center',
+    halfOverlay:
+      'pointer-events-none absolute inset-y-0 left-0 z-[var(--z-base)] w-1/2 overflow-hidden',
     halfInner: 'inline-flex items-center justify-center',
   },
 })

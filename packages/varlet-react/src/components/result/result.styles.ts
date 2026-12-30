@@ -4,13 +4,13 @@ export type ResultType = 'info' | 'success' | 'warning' | 'error' | 'question' |
 
 const resultTv = tv({
   slots: {
-    root: 'flex w-full flex-col items-center justify-center rounded-[12px] p-6 text-center text-[var(--result-title-color)]',
+    root: 'flex w-full flex-col items-center justify-center rounded-shape-md p-6 text-center text-[var(--result-title-color)]',
     imageContainer: 'relative flex items-center justify-center overflow-hidden',
     title:
       'm-0 mt-[15px] text-[32px] leading-tight font-medium text-[var(--result-title-color)] [word-break:break-word]',
     description:
       'm-0 mt-[10px] max-w-md text-sm leading-[1.6] text-on-surface-variant [word-break:break-word]',
-    footer: 'z-[1] mt-5 flex flex-wrap items-center justify-center gap-3',
+    footer: 'z-[var(--z-base)] mt-5 flex flex-wrap items-center justify-center gap-3',
   },
 })
 

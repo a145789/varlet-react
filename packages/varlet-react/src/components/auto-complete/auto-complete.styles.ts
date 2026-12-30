@@ -10,30 +10,30 @@ const autoCompleteTv = tv({
     input: [
       'min-w-0 flex-1 bg-transparent p-0 text-on-surface caret-primary outline-none',
       'aria-[invalid=true]:caret-danger',
-      'transition-[color] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[color] duration-200 ease-standard',
       'placeholder:transition-opacity placeholder:duration-150',
       'disabled:cursor-not-allowed disabled:text-text-disabled',
     ],
     clearButton: [
       'inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-on-surface-variant',
-      'transition-[background-color,color] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[background-color,color] duration-200 ease-standard',
       'hover:bg-on-surface/[var(--opacity-hover)] hover:text-on-surface',
       'focus-visible:outline-2 focus-visible:outline-primary',
     ],
     suffixGroup: 'inline-flex items-center gap-1.5',
-    positioner: 'z-50 outline-none',
+    positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
       'min-w-[var(--anchor-width)] max-h-64 overflow-y-auto bg-surface-container-high py-1.5 text-on-surface var-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,transform] transform-gpu',
-      'transition-[opacity,transform] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[opacity,transform] duration-200 ease-standard',
       'data-[starting-style]:opacity-0 data-[starting-style]:[transform:scale(0.96)]',
       'data-[ending-style]:opacity-0 data-[ending-style]:[transform:scale(0.96)]',
       'data-[instant]:transition-none',
     ],
     list: 'flex flex-col outline-none',
     option: [
-      'flex w-full cursor-pointer select-none items-center px-3 py-2 text-sm leading-5 text-on-surface outline-none transition-[background-color,color] duration-200 ease-[var(--cubic-bezier)]',
+      'flex w-full cursor-pointer select-none items-center px-3 py-2 text-sm leading-5 text-on-surface outline-none transition-[background-color,color] duration-200 ease-standard',
       'data-[highlighted]:bg-on-surface/[var(--opacity-hover)]',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
@@ -50,10 +50,10 @@ const autoCompleteTv = tv({
     },
     menuRadius: {
       normal: {
-        popup: 'rounded-[4px]',
+        popup: 'rounded-shape-xs',
       },
       large: {
-        popup: 'rounded-[12px]',
+        popup: 'rounded-shape-md',
       },
     },
     hidePlaceholder: {

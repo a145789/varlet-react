@@ -244,7 +244,7 @@ describe('Dialog', () => {
     expect(dialog.style.width).toBe('400px')
     expect(dialog.style.padding).toBe('12px')
     expect(dialog.style.backgroundColor).toBe('red')
-    const backdrop = document.querySelector('.bg-black\\/60') as HTMLElement
+    const backdrop = document.querySelector('.bg-scrim') as HTMLElement
     expect(backdrop.style.backgroundColor).toBe('blue')
 
     rerender(
@@ -279,7 +279,7 @@ describe('Dialog', () => {
     const popup = screen.getByTestId('custom-dialog')
     expect(popup).toHaveAttribute('aria-describedby', 'custom-desc')
 
-    const backdrop = document.querySelector('.bg-black\\/60') as HTMLElement
+    const backdrop = document.querySelector('.bg-scrim') as HTMLElement
     fireEvent.click(backdrop)
     expect(onClickOverlay).toHaveBeenCalledTimes(1)
     expect(onOpenChange).not.toHaveBeenCalled()
@@ -293,7 +293,7 @@ describe('Dialog', () => {
         <Dialog open message="No overlay" overlay={false} lockScroll={false} />
       </VarletProvider>,
     )
-    expect(document.querySelector('.bg-black\\/60')).not.toBeInTheDocument()
+    expect(document.querySelector('.bg-scrim')).not.toBeInTheDocument()
   })
 
   it('supports onOpenChangeComplete, onOpened, and onClosed callbacks', async () => {

@@ -9,7 +9,7 @@ const chipTv = tv({
     root: [
       'relative inline-flex w-fit items-center justify-center shrink-0 overflow-hidden align-middle',
       'font-medium leading-none whitespace-nowrap select-none',
-      'transition-[background-color,color,border-color,border-radius,opacity,filter] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'transition-[background-color,color,border-color,border-radius,opacity,filter] duration-250 ease-standard',
     ],
     closeButton: [
       'relative z-10 inline-flex items-center justify-center shrink-0 rounded-full p-0.5 -mr-0.5',
@@ -53,7 +53,7 @@ const chipTv = tv({
         root: 'rounded-full',
       },
       false: {
-        root: 'rounded-[4px]',
+        root: 'rounded-shape-xs',
       },
     },
     block: {

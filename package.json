@@ -13,6 +13,7 @@
     "fmt": "vp fmt",
     "fmt:check": "vp fmt --check",
     "check": "vp check",
+    "check:tokens": "node scripts/check-tokens.mjs",
     "prepare": "vp config --hooks-dir .vite-hooks"
   },
   "devDependencies": {

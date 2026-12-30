@@ -137,8 +137,7 @@ export function Watermark({
   const fontWeight = font?.fontWeight ?? 'normal'
   const fontStyle = font?.fontStyle ?? 'normal'
   const fontFamily = font?.fontFamily ?? 'sans-serif'
-  const fontColor =
-    font?.color ?? (theme === 'dark' ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.22)')
+  const customFontColor = font?.color
   const contentKey: string =
     typeof content === 'string' ? content : Array.isArray(content) ? content.join('\n') : ''
 
@@ -185,8 +184,16 @@ export function Watermark({
 
       if (contentKey) {
         const lines = contentKey.split('\n')
+        const computedTokenColor =
+          typeof window !== 'undefined'
+            ? window.getComputedStyle(layerEl).getPropertyValue('--watermark-content-color').trim()
+            : ''
+        const resolvedColor =
+          customFontColor ??
+          (computedTokenColor ||
+            (theme === 'dark' ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.22)'))
         ctx.font = `${fontStyle} ${fontVariant} ${fontWeight} ${fontSize}px ${fontFamily}`
-        ctx.fillStyle = fontColor
+        ctx.fillStyle = resolvedColor
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
 
@@ -221,7 +228,8 @@ export function Watermark({
     fontWeight,
     fontStyle,
     fontFamily,
-    fontColor,
+    customFontColor,
+    theme,
   ])
 
   useImperativeHandle(actionsRef, () => ({

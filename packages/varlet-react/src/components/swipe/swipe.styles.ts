@@ -7,11 +7,11 @@ const swipeTv = tv({
     item: 'h-full w-full shrink-0 overflow-hidden',
     indicators: 'pointer-events-none absolute z-10 flex items-center justify-center gap-1.5',
     indicator:
-      'pointer-events-auto h-1.5 w-1.5 rounded-full bg-white/50 p-0 border-0 cursor-pointer transition-[width,height,background-color,opacity] duration-200',
+      'pointer-events-auto h-1.5 w-1.5 rounded-full bg-media-control-muted p-0 border-0 cursor-pointer transition-[width,height,background-color,opacity] duration-200',
     navigationButton: [
       'absolute z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-0',
-      'bg-black/30 text-white outline-none backdrop-blur-[2px]',
-      'transition-[opacity,background-color] duration-200 hover:bg-black/50',
+      'bg-media-control-subtle-bg text-media-control-text outline-none backdrop-blur-[2px]',
+      'transition-[opacity,background-color] duration-200 hover:bg-media-control-bg',
       'focus-visible:ring-2 focus-visible:ring-primary/60',
       'disabled:cursor-not-allowed disabled:opacity-35',
     ],

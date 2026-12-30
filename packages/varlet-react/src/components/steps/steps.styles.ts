@@ -11,12 +11,11 @@ const stepsTv = tv({
     tag: [
       'relative z-10 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full',
       'text-xs font-medium leading-none',
-      'transition-[background-color,border-color,color,scale,transform] duration-300 ease-[var(--cubic-bezier)]',
+      'transition-[background-color,border-color,color,scale,transform] duration-300 ease-standard',
     ],
-    line: 'bg-[var(--step-line-background)] transition-[background-color] duration-300 ease-[var(--cubic-bezier)]',
+    line: 'bg-[var(--step-line-background)] transition-[background-color] duration-300 ease-standard',
     content: 'flex flex-col',
-    title:
-      'text-sm font-normal leading-snug transition-[color] duration-300 ease-[var(--cubic-bezier)]',
+    title: 'text-sm font-normal leading-snug transition-[color] duration-300 ease-standard',
     description: 'mt-0.5 text-xs leading-relaxed text-[var(--step-content-color)]',
   },
   variants: {

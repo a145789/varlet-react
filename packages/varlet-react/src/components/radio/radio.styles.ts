@@ -14,10 +14,10 @@ const radioTv = tv({
     control: [
       'group/control relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full',
       'border-2 border-on-surface-variant bg-transparent',
-      'transition-[border-color,opacity] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[border-color,opacity] duration-200 ease-standard',
       'outline-none',
       "before:pointer-events-none before:absolute before:left-1/2 before:top-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-on-surface before:opacity-0 before:scale-75 before:content-['']",
-      'before:transition-[opacity,scale,background-color] before:duration-200 before:ease-[var(--cubic-bezier)]',
+      'before:transition-[opacity,scale,background-color] before:duration-200 before:ease-standard',
       'hover:before:opacity-[var(--opacity-hover)] hover:before:scale-100',
       'active:before:opacity-[var(--opacity-focus)] active:before:scale-105',
       'focus-visible:before:opacity-[var(--opacity-focus)] focus-visible:before:scale-100',
@@ -27,8 +27,8 @@ const radioTv = tv({
     ripple:
       'absolute left-1/2 top-1/2 z-0 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full text-on-surface',
     indicator: [
-      'pointer-events-none relative z-[1] flex items-center justify-center rounded-full',
-      'transition-[scale,opacity] duration-200 ease-[var(--cubic-bezier)]',
+      'pointer-events-none relative z-[var(--z-base)] flex items-center justify-center rounded-full',
+      'transition-[scale,opacity] duration-200 ease-standard',
       'data-[starting-style]:scale-0 data-[starting-style]:opacity-0',
       'data-[ending-style]:scale-0 data-[ending-style]:opacity-0',
     ],

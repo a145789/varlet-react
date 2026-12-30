@@ -10,8 +10,8 @@ const uploaderTv = tv({
     ],
     grid: 'flex flex-wrap gap-2.5',
     item: [
-      'group relative flex h-20 w-20 shrink-0 flex-col items-center justify-center overflow-hidden rounded-[8px] text-on-surface',
-      'transition-[background-color,border-color,box-shadow] duration-200 ease-[var(--cubic-bezier)]',
+      'group relative flex h-20 w-20 shrink-0 flex-col items-center justify-center overflow-hidden rounded-shape-sm text-on-surface',
+      'transition-[background-color,border-color,box-shadow] duration-200 ease-standard',
     ],
     thumbnail: 'h-full w-full cursor-pointer object-cover',
     filePlaceholder:
@@ -19,30 +19,30 @@ const uploaderTv = tv({
     fileName: 'w-full truncate text-[12px] leading-tight',
     removeButton: [
       'absolute right-1 top-1 z-10 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-on-surface/70 text-surface',
-      'transition-[background-color,scale] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[background-color,scale] duration-200 ease-standard',
       'hover:bg-on-surface active:scale-90 focus-visible:outline-2 focus-visible:outline-primary',
     ],
     stateOverlay: [
       'pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 px-1 py-0.5 text-[10px] font-medium leading-tight',
-      'transition-[opacity,background-color] duration-200 ease-[var(--cubic-bezier)] starting:opacity-0',
+      'transition-[opacity,background-color] duration-200 ease-standard starting:opacity-0',
       'data-[state=loading]:bg-on-surface/65 data-[state=loading]:text-surface',
       'data-[state=success]:bg-success/90 data-[state=success]:text-on-success',
       'data-[state=error]:bg-danger/90 data-[state=error]:text-on-danger',
     ],
     progressTrack: 'pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-on-surface/20',
     progressBar:
-      'h-full bg-primary transition-[width] duration-200 ease-[var(--cubic-bezier)] data-[state=success]:bg-success data-[state=error]:bg-danger',
+      'h-full bg-primary transition-[width] duration-200 ease-standard data-[state=success]:bg-success data-[state=error]:bg-danger',
     trigger: [
-      'relative flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-[8px] text-on-surface-variant',
-      'transition-[background-color,border-color,color,box-shadow] duration-200 ease-[var(--cubic-bezier)]',
+      'relative flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-shape-sm text-on-surface-variant',
+      'transition-[background-color,border-color,color,box-shadow] duration-200 ease-standard',
       'hover:text-primary',
       'focus-visible:outline-2 focus-visible:outline-primary',
       'data-[dragging]:border-primary data-[dragging]:bg-primary/[var(--opacity-hover)] data-[dragging]:text-primary',
       'data-[disabled]:cursor-not-allowed data-[disabled]:hover:text-on-surface-variant',
     ],
     dropzone: [
-      'relative flex min-h-24 w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[8px] border border-dashed border-outline px-4 py-5 text-sm text-on-surface-variant',
-      'transition-[background-color,border-color,color] duration-200 ease-[var(--cubic-bezier)]',
+      'relative flex min-h-24 w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-shape-sm border border-dashed border-outline px-4 py-5 text-sm text-on-surface-variant',
+      'transition-[background-color,border-color,color] duration-200 ease-standard',
       'hover:border-primary hover:bg-primary/[0.08] hover:text-primary',
       'focus-visible:outline-2 focus-visible:outline-primary',
       'data-[dragging]:border-primary data-[dragging]:bg-primary/[var(--opacity-hover)] data-[dragging]:text-primary',

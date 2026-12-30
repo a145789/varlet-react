@@ -5,7 +5,7 @@ const railNavigationTv = tv({
     root: [
       'flex flex-col items-center gap-1 py-3 min-h-full',
       'bg-surface-container text-on-surface-variant',
-      'transition-[width,background-color,border-color] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'transition-[width,background-color,border-color] duration-250 ease-standard',
       'select-none',
     ],
     start: 'flex flex-col items-center gap-2 w-full py-1 mb-1',
@@ -13,17 +13,17 @@ const railNavigationTv = tv({
     end: 'flex flex-col items-center gap-2 w-full mt-auto py-1',
     item: [
       'group relative flex items-center overflow-hidden bg-transparent border-0 outline-none cursor-pointer',
-      'text-on-surface-variant transition-[background-color,color,width,padding,opacity] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'text-on-surface-variant transition-[background-color,color,width,padding,opacity] duration-250 ease-standard',
       'disabled:text-text-disabled disabled:opacity-[var(--opacity-disabled)] disabled:cursor-not-allowed',
       'focus-visible:bg-on-surface/[0.08]',
     ],
     iconContainer: [
       'relative inline-flex items-center justify-center shrink-0 rounded-full',
-      'transition-[background-color,color] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'transition-[background-color,color] duration-250 ease-standard',
     ],
     indicator: [
       'pointer-events-none absolute inset-0 rounded-full bg-info-container',
-      'origin-center transition-[scale,opacity,background-color] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'origin-center transition-[scale,opacity,background-color] duration-250 ease-standard',
     ],
     label: 'text-xs font-medium leading-[1.5] whitespace-nowrap truncate',
   },

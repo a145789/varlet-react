@@ -8,7 +8,7 @@ const linkTv = tv({
     'inline-flex w-fit items-center justify-center gap-1 whitespace-nowrap font-inherit text-md',
     'cursor-pointer outline-none transition-opacity duration-150',
     'hover:opacity-80 focus-visible:opacity-80',
-    'focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 rounded-sm',
+    'focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 rounded-shape-xs',
   ],
   variants: {
     color: {

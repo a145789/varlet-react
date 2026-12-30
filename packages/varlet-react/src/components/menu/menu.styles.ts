@@ -4,12 +4,12 @@ export type MenuRadius = 'normal' | 'large'
 
 const menuTv = tv({
   slots: {
-    positioner: 'z-50 outline-none',
+    positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
       'min-w-[160px] bg-surface-container py-1 text-on-surface var-elevation-2 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
-      'transition-[opacity,scale,transform] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[opacity,scale,transform] duration-200 ease-standard',
       'data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.8]',
       'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.8]',
       'data-[instant]:transition-none',
@@ -31,10 +31,10 @@ const menuTv = tv({
   variants: {
     radius: {
       normal: {
-        popup: 'rounded-[4px]',
+        popup: 'rounded-shape-xs',
       },
       large: {
-        popup: 'rounded-[12px]',
+        popup: 'rounded-shape-md',
       },
     },
     danger: {

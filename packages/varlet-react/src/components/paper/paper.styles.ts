@@ -4,7 +4,7 @@ export type PaperVariant = 'standard' | 'outlined' | 'filled'
 export type PaperSurface = 'default' | 'low'
 
 const paperTv = tv({
-  base: 'var-paper relative overflow-hidden rounded-[4px] transition-[background-color,box-shadow,color] duration-200',
+  base: 'var-paper relative overflow-hidden rounded-shape-xs transition-[background-color,box-shadow,color] duration-200',
   variants: {
     variant: {
       standard: 'bg-surface-container-highest text-on-surface',

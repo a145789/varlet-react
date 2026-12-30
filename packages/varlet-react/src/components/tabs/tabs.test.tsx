@@ -298,7 +298,7 @@ describe('Tabs', () => {
     expect(root).toHaveClass(
       'fixed',
       'bottom-0',
-      'z-[99]',
+      'z-[var(--z-nav)]',
       'pb-[env(safe-area-inset-bottom)]',
       'var-elevation-4',
     )

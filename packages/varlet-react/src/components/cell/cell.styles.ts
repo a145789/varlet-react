@@ -4,7 +4,7 @@ const cellTv = tv({
   slots: {
     root: [
       'relative box-border flex min-h-10 w-full items-center overflow-hidden px-3 py-2.5',
-      'text-sm text-on-surface outline-none transition-[background-color,color] duration-[200ms] ease-[var(--cubic-bezier)]',
+      'text-sm text-on-surface outline-none transition-[background-color,color] duration-200 ease-standard',
     ],
     icon: 'mr-2 flex shrink-0 items-center text-on-surface-variant',
     content: 'min-w-0 flex-1',
@@ -18,7 +18,7 @@ const cellTv = tv({
         root: [
           'after:pointer-events-none after:absolute after:bottom-0',
           'after:left-[var(--var-cell-border-offset,12px)] after:right-[var(--var-cell-border-offset,12px)]',
-          'after:origin-bottom after:scale-y-50 after:border-b after:border-outline-variant after:transition-[border-color] after:duration-[250ms] after:content-[""]',
+          'after:origin-bottom after:scale-y-50 after:border-b after:border-outline-variant after:transition-[border-color] after:duration-250 after:content-[""]',
         ],
       },
       false: {},

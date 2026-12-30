@@ -204,7 +204,12 @@ function analyzeReactComponent(slug, animationTokens) {
     if (content.includes('data-[ending-style]')) {
       hasEndingStyle = true
     }
-    if (content.includes('cubic-bezier(') || content.includes('var(--cubic-bezier)')) {
+    if (
+      content.includes('cubic-bezier(') ||
+      content.includes('var(--cubic-bezier)') ||
+      content.includes('ease-standard') ||
+      content.includes('ease-ripple')
+    ) {
       hasCubicBezier = true
     }
     for (const token of animationTokens) {

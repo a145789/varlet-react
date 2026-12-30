@@ -37,7 +37,7 @@ describe('Chip', () => {
       'bg-danger-container',
       'text-on-danger-container',
       'h-6',
-      'rounded-[4px]',
+      'rounded-shape-xs',
     )
 
     rerender(

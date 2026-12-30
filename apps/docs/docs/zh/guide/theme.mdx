@@ -1,6 +1,6 @@
-# 主题定制
+# 主题定制与 Design Tokens
 
-Varlet React 仅提供 **Material Design 3 Light** 与 **Dark** 两套现代主题（不再保留 MD2 变量），并通过统一的 **6 色语义调色板** 驱动所有组件样式。
+Varlet React 仅提供 **Material Design 3 Light** 与 **Dark** 两套现代主题（不再保留 MD2 变量），并通过三层 **Design Token** 架构（全局不变量、明暗语义令牌与组件级令牌、Tailwind CSS v4 `@theme inline` 桥接）驱动所有组件样式。
 
 ## 切换明暗主题
 
@@ -38,9 +38,80 @@ export function App() {
 
 每个语义色都配套提供了 `on-*`、`*-container` 和 `on-*-container` 令牌，用于保证 MD3 对比度与层级关系。
 
-## 通过 CSS 变量自定义
+## 表面、边框与遮罩层级
 
-在引入 `varlet-react/styles.css` 之后覆盖任意 MD3 变量即可完成品牌换肤：
+| 分类 | Token | Tailwind 工具类 | 用途说明 |
+| --- | --- | --- | --- |
+| 表面 | `--color-surface-container-{lowest,low,,high,highest}` | `bg-surface-container-*` | 五级 MD3 容器海拔底色 |
+| 文本 | `--color-on-surface`, `--color-on-surface-ink`, `--color-on-surface-variant` | `text-on-surface*` | 正文、强标题与辅助文字 |
+| 反色 | `--color-inverse-surface`, `--color-inverse-on-surface` | `bg-inverse-surface` / `text-inverse-on-surface` | Snackbar、Tooltip 等反色浮层 |
+| 边框 | `--color-outline`, `--color-outline-variant` | `border-outline*` | 交互控件描边与分割线 |
+| 状态 | `--color-state-hover`, `--color-state-pressed` | `bg-state-hover` / `bg-state-pressed` | 悬停与按压反馈层 |
+| 遮罩 | `--color-scrim` | `bg-scrim` | 弹窗、抽屉与全局遮罩底色 |
+| 媒体 | `--color-media-*` | `bg-media-*` / `text-media-*` | 图片预览、轮播等深色媒体控制层 |
+
+## 圆角尺度（Shape Scale）
+
+为避免覆盖 Tailwind v4 默认的 `--radius-*`，组件圆角统一使用 `--shape-*` 与 `rounded-shape-*`：
+
+| Token | 数值 | Tailwind 工具类 | 典型组件 |
+| --- | --- | --- | --- |
+| `--shape-none` | `0px` | `rounded-shape-none` | 直角容器、表格 |
+| `--shape-xs` | `4px` | `rounded-shape-xs` | Input、Chip、Snackbar、Tooltip |
+| `--shape-sm` | `8px` | `rounded-shape-sm` | Uploader、时间段按钮 |
+| `--shape-md` | `12px` | `rounded-shape-md` | Card、Code、Signature、BackTop |
+| `--shape-lg` | `16px` | `rounded-shape-lg` | FAB、大号浮层菜单 |
+| `--shape-picker` | `20px` | `rounded-shape-picker` | DatePicker、TimePicker |
+| `--shape-xl` | `28px` | `rounded-shape-xl` | Dialog、Popup |
+| `--shape-full` | `9999px` | `rounded-shape-full` | Button、Switch、Avatar |
+
+## 动效与时长（Motion Scale）
+
+| 类型 | Token / 工具类 | 数值 | 说明 |
+| --- | --- | --- | --- |
+| 标准曲线 | `--cubic-bezier` / `ease-standard` | `cubic-bezier(0.25, 0.8, 0.5, 1)` | Vue Varlet 默认缓动曲线 |
+| 波纹曲线 | `--ripple-cubic-bezier` / `ease-ripple` | `cubic-bezier(0.68, 0.01, 0.62, 0.6)` | Ripple 扩散曲线 |
+| 快速 | `--duration-fast` / `duration-150` | `150ms` | 状态层、图标微交互 |
+| 常规 | `--duration-normal` / `duration-200` | `200ms` | 按钮、输入框、普通过渡 |
+| 标准 | `--duration-standard` / `duration-250` | `250ms` | 弹窗、抽屉、卡片切换 |
+| 缓慢 | `--duration-slow` / `duration-300` | `300ms` | 浮层展开、Snackbar 入场 |
+
+## 层级（Z-Index Scale）与海拔（Elevation）
+
+| Token | 数值 | Tailwind 用法 | 典型层级 |
+| --- | --- | --- | --- |
+| `--z-base` | `1` | `z-[var(--z-base)]` | 局部抬升图标、指示器 |
+| `--z-sticky` | `10` | `z-[var(--z-sticky)]` | 粘性表头与吸顶条 |
+| `--z-nav` | `40` | `z-[var(--z-nav)]` | AppBar、BottomNavigation、FAB、BackTop |
+| `--z-overlay` | `50` | `z-[var(--z-overlay)]` | Dialog、Popup、全屏 Skeleton、Drag |
+| `--z-popover` | `60` | `z-[var(--z-popover)]` | Select、Menu、Tooltip、AutoComplete |
+| `--z-toast` | `70` | `z-[var(--z-toast)]` | Snackbar、LoadingBar |
+
+海拔阴影通过 `var-elevation-0` 至 `var-elevation-24` 提供（亦可调用 `formatElevation()` 工具函数）。
+
+## 字体与图标尺寸
+
+- `--font-size-{xs,sm,md,lg}`：`10px` / `12px` / `14px` / `16px`（Tailwind 别名 `text-var-{xs,sm,md,lg}` 与 `text-md`）。
+- `--icon-size-{xs,sm,md,lg}`：`16px` / `18px` / `20px` / `22px`。
+- 不覆盖 Tailwind 默认的 `text-xs`（12px）、`text-sm`（14px）、`text-base`（16px）、`text-lg`（18px）。
+
+## 类型化令牌与局部覆盖
+
+`varlet-react` 导出了与 `theme.css` 1:1 同步的类型化令牌对象 `md3LightTokens`、`md3DarkTokens` 与类型 `VarletTokenName`，可直接搭配 `<StyleProvider />` 实现局部主题注入：
+
+```tsx pure
+import { Button, StyleProvider, md3DarkTokens } from 'varlet-react'
+
+export function ScopedDark() {
+  return (
+    <StyleProvider styleVars={md3DarkTokens} displayContents={false} className="p-4 bg-surface">
+      <Button color="primary">局部暗色</Button>
+    </StyleProvider>
+  )
+}
+```
+
+也可以在引入 `varlet-react/styles.css` 后直接覆盖 CSS 变量完成品牌换肤：
 
 ```css pure
 :root,
@@ -59,3 +130,5 @@ export function App() {
   --color-primary-container: hsla(var(--hsl-primary-container), 1);
 }
 ```
+
+> 仓库内置 `pnpm check:tokens` 静态检查脚本，确保所有组件样式严格遵循上述 Design Token 规范，不混入硬编码色值、Tailwind 默认调色板或随意编造的圆角/动效/层级。

@@ -8,7 +8,7 @@ const avatarTv = tv({
   base: [
     'relative inline-flex items-center justify-center overflow-hidden shrink-0 select-none',
     'bg-primary text-[var(--avatar-text-color)] font-medium leading-none',
-    'transition-[background-color,color,border-color,scale,transform] duration-[200ms] ease-[var(--cubic-bezier)]',
+    'transition-[background-color,color,border-color,scale,transform] duration-200 ease-standard',
   ],
   variants: {
     size: {
@@ -19,7 +19,7 @@ const avatarTv = tv({
     },
     round: {
       true: 'rounded-full',
-      false: 'rounded-[4px]',
+      false: 'rounded-shape-xs',
     },
     bordered: {
       true: 'border-2 border-surface',

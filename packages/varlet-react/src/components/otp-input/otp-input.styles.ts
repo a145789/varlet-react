@@ -10,7 +10,7 @@ const otpInputTv = tv({
     group: 'flex w-full items-center gap-2',
     input: [
       'text-center font-medium text-on-surface caret-primary outline-none',
-      'transition-[border-color,background-color,box-shadow,color] duration-200 ease-[var(--cubic-bezier)]',
+      'transition-[border-color,background-color,box-shadow,color] duration-200 ease-standard',
       'selection:bg-primary-container selection:text-on-primary-container',
       'data-[invalid]:caret-danger',
       'disabled:cursor-not-allowed disabled:text-text-disabled disabled:opacity-[var(--opacity-disabled)]',
@@ -18,7 +18,7 @@ const otpInputTv = tv({
     ],
     message: [
       'text-xs leading-4 text-on-surface-variant data-[invalid]:text-danger',
-      'transition-[opacity,translate,color] duration-200 ease-[var(--cubic-bezier)] starting:opacity-0 starting:-translate-y-1',
+      'transition-[opacity,translate,color] duration-200 ease-standard starting:opacity-0 starting:-translate-y-1',
     ],
   },
   variants: {
@@ -39,7 +39,7 @@ const otpInputTv = tv({
     variant: {
       outlined: {
         input: [
-          'rounded-[4px] border border-outline bg-transparent',
+          'rounded-shape-xs border border-outline bg-transparent',
           'hover:border-on-surface',
           'focus:border-primary focus:ring-1 focus:ring-primary',
           'data-[invalid]:border-danger data-[invalid]:focus:border-danger data-[invalid]:focus:ring-danger',
@@ -48,7 +48,7 @@ const otpInputTv = tv({
       },
       filled: {
         input: [
-          'rounded-t-[4px] border-b border-outline bg-surface-container-high',
+          'rounded-t-shape-xs border-b border-outline bg-surface-container-high',
           'hover:bg-surface-container-highest hover:border-on-surface',
           'focus:border-b-2 focus:border-primary',
           'data-[invalid]:border-danger data-[invalid]:focus:border-danger',

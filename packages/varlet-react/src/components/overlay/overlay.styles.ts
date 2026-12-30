@@ -3,8 +3,8 @@ import { tv } from 'tailwind-variants'
 const overlayTv = tv({
   slots: {
     root: [
-      'fixed inset-0 flex items-center justify-center bg-black/60',
-      'will-change-[opacity] transition-opacity duration-250 ease-[var(--cubic-bezier)]',
+      'fixed inset-0 flex items-center justify-center bg-[var(--overlay-background-color)]',
+      'will-change-[opacity] transition-opacity duration-250 ease-standard',
       'starting:opacity-0',
       'data-[ending-style]:opacity-0 data-[ending-style]:pointer-events-none',
     ],

@@ -51,7 +51,7 @@ describe('Menu', () => {
     expect(popup).toHaveClass(
       'bg-surface-container',
       'text-on-surface',
-      'rounded-[4px]',
+      'rounded-shape-xs',
       'var-elevation-2',
       'py-1',
       'min-w-[160px]',
@@ -131,7 +131,7 @@ describe('Menu', () => {
 
     let popup = screen.getByRole('menu')
     expect(popup).toHaveAttribute('data-radius', 'normal')
-    expect(popup).toHaveClass('rounded-[4px]')
+    expect(popup).toHaveClass('rounded-shape-xs')
 
     rerender(
       <Menu.Root defaultOpen>
@@ -148,7 +148,7 @@ describe('Menu', () => {
 
     popup = screen.getByRole('menu')
     expect(popup).toHaveAttribute('data-radius', 'large')
-    expect(popup).toHaveClass('rounded-[12px]')
-    expect(popup).not.toHaveClass('rounded-[4px]')
+    expect(popup).toHaveClass('rounded-shape-md')
+    expect(popup).not.toHaveClass('rounded-shape-xs')
   })
 })

@@ -199,7 +199,7 @@ describe('ActionSheet', () => {
     const popup = screen.getByTestId('sheet-rest')
     expect(popup).toHaveAttribute('id', 'custom-sheet-id')
 
-    const backdrop = document.querySelector('.bg-black\\/60') as HTMLElement
+    const backdrop = document.querySelector('.bg-scrim') as HTMLElement
     expect(backdrop.style.backgroundColor).toBe('rgb(10, 20, 30)')
     fireEvent.click(backdrop)
     expect(onClickOverlay).toHaveBeenCalledTimes(1)
@@ -209,7 +209,7 @@ describe('ActionSheet', () => {
         <ActionSheet open actions={sampleActions} overlay={false} lockScroll={false} />
       </VarletProvider>,
     )
-    expect(document.querySelector('.bg-black\\/60')).not.toBeInTheDocument()
+    expect(document.querySelector('.bg-scrim')).not.toBeInTheDocument()
   })
 
   it('supports onOpened and onClosed callbacks', async () => {

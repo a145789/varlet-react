@@ -90,7 +90,7 @@ describe('MenuSelect', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     let popup = screen.getByRole('menu')
-    expect(popup).toHaveClass('rounded-[4px]', 'var-elevation-2')
+    expect(popup).toHaveClass('rounded-shape-xs', 'var-elevation-2')
 
     rerender(
       <MenuSelect
@@ -102,7 +102,7 @@ describe('MenuSelect', () => {
       />,
     )
     popup = screen.getByRole('menu')
-    expect(popup).toHaveClass('rounded-[8px]', 'var-elevation-4')
+    expect(popup).toHaveClass('rounded-shape-sm', 'var-elevation-4')
 
     rerender(
       <MenuSelect

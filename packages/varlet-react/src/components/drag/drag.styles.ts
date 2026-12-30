@@ -7,7 +7,7 @@ const dragTv = tv({
   ],
   variants: {
     fixed: {
-      true: 'fixed top-0 left-0 z-50',
+      true: 'fixed top-0 left-0 z-[var(--z-overlay)]',
       false: 'relative',
     },
     disabled: {
@@ -15,7 +15,7 @@ const dragTv = tv({
       false: '',
     },
     animating: {
-      true: 'transition-[transform] duration-250 ease-[cubic-bezier(0.25,0.8,0.5,1)]',
+      true: 'transition-[transform] duration-250 ease-standard',
       false: '',
     },
   },
