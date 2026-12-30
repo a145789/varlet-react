@@ -3,6 +3,7 @@ import path from 'node:path'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const reactComponentsRoot = path.join(repoRoot, 'packages/varlet-react/src/components')
+const demosRoot = path.join(repoRoot, 'apps/docs/demos')
 const reactAnimationsCssPath = path.join(
   repoRoot,
   'packages/varlet-react/src/styles/animations.css',
@@ -268,6 +269,287 @@ function analyzeReactComponent(slug, animationTokens) {
   }
 }
 
+const GENERIC_TYPE_WRAPPER_RE =
+  /^(?:Pick|Omit|Record|Extract|Exclude|Partial|Required|ReturnType)\s*</
+
+function stripComments(source) {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function hasLiteralValue(text, value) {
+  if (!text) {
+    return false
+  }
+  const escaped = escapeRegExp(value)
+  const re = new RegExp(`(['"\`])${escaped}\\1|(?:^|[{,\\s])${escaped}\\s*:`)
+  return re.test(text)
+}
+
+function parseVueStringUnions(content) {
+  const results = []
+  const re =
+    /export\s+type\s+(\w+)\s*=\s*([\s\S]*?)(?=\r?\n\r?\n|\r?\nexport\b|\r?\nconst\b|\r?\ninterface\b|\r?\nfunction\b|\r?\n\/\/\s*internal\b|;|$)/g
+
+  for (const match of content.matchAll(re)) {
+    const name = match[1]
+    const body = stripComments(match[2]).trim()
+    if (!body || GENERIC_TYPE_WRAPPER_RE.test(body)) {
+      continue
+    }
+
+    const parts = []
+    let current = ''
+    let depth = 0
+    for (const ch of body) {
+      if (ch === '<' || ch === '(' || ch === '{' || ch === '[') {
+        depth += 1
+      } else if (ch === '>' || ch === ')' || ch === '}' || ch === ']') {
+        depth = Math.max(0, depth - 1)
+      }
+      if (ch === '|' && depth === 0) {
+        parts.push(current.trim())
+        current = ''
+      } else {
+        current += ch
+      }
+    }
+    if (current.trim()) {
+      parts.push(current.trim())
+    }
+
+    const values = []
+    for (const part of parts) {
+      const literal = part.match(/^['"]([^'"]+)['"]$/)
+      if (literal) {
+        values.push(literal[1])
+      }
+    }
+
+    const uniqueValues = [...new Set(values)]
+    if (uniqueValues.length >= 2) {
+      results.push({ name, values: uniqueValues })
+    }
+  }
+
+  return results
+}
+
+function resolveLocalModulePath(fromDir, specifier) {
+  if (!specifier.startsWith('.')) {
+    return null
+  }
+  const base = path.resolve(fromDir, specifier)
+  const candidates = [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    path.join(base, 'index.ts'),
+    path.join(base, 'index.tsx'),
+  ]
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      return candidate
+    }
+  }
+  return null
+}
+
+function extractExportedTypeDef(filePath, typeName, visited = new Set(), depth = 0) {
+  const visitKey = `${filePath}::${typeName}`
+  if (depth > 4 || visited.has(visitKey) || !fs.existsSync(filePath)) {
+    return ''
+  }
+  visited.add(visitKey)
+
+  const content = fs.readFileSync(filePath, 'utf8')
+  const escaped = escapeRegExp(typeName)
+  const defRe = new RegExp(
+    `export\\s+type\\s+${escaped}\\s*=\\s*([\\s\\S]*?)(?=\\r?\\n\\r?\\n|\\r?\\nexport\\b|\\r?\\nconst\\b|\\r?\\ninterface\\b|\\r?\\nfunction\\b|;|$)`,
+  )
+  const defMatch = content.match(defRe)
+  if (defMatch) {
+    const rhs = stripComments(defMatch[1]).trim()
+    // Follow direct type alias like `export type InputVariant = FieldVariant`
+    if (/^[A-Za-z_]\w*$/.test(rhs)) {
+      const aliasImportRe = new RegExp(
+        `import\\s+(?:type\\s+)?\\{[^}]*\\b${escapeRegExp(rhs)}\\b[^}]*\\}\\s+from\\s+['"]([^'"]+)['"]`,
+      )
+      const aliasImport = content.match(aliasImportRe)
+      if (aliasImport) {
+        const nextFile = resolveLocalModulePath(path.dirname(filePath), aliasImport[1])
+        if (nextFile) {
+          return `${defMatch[0]}\n${extractExportedTypeDef(nextFile, rhs, visited, depth + 1)}`
+        }
+      }
+    }
+    return defMatch[0]
+  }
+
+  // Follow barrel re-exports like `export type { DatePickerType } from './date-picker'`
+  const reExportRe = /export\s+(?:type\s+)?\{([^}]+)\}\s+from\s+['"]([^'"]+)['"]/g
+  for (const match of content.matchAll(reExportRe)) {
+    const specifiers = match[1].split(',').map((item) => item.replace(/^type\s+/, '').trim())
+    for (const spec of specifiers) {
+      const [origName, localAlias] = spec.split(/\s+as\s+/).map((part) => part.trim())
+      if ((localAlias ?? origName) === typeName) {
+        const nextFile = resolveLocalModulePath(path.dirname(filePath), match[2])
+        if (nextFile) {
+          return extractExportedTypeDef(nextFile, origName, visited, depth + 1)
+        }
+      }
+    }
+  }
+
+  return ''
+}
+
+function collectReactTypeContext(compDir) {
+  const files = listReactSourceFiles(compDir).filter(
+    (filePath) => filePath.endsWith('.ts') || filePath.endsWith('.tsx'),
+  )
+  const chunks = []
+  const importedDefs = []
+  const visited = new Set()
+
+  for (const filePath of files) {
+    const content = fs.readFileSync(filePath, 'utf8')
+    chunks.push(content)
+    const fileDir = path.dirname(filePath)
+    const importRe = /import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+['"]([^'"]+)['"]/g
+    for (const match of content.matchAll(importRe)) {
+      const targetFile = resolveLocalModulePath(fileDir, match[2])
+      if (!targetFile) {
+        continue
+      }
+      const specifiers = match[1].split(',').map((item) => item.replace(/^type\s+/, '').trim())
+      for (const spec of specifiers) {
+        const origName = spec.split(/\s+as\s+/)[0].trim()
+        if (!origName) {
+          continue
+        }
+        const def = extractExportedTypeDef(targetFile, origName, visited, 0)
+        if (def) {
+          importedDefs.push(def)
+        }
+      }
+    }
+  }
+
+  return `${chunks.join('\n')}\n${importedDefs.join('\n')}`
+}
+
+function readDemoSourceText(slug) {
+  const dir = path.join(demosRoot, slug)
+  if (!fs.existsSync(dir)) {
+    return ''
+  }
+  const chunks = []
+  const stack = [dir]
+  while (stack.length > 0) {
+    const current = stack.pop()
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const full = path.join(current, entry.name)
+      if (entry.isDirectory()) {
+        stack.push(full)
+      } else if (entry.isFile() && (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx'))) {
+        chunks.push(fs.readFileSync(full, 'utf8'))
+      }
+    }
+  }
+  return chunks.join('\n')
+}
+
+function isIgnoredVueUnion(unionName) {
+  // React Hook / Form validation idioms and internal keyboard helper unions
+  return unionName.endsWith('ValidateTrigger') || /KeyArrow/.test(unionName)
+}
+
+function isIntentionalReactMapping(unionName, value, reactTypeContext) {
+  if (value === 'error' && hasLiteralValue(reactTypeContext, 'danger')) {
+    return true
+  }
+  if (value === 'normal' || value === 'default') {
+    return true
+  }
+  if (
+    unionName === 'CardVariant' &&
+    value === 'standard' &&
+    hasLiteralValue(reactTypeContext, 'elevated')
+  ) {
+    return true
+  }
+  return false
+}
+
+function analyzeVariantParity(slug) {
+  const dirs = vueDirAliases[slug] ?? [slug]
+  const compDir = path.join(reactComponentsRoot, slug)
+  const reactTypeContext = collectReactTypeContext(compDir)
+  const demoText = readDemoSourceText(slug)
+
+  const vueExampleChunks = []
+  for (const dirName of dirs) {
+    const examplePath = path.join(vueUiRoot, dirName, 'example/index.vue')
+    if (fs.existsSync(examplePath)) {
+      vueExampleChunks.push(fs.readFileSync(examplePath, 'utf8'))
+    }
+  }
+  const vueExampleText = vueExampleChunks.join('\n')
+
+  let checkedUnions = 0
+  const items = []
+
+  for (const dirName of dirs) {
+    const propsPath = path.join(vueUiRoot, dirName, 'props.ts')
+    if (!fs.existsSync(propsPath)) {
+      continue
+    }
+    const unions = parseVueStringUnions(fs.readFileSync(propsPath, 'utf8'))
+    for (const union of unions) {
+      if (isIgnoredVueUnion(union.name)) {
+        continue
+      }
+      checkedUnions += 1
+
+      const missingInComponent = []
+      const missingInDemo = []
+
+      for (const value of union.values) {
+        if (isIntentionalReactMapping(union.name, value, reactTypeContext)) {
+          continue
+        }
+        if (!hasLiteralValue(reactTypeContext, value)) {
+          missingInComponent.push(value)
+        }
+        if (
+          vueExampleText &&
+          hasLiteralValue(vueExampleText, value) &&
+          !hasLiteralValue(demoText, value)
+        ) {
+          missingInDemo.push(value)
+        }
+      }
+
+      if (missingInComponent.length > 0 || missingInDemo.length > 0) {
+        items.push({
+          slug,
+          vueFile: `${dirName}/props.ts`,
+          unionName: union.name,
+          vueValues: union.values,
+          missingInComponent,
+          missingInDemo,
+        })
+      }
+    }
+  }
+
+  return { checkedUnions, items }
+}
+
 function buildReport() {
   const reactSlugs = fs
     .readdirSync(reactComponentsRoot, { withFileTypes: true })
@@ -284,6 +566,8 @@ function buildReport() {
   const allAbruptUnmounts = []
   const allMissingRipple = []
   const allMissingMotion = []
+  const allVariantParity = []
+  let checkedVariantUnions = 0
 
   for (const slug of reactSlugs) {
     const react = analyzeReactComponent(slug, animationTokens)
@@ -311,6 +595,9 @@ function buildReport() {
     const missingMotion =
       needsMotion && missingStartingStyle && missingCubicBezier && !react.hasVarKeyframe
     const missingElevation = vue.hasElevation && !react.hasVarElevation
+    const variantResult = vueExists ? analyzeVariantParity(slug) : { checkedUnions: 0, items: [] }
+    checkedVariantUnions += variantResult.checkedUnions
+    allVariantParity.push(...variantResult.items)
 
     allPlaceholderAnims.push(...react.placeholderAnims.map((item) => ({ slug, ...item })))
     allTailwindShadows.push(...react.tailwindShadows.map((item) => ({ slug, ...item })))
@@ -398,6 +685,13 @@ function buildReport() {
       a.slug.localeCompare(b.slug),
   )
 
+  const variantComponentGapCount = allVariantParity.filter(
+    (item) => item.missingInComponent.length > 0,
+  ).length
+  const variantDemoGapCount = allVariantParity.filter(
+    (item) => item.missingInDemo.length > 0,
+  ).length
+
   return {
     vueRepoAvailable: vueExists,
     totalComponents: reactSlugs.length,
@@ -407,6 +701,9 @@ function buildReport() {
       abruptUnmounts: allAbruptUnmounts.length,
       missingRipple: allMissingRipple.length,
       missingMotion: allMissingMotion.length,
+      variantParityUnions: checkedVariantUnions,
+      variantParityComponentGaps: variantComponentGapCount,
+      variantParityDemoGaps: variantDemoGapCount,
     },
     details: {
       placeholderAnims: allPlaceholderAnims,
@@ -414,6 +711,12 @@ function buildReport() {
       abruptUnmounts: allAbruptUnmounts,
       missingRipple: allMissingRipple,
       missingMotion: allMissingMotion,
+    },
+    variantParity: {
+      checkedUnions: checkedVariantUnions,
+      componentGapCount: variantComponentGapCount,
+      demoGapCount: variantDemoGapCount,
+      items: allVariantParity,
     },
     p2Summary,
     components,
@@ -446,6 +749,12 @@ function printMarkdown(report) {
   console.log(`| d) Missing ripple vs Vue \`v-ripple\` | ${report.summary.missingRipple} |`)
   console.log(
     `| e) Missing \`data-[starting-style]\` / \`cubic-bezier\` | ${report.summary.missingMotion} |`,
+  )
+  console.log(
+    `| g) Variant parity: unions w/ \`missingInComponent\` (${report.summary.variantParityUnions} checked) | ${report.summary.variantParityComponentGaps} |`,
+  )
+  console.log(
+    `| g) Variant parity: unions w/ \`missingInDemo\` (${report.summary.variantParityUnions} checked) | ${report.summary.variantParityDemoGaps} |`,
   )
   console.log('')
 
@@ -540,6 +849,25 @@ function printMarkdown(report) {
     console.log(
       `| \`${row.slug}\` | **${row.total}** | ${row.placeholderAnim || '-'} | ${row.shadow || '-'} | ${row.abrupt || '-'} | ${row.missingRipple ? 'miss' : '-'} | ${row.missingMotion ? 'miss' : '-'} | ${elevNote} | ${hints.join(', ') || '-'} |`,
     )
+  }
+  console.log('')
+
+  console.log('## g) Variant & Demo Coverage Parity vs Vue `props.ts` / `example/index.vue`')
+  console.log('')
+  if (report.variantParity.items.length === 0) {
+    console.log('_None._')
+  } else {
+    console.log('| Component | Vue Union | Missing in Component | Missing in Demo |')
+    console.log('| --- | --- | --- | --- |')
+    for (const item of report.variantParity.items) {
+      const compMiss =
+        item.missingInComponent.length > 0
+          ? item.missingInComponent.map((v) => `\`${v}\``).join(', ')
+          : '-'
+      const demoMiss =
+        item.missingInDemo.length > 0 ? item.missingInDemo.map((v) => `\`${v}\``).join(', ') : '-'
+      console.log(`| \`${item.slug}\` | \`${item.unionName}\` | ${compMiss} | ${demoMiss} |`)
+    }
   }
 }
 
