@@ -84,7 +84,7 @@ describe('Select', () => {
 
     await waitFor(() => {
       expect(onValueChange).toHaveBeenCalledWith(['apple', 'banana'])
-      expect(trigger).toHaveTextContent('Apple, Banana')
+      expect(trigger).toHaveTextContent('Apple,Banana')
     })
   })
 
@@ -315,5 +315,106 @@ describe('Select', () => {
       expect(popup).toHaveAttribute('data-menu-radius', 'normal')
       expect(popup).toHaveClass('rounded-[4px]')
     }
+  })
+
+  it('supports custom separator, onClear, onClose, and ...rest forwarding on trigger', async () => {
+    const user = userEvent.setup()
+    const onClear = vi.fn()
+    const onClose = vi.fn()
+    const onFocus = vi.fn()
+    const onKeyDown = vi.fn()
+
+    const { unmount } = render(
+      <Select
+        label="Fruits"
+        multiple
+        separator=" / "
+        clearable
+        defaultValue={['apple', 'banana']}
+        options={OPTIONS}
+        data-testid="select-trigger"
+        aria-describedby="fruit-desc"
+        tabIndex={2}
+        onClear={onClear}
+        onFocus={onFocus}
+        onKeyDown={onKeyDown}
+      />,
+    )
+
+    const trigger = screen.getByTestId('select-trigger')
+    expect(trigger).toHaveTextContent('Apple / Banana')
+    expect(trigger).toHaveAttribute('aria-describedby', 'fruit-desc')
+    expect(trigger).toHaveAttribute('tabindex', '2')
+
+    fireEvent.focus(trigger)
+    fireEvent.keyDown(trigger, { key: 'a' })
+    expect(onFocus).toHaveBeenCalledTimes(1)
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
+
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(onClear).toHaveBeenCalledTimes(1)
+    unmount()
+
+    render(
+      <Select
+        label="Chips"
+        multiple
+        chip
+        defaultValue={['apple', 'banana']}
+        options={OPTIONS}
+        onClose={onClose}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Remove Apple' }))
+    expect(onClose).toHaveBeenCalledWith(['banana'])
+  })
+
+  it('supports filterable mode with default and custom filter predicates', async () => {
+    const user = userEvent.setup()
+    const customFilter = vi.fn((pattern: string, option: SelectOption) =>
+      option.value.startsWith(pattern.toLowerCase()),
+    )
+
+    const { rerender } = render(
+      <Select label="Filter" placeholder="Search fruits" filterable options={OPTIONS} />,
+    )
+
+    await user.click(screen.getByRole('combobox'))
+    const searchInput = await screen.findByLabelText('Search options')
+    await user.type(searchInput, 'ban')
+
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: 'Banana' })).toBeInTheDocument()
+      expect(screen.queryByRole('option', { name: 'Apple' })).not.toBeInTheDocument()
+    })
+
+    await user.clear(searchInput)
+    await user.type(searchInput, 'zzz')
+    await waitFor(() => {
+      expect(screen.queryAllByRole('option')).toHaveLength(0)
+    })
+
+    await user.keyboard('{Escape}')
+
+    rerender(
+      <Select
+        label="Filter"
+        placeholder="Search fruits"
+        filterable
+        filter={customFilter}
+        options={OPTIONS}
+      />,
+    )
+
+    await user.click(screen.getByRole('combobox'))
+    const nextSearch = await screen.findByLabelText('Search options')
+    await user.type(nextSearch, 'app')
+
+    await waitFor(() => {
+      expect(customFilter).toHaveBeenCalled()
+      expect(screen.getByRole('option', { name: 'Apple' })).toBeInTheDocument()
+      expect(screen.queryByRole('option', { name: 'Banana' })).not.toBeInTheDocument()
+    })
   })
 })

@@ -170,4 +170,84 @@ describe('Input', () => {
     expect(container.querySelector('fieldset')).toBeNull()
     expect(screen.getByLabelText('Filled')).toBeInTheDocument()
   })
+
+  it('supports textarea resize toggle and autoFocus', () => {
+    const { rerender } = render(<Input textarea label="Bio" autoFocus />)
+    const textarea = screen.getByLabelText('Bio')
+    expect(textarea).toHaveClass('resize-none')
+    expect(document.activeElement).toBe(textarea)
+
+    rerender(<Input textarea resize label="Bio" />)
+    expect(screen.getByLabelText('Bio')).toHaveClass('resize-y')
+  })
+
+  it('forwards native attributes and events via ...rest on input and textarea', () => {
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    const onChange = vi.fn()
+    const onClick = vi.fn()
+    const onKeyDown = vi.fn()
+    const onValueChange = vi.fn()
+
+    const { rerender } = render(
+      <Input
+        label="Code"
+        tabIndex={2}
+        autoComplete="one-time-code"
+        inputMode="numeric"
+        enterKeyHint="done"
+        aria-describedby="code-desc"
+        data-testid="rest-input"
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onChange={onChange}
+        onClick={onClick}
+        onKeyDown={onKeyDown}
+        onValueChange={onValueChange}
+      />,
+    )
+
+    const input = screen.getByTestId('rest-input')
+    expect(input).toHaveAttribute('tabindex', '2')
+    expect(input).toHaveAttribute('autocomplete', 'one-time-code')
+    expect(input).toHaveAttribute('inputmode', 'numeric')
+    expect(input).toHaveAttribute('enterkeyhint', 'done')
+    expect(input).toHaveAttribute('aria-describedby', 'code-desc')
+
+    fireEvent.focus(input)
+    fireEvent.click(input)
+    fireEvent.keyDown(input, { key: 'Enter' })
+    fireEvent.change(input, { target: { value: '1234' } })
+    fireEvent.blur(input)
+
+    expect(onFocus).toHaveBeenCalledTimes(1)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenCalledWith('1234')
+    expect(onBlur).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <Input
+        textarea
+        label="Notes"
+        tabIndex={3}
+        enterKeyHint="send"
+        data-testid="rest-textarea"
+        onFocus={onFocus}
+        onChange={onChange}
+        onKeyDown={onKeyDown}
+        onValueChange={onValueChange}
+      />,
+    )
+
+    const textarea = screen.getByTestId('rest-textarea')
+    expect(textarea).toHaveAttribute('tabindex', '3')
+    expect(textarea).toHaveAttribute('enterkeyhint', 'send')
+    fireEvent.change(textarea, { target: { value: 'hi' } })
+    fireEvent.keyDown(textarea, { key: 'a' })
+    expect(onChange).toHaveBeenCalledTimes(2)
+    expect(onKeyDown).toHaveBeenCalledTimes(2)
+    expect(onValueChange).toHaveBeenLastCalledWith('hi')
+  })
 })

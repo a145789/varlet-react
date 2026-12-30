@@ -1,6 +1,6 @@
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
 import { useId, useRef, useState } from 'react'
-import type { MouseEvent, ReactNode, Ref } from 'react'
+import type { InputHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
 import { FieldDecorator } from '../field-decorator'
@@ -66,7 +66,23 @@ export interface AutoCompleteClassNames {
   message?: string
 }
 
-export interface AutoCompleteProps {
+export interface AutoCompleteProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  | 'value'
+  | 'defaultValue'
+  | 'size'
+  | 'prefix'
+  | 'placeholder'
+  | 'maxLength'
+  | 'disabled'
+  | 'readOnly'
+  | 'required'
+  | 'name'
+  | 'id'
+  | 'onSelect'
+  | 'className'
+  | 'children'
+> {
   /**
    * Suggestion options shown in the popup list.
    * @default []
@@ -127,6 +143,10 @@ export interface AutoCompleteProps {
    * Placeholder text shown when the input is empty.
    */
   placeholder?: string
+  /**
+   * Maximum character length enforced on the underlying `<input>` element.
+   */
+  maxLength?: number
   /**
    * Helper text rendered below the input when there is no `errorMessage`.
    */
@@ -237,10 +257,14 @@ export function AutoComplete({
   required = false,
   name,
   id,
+  maxLength,
   onClear,
+  onFocus,
+  onBlur,
   className,
   classNames,
   ref,
+  ...rest
 }: AutoCompleteProps): ReactNode {
   const generatedId = useId()
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -386,14 +410,22 @@ export function AutoComplete({
         }}
       >
         <BaseAutocomplete.Input
+          {...rest}
           ref={setInputRef}
           id={inputId}
           placeholder={placeholder}
+          maxLength={maxLength}
           disabled={isDisabled}
           readOnly={isReadOnly}
-          aria-invalid={hasError || undefined}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
+          aria-invalid={rest['aria-invalid'] ?? (hasError || undefined)}
+          onFocus={(event) => {
+            setIsFocused(true)
+            onFocus?.(event)
+          }}
+          onBlur={(event) => {
+            setIsFocused(false)
+            onBlur?.(event)
+          }}
           className={cn(styles.input, classNames?.input)}
         />
       </FieldDecorator>

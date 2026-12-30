@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, DragEvent, ReactNode, Ref } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
+import type { ChangeEvent, DragEvent, HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
+import { formatElevation } from '../../utils/style'
 import { useFormContext } from '../form/form-context'
+import { imagePreview } from '../image-preview'
 import { getUploaderStyles } from './uploader.styles'
 import type { UploaderVariant } from './uploader.styles'
 
@@ -18,6 +20,8 @@ export type { UploaderVariant }
 export type UploaderResolveType = 'default' | 'file' | 'data-url'
 
 export type UploaderFileState = 'loading' | 'success' | 'error'
+
+export type UploaderFileFit = 'fill' | 'contain' | 'cover' | 'none' | 'scale-down'
 
 export interface UploaderFile {
   /**
@@ -49,9 +53,24 @@ export interface UploaderFile {
    */
   state?: UploaderFileState
   /**
+   * Optional upload progress percentage (`0` to `100`).
+   */
+  progress?: number
+  /**
+   * CSS `object-fit` mode applied to the thumbnail image.
+   */
+  fit?: UploaderFileFit
+  /**
    * Optional status message shown next to the status icon.
    */
   message?: string
+}
+
+export interface UploaderHandle {
+  /**
+   * Closes any active image preview opened by the uploader.
+   */
+  closePreview: () => void
 }
 
 export interface UploaderClassNames {
@@ -85,7 +104,10 @@ export interface UploaderClassNames {
   status?: string
 }
 
-export interface UploaderProps {
+export interface UploaderProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'className' | 'children' | 'defaultValue'
+> {
   /**
    * Controlled list of uploaded/selected files.
    */
@@ -142,6 +164,26 @@ export interface UploaderProps {
    */
   preview?: boolean
   /**
+   * Hides the rendered uploaded file list while keeping the upload trigger visible.
+   * @default false
+   */
+  hideList?: boolean
+  /**
+   * Prevents the default image preview overlay from opening when clicking an image thumbnail.
+   * @default false
+   */
+  preventDefaultPreview?: boolean
+  /**
+   * Elevation shadow level (`0`–`24`) for the `standard` variant. Defaults to level `2` when `true`.
+   * @default true
+   */
+  elevation?: boolean | number | string
+  /**
+   * Enables the MD3 ripple effect on the upload trigger.
+   * @default true
+   */
+  ripple?: boolean
+  /**
    * Displays a remove button on each preview tile.
    * @default true
    */
@@ -160,6 +202,14 @@ export interface UploaderProps {
    */
   uploadText?: ReactNode
   /**
+   * Callback fired before size/length validation to filter or transform selected files.
+   */
+  onBeforeFilter?: (files: UploaderFile[]) => UploaderFile[] | Promise<UploaderFile[]>
+  /**
+   * Callback fired before each resolved file is appended. Return `false` (or a promise resolving to `false`) to skip it.
+   */
+  onBeforeRead?: (file: UploaderFile) => boolean | void | Promise<boolean | void>
+  /**
    * Callback fired after valid files have been read and appended.
    */
   onAfterRead?: (files: UploaderFile[]) => void
@@ -168,6 +218,10 @@ export interface UploaderProps {
    */
   onOversize?: (file: UploaderFile) => void
   /**
+   * Callback fired before removing a file. Return `false` (or a promise resolving to `false`) to cancel removal.
+   */
+  onBeforeRemove?: (file: UploaderFile, index: number) => boolean | void | Promise<boolean | void>
+  /**
    * Callback fired when a file is removed.
    */
   onRemove?: (file: UploaderFile, index: number) => void
@@ -175,6 +229,14 @@ export interface UploaderProps {
    * Callback fired when a file thumbnail or placeholder is clicked.
    */
   onClickFile?: (file: UploaderFile, index: number) => void
+  /**
+   * Callback fired when a file is previewed (when `preview` is enabled and not disabled).
+   */
+  onPreview?: (file: UploaderFile, index: number) => void
+  /**
+   * Callback intercepting clicks on the upload trigger button/dropzone. Call `chooseFile()` to open the native file picker.
+   */
+  onClickAction?: (chooseFile: () => void, event: MouseEvent<HTMLElement>) => void
   /**
    * Custom upload trigger content rendered inside the clickable trigger container.
    */
@@ -187,6 +249,10 @@ export interface UploaderProps {
    * Slot-level class name overrides.
    */
   classNames?: UploaderClassNames
+  /**
+   * Imperative handle ref exposing `closePreview()`.
+   */
+  actionsRef?: Ref<UploaderHandle>
   /**
    * Native React 19 ref to the root `<div>` element.
    */
@@ -311,6 +377,14 @@ function revokeObjectUrlSafe(url: string | undefined): void {
   URL.revokeObjectURL(url)
 }
 
+function isPromiseLike<T>(value: unknown): value is PromiseLike<T> {
+  return (
+    value !== null &&
+    (typeof value === 'object' || typeof value === 'function') &&
+    typeof (value as PromiseLike<T>).then === 'function'
+  )
+}
+
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     if (typeof FileReader === 'undefined') {
@@ -337,18 +411,29 @@ export function Uploader({
   disabled = false,
   readOnly = false,
   preview = true,
+  hideList = false,
+  preventDefaultPreview = false,
+  elevation = true,
+  ripple = true,
   removable = true,
   dropzone = false,
   capture,
   uploadText,
+  onBeforeFilter,
+  onBeforeRead,
   onAfterRead,
   onOversize,
+  onBeforeRemove,
   onRemove,
   onClickFile,
+  onPreview,
+  onClickAction,
   children,
   className,
   classNames,
+  actionsRef,
   ref,
+  ...rest
 }: UploaderProps): ReactNode {
   const inputRef = useRef<HTMLInputElement | null>(null)
   const ownedUrlsRef = useRef<Set<string>>(new Set())
@@ -358,15 +443,28 @@ export function Uploader({
     defaultValue: defaultFiles,
     onChange: (next) => onFilesChange?.([...next]),
   })
+  const latestFilesRef = useRef<readonly UploaderFile[]>(currentFiles)
   const [isDragging, setIsDragging] = useState(false)
 
   const isDisabled = disabled || Boolean(formContext?.disabled)
   const isReadOnly = readOnly || Boolean(formContext?.readOnly)
   const isInteractive = !isDisabled && !isReadOnly
-  const rippleRef = useRipple({ disabled: !isInteractive })
+  const rippleRef = useRipple({ disabled: !isInteractive || !ripple })
   const reachedMaxLength = maxLength !== undefined && currentFiles.length >= maxLength
   const showTrigger = !reachedMaxLength
+  const showFileList = preview && !hideList
+  const elevationClass = variant === 'standard' ? formatElevation(elevation, 2) : undefined
   const styles = getUploaderStyles({ variant })
+
+  useEffect(() => {
+    latestFilesRef.current = currentFiles
+  }, [currentFiles])
+
+  useImperativeHandle(actionsRef, () => ({
+    closePreview: () => {
+      imagePreview.close()
+    },
+  }))
 
   useEffect(() => {
     const ownedUrls = ownedUrlsRef.current
@@ -378,87 +476,128 @@ export function Uploader({
     }
   }, [])
 
-  function ingestFiles(rawFiles: readonly File[]): void {
-    if (!isInteractive || rawFiles.length === 0) {
+  function commitAcceptedFiles(accepted: UploaderFile[]): void {
+    if (accepted.length === 0) {
+      return
+    }
+    const nextFiles = [...latestFilesRef.current, ...accepted]
+    latestFilesRef.current = nextFiles
+    setFiles(nextFiles)
+    onAfterRead?.(accepted)
+  }
+
+  function applyBeforeRead(resolved: UploaderFile[]): void {
+    if (!onBeforeRead) {
+      commitAcceptedFiles(resolved)
       return
     }
 
-    const remaining =
-      maxLength !== undefined ? Math.max(0, maxLength - currentFiles.length) : rawFiles.length
-    const validFiles: File[] = []
+    const checks = resolved.map((item) => ({
+      item,
+      result: onBeforeRead(item),
+    }))
+    const hasAsync = checks.some((entry) => isPromiseLike(entry.result))
 
-    for (const file of rawFiles) {
-      if (validFiles.length >= remaining) {
+    if (!hasAsync) {
+      const accepted = checks.filter((entry) => entry.result !== false).map((entry) => entry.item)
+      commitAcceptedFiles(accepted)
+      return
+    }
+
+    void Promise.all(
+      checks.map(async (entry) => ({
+        item: entry.item,
+        allowed: (await entry.result) !== false,
+      })),
+    ).then((results) => {
+      const accepted = results.filter((entry) => entry.allowed).map((entry) => entry.item)
+      commitAcceptedFiles(accepted)
+    })
+  }
+
+  function processFilteredFiles(filtered: readonly UploaderFile[]): void {
+    const baseLength = latestFilesRef.current.length
+    const remaining =
+      maxLength !== undefined ? Math.max(0, maxLength - baseLength) : filtered.length
+    const validItems: UploaderFile[] = []
+
+    for (const candidate of filtered) {
+      if (validItems.length >= remaining) {
         break
       }
 
-      if (maxSize !== undefined && file.size > maxSize) {
-        const oversizedItem: UploaderFile = {
-          id: createUploaderId(),
-          file,
-          name: file.name,
-          type: file.type,
-        }
-        onOversize?.(oversizedItem)
+      if (maxSize !== undefined && candidate.file && candidate.file.size > maxSize) {
+        onOversize?.(candidate)
         continue
       }
 
-      validFiles.push(file)
+      validItems.push(candidate)
     }
 
-    if (validFiles.length === 0) {
+    if (validItems.length === 0) {
       return
     }
 
     if (resolveType === 'data-url') {
       void Promise.all(
-        validFiles.map(async (file): Promise<UploaderFile> => {
-          const dataUrl = await readFileAsDataUrl(file)
-          const isImage = file.type.startsWith('image/') || IMAGE_EXT_RE.test(file.name)
+        validItems.map(async (item): Promise<UploaderFile> => {
+          if (!item.file) {
+            return item
+          }
+          const dataUrl = await readFileAsDataUrl(item.file)
+          const isImage = item.file.type.startsWith('image/') || IMAGE_EXT_RE.test(item.file.name)
           return {
-            id: createUploaderId(),
-            file,
-            name: file.name,
+            ...item,
             url: dataUrl || undefined,
-            cover: isImage && dataUrl ? dataUrl : undefined,
-            type: file.type,
+            cover: isImage && dataUrl ? dataUrl : item.cover,
           }
         }),
-      ).then((accepted) => {
-        const nextFiles = [...currentFiles, ...accepted]
-        setFiles(nextFiles)
-        onAfterRead?.(accepted)
-      })
+      ).then(applyBeforeRead)
       return
     }
 
-    const accepted: UploaderFile[] = validFiles.map((file) => {
-      if (resolveType === 'file') {
-        return {
-          id: createUploaderId(),
-          file,
-          name: file.name,
-          type: file.type,
-        }
+    const accepted: UploaderFile[] = validItems.map((item) => {
+      if (resolveType === 'file' || !item.file) {
+        return item
       }
 
-      const objectUrl = createObjectUrlSafe(file)
+      const objectUrl = createObjectUrlSafe(item.file)
       if (objectUrl) {
         ownedUrlsRef.current.add(objectUrl)
       }
 
       return {
-        id: createUploaderId(),
-        file,
-        name: file.name,
+        ...item,
         url: objectUrl,
-        type: file.type,
       }
     })
 
-    const nextFiles = [...currentFiles, ...accepted]
-    setFiles(nextFiles)
-    onAfterRead?.(accepted)
+    applyBeforeRead(accepted)
+  }
+
+  function ingestFiles(rawFiles: readonly File[]): void {
+    if (!isInteractive || rawFiles.length === 0) {
+      return
+    }
+
+    const candidates: UploaderFile[] = rawFiles.map((file) => ({
+      id: createUploaderId(),
+      file,
+      name: file.name,
+      type: file.type,
+    }))
+
+    if (!onBeforeFilter) {
+      processFilteredFiles(candidates)
+      return
+    }
+
+    const filterResult = onBeforeFilter(candidates)
+    if (isPromiseLike(filterResult)) {
+      void Promise.resolve(filterResult).then(processFilteredFiles)
+      return
+    }
+    processFilteredFiles(filterResult)
   }
 
   function handleInputChange(event: ChangeEvent<HTMLInputElement>): void {
@@ -476,11 +615,20 @@ export function Uploader({
     inputRef.current?.click()
   }
 
-  function handleRemove(index: number): void {
-    if (!isInteractive) {
+  function handleTriggerClick(event: MouseEvent<HTMLButtonElement>): void {
+    if (!isInteractive || reachedMaxLength) {
       return
     }
-    const target = currentFiles[index]
+    if (onClickAction) {
+      onClickAction(handleOpenPicker, event)
+      return
+    }
+    handleOpenPicker()
+  }
+
+  function performRemove(index: number): void {
+    const list = latestFilesRef.current
+    const target = list[index]
     if (!target) {
       return
     }
@@ -488,9 +636,50 @@ export function Uploader({
       revokeObjectUrlSafe(target.url)
       ownedUrlsRef.current.delete(target.url)
     }
-    const nextFiles = currentFiles.filter((_, itemIndex) => itemIndex !== index)
+    const nextFiles = list.filter((_, itemIndex) => itemIndex !== index)
+    latestFilesRef.current = nextFiles
     setFiles(nextFiles)
     onRemove?.(target, index)
+  }
+
+  function handleRemove(index: number): void {
+    if (!isInteractive) {
+      return
+    }
+    const target = latestFilesRef.current[index]
+    if (!target) {
+      return
+    }
+    if (!onBeforeRemove) {
+      performRemove(index)
+      return
+    }
+    const result = onBeforeRemove(target, index)
+    if (isPromiseLike(result)) {
+      void Promise.resolve(result).then((allowed) => {
+        if (allowed !== false) {
+          performRemove(index)
+        }
+      })
+      return
+    }
+    if (result !== false) {
+      performRemove(index)
+    }
+  }
+
+  function handleFileClick(item: UploaderFile, index: number): void {
+    if (isDisabled) {
+      return
+    }
+    onClickFile?.(item, index)
+    if (!preview) {
+      return
+    }
+    onPreview?.(item, index)
+    if (!preventDefaultPreview && item.url && isImageFile(item)) {
+      imagePreview.open({ images: [item.url] })
+    }
   }
 
   function handleDragOver(event: DragEvent<HTMLButtonElement>): void {
@@ -523,11 +712,15 @@ export function Uploader({
       data-disabled={isDisabled || isReadOnly ? '' : undefined}
       data-dragging={isDragging ? '' : undefined}
       aria-label={typeof uploadText === 'string' ? uploadText : 'Upload file'}
-      onClick={handleOpenPicker}
+      onClick={handleTriggerClick}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={cn(dropzone ? styles.dropzone : styles.trigger, classNames?.trigger)}
+      className={cn(
+        dropzone ? styles.dropzone : styles.trigger,
+        !dropzone && elevationClass,
+        classNames?.trigger,
+      )}
     >
       {children ?? (
         <>
@@ -542,6 +735,7 @@ export function Uploader({
 
   return (
     <div
+      {...rest}
       ref={ref}
       data-variant={variant}
       data-disabled={isDisabled ? '' : undefined}
@@ -562,30 +756,36 @@ export function Uploader({
       {dropzone && triggerNode}
 
       <div className={cn(styles.grid, classNames?.grid)}>
-        {preview &&
+        {showFileList &&
           currentFiles.map((item, index) => {
             const key = item.id ?? item.url ?? `${item.name ?? 'file'}-${index}`
             const displayUrl = item.cover ?? item.url
             const canRenderImage = Boolean(displayUrl) && isImageFile(item)
+            const showProgress = item.progress !== undefined
+            const progressPercent =
+              item.state === 'success' || item.state === 'error'
+                ? 100
+                : Math.min(100, Math.max(0, item.progress ?? 0))
 
             return (
-              <div key={key} className={cn(styles.item, classNames?.item)}>
+              <div key={key} className={cn(styles.item, elevationClass, classNames?.item)}>
                 {canRenderImage ? (
                   <img
                     src={displayUrl}
                     alt={item.name ?? `file-${index + 1}`}
-                    onClick={() => onClickFile?.(item, index)}
+                    style={item.fit ? { objectFit: item.fit } : undefined}
+                    onClick={() => handleFileClick(item, index)}
                     className={cn(styles.thumbnail, classNames?.thumbnail)}
                   />
                 ) : (
                   <div
                     role="button"
                     tabIndex={0}
-                    onClick={() => onClickFile?.(item, index)}
+                    onClick={() => handleFileClick(item, index)}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault()
-                        onClickFile?.(item, index)
+                        handleFileClick(item, index)
                       }
                     }}
                     className={styles.filePlaceholder}
@@ -607,6 +807,22 @@ export function Uploader({
                   >
                     <TrashIcon />
                   </button>
+                )}
+
+                {showProgress && (
+                  <div
+                    role="progressbar"
+                    aria-valuenow={progressPercent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className={styles.progressTrack}
+                  >
+                    <div
+                      data-state={item.state}
+                      style={{ width: `${progressPercent}%` }}
+                      className={styles.progressBar}
+                    />
+                  </div>
                 )}
 
                 {item.state && (

@@ -1,6 +1,14 @@
 import { Input as BaseInput } from '@base-ui/react/input'
 import { useId, useRef, useState } from 'react'
-import type { ChangeEvent, HTMLInputTypeAttribute, MouseEvent, ReactNode, Ref } from 'react'
+import type {
+  ChangeEvent,
+  HTMLInputTypeAttribute,
+  InputHTMLAttributes,
+  MouseEvent,
+  ReactNode,
+  Ref,
+  TextareaHTMLAttributes,
+} from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
 import { FieldDecorator } from '../field-decorator'
@@ -37,7 +45,24 @@ export interface InputClassNames {
   message?: string
 }
 
-export interface InputProps {
+export interface InputProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement | HTMLTextAreaElement>,
+  | 'value'
+  | 'defaultValue'
+  | 'size'
+  | 'prefix'
+  | 'type'
+  | 'placeholder'
+  | 'maxLength'
+  | 'disabled'
+  | 'readOnly'
+  | 'required'
+  | 'name'
+  | 'id'
+  | 'autoFocus'
+  | 'className'
+  | 'children'
+> {
   /**
    * Controlled string value of the input.
    */
@@ -76,6 +101,16 @@ export interface InputProps {
    * @default 3
    */
   rows?: number
+  /**
+   * Allows vertical resizing when `textarea` is `true`.
+   * @default false
+   */
+  resize?: boolean
+  /**
+   * Automatically focuses the underlying `<input>` or `<textarea>` when mounted.
+   * @default false
+   */
+  autoFocus?: boolean
   /**
    * Floating MD3 label rendered inside the control and animated upward on focus or when filled.
    */
@@ -172,6 +207,8 @@ export function Input({
   type = 'text',
   textarea = false,
   rows = 3,
+  resize = false,
+  autoFocus = false,
   label,
   placeholder,
   hint,
@@ -187,9 +224,15 @@ export function Input({
   name,
   id,
   onClear,
+  onFocus,
+  onBlur,
+  onChange,
+  onCompositionStart,
+  onCompositionEnd,
   className,
   classNames,
   ref,
+  ...rest
 }: InputProps): ReactNode {
   const generatedId = useId()
   const controlRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
@@ -216,7 +259,7 @@ export function Input({
   const hidePlaceholder = hasLabel && !isFloating
   const showClearButton = clearable && hasValue && !isDisabled && !isReadOnly
   const hasSuffixContent = suffix !== undefined && suffix !== null && suffix !== false
-  const styles = getInputStyles({ size, textarea, hidePlaceholder })
+  const styles = getInputStyles({ size, textarea, resize, hidePlaceholder })
 
   function setControlRef(node: HTMLInputElement | HTMLTextAreaElement | null): void {
     controlRef.current = node
@@ -245,6 +288,7 @@ export function Input({
 
   function handleTextareaChange(event: ChangeEvent<HTMLTextAreaElement>): void {
     setValue(event.target.value)
+    onChange?.(event)
   }
 
   const countText = showCount
@@ -303,41 +347,70 @@ export function Input({
     >
       {textarea ? (
         <textarea
+          {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
           ref={setControlRef}
           id={inputId}
           name={name}
           rows={rows}
+          autoFocus={autoFocus}
           value={currentValue}
           placeholder={placeholder}
           maxLength={maxLength}
           disabled={isDisabled}
           readOnly={isReadOnly}
           required={required}
-          aria-invalid={hasError || undefined}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          onCompositionStart={() => setIsComposing(true)}
-          onCompositionEnd={() => setIsComposing(false)}
+          aria-invalid={rest['aria-invalid'] ?? (hasError || undefined)}
+          onFocus={(event) => {
+            setIsFocused(true)
+            onFocus?.(event)
+          }}
+          onBlur={(event) => {
+            setIsFocused(false)
+            onBlur?.(event)
+          }}
+          onCompositionStart={(event) => {
+            setIsComposing(true)
+            onCompositionStart?.(event)
+          }}
+          onCompositionEnd={(event) => {
+            setIsComposing(false)
+            onCompositionEnd?.(event)
+          }}
           onChange={handleTextareaChange}
           className={cn(styles.input, classNames?.input)}
         />
       ) : (
         <BaseInput
+          {...(rest as InputHTMLAttributes<HTMLInputElement>)}
           ref={setControlRef as Ref<HTMLElement>}
           id={inputId}
           name={name}
           type={type}
+          autoFocus={autoFocus}
           value={currentValue}
           placeholder={placeholder}
           maxLength={maxLength}
           disabled={isDisabled}
           readOnly={isReadOnly}
           required={required}
-          aria-invalid={hasError || undefined}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          onCompositionStart={() => setIsComposing(true)}
-          onCompositionEnd={() => setIsComposing(false)}
+          aria-invalid={rest['aria-invalid'] ?? (hasError || undefined)}
+          onFocus={(event) => {
+            setIsFocused(true)
+            onFocus?.(event)
+          }}
+          onBlur={(event) => {
+            setIsFocused(false)
+            onBlur?.(event)
+          }}
+          onCompositionStart={(event) => {
+            setIsComposing(true)
+            onCompositionStart?.(event)
+          }}
+          onCompositionEnd={(event) => {
+            setIsComposing(false)
+            onCompositionEnd?.(event)
+          }}
+          onChange={(event) => onChange?.(event)}
           onValueChange={(nextValue) => setValue(nextValue)}
           className={cn(styles.input, classNames?.input)}
         />

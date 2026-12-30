@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vite-plus/test'
+import { imagePreview } from '../image-preview'
 import { Uploader } from './index'
+import type { UploaderHandle } from './index'
 
 describe('Uploader', () => {
   it('reads selected files, enforces maxSize, and fires callbacks', () => {
@@ -124,5 +127,160 @@ describe('Uploader', () => {
     })
     expect(onAfterReadDataUrl.mock.calls[0][0][0].url).toMatch(/^data:image\/png;base64,/)
     expect(onAfterReadDataUrl.mock.calls[0][0][0].cover).toMatch(/^data:image\/png;base64,/)
+  })
+
+  it('supports onBeforeFilter, onBeforeRead, and onBeforeRemove hooks (sync and async)', async () => {
+    const onFilesChange = vi.fn()
+    const onBeforeFilter = vi.fn(async (items: readonly { name?: string }[]) =>
+      items.filter((item) => item.name !== 'skip.txt'),
+    )
+    const onBeforeRead = vi.fn((item: { name?: string }) => item.name !== 'block.txt')
+    const onBeforeRemove = vi.fn(() => false)
+    const onRemove = vi.fn()
+
+    const { container } = render(
+      <Uploader
+        multiple
+        onFilesChange={onFilesChange}
+        onBeforeFilter={onBeforeFilter}
+        onBeforeRead={onBeforeRead}
+        onBeforeRemove={onBeforeRemove}
+        onRemove={onRemove}
+      />,
+    )
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    const keepFile = new File(['1'], 'keep.txt', { type: 'text/plain' })
+    const skipFile = new File(['2'], 'skip.txt', { type: 'text/plain' })
+    const blockFile = new File(['3'], 'block.txt', { type: 'text/plain' })
+
+    fireEvent.change(input, { target: { files: [keepFile, skipFile, blockFile] } })
+
+    await waitFor(() => {
+      expect(onFilesChange).toHaveBeenCalledTimes(1)
+    })
+    expect(onBeforeFilter).toHaveBeenCalledTimes(1)
+    expect(onBeforeRead).toHaveBeenCalledTimes(2)
+    expect(onFilesChange.mock.calls[0][0]).toHaveLength(1)
+    expect(onFilesChange.mock.calls[0][0][0].name).toBe('keep.txt')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove keep.txt' }))
+    expect(onBeforeRemove).toHaveBeenCalledTimes(1)
+    expect(onRemove).not.toHaveBeenCalled()
+    expect(screen.getByText('keep.txt')).toBeInTheDocument()
+  })
+
+  it('supports onClickAction, hideList, elevation, ripple, progress, fit, and ...rest', () => {
+    const chooseSpy = vi.fn()
+    const onClickAction = vi.fn((chooseFile: () => void) => {
+      chooseSpy()
+      expect(typeof chooseFile).toBe('function')
+    })
+    const rootRef = createRef<HTMLDivElement>()
+
+    const { rerender } = render(
+      <Uploader
+        ref={rootRef}
+        data-testid="uploader-root"
+        aria-label="Document uploader"
+        uploadText="Pick"
+        elevation={6}
+        ripple={false}
+        onClickAction={onClickAction}
+        defaultFiles={[
+          {
+            id: 'img-1',
+            name: 'pic.png',
+            url: 'https://example.com/pic.png',
+            type: 'image/png',
+            state: 'loading',
+            progress: 45,
+            fit: 'contain',
+          },
+        ]}
+      />,
+    )
+
+    const root = screen.getByTestId('uploader-root')
+    expect(rootRef.current).toBe(root)
+    expect(root).toHaveAttribute('aria-label', 'Document uploader')
+    expect(screen.getByRole('button', { name: 'Pick' })).toHaveClass('var-elevation-6')
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '45')
+    expect(screen.getByAltText('pic.png')).toHaveStyle({ objectFit: 'contain' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pick' }))
+    expect(onClickAction).toHaveBeenCalledTimes(1)
+    expect(chooseSpy).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <Uploader
+        hideList
+        elevation={false}
+        uploadText="Pick"
+        defaultFiles={[
+          {
+            id: 'img-1',
+            name: 'pic.png',
+            url: 'https://example.com/pic.png',
+            type: 'image/png',
+          },
+        ]}
+      />,
+    )
+    expect(screen.queryByAltText('pic.png')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pick' })).not.toHaveClass('var-elevation-2')
+  })
+
+  it('supports onPreview, preventDefaultPreview, and actionsRef.closePreview()', () => {
+    const openSpy = vi.spyOn(imagePreview, 'open').mockImplementation(() => {})
+    const closeSpy = vi.spyOn(imagePreview, 'close').mockImplementation(() => {})
+    const onPreview = vi.fn()
+    const actionsRef = createRef<UploaderHandle>()
+
+    const { rerender } = render(
+      <Uploader
+        actionsRef={actionsRef}
+        onPreview={onPreview}
+        defaultFiles={[
+          {
+            id: 'img-1',
+            name: 'photo.png',
+            url: 'https://example.com/photo.png',
+            type: 'image/png',
+          },
+        ]}
+      />,
+    )
+
+    fireEvent.click(screen.getByAltText('photo.png'))
+    expect(onPreview).toHaveBeenCalledTimes(1)
+    expect(openSpy).toHaveBeenCalledWith({ images: ['https://example.com/photo.png'] })
+
+    actionsRef.current?.closePreview()
+    expect(closeSpy).toHaveBeenCalledTimes(1)
+
+    openSpy.mockClear()
+    rerender(
+      <Uploader
+        actionsRef={actionsRef}
+        onPreview={onPreview}
+        preventDefaultPreview
+        defaultFiles={[
+          {
+            id: 'img-1',
+            name: 'photo.png',
+            url: 'https://example.com/photo.png',
+            type: 'image/png',
+          },
+        ]}
+      />,
+    )
+
+    fireEvent.click(screen.getByAltText('photo.png'))
+    expect(onPreview).toHaveBeenCalledTimes(2)
+    expect(openSpy).not.toHaveBeenCalled()
+
+    openSpy.mockRestore()
+    closeSpy.mockRestore()
   })
 })

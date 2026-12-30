@@ -54,6 +54,11 @@ const selectTv = tv({
       'data-[instant]:transition-none',
     ],
     list: 'flex flex-col outline-none',
+    searchWrapper:
+      'flex items-center gap-2 border-b border-outline-variant px-3 py-2 text-on-surface-variant',
+    searchIcon: 'h-4 w-4 shrink-0',
+    searchInput:
+      'min-w-0 flex-1 bg-transparent p-0 text-sm leading-5 text-on-surface outline-none placeholder:text-on-surface-variant/60',
     option: [
       'group/option relative flex min-h-[38px] w-full cursor-pointer select-none items-center justify-start gap-2.5 overflow-hidden px-3',
       'text-[16px] leading-6 text-on-surface outline-none transition-colors [-webkit-tap-highlight-color:transparent]',
@@ -172,6 +177,9 @@ export interface SelectSlots {
   positioner: string
   popup: string
   list: string
+  searchWrapper: string
+  searchIcon: string
+  searchInput: string
   option: string
   optionCheckbox: string
   optionCheckIcon: string
@@ -219,6 +227,9 @@ export function getSelectStyles(options: GetSelectStylesOptions = {}): SelectSlo
     positioner: slots.positioner(),
     popup: slots.popup(),
     list: slots.list(),
+    searchWrapper: slots.searchWrapper(),
+    searchIcon: slots.searchIcon(),
+    searchInput: slots.searchInput(),
     option: slots.option(),
     optionCheckbox: slots.optionCheckbox(),
     optionCheckIcon: slots.optionCheckIcon(),

@@ -32,8 +32,12 @@ const inputTv = tv({
     },
     textarea: {
       true: {
-        input: 'min-h-6 resize-y',
+        input: 'min-h-6',
       },
+    },
+    resize: {
+      true: {},
+      false: {},
     },
     hidePlaceholder: {
       true: {
@@ -44,9 +48,26 @@ const inputTv = tv({
       },
     },
   },
+  compoundVariants: [
+    {
+      textarea: true,
+      resize: true,
+      class: {
+        input: 'resize-y',
+      },
+    },
+    {
+      textarea: true,
+      resize: false,
+      class: {
+        input: 'resize-none',
+      },
+    },
+  ],
   defaultVariants: {
     size: 'normal',
     textarea: false,
+    resize: false,
     hidePlaceholder: false,
   },
 })
@@ -60,6 +81,7 @@ export interface InputSlots {
 export interface GetInputStylesOptions {
   size?: InputSize
   textarea?: boolean
+  resize?: boolean
   hidePlaceholder?: boolean
 }
 
@@ -70,6 +92,7 @@ export function getInputStyles(options: GetInputStylesOptions = {}): InputSlots 
   const slots = inputTv({
     size: options.size ?? 'normal',
     textarea: options.textarea ?? false,
+    resize: options.resize ?? false,
     hidePlaceholder: options.hidePlaceholder ?? false,
   })
   return {

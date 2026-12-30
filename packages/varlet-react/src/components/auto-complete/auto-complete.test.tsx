@@ -102,4 +102,43 @@ describe('AutoComplete', () => {
     expect(document.querySelector('.ac-popup')).toHaveClass('rounded-[12px]')
     expect(document.querySelector('.ac-popup')).toHaveAttribute('data-menu-radius', 'large')
   })
+
+  it('supports maxLength and forwards native input attributes/events via ...rest', () => {
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    const onInput = vi.fn()
+    const onKeyDown = vi.fn()
+
+    render(
+      <AutoComplete
+        label="Tag"
+        options={options}
+        maxLength={12}
+        tabIndex={1}
+        enterKeyHint="search"
+        aria-describedby="tag-help"
+        data-testid="ac-input"
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onInput={onInput}
+        onKeyDown={onKeyDown}
+      />,
+    )
+
+    const input = screen.getByTestId('ac-input')
+    expect(input).toHaveAttribute('maxlength', '12')
+    expect(input).toHaveAttribute('tabindex', '1')
+    expect(input).toHaveAttribute('enterkeyhint', 'search')
+    expect(input).toHaveAttribute('aria-describedby', 'tag-help')
+
+    fireEvent.focus(input)
+    fireEvent.input(input, { target: { value: 'abc' } })
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    fireEvent.blur(input)
+
+    expect(onFocus).toHaveBeenCalledTimes(1)
+    expect(onInput).toHaveBeenCalledTimes(1)
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
+    expect(onBlur).toHaveBeenCalledTimes(1)
+  })
 })

@@ -29,6 +29,9 @@ const uploaderTv = tv({
       'data-[state=success]:bg-success/90 data-[state=success]:text-on-success',
       'data-[state=error]:bg-danger/90 data-[state=error]:text-on-danger',
     ],
+    progressTrack: 'pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-on-surface/20',
+    progressBar:
+      'h-full bg-primary transition-[width] duration-200 ease-[var(--cubic-bezier)] data-[state=success]:bg-success data-[state=error]:bg-danger',
     trigger: [
       'relative flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-[8px] text-on-surface-variant',
       'transition-[background-color,border-color,color,box-shadow] duration-200 ease-[var(--cubic-bezier)]',
@@ -50,9 +53,9 @@ const uploaderTv = tv({
   variants: {
     variant: {
       standard: {
-        item: 'border border-outline-variant bg-surface-container-low var-elevation-2 [[data-theme=dark]_&]:bg-surface-container-highest',
+        item: 'border border-outline-variant bg-surface-container-low [[data-theme=dark]_&]:bg-surface-container-highest',
         trigger: [
-          'border border-dashed border-outline bg-surface-container-low var-elevation-2 [[data-theme=dark]_&]:bg-surface-container-highest',
+          'border border-dashed border-outline bg-surface-container-low [[data-theme=dark]_&]:bg-surface-container-highest',
           'hover:border-primary hover:bg-primary/[0.08]',
           'data-[disabled]:hover:border-outline data-[disabled]:hover:bg-surface-container-low data-[disabled]:[[data-theme=dark]_&]:hover:bg-surface-container-highest',
         ],
@@ -95,6 +98,8 @@ export interface UploaderSlots {
   fileName: string
   removeButton: string
   stateOverlay: string
+  progressTrack: string
+  progressBar: string
   trigger: string
   dropzone: string
   input: string
@@ -118,6 +123,8 @@ export function getUploaderStyles(options: GetUploaderStylesOptions = {}): Uploa
     fileName: slots.fileName(),
     removeButton: slots.removeButton(),
     stateOverlay: slots.stateOverlay(),
+    progressTrack: slots.progressTrack(),
+    progressBar: slots.progressBar(),
     trigger: slots.trigger(),
     dropzone: slots.dropzone(),
     input: slots.input(),

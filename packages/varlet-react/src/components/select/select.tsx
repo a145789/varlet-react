@@ -6,7 +6,14 @@ import type {
   SelectTriggerProps as BaseSelectTriggerProps,
 } from '@base-ui/react/select'
 import { Fragment, useRef, useState } from 'react'
-import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode, Ref } from 'react'
+import type {
+  ButtonHTMLAttributes,
+  KeyboardEvent,
+  MouseEvent,
+  PointerEvent,
+  ReactNode,
+  Ref,
+} from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { useLocale } from '../../provider/varlet-provider'
@@ -66,7 +73,10 @@ export interface SelectClassNames {
   message?: string
 }
 
-export interface SelectProps {
+export interface SelectProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'value' | 'defaultValue' | 'prefix' | 'disabled' | 'name' | 'className' | 'children' | 'type'
+> {
   /**
    * Flat list of options rendered inside the select popup.
    */
@@ -93,6 +103,28 @@ export interface SelectProps {
    * @default false
    */
   chip?: boolean
+  /**
+   * Separator string inserted between selected labels in multiple non-chip mode.
+   * @default ','
+   */
+  separator?: string
+  /**
+   * Enables filtering options via a search input rendered inside the select popup.
+   * @default false
+   */
+  filterable?: boolean
+  /**
+   * Custom predicate used to filter options when `filterable` is `true`.
+   */
+  filter?: (pattern: string, option: SelectOption) => boolean
+  /**
+   * Callback fired when the clear button is clicked.
+   */
+  onClear?: () => void
+  /**
+   * Callback fired when a selected chip is removed in multiple chip mode, receiving the updated value.
+   */
+  onClose?: (value: string | string[]) => void
   /**
    * Corner radius preset for the dropdown popup menu (`'normal'`: `4px`, `'large'`: `12px`).
    * Takes precedence over `largeRadius` when provided.
@@ -275,6 +307,31 @@ function ClearIcon(): ReactNode {
   )
 }
 
+function SearchIcon({ className }: { className: string }): ReactNode {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M10.5 10.5L13.5 13.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function defaultFilterOption(pattern: string, option: SelectOption): boolean {
+  const normalized = pattern.trim().toLowerCase()
+  if (!normalized) {
+    return true
+  }
+  if (option.value.toLowerCase().includes(normalized)) {
+    return true
+  }
+  return typeof option.label === 'string' && option.label.toLowerCase().includes(normalized)
+}
+
 function mergeRefs<T extends HTMLElement>(
   externalRef: Ref<T> | undefined,
   rippleRef: (el: HTMLElement | null) => () => void,
@@ -401,6 +458,11 @@ function SelectFlat({
   onValueChange,
   multiple = false,
   chip = false,
+  separator = ',',
+  filterable = false,
+  filter,
+  onClear,
+  onClose,
   menuRadius,
   largeRadius = false,
   textAlign = 'left',
@@ -420,7 +482,10 @@ function SelectFlat({
   className,
   classNames,
   children,
+  onFocus,
+  onBlur,
   ref,
+  ...rest
 }: SelectProps): ReactNode {
   const locale = useLocale()
   const formContext = useFormContext()
@@ -433,6 +498,7 @@ function SelectFlat({
   })
   const [isOpen, setIsOpen] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
+  const [filterQuery, setFilterQuery] = useState('')
 
   const isDisabled = disabled || Boolean(formContext?.disabled)
   const isReadOnly = readOnly || Boolean(formContext?.readOnly)
@@ -444,6 +510,12 @@ function SelectFlat({
   const hasLabel = label !== undefined && label !== null && label !== false && label !== ''
   const resolvedEmptyText = emptyText ?? locale.selectEmptyText
   const styles = getSelectStyles({ variant, size, menuRadius, largeRadius, textAlign })
+  const filteredOptions =
+    filterable && options
+      ? options.filter((option) =>
+          filter ? filter(filterQuery, option) : defaultFilterOption(filterQuery, option),
+        )
+      : options
 
   const selectedMultiple: string[] = Array.isArray(rawValue) ? rawValue : rawValue ? [rawValue] : []
   const selectedSingle = typeof rawValue === 'string' ? rawValue : (rawValue[0] ?? '')
@@ -476,13 +548,16 @@ function SelectFlat({
   function handleClear(event: MouseEvent<HTMLButtonElement>): void {
     event.stopPropagation()
     setRawValue(multiple ? [] : '')
+    onClear?.()
   }
 
   function handleRemoveChipItem(targetValue: string): void {
     if (isDisabled || isReadOnly) {
       return
     }
-    setRawValue(selectedMultiple.filter((item) => item !== targetValue))
+    const nextValue = selectedMultiple.filter((item) => item !== targetValue)
+    setRawValue(nextValue)
+    onClose?.(nextValue)
   }
 
   function handleChipClosePointerDown(event: PointerEvent<HTMLSpanElement>): void {
@@ -542,7 +617,7 @@ function SelectFlat({
       }
       return list.map((itemVal, index) => (
         <Fragment key={itemVal}>
-          {index > 0 && ', '}
+          {index > 0 && separator}
           {formatOptionLabel(itemVal, options)}
         </Fragment>
       ))
@@ -570,11 +645,21 @@ function SelectFlat({
           data-menu-radius={menuRadius ?? (largeRadius ? 'large' : 'normal')}
           className={cn(styles.popup, classNames?.popup)}
         >
+          {filterable && (
+            <div className={styles.searchWrapper}>
+              <SearchIcon className={styles.searchIcon} />
+              <BaseSelect.Input
+                aria-label="Search options"
+                placeholder={placeholder}
+                className={styles.searchInput}
+              />
+            </div>
+          )}
           <BaseSelect.List className={styles.list}>
             {children !== undefined ? (
               children
-            ) : options && options.length > 0 ? (
-              options.map((option) => (
+            ) : filteredOptions && filteredOptions.length > 0 ? (
+              filteredOptions.map((option) => (
                 <SelectOptionItem
                   key={option.value}
                   value={option.value}
@@ -636,11 +721,18 @@ function SelectFlat({
       }}
     >
       <BaseSelect.Trigger
+        {...rest}
         ref={setTriggerRef}
         data-align={textAlign}
         data-invalid={hasError ? '' : undefined}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
+        onFocus={(event) => {
+          setIsFocused(true)
+          onFocus?.(event)
+        }}
+        onBlur={(event) => {
+          setIsFocused(false)
+          onBlur?.(event)
+        }}
         className={cn(styles.flatTrigger, classNames?.trigger)}
       >
         <span
@@ -662,13 +754,18 @@ function SelectFlat({
     ? options.map((option) => ({ label: option.label, value: option.value }))
     : undefined
 
-  return multiple ? (
+  const rootNode = multiple ? (
     <BaseSelect.Root<string, true>
       multiple
       items={rootItems}
       value={selectedMultiple}
       onValueChange={(nextValue) => setRawValue(nextValue)}
-      onOpenChange={(nextOpen) => setIsOpen(nextOpen)}
+      onOpenChange={(nextOpen) => {
+        setIsOpen(nextOpen)
+        if (!nextOpen && filterable) {
+          setFilterQuery('')
+        }
+      }}
       disabled={isDisabled}
       readOnly={isReadOnly}
       name={name}
@@ -681,7 +778,12 @@ function SelectFlat({
       items={rootItems}
       value={selectedSingle || null}
       onValueChange={(nextValue) => setRawValue(nextValue ?? '')}
-      onOpenChange={(nextOpen) => setIsOpen(nextOpen)}
+      onOpenChange={(nextOpen) => {
+        setIsOpen(nextOpen)
+        if (!nextOpen && filterable) {
+          setFilterQuery('')
+        }
+      }}
       disabled={isDisabled}
       readOnly={isReadOnly}
       name={name}
@@ -689,6 +791,14 @@ function SelectFlat({
       {fieldDecoratorContent}
       {popupContent}
     </BaseSelect.Root>
+  )
+
+  return filterable ? (
+    <BaseSelect.FilterProvider value={filterQuery} onValueChange={setFilterQuery} filter={null}>
+      {rootNode}
+    </BaseSelect.FilterProvider>
+  ) : (
+    rootNode
   )
 }
 
