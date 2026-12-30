@@ -96,6 +96,7 @@ export type {
   CheckboxClassNames,
   CheckboxColor,
   CheckboxGroupDirection,
+  CheckboxGroupOption,
   CheckboxGroupProps,
   CheckboxProps,
   CheckboxSize,
@@ -158,6 +159,7 @@ export type {
   CardFit,
   CardFooterProps,
   CardHeaderProps,
+  CardHoverable,
   CardLayout,
   CardProps,
   CardVariant,
@@ -170,6 +172,7 @@ export { Progress } from './components/progress'
 export type {
   ProgressClassNames,
   ProgressColor,
+  ProgressGradient,
   ProgressMode,
   ProgressProps,
 } from './components/progress'
@@ -237,9 +240,11 @@ export type {
 export { Collapse } from './components/collapse'
 export type {
   CollapseComponent,
+  CollapseHandle,
   CollapseItemProps,
   CollapsePanelProps,
   CollapseRootProps,
+  CollapseToggleAllOptions,
   CollapseTriggerProps,
   CollapseValue,
 } from './components/collapse'
@@ -249,6 +254,7 @@ export type {
   FabClassNames,
   FabColor,
   FabDirection,
+  FabDrag,
   FabPosition,
   FabProps,
   FabTrigger,
@@ -262,6 +268,7 @@ export type {
   RadioClassNames,
   RadioColor,
   RadioGroupDirection,
+  RadioGroupOption,
   RadioGroupProps,
   RadioProps,
   RadioSize,
@@ -369,10 +376,10 @@ export type {
 } from './components/layout'
 
 export { Sticky } from './components/sticky'
-export type { StickyPosition, StickyProps } from './components/sticky'
+export type { StickyHandle, StickyPosition, StickyProps } from './components/sticky'
 
 export { List } from './components/list'
-export type { ListProps } from './components/list'
+export type { ListHandle, ListProps } from './components/list'
 
 export { Result } from './components/result'
 export type { ResultProps, ResultType } from './components/result'
@@ -381,7 +388,7 @@ export { Table } from './components/table'
 export type { TableProps, TableSurface } from './components/table'
 
 export { Watermark } from './components/watermark'
-export type { WatermarkFont, WatermarkProps } from './components/watermark'
+export type { WatermarkFont, WatermarkHandle, WatermarkProps } from './components/watermark'
 
 // Display & Media
 export { Swipe, SwipeItem } from './components/swipe'
@@ -390,6 +397,7 @@ export type {
   SwipeHandle,
   SwipeIndicatorRenderProps,
   SwipeItemProps,
+  SwipeNavigation,
   SwipeProps,
   SwipeToOptions,
 } from './components/swipe'
@@ -444,8 +452,14 @@ export type {
 export { Pagination } from './components/pagination'
 export type { PaginationClassNames, PaginationProps } from './components/pagination'
 
-export { Code } from './components/code'
-export type { CodeClassNames, CodeProps } from './components/code'
+export { Code, HighlighterProvider, useHighlighter } from './components/code'
+export type {
+  CodeClassNames,
+  CodeHighlighter,
+  CodeProps,
+  HighlighterContextValue,
+  HighlighterProviderProps,
+} from './components/code'
 
 // Navigation & Motion
 export { BackTop } from './components/back-top'
@@ -473,7 +487,11 @@ export type {
 } from './components/index-bar'
 
 export { PullRefresh } from './components/pull-refresh'
-export type { PullRefreshProps, PullRefreshStatus } from './components/pull-refresh'
+export type {
+  PullRefreshProps,
+  PullRefreshStatus,
+  PullRefreshTarget,
+} from './components/pull-refresh'
 
 export { RailNavigation, RailNavigationItem } from './components/rail-navigation'
 export type {
@@ -520,6 +538,7 @@ export type {
   PickerColumnOption,
   PickerHostProps,
   PickerImperativeApi,
+  PickerOpenInput,
   PickerOptions,
   PickerProps,
   PickerResult,
