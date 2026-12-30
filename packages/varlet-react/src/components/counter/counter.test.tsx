@@ -7,14 +7,18 @@ import { Counter } from './index'
 describe('Counter', () => {
   it('renders a unified solid primary pill and increments/decrements with SVG buttons', () => {
     const onValueChange = vi.fn()
-    render(<Counter defaultValue={5} onValueChange={onValueChange} />)
+    const { container } = render(<Counter defaultValue={5} onValueChange={onValueChange} />)
 
     const input = screen.getByRole('textbox')
     const decrement = screen.getByRole('button', { name: 'Decrement' })
     const increment = screen.getByRole('button', { name: 'Increment' })
     const pill = decrement.parentElement
 
-    expect(pill).toHaveClass('rounded-full', 'bg-primary', 'text-on-primary')
+    expect(container.firstChild).toHaveClass('inline-flex', 'w-fit')
+    expect(pill).toHaveClass('rounded-full', 'bg-primary', 'text-[var(--counter-font-color)]')
+    expect(decrement).toHaveClass('text-[var(--counter-button-text-color)]')
+    expect(increment).toHaveClass('text-[var(--counter-button-text-color)]')
+    expect(input).toHaveClass('text-[var(--counter-font-color)]')
     expect(input).toHaveValue('5')
     expect(decrement.querySelector('svg')).toBeInTheDocument()
     expect(increment.querySelector('svg')).toBeInTheDocument()
@@ -54,7 +58,7 @@ describe('Counter', () => {
 
     render(<Controlled />)
     const increment = screen.getByRole('button', { name: 'Increment' })
-    expect(increment.parentElement).toHaveClass('bg-success', 'text-on-success')
+    expect(increment.parentElement).toHaveClass('bg-success', 'text-[var(--counter-font-color)]')
     expect(increment).toHaveClass('h-9', 'w-9')
 
     fireEvent.click(increment)
@@ -105,7 +109,7 @@ describe('Counter', () => {
     )
 
     const increment = screen.getByRole('button', { name: 'Increment' })
-    expect(increment.parentElement).toHaveClass('bg-danger', 'text-on-danger')
+    expect(increment.parentElement).toHaveClass('bg-danger', 'text-[var(--counter-font-color)]')
     expect(screen.getByRole('alert')).toHaveTextContent('Must be > 5')
 
     fireEvent.click(increment)
@@ -196,6 +200,19 @@ describe('Counter', () => {
     rerender(<Counter defaultValue={5} incrementButton={false} decrementButton={false} />)
     expect(screen.queryByRole('button', { name: 'Increment' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Decrement' })).not.toBeInTheDocument()
+  })
+
+  it('defaults to elevation level 2, allows disabling elevation, and keeps w-full overrides', () => {
+    const { container, rerender } = render(<Counter defaultValue={0} />)
+
+    expect(screen.getByRole('textbox').parentElement).toHaveClass('var-elevation-2')
+
+    rerender(<Counter defaultValue={0} elevation={false} />)
+    expect(screen.getByRole('textbox').parentElement).not.toHaveClass('var-elevation-2')
+
+    rerender(<Counter defaultValue={0} className="w-full" />)
+    expect(container.firstChild).toHaveClass('w-full')
+    expect(container.firstChild).not.toHaveClass('w-fit')
   })
 
   it('supports pointer long-press repeat with cleanup and press=false', () => {

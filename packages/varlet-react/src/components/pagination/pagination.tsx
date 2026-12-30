@@ -88,7 +88,7 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   maxPagerCount?: number
   /**
    * Displays a page-size selector dropdown.
-   * @default false
+   * @default true
    */
   showSizeChanger?: boolean
   /**
@@ -98,7 +98,7 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   showQuickJumper?: boolean
   /**
    * Renders a compact mobile `current / totalPages` layout.
-   * @default false
+   * @default true
    */
   simple?: boolean
   /**
@@ -244,9 +244,9 @@ export function Pagination({
   total = 0,
   onChange,
   maxPagerCount = 5,
-  showSizeChanger = false,
+  showSizeChanger = true,
   showQuickJumper = false,
-  simple = false,
+  simple = true,
   showTotal,
   sizeOption = DEFAULT_SIZE_OPTION,
   disabled = false,

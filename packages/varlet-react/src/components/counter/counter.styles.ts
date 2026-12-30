@@ -5,22 +5,25 @@ export type CounterSize = 'small' | 'normal' | 'large'
 
 const counterTv = tv({
   slots: {
-    root: ['inline-flex flex-col items-start select-none', 'data-[disabled]:cursor-not-allowed'],
+    root: [
+      'inline-flex w-fit flex-col items-start select-none',
+      'data-[disabled]:cursor-not-allowed',
+    ],
     group: [
-      'inline-flex items-center rounded-full',
+      'inline-flex items-center rounded-full text-[var(--counter-font-color)]',
       'transition-[background-color,color,opacity] duration-200',
       'data-[disabled]:opacity-[var(--opacity-disabled)] data-[disabled]:cursor-not-allowed',
     ],
     button: [
       'relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full',
-      'bg-transparent p-0 text-current [-webkit-tap-highlight-color:transparent]',
+      'bg-transparent p-0 text-[var(--counter-button-text-color)] [-webkit-tap-highlight-color:transparent]',
       'transition-[background-color,opacity] duration-200',
       'hover:bg-current/12 active:bg-current/18',
       'outline-none focus-visible:ring-2 focus-visible:ring-current/40',
       'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent',
     ],
     input: [
-      'border-0 bg-transparent p-0 text-center font-normal text-current tabular-nums',
+      'border-0 bg-transparent p-0 text-center font-normal text-[var(--counter-font-color)] tabular-nums',
       'outline-none',
       'read-only:cursor-default',
       'disabled:cursor-not-allowed',
@@ -31,19 +34,19 @@ const counterTv = tv({
   variants: {
     color: {
       primary: {
-        group: 'bg-primary text-on-primary',
+        group: 'bg-primary',
       },
       info: {
-        group: 'bg-info text-on-info',
+        group: 'bg-info',
       },
       success: {
-        group: 'bg-success text-on-success',
+        group: 'bg-success',
       },
       warning: {
-        group: 'bg-warning text-on-warning',
+        group: 'bg-warning',
       },
       danger: {
-        group: 'bg-danger text-on-danger',
+        group: 'bg-danger',
       },
     },
     size: {
@@ -68,7 +71,7 @@ const counterTv = tv({
     },
     error: {
       true: {
-        group: 'bg-danger text-on-danger',
+        group: 'bg-danger',
       },
       false: {},
     },

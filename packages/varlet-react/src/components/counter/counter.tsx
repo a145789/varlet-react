@@ -114,7 +114,7 @@ export interface CounterProps extends Omit<
   onDecrement?: (value: number) => void
   /**
    * Elevation shadow level applied to the counter pill (`true` maps to level `2`).
-   * @default false
+   * @default true
    */
   elevation?: boolean | number | string
   /**
@@ -225,7 +225,7 @@ export function Counter({
   beforeChange,
   onIncrement,
   onDecrement,
-  elevation = false,
+  elevation = true,
   incrementButton = true,
   decrementButton = true,
   press = true,

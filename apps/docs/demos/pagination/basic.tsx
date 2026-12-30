@@ -60,15 +60,16 @@ export default function PaginationBasicDemo(): ReactNode {
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.basicUsage}</h3>
-        <Pagination defaultCurrent={1} total={20} showSizeChanger />
+        <Pagination simple={false} defaultCurrent={1} total={20} showSizeChanger />
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.hideSize}</h3>
-        <Pagination defaultCurrent={1} total={20} showSizeChanger={false} />
+        <Pagination simple={false} defaultCurrent={1} total={20} showSizeChanger={false} />
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.showTotal}</h3>
         <Pagination
+          simple={false}
           defaultCurrent={1}
           total={20}
           showSizeChanger={false}
@@ -77,11 +78,17 @@ export default function PaginationBasicDemo(): ReactNode {
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.disabled}</h3>
-        <Pagination defaultCurrent={1} total={20} showSizeChanger disabled />
+        <Pagination simple={false} defaultCurrent={1} total={20} showSizeChanger disabled />
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.quickJumper}</h3>
-        <Pagination defaultCurrent={1} total={20} showSizeChanger={false} showQuickJumper />
+        <Pagination
+          simple={false}
+          defaultCurrent={1}
+          total={20}
+          showSizeChanger={false}
+          showQuickJumper
+        />
       </section>
     </div>
   )
