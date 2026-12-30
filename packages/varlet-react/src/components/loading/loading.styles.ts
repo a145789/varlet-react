@@ -1,6 +1,6 @@
 import { tv } from 'tailwind-variants'
 
-export type LoadingType = 'circle' | 'wave' | 'dots'
+export type LoadingType = 'circle' | 'wave' | 'dots' | 'cube' | 'rect' | 'disappear'
 export type LoadingSize = 'mini' | 'small' | 'normal' | 'large'
 export type LoadingSemanticColor = 'default' | 'primary' | 'info' | 'success' | 'warning' | 'danger'
 export type LoadingColor = LoadingSemanticColor | (string & {})
@@ -16,53 +16,75 @@ export const LOADING_SEMANTIC_COLOR_CLASSES: Record<LoadingSemanticColor, string
 
 const loadingTv = tv({
   slots: {
-    root: 'inline-flex flex-col items-center justify-center gap-2',
+    root: 'inline-flex flex-col items-center justify-center',
     wrapper: 'relative',
-    overlay: [
-      'absolute inset-0 z-10 flex flex-col items-center justify-center gap-2',
-      'bg-surface/70 backdrop-blur-[1px]',
-    ],
+    content: 'relative transition-opacity duration-300 opacity-100',
+    contentActive: 'opacity-[0.38]',
+    mask: 'absolute inset-0',
+    overlay: 'absolute inset-0 z-10 flex flex-col items-center justify-center pointer-events-none',
     indicator: 'inline-flex items-center justify-center',
-    circle: 'animate-spin shrink-0',
-    wave: 'inline-flex items-center justify-center',
-    waveBar: 'rounded-full bg-current animate-pulse',
-    dots: 'inline-flex items-center justify-center',
-    dot: 'rounded-full bg-current animate-bounce',
-    description: 'text-sm leading-none',
+    circle: 'var-loading-circle inline-block shrink-0',
+    circleSvg: 'block h-full w-full',
+    circlePath: 'var-loading-circular',
+    wave: 'inline-flex items-center justify-center shrink-0',
+    waveBar: 'var-loading-wave-item inline-block h-full bg-current first:ml-0',
+    dots: 'inline-flex items-center justify-around flex-nowrap shrink-0',
+    dot: 'var-loading-disappear-item rounded-full bg-current',
+    cube: 'inline-flex items-center shrink-0',
+    cubeItem: 'var-loading-cube-item inline-block bg-current first:ml-0',
+    rect: 'inline-flex items-center justify-center flex-nowrap shrink-0',
+    rectItem: 'var-loading-rect-item bg-current',
+    description: 'mt-2 leading-none',
   },
   variants: {
     size: {
       mini: {
-        circle: 'h-4 w-4',
-        wave: 'h-4 gap-0.5',
-        waveBar: 'w-0.5 h-3.5',
-        dots: 'gap-1',
-        dot: 'h-1 w-1',
-        description: 'text-xs',
+        circle: 'h-[18px] w-[18px]',
+        wave: 'h-[12px] w-[22px]',
+        waveBar: 'w-[2px] ml-[2px]',
+        dots: 'h-[12px] w-[22px]',
+        dot: 'h-[6px] w-[6px]',
+        cube: 'h-[12px] w-[22px]',
+        cubeItem: 'h-[4px] w-[4px] ml-[2px]',
+        rect: 'h-[12px] w-[22px]',
+        rectItem: 'h-[70%] w-[3.2px]',
+        description: 'text-[10px]',
       },
       small: {
-        circle: 'h-5 w-5',
-        wave: 'h-5 gap-0.5',
-        waveBar: 'w-[3px] h-4',
-        dots: 'gap-1',
-        dot: 'h-1.5 w-1.5',
+        circle: 'h-6 w-6',
+        wave: 'h-[14px] w-[36px]',
+        waveBar: 'w-[3px] ml-[3px]',
+        dots: 'h-[14px] w-[36px]',
+        dot: 'h-[9px] w-[9px]',
+        cube: 'h-[14px] w-[36px]',
+        cubeItem: 'h-[6px] w-[6px] ml-[3px]',
+        rect: 'h-[14px] w-[36px]',
+        rectItem: 'h-[80%] w-[4.8px]',
         description: 'text-xs',
       },
       normal: {
-        circle: 'h-7 w-7',
-        wave: 'h-7 gap-1',
-        waveBar: 'w-1 h-6',
-        dots: 'gap-1.5',
-        dot: 'h-2 w-2',
+        circle: 'h-[30px] w-[30px]',
+        wave: 'h-4 w-[50px]',
+        waveBar: 'w-1 ml-1',
+        dots: 'h-4 w-[50px]',
+        dot: 'h-3 w-3',
+        cube: 'h-4 w-[50px]',
+        cubeItem: 'h-2 w-2 ml-1',
+        rect: 'h-4 w-[50px]',
+        rectItem: 'h-[90%] w-[6.4px]',
         description: 'text-sm',
       },
       large: {
-        circle: 'h-10 w-10',
-        wave: 'h-10 gap-1.5',
-        waveBar: 'w-1.5 h-8',
-        dots: 'gap-2',
-        dot: 'h-2.5 w-2.5',
-        description: 'text-md',
+        circle: 'h-9 w-9',
+        wave: 'h-[18px] w-16',
+        waveBar: 'w-[5px] ml-[5px]',
+        dots: 'h-[18px] w-16',
+        dot: 'h-[15px] w-[15px]',
+        cube: 'h-[18px] w-16',
+        cubeItem: 'h-[10px] w-[10px] ml-[5px]',
+        rect: 'h-[18px] w-16',
+        rectItem: 'h-full w-2',
+        description: 'text-base',
       },
     },
   },
@@ -74,13 +96,22 @@ const loadingTv = tv({
 export interface LoadingSlots {
   root: string
   wrapper: string
+  content: string
+  contentActive: string
+  mask: string
   overlay: string
   indicator: string
   circle: string
+  circleSvg: string
+  circlePath: string
   wave: string
   waveBar: string
   dots: string
   dot: string
+  cube: string
+  cubeItem: string
+  rect: string
+  rectItem: string
   description: string
 }
 
@@ -89,13 +120,22 @@ export function getLoadingStyles(size: LoadingSize = 'normal'): LoadingSlots {
   return {
     root: slots.root(),
     wrapper: slots.wrapper(),
+    content: slots.content(),
+    contentActive: slots.contentActive(),
+    mask: slots.mask(),
     overlay: slots.overlay(),
     indicator: slots.indicator(),
     circle: slots.circle(),
+    circleSvg: slots.circleSvg(),
+    circlePath: slots.circlePath(),
     wave: slots.wave(),
     waveBar: slots.waveBar(),
     dots: slots.dots(),
     dot: slots.dot(),
+    cube: slots.cube(),
+    cubeItem: slots.cubeItem(),
+    rect: slots.rect(),
+    rectItem: slots.rectItem(),
     description: slots.description(),
   }
 }

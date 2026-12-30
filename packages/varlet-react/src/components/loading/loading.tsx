@@ -73,8 +73,10 @@ export interface LoadingProps extends Omit<HTMLAttributes<HTMLDivElement>, 'colo
   children?: ReactNode
 }
 
-const WAVE_DELAYS = ['0ms', '120ms', '240ms', '360ms', '480ms'] as const
-const DOT_DELAYS = ['0ms', '150ms', '300ms'] as const
+const WAVE_DELAYS = ['-1.2s', '-1.1s', '-1s', '-0.9s', '-0.8s'] as const
+const DOT_DELAYS = ['-0.4s', '-0.2s', '0s'] as const
+const CUBE_DELAYS = ['0.2s', '0.4s', '0.6s', '0.8s'] as const
+const RECT_DELAYS = ['1.75s', '1.5s', '1.25s', '1s', '0.75s', '0.5s', '0.25s', '0s'] as const
 
 function isSemanticColor(color: LoadingColor): color is LoadingSemanticColor {
   return color in LOADING_SEMANTIC_COLOR_CLASSES
@@ -91,7 +93,7 @@ function renderIndicator(type: LoadingType, styles: LoadingSlots): ReactNode {
     )
   }
 
-  if (type === 'dots') {
+  if (type === 'dots' || type === 'disappear') {
     return (
       <span className={styles.dots} aria-hidden="true">
         {DOT_DELAYS.map((delay) => (
@@ -101,11 +103,41 @@ function renderIndicator(type: LoadingType, styles: LoadingSlots): ReactNode {
     )
   }
 
+  if (type === 'cube') {
+    return (
+      <span className={styles.cube} aria-hidden="true">
+        {CUBE_DELAYS.map((delay) => (
+          <span key={delay} className={styles.cubeItem} style={{ animationDelay: delay }} />
+        ))}
+      </span>
+    )
+  }
+
+  if (type === 'rect') {
+    return (
+      <span className={styles.rect} aria-hidden="true">
+        {RECT_DELAYS.map((delay) => (
+          <span key={delay} className={styles.rectItem} style={{ animationDelay: delay }} />
+        ))}
+      </span>
+    )
+  }
+
   return (
-    <svg className={styles.circle} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" strokeOpacity="0.25" />
-      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-    </svg>
+    <span className={styles.circle} aria-hidden="true">
+      <svg className={styles.circleSvg} viewBox="25 25 50 50" fill="none" aria-hidden="true">
+        <circle
+          cx="50"
+          cy="50"
+          r="20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          className={styles.circlePath}
+        />
+      </svg>
+    </span>
   )
 }
 
@@ -138,7 +170,10 @@ export function Loading({
         aria-busy={loading || undefined}
         className={cn(styles.wrapper, classNames?.root, className)}
       >
-        {children}
+        <div className={cn(styles.content, loading && styles.contentActive)}>
+          {children}
+          {loading && <div className={styles.mask} aria-hidden="true" />}
+        </div>
         {loading && (
           <div className={cn(styles.overlay, classNames?.overlay)}>
             <div

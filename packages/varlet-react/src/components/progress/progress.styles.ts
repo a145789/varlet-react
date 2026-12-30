@@ -62,15 +62,16 @@ const progressTv = tv({
       mode: 'linear',
       indeterminate: true,
       class: {
-        indicator: 'w-full animate-pulse',
+        indicator:
+          'absolute inset-y-0 left-0 right-auto w-auto h-full rounded-full transition-none',
       },
     },
     {
       mode: 'circle',
       indeterminate: true,
       class: {
-        svg: 'animate-spin',
-        indicator: 'transition-none',
+        svg: 'var-progress-circle-indeterminate rotate-0',
+        indicator: 'var-progress-circle-overlay transition-none',
       },
     },
   ],

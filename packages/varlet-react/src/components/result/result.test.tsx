@@ -34,9 +34,15 @@ describe('Result', () => {
   })
 
   it('applies custom imageSize and animation toggle', () => {
-    const { container } = render(<Result type="warning" imageSize={112} animation={false} />)
-    const svg = screen.getByRole('img', { name: 'warning' })
-    expect(svg.parentElement).toHaveStyle({ width: '112px', height: '112px' })
+    const { container, rerender } = render(<Result type="success" imageSize={112} animation />)
+    const successSvg = screen.getByRole('img', { name: 'success' })
+    expect(successSvg.parentElement).toHaveStyle({ width: '112px', height: '112px' })
+    expect(container.querySelector('.var-result-circle-pop')).toBeInTheDocument()
+    expect(container.querySelector('.var-result-check-draw')).toBeInTheDocument()
+    expect(container.querySelector('.animate-pulse')).not.toBeInTheDocument()
+
+    rerender(<Result type="warning" imageSize={112} animation={false} />)
+    expect(container.querySelector('.var-result-circle-pop')).not.toBeInTheDocument()
     expect(container.querySelector('.animate-pulse')).not.toBeInTheDocument()
   })
 })

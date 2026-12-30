@@ -16,7 +16,7 @@ describe('Skeleton', () => {
     expect(root).toHaveAttribute('data-animated', '')
     expect(screen.queryByText('Loaded content')).not.toBeInTheDocument()
 
-    const animatedEls = root.querySelectorAll('.animate-pulse')
+    const animatedEls = root.querySelectorAll('.var-skeleton-shimmer')
     expect(animatedEls).toHaveLength(3)
   })
 
@@ -48,7 +48,7 @@ describe('Skeleton', () => {
 
     const root = screen.getByRole('status')
     expect(root).not.toHaveAttribute('data-animated')
-    expect(root.querySelectorAll('.animate-pulse')).toHaveLength(0)
+    expect(root.querySelectorAll('.var-skeleton-shimmer')).toHaveLength(0)
 
     const card = root.firstChild as HTMLElement
     expect(card).toHaveStyle({ height: '200px' })
@@ -70,6 +70,6 @@ describe('Skeleton', () => {
 
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toHaveAttribute('data-fullscreen', '')
-    expect(ref.current).toHaveClass('fixed', 'inset-0', 'animate-pulse')
+    expect(ref.current).toHaveClass('fixed', 'inset-0', 'var-skeleton-shimmer')
   })
 })

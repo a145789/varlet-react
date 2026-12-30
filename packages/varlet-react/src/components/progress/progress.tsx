@@ -99,6 +99,8 @@ export interface ProgressProps extends Omit<
   ref?: Ref<HTMLDivElement>
 }
 
+const INDETERMINATE_CIRCLE_RADIUS = 20
+
 function isSemanticColor(color: ProgressColor): color is ProgressSemanticColor {
   return color in PROGRESS_BG_COLOR_CLASSES
 }
@@ -133,11 +135,17 @@ export function Progress({
   const labelContent = hasChildren ? children : `${Math.round(percentage)}%`
 
   if (mode === 'circle') {
+    const safeSize = Math.max(1, size)
     const strokeWidth = Math.max(1, lineWidth)
-    const radius = Math.max(1, (size - strokeWidth) / 2)
+    const ratio = Math.min(0.95, strokeWidth / safeSize)
+    const radius = indeterminate
+      ? INDETERMINATE_CIRCLE_RADIUS
+      : Math.max(1, (safeSize - strokeWidth) / 2)
+    const viewBoxSize = indeterminate ? (INDETERMINATE_CIRCLE_RADIUS / (1 - ratio)) * 2 : safeSize
+    const svgStrokeWidth = indeterminate ? ratio * viewBoxSize : strokeWidth
     const circumference = 2 * Math.PI * radius
-    const center = size / 2
-    const dashOffset = indeterminate ? circumference * 0.72 : circumference * (1 - percentage / 100)
+    const center = viewBoxSize / 2
+    const dashOffset = indeterminate ? undefined : circumference * (1 - percentage / 100)
 
     const rootStyle: CSSProperties = {
       width: size,
@@ -163,7 +171,7 @@ export function Progress({
           className={styles.svg}
           width={size}
           height={size}
-          viewBox={`0 0 ${size} ${size}`}
+          viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
           aria-hidden="true"
         >
           {track && (
@@ -172,7 +180,7 @@ export function Progress({
               cy={center}
               r={radius}
               fill="none"
-              strokeWidth={strokeWidth}
+              strokeWidth={svgStrokeWidth}
               style={trackStyle}
               className={cn(styles.track, classNames?.track)}
             />
@@ -182,9 +190,9 @@ export function Progress({
             cy={center}
             r={radius}
             fill="none"
-            strokeWidth={strokeWidth}
+            strokeWidth={svgStrokeWidth}
             strokeLinecap="round"
-            strokeDasharray={circumference}
+            strokeDasharray={indeterminate ? undefined : circumference}
             strokeDashoffset={dashOffset}
             style={indicatorStyle}
             className={cn(
@@ -206,6 +214,7 @@ export function Progress({
   const indicatorStyle: CSSProperties | undefined = semantic
     ? undefined
     : { backgroundColor: color }
+  const indicatorColorClass = semantic ? PROGRESS_BG_COLOR_CLASSES[color] : undefined
 
   return (
     <BaseProgress.Root
@@ -223,14 +232,35 @@ export function Progress({
         style={trackStyle}
         className={cn(styles.track, !track && 'bg-transparent', classNames?.track)}
       >
-        <BaseProgress.Indicator
-          style={indicatorStyle}
-          className={cn(
-            styles.indicator,
-            semantic ? PROGRESS_BG_COLOR_CLASSES[color] : undefined,
-            classNames?.indicator,
-          )}
-        />
+        {indeterminate ? (
+          <>
+            <div
+              aria-hidden="true"
+              style={indicatorStyle}
+              className={cn(
+                styles.indicator,
+                'var-progress-linear-long',
+                indicatorColorClass,
+                classNames?.indicator,
+              )}
+            />
+            <div
+              aria-hidden="true"
+              style={indicatorStyle}
+              className={cn(
+                styles.indicator,
+                'var-progress-linear-short',
+                indicatorColorClass,
+                classNames?.indicator,
+              )}
+            />
+          </>
+        ) : (
+          <BaseProgress.Indicator
+            style={indicatorStyle}
+            className={cn(styles.indicator, indicatorColorClass, classNames?.indicator)}
+          />
+        )}
       </BaseProgress.Track>
       {showLabel && <span className={cn(styles.label, classNames?.label)}>{labelContent}</span>}
     </BaseProgress.Root>

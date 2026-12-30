@@ -10,45 +10,73 @@ describe('Loading', () => {
     const status = screen.getByRole('status')
     expect(status).toHaveAttribute('aria-live', 'polite')
     expect(status).toHaveClass('text-primary')
+    const circleWrap = status.querySelector('.var-loading-circle')
+    expect(circleWrap).toBeInTheDocument()
     const svg = status.querySelector('svg')
     expect(svg).toBeInTheDocument()
-    expect(svg).toHaveClass('animate-spin')
+    expect(svg).toHaveAttribute('viewBox', '25 25 50 50')
+    expect(svg?.querySelector('circle')).toHaveClass('var-loading-circular')
   })
 
-  it('renders wave indicator with staggered pulse bars', () => {
+  it('renders wave indicator with staggered negative-delay bars', () => {
     render(<Loading type="wave" />)
 
     const status = screen.getByRole('status')
-    const bars = status.querySelectorAll('.animate-pulse')
+    const bars = status.querySelectorAll('.var-loading-wave-item')
     expect(bars).toHaveLength(5)
-    expect((bars[0] as HTMLElement).style.animationDelay).toBe('0ms')
-    expect((bars[1] as HTMLElement).style.animationDelay).toBe('120ms')
-    expect((bars[4] as HTMLElement).style.animationDelay).toBe('480ms')
+    expect((bars[0] as HTMLElement).style.animationDelay).toBe('-1.2s')
+    expect((bars[1] as HTMLElement).style.animationDelay).toBe('-1.1s')
+    expect((bars[4] as HTMLElement).style.animationDelay).toBe('-0.8s')
   })
 
-  it('renders dots indicator with 3 staggered bouncing dots', () => {
-    render(<Loading type="dots" />)
+  it('renders dots and disappear indicators with 3 staggered dots', () => {
+    const { rerender } = render(<Loading type="dots" />)
 
-    const status = screen.getByRole('status')
-    const dots = status.querySelectorAll('.animate-bounce')
+    let status = screen.getByRole('status')
+    let dots = status.querySelectorAll('.var-loading-disappear-item')
     expect(dots).toHaveLength(3)
-    expect((dots[0] as HTMLElement).style.animationDelay).toBe('0ms')
-    expect((dots[1] as HTMLElement).style.animationDelay).toBe('150ms')
-    expect((dots[2] as HTMLElement).style.animationDelay).toBe('300ms')
+    expect((dots[0] as HTMLElement).style.animationDelay).toBe('-0.4s')
+    expect((dots[1] as HTMLElement).style.animationDelay).toBe('-0.2s')
+    expect((dots[2] as HTMLElement).style.animationDelay).toBe('0s')
+
+    rerender(<Loading type="disappear" />)
+    status = screen.getByRole('status')
+    dots = status.querySelectorAll('.var-loading-disappear-item')
+    expect(dots).toHaveLength(3)
   })
 
-  it('supports size presets', () => {
+  it('renders cube and rect indicators matching Vue Varlet', () => {
+    const { rerender } = render(<Loading type="cube" />)
+    expect(screen.getByRole('status').querySelectorAll('.var-loading-cube-item')).toHaveLength(4)
+
+    rerender(<Loading type="rect" />)
+    expect(screen.getByRole('status').querySelectorAll('.var-loading-rect-item')).toHaveLength(8)
+  })
+
+  it('supports Vue MD3 circle size presets', () => {
     const { rerender } = render(<Loading size="mini" />)
-    expect(screen.getByRole('status').querySelector('svg')).toHaveClass('h-4', 'w-4')
+    expect(screen.getByRole('status').querySelector('.var-loading-circle')).toHaveClass(
+      'h-[18px]',
+      'w-[18px]',
+    )
 
     rerender(<Loading size="small" />)
-    expect(screen.getByRole('status').querySelector('svg')).toHaveClass('h-5', 'w-5')
+    expect(screen.getByRole('status').querySelector('.var-loading-circle')).toHaveClass(
+      'h-6',
+      'w-6',
+    )
 
     rerender(<Loading size="normal" />)
-    expect(screen.getByRole('status').querySelector('svg')).toHaveClass('h-7', 'w-7')
+    expect(screen.getByRole('status').querySelector('.var-loading-circle')).toHaveClass(
+      'h-[30px]',
+      'w-[30px]',
+    )
 
     rerender(<Loading size="large" />)
-    expect(screen.getByRole('status').querySelector('svg')).toHaveClass('h-10', 'w-10')
+    expect(screen.getByRole('status').querySelector('.var-loading-circle')).toHaveClass(
+      'h-9',
+      'w-9',
+    )
   })
 
   it('applies semantic color class or inline style for custom colors', () => {

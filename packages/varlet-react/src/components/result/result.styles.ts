@@ -4,11 +4,13 @@ export type ResultType = 'info' | 'success' | 'warning' | 'error' | 'question' |
 
 const resultTv = tv({
   slots: {
-    root: 'flex w-full flex-col items-center justify-center px-6 py-8 text-center',
-    imageContainer: 'relative mb-5 flex items-center justify-center',
-    title: 'm-0 text-xl font-semibold tracking-tight text-on-surface',
-    description: 'mt-2 mb-0 max-w-md text-sm leading-relaxed text-on-surface-variant',
-    footer: 'mt-6 flex flex-wrap items-center justify-center gap-3',
+    root: 'flex w-full flex-col items-center justify-center rounded-[12px] p-6 text-center',
+    imageContainer: 'relative flex items-center justify-center overflow-hidden',
+    title:
+      'm-0 mt-[15px] text-[32px] leading-tight font-medium text-on-surface [word-break:break-word]',
+    description:
+      'm-0 mt-[10px] max-w-md text-sm leading-[1.6] text-on-surface-variant [word-break:break-word]',
+    footer: 'z-[1] mt-5 flex flex-wrap items-center justify-center gap-3',
   },
 })
 
@@ -34,35 +36,31 @@ export function getResultStyles(): ResultSlots {
   }
 }
 
-export const RESULT_COLOR_MAP: Record<ResultType, { bg: string; border: string; fg: string }> = {
-  info: {
-    bg: 'var(--color-info-container)',
-    border: 'var(--color-info)',
-    fg: 'var(--color-on-info-container)',
-  },
-  success: {
-    bg: 'var(--color-success-container)',
-    border: 'var(--color-success)',
-    fg: 'var(--color-on-success-container)',
-  },
-  warning: {
-    bg: 'var(--color-warning-container)',
-    border: 'var(--color-warning)',
-    fg: 'var(--color-on-warning-container)',
-  },
-  error: {
-    bg: 'var(--color-danger-container)',
-    border: 'var(--color-danger)',
-    fg: 'var(--color-on-danger-container)',
-  },
-  question: {
-    bg: 'var(--color-primary-container)',
-    border: 'var(--color-primary)',
-    fg: 'var(--color-on-primary-container)',
-  },
-  empty: {
-    bg: 'var(--color-surface-container-high)',
-    border: 'var(--color-outline)',
-    fg: 'var(--color-on-surface-variant)',
-  },
-}
+export const RESULT_COLOR_MAP: Record<ResultType, { border: string; fg: string; track?: string }> =
+  {
+    info: {
+      border: 'color-mix(in srgb, var(--color-info) 30%, transparent)',
+      fg: 'var(--color-info)',
+    },
+    success: {
+      border: 'var(--color-success)',
+      fg: 'var(--color-success)',
+      track: 'color-mix(in srgb, var(--color-success) 30%, transparent)',
+    },
+    warning: {
+      border: 'color-mix(in srgb, var(--color-warning) 30%, transparent)',
+      fg: 'var(--color-warning)',
+    },
+    error: {
+      border: 'color-mix(in srgb, var(--color-danger) 30%, transparent)',
+      fg: 'var(--color-danger)',
+    },
+    question: {
+      border: 'rgba(96, 125, 139, 0.3)',
+      fg: '#607d8b',
+    },
+    empty: {
+      border: 'rgba(158, 158, 158, 0.3)',
+      fg: '#9e9e9e',
+    },
+  }

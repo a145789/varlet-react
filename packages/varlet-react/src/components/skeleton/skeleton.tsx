@@ -54,7 +54,7 @@ export interface SkeletonProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
    */
   fullscreen?: boolean
   /**
-   * Enables the subtle pulse animation on placeholder shapes.
+   * Enables the sweeping shimmer animation on placeholder shapes.
    * @default true
    */
   animated?: boolean

@@ -5,29 +5,13 @@ import { getShimmerTextClasses } from './shimmer-text.styles'
 export type ShimmerTextColor = 'default' | 'primary' | 'info' | 'success' | 'warning' | 'danger'
 
 const COLOR_MAP: Record<ShimmerTextColor, string> = {
-  default: 'var(--color-on-surface)',
+  default: 'var(--color-on-surface-variant)',
   primary: 'var(--color-primary)',
   info: 'var(--color-info)',
   success: 'var(--color-success)',
   warning: 'var(--color-warning)',
   danger: 'var(--color-danger)',
 }
-
-const SHIMMER_KEYFRAMES_CSS = `
-@keyframes var-shimmer-text-sweep {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .var-shimmer-text {
-    animation: none !important;
-  }
-}
-`
 
 export interface ShimmerTextProps extends Omit<
   HTMLAttributes<HTMLSpanElement>,
@@ -40,12 +24,12 @@ export interface ShimmerTextProps extends Omit<
   color?: ShimmerTextColor | (string & {})
   /**
    * Highlight sheen color swept across the text.
-   * @default 'color-mix(in srgb, var(--color-surface) 88%, white)'
+   * @default '#fff'
    */
   shimmerColor?: string
   /**
    * Duration of one shimmer cycle. Numbers are interpreted as seconds.
-   * @default 2
+   * @default 1.4
    */
   duration?: number | string
   /**
@@ -85,13 +69,13 @@ function formatSpread(spread: number | string): string {
 }
 
 /**
- * Renders animated gradient shimmer text powered by a hoisted CSS keyframe
- * (`prefers-reduced-motion` aware) and MD3 semantic color tokens.
+ * Renders animated gradient shimmer text powered by the shared `var-shimmer-text`
+ * keyframe (`prefers-reduced-motion` aware) and MD3 semantic color tokens.
  */
 export function ShimmerText({
   color = 'default',
-  shimmerColor = 'color-mix(in srgb, var(--color-surface) 88%, white)',
-  duration = 2,
+  shimmerColor = '#fff',
+  duration = 1.4,
   spread = '200%',
   disabled = false,
   style,
@@ -107,32 +91,30 @@ export function ShimmerText({
   const shimmerStyle: CSSProperties = disabled
     ? {
         ['--shimmer-base' as string]: baseColor,
+        ['--shimmer-text-color' as string]: baseColor,
         color: baseColor,
+        WebkitTextFillColor: baseColor,
         ...style,
       }
     : {
         ['--shimmer-base' as string]: baseColor,
-        backgroundImage: `linear-gradient(110deg, ${baseColor} 20%, ${shimmerColor} 50%, ${baseColor} 80%)`,
-        backgroundSize: `${resolvedSpread} 100%`,
-        backgroundRepeat: 'no-repeat',
-        animation: `var-shimmer-text-sweep ${resolvedDuration} linear infinite`,
+        ['--shimmer-text-color' as string]: baseColor,
+        ['--shimmer-text-highlight-color' as string]: shimmerColor,
+        ['--shimmer-text-duration' as string]: resolvedDuration,
+        backgroundSize: `${resolvedSpread} 100%, 100% 100%`,
+        animation: `var-shimmer-text ${resolvedDuration} linear infinite`,
         ...style,
       }
 
   return (
-    <>
-      <style href="var-shimmer-text" precedence="default">
-        {SHIMMER_KEYFRAMES_CSS}
-      </style>
-      <span
-        {...rest}
-        ref={ref}
-        data-disabled={disabled ? '' : undefined}
-        style={shimmerStyle}
-        className={cn(getShimmerTextClasses(disabled), className)}
-      >
-        {children}
-      </span>
-    </>
+    <span
+      {...rest}
+      ref={ref}
+      data-disabled={disabled ? '' : undefined}
+      style={shimmerStyle}
+      className={cn(getShimmerTextClasses(disabled), className)}
+    >
+      {children}
+    </span>
   )
 }

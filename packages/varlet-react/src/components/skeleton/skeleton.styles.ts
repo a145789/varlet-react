@@ -3,22 +3,25 @@ import { tv } from 'tailwind-variants'
 const skeletonTv = tv({
   slots: {
     root: 'w-full',
-    card: 'w-full rounded-[8px] bg-surface-container-highest mb-4',
+    card: 'relative overflow-hidden w-full rounded-[4px] bg-surface-container-highest mb-4 transition-colors duration-[250ms]',
     article: 'flex w-full',
-    avatar: 'shrink-0 rounded-full bg-surface-container-highest mr-4',
-    section: 'flex-1 min-w-0',
-    title: 'h-3 rounded-full bg-surface-container-highest',
-    row: 'h-3 w-full rounded-full bg-surface-container-highest',
-    fullscreen: 'fixed inset-0 z-50 bg-surface-container-highest',
+    avatar:
+      'relative overflow-hidden shrink-0 rounded-full bg-surface-container-highest mr-4 transition-colors duration-[250ms]',
+    section: 'flex-1 min-w-0 pt-2',
+    title:
+      'relative overflow-hidden h-3 rounded-[10px] bg-surface-container-highest transition-colors duration-[250ms]',
+    row: 'relative overflow-hidden h-3 w-full rounded-[10px] bg-surface-container-highest transition-colors duration-[250ms]',
+    fullscreen:
+      'fixed inset-0 z-50 overflow-hidden bg-surface-container-highest transition-colors duration-[250ms]',
   },
   variants: {
     animated: {
       true: {
-        card: 'animate-pulse',
-        avatar: 'animate-pulse',
-        title: 'animate-pulse',
-        row: 'animate-pulse',
-        fullscreen: 'animate-pulse',
+        card: 'var-skeleton-shimmer',
+        avatar: 'var-skeleton-shimmer',
+        title: 'var-skeleton-shimmer',
+        row: 'var-skeleton-shimmer',
+        fullscreen: 'var-skeleton-shimmer',
       },
       false: {},
     },
