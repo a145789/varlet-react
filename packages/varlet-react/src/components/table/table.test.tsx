@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { Table } from './index'
 
 describe('Table', () => {
@@ -64,5 +64,27 @@ describe('Table', () => {
     )
     expect(rootRef.current).not.toHaveClass('var-elevation-4')
     expect(rootRef.current).toHaveClass('bg-transparent')
+  })
+
+  it('forwards HTML attributes and event handlers to the root element', () => {
+    const onClick = vi.fn()
+    render(
+      <Table id="users-table" data-testid="table-root" aria-label="Users table" onClick={onClick}>
+        <table>
+          <tbody>
+            <tr>
+              <td>Row</td>
+            </tr>
+          </tbody>
+        </table>
+      </Table>,
+    )
+
+    const root = screen.getByTestId('table-root')
+    expect(root).toHaveAttribute('id', 'users-table')
+    expect(root).toHaveAttribute('aria-label', 'Users table')
+
+    fireEvent.click(root)
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 })

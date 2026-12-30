@@ -94,4 +94,41 @@ describe('Layout (Row / Col)', () => {
     expect(onColClick).toHaveBeenCalledTimes(1)
     expect(onRowClick).toHaveBeenCalledTimes(1)
   })
+
+  it('forwards HTML attributes and event handlers to Row and Col', () => {
+    const onRowMouseEnter = vi.fn()
+    const onColMouseEnter = vi.fn()
+
+    render(
+      <Row
+        id="grid-row"
+        data-testid="row-root"
+        aria-label="Grid row"
+        onMouseEnter={onRowMouseEnter}
+      >
+        <Col
+          id="grid-col"
+          data-testid="col-root"
+          aria-label="Grid col"
+          span={12}
+          onMouseEnter={onColMouseEnter}
+        >
+          Item
+        </Col>
+      </Row>,
+    )
+
+    const row = screen.getByTestId('row-root')
+    const col = screen.getByTestId('col-root')
+    expect(row).toHaveAttribute('id', 'grid-row')
+    expect(row).toHaveAttribute('aria-label', 'Grid row')
+    expect(col).toHaveAttribute('id', 'grid-col')
+    expect(col).toHaveAttribute('aria-label', 'Grid col')
+
+    fireEvent.mouseEnter(row)
+    expect(onRowMouseEnter).toHaveBeenCalledTimes(1)
+
+    fireEvent.mouseEnter(col)
+    expect(onColMouseEnter).toHaveBeenCalledTimes(1)
+  })
 })

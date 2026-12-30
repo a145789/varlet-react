@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { Result } from './index'
 import type { ResultType } from './index'
 
@@ -44,5 +44,26 @@ describe('Result', () => {
     rerender(<Result type="warning" imageSize={112} animation={false} />)
     expect(container.querySelector('.var-result-circle-pop')).not.toBeInTheDocument()
     expect(container.querySelector('.animate-pulse')).not.toBeInTheDocument()
+  })
+
+  it('forwards HTML attributes and event handlers to the root element', () => {
+    const onClick = vi.fn()
+    render(
+      <Result
+        type="success"
+        title="Done"
+        id="result-panel"
+        data-testid="result-root"
+        aria-label="Operation result"
+        onClick={onClick}
+      />,
+    )
+
+    const root = screen.getByTestId('result-root')
+    expect(root).toHaveAttribute('id', 'result-panel')
+    expect(root).toHaveAttribute('aria-label', 'Operation result')
+
+    fireEvent.click(root)
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 })

@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
-import type { ReactNode, Ref } from 'react'
+import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { getCountdownStyles } from './countdown.styles'
 
@@ -33,7 +33,10 @@ export interface CountdownHandle {
   reset: () => void
 }
 
-export interface CountdownProps {
+export interface CountdownProps extends Omit<
+  HTMLAttributes<HTMLSpanElement>,
+  'children' | 'onChange'
+> {
   /**
    * Countdown duration in milliseconds (accepts a numeric string as well).
    */
@@ -138,6 +141,7 @@ export function Countdown({
   children,
   className,
   ref,
+  ...rest
 }: CountdownProps): ReactNode {
   const initialTime = parseDuration(time)
   const [remaining, setRemaining] = useState<number>(initialTime)
@@ -238,7 +242,7 @@ export function Countdown({
   const styles = getCountdownStyles()
 
   return (
-    <span className={cn(styles.root, className)}>
+    <span {...rest} className={cn(styles.root, className)}>
       {children ? children(timeData) : timeData.formatted}
     </span>
   )

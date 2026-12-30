@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
-import type { ReactNode, Ref } from 'react'
+import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { getCountToStyles } from './count-to.styles'
 
@@ -18,7 +18,7 @@ export interface CountToHandle {
   reset: () => void
 }
 
-export interface CountToProps {
+export interface CountToProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /**
    * Starting numeric value.
    * @default 0
@@ -97,6 +97,7 @@ export function CountTo({
   children,
   className,
   ref,
+  ...rest
 }: CountToProps): ReactNode {
   const [displayValue, setDisplayValue] = useState<number>(from)
   const rafRef = useRef<number | null>(null)
@@ -214,7 +215,7 @@ export function CountTo({
   const styles = getCountToStyles()
 
   return (
-    <span className={cn(styles.root, className)}>
+    <span {...rest} className={cn(styles.root, className)}>
       {children ? children(displayValue, formatted) : formatted}
     </span>
   )

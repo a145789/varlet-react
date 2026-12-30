@@ -1,5 +1,11 @@
 import { useEffect, useImperativeHandle, useRef } from 'react'
-import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, Ref } from 'react'
+import type {
+  CSSProperties,
+  HTMLAttributes,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+  Ref,
+} from 'react'
 import { cn } from '../../utils/cn'
 import { toSizeUnit } from '../../utils/style'
 import { useFormContext } from '../form/form-context'
@@ -35,7 +41,7 @@ export interface SignatureRef {
   isEmpty: () => boolean
 }
 
-export interface SignatureProps {
+export interface SignatureProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Stroke color used when drawing on the canvas.
    * Defaults to the computed text color (`currentColor`).
@@ -151,6 +157,7 @@ export function Signature({
   classNames,
   style,
   ref,
+  ...rest
 }: SignatureProps): ReactNode {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -416,6 +423,7 @@ export function Signature({
 
   return (
     <div
+      {...rest}
       ref={rootRef}
       style={containerStyle}
       data-disabled={isDisabled ? '' : undefined}

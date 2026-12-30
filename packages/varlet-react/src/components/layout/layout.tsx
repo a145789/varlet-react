@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { CSSProperties, MouseEventHandler, ReactNode, Ref } from 'react'
+import type { CSSProperties, HTMLAttributes, MouseEventHandler, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { toSizeUnit } from '../../utils/style'
 import {
@@ -81,7 +81,7 @@ function getBreakpointClasses(
   return classes
 }
 
-export interface RowProps {
+export interface RowProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Spacing between columns. Pass a single value for horizontal gutter or `[horizontal, vertical]`.
    * @default 0
@@ -124,7 +124,7 @@ export interface RowProps {
   ref?: Ref<HTMLDivElement>
 }
 
-export interface ColProps {
+export interface ColProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Number of columns the cell spans out of 24 (`0` hides the column).
    * @default 24
@@ -203,6 +203,7 @@ export function Row({
   style,
   children,
   ref,
+  ...rest
 }: RowProps): ReactNode {
   const [rawX, rawY] = Array.isArray(gutter) ? gutter : [gutter, 0]
   const gutterX = rawX ? toSizeUnit(rawX) : undefined
@@ -223,6 +224,7 @@ export function Row({
   return (
     <RowContext value={{ gutterX, gutterY }}>
       <div
+        {...rest}
         ref={ref}
         className={cn(getRowClassName({ wrap, justify, align }), className)}
         style={rowStyle}
@@ -253,6 +255,7 @@ export function Col({
   style,
   children,
   ref,
+  ...rest
 }: ColProps): ReactNode {
   const { gutterX } = useContext(RowContext)
   const resolvedSpan = clampColumn(span) ?? 24
@@ -281,7 +284,7 @@ export function Col({
   }
 
   return (
-    <div ref={ref} className={classes} style={colStyle} onClick={onClick}>
+    <div {...rest} ref={ref} className={classes} style={colStyle} onClick={onClick}>
       {children}
     </div>
   )

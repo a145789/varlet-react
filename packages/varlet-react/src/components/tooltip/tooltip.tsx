@@ -5,7 +5,7 @@ import type {
   TooltipPositionerProps as BaseTooltipPositionerProps,
 } from '@base-ui/react/tooltip'
 import { createContext, useContext } from 'react'
-import type { ReactNode } from 'react'
+import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { getTooltipStyles } from './tooltip.styles'
 import type { TooltipColor } from './tooltip.styles'
@@ -28,7 +28,7 @@ export interface TooltipClassNames {
   arrow?: string
 }
 
-export interface TooltipProps {
+export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'content' | 'color'> {
   /**
    * Content displayed inside the tooltip popup.
    */
@@ -185,6 +185,7 @@ function TooltipFlat({
   className,
   classNames,
   children,
+  ...rest
 }: TooltipProps): ReactNode {
   if (content === undefined || content === null || content === false) {
     return children
@@ -200,7 +201,7 @@ function TooltipFlat({
         disabled={disabled}
         onOpenChange={onOpenChange ? (nextOpen) => onOpenChange(nextOpen) : undefined}
       >
-        <BaseTooltip.Trigger render={<span className="inline-flex" />}>
+        <BaseTooltip.Trigger {...rest} render={<span className="inline-flex" />}>
           {children}
         </BaseTooltip.Trigger>
         <BaseTooltip.Portal>

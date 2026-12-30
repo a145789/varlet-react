@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { enUS } from '../../locale/en-US'
 import { VarletProvider } from '../../provider/varlet-provider'
 import { List } from './index'
+import type { ListHandle } from './index'
 
 describe('List', () => {
   it('calls onLoad immediately on mount when immediateCheck is true', () => {
@@ -84,5 +85,39 @@ describe('List', () => {
     rerender(<List error onLoad={onLoad} />)
     fireEvent.scroll(window)
     expect(onLoad).not.toHaveBeenCalled()
+  })
+
+  it('forwards HTML attributes and triggers check via actionsRef', () => {
+    const actionsRef = createRef<ListHandle>()
+    const rootRef = createRef<HTMLDivElement>()
+    const onLoad = vi.fn()
+    const onClick = vi.fn()
+
+    render(
+      <List
+        ref={rootRef}
+        actionsRef={actionsRef}
+        immediateCheck={false}
+        onLoad={onLoad}
+        id="feed-list"
+        data-testid="list-root"
+        aria-label="Activity feed"
+        onClick={onClick}
+      >
+        <div>Row</div>
+      </List>,
+    )
+
+    const root = screen.getByTestId('list-root')
+    expect(rootRef.current).toBe(root)
+    expect(root).toHaveAttribute('id', 'feed-list')
+    expect(root).toHaveAttribute('aria-label', 'Activity feed')
+
+    fireEvent.click(root)
+    expect(onClick).toHaveBeenCalledTimes(1)
+
+    expect(onLoad).not.toHaveBeenCalled()
+    actionsRef.current?.check()
+    expect(onLoad).toHaveBeenCalledTimes(1)
   })
 })

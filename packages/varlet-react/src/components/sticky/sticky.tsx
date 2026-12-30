@@ -1,12 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { toSizeUnit } from '../../utils/style'
 import { getStickyStyles } from './sticky.styles'
 
 export type StickyPosition = 'top' | 'bottom'
 
-export interface StickyProps {
+export interface StickyHandle {
+  /**
+   * Recalculates sticky positioning and dimensions against the scroll container.
+   */
+  resize: () => void
+}
+
+export interface StickyProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onScroll'> {
   /**
    * Distance from the top edge when `position="top"` (numbers default to `px`).
    * @default 0
@@ -61,6 +68,10 @@ export interface StickyProps {
    * Native React 19 ref to the rendered root element.
    */
   ref?: Ref<HTMLDivElement>
+  /**
+   * Imperative actions ref exposing `{ resize }`.
+   */
+  actionsRef?: Ref<StickyHandle>
 }
 
 function getScrollParent(el: HTMLElement): HTMLElement | Window {
@@ -99,10 +110,13 @@ export function Sticky({
   style,
   children,
   ref,
+  actionsRef,
+  ...rest
 }: StickyProps): ReactNode {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const wrapperRef = useRef<HTMLDivElement | null>(null)
   const prevFixedRef = useRef(false)
+  const resizeFnRef = useRef<(() => void) | null>(null)
   const onChangeRef = useRef(onChange)
   const onScrollRef = useRef(onScroll)
 
@@ -131,6 +145,7 @@ export function Sticky({
   useEffect(() => {
     const rootEl = rootRef.current
     if (!rootEl || disabled || cssMode) {
+      resizeFnRef.current = null
       if (prevFixedRef.current) {
         prevFixedRef.current = false
         setIsFixed(false)
@@ -185,14 +200,22 @@ export function Sticky({
     }
 
     update()
+    resizeFnRef.current = update
     scrollParent.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update, { passive: true })
 
     return () => {
+      resizeFnRef.current = null
       scrollParent.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
     }
   }, [disabled, cssMode, position, activeOffsetTop, activeOffsetBottom])
+
+  useImperativeHandle(actionsRef, () => ({
+    resize: (): void => {
+      resizeFnRef.current?.()
+    },
+  }))
 
   const setRootRef = (node: HTMLDivElement | null): (() => void) => {
     rootRef.current = node
@@ -241,6 +264,7 @@ export function Sticky({
 
   return (
     <div
+      {...rest}
       ref={setRootRef}
       data-sticky-fixed={activeFixed ? '' : undefined}
       data-sticky-position={position}

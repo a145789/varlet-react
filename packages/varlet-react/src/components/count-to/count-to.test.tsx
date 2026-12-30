@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { CountTo } from './index'
@@ -95,5 +95,28 @@ describe('CountTo', () => {
     )
 
     expect(screen.getByTestId('custom')).toHaveTextContent('12:12.0')
+  })
+
+  it('forwards HTML attributes and event handlers to the root span', () => {
+    const onClick = vi.fn()
+    render(
+      <CountTo
+        from={42}
+        to={100}
+        autoStart={false}
+        id="revenue-counter"
+        data-testid="count-to-root"
+        aria-label="Revenue"
+        onClick={onClick}
+      />,
+    )
+
+    const root = screen.getByTestId('count-to-root')
+    expect(root.tagName).toBe('SPAN')
+    expect(root).toHaveAttribute('id', 'revenue-counter')
+    expect(root).toHaveAttribute('aria-label', 'Revenue')
+
+    fireEvent.click(root)
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 })

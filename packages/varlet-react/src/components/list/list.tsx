@@ -1,10 +1,17 @@
-import { useEffect, useRef } from 'react'
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import { useEffect, useImperativeHandle, useRef } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { useLocale } from '../../provider/varlet-provider'
 import { cn } from '../../utils/cn'
 import { getListStyles } from './list.styles'
 
-export interface ListProps {
+export interface ListHandle {
+  /**
+   * Manually checks whether the scroll position has reached the bottom threshold and triggers `onLoad` if eligible.
+   */
+  check: () => void
+}
+
+export interface ListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onLoad'> {
   /**
    * Whether the list is currently fetching the next page.
    * When `true`, scroll checks will not trigger `onLoad`.
@@ -67,6 +74,10 @@ export interface ListProps {
    * Native React 19 ref to the rendered root element.
    */
   ref?: Ref<HTMLDivElement>
+  /**
+   * Imperative actions ref exposing `{ check }`.
+   */
+  actionsRef?: Ref<ListHandle>
 }
 
 function ListSpinnerIcon({ className }: { className: string }): ReactNode {
@@ -121,6 +132,8 @@ export function List({
   style,
   children,
   ref,
+  actionsRef,
+  ...rest
 }: ListProps): ReactNode {
   const locale = useLocale()
   const styles = getListStyles()
@@ -182,6 +195,12 @@ export function List({
     }
   }, [immediateCheck, loading, finished, error])
 
+  useImperativeHandle(actionsRef, () => ({
+    check: (): void => {
+      checkReachBottom()
+    },
+  }))
+
   const setRootRef = (node: HTMLDivElement | null): (() => void) => {
     rootRef.current = node
     let cleanupUserRef: (() => void) | void
@@ -206,9 +225,10 @@ export function List({
 
   return (
     <div
-      ref={setRootRef}
       role="feed"
       aria-busy={loading || undefined}
+      {...rest}
+      ref={setRootRef}
       className={cn(styles.root, className)}
       style={style}
     >

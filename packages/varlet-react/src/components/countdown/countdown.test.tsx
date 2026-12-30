@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { Countdown } from './index'
@@ -100,5 +100,27 @@ describe('Countdown', () => {
     )
 
     expect(screen.getByTestId('custom')).toHaveTextContent('1h 1m 1s (01:01:01)')
+  })
+
+  it('forwards HTML attributes and event handlers to the root span', () => {
+    const onClick = vi.fn()
+    render(
+      <Countdown
+        time={5000}
+        autoStart={false}
+        id="sale-timer"
+        data-testid="countdown-root"
+        aria-label="Remaining time"
+        onClick={onClick}
+      />,
+    )
+
+    const root = screen.getByTestId('countdown-root')
+    expect(root.tagName).toBe('SPAN')
+    expect(root).toHaveAttribute('id', 'sale-timer')
+    expect(root).toHaveAttribute('aria-label', 'Remaining time')
+
+    fireEvent.click(root)
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 })

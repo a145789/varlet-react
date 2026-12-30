@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { VarletProvider } from '../../provider/varlet-provider'
 import { Watermark } from './index'
+import type { WatermarkHandle } from './index'
 
 function mockCanvasContext() {
   const fillText = vi.fn()
@@ -89,5 +90,39 @@ describe('Watermark', () => {
 
     expect(ctx.fillStyle).toBe('rgba(100, 0, 200, 0.3)')
     expect(ctx.font).toContain('18px')
+  })
+
+  it('forwards HTML attributes and redraws via actionsRef.resize()', () => {
+    const { fillText } = mockCanvasContext()
+    const rootRef = createRef<HTMLDivElement>()
+    const actionsRef = createRef<WatermarkHandle>()
+    const onClick = vi.fn()
+
+    render(
+      <Watermark
+        ref={rootRef}
+        actionsRef={actionsRef}
+        content="Redraw"
+        id="watermark-box"
+        data-testid="watermark-root"
+        aria-label="Watermarked area"
+        onClick={onClick}
+      >
+        <div>Body</div>
+      </Watermark>,
+    )
+
+    const root = screen.getByTestId('watermark-root')
+    expect(rootRef.current).toBe(root)
+    expect(root).toHaveAttribute('id', 'watermark-box')
+    expect(root).toHaveAttribute('aria-label', 'Watermarked area')
+
+    fireEvent.click(root)
+    expect(onClick).toHaveBeenCalledTimes(1)
+
+    fillText.mockClear()
+    actionsRef.current?.resize()
+    expect(fillText).toHaveBeenCalledTimes(1)
+    expect(fillText).toHaveBeenCalledWith('Redraw', 0, expect.any(Number))
   })
 })

@@ -72,4 +72,42 @@ describe('SegmentedButtons', () => {
     fireEvent.click(buttonA)
     expect(onValueChange).not.toHaveBeenCalled()
   })
+
+  it('forwards HTML attributes and event handlers to SegmentedButtons and SegmentedButton', () => {
+    const onGroupClick = vi.fn()
+    const onButtonFocus = vi.fn()
+
+    render(
+      <VarletProvider>
+        <SegmentedButtons
+          id="seg-group"
+          data-testid="seg-group-root"
+          aria-label="Period"
+          onClick={onGroupClick}
+        >
+          <SegmentedButton
+            value="a"
+            id="seg-btn-a"
+            data-testid="seg-btn-a"
+            aria-label="Option A"
+            onFocus={onButtonFocus}
+          >
+            A
+          </SegmentedButton>
+        </SegmentedButtons>
+      </VarletProvider>,
+    )
+
+    const group = screen.getByTestId('seg-group-root')
+    const button = screen.getByTestId('seg-btn-a')
+    expect(group).toHaveAttribute('id', 'seg-group')
+    expect(group).toHaveAttribute('aria-label', 'Period')
+    expect(button).toHaveAttribute('id', 'seg-btn-a')
+    expect(button).toHaveAttribute('aria-label', 'Option A')
+
+    fireEvent.focus(button)
+    fireEvent.click(button)
+    expect(onButtonFocus).toHaveBeenCalledTimes(1)
+    expect(onGroupClick).toHaveBeenCalledTimes(1)
+  })
 })

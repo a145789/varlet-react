@@ -1,2 +1,2 @@
 export { List } from './list'
-export type { ListProps } from './list'
+export type { ListHandle, ListProps } from './list'

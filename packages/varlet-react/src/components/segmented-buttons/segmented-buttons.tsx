@@ -1,7 +1,7 @@
 import { Toggle } from '@base-ui/react/toggle'
 import { ToggleGroup } from '@base-ui/react/toggle-group'
 import { createContext, useContext } from 'react'
-import type { Context, ReactNode, Ref } from 'react'
+import type { ButtonHTMLAttributes, Context, HTMLAttributes, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
@@ -26,7 +26,10 @@ interface SegmentedButtonsContextValue {
 const SegmentedButtonsContext: Context<SegmentedButtonsContextValue | null> =
   createContext<SegmentedButtonsContextValue | null>(null)
 
-export interface SegmentedButtonsProps {
+export interface SegmentedButtonsProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'defaultValue' | 'color'
+> {
   /**
    * Controlled selected value (`string` in single mode, `string[]` when `multiple` is `true`).
    */
@@ -92,7 +95,10 @@ export interface SegmentedButtonsProps {
   ref?: Ref<HTMLDivElement>
 }
 
-export interface SegmentedButtonProps {
+export interface SegmentedButtonProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'value'
+> {
   /**
    * Unique string identifier matching the group's `value`.
    */
@@ -160,6 +166,7 @@ export function SegmentedButtons({
   className,
   children,
   ref,
+  ...rest
 }: SegmentedButtonsProps): ReactNode {
   const formContext = useFormContext()
   const isDisabled = disabled || Boolean(formContext?.disabled)
@@ -186,6 +193,7 @@ export function SegmentedButtons({
       value={{ color, size, direction, disabled: isDisabled, showCheckIcon }}
     >
       <ToggleGroup
+        {...rest}
         ref={ref}
         value={groupValue}
         onValueChange={handleGroupValueChange}
@@ -210,6 +218,7 @@ export function SegmentedButton({
   className,
   children,
   ref,
+  ...rest
 }: SegmentedButtonProps): ReactNode {
   const context = useContext(SegmentedButtonsContext)
   const color = context?.color ?? 'primary'
@@ -239,6 +248,7 @@ export function SegmentedButton({
 
   return (
     <Toggle
+      {...rest}
       ref={mergedRef}
       value={value}
       disabled={isDisabled}

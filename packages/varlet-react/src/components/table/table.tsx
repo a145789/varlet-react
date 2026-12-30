@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { formatElevation, toSizeUnit } from '../../utils/style'
 import { getTableStyles } from './table.styles'
@@ -6,7 +6,7 @@ import type { TableSurface } from './table.styles'
 
 export type { TableSurface }
 
-export interface TableProps {
+export interface TableProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Minimum/target width applied to the inner `<table>` element (numbers default to `px`).
    * @default '100%'
@@ -68,6 +68,7 @@ export function Table({
   style,
   children,
   ref,
+  ...rest
 }: TableProps): ReactNode {
   const hasScrollerHeight = scrollerHeight !== undefined && scrollerHeight !== ''
   const styles = getTableStyles({
@@ -86,6 +87,7 @@ export function Table({
 
   return (
     <div
+      {...rest}
       ref={ref}
       data-table-border={border ? '' : undefined}
       className={cn(styles.root, elevationClass, className)}

@@ -105,4 +105,23 @@ describe('Signature', () => {
 
     vi.restoreAllMocks()
   })
+
+  it('forwards HTML attributes and event handlers to the root container', () => {
+    const onClick = vi.fn()
+    render(
+      <Signature
+        id="sig-pad"
+        data-testid="signature-root"
+        aria-label="Custom canvas label"
+        onClick={onClick}
+      />,
+    )
+
+    const root = screen.getByTestId('signature-root')
+    expect(root).toHaveAttribute('id', 'sig-pad')
+    expect(screen.getByRole('img', { name: 'Custom canvas label' })).toBeInTheDocument()
+
+    fireEvent.click(root)
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
 })

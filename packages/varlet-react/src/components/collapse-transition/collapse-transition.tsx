@@ -1,9 +1,9 @@
 import { Collapsible } from '@base-ui/react/collapsible'
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { getCollapseTransitionStyles } from './collapse-transition.styles'
 
-export interface CollapseTransitionProps {
+export interface CollapseTransitionProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Controlled open state (Base UI naming). Takes precedence over `expand` when both are provided.
    */
@@ -68,12 +68,14 @@ export function CollapseTransition({
   style,
   children,
   ref,
+  ...rest
 }: CollapseTransitionProps): ReactNode {
   const styles = getCollapseTransitionStyles()
   const resolvedOpen = open ?? expand
 
   return (
     <Collapsible.Root
+      {...rest}
       ref={ref}
       open={resolvedOpen}
       defaultOpen={defaultOpen}

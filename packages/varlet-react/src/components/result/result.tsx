@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { toSizeUnit } from '../../utils/style'
 import { getResultStyles, RESULT_COLOR_MAP } from './result.styles'
@@ -6,7 +6,7 @@ import type { ResultType } from './result.styles'
 
 export type { ResultType }
 
-export interface ResultProps {
+export interface ResultProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /**
    * Result status illustration preset.
    * @default 'success'
@@ -149,12 +149,19 @@ export function Result({
   style,
   children,
   ref,
+  ...rest
 }: ResultProps): ReactNode {
   const styles = getResultStyles()
   const resolvedSize = toSizeUnit(imageSize) ?? '80px'
 
   return (
-    <div ref={ref} data-result-type={type} className={cn(styles.root, className)} style={style}>
+    <div
+      {...rest}
+      ref={ref}
+      data-result-type={type}
+      className={cn(styles.root, className)}
+      style={style}
+    >
       <div
         className={styles.imageContainer}
         style={image ? undefined : { width: resolvedSize, height: resolvedSize }}

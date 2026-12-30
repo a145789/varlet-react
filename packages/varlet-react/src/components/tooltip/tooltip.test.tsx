@@ -137,4 +137,27 @@ describe('Tooltip', () => {
     expect(screen.getByText('Compound content')).toHaveClass('bg-primary', 'text-on-primary')
     expect(screen.getByTestId('compound-arrow')).toHaveClass('bg-primary')
   })
+
+  it('forwards HTML attributes and event handlers to flat Tooltip trigger', () => {
+    const onMouseEnter = vi.fn()
+    render(
+      <Tooltip
+        content="Forwarded tip"
+        id="tip-trigger"
+        data-testid="tooltip-trigger"
+        aria-label="Info tooltip trigger"
+        onMouseEnter={onMouseEnter}
+      >
+        <button type="button">Hover target</button>
+      </Tooltip>,
+    )
+
+    const trigger = screen.getByTestId('tooltip-trigger')
+    expect(trigger.tagName).toBe('SPAN')
+    expect(trigger).toHaveAttribute('id', 'tip-trigger')
+    expect(trigger).toHaveAttribute('aria-label', 'Info tooltip trigger')
+
+    fireEvent.mouseEnter(trigger)
+    expect(onMouseEnter).toHaveBeenCalledTimes(1)
+  })
 })
