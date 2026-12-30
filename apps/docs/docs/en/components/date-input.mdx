@@ -42,11 +42,32 @@ Set `variant="filled"` for a tinted surface container appearance, including date
 | `suffix` | Trailing affix slot (defaults to calendar icon) | `ReactNode` | - |
 | `clearable` | Show inline clear button | `boolean` | `false` |
 | `type` | Date picker granularity | `'year' \| 'month' \| 'date' \| 'datetime'` | `'date'` |
+| `format` | Custom display format pattern (`YYYY`, `YY`, `MM`, `M`, `DD`, `D`, `HH`, `H`, `mm`, `m`, `ss`, `s`, `[literal]`) | `string` | Default for `type` |
 | `valueFormat` | Output value format (strings when omitted) | `'timestamp' \| 'date'` | - |
 | `useSeconds` | Show seconds selector in `datetime` mode | `boolean` | `true` |
 | `range` | Range selection mode | `boolean` | `false` |
 | `multiple` | Multiple selection mode | `boolean` | `false` |
 | `separator` | Separator between formatted values in multiple mode | `string` | `', '` |
 | `rangeSeparator` | Separator between start and end values in range mode | `string` | `' ~ '` |
+| `min` | Minimum selectable ISO string passed to `<DatePicker>` | `string` | - |
+| `max` | Maximum selectable ISO string passed to `<DatePicker>` | `string` | - |
+| `allowedDates` | Custom predicate controlling whether an ISO date is selectable | `(date: string) => boolean` | - |
+| `allowedTimes` | Callback returning per-unit time allow-list predicates for a date in `datetime` mode | `(date: string, position?: 'start' \| 'end') => AllowedTimeConfig` | - |
+| `firstDayOfWeek` | First day of week (`0` = Sunday) | `number` | `0` |
+| `closeOnSelect` | Auto-close popover after selection (defaults to `true` for single/range non-datetime, `false` for `multiple`/`datetime`) | `boolean` | Mode default |
 | `disabled` | Disable field | `boolean` | `false` |
 | `readOnly` | Read-only field | `boolean` | `false` |
+| `required` | Mark field as required | `boolean` | `false` |
+| `name` | Native form field name | `string` | - |
+| `id` | HTML id applied to the trigger button | `string` | - |
+| `onClear` | Callback fired when clear button is clicked | `() => void` | - |
+| `className` | Root container class name | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, wrapper?, label?, popup?, message? }` | - |
+| `ref` | Native React 19 ref to the trigger button | `Ref<HTMLButtonElement>` | - |
+| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` on the trigger button | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
+
+## Differences from Vue Varlet
+
+- **React-native composition**: Vue Varlet does not provide a standalone `<var-date-input>`; `DateInput` combines `FieldDecorator`, `<DatePicker>`, and `@base-ui/react/popover` in one accessible control.
+- **Controlled value API**: uses `value` / `defaultValue` / `onValueChange` with optional `format` (display) and `valueFormat` (`'timestamp' \| 'date'`) separation.
+- **Validation & styling**: `rules` live on `<Form>` / `<Field>`; uses `classNames` and MD3 variants (`'standard' \| 'outlined' \| 'filled'`).

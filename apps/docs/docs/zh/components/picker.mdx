@@ -18,9 +18,9 @@
 | `columnsCount` | 级联最大列数 | `number` | - |
 | `value` | 受控选中值数组 | `PickerValue[]` | - |
 | `defaultValue` | 非受控初始选中值数组 | `PickerValue[]` | - |
-| `onValueChange` | 选中变化回调 | `(values, indexes) => void` | - |
-| `onConfirm` | 点击确认回调 | `(values, indexes) => void` | - |
-| `onCancel` | 点击取消回调 | `(values, indexes) => void` | - |
+| `onValueChange` | 选中变化回调 | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
+| `onConfirm` | 点击确认回调 | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
+| `onCancel` | 点击取消回调 | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
 | `title` | 顶部标题 | `ReactNode` | 国际化默认文案 |
 | `confirmButtonText` | 确认按钮文本 | `ReactNode` | 国际化默认文案 |
 | `cancelButtonText` | 取消按钮文本 | `ReactNode` | 国际化默认文案 |
@@ -29,10 +29,31 @@
 | `toolbar` | 是否显示顶部工具栏 | `boolean` | `true` |
 | `optionHeight` | 选项行高（px） | `number` | `44` |
 | `visibleOptionCount` | 可见行数 | `number` | `5` |
+| `elevation` | 阴影层级 | `boolean \| number \| string` | - |
+| `className` | 根元素自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, toolbar?, columns?, option? }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
+
+### PickerResult（`picker.open()` 返回值）
+
+| 字段 | 说明 | 类型 |
+| --- | --- | --- |
+| `state` | 关闭方式 | `'confirm' \| 'cancel' \| 'close'` |
+| `values` | 各列最终选中值 | `PickerValue[]` |
+| `indexes` | 各列最终选中索引 | `number[]` |
+| `options` | 各列最终选中选项对象 | `PickerColumnOption[]` |
 
 ### 命令式 API
 
 | 方法 | 说明 | 返回值 |
 | --- | --- | --- |
-| `picker.open(options)` | 打开底部选择器 | `Promise<PickerResult>` |
+| `picker.open(options \| columns)` | 打开底部选择器（支持直接传列数组简写 `PickerColumn[]` 或 `PickerColumnOption[]`） | `Promise<PickerResult>` |
 | `picker.close()` | 关闭当前选择器 | `void` |
+| `picker.setDefaultOptions(options)` | 合并后续 `picker.open()` 的默认配置 | `void` |
+| `picker.resetDefaultOptions()` | 重置默认配置为库默认值 | `void` |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；命令式入口为小写 `picker.open()`，支持数组简写并返回含 `options` 的 `PickerResult`；`classNames` 替代 `*Class`。
+- **不迁移的 Vue 专用 API**：不提供 `textKey` / `valueKey` / `childrenKey` 等弱类型映射键、`teleport` 及 `// internal` 内部属性。

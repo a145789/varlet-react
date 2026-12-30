@@ -39,7 +39,7 @@
 | `value` | 当前进度百分比（`0`–`100`） | `number` | `0` |
 | `mode` | 展示模式 | `'linear' \| 'circle'` | `'linear'` |
 | `indeterminate` | 是否开启不确定加载动画 | `boolean` | `false` |
-| `color` | 语义色或自定义 CSS 颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger' \| (string & {})` | `'primary'` |
+| `color` | 语义色、自定义 CSS 颜色或渐变色停点对象（如 `{ '0%': '#3fecff', '100%': '#6149f6' }`） | `ProgressColor` | `'primary'` |
 | `trackColor` | 自定义轨道颜色 | `string` | - |
 | `track` | 是否显示轨道 | `boolean` | `true` |
 | `lineWidth` | 线条高度或圆环描边宽度（px） | `number` | `4` |
@@ -48,5 +48,12 @@
 | `label` | 是否显示百分比文本 | `boolean` | `false` |
 | `children` | 自定义居中内容 | `ReactNode` | - |
 | `className` | 自定义根节点类名 | `string` | - |
+| `style` | 根容器内联样式 | `CSSProperties` | - |
 | `classNames` | 插槽自定义类名 | `{ root?: string; track?: string; indicator?: string; label?: string }` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余 Base UI `Progress.Root` 属性透传 | `Omit<BaseProgress.Root.Props, ...>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：`color` 同时支持 6 色语义色、CSS 颜色字符串与 `ProgressGradient` 渐变对象；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `labelClass` 等碎片化类名属性及 `// internal` 内部属性。

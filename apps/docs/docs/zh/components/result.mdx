@@ -33,3 +33,9 @@
 | `className` | 自定义类名 | `string` | - |
 | `style` | 内联样式 | `CSSProperties` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'title'>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：`image` 与 `footer` 使用 ReactNode prop 替代 Vue 命名插槽。
+- **不迁移的 Vue 专用 API**：无 `// internal` 内部属性。

@@ -62,6 +62,11 @@ Compose `Select.Root`, `Select.Trigger`, `Select.Value`, `Select.Portal`, `Selec
 | `onValueChange` | Selection change callback | `(value: string \| string[]) => void` | - |
 | `multiple` | Enable multiple selection (with left checkboxes) | `boolean` | `false` |
 | `chip` | Render selected items as closable chips when `multiple` | `boolean` | `false` |
+| `separator` | Separator inserted between selected labels in multiple non-chip mode | `string` | `','` |
+| `filterable` | Enable option filtering via a search input inside the popup | `boolean` | `false` |
+| `filter` | Custom predicate used to filter options when `filterable` is `true` | `(pattern: string, option: SelectOption) => boolean` | - |
+| `onClear` | Callback fired when the clear button is clicked | `() => void` | - |
+| `onClose` | Callback fired when a selected chip is removed in multiple chip mode | `(value: string \| string[]) => void` | - |
 | `menuRadius` | Popup menu corner radius (`'normal'`: `4px`, `'large'`: `12px`) | `'normal' \| 'large'` | `'normal'` |
 | `largeRadius` | Legacy alias using `16px` popup radius (prefer `menuRadius`) | `boolean` | `false` |
 | `textAlign` | Horizontal text alignment of value and options | `'left' \| 'center' \| 'right'` | `'left'` |
@@ -81,6 +86,7 @@ Compose `Select.Root`, `Select.Trigger`, `Select.Value`, `Select.Portal`, `Selec
 | `className` | Root element class name | `string` | - |
 | `classNames` | Slot class overrides | `{ root?, trigger?, label?, popup?, option?, chip?, message? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | Forwarded native `ButtonHTMLAttributes` on the trigger button | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
 
 ### SelectOption
 
@@ -99,5 +105,13 @@ Compose `Select.Root`, `Select.Trigger`, `Select.Value`, `Select.Portal`, `Selec
 | `Select.Value` | Renders the selected value or `placeholder` inside the trigger |
 | `Select.Portal` | Renders popup in a portal |
 | `Select.Positioner` | Positioning wrapper (default `sideOffset={2}`) |
-| `Select.Popup` | MD3 elevated option popup (supports `largeRadius`) |
+| `Select.Popup` | MD3 elevated option popup (supports `menuRadius`, `largeRadius`) |
 | `Select.Option` | Individual selectable option (ripple + optional `checkbox`) |
+
+## Differences from Vue Varlet
+
+- **Controlled value API**: uses `value` / `defaultValue` / `onValueChange` instead of Vue `v-model` / `modelValue`.
+- **Compound API**: built on `@base-ui/react/select`, exposing `Select.Root`, `Select.Trigger`, `Select.Value`, `Select.Portal`, `Select.Positioner`, `Select.Popup`, and `Select.Option`.
+- **Filtering**: `filterable` renders an inline search input inside the popup instead of replacing the trigger button, keeping Base UI keyboard navigation and typeahead intact.
+- **Validation & styling**: `rules` live on `<Form>` / `<Field>`; uses `classNames` and `menuRadius` instead of Vue `*Class` and pixel overrides.
+- **Omitted Vue-only APIs**: `teleport`, dynamic option keys (`labelKey` / `valueKey`), `getPopupContainer`, and imperative `focus()`/`blur()`/`validate()` methods.

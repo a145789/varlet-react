@@ -28,16 +28,24 @@ Customize `icon`, `emptyIcon`, `color`, `emptyColor`, `size`, `gap`, and toggle 
 | `onValueChange` | Fired when rating changes | `(value: number) => void` | - |
 | `half` | Allow half-star increments | `boolean` | `false` |
 | `clearable` | Reset to `0` when clicking active score | `boolean` | `false` |
-| `color` | Active color (MD3 token or CSS color) | `RateColor` | `'warning'` |
+| `color` | Active color (MD3 token or CSS color) | `RateColor` | `'primary'` |
 | `emptyColor` | Inactive CSS color | `string` | - |
 | `disabledColor` | Icon color applied to all icons while disabled | `string` | - |
 | `size` | Icon size | `number \| string` | `24` |
 | `gap` | Spacing between items | `number \| string` | `4` |
 | `icon` | Custom filled icon slot | `ReactNode` | - |
 | `emptyIcon` | Custom empty icon slot | `ReactNode` | - |
+| `halfIcon` | Custom half-filled icon slot (clips `icon` by default) | `ReactNode` | - |
 | `disabled` | Disable interaction (inherits from `Form`) | `boolean` | `false` |
 | `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
 | `aria-label` | Accessible control label | `string` | `'Rate'` |
 | `className` | Root container class name | `string` | - |
 | `classNames` | Slot class overrides | `{ root?, item?, icon? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onChange' \| 'color' \| 'children'>` | - |
+
+## Differences from Vue Varlet
+
+- **Controlled API**: uses `value` / `defaultValue` / `onValueChange` instead of Vue `v-model`.
+- **Icons**: `icon`, `emptyIcon`, and `halfIcon` accept any `ReactNode` (inline SVG stars by default) instead of `@varlet/icons` string names.
+- **Validation**: `rules` live on `<Form>` / `<Field>` rather than on `<Rate>`.

@@ -40,9 +40,16 @@ Each action supports `icon`, `color`, and `disabled`. Use `closeOnClickAction={f
 | `closeOnClickAction` | Close sheet after selecting an action | `boolean` | `true` |
 | `closeOnClickOverlay` | Close when clicking the backdrop | `boolean` | `true` |
 | `closeOnEscape` | Close when pressing Escape | `boolean` | `true` |
+| `overlay` | Render backdrop overlay behind the action sheet | `boolean` | `true` |
+| `overlayStyle` | Inline styles applied to the backdrop overlay | `CSSProperties` | - |
+| `lockScroll` | Lock document body scroll while open | `boolean` | `true` |
+| `onOpened` | Fired after the action sheet finishes opening | `() => void` | - |
+| `onClosed` | Fired after the action sheet finishes closing | `() => void` | - |
+| `onClickOverlay` | Fired when the backdrop overlay is clicked | `() => void` | - |
 | `safeArea` | Apply mobile safe-area inset padding | `boolean` | `true` |
 | `className` | Custom root class name | `string` | - |
 | `classNames` | Slot class overrides | `{ backdrop?, popup?, title?, action?, cancelButton? }` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'className' \| 'style' \| 'children' \| 'onSelect'>` | - |
 
 ### ActionSheetAction
 
@@ -61,3 +68,11 @@ Each action supports `icon`, `color`, and `disabled`. Use `closeOnClickAction={f
 | --- | --- | --- |
 | `actionSheet.open(options)` | Open an action sheet imperatively | `Promise<ActionSheetAction \| 'close'>` |
 | `actionSheet.close()` | Close the active imperative action sheet | `void` |
+| `actionSheet.setDefaultOptions(options)` | Merge default options for subsequent `actionSheet.open()` calls | `void` |
+| `actionSheet.resetDefaultOptions()` | Reset default options back to library defaults | `void` |
+
+## Differences from Vue Varlet
+
+- **Controlled & imperative naming**: uses `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:show`; imperative helper is lowercase `actionSheet.open()` / `actionSheet.close()` / `actionSheet.setDefaultOptions()` / `actionSheet.resetDefaultOptions()`.
+- **Slots & styling**: `ActionSheetAction.icon` accepts any `ReactNode` instead of an icon font string; uses `classNames` instead of Vue `overlayClass`.
+- **Omitted Vue-only APIs**: `teleport`, `iconSize`, `onRouteChange`, and Vue `// internal` props.

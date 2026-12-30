@@ -33,3 +33,8 @@ Replace the default SVG with `image`, adjust the built-in icon size via `imageSi
 | `className` | Custom class name | `string` | - |
 | `style` | Inline styles | `CSSProperties` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'title'>` | - |
+
+## Differences from Vue Varlet
+
+- **Inline SVG illustrations**: all 6 types (`success`, `warning`, `info`, `error`, `question`, `empty`) use inline MD3 SVGs with light/dark adaptation; `image` and `footer` accept `ReactNode` props instead of Vue named slots.

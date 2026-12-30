@@ -43,8 +43,17 @@ Pass `icon` or `hideArrow` to `Collapse.Trigger`, and `disabled` to `Collapse.It
 | `disabled` | Disable all items | `boolean` | `false` |
 | `elevation` | Elevation shadow level (`true` maps to `1`) | `boolean \| number` | `true` |
 | `divider` | Show hairline dividers between items | `boolean` | `true` |
+| `offset` | Add MD3 vertical separation margin around expanded items | `boolean` | `true` |
+| `actionsRef` | Imperative handle ref exposing `toggleAll` | `Ref<CollapseHandle>` | - |
 | `className` | Custom class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onChange' \| 'className'>` | - |
+
+### CollapseHandle (`actionsRef`)
+
+| Method | Description | Type |
+| --- | --- | --- |
+| `toggleAll` | Expand (`true`), collapse (`false`), or invert (`'inverse'`) all items; optional `skipDisabled` (no-op when `multiple={false}`) | `(options: CollapseToggleAllOptions) => void` |
 
 ### Collapse.Item Props
 
@@ -54,6 +63,7 @@ Pass `icon` or `hideArrow` to `Collapse.Trigger`, and `disabled` to `Collapse.It
 | `disabled` | Disable this item | `boolean` | `false` |
 | `className` | Custom class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
 
 ### Collapse.Trigger Props
 
@@ -63,6 +73,7 @@ Pass `icon` or `hideArrow` to `Collapse.Trigger`, and `disabled` to `Collapse.It
 | `hideArrow` | Hide trailing chevron arrow | `boolean` | `false` |
 | `className` | Custom class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'>` | - |
 
 ### Collapse.Panel Props
 
@@ -71,3 +82,10 @@ Pass `icon` or `hideArrow` to `Collapse.Trigger`, and `disabled` to `Collapse.It
 | `keepMounted` | Keep panel mounted when collapsed | `boolean` | `false` |
 | `className` | Custom class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+
+## Differences from Vue Varlet
+
+- **Namespace API**: built on `@base-ui/react/accordion` (`Collapse.Root`, `Collapse.Item`, `Collapse.Trigger`, `Collapse.Panel`).
+- **Controlled & inverted props**: uses `value` / `defaultValue` / `onValueChange` (always array) and `multiple` (instead of Vue `accordion`).
+- **Imperative handle**: exposes `toggleAll({ expand, skipDisabled })` via `actionsRef?: Ref<CollapseHandle>` so `ref` remains the root `HTMLDivElement`.

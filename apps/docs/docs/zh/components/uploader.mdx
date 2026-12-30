@@ -41,14 +41,52 @@ Material Design 3 风格的缩略图网格文件上传组件，内置内联 SVG 
 | `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
 | `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
 | `preview` | 是否展示预览缩略图 | `boolean` | `true` |
+| `hideList` | 是否隐藏已上传文件列表（保留上传触发器） | `boolean` | `false` |
+| `preventDefaultPreview` | 点击图片缩略图时是否阻止默认打开 `ImagePreview` | `boolean` | `false` |
+| `elevation` | `standard` 变体阴影层级（`true` 默认为 `2`） | `boolean \| number \| string` | `true` |
+| `ripple` | 上传触发器是否启用 MD3 涟漪效果 | `boolean` | `true` |
 | `removable` | 是否显示删除按钮 | `boolean` | `true` |
 | `dropzone` | 是否使用拖拽上传区域 | `boolean` | `false` |
 | `capture` | 移动端相机唤起属性 | `'user' \| 'environment'` | - |
 | `uploadText` | 上传按钮辅助文案 | `ReactNode` | - |
+| `onBeforeFilter` | 大小/数量校验前过滤或转换选中文件 | `(files: UploaderFile[]) => UploaderFile[] \| Promise<UploaderFile[]>` | - |
+| `onBeforeRead` | 读取并追加每个文件前触发，返回 `false` 跳过 | `(file: UploaderFile) => boolean \| void \| Promise<boolean \| void>` | - |
 | `onAfterRead` | 文件读取完成回调 | `(files: UploaderFile[]) => void` | - |
 | `onOversize` | 文件超出大小回调 | `(file: UploaderFile) => void` | - |
+| `onBeforeRemove` | 移除文件前触发，返回 `false` 取消移除 | `(file: UploaderFile, index: number) => boolean \| void \| Promise<boolean \| void>` | - |
 | `onRemove` | 移除文件回调 | `(file: UploaderFile, index: number) => void` | - |
 | `onClickFile` | 点击文件缩略图回调 | `(file: UploaderFile, index: number) => void` | - |
+| `onPreview` | 预览文件时触发（`preview` 开启且未禁用时） | `(file: UploaderFile, index: number) => void` | - |
+| `onClickAction` | 拦截上传触发器点击事件，可调用 `chooseFile()` 打开文件选择器 | `(chooseFile: () => void, event: MouseEvent<HTMLElement>) => void` | - |
+| `children` | 自定义上传触发器内容 | `ReactNode` | - |
 | `className` | 根元素自定义类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ root?, grid?, item?, thumbnail?, removeButton?, trigger?, status? }` | - |
+| `actionsRef` | 命令式句柄引用（暴露 `closePreview()`） | `Ref<UploaderHandle>` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'children' \| 'defaultValue'>` | - |
+
+### UploaderFile
+
+| 字段 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `id` | 文件唯一标识（新选择文件自动生成） | `string` | - |
+| `file` | 原始浏览器 `File` 对象 | `File` | - |
+| `name` | 文件展示名称 | `string` | - |
+| `url` | 预览地址（Object URL、Data URL 或远程地址） | `string` | - |
+| `cover` | 非图片文件的自定义封面图地址 | `string` | - |
+| `type` | 文件 MIME 类型 | `string` | - |
+| `state` | 上传状态角标 | `'loading' \| 'success' \| 'error'` | - |
+| `progress` | 上传进度百分比（`0–100`） | `number` | - |
+| `fit` | 缩略图 CSS `object-fit` 模式 | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | - |
+| `message` | 状态提示文案 | `string` | - |
+
+### UploaderHandle（`actionsRef`）
+
+| 方法 | 说明 |
+| --- | --- |
+| `closePreview()` | 关闭当前由上传组件打开的图片预览层 |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：受控列表改为 `files` / `defaultFiles` / `onFilesChange`（替代 `modelValue`）；文件拦截钩子统一为 `onBeforeFilter` / `onBeforeRead` / `onBeforeRemove` / `onClickAction`；命令式方法通过 `actionsRef`（`UploaderHandle`）暴露，保持 `ref` 指向根 DOM 元素；表单校验规则 `rules` 收敛至 `Form` / `Field`。
+- **不迁移的 Vue 专用 API**：不提供 `readonly` 小写别名（统一为 `readOnly`）、`maxlength` 小写别名（统一为 `maxLength`）、`maxsize` 小写别名（统一为 `maxSize`）、`closePreview` 的组件实例 ref 挂载以及 `// internal` 属性。

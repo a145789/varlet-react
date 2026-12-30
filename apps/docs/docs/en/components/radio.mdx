@@ -32,6 +32,8 @@ Choose from 5 semantic colors and `small`, `normal`, or `large` sizes on `RadioG
 | `value` | Controlled selected value | `string \| number` | - |
 | `defaultValue` | Initial uncontrolled value | `string \| number` | - |
 | `onValueChange` | Selection change callback | `(value: string \| number) => void` | - |
+| `options` | Data-driven list of radio options | `readonly RadioGroupOption[]` | - |
+| `ariaLabel` | Accessible label (`aria-label`) applied to the group | `string` | - |
 | `direction` | Layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `color` | Semantic color propagated to items | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
 | `size` | Size propagated to items | `'small' \| 'normal' \| 'large'` | `'normal'` |
@@ -41,6 +43,15 @@ Choose from 5 semantic colors and `small`, `normal`, or `large` sizes on `RadioG
 | `className` | Custom class name | `string` | - |
 | `children` | `Radio` children | `ReactNode` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onChange' \| 'color' \| 'children'>` | - |
+
+### RadioGroupOption
+
+| Field | Description | Type | Default |
+| --- | --- | --- | --- |
+| `label` | Visible option label | `ReactNode` | - |
+| `value` | Unique option value | `string` | - |
+| `disabled` | Disable this option | `boolean` | `false` |
 
 ### Radio Props
 
@@ -51,7 +62,15 @@ Choose from 5 semantic colors and `small`, `normal`, or `large` sizes on `RadioG
 | `size` | Radio size (overrides group) | `'small' \| 'normal' \| 'large'` | `'normal'` |
 | `disabled` | Disable interaction | `boolean` | `false` |
 | `readOnly` | Prevent changes while focusable | `boolean` | `false` |
+| `id` | HTML id applied to the button element | `string` | - |
 | `children` | Label content | `ReactNode` | - |
 | `className` | Root element class name | `string` | - |
 | `classNames` | Slot class overrides | `{ root?, control?, indicator?, label? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
+
+## Differences from Vue Varlet
+
+- **Controlled API**: uses `value` / `defaultValue` / `onValueChange` on `RadioGroup` instead of Vue `v-model`.
+- **Validation & styling**: `rules` live on `<Form>` / `<Field>`; uses semantic `color` tokens and `classNames` instead of Vue `checkedColor` / `uncheckedColor` / `iconSize`.
+- **Omitted Vue-only APIs**: standalone `<Radio>` `checkedValue`/`uncheckedValue` and dynamic `labelKey` / `valueKey` (use `options?: RadioGroupOption[]`).

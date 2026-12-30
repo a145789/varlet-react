@@ -29,3 +29,8 @@ Place pagination inside `<tfoot>`, and set `scrollerHeight` for vertical scrolli
 | `className` | Custom class name | `string` | - |
 | `style` | Inline styles | `CSSProperties` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `HTMLAttributes<HTMLDivElement>` | - |
+
+## Differences from Vue Varlet
+
+- **Styling presets**: adds MD3 `surface` (`'default' | 'low'`) and `plain` flags alongside `fullWidth`, `scrollerHeight`, `border`, and `elevation`. For column-driven sorting/selection/pagination/tree tables, see `<DataTable />`.

@@ -22,6 +22,9 @@ Animates a numeric value smoothly using `requestAnimationFrame`, supporting deci
 | `timingFunction` | Custom easing function | `(progress: number) => number` | linear |
 | `onEnd` | Callback when animation completes | `() => void` | - |
 | `children` | Render prop | `(value: number, formatted: string) => ReactNode` | - |
+| `className` | Custom root `<span>` class name | `string` | - |
+| `ref` | Native React 19 ref exposing `{ start, pause, reset }` | `Ref<CountToHandle>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLSpanElement>` | `Omit<HTMLAttributes<HTMLSpanElement>, 'children'>` | - |
 
 ### Imperative Ref Handle
 
@@ -30,3 +33,8 @@ Animates a numeric value smoothly using `requestAnimationFrame`, supporting deci
 | `start()` | Start or resume animation |
 | `pause()` | Pause animation |
 | `reset()` | Reset value to `from` |
+
+## Differences from Vue Varlet
+
+- **Render prop & formatting**: supports `children(value, formatted)` render prop, `separator`, and `timingFunction` (custom easing).
+- **Imperative ref**: exposes `{ start, pause, reset }` via React 19 `ref?: Ref<CountToHandle>`.

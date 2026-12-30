@@ -46,7 +46,7 @@
 | `content` | 提示内容 | `ReactNode` | - |
 | `side` | 弹出方向 | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |
 | `align` | 对齐方式 | `'start' \| 'center' \| 'end'` | `'center'` |
-| `sideOffset` | 与触发元素的间距（px） | `number` | `8` |
+| `sideOffset` | 与触发元素的间距（px） | `number` | `10` |
 | `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
 | `open` | 受控显示状态 | `boolean` | - |
 | `defaultOpen` | 非受控初始显示状态 | `boolean` | `false` |
@@ -57,6 +57,7 @@
 | `className` | 自定义弹出层类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ popup?: string; arrow?: string }` | - |
 | `children` | 触发元素 | `ReactNode` | - |
+| `...rest` | 其余原生 `<span>` HTML 属性透传至触发器包裹元素 | `Omit<HTMLAttributes<HTMLSpanElement>, 'content' \| 'color'>` | - |
 
 ### 复合子组件
 
@@ -69,3 +70,8 @@
 | `Tooltip.Positioner` | 控制定位（`side`、`align`、`sideOffset`） |
 | `Tooltip.Popup` | MD3 样式弹出气泡，支持 `color` |
 | `Tooltip.Arrow` | 气泡箭头，支持 `color` |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：基于 `@base-ui/react/tooltip` 封装，支持扁平与复合子组件双模式；显示态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；方位拆分为 `side` + `align`（替代 `placement`）；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `teleport`、`offsetX` / `offsetY`（统一为 `sideOffset`）及 `// internal` 内部属性。

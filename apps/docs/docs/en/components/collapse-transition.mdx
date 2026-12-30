@@ -25,3 +25,8 @@ Control visibility with Base UI `open` or the Varlet alias `expand`:
 | `panelClassName` | Custom panel class name | `string` | - |
 | `style` | Root inline styles | `CSSProperties` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `HTMLAttributes<HTMLDivElement>` | - |
+
+## Differences from Vue Varlet
+
+- **Base UI collapsible**: supports both Base UI `open` (preferred) and Vue alias `expand`, plus `defaultOpen`, `onOpenChange`, and `keepMounted`.

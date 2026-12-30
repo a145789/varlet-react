@@ -39,7 +39,11 @@
 | `value` | 受控当前激活项的值 | `string \| number` | - |
 | `defaultValue` | 非受控默认激活项的值 | `string \| number` | - |
 | `onValueChange` | 激活项变化回调 | `(value: string \| number) => void` | - |
+| `beforeChange` | 切换激活项前触发，返回 `false` 取消切换 | `(nextValue: BottomNavigationValue) => boolean \| void \| Promise<boolean \| void>` | - |
+| `variant` | 是否启用 MD3 激活胶囊指示器变体（`66px` 高） | `boolean` | `false` |
+| `animated` | 切换激活项时是否启用过渡动画 | `boolean` | `true` |
 | `fixed` | 是否固定在底部 | `boolean` | `false` |
+| `placeholder` | `fixed` 为 `true` 时是否渲染等高占位元素 | `boolean` | `false` |
 | `border` | 是否显示顶部边框 | `boolean` | `false` |
 | `safeArea` | 是否开启底部安全区域内边距 | `boolean` | `false` |
 | `elevation` | 阴影海拔等级（`true` 对应等级 `3`） | `boolean \| number` | `false` |
@@ -48,6 +52,7 @@
 | `children` | `BottomNavigation.Item` 子项 | `ReactNode` | - |
 | `className` | 自定义根节点类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLElement>` | - |
+| `...rest` | 其余原生 `<nav>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLElement>, ...>` | - |
 
 ### BottomNavigation.Item Props
 
@@ -61,3 +66,9 @@
 | `children` | 自定义选项内容 | `ReactNode` | - |
 | `className` | 自定义选项类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：采用命名空间组合 `BottomNavigation.Root` / `BottomNavigation.Item`；受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `active`）；`value` 统一替代 `name`。
+- **不迁移的 Vue 专用 API**：不提供 `activeColor` / `inactiveColor` 等碎片化颜色 props（通过 `className` 与 `data-[active]` 定制）及 `// internal` 内部属性。

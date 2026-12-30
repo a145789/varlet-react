@@ -29,3 +29,9 @@ MD3 风格的响应式滚动表格包装器，直接包裹语义化的 HTML `<ta
 | `className` | 自定义类名 | `string` | - |
 | `style` | 内联样式 | `CSSProperties` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `HTMLAttributes<HTMLDivElement>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：透传标准 `HTMLAttributes<HTMLDivElement>`，配合语义化 HTML `<table>` / `<thead>` / `<tbody>` / `<tfoot>` 使用。
+- **不迁移的 Vue 专用 API**：无 `// internal` 内部属性。

@@ -42,11 +42,31 @@
 | `suffix` | 后缀插槽（默认为日历图标） | `ReactNode` | - |
 | `clearable` | 是否显示清除按钮 | `boolean` | `false` |
 | `type` | 日期选择器粒度 | `'year' \| 'month' \| 'date' \| 'datetime'` | `'date'` |
+| `format` | 自定义显示格式（支持 `YYYY`、`YY`、`MM`、`M`、`DD`、`D`、`HH`、`H`、`mm`、`m`、`ss`、`s` 及 `[literal]` 转义） | `string` | 随 `type` 默认 |
 | `valueFormat` | 输出值格式（默认返回字符串） | `'timestamp' \| 'date'` | - |
 | `useSeconds` | `datetime` 模式下是否显示秒 | `boolean` | `true` |
 | `range` | 是否开启范围选择 | `boolean` | `false` |
 | `multiple` | 是否开启多选 | `boolean` | `false` |
 | `separator` | 多选模式下格式化值的分隔符 | `string` | `', '` |
 | `rangeSeparator` | 范围模式下起止值的分隔符 | `string` | `' ~ '` |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `readOnly` | 是否只读 | `boolean` | `false` |
+| `min` | 最小可选日期 ISO 字符串 | `string` | - |
+| `max` | 最大可选日期 ISO 字符串 | `string` | - |
+| `allowedDates` | 自定义日期过滤函数 | `(date: string) => boolean` | - |
+| `allowedTimes` | `datetime` 模式下按日期返回时/分/秒过滤配置的函数 | `(date: string, position?: 'start' \| 'end') => AllowedTimeConfig` | - |
+| `firstDayOfWeek` | 一周起始日（`0` 为周日） | `number` | `0` |
+| `closeOnSelect` | 选中后是否自动关闭弹层（单选非 `datetime` 与范围完成时默认为 `true`） | `boolean` | 自动 |
+| `name` | 原生表单字段名 | `string` | - |
+| `id` | 触发按钮原生 id | `string` | - |
+| `onClear` | 点击清空按钮回调 | `() => void` | - |
+| `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
+| `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
+| `required` | 是否必填 | `boolean` | `false` |
+| `className` | 根元素自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, wrapper?, label?, popup?, message? }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | 其余原生 `<button>` HTML 属性透传至触发器按钮 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；内部基于 `FieldDecorator` + `@base-ui/react/popover` + `DatePicker` 组合实现；表单校验规则 `rules` 统一收敛到 `Form` / `Field`；样式自定义使用 `classNames` 替代 `*Class`。
+- **不迁移的 Vue 专用 API**：不提供 `teleport`、`popoverProps` 等 Vue 弹层透传对象、`validateTrigger` 及碎片化颜色/像素 props。

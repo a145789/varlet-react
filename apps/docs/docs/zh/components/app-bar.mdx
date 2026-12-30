@@ -36,6 +36,10 @@
 | `right` | 右侧操作区插槽 | `ReactNode` | - |
 | `color` | 预设颜色或自定义背景色/渐变 | `'default' \| 'primary' \| 'surface' \| (string & {})` | `'primary'` |
 | `textColor` | 自定义文字与图标颜色 | `string` | - |
+| `image` | 背景图片地址（`cover` 铺满） | `string` | - |
+| `imageLinearGradient` | 叠加在 `image` 之上的 CSS 线性渐变 | `string` | - |
+| `border` | 是否显示底部 hairline 边框（`outline-variant`） | `boolean` | `false` |
+| `placeholder` | `fixed` 为 `true` 时是否渲染等高占位元素 | `boolean` | `false` |
 | `elevation` | 阴影海拔等级（`true` 对应等级 `2`） | `boolean \| number` | `true` |
 | `round` | 是否开启底部圆角 | `boolean` | `false` |
 | `fixed` | 是否固定在顶部 | `boolean` | `false` |
@@ -44,5 +48,11 @@
 | `zIndex` | 层级（`z-index`） | `number` | - |
 | `children` | 导航栏下方扩展内容 | `ReactNode` | - |
 | `className` | 自定义根节点类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, left?, title?, right?, content? }` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, left?, title?, right?, content?, placeholder? }` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLElement>` | - |
+| `...rest` | 其余原生 `<header>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'color' \| 'className'>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：插槽内容通过 `left` / `right` / `children` props 传递；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `// internal` 内部属性及 Vue 命名插槽。

@@ -54,11 +54,15 @@ const emailSchema = z.string().email('请输入有效邮箱')
 | --- | --- | --- | --- |
 | `disabled` | 禁用表单内支持继承的控件 | `boolean` | `false` |
 | `readOnly` | 将表单内支持继承的控件设为只读 | `boolean` | `false` |
+| `scrollToError` | 校验失败时自动滚动至首个（`'start'`）或最后一个（`'end'`）错误字段 | `'start' \| 'end'` | - |
+| `scrollToErrorOffsetY` | 滚动定位至错误字段时的垂直偏移量（数字默认 `px`） | `number \| string` | `0` |
 | `onSubmit` | 原生表单提交回调 | `FormEventHandler<HTMLFormElement>` | - |
+| `onReset` | 调用表单重置时触发 | `() => void` | - |
 | `onValidationSubmit` | 提交并完成校验后的回调 | `(valid: boolean) => void` | - |
 | `className` | 自定义类名 | `string` | - |
 | `children` | 表单内容 | `ReactNode` | - |
 | `ref` | React 19 原生 ref（暴露 `FormHandle`） | `Ref<FormHandle>` | - |
+| `...rest` | 其余原生 `<form>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLFormElement>, 'onSubmit' \| 'onReset' \| 'children'>` | - |
 
 ### Field Props
 
@@ -70,11 +74,18 @@ const emailSchema = z.string().email('请输入有效邮箱')
 | `value` | 传给校验规则的当前值 | `unknown` | - |
 | `rules` | 同步/异步规则函数或 Standard Schema v1 | `ValidationRule \| readonly ValidationRule[]` | - |
 | `errorMessage` | 外部受控错误文案 | `ReactNode` | - |
+| `extraMessage` | 额外辅助提示文案（展示在错误消息旁或下方） | `ReactNode` | - |
 | `disabled` | 是否禁用 | `boolean` | `false` |
 | `readOnly` | 是否只读 | `boolean` | `false` |
 | `required` | 是否必填（展示必填标记） | `boolean` | `false` |
 | `onReset` | 调用 `form.reset()` 时触发的回调 | `() => void` | - |
 | `children` | 表单控件 | `ReactNode` | - |
 | `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, label?, control?, description?, error? }` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, label?, control?, description?, error?, extraMessage? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'onReset' \| 'children'>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：表单校验统一收敛至 `<Form>` + `<Field>`，支持原生 Standard Schema v1（Zod/Valibot/ArkType）；命令式方法通过 `ref: Ref<FormHandle>` 暴露（`validate`、`reset`、`resetValidation`）；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `readonly` 小写别名（统一为 `readOnly`）以及散落在各控件内部的 `rules` 校验系统。

@@ -56,8 +56,22 @@
 | `loadingColor` | 加载指示器颜色 | `string` | - |
 | `errorMessage` | 校验错误提示（触发危险色） | `ReactNode` | - |
 | `beforeChange` | 切换前同步/异步拦截钩子 | `(nextChecked: boolean) => boolean \| void \| Promise<boolean \| void>` | - |
+| `lazyChange` | 延迟内部状态变更，等待 `beforeChange` 或受控父组件确认 | `boolean` | `false` |
 | `loading` | 是否显示加载状态 | `boolean` | `false` |
 | `disabled` | 是否禁用 | `boolean` | `false` |
 | `readOnly` | 是否只读 | `boolean` | `false` |
+| `name` | 原生表单字段名 | `string` | - |
+| `value` | 选中时随表单提交的值 | `string` | - |
+| `required` | 是否必填 | `boolean` | `false` |
+| `id` | 原生按钮 id | `string` | - |
+| `aria-label` | 无障碍标签 | `string` | - |
+| `aria-labelledby` | 关联标签元素 id | `string` | - |
+| `className` | 根按钮自定义类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ root?, track?, ripple?, thumb? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：受控状态改为 `checked` / `defaultChecked` / `onCheckedChange`（替代 `modelValue`）；表单校验规则 `rules` 统一收敛到 `Form` / `Field`；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `activeValue` / `inactiveValue` 自定义非布尔值映射及 `readonly` 小写别名（统一为 `readOnly`）。

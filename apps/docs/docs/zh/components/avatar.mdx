@@ -41,6 +41,7 @@
 | `size` | 头像尺寸 | `'mini' \| 'small' \| 'normal' \| 'large' \| number` | `'normal'` |
 | `round` | 是否为圆形头像 | `boolean` | `true` |
 | `fit` | 图片适应模式 | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'cover'` |
+| `lazy` | 是否通过 `IntersectionObserver` 延迟加载图片 | `boolean` | `false` |
 | `bordered` | 是否显示边框 | `boolean` | `false` |
 | `hoverable` | 悬停时是否放大并显示手型光标 | `boolean` | `false` |
 | `borderColor` | 边框颜色 | `string` | - |
@@ -51,6 +52,7 @@
 | `children` | 文字或自定义内容 | `ReactNode` | - |
 | `className` | 根节点自定义类名 | `string` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'color' \| 'onError' \| 'onLoad'>` | - |
 
 ### AvatarGroup Props
 
@@ -63,3 +65,9 @@
 | `children` | `Avatar` 子元素列表 | `ReactNode` | - |
 | `className` | 根节点自定义类名 | `string` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：懒加载通过内置 `lazy` prop（`IntersectionObserver`）直接支持，无需 Vue `v-lazy` 指令；回退内容支持 `fallback` prop 或 `children`。
+- **不迁移的 Vue 专用 API**：不提供 `loading` / `error` 占位图字符串 props（使用 `fallback` 渲染任意 `ReactNode`）及 `// internal` 内部属性。

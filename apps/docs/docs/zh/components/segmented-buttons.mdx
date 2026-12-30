@@ -32,8 +32,10 @@
 | `disabled` | 是否整体禁用（可继承 `Form`） | `boolean` | `false` |
 | `loopFocus` | 方向键是否循环聚焦 | `boolean` | `true` |
 | `showCheckIcon` | 选中时是否显示勾选图标 | `boolean` | `true` |
+| `aria-label` | 无障碍标签 | `string` | - |
 | `className` | 根元素自定义类名 | `string` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'color'>` | - |
 
 ### SegmentedButton Props
 
@@ -45,3 +47,9 @@
 | `showCheckIcon` | 覆盖分组的勾选图标开关 | `boolean` | - |
 | `className` | 按钮自定义类名 | `string` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value'>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：采用 `@base-ui/react/toggle-group` + `toggle`；受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；`color` 采用 6 色语义色板。
+- **不迁移的 Vue 专用 API**：无 `// internal` 内部属性。

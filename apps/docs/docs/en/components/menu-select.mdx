@@ -49,6 +49,11 @@ Demonstrates a 30-item scrollable list, popup `placement`, disabled trigger stat
 | `onOpenChange` | Open state change callback | `(open: boolean) => void` | - |
 | `className` | Custom popup class name | `string` | - |
 | `classNames` | Slot class overrides | `{ popup?, option? }` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onSelect' \| 'className' \| 'children'>` | - |
+
+### MenuSelectOptionItem
+
+Supports nested cascading submenus via `children?: readonly MenuSelectOptionItem[]`, plus `label`, `value`, `icon`, and `disabled`.
 
 ### MenuOption Props
 
@@ -60,3 +65,10 @@ Demonstrates a 30-item scrollable list, popup `placement`, disabled trigger stat
 | `disabled` | Disable option | `boolean` | `false` |
 | `className` | Custom option class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'children'>` | - |
+
+## Differences from Vue Varlet
+
+- **Controlled API**: uses `value` / `defaultValue` / `onValueChange` and `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model` / `v-model:show`.
+- **Cascading submenus**: built on `@base-ui/react/menu`; pass nested `children` inside `options` items for submenus.
+- **Omitted Vue-only APIs**: `teleport`, `offsetX`/`offsetY` (use `placement` + `sideOffset`), and `labelKey` / `valueKey`.

@@ -31,4 +31,17 @@
 | `font` | 字体配置（颜色默认随明暗主题自动切换） | `WatermarkFont` | - |
 | `className` | 自定义类名 | `string` | - |
 | `style` | 内联样式 | `CSSProperties` | - |
+| `actionsRef` | 命令式句柄引用（暴露 `resize()`） | `Ref<WatermarkHandle>` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'content'>` | - |
+
+### WatermarkHandle（`actionsRef`）
+
+| 方法 | 说明 |
+| --- | --- |
+| `resize()` | 重新绘制水印 Canvas 瓦片并刷新覆盖层背景图 |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：命令式 `resize()` 通过 `actionsRef`（`WatermarkHandle`）暴露，保持 `ref` 指向根 DOM 容器。
+- **不迁移的 Vue 专用 API**：无 `// internal` 内部属性。

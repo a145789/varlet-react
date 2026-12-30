@@ -32,6 +32,8 @@
 | `value` | 受控选中值 | `string \| number` | - |
 | `defaultValue` | 非受控初始选中值 | `string \| number` | - |
 | `onValueChange` | 选中值变化回调 | `(value: string \| number) => void` | - |
+| `options` | 数据驱动的单选选项列表（`RadioGroupOption[]`） | `readonly RadioGroupOption[]` | - |
+| `ariaLabel` | 应用于单选组的无障碍标签（`aria-label`） | `string` | - |
 | `direction` | 排列方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `color` | 语义颜色（传递给子项） | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
 | `size` | 尺寸（传递给子项） | `'small' \| 'normal' \| 'large'` | `'normal'` |
@@ -41,6 +43,15 @@
 | `className` | 自定义类名 | `string` | - |
 | `children` | `Radio` 子元素 | `ReactNode` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
+
+### RadioGroupOption
+
+| 字段 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `label` | 选项显示文案 | `ReactNode` | - |
+| `value` | 选项唯一值 | `string` | - |
+| `disabled` | 是否单独禁用该选项 | `boolean` | `false` |
 
 ### Radio Props
 
@@ -51,7 +62,16 @@
 | `size` | 单选框尺寸（覆盖组配置） | `'small' \| 'normal' \| 'large'` | `'normal'` |
 | `disabled` | 是否禁用 | `boolean` | `false` |
 | `readOnly` | 是否只读 | `boolean` | `false` |
+| `id` | 原生元素 id | `string` | - |
+| `aria-label` | 无可见标签时的无障碍标签 | `string` | - |
+| `aria-labelledby` | 关联标签元素 id | `string` | - |
 | `children` | 标签内容 | `ReactNode` | - |
 | `className` | 根元素自定义类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ root?, control?, indicator?, label? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：`RadioGroup` 受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；表单校验规则 `rules` 收敛至 `Form` / `Field`；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `checkedValue` / `uncheckedValue` 自定义映射、`labelKey` / `valueKey`、`iconSize` 及 `readonly` 小写别名（统一为 `readOnly`）。

@@ -18,9 +18,9 @@ A multi-column wheel picker supporting pointer drag, mouse wheel, click selectio
 | `columnsCount` | Max visible column depth | `number` | - |
 | `value` | Controlled selected values | `PickerValue[]` | - |
 | `defaultValue` | Initial uncontrolled values | `PickerValue[]` | - |
-| `onValueChange` | Change callback | `(values, indexes) => void` | - |
-| `onConfirm` | Confirm button callback | `(values, indexes) => void` | - |
-| `onCancel` | Cancel button callback | `(values, indexes) => void` | - |
+| `onValueChange` | Change callback | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
+| `onConfirm` | Confirm button callback | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
+| `onCancel` | Cancel button callback | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
 | `title` | Toolbar title | `ReactNode` | locale `pickerTitle` |
 | `confirmButtonText` | Confirm button label | `ReactNode` | locale |
 | `cancelButtonText` | Cancel button label | `ReactNode` | locale |
@@ -29,10 +29,25 @@ A multi-column wheel picker supporting pointer drag, mouse wheel, click selectio
 | `toolbar` | Show toolbar | `boolean` | `true` |
 | `optionHeight` | Row height in px | `number` | `44` |
 | `visibleOptionCount` | Visible rows count | `number` | `5` |
+| `elevation` | Elevation shadow level | `boolean \| number \| string` | - |
+| `className` | Custom class name on root element | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, toolbar?, columns?, option? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'title' \| 'className' \| 'children'>` | - |
 
 ### Imperative API
 
 | Method | Description | Return Type |
 | --- | --- | --- |
-| `picker.open(options)` | Open bottom-sheet picker | `Promise<PickerResult>` |
+| `picker.open(options \| columns)` | Open bottom-sheet picker (accepts `PickerOptions` or direct columns array shorthand) | `Promise<PickerResult>` |
 | `picker.close()` | Close active picker | `void` |
+| `picker.setDefaultOptions(options)` | Merge default options for subsequent `picker.open()` calls | `void` |
+| `picker.resetDefaultOptions()` | Reset default options back to library defaults | `void` |
+
+`PickerResult` resolves to `{ state: 'confirm' | 'cancel' | 'close', values, indexes, options }`.
+
+## Differences from Vue Varlet
+
+- **Imperative API**: lowercase `picker.open()` accepts either `PickerOptions` or a columns array shorthand and resolves with `{ state, values, indexes, options }`; adds `setDefaultOptions` / `resetDefaultOptions`.
+- **Controlled callbacks**: `onValueChange`, `onConfirm`, and `onCancel` all receive `(values, indexes, options)`.
+- **Omitted Vue-only APIs**: `teleport`, `dynamic`, `textKey`/`valueKey`/`childrenKey` (use `text`/`value`/`children`), and Vue `// internal` popup flags.

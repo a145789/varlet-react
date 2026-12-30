@@ -19,8 +19,17 @@ A native Pointer Events pull-to-refresh container using GPU `translate3d`, built
 | `headHeight` | Header indicator height in px | `number` | `56` |
 | `pullDistance` | Pull threshold in px (defaults to `headHeight`) | `number` | `headHeight` |
 | `successDuration` | Duration in ms to show `successText` | `number` | `500` |
+| `animationDuration` | Reset/snap transition duration (ms number or CSS string) | `number \| string` | `300` |
+| `target` | Scroll container target (selector, element, or getter) | `PullRefreshTarget` | Nearest scrollable ancestor |
 | `pullingText` | Text shown while pulling below threshold | `ReactNode` | `'Pull down to refresh'` |
 | `loosingText` | Text shown when past threshold | `ReactNode` | `'Release to refresh'` |
 | `loadingText` | Text shown while refreshing | `ReactNode` | `'Refreshing...'` |
 | `successText` | Text shown briefly after refreshing completes | `ReactNode` | `'Refreshed'` |
+| `className` | Custom root class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+
+## Differences from Vue Varlet
+
+- **Controlled refreshing state**: uses `refreshing` instead of Vue `v-model`; text props replace Vue's raw color/icon-size override props.
+- **Target API**: accepts CSS selector, `HTMLElement`, or getter function via `target?: PullRefreshTarget`.

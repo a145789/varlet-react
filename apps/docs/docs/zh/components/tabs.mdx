@@ -45,14 +45,38 @@
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `value` | 受控当前激活选项卡值 | `string \| number \| null` | - |
-| `defaultValue` | 非受控默认激活选项卡值 | `string \| number \| null` | - |
-| `onValueChange` | 激活选项卡变化回调 | `(value: string \| number \| null) => void` | - |
-| `orientation` | 排列方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `value` | 受控当前激活选项卡值 | `TabsValue` | - |
+| `defaultValue` | 非受控默认激活选项卡值 | `TabsValue` | `0` |
+| `onValueChange` | 激活选项卡变化回调 | `(value: TabsValue) => void` | - |
+| `onTabClick` | 点击可用选项卡时触发（即使已激活） | `(value: TabsValue, event: MouseEvent<HTMLElement>) => void` | - |
+| `orientation` | 选项卡列表排列方向（对应 Vue `layoutDirection`） | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `itemDirection` | 单个选项卡内图标与文案的排列方向（未传时随 `variant` 默认） | `'horizontal' \| 'vertical'` | 随变体 |
 | `variant` | MD3 视觉变体 | `'primary' \| 'secondary'` | `'primary'` |
 | `color` | 语义颜色 | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
 | `indicatorPosition` | 指示条位置（`'reverse'` 翻转至顶部或左侧） | `'normal' \| 'reverse'` | `'normal'` |
 | `indicatorVariant` | 指示条宽度风格（可被 `Tabs.Indicator` 的 `short` 覆盖） | `'full' \| 'short'` | `'full'` |
+| `sticky` | 是否通过 `<Sticky>` 启用吸顶 | `boolean` | `false` |
+| `stickyCssMode` | `sticky` 模式下是否使用原生 CSS `position: sticky` | `boolean` | `false` |
+| `stickyZIndex` | 吸顶时的 `z-index` | `number \| string` | `10` |
+| `offsetTop` | 吸顶时距离顶部的偏移量 | `number \| string` | `0` |
+| `fixedBottom` | 是否固定在视口底部 | `boolean` | `false` |
+| `safeArea` | 是否添加底部安全区域内边距 | `boolean` | `false` |
+| `elevation` | 阴影层级（`true` 映射为 `4`） | `boolean \| number \| string` | `false` |
+| `scrollable` | 标签栏滚动策略 | `'auto' \| 'always'` | `'auto'` |
+| `canSwipe` | 是否允许在 `<Tabs.Panel>` 上左右滑动切换选项卡 | `boolean` | `false` |
+| `animated` | 滑动切换或回弹时是否启用过渡动画 | `boolean` | `true` |
+| `loop` | 滑动切换时是否循环首尾选项卡 | `boolean` | `false` |
+| `actionsRef` | 命令式句柄引用（暴露 `resize()` 与 `resizeSticky()`） | `Ref<TabsHandle>` | - |
+| `className` | 自定义类名 | `string` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
+
+### TabsHandle（`actionsRef`）
+
+| 方法 | 说明 |
+| --- | --- |
+| `resize()` | 重新计算激活指示条位置并将当前选项卡滚动至可视区域 |
+| `resizeSticky()` | 在启用 `sticky` 时重新计算吸顶定位 |
 
 ### Tabs.Indicator Props
 
@@ -61,6 +85,7 @@
 | `short` | 是否渲染紧凑胶囊短指示条（未传时继承 `Tabs.Root` 的 `indicatorVariant`） | `boolean` | - |
 | `className` | 自定义类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLSpanElement>` | - |
+| `...rest` | 其余原生 `<span>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLSpanElement>, 'className'>` | - |
 
 ### Tabs.List Props
 
@@ -68,20 +93,37 @@
 | --- | --- | --- | --- |
 | `activateOnFocus` | 聚焦时是否自动激活选项卡 | `boolean` | `false` |
 | `loopFocus` | 键盘导航时是否循环聚焦 | `boolean` | `true` |
+| `className` | 自定义类名 | `string` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
 
 ### Tabs.Tab Props
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `value` | 选项卡唯一标识 | `string \| number \| null` | - |
+| `value` | 选项卡唯一标识 | `TabsValue` | - |
 | `disabled` | 是否禁用 | `boolean` | `false` |
 | `icon` | 图标插槽 | `ReactNode` | - |
 | `children` | 标签文案或节点 | `ReactNode` | - |
+| `className` | 自定义类名 | `string` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
 
 ### Tabs.Panel Props
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `value` | 对应的选项卡标识 | `string \| number \| null` | - |
+| `value` | 对应的选项卡标识 | `TabsValue` | - |
 | `keepMounted` | 未激活时是否保留 DOM | `boolean` | `false` |
+| `canSwipe` | 覆盖 `Tabs.Root` 的 `canSwipe` | `boolean` | - |
+| `animated` | 覆盖 `Tabs.Root` 的 `animated` | `boolean` | - |
+| `loop` | 覆盖 `Tabs.Root` 的 `loop` | `boolean` | - |
 | `children` | 面板内容 | `ReactNode` | - |
+| `className` | 自定义类名 | `string` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：采用 Base UI 命名空间风格（`Tabs.Root / List / Tab / Indicator / Panel`），将 Vue `var-tabs` / `var-tab` / `var-tabs-items` / `var-tab-item` 统一整合；受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `active`）；布局方向使用 `orientation`（替代 `layoutDirection`）；命令式 `resize` / `resizeSticky` 通过 `actionsRef`（`TabsHandle`）暴露。
+- **不迁移的 Vue 专用 API**：不提供 `activeColor` / `inactiveColor` / `indicatorColor` 等碎片化颜色 props、`reverseIndicator` 旧命名（统一为 `indicatorPosition="reverse"`）及 `// internal` 内部属性。

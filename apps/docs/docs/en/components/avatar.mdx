@@ -41,6 +41,7 @@ Group avatars with `<AvatarGroup>` to share `size`, overlap with `offset`, cap v
 | `size` | Avatar size preset or pixel number | `'mini' \| 'small' \| 'normal' \| 'large' \| number` | `'normal'` |
 | `round` | Use circular shape | `boolean` | `true` |
 | `fit` | CSS `object-fit` mode | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'cover'` |
+| `lazy` | Defer loading image `src` until entering viewport via `IntersectionObserver` | `boolean` | `false` |
 | `bordered` | Render a border ring | `boolean` | `false` |
 | `hoverable` | Scale up and show pointer cursor on hover | `boolean` | `false` |
 | `borderColor` | Custom border color | `string` | - |
@@ -51,6 +52,7 @@ Group avatars with `<AvatarGroup>` to share `size`, overlap with `offset`, cap v
 | `children` | Text or custom content | `ReactNode` | - |
 | `className` | Custom root class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'color' \| 'onError' \| 'onLoad'>` | - |
 
 ### AvatarGroup Props
 
@@ -63,3 +65,9 @@ Group avatars with `<AvatarGroup>` to share `size`, overlap with `offset`, cap v
 | `children` | List of `Avatar` elements | `ReactNode` | - |
 | `className` | Custom root class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+
+## Differences from Vue Varlet
+
+- **Lazy loading & fallback**: built-in `IntersectionObserver`-based `lazy` loading and explicit `fallback` prop; `AvatarGroup` adds `max` overflow counter (`+N`).
+- **Omitted Vue-only APIs**: `loading` / `error` placeholder image URLs (use `fallback` `ReactNode`) and `v-lazy` directive config props.

@@ -24,14 +24,37 @@
 | `top` | 顶部偏移量 | `number \| string` | `0` |
 | `opacity` | 根节点透明度（不传时可见为 `1`、隐藏为 `0`） | `number` | `0` |
 | `transitionDuration` | 根节点过渡时长（ms） | `number` | - |
+| `className` | 根容器自定义类名 | `string` | - |
+| `style` | 根容器内联样式 | `CSSProperties` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'style' \| 'color'>` | - |
+
+### LoadingBarConfig（`setConfig` / `setDefaultOptions`）
+
+| 字段 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `color` | 正常状态颜色 | `string` | - |
+| `errorColor` | 错误状态颜色 | `string` | - |
+| `height` | 进度条高度 | `number \| string` | `3` |
+| `top` | 顶部偏移量 | `number \| string` | `0` |
+| `finishDelay` | `loadingBar.finish()` 完成前的延迟时长（ms） | `number` | `0` |
+| `opacity` | 根节点透明度 | `number` | - |
+| `transitionDuration` | 根节点过渡时长（ms） | `number` | - |
 
 ### 命令式 API
 
 | 方法 | 说明 |
 | --- | --- |
 | `loadingBar.start()` | 显示加载条并渐进递增至 95% |
-| `loadingBar.finish()` | 推进至 100% 后淡出 |
+| `loadingBar.finish()` | 根据 `finishDelay` 推进至 100% 后淡出 |
 | `loadingBar.error()` | 切换至 `errorColor` 并推进至 100% 后淡出 |
 | `loadingBar.clear()` | 立即隐藏并重置进度为 `0` |
-| `loadingBar.setConfig(config)` | 更新默认 `color`、`errorColor`、`height`、`top` |
+| `loadingBar.setConfig(config)` | 更新默认配置 |
 | `loadingBar.resetConfig()` | 重置默认配置 |
+| `loadingBar.setDefaultOptions(options)` | `setConfig` 别名，对齐 Vue Varlet 命令式 API |
+| `loadingBar.resetDefaultOptions()` | `resetConfig` 别名，对齐 Vue Varlet 命令式 API |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：命令式入口为小写 `loadingBar`；`setConfig` / `resetConfig` 与 `setDefaultOptions` / `resetDefaultOptions` 均可用；支持声明式 `<LoadingBar />`。
+- **不迁移的 Vue 专用 API**：不提供 `type` 渐变色模式切换及 `// internal` 内部属性。

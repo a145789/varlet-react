@@ -49,6 +49,17 @@
 | `onOpenChange` | 展开状态变化回调 | `(open: boolean) => void` | - |
 | `className` | 自定义弹出容器类名 | `string` | - |
 | `classNames` | 插槽类名覆盖 | `{ popup?, option? }` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传至弹出容器 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
+
+### MenuSelectOptionItem
+
+| 字段 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `label` | 选项标签 | `ReactNode` | - |
+| `value` | 选项值（默认回退为字符串/数字 `label`） | `MenuSelectValue` | - |
+| `disabled` | 是否禁用 | `boolean` | `false` |
+| `icon` | 前置图标 | `ReactNode` | - |
+| `children` | 嵌套子菜单项（支持级联子菜单） | `readonly MenuSelectOptionItem[]` | - |
 
 ### MenuOption Props
 
@@ -59,4 +70,11 @@
 | `icon` | 前置图标插槽 | `ReactNode` | - |
 | `disabled` | 是否禁用该选项 | `boolean` | `false` |
 | `className` | 自定义选项类名 | `string` | - |
+| `children` | 自定义选项内容 | `ReactNode` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'children'>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；展开态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；选项支持强类型 `MenuSelectOptionItem`（含级联 `children`）；`classNames` 替代 `*Class`。
+- **不迁移的 Vue 专用 API**：不提供 `labelKey` / `valueKey`、`teleport` 及 `// internal` 内部属性。

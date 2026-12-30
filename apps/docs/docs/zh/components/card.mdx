@@ -48,12 +48,24 @@
 | `layout` | 内容排列方向 | `'column' \| 'row'` | `'column'` |
 | `extra` | 操作区域插槽 | `ReactNode` | - |
 | `ripple` | 是否启用水波纹效果 | `boolean` | `false` |
+| `hoverable` | 是否启用悬停浮层效果，或传 `{ disabled?, color? }` 配置 | `boolean \| CardHoverable` | `false` |
+| `floating` | 受控全屏浮动展开状态 | `boolean` | - |
+| `defaultFloating` | 非受控初始浮动状态 | `boolean` | `false` |
+| `onFloatingChange` | 浮动展开状态变化回调 | `(floating: boolean) => void` | - |
+| `floatingDuration` | 浮动层过渡时长（ms） | `number` | `250` |
+| `floatingContent` | 浮动展开时渲染的附加内容 | `ReactNode` | - |
 | `elevation` | 阴影层级（`0`–`24`），`elevated` 默认为 `1` | `boolean \| number` | - |
 | `children` | 子元素 | `ReactNode` | - |
 | `className` | 根节点自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?: string; image?: string; container?: string; title?: string; subtitle?: string; description?: string; extra?: string }` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, image?, container?, title?, subtitle?, description?, extra?, floatingOverlay?, floatingContent?, closeButton? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'className'>` | - |
 
 ### 复合子组件
 
 `Card.Header`、`Card.Body`、`Card.Footer` 均支持标准 `HTMLAttributes<HTMLDivElement>` 与 React 19 原生 `ref`。
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：浮动全屏态改为 `floating` / `defaultFloating` / `onFloatingChange`；额外支持复合子组件 `Card.Header / Body / Footer`；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `outline` 旧别名（统一为 `variant="outlined"`）、`imageClass` / `titleClass` 等碎片化类名以及 `// internal` 内部属性。

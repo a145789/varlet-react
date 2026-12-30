@@ -16,11 +16,15 @@ Material Design 3 Floating Action Button. Works as a standalone primary action b
 | `open` | Controlled open state | `boolean` | - |
 | `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
 | `onOpenChange` | Fired when open state changes | `(open: boolean) => void` | - |
+| `visible` | Control FAB button visibility independently from speed-dial `open` | `boolean` | `true` |
+| `drag` | Enable dragging on FAB or pass `Drag` config (`direction`, `attraction`, `boundary`) | `FabDrag` | `false` |
 | `color` | Semantic color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
 | `position` | Corner anchor position when `fixed` is `true` | `'left-top' \| 'right-top' \| 'left-bottom' \| 'right-bottom'` | `'right-bottom'` |
 | `direction` | Action stack expansion direction | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |
 | `trigger` | Expansion trigger mode | `'click' \| 'hover'` | `'click'` |
 | `fixed` | Use `position: fixed` | `boolean` | `true` |
+| `top` / `bottom` / `left` / `right` | Custom CSS offsets overriding corner position | `number \| string` | - |
+| `zIndex` | Custom CSS `z-index` | `number \| string` | - |
 | `disabled` | Disable interaction | `boolean` | `false` |
 | `inactiveIcon` | Icon shown while collapsed | `ReactNode` | Inline `+` SVG |
 | `activeIcon` | Icon shown while expanded | `ReactNode` | Inline `×` SVG |
@@ -31,3 +35,9 @@ Material Design 3 Floating Action Button. Works as a standalone primary action b
 | `className` | Custom root class name | `string` | - |
 | `classNames` | Slot class overrides | `{ root?: string; trigger?: string; actions?: string }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'color' \| 'onClick'>` | - |
+
+## Differences from Vue Varlet
+
+- **Controlled API**: uses `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:active`; `visible` replaces Vue `show` so visibility and speed-dial expansion stay orthogonal.
+- **Icons & drag**: `inactiveIcon` / `activeIcon` accept `ReactNode` (inline SVG defaults); `drag` wraps `<Drag />` configuration cleanly.

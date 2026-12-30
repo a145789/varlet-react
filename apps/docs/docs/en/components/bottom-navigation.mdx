@@ -39,7 +39,11 @@ Customize active colors using `className` with `data-[active]`, toggle top borde
 | `value` | Controlled active item value | `string \| number` | - |
 | `defaultValue` | Initial uncontrolled active value | `string \| number` | - |
 | `onValueChange` | Active item change callback | `(value: string \| number) => void` | - |
+| `beforeChange` | Guard before switching active items; return `false` to cancel | `(nextValue: BottomNavigationValue) => boolean \| void \| Promise<boolean \| void>` | - |
+| `variant` | Enable MD3 active indicator pill variant (`66px` height) | `boolean` | `false` |
+| `animated` | Enable transition animations when switching active items | `boolean` | `true` |
 | `fixed` | Fixed positioning at the bottom | `boolean` | `false` |
+| `placeholder` | Render spacer matching bar height when `fixed` is `true` | `boolean` | `false` |
 | `border` | Show top border | `boolean` | `false` |
 | `safeArea` | Add bottom safe-area inset padding | `boolean` | `false` |
 | `elevation` | Shadow level (`true` maps to level `3`) | `boolean \| number` | `false` |
@@ -48,6 +52,7 @@ Customize active colors using `className` with `data-[active]`, toggle top borde
 | `children` | `BottomNavigation.Item` elements | `ReactNode` | - |
 | `className` | Custom root class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLElement>` | `Omit<HTMLAttributes<HTMLElement>, 'className' \| 'defaultValue' \| 'onChange'>` | - |
 
 ### BottomNavigation.Item Props
 
@@ -61,3 +66,9 @@ Customize active colors using `className` with `data-[active]`, toggle top borde
 | `children` | Custom item content | `ReactNode` | - |
 | `className` | Custom item class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' \| 'className' \| 'children' \| 'disabled'>` | - |
+
+## Differences from Vue Varlet
+
+- **Namespace API**: uses `BottomNavigation.Root` and `BottomNavigation.Item` with `value` / `defaultValue` / `onValueChange` instead of Vue `v-model:active`.
+- **Slots & styling**: `icon`, `label`, `badge`, and `fab` accept `ReactNode`; active styling uses `data-[active]` / `variant` instead of Vue `activeColor` / `inactiveColor` props.

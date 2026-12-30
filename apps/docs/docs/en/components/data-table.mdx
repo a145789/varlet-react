@@ -34,13 +34,25 @@ Display a translucent loading overlay, custom empty state content, density prese
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| `columns` | Column configuration list | `readonly DataTableColumn<T>[]` | - |
+| `columns` | Column configuration list (field, grouped header, selection, or expand columns) | `readonly DataTableColumn<T>[]` | - |
 | `data` | Row records | `readonly T[]` | - |
-| `rowKey` | Field name or getter for unique row keys | `string \| ((row: T, index: number) => string \| number)` | `'id'` |
-| `selectable` | Show checkbox selection column | `boolean` | `false` |
+| `rowKey` | Field name or getter for unique row keys | `(keyof T & string) \| ((row: T, index: number) => string \| number)` | `'id'` |
+| `rowProps` | Extra HTML attributes for each body `<tr>` | `DataTableRowProps<T>` | - |
+| `rowClass` | Extra class name (or resolver) for each body `<tr>` | `DataTableRowClass<T>` | - |
+| `selectable` | Prepend checkbox selection column when no `type: 'selection'` column is defined | `boolean` | `false` |
 | `selectedRowKeys` | Controlled selected row keys | `readonly (string \| number)[]` | - |
 | `defaultSelectedRowKeys` | Initial uncontrolled selection | `readonly (string \| number)[]` | `[]` |
 | `onSelectedRowKeysChange` | Fired when selection changes | `(keys: (string \| number)[], rows: T[]) => void` | - |
+| `expandedRowKeys` | Controlled expanded row keys for `type: 'expand'` columns | `readonly (string \| number)[]` | - |
+| `defaultExpandedRowKeys` | Initial uncontrolled expanded row keys | `readonly (string \| number)[]` | `[]` |
+| `onExpandedRowKeysChange` | Fired when expanded rows change | `(keys: (string \| number)[]) => void` | - |
+| `tree` | Enable hierarchical tree row rendering using `childrenKey` | `boolean` | `false` |
+| `cascade` | Enable parent-child cascading selection in tree mode | `boolean` | `true` |
+| `childrenKey` | Row property name storing nested child rows | `string` | `'children'` |
+| `expandedTreeRowKeys` | Controlled expanded tree node keys | `readonly (string \| number)[]` | - |
+| `defaultExpandedTreeRowKeys` | Initial uncontrolled expanded tree node keys | `readonly (string \| number)[]` | `[]` |
+| `onExpandedTreeRowKeysChange` | Fired when expanded tree row keys change | `(keys: (string \| number)[]) => void` | - |
+| `summary` | Render one or more summary rows inside `<tfoot>` | `DataTableSummary<T>` | - |
 | `sort` | Controlled sort state | `DataTableSortState \| null` | - |
 | `defaultSort` | Initial uncontrolled sort state | `DataTableSortState \| null` | `null` |
 | `onSortChange` | Fired when primary sorting changes | `(sort: DataTableSortState \| null) => void` | - |
@@ -49,16 +61,70 @@ Display a translucent loading overlay, custom empty state content, density prese
 | `onSortersChange` | Fired when active sorters change | `(sorters: DataTableSortState[]) => void` | - |
 | `sortMode` | Single or multi-column sorting mode | `'single' \| 'multiple'` | `'single'` |
 | `tableLayout` | CSS table layout algorithm | `'auto' \| 'fixed'` | `'auto'` |
-| `remote` | Disable client-side sorting | `boolean` | `false` |
+| `remote` | Disable client-side sorting and pagination slicing | `boolean` | `false` |
 | `fixedHeader` | Stick header row while scrolling | `boolean` | `false` |
-| `height` | Max height of scroll wrapper | `string \| number` | - |
+| `height` | Fixed/max height of scroll wrapper | `string \| number` | - |
+| `maxHeight` | Max height of scroll wrapper (takes precedence over `height`) | `string \| number` | - |
+| `scrollX` | Minimum `<table>` width for horizontal scrolling | `string \| number` | - |
+| `surface` | Optional MD3 surface preset | `'low'` | - |
+| `plain` | Transparent, borderless flat table without default elevation | `boolean` | `false` |
 | `loading` | Show loading overlay | `boolean` | `false` |
 | `emptyText` | Custom empty state (defaults to `useLocale().dataTableEmptyText`) | `ReactNode` | - |
-| `bordered` | Show table and cell borders | `boolean` | `false` |
+| `bordered` | Show outer container border | `boolean` | `false` |
+| `cellBordered` | Show vertical borders between cells | `boolean` | `false` |
 | `striped` | Alternating row shading | `boolean` | `false` |
 | `hoverable` | Highlight rows on hover | `boolean` | `true` |
 | `size` | Density preset | `'small' \| 'normal' \| 'large'` | `'normal'` |
 | `elevation` | Elevation shadow level | `boolean \| number` | `true` |
-| `pagination` | Footer pagination slot | `ReactNode` | - |
+| `pagination` | Built-in pagination (`true` or config) or custom footer `ReactNode` | `boolean \| DataTablePaginationConfig \| ReactNode` | - |
+| `page` | Controlled current page (1-based) | `number` | - |
+| `defaultPage` | Initial uncontrolled page | `number` | `1` |
+| `onPageChange` | Fired when page changes | `(page: number) => void` | - |
+| `pageSize` | Controlled rows per page | `number` | - |
+| `defaultPageSize` | Initial uncontrolled page size | `number` | `10` |
+| `onPageSizeChange` | Fired when page size changes | `(pageSize: number) => void` | - |
+| `total` | Total record count for `remote` pagination | `number` | - |
 | `onRowClick` | Fired when clicking a row | `(row: T, index: number) => void` | - |
-| `classNames` | Slot-level class overrides | `DataTableClassNames` | - |
+| `className` | Custom class name on root container | `string` | - |
+| `classNames` | Slot-level class overrides (`root`, `wrapper`, `table`, `header`, `body`, `footer`, `row`, `cell`, `expandRow`, `empty`, `loading`, `pagination`) | `DataTableClassNames` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'children'>` | - |
+
+### Column Configuration (`DataTableColumn<T>`)
+
+Union of `DataTableFieldColumn<T>`, `DataTableSelectionColumn<T>` (`type: 'selection'`), and `DataTableExpandColumn<T>` (`type: 'expand'`). All share `DataTableBaseColumn<T>`:
+
+| Field | Description | Type | Default |
+| --- | --- | --- | --- |
+| `width` / `minWidth` / `maxWidth` | Column sizing (numbers treated as `px`) | `string \| number` | - |
+| `align` / `titleAlign` | Body and header horizontal alignment | `'left' \| 'center' \| 'right'` | `'left'` |
+| `titleColSpan` | Header column span for leaf header cells | `number` | `1` |
+| `fixed` | Pin column horizontally during scroll | `'left' \| 'right'` | - |
+| `resizable` | Enable pointer drag resizing handle on header edge | `boolean` | `false` |
+| `colSpan` / `rowSpan` | Body cell spans (static number or resolver) | `DataTableCellSpan<T>` | `1` |
+| `cellProps` | Extra attributes for body `<td>` cells | `DataTableColumnCellProps<T>` | - |
+| `title` / `key` / `dataIndex` | Header label, column key, and field name (field columns) | `ReactNode` / `string` | - |
+| `children` | Nested child columns for multi-level grouped headers | `readonly DataTableColumn<T>[]` | - |
+| `sortable` | Enable sorting or pass custom comparator | `boolean \| ((a: T, b: T) => number)` | `false` |
+| `render` | Custom body cell renderer | `(value: unknown, record: T, index: number) => ReactNode` | - |
+| `multiple` / `selectable` | Multi-select checkboxes vs radio & selectable predicate (`type: 'selection'`) | `boolean` / `DataTableColumnSelectable<T>` | `true` |
+| `expandable` / `renderExpand` | Expand toggle predicate & expanded panel renderer (`type: 'expand'`) | `(ctx: DataTableRowBaseContext<T>) => ...` | - |
+
+### DataTablePaginationConfig
+
+| Field | Description | Type | Default |
+| --- | --- | --- | --- |
+| `simple` | Compact mobile pagination layout | `boolean` | `false` |
+| `elevation` | Elevation level for the pagination bar | `boolean \| number` | `false` |
+| `disabled` | Disable pagination controls | `boolean` | `false` |
+| `showSizeChanger` | Show page-size selector dropdown | `boolean` | `false` |
+| `showQuickJumper` | Show quick jump-to-page input | `boolean` | `false` |
+| `maxPagerCount` | Max numbered pager buttons | `number` | `5` |
+| `sizeOption` | Page size options | `readonly number[]` | `[10, 20, 50, 100]` |
+| `showTotal` | Total/range formatter | `(total: number, range: readonly [number, number]) => ReactNode` | - |
+
+## Differences from Vue Varlet
+
+- **React-native component**: Vue Varlet does not ship a full `<var-data-table>` (only `<var-table>`); `DataTable` follows React/Ant/Naive column config conventions with MD3 styling and built-in `<Pagination>`.
+- **Controlled state pairs**: uses `selectedRowKeys`/`onSelectedRowKeysChange`, `expandedRowKeys`/`onExpandedRowKeysChange`, `expandedTreeRowKeys`/`onExpandedTreeRowKeysChange`, `sort`/`sorters`, and `page`/`pageSize` instead of Vue `v-model` bindings.
+- **Styling overrides**: uses `classNames` slots, `surface="low"`, `plain`, and `elevation`.

@@ -54,11 +54,15 @@ Setting `disabled` or `readOnly` on `Form` propagates automatically via React 19
 | --- | --- | --- | --- |
 | `disabled` | Disable nested form controls | `boolean` | `false` |
 | `readOnly` | Mark nested form controls read-only | `boolean` | `false` |
+| `scrollToError` | Scroll the first (`'start'`) or last (`'end'`) invalid field into view on failed validation/submit | `'start' \| 'end'` | - |
+| `scrollToErrorOffsetY` | Vertical offset subtracted when scrolling to an invalid field (`px` number or CSS unit) | `number \| string` | `0` |
 | `onSubmit` | Native form submit handler | `FormEventHandler<HTMLFormElement>` | - |
+| `onReset` | Callback fired when the form is reset | `() => void` | - |
 | `onValidationSubmit` | Callback fired after submit validation completes | `(valid: boolean) => void` | - |
 | `className` | Custom class name | `string` | - |
 | `children` | Form content | `ReactNode` | - |
 | `ref` | Native React 19 ref (`FormHandle`) | `Ref<FormHandle>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLFormElement>` | `Omit<HTMLAttributes<HTMLFormElement>, 'onSubmit' \| 'onReset' \| 'children'>` | - |
 
 ### Field Props
 
@@ -70,11 +74,19 @@ Setting `disabled` or `readOnly` on `Form` propagates automatically via React 19
 | `value` | Current value passed to validation rules | `unknown` | - |
 | `rules` | Sync/async rule functions or Standard Schema v1 | `ValidationRule \| readonly ValidationRule[]` | - |
 | `errorMessage` | Externally controlled error message | `ReactNode` | - |
+| `extraMessage` | Secondary helper/extra message rendered alongside or below error message | `ReactNode` | - |
 | `disabled` | Disable field | `boolean` | `false` |
 | `readOnly` | Read-only field | `boolean` | `false` |
 | `required` | Show required indicator | `boolean` | `false` |
 | `onReset` | Callback invoked by `form.reset()` | `() => void` | - |
 | `children` | Control element | `ReactNode` | - |
 | `className` | Root element class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, label?, control?, description?, error? }` | - |
+| `classNames` | Slot class overrides | `{ root?, label?, control?, description?, error?, extraMessage? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'onReset' \| 'children'>` | - |
+
+## Differences from Vue Varlet
+
+- **Field-based validation**: validation `rules` (including Standard Schema v1 support for Zod/Valibot/ArkType) live on `<Field>` inside `<Form>` rather than directly on each input control.
+- **Imperative handle**: `<Form>` exposes `{ validate, reset, resetValidation }` directly via React 19 `ref`.
+- **Omitted Vue-only APIs**: `form.validateField()` / `form.resetValidation(name)` and `scrollToErrorOffsetX`.

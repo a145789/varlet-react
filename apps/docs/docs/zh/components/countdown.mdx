@@ -19,6 +19,9 @@
 | `onChange` | 每帧变化回调 | `(timeData: CountdownTimeData) => void` | - |
 | `onEnd` | 倒计时结束回调 | `() => void` | - |
 | `children` | 自定义渲染函数 | `(timeData: CountdownTimeData) => ReactNode` | - |
+| `className` | 自定义类名 | `string` | - |
+| `ref` | 原生 React 19 ref（暴露 `CountdownHandle`） | `Ref<CountdownHandle>` | - |
+| `...rest` | 其余原生 `<span>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLSpanElement>, 'children' \| 'onChange'>` | - |
 
 ### Ref 方法
 
@@ -27,3 +30,8 @@
 | `start()` | 开始或继续倒计时 |
 | `pause()` | 暂停倒计时 |
 | `reset()` | 重置剩余时间为 `time` |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：自定义展示使用 `children` render prop（替代 Vue 默认作用域插槽）；命令式方法通过 `ref: Ref<CountdownHandle>` 暴露。
+- **不迁移的 Vue 专用 API**：无 `// internal` 内部属性。

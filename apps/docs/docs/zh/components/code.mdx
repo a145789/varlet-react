@@ -15,6 +15,8 @@ MD3 风格代码块展示组件，内置语言徽章、复制按钮（内联 SVG
 | --- | --- | --- | --- |
 | `code` | 代码字符串（也可通过 `children` 传入） | `string` | - |
 | `language` | 语言标识徽章 | `string` | - |
+| `theme` | 传递给 `highlight` 的主题名（覆盖 `HighlighterProvider`） | `string` | - |
+| `highlight` | 自定义语法高亮函数（覆盖 `HighlighterProvider`） | `(code: string, language?: string, theme?: string) => ReactNode` | - |
 | `showLineNumbers` | 是否显示行号 | `boolean` | `false` |
 | `copyable` | 是否显示复制按钮 | `boolean` | `true` |
 | `maxHeight` | 最大滚动高度 | `string \| number` | - |
@@ -22,4 +24,22 @@ MD3 风格代码块展示组件，内置语言徽章、复制按钮（内联 SVG
 | `trim` | 是否去除首尾空白 | `boolean` | `true` |
 | `headerExtra` | 头部右侧附加内容 | `ReactNode` | - |
 | `onCopy` | 点击复制回调 | `(code: string) => void` | - |
-| `classNames` | 插槽自定义类名 | `CodeClassNames` | - |
+| `className` | 根容器自定义类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, header?, language?, copyButton?, pre?, code?, lineNumbers?, lineNumber? }` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'onCopy'>` | - |
+
+### HighlighterProvider Props
+
+通过 `<HighlighterProvider>` 为子树中的所有 `<Code />` 统一注入语法高亮器与默认主题（也可通过 `useHighlighter()` 读取当前上下文）：
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `highlight` | 全局语法高亮函数 | `CodeHighlighter` | - |
+| `theme` | 默认主题名称 | `string` | - |
+| `children` | 子树节点 | `ReactNode` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：采用与库解耦的 `HighlighterProvider` + `highlight` 函数注入语法高亮（兼容 Shiki、Prism、Highlight.js 等任意引擎）；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不强绑定 `highlight.js` 全局注册，也不提供 `// internal` 内部属性。

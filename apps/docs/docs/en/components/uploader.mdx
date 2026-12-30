@@ -41,14 +41,55 @@ Switch between `standard`, `outlined`, and `filled` appearances with `variant`, 
 | `disabled` | Disable interaction (inherits from `Form`) | `boolean` | `false` |
 | `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
 | `preview` | Render file preview thumbnails | `boolean` | `true` |
+| `hideList` | Hide rendered file list while keeping the upload trigger visible | `boolean` | `false` |
+| `preventDefaultPreview` | Prevent opening default image preview overlay on thumbnail click | `boolean` | `false` |
+| `elevation` | Elevation shadow level (`0`–`24`) for `standard` variant (`true` uses level `2`) | `boolean \| number \| string` | `true` |
+| `ripple` | Enable MD3 ripple effect on the upload trigger | `boolean` | `true` |
 | `removable` | Show remove button on tiles | `boolean` | `true` |
 | `dropzone` | Render a drag-and-drop zone trigger | `boolean` | `false` |
 | `capture` | Mobile camera capture hint | `'user' \| 'environment'` | - |
 | `uploadText` | Helper label inside upload trigger | `ReactNode` | - |
+| `onBeforeFilter` | Filter or transform selected files before validation | `(files: UploaderFile[]) => UploaderFile[] \| Promise<UploaderFile[]>` | - |
+| `onBeforeRead` | Hook before appending each file; return `false` to skip | `(file: UploaderFile) => boolean \| void \| Promise<boolean \| void>` | - |
 | `onAfterRead` | Fired after valid files are read | `(files: UploaderFile[]) => void` | - |
 | `onOversize` | Fired for files exceeding `maxSize` | `(file: UploaderFile) => void` | - |
+| `onBeforeRemove` | Hook before removing a file; return `false` to cancel | `(file: UploaderFile, index: number) => boolean \| void \| Promise<boolean \| void>` | - |
 | `onRemove` | Fired when a file is removed | `(file: UploaderFile, index: number) => void` | - |
 | `onClickFile` | Fired when a file preview is clicked | `(file: UploaderFile, index: number) => void` | - |
+| `onPreview` | Fired when a file is previewed | `(file: UploaderFile, index: number) => void` | - |
+| `onClickAction` | Intercept trigger clicks; call `chooseFile()` to open native picker | `(chooseFile: () => void, event: MouseEvent<HTMLElement>) => void` | - |
+| `children` | Custom trigger content | `ReactNode` | - |
 | `className` | Root container class name | `string` | - |
 | `classNames` | Slot class overrides | `{ root?, grid?, item?, thumbnail?, removeButton?, trigger?, status? }` | - |
+| `actionsRef` | Imperative handle ref exposing `closePreview()` | `Ref<UploaderHandle>` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` on the root element | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'children' \| 'defaultValue'>` | - |
+
+### UploaderFile
+
+| Field | Description | Type | Default |
+| --- | --- | --- | --- |
+| `id` | Optional unique identifier (auto-generated for picked files) | `string` | - |
+| `file` | Underlying browser `File` instance | `File` | - |
+| `name` | Display file name | `string` | - |
+| `url` | Preview URL (data URL, object URL, or remote URL) | `string` | - |
+| `cover` | Custom cover image URL for non-image files | `string` | - |
+| `type` | MIME type | `string` | - |
+| `state` | Upload status badge | `'loading' \| 'success' \| 'error'` | - |
+| `progress` | Upload progress percentage (`0` to `100`) | `number` | - |
+| `fit` | CSS `object-fit` mode for thumbnail images | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | - |
+| `message` | Status message shown beside status icon | `string` | - |
+
+### UploaderHandle (`actionsRef`)
+
+| Method | Description | Type |
+| --- | --- | --- |
+| `closePreview` | Close any active image preview opened by the uploader | `() => void` |
+
+## Differences from Vue Varlet
+
+- **Controlled value API**: uses `files` / `defaultFiles` / `onFilesChange` instead of Vue `v-model` / `modelValue`.
+- **Imperative handle**: exposes `closePreview()` via `actionsRef?: Ref<UploaderHandle>` so `ref` remains the root `HTMLDivElement`.
+- **Lifecycle hooks**: renamed Vue `beforeFilter`/`beforeRead`/`afterRead`/`beforeRemove` callbacks to React `onBeforeFilter`/`onBeforeRead`/`onAfterRead`/`onBeforeRemove`; `onClickAction` receives `(chooseFile, event)`.
+- **Validation & styling**: `rules` live on `<Form>` / `<Field>`; uses `classNames` and `elevation` instead of Vue `*Class` and pixel overrides.
+- **Omitted Vue-only APIs**: `chooseFile` on ref, `errorMessage` prop on `<Uploader>`, `fullscreen`, and `VarFile` internal `formdata`/`state` helper flags.

@@ -19,6 +19,9 @@ A millisecond-precision countdown timer with customizable format tokens, render 
 | `onChange` | Called on each animation frame | `(timeData: CountdownTimeData) => void` | - |
 | `onEnd` | Called when timer reaches zero | `() => void` | - |
 | `children` | Render prop | `(timeData: CountdownTimeData) => ReactNode` | - |
+| `className` | Custom root `<span>` class name | `string` | - |
+| `ref` | Native React 19 ref exposing `{ start, pause, reset }` | `Ref<CountdownHandle>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLSpanElement>` | `Omit<HTMLAttributes<HTMLSpanElement>, 'children' \| 'onChange'>` | - |
 
 ### Imperative Ref Handle
 
@@ -27,3 +30,8 @@ A millisecond-precision countdown timer with customizable format tokens, render 
 | `start()` | Start or resume countdown |
 | `pause()` | Pause countdown |
 | `reset()` | Reset remaining time to `time` |
+
+## Differences from Vue Varlet
+
+- **Render prop**: uses `children(timeData)` render prop instead of Vue scoped default slot.
+- **Imperative ref**: exposes `{ start, pause, reset }` via React 19 `ref?: Ref<CountdownHandle>`.

@@ -36,10 +36,23 @@
 | `type` | 消息类型 | `'default' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'loading'` | `'default'` |
 | `position` | 显示位置 | `'top' \| 'center' \| 'bottom'` | `'bottom'` |
 | `duration` | 自动关闭时长（ms），设为 `0` 不自动关闭 | `number` | `3000` |
+| `progress` | `duration > 0` 时在底部边缘显示倒计时进度条 | `boolean` | `false` |
+| `forbidClick` | 显示期间是否阻止下层元素指针交互（`type="loading"` 默认 `true`） | `boolean` | `false` |
+| `lockScroll` | 显示期间是否锁定页面滚动 | `boolean` | `false` |
+| `loadingType` | `type="loading"` 时透传给 `<Loading />` 的动画类型 | `LoadingType` | - |
+| `loadingSize` | `type="loading"` 时透传给 `<Loading />` 的尺寸 | `LoadingSize` | `'small'` |
+| `loadingRadius` | `type="loading"` 时透传给 `<Loading />` 的半径 | `number \| string` | - |
+| `loadingColor` | `type="loading"` 时透传给 `<Loading />` 的颜色 | `LoadingColor` | `'currentColor'` |
 | `action` | 操作区插槽 | `ReactNode` | - |
 | `elevation` | 阴影等级（`true` 映射为 `4`） | `boolean \| number \| string` | `true` |
 | `vertical` | 是否将操作区置于内容下方纵向排列 | `boolean` | `false` |
+| `onOpened` | 完成打开动画后触发 | `() => void` | - |
+| `onClosed` | 完成关闭动画后触发 | `() => void` | - |
+| `className` | 自定义根节点类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ root?, content?, action? }` | - |
+| `children` | 内容插槽（`content` 未传时生效） | `ReactNode` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
 
 ### 命令式 API
 
@@ -51,4 +64,11 @@
 | `snackbar.warning(options \| string)` | 打开 `warning` 类型消息条 | `{ close: () => void }` |
 | `snackbar.danger(options \| string)` | 打开 `danger` 类型消息条 | `{ close: () => void }` |
 | `snackbar.loading(options \| string)` | 打开 `loading` 类型消息条 | `{ close: () => void }` |
-| `snackbar.clear()` | 清空所有活动消息条 | `void` |
+| `snackbar.clear()` | 清空当前活动消息条 | `void` |
+| `snackbar.setDefaultOptions(options)` | 合并后续命令式调用的默认配置 | `void` |
+| `snackbar.resetDefaultOptions()` | 重置默认配置为库默认值 | `void` |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：显示状态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；命令式入口为小写 `snackbar.open()` 及 `info`/`success`/`warning`/`danger`/`loading`；错误语义色统一为 `danger`（替代 `error`）；`classNames` 替代 `*Class`。
+- **不迁移的 Vue 专用 API**：不提供 `allowMultiple` 全局多实例堆叠队列配置、`teleport`、`contentClass` 等碎片化类名 props 及 `// internal` 内部属性。

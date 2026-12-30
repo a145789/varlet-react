@@ -28,16 +28,23 @@
 | `onValueChange` | 评分变化回调 | `(value: number) => void` | - |
 | `half` | 是否允许半星 | `boolean` | `false` |
 | `clearable` | 再次点击当前分值是否清零 | `boolean` | `false` |
-| `color` | 选中图标颜色（语义色或任意 CSS 颜色） | `RateColor` | `'warning'` |
+| `color` | 选中图标颜色（语义色或任意 CSS 颜色） | `RateColor` | `'primary'` |
 | `emptyColor` | 未选中图标颜色 | `string` | - |
 | `disabledColor` | 禁用时所有图标的颜色 | `string` | - |
 | `size` | 图标尺寸 | `number \| string` | `24` |
 | `gap` | 图标间距 | `number \| string` | `4` |
 | `icon` | 自定义选中图标 | `ReactNode` | - |
 | `emptyIcon` | 自定义未选中图标 | `ReactNode` | - |
+| `halfIcon` | 自定义半星图标（省略时自动裁剪 `icon` 叠加展示） | `ReactNode` | - |
 | `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
 | `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
 | `aria-label` | 无障碍标签 | `string` | `'Rate'` |
 | `className` | 根元素自定义类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ root?, item?, icon? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；表单校验规则 `rules` 统一收敛到 `Form` / `Field`；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `readonly` 小写别名（统一为 `readOnly`）及 `// internal` 内部属性。

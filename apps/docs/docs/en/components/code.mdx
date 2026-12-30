@@ -15,6 +15,8 @@ An MD3 code block display featuring a language badge, copy-to-clipboard button w
 | --- | --- | --- | --- |
 | `code` | Source code string (falls back to `children`) | `string` | - |
 | `language` | Language badge label | `string` | - |
+| `theme` | Syntax highlighting theme name passed to `highlight` (overrides `<HighlighterProvider>`) | `string` | - |
+| `highlight` | Custom syntax highlighter function (overrides `<HighlighterProvider>`) | `CodeHighlighter` (`(code: string, language?: string, theme?: string) => ReactNode`) | - |
 | `showLineNumbers` | Display line numbers | `boolean` | `false` |
 | `copyable` | Show copy button | `boolean` | `true` |
 | `maxHeight` | Max height of scroll area | `string \| number` | - |
@@ -22,4 +24,23 @@ An MD3 code block display featuring a language badge, copy-to-clipboard button w
 | `trim` | Trim leading/trailing whitespace | `boolean` | `true` |
 | `headerExtra` | Extra content in header bar | `ReactNode` | - |
 | `onCopy` | Fired after copy button click | `(code: string) => void` | - |
-| `classNames` | Slot-level class overrides | `CodeClassNames` | - |
+| `className` | Custom root class name | `string` | - |
+| `classNames` | Slot-level class overrides (`root`, `header`, `language`, `copyButton`, `pre`, `code`, `lineNumbers`, `lineNumber`) | `CodeClassNames` | - |
+| `children` | Alternative plain code string | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'onCopy'>` | - |
+
+### HighlighterProvider Props
+
+Provide a shared syntax highlighter (e.g. Shiki or Prism) via React Context using `<HighlighterProvider>` and read it with `useHighlighter()`:
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `highlight` | Custom highlighter function for descendant `<Code />` components | `CodeHighlighter` | - |
+| `theme` | Default theme name passed to `highlight` | `string` | - |
+| `children` | Descendant elements | `ReactNode` | - |
+
+## Differences from Vue Varlet
+
+- **Pluggable highlighting**: zero-bundle-weight core with `highlight` prop and `<HighlighterProvider>` / `useHighlighter()` instead of bundling `highlight.js` directly.
+- **Extra features**: built-in language badge, copy button with inline SVGs, line numbers, `maxHeight`, and `wordWrap`.

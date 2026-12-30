@@ -24,16 +24,35 @@
 | `closeable` | 是否显示右上角关闭按钮 | `boolean` | `false` |
 | `closeOnClickOverlay` | 点击背景关闭 | `boolean` | `true` |
 | `closeOnKeyEscape` | 按 `Escape` 键关闭 | `boolean` | `true` |
+| `imagePreventDefault` | 阻止预览图片的默认浏览器行为（右键菜单、拖拽、长按呼出菜单） | `boolean` | `false` |
 | `lockScroll` | 是否锁定背景滚动 | `boolean` | `true` |
 | `zIndex` | 遮罩层级 | `number` | `1100` |
 | `onChange` | 切换图片回调 | `(index: number) => void` | - |
+| `onLongPress` | 长按当前图片（约 500ms）触发 | `(index: number) => void` | - |
+| `onOpened` | 完成打开动画后触发 | `() => void` | - |
+| `onClosed` | 完成关闭动画后触发 | `() => void` | - |
+| `onKeyEscape` | 按下 Escape 键时触发 | `() => void` | - |
 | `onClose` | 关闭回调 | `() => void` | - |
-| `classNames` | 插槽自定义类名 | `ImagePreviewClassNames` | - |
+| `className` | 自定义根容器类名 | `string` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, overlay?, track?, image?, indicator?, close? }` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
 
 ### 函数式 API
+
+| 方法 | 说明 | 返回值 |
+| --- | --- | --- |
+| `imagePreview.open(options \| readonly string[])` | 打开图片预览（可直接传 URL 数组作为简写） | `void` |
+| `imagePreview.close()` | 关闭当前图片预览 | `void` |
+| `imagePreview.setDefaultOptions(options)` | 合并后续 `imagePreview.open()` 的默认配置 | `void` |
+| `imagePreview.resetDefaultOptions()` | 重置默认配置为库默认值 | `void` |
 
 ```tsx pure
 imagePreview.open(['https://example.com/1.jpg', 'https://example.com/2.jpg'])
 imagePreview.open({ images, initialIndex: 1, closeable: true })
 imagePreview.close()
 ```
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：显示状态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；命令式入口为小写 `imagePreview.open()` / `imagePreview.close()`；`classNames` 替代 `*Class`。
+- **不迁移的 Vue 专用 API**：不提供 `teleport`、`overlayClass`、`extra` 插槽字符串配置及 `// internal` 内部属性。

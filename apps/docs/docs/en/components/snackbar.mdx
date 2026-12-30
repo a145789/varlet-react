@@ -35,20 +35,41 @@ Shortcut methods are available for `info`, `success`, `warning`, `danger`, and `
 | `content` | Message text or node | `ReactNode` | - |
 | `type` | Snackbar semantic type | `'default' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'loading'` | `'default'` |
 | `position` | Screen placement | `'top' \| 'center' \| 'bottom'` | `'bottom'` |
-| `duration` | Auto-close delay in ms (`0` disables auto-close) | `number` | `3000` |
+| `duration` | Auto-close delay in ms (`0` disables auto-close; defaults to `0` when `type="loading"`) | `number` | `3000` |
+| `progress` | Show auto-dismiss countdown progress bar when `duration > 0` | `boolean` | `false` |
+| `forbidClick` | Block pointer interactions underneath while open (defaults to `true` when `type="loading"`) | `boolean` | `false` |
+| `lockScroll` | Lock `document.body` scroll while open | `boolean` | `false` |
+| `loadingType` | Loading indicator animation type when `type="loading"` | `LoadingType` | - |
+| `loadingSize` | Loading indicator size when `type="loading"` | `LoadingSize` | `'small'` |
+| `loadingRadius` | Loading indicator radius when `type="loading"` | `number \| string` | - |
+| `loadingColor` | Loading indicator color when `type="loading"` | `LoadingColor` | `'currentColor'` |
 | `action` | Action slot | `ReactNode` | - |
 | `elevation` | Elevation shadow level (`true` maps to `4`) | `boolean \| number \| string` | `true` |
 | `vertical` | Stack action below content | `boolean` | `false` |
+| `onOpened` | Fired after snackbar finishes opening | `() => void` | - |
+| `onClosed` | Fired after snackbar finishes closing | `() => void` | - |
+| `className` | Custom class name merged onto the snackbar surface | `string` | - |
 | `classNames` | Slot class overrides | `{ root?, content?, action? }` | - |
+| `children` | Optional content when `content` is omitted | `ReactNode` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'content' \| 'className' \| 'children'>` | - |
 
 ### Imperative API
 
 | Method | Description | Return Type |
 | --- | --- | --- |
-| `snackbar.open(options \| string)` | Open a snackbar | `{ close: () => void }` |
-| `snackbar.info(options \| string)` | Open an `info` snackbar | `{ close: () => void }` |
-| `snackbar.success(options \| string)` | Open a `success` snackbar | `{ close: () => void }` |
-| `snackbar.warning(options \| string)` | Open a `warning` snackbar | `{ close: () => void }` |
-| `snackbar.danger(options \| string)` | Open a `danger` snackbar | `{ close: () => void }` |
-| `snackbar.loading(options \| string)` | Open a `loading` snackbar | `{ close: () => void }` |
-| `snackbar.clear()` | Close all active snackbars | `void` |
+| `snackbar.open(options \| string)` | Open a snackbar | `SnackbarHandle` (`{ close: () => void }`) |
+| `snackbar.info(options \| string)` | Open an `info` snackbar | `SnackbarHandle` |
+| `snackbar.success(options \| string)` | Open a `success` snackbar | `SnackbarHandle` |
+| `snackbar.warning(options \| string)` | Open a `warning` snackbar | `SnackbarHandle` |
+| `snackbar.danger(options \| string)` | Open a `danger` snackbar | `SnackbarHandle` |
+| `snackbar.loading(options \| string)` | Open a `loading` snackbar | `SnackbarHandle` |
+| `snackbar.clear()` | Close the currently active snackbar | `void` |
+| `snackbar.setDefaultOptions(options)` | Merge default options for subsequent imperative calls | `void` |
+| `snackbar.resetDefaultOptions()` | Reset default options back to library defaults | `void` |
+
+## Differences from Vue Varlet
+
+- **Controlled & imperative naming**: uses `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:show`; uses `type="danger"` (unified 6-color palette) instead of `type="error"`; imperative helpers are lowercase `snackbar.*()` including `setDefaultOptions` / `resetDefaultOptions`.
+- **Action slot**: `action` accepts any `ReactNode` instead of a Vue named slot.
+- **Omitted Vue-only APIs**: `teleport`, `allowMultiple`, `contentClass`, `transition`, and Vue `// internal` popup flags.

@@ -36,6 +36,11 @@
 | `onComplete` | 全部填满时触发回调 | `(value: string) => void` | - |
 | `onValueInvalid` | 输入被拒绝字符时回调 | `(value: string) => void` | - |
 | `mask` | 是否掩码显示 | `boolean` | `false` |
+| `maskSymbol` | `mask` 开启时显示的自定义掩码符号 | `string` | `'•'` |
+| `gutter` | 格位之间的间距（数字自动转为 `px`） | `number \| string` | - |
+| `allowPaste` | 是否允许粘贴填充 | `boolean` | `true` |
+| `pasteTransform` | 粘贴文本进入过滤前执行转换 | `(value: string) => string` | - |
+| `onPaste` | 粘贴时触发（传入转换过滤后的值与剪贴板事件） | `(value: string, event: ClipboardEvent<HTMLInputElement>) => void` | - |
 | `type` | 输入模式（`'number'` 为 `'digit'` 兼容别名） | `'digit' \| 'text' \| 'alphanumeric' \| 'number'` | `'digit'` |
 | `align` | 格位与提示文本的水平对齐方式 | `'start' \| 'center' \| 'end'` | `'center'` |
 | `variant` | 外观变体 | `'standard' \| 'outlined' \| 'filled'` | `'outlined'` |
@@ -53,3 +58,9 @@
 | `className` | 根元素自定义类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ root?, group?, input?, message? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；表单校验规则 `rules` 统一收敛到 `Form` / `Field`；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `readonly` / `autofocus` 小写别名以及 `focusColor` / `blurColor` 等碎片化颜色 props。

@@ -47,6 +47,7 @@
 | `defaultValue` | 非受控初始值 | `number \| readonly number[]` | - |
 | `onValueChange` | 滑动过程中变化回调 | `(value: number \| readonly number[]) => void` | - |
 | `onValueCommitted` | 滑动结束提交回调 | `(value: number \| readonly number[]) => void` | - |
+| `onStart` | 指针/拖拽手势开始时触发 | `() => void` | - |
 | `min` | 最小值 | `number` | `0` |
 | `max` | 最大值 | `number` | `100` |
 | `step` | 步长 | `number` | `1` |
@@ -56,6 +57,14 @@
 | `readOnly` | 是否只读 | `boolean` | `false` |
 | `labelVisible` | 数值气泡显示策略 | `'never' \| 'normal' \| 'always'` | `'normal'` |
 | `formatLabel` | 数值气泡格式化函数 | `(value: number) => ReactNode` | - |
+| `name` | 原生表单字段名 | `string` | - |
+| `aria-label` | 无障碍标签 | `string` | - |
 | `className` | 根元素自定义类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ root?, control?, track?, indicator?, thumb?, label? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange` / `onValueCommitted`（替代 `modelValue` / `change` / `end`）；单值或范围模式由 `value` 是否为数组自动判断；校验规则 `rules` 统一收敛到 `Form` / `Field`；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `range` 显式开关（由数组值推导）、`activeColor` / `trackColor` / `thumbColor` 等碎片化颜色 props 及 `readonly` 小写别名。

@@ -43,8 +43,17 @@
 | `disabled` | 是否禁用全部面板 | `boolean` | `false` |
 | `elevation` | 阴影层级（`true` 为层级 1） | `boolean \| number` | `true` |
 | `divider` | 是否显示分割线 | `boolean` | `true` |
+| `offset` | 展开面板上下是否增加 MD3 间距（对齐 Vue `collapseItem.less`） | `boolean` | `true` |
+| `actionsRef` | 命令式句柄引用（暴露 `toggleAll`） | `Ref<CollapseHandle>` | - |
 | `className` | 自定义类名 | `string` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
+
+### CollapseHandle（`actionsRef`）
+
+| 方法 | 说明 |
+| --- | --- |
+| `toggleAll({ expand, skipDisabled? })` | 批量展开（`true`）、收起（`false`）或反选（`'inverse'`）面板；`skipDisabled` 默认 `false`（手风琴模式下无操作） |
 
 ### Collapse.Item Props
 
@@ -54,6 +63,7 @@
 | `disabled` | 是否禁用当前面板 | `boolean` | `false` |
 | `className` | 自定义类名 | `string` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
 
 ### Collapse.Trigger Props
 
@@ -63,6 +73,7 @@
 | `hideArrow` | 是否隐藏右侧展开箭头 | `boolean` | `false` |
 | `className` | 自定义类名 | `string` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'>` | - |
 
 ### Collapse.Panel Props
 
@@ -71,3 +82,9 @@
 | `keepMounted` | 收起时是否保留 DOM 挂载 | `boolean` | `false` |
 | `className` | 自定义类名 | `string` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：采用命名空间组合 `Collapse.Root / Item / Trigger / Panel`；受控展开项改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`），手风琴模式通过 `multiple={false}` 开启；批量展开/收起 `toggleAll` 通过 `actionsRef`（`CollapseHandle`）暴露，保持 `ref` 指向根 DOM 元素。
+- **不迁移的 Vue 专用 API**：不提供 `accordion` 别名（统一为 `multiple={false}`）及 `// internal` 内部属性。

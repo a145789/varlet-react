@@ -27,6 +27,14 @@
 | `onOpenChange` | 显示状态变化回调 | `(open: boolean) => void` | - |
 | `position` | 弹出位置 | `'center' \| 'top' \| 'bottom' \| 'left' \| 'right'` | `'center'` |
 | `overlay` | 是否显示背景遮罩 | `boolean` | `true` |
+| `lockScroll` | 打开时是否锁定页面滚动 | `boolean` | `true` |
+| `defaultStyle` | 是否应用默认 MD3 背景、阴影与圆角样式 | `boolean` | `true` |
+| `container` | Portal 挂载容器元素（默认 `document.body`） | `HTMLElement \| null` | - |
+| `onOpenChangeComplete` | 开启动画或关闭动画完全结束时触发 | `(open: boolean) => void` | - |
+| `onOpened` | 弹出层完成打开动画后触发 | `() => void` | - |
+| `onClosed` | 弹出层完成关闭动画后触发 | `() => void` | - |
+| `onClickOverlay` | 点击遮罩层时触发 | `() => void` | - |
+| `onKeyEscape` | 按下 Escape 键时触发 | `() => void` | - |
 | `closeOnClickOverlay` | 点击遮罩是否关闭 | `boolean` | `true` |
 | `closeOnEscape` | 按下 Esc 键是否关闭 | `boolean` | `true` |
 | `safeArea` | 是否开启移动端安全区域内边距 | `boolean` | `false` |
@@ -34,5 +42,13 @@
 | `zIndex` | 弹窗面板自定义 `z-index` | `number` | - |
 | `style` | 弹窗面板内联样式 | `CSSProperties` | - |
 | `overlayStyle` | 遮罩层内联样式 | `CSSProperties` | - |
+| `className` | 弹窗面板自定义类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ backdrop?, popup? }` | - |
 | `children` | 弹出层内容 | `ReactNode` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传至弹窗面板 | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'style' \| 'children'>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：显示状态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；挂载目标使用 `container`（`HTMLElement \| null`，替代 `teleport` 字符串选择器）；样式覆写统一为 `classNames`（`backdrop` / `popup`）。
+- **不迁移的 Vue 专用 API**：不提供 `teleport`、`overlayClass`（改为 `classNames.backdrop`）、`closeOnKeyEscape` 别名（统一为 `closeOnEscape`）及 `// internal` 属性。

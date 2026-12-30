@@ -48,12 +48,25 @@ Compose custom layouts using `Card.Header`, `Card.Body`, and `Card.Footer`:
 | `layout` | Card content direction | `'column' \| 'row'` | `'column'` |
 | `extra` | Action bar slot | `ReactNode` | - |
 | `ripple` | Enable MD3 ripple effect | `boolean` | `false` |
+| `hoverable` | Enable hover overlay layer or configure `{ disabled, color }` | `boolean \| CardHoverable` | `false` |
+| `floating` | Controlled floating fullscreen overlay state | `boolean` | - |
+| `defaultFloating` | Initial uncontrolled floating state | `boolean` | `false` |
+| `onFloatingChange` | Fired when floating state changes | `(floating: boolean) => void` | - |
+| `floatingDuration` | Transition duration in ms for floating overlay | `number` | `250` |
+| `floatingContent` | Extra content rendered inside the floating overlay | `ReactNode` | - |
 | `elevation` | Shadow level (`0`–`24`); `elevated` defaults to `1` | `boolean \| number` | - |
 | `children` | Custom card content | `ReactNode` | - |
 | `className` | Custom root class name | `string` | - |
-| `classNames` | Slot class names | `{ root?: string; image?: string; container?: string; title?: string; subtitle?: string; description?: string; extra?: string }` | - |
+| `classNames` | Slot class names | `{ root?, image?, container?, title?, subtitle?, description?, extra?, floatingOverlay?, floatingContent?, closeButton? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'className'>` | - |
 
 ### Compound Subcomponents
 
 `Card.Header`, `Card.Body`, and `Card.Footer` accept standard `HTMLAttributes<HTMLDivElement>` and native React 19 `ref`.
+
+## Differences from Vue Varlet
+
+- **Flat + Compound API**: supports both flat props and `Card.Header` / `Card.Body` / `Card.Footer` compound subcomponents, plus `variant="elevated" | "filled" | "outlined"`.
+- **Floating mode**: uses controlled `floating` / `defaultFloating` / `onFloatingChange` instead of Vue `v-model:floating`.
+- **Omitted Vue-only APIs**: Vue `// internal` layout flags and `outline` (use `variant="outlined"`).

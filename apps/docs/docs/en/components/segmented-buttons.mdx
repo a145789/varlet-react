@@ -32,8 +32,10 @@ Supports the 6-color semantic palette, `small` / `normal` / `large` sizes, and `
 | `disabled` | Disable group (inherits from `Form`) | `boolean` | `false` |
 | `loopFocus` | Loop arrow key focus | `boolean` | `true` |
 | `showCheckIcon` | Show check icon when pressed | `boolean` | `true` |
+| `aria-label` | Accessible label for the group | `string` | - |
 | `className` | Group container class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'color'>` | - |
 
 ### SegmentedButton Props
 
@@ -45,3 +47,8 @@ Supports the 6-color semantic palette, `small` / `normal` / `large` sizes, and `
 | `showCheckIcon` | Overrides group `showCheckIcon` | `boolean` | - |
 | `className` | Button class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value'>` | - |
+
+## Differences from Vue Varlet
+
+- **React-native component**: built on `@base-ui/react/toggle-group` and `@base-ui/react/toggle` following MD3 segmented button specs; uses controlled `value` / `defaultValue` / `onValueChange` and semantic `color` tokens.

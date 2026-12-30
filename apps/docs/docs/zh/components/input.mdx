@@ -37,6 +37,8 @@
 | `type` | 原生 input 类型 | `HTMLInputTypeAttribute` | `'text'` |
 | `textarea` | 是否渲染为多行文本域 | `boolean` | `false` |
 | `rows` | 文本域行数 | `number` | `3` |
+| `resize` | `textarea` 模式下是否允许垂直拖拽调整高度 | `boolean` | `false` |
+| `autoFocus` | 挂载后是否自动聚焦底层 `<input>` 或 `<textarea>` | `boolean` | `false` |
 | `label` | 标签内容 | `ReactNode` | - |
 | `placeholder` | 占位提示文本 | `string` | - |
 | `hint` | 底部辅助提示 | `ReactNode` | - |
@@ -55,3 +57,9 @@
 | `className` | 根元素自定义类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ root?, wrapper?, label?, input?, clearButton?, message? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLInputElement \| HTMLTextAreaElement>` | - |
+| `...rest` | 其余原生 HTML 属性（除已接管键外）透传至底层 `<input>` 或 `<textarea>`（如 `onFocus`、`onBlur`、`onChange`、`onClick`、`onKeyDown`、`tabIndex`、`autoComplete`、`inputMode`、`enterKeyHint`、`aria-*`、`data-*`） | `Omit<InputHTMLAttributes<HTMLInputElement \| HTMLTextAreaElement>, ...>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；表单校验规则 `rules` / `validateTrigger` 统一收敛到 `Form` / `Field`；样式自定义使用 `classNames` 替代 Vue 的碎片化 `*Class` 属性。
+- **不迁移的 Vue 专用 API**：不提供 `readonly` 小写别名（统一为 React 标准的 `readOnly`）、`maxlength` 小写别名（统一为 `maxLength`）、`autofocus`（统一为 `autoFocus`）、`focusColor` / `blurColor` / `textColor` 等碎片化颜色/像素 props，以及 `// internal` 内部属性。

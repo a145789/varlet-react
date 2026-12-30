@@ -54,6 +54,7 @@ Pass any `ReactNode` to `startIcon` and `endIcon`, or enable `autoLoading` to au
 | `color` | Semantic color token (inherits from `ButtonGroup` / `VarletProvider`) | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
 | `size` | Button height and padding (inherits from `ButtonGroup` / `VarletProvider`) | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
 | `shape` | Border radius and layout shape | `'pill' \| 'round' \| 'fab'` | `'pill'` |
+| `iconContainer` | Render MD3 square/circular icon-container styling | `boolean` | `false` |
 | `block` | Stretch button to full container width | `boolean` | `false` |
 | `loading` | Show centered loading indicator | `boolean` | `false` |
 | `loadingType` | Loading indicator animation style | `'circle' \| 'wave' \| 'cube' \| 'rect' \| 'disappear'` | `'circle'` |
@@ -68,5 +69,13 @@ Pass any `ReactNode` to `startIcon` and `endIcon`, or enable `autoLoading` to au
 | `elevation` | Shadow level (`0`–`24`); `elevated` defaults to `2` outside groups | `boolean \| number` | - |
 | `startIcon` | Leading icon slot | `ReactNode` | - |
 | `endIcon` | Trailing icon slot | `ReactNode` | - |
+| `className` | Custom class name | `string` | - |
 | `render` | Base UI polymorphic render prop | `ReactElement \| ((props) => ReactElement)` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | Forwarded Base UI / native `ButtonHTMLAttributes` | `Omit<BaseButtonProps, 'className' \| 'color' \| 'onClick'>` | - |
+
+## Differences from Vue Varlet
+
+- **Orthogonal visual props**: replaces Vue boolean props (`text`, `outline`, `round`) and `type` with `variant` (`'filled' | 'tonal' | 'outlined' | 'text' | 'elevated'`), `color` (6-color semantic palette), and `shape` (`'pill' | 'round' | 'fab'`).
+- **Polymorphism**: uses Base UI `render` prop instead of `tag` or `asChild`.
+- **Omitted Vue-only APIs**: `touchstart` helper, `loading` legacy `var-loading` color override strings beyond `LoadingColor`.

@@ -16,11 +16,15 @@ Material Design 3 悬浮动作按钮（Floating Action Button），既可作为�
 | `open` | 受控展开状态 | `boolean` | - |
 | `defaultOpen` | 非受控初始展开状态 | `boolean` | `false` |
 | `onOpenChange` | 展开状态变化回调 | `(open: boolean) => void` | - |
+| `visible` | 独立控制悬浮按钮本身是否可见 | `boolean` | `true` |
+| `drag` | 是否可拖拽，或传入 `Drag` 配置（`direction` / `attraction` / `boundary`） | `boolean \| Pick<DragProps, 'direction' \| 'attraction' \| 'boundary'>` | `false` |
 | `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
 | `position` | `fixed` 为 `true` 时的停靠角落位置 | `'left-top' \| 'right-top' \| 'left-bottom' \| 'right-bottom'` | `'right-bottom'` |
 | `direction` | 操作栈展开方向 | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |
 | `trigger` | 展开触发方式 | `'click' \| 'hover'` | `'click'` |
 | `fixed` | 是否使用 `fixed` 定位 | `boolean` | `true` |
+| `top` / `bottom` / `left` / `right` | 自定义定位偏移量，覆盖默认角落定位 | `number \| string` | - |
+| `zIndex` | 自定义 `z-index` | `number \| string` | - |
 | `disabled` | 是否禁用 | `boolean` | `false` |
 | `inactiveIcon` | 收起状态图标 | `ReactNode` | 内置 `+` SVG |
 | `activeIcon` | 展开状态图标 | `ReactNode` | 内置 `×` SVG |
@@ -31,3 +35,9 @@ Material Design 3 悬浮动作按钮（Floating Action Button），既可作为�
 | `className` | 根节点自定义类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ root?: string; trigger?: string; actions?: string }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'color' \| 'onClick'>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：操作栈展开态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `active`），按钮显隐使用 `visible`（替代 `show`）；`color` 采用 6 色语义色板；样式覆写统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `type` 颜色别名（统一为 `color`）、`teleport` 及 `// internal` 内部属性。

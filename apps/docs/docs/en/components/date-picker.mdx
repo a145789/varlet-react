@@ -24,7 +24,28 @@ A Material Design 3 calendar date picker supporting `date`, `month`, and `year` 
 | `allowedDates` | Custom allow predicate | `(date: string) => boolean` | - |
 | `firstDayOfWeek` | Week start day (`0` = Sun) | `number` | `0` |
 | `showTitle` | Show colored MD3 header | `boolean` | `true` |
+| `showCurrent` | Highlight the current day, month, and year | `boolean` | `true` |
+| `fallbackViewDate` | Fallback ISO date string (`YYYY`, `YYYY-MM`, or `YYYY-MM-DD`) anchoring the initial preview when `value` is empty | `string` | - |
+| `onPreview` | Fired when the user switches the previewed year, month, or day panel | `(year: number, month: number, dayOfMonth?: number) => void` | - |
 | `hint` | Custom hint text in the header (used across all views) | `string` | Locale default |
 | `readonly` | Disable selection changes | `boolean` | `false` |
 | `elevation` | Elevation shadow level | `boolean \| number \| string` | `true` |
 | `actions` | Optional footer actions | `ReactNode` | - |
+| `className` | Custom class name merged onto the root container | `string` | - |
+| `classNames` | Slot class overrides | `{ root?, title?, body?, actions? }` | - |
+| `actionsRef` | Imperative handle ref exposing `resetPreview()` | `Ref<DatePickerHandle>` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'>` | - |
+
+### DatePickerHandle (`actionsRef`)
+
+| Method | Description | Type |
+| --- | --- | --- |
+| `resetPreview` | Reset the active view panel and preview year/month back to the current value (or `fallbackViewDate` / today) | `() => void` |
+
+## Differences from Vue Varlet
+
+- **Controlled value API**: uses `value` / `defaultValue` / `onValueChange` instead of Vue `v-model` / `modelValue`.
+- **Imperative handle**: exposes `resetPreview()` via `actionsRef?: Ref<DatePickerHandle>` so `ref` remains the root `HTMLDivElement`.
+- **Styling overrides**: uses `classNames` and MD3 tokens instead of Vue `color`, `headerColor`, and `buttonElevation` pixel/color overrides.
+- **Omitted Vue-only APIs**: `touchable`, `showYearMonth`, `buttonElevation`, and Vue named header formatter slots.

@@ -16,6 +16,7 @@
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | `sticky` | 是否开启分组标题吸顶 | `boolean` | `true` |
+| `stickyCssMode` | 是否使用原生 CSS `position: sticky` 吸顶 | `boolean` | `false` |
 | `stickyOffsetTop` | 吸顶标题距顶部偏移量 | `number \| string` | `0` |
 | `hideList` | 是否隐藏右侧索引栏 | `boolean` | `false` |
 | `highlightColor` | 自定义激活索引高亮颜色 | `string` | - |
@@ -25,7 +26,9 @@
 | `renderAnchorName` | 自定义右侧索引项渲染函数 | `(index: IndexBarValue) => ReactNode` | - |
 | `onChange` | 激活索引变化时触发 | `(value: IndexBarValue) => void` | - |
 | `onClick` | 点击或按下索引项时触发 | `(value: IndexBarValue) => void` | - |
+| `className` | 自定义根容器类名 | `string` | - |
 | `ref` | 原生 React 19 ref（暴露 `scrollTo` 方法） | `Ref<IndexBarHandle>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'onChange' \| 'onClick'>` | - |
 
 ### IndexAnchor Props
 
@@ -35,3 +38,9 @@
 | `children` | 分组标题内容（默认显示 `index`） | `ReactNode` | - |
 | `className` | 自定义标题类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：右侧索引自定义渲染使用 `renderAnchorName` prop（替代 Vue 作用域插槽 `anchor-name`）；命令式 `scrollTo` 通过 `ref: Ref<IndexBarHandle>` 暴露。
+- **不迁移的 Vue 专用 API**：不提供 `cssMode` 旧命名（统一为 `stickyCssMode`）及 `// internal` 内部属性。

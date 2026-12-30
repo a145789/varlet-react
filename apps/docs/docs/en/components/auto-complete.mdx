@@ -49,6 +49,7 @@ Use `menuRadius="normal"` (`4px`) or `menuRadius="large"` (`12px`) to control th
 | `size` | Size preset | `'small' \| 'normal'` | `'normal'` |
 | `label` | Floating label | `ReactNode` | - |
 | `placeholder` | Placeholder text | `string` | - |
+| `maxLength` | Maximum character length enforced on the underlying `<input>` | `number` | - |
 | `hint` | Helper text below the field | `ReactNode` | - |
 | `errorMessage` | Validation error message | `ReactNode` | - |
 | `emptyText` | Empty list message | `ReactNode` | - |
@@ -58,7 +59,17 @@ Use `menuRadius="normal"` (`4px`) or `menuRadius="large"` (`12px`) to control th
 | `disabled` | Disable control (inherits from `Form`) | `boolean` | `false` |
 | `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
 | `required` | Mark field as required | `boolean` | `false` |
+| `name` | Native form field name | `string` | - |
+| `id` | Native element id | `string` | - |
 | `onClear` | Fired when clear button is clicked | `() => void` | - |
 | `className` | Root container class name | `string` | - |
 | `classNames` | Slot class overrides | `{ root?, wrapper?, label?, input?, clearButton?, popup?, option?, message? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLInputElement>` | - |
+| `...rest` | Forwarded native `InputHTMLAttributes` (e.g. `onFocus`, `onBlur`, `onInput`, `onKeyDown`, `tabIndex`, `enterKeyHint`, `aria-*`, `data-*`) | `Omit<InputHTMLAttributes<HTMLInputElement>, ...>` | - |
+
+## Differences from Vue Varlet
+
+- **Controlled value API**: uses `value` / `defaultValue` / `onValueChange` instead of Vue `v-model` / `modelValue`.
+- **Popup & slots**: built on `@base-ui/react/autocomplete`; `prefix`, `suffix`, `label`, `hint`, `errorMessage`, and `emptyText` are `ReactNode` props, and `menuRadius` replaces Vue's menu corner radius overrides.
+- **Validation**: `rules` and `validateTrigger` are managed via `<Form>` / `<Field>` rather than on `<AutoComplete>`.
+- **Omitted Vue-only APIs**: `teleport`, dynamic option field keys (`labelKey` / `valueKey`), `getPopupContainer`, and imperative `focus()`/`blur()`/`validate()` methods (use `ref` and `<Form>`).

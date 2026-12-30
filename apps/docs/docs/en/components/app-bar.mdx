@@ -36,6 +36,10 @@ Pass additional elements as `children` (for example `<Tabs.Root>`) to extend the
 | `right` | Trailing action slot | `ReactNode` | - |
 | `color` | Color preset or custom CSS background | `'default' \| 'primary' \| 'surface' \| (string & {})` | `'primary'` |
 | `textColor` | Custom text and icon color | `string` | - |
+| `image` | Background image URL with `cover` sizing | `string` | - |
+| `imageLinearGradient` | CSS linear-gradient layered over `image` | `string` | - |
+| `border` | Render bottom hairline border using `outline-variant` | `boolean` | `false` |
+| `placeholder` | Render spacer matching app bar height when `fixed` is `true` | `boolean` | `false` |
 | `elevation` | Shadow level (`true` maps to level `2`) | `boolean \| number` | `true` |
 | `round` | Rounded bottom corners | `boolean` | `false` |
 | `fixed` | Fixed positioning at the top | `boolean` | `false` |
@@ -44,5 +48,11 @@ Pass additional elements as `children` (for example `<Tabs.Root>`) to extend the
 | `zIndex` | Stacking order (`z-index`) | `number` | - |
 | `children` | Extended content area below the bar | `ReactNode` | - |
 | `className` | Custom root class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, left?, title?, right?, content? }` | - |
+| `classNames` | Slot class overrides | `{ root?, left?, title?, right?, content?, placeholder? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLElement>` | `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'color' \| 'className'>` | - |
+
+## Differences from Vue Varlet
+
+- **Slots & props**: `left`, `right`, and `title` are `ReactNode` props instead of Vue named slots; `size="large"` maps to MD3 `64px` height.
+- **Styling overrides**: uses `classNames` and `elevation` instead of Vue `contentClass` and pixel overrides.

@@ -19,8 +19,18 @@
 | `headHeight` | 顶部提示区域高度（px） | `number` | `56` |
 | `pullDistance` | 触发刷新的下拉阈值（px，默认等于 `headHeight`） | `number` | `headHeight` |
 | `successDuration` | 刷新成功态停留时长（ms） | `number` | `500` |
+| `animationDuration` | 回弹/复位过渡动画时长（ms 或 CSS 时长字符串） | `number \| string` | `300` |
+| `target` | 自定义滚动容器（选择器、元素或返回元素/Window 的函数） | `string \| HTMLElement \| (() => HTMLElement \| Window \| null)` | 最近可滚动祖先 |
 | `pullingText` | 下拉过程提示文案 | `ReactNode` | `'Pull down to refresh'` |
 | `loosingText` | 超过阈值提示文案 | `ReactNode` | `'Release to refresh'` |
 | `loadingText` | 刷新中提示文案 | `ReactNode` | `'Refreshing...'` |
 | `successText` | 刷新成功提示文案 | `ReactNode` | `'Refreshed'` |
+| `children` | 可滚动内容 | `ReactNode` | - |
+| `className` | 根容器自定义类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：刷新态改为 `refreshing` / `onRefresh`（替代 `modelValue` + `@refresh`）。
+- **不迁移的 Vue 专用 API**：不提供 `bgColor` / `color` 等碎片化颜色 props（通过 Tailwind CSS 类名与 MD3 令牌定制）及 `// internal` 内部属性。

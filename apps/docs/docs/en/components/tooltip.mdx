@@ -46,7 +46,7 @@ Use the compound namespace when you need custom trigger or popup composition:
 | `content` | Tooltip content | `ReactNode` | - |
 | `side` | Preferred side relative to trigger | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |
 | `align` | Alignment along the side axis | `'start' \| 'center' \| 'end'` | `'center'` |
-| `sideOffset` | Distance from trigger (px) | `number` | `8` |
+| `sideOffset` | Distance from trigger (px) | `number` | `10` |
 | `color` | Semantic color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
 | `open` | Controlled open state | `boolean` | - |
 | `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
@@ -57,6 +57,7 @@ Use the compound namespace when you need custom trigger or popup composition:
 | `className` | Custom popup class name | `string` | - |
 | `classNames` | Slot class overrides | `{ popup?: string; arrow?: string }` | - |
 | `children` | Trigger content | `ReactNode` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLSpanElement>` on the trigger wrapper | `Omit<HTMLAttributes<HTMLSpanElement>, 'content' \| 'color'>` | - |
 
 ### Compound Subcomponents
 
@@ -69,3 +70,8 @@ Use the compound namespace when you need custom trigger or popup composition:
 | `Tooltip.Positioner` | Controls placement (`side`, `align`, `sideOffset`) |
 | `Tooltip.Popup` | MD3-styled tooltip surface supporting `color` |
 | `Tooltip.Arrow` | Directional arrow supporting `color` |
+
+## Differences from Vue Varlet
+
+- **Base UI compound API**: built on `@base-ui/react/tooltip` with `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:show`, and `side` + `align` instead of Vue `placement` strings.
+- **Omitted Vue-only APIs**: `teleport`, `offsetX`/`offsetY` (use `sideOffset`), `sameWidth`, and raw `color` / `textColor` overrides beyond MD3 semantic tokens.

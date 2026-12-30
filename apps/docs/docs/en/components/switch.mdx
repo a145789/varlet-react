@@ -56,8 +56,21 @@ Defaults to `variant="classic"`, matching Vue Varlet. Set `variant="md3"` for th
 | `loadingColor` | Color of the loading spinner | `string` | - |
 | `errorMessage` | Validation error message with danger styling | `ReactNode` | - |
 | `beforeChange` | Sync/async guard before committing toggle | `(nextChecked: boolean) => boolean \| void \| Promise<boolean \| void>` | - |
+| `lazyChange` | Defer internal state updates until confirmed via `beforeChange` or controlled parent | `boolean` | `false` |
 | `loading` | Show inline loading spinner | `boolean` | `false` |
 | `disabled` | Disable interaction | `boolean` | `false` |
 | `readOnly` | Prevent state changes while remaining focusable | `boolean` | `false` |
+| `name` | Native form field name | `string` | - |
+| `value` | Value submitted with form when checked | `string` | - |
+| `required` | Require switch to be checked before form submission | `boolean` | `false` |
+| `id` | HTML id applied to the button element | `string` | - |
+| `className` | Custom class name | `string` | - |
 | `classNames` | Slot class overrides | `{ root?, track?, ripple?, thumb? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
+| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
+
+## Differences from Vue Varlet
+
+- **Controlled API**: uses `checked` / `defaultChecked` / `onCheckedChange` instead of Vue `v-model`; `variant="classic"` (default) matches Vue Varlet's silhouette, while `variant="md3"` renders the MD3 capsule.
+- **Guards & styling**: `beforeChange` replaces async `lazyChange` + `onBeforeChange`; uses `activeColor` / `inactiveColor` (with `closeColor` alias) and `classNames`.
+- **Validation**: `rules` live on `<Form>` / `<Field>` rather than on `<Switch>`.

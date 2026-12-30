@@ -40,9 +40,16 @@
 | `closeOnClickAction` | 选择动作后是否自动关闭 | `boolean` | `true` |
 | `closeOnClickOverlay` | 点击遮罩是否关闭 | `boolean` | `true` |
 | `closeOnEscape` | 按下 Esc 键是否关闭 | `boolean` | `true` |
+| `overlay` | 是否渲染背景遮罩层 | `boolean` | `true` |
+| `overlayStyle` | 遮罩层内联样式 | `CSSProperties` | - |
+| `lockScroll` | 打开时是否锁定页面滚动 | `boolean` | `true` |
+| `onOpened` | 完成打开动画后触发 | `() => void` | - |
+| `onClosed` | 完成关闭动画后触发 | `() => void` | - |
+| `onClickOverlay` | 点击遮罩层时触发 | `() => void` | - |
 | `safeArea` | 是否开启底部安全区域内边距 | `boolean` | `true` |
 | `className` | 自定义根节点类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ backdrop?, popup?, title?, action?, cancelButton? }` | - |
+| `...rest` | 其余原生 `<div>` HTML 属性透传至面板容器 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
 
 ### ActionSheetAction
 
@@ -61,3 +68,10 @@
 | --- | --- | --- |
 | `actionSheet.open(options)` | 命令式打开动作面板 | `Promise<ActionSheetAction \| 'close'>` |
 | `actionSheet.close()` | 关闭当前命令式动作面板 | `void` |
+| `actionSheet.setDefaultOptions(options)` | 合并后续 `actionSheet.open()` 的默认配置 | `void` |
+| `actionSheet.resetDefaultOptions()` | 重置默认配置为库默认值 | `void` |
+
+## 与 Vue Varlet 的差异
+
+- **已改名/重构项**：显示状态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；命令式入口为小写 `actionSheet.open()` / `actionSheet.close()`；样式覆盖统一为 `classNames`。
+- **不迁移的 Vue 专用 API**：不提供 `teleport`、`overlayClass`（改为 `classNames.backdrop`）、`closeOnKeyEscape` 别名（统一为 `closeOnEscape`）及 `// internal` 内部属性。

@@ -16,6 +16,7 @@ Use `listPosition="absolute"` when embedding inside a local scrollable container
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
 | `sticky` | Keeps the active section header sticky | `boolean` | `true` |
+| `stickyCssMode` | Use native CSS `position: sticky` instead of JS `position: fixed` | `boolean` | `false` |
 | `stickyOffsetTop` | Top offset for sticky headers | `number \| string` | `0` |
 | `hideList` | Hides the right index rail | `boolean` | `false` |
 | `highlightColor` | Custom active highlight color | `string` | - |
@@ -25,7 +26,9 @@ Use `listPosition="absolute"` when embedding inside a local scrollable container
 | `renderAnchorName` | Custom renderer for rail labels | `(index: IndexBarValue) => ReactNode` | - |
 | `onChange` | Fired when the active anchor changes | `(value: IndexBarValue) => void` | - |
 | `onClick` | Fired when a rail anchor is clicked or pressed | `(value: IndexBarValue) => void` | - |
+| `className` | Custom class name merged onto root container | `string` | - |
 | `ref` | Native React 19 ref exposing `{ scrollTo }` | `Ref<IndexBarHandle>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'onChange' \| 'onClick'>` | - |
 
 ### IndexAnchor Props
 
@@ -35,3 +38,9 @@ Use `listPosition="absolute"` when embedding inside a local scrollable container
 | `children` | Custom header content (defaults to `index`) | `ReactNode` | - |
 | `className` | Custom header class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+
+## Differences from Vue Varlet
+
+- **Custom rail renderer**: uses `renderAnchorName` prop instead of Vue scoped slot `anchor-name`.
+- **Imperative ref**: exposes `scrollTo(index)` on `ref?: Ref<IndexBarHandle>`; adds `listPosition="absolute"` for local scroll containers.

@@ -24,16 +24,36 @@ A full-screen image lightbox supporting both declarative and imperative (`imageP
 | `closeable` | Show top-right close button | `boolean` | `false` |
 | `closeOnClickOverlay` | Close when clicking backdrop | `boolean` | `true` |
 | `closeOnKeyEscape` | Close when pressing `Escape` | `boolean` | `true` |
+| `imagePreventDefault` | Prevent default browser context menu, drag, and callout on images | `boolean` | `false` |
 | `lockScroll` | Lock body scrolling while open | `boolean` | `true` |
 | `zIndex` | Overlay `z-index` | `number` | `1100` |
 | `onChange` | Fired when active image changes | `(index: number) => void` | - |
+| `onLongPress` | Fired after a long press (~500ms) on the active image | `(index: number) => void` | - |
+| `onOpened` | Fired after preview finishes opening | `() => void` | - |
+| `onClosed` | Fired after preview finishes closing | `() => void` | - |
+| `onKeyEscape` | Fired when `Escape` is pressed while open | `() => void` | - |
 | `onClose` | Fired when closed | `() => void` | - |
-| `classNames` | Slot-level class overrides | `ImagePreviewClassNames` | - |
+| `className` | Custom class name merged onto the root container | `string` | - |
+| `classNames` | Slot-level class overrides (`root`, `overlay`, `track`, `image`, `indicator`, `close`) | `ImagePreviewClassNames` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'style' \| 'children' \| 'onChange'>` | - |
 
 ### Imperative API
+
+| Method | Description | Return Type |
+| --- | --- | --- |
+| `imagePreview.open(options \| readonly string[])` | Open the image preview overlay | `void` |
+| `imagePreview.close()` | Close the active imperative preview | `void` |
+| `imagePreview.setDefaultOptions(options)` | Merge default options for subsequent `imagePreview.open()` calls | `void` |
+| `imagePreview.resetDefaultOptions()` | Reset default options back to library defaults | `void` |
 
 ```tsx pure
 imagePreview.open(['https://example.com/1.jpg', 'https://example.com/2.jpg'])
 imagePreview.open({ images, initialIndex: 1, closeable: true })
 imagePreview.close()
 ```
+
+## Differences from Vue Varlet
+
+- **Controlled & imperative naming**: uses `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:show`; imperative helper is lowercase `imagePreview.open()` / `close()` / `setDefaultOptions()` / `resetDefaultOptions()`.
+- **Indicator customization**: `indicator` accepts a render function `(info: { index, total }) => ReactNode` instead of a Vue named slot.
+- **Omitted Vue-only APIs**: `teleport`, `imageFitting`, `current` (use `initialIndex`), `extra` slot, and Vue `// internal` popup flags.
