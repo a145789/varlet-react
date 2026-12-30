@@ -6,7 +6,7 @@ const ZH = {
   simple: '简约模式',
   basic: '普通模式',
   basicUsage: '基本使用',
-  sizeChanger: '显示 size 切换器',
+  hideSize: '隐藏 size 切换器',
   showTotal: '显示总数',
   disabled: '禁用',
   quickJumper: '快速跳转',
@@ -17,7 +17,7 @@ const EN = {
   simple: 'Simple Mode',
   basic: 'Basic Mode',
   basicUsage: 'Basic Usage',
-  sizeChanger: 'Show Size Changer',
+  hideSize: 'Hide Size Changer',
   showTotal: 'Show Total',
   disabled: 'Disabled',
   quickJumper: 'Quick Jumper',
@@ -34,11 +34,11 @@ export default function PaginationBasicDemo(): ReactNode {
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.basicUsage}</h3>
-        <Pagination simple defaultCurrent={1} total={20} defaultSize={5} />
+        <Pagination simple defaultCurrent={1} total={20} showSizeChanger />
       </section>
       <section className="demo-section">
-        <h3 className="demo-title">{t.sizeChanger}</h3>
-        <Pagination simple defaultCurrent={1} total={20} defaultSize={5} showSizeChanger />
+        <h3 className="demo-title">{t.hideSize}</h3>
+        <Pagination simple defaultCurrent={1} total={20} showSizeChanger={false} />
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.showTotal}</h3>
@@ -46,13 +46,13 @@ export default function PaginationBasicDemo(): ReactNode {
           simple
           defaultCurrent={1}
           total={20}
-          defaultSize={5}
+          showSizeChanger={false}
           showTotal={(total) => t.totalLabel(total)}
         />
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.disabled}</h3>
-        <Pagination simple defaultCurrent={1} total={20} defaultSize={5} disabled />
+        <Pagination simple defaultCurrent={1} total={20} showSizeChanger disabled />
       </section>
 
       <section className="demo-section mt-2">
@@ -60,28 +60,28 @@ export default function PaginationBasicDemo(): ReactNode {
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.basicUsage}</h3>
-        <Pagination defaultCurrent={1} total={20} defaultSize={5} />
+        <Pagination defaultCurrent={1} total={20} showSizeChanger />
       </section>
       <section className="demo-section">
-        <h3 className="demo-title">{t.sizeChanger}</h3>
-        <Pagination defaultCurrent={1} total={20} defaultSize={5} showSizeChanger />
+        <h3 className="demo-title">{t.hideSize}</h3>
+        <Pagination defaultCurrent={1} total={20} showSizeChanger={false} />
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.showTotal}</h3>
         <Pagination
           defaultCurrent={1}
           total={20}
-          defaultSize={5}
+          showSizeChanger={false}
           showTotal={(total) => t.totalLabel(total)}
         />
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.disabled}</h3>
-        <Pagination defaultCurrent={1} total={20} defaultSize={5} disabled />
+        <Pagination defaultCurrent={1} total={20} showSizeChanger disabled />
       </section>
       <section className="demo-section">
         <h3 className="demo-title">{t.quickJumper}</h3>
-        <Pagination defaultCurrent={1} total={20} defaultSize={5} showQuickJumper />
+        <Pagination defaultCurrent={1} total={20} showSizeChanger={false} showQuickJumper />
       </section>
     </div>
   )

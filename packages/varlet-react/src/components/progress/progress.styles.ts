@@ -41,8 +41,8 @@ const progressTv = tv({
     mode: {
       linear: {
         root: 'flex w-full items-center gap-2',
-        track: 'relative flex-1 overflow-hidden rounded-full bg-surface-container-highest',
-        indicator: 'h-full rounded-full transition-[width,background-color] duration-200 ease-out',
+        track: 'relative flex-1 overflow-hidden rounded-none bg-surface-container-highest',
+        indicator: 'h-full rounded-none transition-[width,background-color] duration-200 ease-out',
         label: 'shrink-0 text-xs',
       },
       circle: {
@@ -64,7 +64,7 @@ const progressTv = tv({
       indeterminate: true,
       class: {
         indicator:
-          'absolute inset-y-0 left-0 right-auto w-auto h-full rounded-full transition-none',
+          'absolute inset-y-0 left-0 right-auto w-auto h-full rounded-none transition-none',
       },
     },
     {

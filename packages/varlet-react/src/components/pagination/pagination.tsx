@@ -116,8 +116,8 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
    */
   disabled?: boolean
   /**
-   * Optional elevation shadow level (`0`–`24`) applied to the container.
-   * @default false
+   * Optional elevation shadow level (`0`–`24`) applied to each non-disabled item button in normal mode.
+   * @default true
    */
   elevation?: boolean | number
   /**
@@ -204,6 +204,19 @@ function ChevronRightIcon(): ReactNode {
   )
 }
 
+function MenuDownIcon({ className }: { className?: string }): ReactNode {
+  return (
+    <svg
+      className={cn('h-4 w-4 shrink-0', className)}
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M4.5 6.25 8 9.75l3.5-3.5H4.5Z" />
+    </svg>
+  )
+}
+
 function PaginationButton({
   disabled,
   children,
@@ -237,7 +250,7 @@ export function Pagination({
   showTotal,
   sizeOption = DEFAULT_SIZE_OPTION,
   disabled = false,
-  elevation = false,
+  elevation = true,
   className,
   classNames,
   ref,
@@ -264,7 +277,9 @@ export function Pagination({
   const rangeEnd = Math.min(total, current * safeSize)
 
   const styles = getPaginationStyles(disabled)
-  const elevationClass = formatElevation(elevation, 1)
+  const itemElevationClass = !simple && !disabled ? formatElevation(elevation, 2) : undefined
+  const isPrevDisabled = disabled || current <= 1
+  const isNextDisabled = disabled || current >= totalPages
 
   function goToPage(nextPage: number): void {
     if (disabled) {
@@ -322,21 +337,20 @@ export function Pagination({
       ref={ref}
       aria-label="Pagination"
       data-disabled={disabled ? '' : undefined}
-      className={cn(styles.root, elevationClass, classNames?.root, className)}
+      className={cn(styles.root, classNames?.root, className)}
     >
-      {showTotal && (
-        <span className={cn(styles.total, classNames?.total)}>
-          {showTotal(total, [rangeStart, rangeEnd])}
-        </span>
-      )}
-
       {simple ? (
         <div className={styles.simple}>
           <PaginationButton
             aria-label="Previous page"
-            disabled={disabled || current <= 1}
+            disabled={isPrevDisabled}
             onClick={() => goToPage(current - 1)}
-            className={cn(styles.item, classNames?.item)}
+            className={cn(
+              styles.item,
+              styles.simpleItem,
+              isPrevDisabled && styles.disabledItem,
+              classNames?.item,
+            )}
           >
             <ChevronLeftIcon />
           </PaginationButton>
@@ -359,9 +373,14 @@ export function Pagination({
           <span className={styles.simpleDivider}>/ {totalPages}</span>
           <PaginationButton
             aria-label="Next page"
-            disabled={disabled || current >= totalPages}
+            disabled={isNextDisabled}
             onClick={() => goToPage(current + 1)}
-            className={cn(styles.item, classNames?.item)}
+            className={cn(
+              styles.item,
+              styles.simpleItem,
+              isNextDisabled && styles.disabledItem,
+              classNames?.item,
+            )}
           >
             <ChevronRightIcon />
           </PaginationButton>
@@ -371,9 +390,13 @@ export function Pagination({
           <li>
             <PaginationButton
               aria-label="Previous page"
-              disabled={disabled || current <= 1}
+              disabled={isPrevDisabled}
               onClick={() => goToPage(current - 1)}
-              className={cn(styles.item, classNames?.item)}
+              className={cn(
+                styles.item,
+                isPrevDisabled ? styles.disabledItem : itemElevationClass,
+                classNames?.item,
+              )}
             >
               <ChevronLeftIcon />
             </PaginationButton>
@@ -398,8 +421,10 @@ export function Pagination({
                   onClick={() => goToPage(token)}
                   className={cn(
                     styles.item,
+                    itemElevationClass,
                     classNames?.item,
-                    isActive && styles.active,
+                    isActive && !disabled && styles.active,
+                    disabled && (isActive ? styles.disabledActive : styles.disabledItem),
                     isActive && classNames?.active,
                   )}
                 >
@@ -412,9 +437,13 @@ export function Pagination({
           <li>
             <PaginationButton
               aria-label="Next page"
-              disabled={disabled || current >= totalPages}
+              disabled={isNextDisabled}
               onClick={() => goToPage(current + 1)}
-              className={cn(styles.item, classNames?.item)}
+              className={cn(
+                styles.item,
+                isNextDisabled ? styles.disabledItem : itemElevationClass,
+                classNames?.item,
+              )}
             >
               <ChevronRightIcon />
             </PaginationButton>
@@ -423,19 +452,22 @@ export function Pagination({
       )}
 
       {showSizeChanger && (
-        <select
-          aria-label="Items per page"
-          disabled={disabled}
-          value={safeSize}
-          onChange={handleSizeChange}
-          className={cn(styles.sizeChanger, classNames?.sizeChanger)}
-        >
-          {sizeOption.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt} {sizeLabelSuffix}
-            </option>
-          ))}
-        </select>
+        <span className={styles.sizeChangerWrapper}>
+          <select
+            aria-label="Items per page"
+            disabled={disabled}
+            value={safeSize}
+            onChange={handleSizeChange}
+            className={cn(styles.sizeChanger, classNames?.sizeChanger)}
+          >
+            {sizeOption.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt} {sizeLabelSuffix}
+              </option>
+            ))}
+          </select>
+          <MenuDownIcon className={styles.sizeChangerIcon} />
+        </span>
       )}
 
       {showQuickJumper && (
@@ -459,6 +491,12 @@ export function Pagination({
           />
           <span>{locale.paginationPage}</span>
         </label>
+      )}
+
+      {showTotal && (
+        <span className={cn(styles.total, classNames?.total)}>
+          {showTotal(total, [rangeStart, rangeEnd])}
+        </span>
       )}
     </nav>
   )

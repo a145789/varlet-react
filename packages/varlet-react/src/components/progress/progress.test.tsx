@@ -40,7 +40,10 @@ describe('Progress', () => {
     const label = document.querySelector('.custom-label') as HTMLElement
 
     expect(track).toHaveStyle({ height: '8px', backgroundColor: '#eeeeee' })
-    expect(indicator).toHaveClass('bg-success')
+    expect(track).toHaveClass('rounded-none')
+    expect(track).not.toHaveClass('rounded-full')
+    expect(indicator).toHaveClass('bg-success', 'rounded-none')
+    expect(indicator).not.toHaveClass('rounded-full')
     expect(label).toHaveTextContent('50%')
 
     rerender(
@@ -60,6 +63,8 @@ describe('Progress', () => {
     expect(document.querySelector('.var-progress-linear-long')).toBeInTheDocument()
     expect(document.querySelector('.var-progress-linear-short')).toBeInTheDocument()
     expect(document.querySelector('.i2')).toHaveStyle({ backgroundColor: '#ff5722' })
+    expect(document.querySelector('.i2')).toHaveClass('rounded-none')
+    expect(document.querySelector('.i2')).not.toHaveClass('rounded-full')
     expect(screen.queryByText('0%')).not.toBeInTheDocument()
   })
 
@@ -79,6 +84,7 @@ describe('Progress', () => {
     expect(circles).toHaveLength(2)
     expect(circles[0]).toHaveStyle({ stroke: '#ddd' })
     expect(circles[1]).toHaveClass('stroke-danger')
+    expect(circles[1]).not.toHaveAttribute('stroke-linecap')
 
     const radius = (60 - 6) / 2
     const circumference = 2 * Math.PI * radius
@@ -94,6 +100,7 @@ describe('Progress', () => {
     expect(indeterminateRoot.querySelector('svg')).toHaveClass('var-progress-circle-indeterminate')
     expect(indeterminateRoot.querySelectorAll('circle')).toHaveLength(1)
     expect(indeterminateRoot.querySelector('circle')).toHaveClass('var-progress-circle-overlay')
+    expect(indeterminateRoot.querySelector('circle')).toHaveAttribute('stroke-linecap', 'round')
     expect(indeterminateRoot.querySelector('circle')).toHaveStyle({ stroke: '#123456' })
   })
 

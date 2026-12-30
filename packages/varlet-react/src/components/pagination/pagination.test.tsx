@@ -89,4 +89,96 @@ describe('Pagination', () => {
     fireEvent.pointerDown(disabledBtn)
     expect(disabledBtn.querySelector('.var-ripple-wave')).not.toBeInTheDocument()
   })
+
+  it('applies per-item var-elevation-2 in normal mode and removes it when disabled or simple', () => {
+    const { rerender } = render(<Pagination total={50} defaultCurrent={2} />)
+    const nav = screen.getByRole('navigation', { name: 'Pagination' })
+    const prev = screen.getByRole('button', { name: 'Previous page' })
+    const page1 = screen.getByRole('button', { name: 'Page 1' })
+    const page2 = screen.getByRole('button', { name: 'Page 2' })
+    const next = screen.getByRole('button', { name: 'Next page' })
+
+    expect(nav).not.toHaveClass('var-elevation-2')
+    expect(prev).toHaveClass('var-elevation-2', 'rounded-[4px]', 'bg-surface-container')
+    expect(page1).toHaveClass('var-elevation-2', 'rounded-[4px]', 'bg-surface-container')
+    expect(page2).toHaveClass('var-elevation-2', 'bg-primary', 'text-on-primary')
+    expect(next).toHaveClass('var-elevation-2', 'rounded-[4px]', 'bg-surface-container')
+
+    rerender(<Pagination total={50} defaultCurrent={1} />)
+    expect(screen.getByRole('button', { name: 'Previous page' })).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveClass(
+      'bg-transparent',
+      'text-text-disabled',
+      'shadow-none',
+    )
+
+    rerender(<Pagination total={50} defaultCurrent={2} disabled />)
+    expect(screen.getByRole('button', { name: 'Page 1' })).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Page 1' })).toHaveClass(
+      'bg-transparent',
+      'text-text-disabled',
+      'shadow-none',
+    )
+    expect(screen.getByRole('button', { name: 'Page 2' })).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Page 2' })).toHaveClass(
+      'bg-disabled',
+      'text-text-disabled',
+      'shadow-none',
+    )
+
+    rerender(<Pagination total={50} defaultCurrent={2} simple />)
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveClass(
+      'rounded-full',
+      'bg-transparent',
+      'shadow-none',
+    )
+    expect(screen.getByRole('button', { name: 'Previous page' })).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Next page' })).toHaveClass(
+      'rounded-full',
+      'bg-transparent',
+      'shadow-none',
+    )
+    expect(screen.getByRole('button', { name: 'Next page' })).not.toHaveClass('var-elevation-2')
+  })
+
+  it('renders total after pager and uses underline inputs for simple mode and quick jumper', () => {
+    const { rerender } = render(
+      <VarletProvider locale={zhCN}>
+        <Pagination
+          total={50}
+          defaultCurrent={1}
+          showSizeChanger
+          showQuickJumper
+          showTotal={(total) => `共 ${total} 条`}
+        />
+      </VarletProvider>,
+    )
+
+    const nav = screen.getByRole('navigation', { name: 'Pagination' })
+    const pagerList = nav.querySelector('ul') as HTMLUListElement
+    const totalEl = screen.getByText('共 50 条')
+    const jumperInput = screen.getByRole('textbox', { name: '前往' })
+    const sizeSelect = screen.getByRole('combobox', { name: 'Items per page' })
+
+    expect(
+      pagerList.compareDocumentPosition(sizeSelect) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      sizeSelect.compareDocumentPosition(jumperInput) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      jumperInput.compareDocumentPosition(totalEl) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(jumperInput).toHaveClass('rounded-none', 'border-0', 'border-b', 'border-outline', 'w-8')
+    expect(sizeSelect).toHaveClass('appearance-none', 'border-0', 'bg-transparent')
+
+    rerender(
+      <VarletProvider locale={zhCN}>
+        <Pagination total={50} defaultCurrent={1} simple />
+      </VarletProvider>,
+    )
+
+    const simpleInput = screen.getByRole('textbox', { name: 'Current page' })
+    expect(simpleInput).toHaveClass('rounded-none', 'border-0', 'border-b', 'border-outline', 'w-8')
+  })
 })

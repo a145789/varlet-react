@@ -156,7 +156,8 @@ describe('Collapse', () => {
       </Collapse.Root>,
     )
 
-    expect(rootRef.current).toHaveClass('var-elevation-1', 'divide-y')
+    expect(rootRef.current).toHaveClass('var-elevation-1', 'divide-y', 'rounded-none')
+    expect(rootRef.current).not.toHaveClass('rounded-xl')
   })
 
   it('supports offset separation classes and defaults offset to true', () => {

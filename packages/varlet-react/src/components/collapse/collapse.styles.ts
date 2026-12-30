@@ -2,7 +2,7 @@ import { tv } from 'tailwind-variants'
 
 const collapseTv = tv({
   slots: {
-    root: 'w-full overflow-hidden rounded-xl bg-surface-container-low text-on-surface transition-[background-color] duration-[250ms]',
+    root: 'w-full overflow-hidden rounded-none bg-surface-container-low text-on-surface transition-[background-color] duration-[250ms]',
     item: 'group transition-[margin-top,background-color] duration-[250ms]',
     header: 'm-0',
     trigger: [

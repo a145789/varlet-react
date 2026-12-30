@@ -233,7 +233,7 @@ export function Progress({
             r={radius}
             fill="none"
             strokeWidth={svgStrokeWidth}
-            strokeLinecap="round"
+            strokeLinecap={indeterminate ? 'round' : undefined}
             strokeDasharray={indeterminate ? undefined : circumference}
             strokeDashoffset={dashOffset}
             style={indicatorStyle}

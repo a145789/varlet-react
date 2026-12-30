@@ -2,27 +2,37 @@ import { tv } from 'tailwind-variants'
 
 const paginationTv = tv({
   slots: {
-    root: 'inline-flex flex-wrap items-center gap-1.5 text-sm text-on-surface',
-    total: 'mr-1 text-xs text-on-surface-variant',
-    list: 'flex items-center gap-1 list-none m-0 p-0',
-    item: 'relative inline-flex h-8 min-w-8 cursor-pointer items-center justify-center overflow-hidden rounded-lg border-0 bg-transparent px-2 text-sm font-medium text-on-surface transition-[color,background-color,box-shadow] duration-[250ms] ease-[var(--cubic-bezier)] hover:bg-on-surface/8 disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-primary',
-    active: 'bg-primary text-on-primary hover:bg-primary/90',
+    root: 'inline-flex flex-wrap items-center gap-3 text-sm text-on-surface',
+    total: 'whitespace-nowrap text-sm text-on-surface-variant',
+    list: 'm-0 flex list-none items-center gap-3 p-0',
+    item: 'relative inline-flex h-8 min-w-8 cursor-pointer items-center justify-center overflow-hidden rounded-[4px] border-0 bg-surface-container px-2 text-sm font-normal text-on-surface transition-[color,background-color,box-shadow] duration-[250ms] ease-[var(--cubic-bezier)] select-none hover:bg-on-surface/8 focus-visible:outline-2 focus-visible:outline-primary',
+    simpleItem: 'rounded-full bg-transparent shadow-none hover:bg-on-surface/8',
+    active: 'bg-primary text-on-primary hover:bg-primary',
+    disabledItem:
+      'cursor-not-allowed bg-transparent text-text-disabled shadow-none hover:bg-transparent',
+    disabledActive:
+      'cursor-not-allowed bg-disabled text-text-disabled shadow-none hover:bg-disabled',
     ellipsis:
       'inline-flex h-8 min-w-8 select-none items-center justify-center text-sm text-on-surface-variant',
-    simple: 'inline-flex items-center gap-1.5',
+    simple: 'inline-flex items-center gap-2',
     simpleInput:
-      'h-8 w-12 rounded-lg border border-outline bg-surface-container-low px-1.5 text-center text-sm text-on-surface outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-60',
-    simpleDivider: 'text-sm text-on-surface-variant',
+      'h-7 w-8 rounded-none border-0 border-b border-outline bg-transparent px-0 text-center text-sm text-on-surface outline-none focus:border-b-2 focus:border-primary disabled:cursor-not-allowed disabled:border-outline-variant disabled:text-text-disabled',
+    simpleDivider: 'whitespace-nowrap text-sm text-on-surface-variant',
+    sizeChangerWrapper: 'relative inline-flex items-center text-on-surface',
     sizeChanger:
-      'h-8 cursor-pointer rounded-lg border border-outline bg-surface-container-low px-2 text-xs text-on-surface outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-60',
-    jumper: 'inline-flex items-center gap-1.5 text-xs text-on-surface-variant',
+      'h-8 cursor-pointer appearance-none border-0 bg-transparent pr-5 pl-1 text-sm text-on-surface outline-none disabled:cursor-not-allowed disabled:text-text-disabled',
+    sizeChangerIcon: 'pointer-events-none absolute top-1/2 right-0 -translate-y-1/2',
+    jumper: 'inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-on-surface-variant',
     jumperInput:
-      'h-8 w-12 rounded-lg border border-outline bg-surface-container-low px-1.5 text-center text-sm text-on-surface outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-60',
+      'h-7 w-8 rounded-none border-0 border-b border-outline bg-transparent px-0 text-center text-sm text-on-surface outline-none focus:border-b-2 focus:border-primary disabled:cursor-not-allowed disabled:border-outline-variant disabled:text-text-disabled',
   },
   variants: {
     disabled: {
       true: {
-        root: 'opacity-60',
+        total: 'text-text-disabled',
+        sizeChangerWrapper: 'text-text-disabled',
+        jumper: 'text-text-disabled',
+        simpleDivider: 'text-text-disabled',
       },
       false: {},
     },
@@ -37,12 +47,17 @@ export interface PaginationSlots {
   total: string
   list: string
   item: string
+  simpleItem: string
   active: string
+  disabledItem: string
+  disabledActive: string
   ellipsis: string
   simple: string
   simpleInput: string
   simpleDivider: string
+  sizeChangerWrapper: string
   sizeChanger: string
+  sizeChangerIcon: string
   jumper: string
   jumperInput: string
 }
@@ -54,12 +69,17 @@ export function getPaginationStyles(disabled: boolean): PaginationSlots {
     total: slots.total(),
     list: slots.list(),
     item: slots.item(),
+    simpleItem: slots.simpleItem(),
     active: slots.active(),
+    disabledItem: slots.disabledItem(),
+    disabledActive: slots.disabledActive(),
     ellipsis: slots.ellipsis(),
     simple: slots.simple(),
     simpleInput: slots.simpleInput(),
     simpleDivider: slots.simpleDivider(),
+    sizeChangerWrapper: slots.sizeChangerWrapper(),
     sizeChanger: slots.sizeChanger(),
+    sizeChangerIcon: slots.sizeChangerIcon(),
     jumper: slots.jumper(),
     jumperInput: slots.jumperInput(),
   }
