@@ -1,6 +1,6 @@
 import { Popover as BasePopover } from '@base-ui/react/popover'
 import { useId, useRef, useState } from 'react'
-import type { MouseEvent, ReactNode, Ref } from 'react'
+import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
 import { DatePicker } from '../date-picker'
@@ -8,9 +8,23 @@ import type { DatePickerType } from '../date-picker'
 import { FieldDecorator } from '../field-decorator'
 import type { FieldSize, FieldVariant } from '../field-decorator'
 import { useFormContext } from '../form/form-context'
+import type { AllowedTimeConfig } from '../time-picker'
 import { getDateInputStyles } from './date-input.styles'
 
-export type { DatePickerType, FieldSize, FieldVariant }
+export type { AllowedTimeConfig, DatePickerType, FieldSize, FieldVariant }
+
+/**
+ * Range endpoint position passed to `DateInput`'s `allowedTimes` callback.
+ */
+export type DateInputRangePosition = 'start' | 'end'
+
+/**
+ * Callback returning per-unit time allow-list predicates for a given date (`YYYY-MM-DD`).
+ */
+export type DateInputAllowedTimes = (
+  date: string,
+  position?: DateInputRangePosition,
+) => AllowedTimeConfig
 
 /**
  * Selection granularity mode for `DateInput`.
@@ -40,7 +54,18 @@ export interface DateInputClassNames {
   message?: string
 }
 
-export interface DateInputProps {
+export interface DateInputProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  | 'value'
+  | 'defaultValue'
+  | 'type'
+  | 'prefix'
+  | 'onChange'
+  | 'className'
+  | 'id'
+  | 'name'
+  | 'disabled'
+> {
   /**
    * Controlled value (ISO string, timestamp number, or `Date`), or an array when `multiple` or `range` is `true`.
    */
@@ -113,6 +138,11 @@ export interface DateInputProps {
    */
   type?: DateInputType
   /**
+   * Custom display format pattern supporting `YYYY`, `YY`, `MM`, `M`, `DD`, `D`, `HH`, `H`, `mm`, `m`, `ss`, `s`, and `[literal]` escapes.
+   * When omitted, the default display format for `type` is used.
+   */
+  format?: string
+  /**
    * Format of emitted values (`'timestamp'` emits Unix ms numbers, `'date'` emits `Date` instances).
    * When omitted, formatted strings (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`, `YYYY-MM-DD HH:mm:ss`) are emitted.
    */
@@ -154,6 +184,10 @@ export interface DateInputProps {
    * Custom predicate controlling whether an ISO date is selectable.
    */
   allowedDates?: (date: string) => boolean
+  /**
+   * Custom callback returning allowed hour/minute/second predicates for a given date (`YYYY-MM-DD`) in `datetime` mode.
+   */
+  allowedTimes?: DateInputAllowedTimes
   /**
    * First day of week (`0` = Sunday).
    * @default 0
@@ -203,9 +237,115 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i)
 const MINUTES_OR_SECONDS = Array.from({ length: 60 }, (_, i) => i)
 const DATE_TIME_RE =
   /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?(?:[T ](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/
+const FORMAT_TOKEN_RE = /\[([^\]]+)\]|YYYY|YY|MM|M|DD|D|HH|H|mm|m|ss|s/g
 
 function pad2(num: number): string {
   return String(num).padStart(2, '0')
+}
+
+function formatWithTokens(parts: DateTimeParts, pattern: string): string {
+  return pattern.replace(FORMAT_TOKEN_RE, (token, escaped: string | undefined) => {
+    if (escaped !== undefined) {
+      return escaped
+    }
+    switch (token) {
+      case 'YYYY':
+        return String(parts.year).padStart(4, '0')
+      case 'YY':
+        return String(parts.year % 100).padStart(2, '0')
+      case 'MM':
+        return pad2(parts.month)
+      case 'M':
+        return String(parts.month)
+      case 'DD':
+        return pad2(parts.day)
+      case 'D':
+        return String(parts.day)
+      case 'HH':
+        return pad2(parts.hour)
+      case 'H':
+        return String(parts.hour)
+      case 'mm':
+        return pad2(parts.minute)
+      case 'm':
+        return String(parts.minute)
+      case 'ss':
+        return pad2(parts.second)
+      case 's':
+        return String(parts.second)
+      default:
+        return token
+    }
+  })
+}
+
+function isTimePartAllowed(
+  allowed: AllowedTimeConfig | undefined,
+  unit: 'hour' | 'minute' | 'second',
+  value: number,
+): boolean {
+  if (!allowed) {
+    return true
+  }
+  if (unit === 'hour') {
+    return allowed.hours ? allowed.hours(value) : true
+  }
+  if (unit === 'minute') {
+    return allowed.minutes ? allowed.minutes(value) : true
+  }
+  return allowed.seconds ? allowed.seconds(value) : true
+}
+
+function isPartsTimeAllowed(
+  parts: DateTimeParts,
+  allowed: AllowedTimeConfig | undefined,
+  useSeconds: boolean,
+): boolean {
+  if (!allowed) {
+    return true
+  }
+  if (allowed.hours && !allowed.hours(parts.hour)) {
+    return false
+  }
+  if (allowed.minutes && !allowed.minutes(parts.minute)) {
+    return false
+  }
+  if (useSeconds && allowed.seconds && !allowed.seconds(parts.second)) {
+    return false
+  }
+  return true
+}
+
+function resolveAllowedTime(
+  base: DateTimeParts,
+  allowed: AllowedTimeConfig | undefined,
+  useSeconds: boolean,
+): DateTimeParts | null {
+  if (!allowed || isPartsTimeAllowed(base, allowed, useSeconds)) {
+    return base
+  }
+  const hourCandidates = [base.hour, ...HOURS.filter((h) => h !== base.hour)]
+  for (const hour of hourCandidates) {
+    if (allowed.hours && !allowed.hours(hour)) {
+      continue
+    }
+    const minuteCandidates = [base.minute, ...MINUTES_OR_SECONDS.filter((m) => m !== base.minute)]
+    for (const minute of minuteCandidates) {
+      if (allowed.minutes && !allowed.minutes(minute)) {
+        continue
+      }
+      if (!useSeconds) {
+        return { ...base, hour, minute, second: 0 }
+      }
+      const secondCandidates = [base.second, ...MINUTES_OR_SECONDS.filter((s) => s !== base.second)]
+      for (const second of secondCandidates) {
+        if (!allowed.seconds || allowed.seconds(second)) {
+          return { ...base, hour, minute, second }
+        }
+      }
+    }
+  }
+  return null
 }
 
 function partsFromDate(date: Date): DateTimeParts | null {
@@ -273,7 +413,11 @@ function formatDisplayString(
   parts: DateTimeParts,
   type: DateInputType,
   useSeconds: boolean,
+  format?: string,
 ): string {
+  if (format) {
+    return formatWithTokens(parts, format)
+  }
   if (type === 'year') {
     return String(parts.year)
   }
@@ -341,6 +485,7 @@ interface TimeSelectGroupProps {
   parts: DateTimeParts
   useSeconds: boolean
   disabled: boolean
+  allowedTime?: AllowedTimeConfig
   selectClassName: string
   groupClassName: string
   separatorClassName: string
@@ -352,6 +497,7 @@ function TimeSelectGroup({
   parts,
   useSeconds,
   disabled,
+  allowedTime,
   selectClassName,
   groupClassName,
   separatorClassName,
@@ -367,7 +513,7 @@ function TimeSelectGroup({
         className={selectClassName}
       >
         {HOURS.map((h) => (
-          <option key={h} value={h}>
+          <option key={h} value={h} disabled={!isTimePartAllowed(allowedTime, 'hour', h)}>
             {pad2(h)}
           </option>
         ))}
@@ -383,7 +529,7 @@ function TimeSelectGroup({
         className={selectClassName}
       >
         {MINUTES_OR_SECONDS.map((m) => (
-          <option key={m} value={m}>
+          <option key={m} value={m} disabled={!isTimePartAllowed(allowedTime, 'minute', m)}>
             {pad2(m)}
           </option>
         ))}
@@ -401,7 +547,7 @@ function TimeSelectGroup({
             className={selectClassName}
           >
             {MINUTES_OR_SECONDS.map((s) => (
-              <option key={s} value={s}>
+              <option key={s} value={s} disabled={!isTimePartAllowed(allowedTime, 'second', s)}>
                 {pad2(s)}
               </option>
             ))}
@@ -429,6 +575,7 @@ export function DateInput({
   readOnly = false,
   required = false,
   type = 'date',
+  format,
   valueFormat,
   useSeconds = true,
   range = false,
@@ -438,14 +585,19 @@ export function DateInput({
   min,
   max,
   allowedDates,
+  allowedTimes,
   firstDayOfWeek = 0,
   closeOnSelect,
   name,
   id,
   onClear,
+  onFocus,
+  onBlur,
+  'aria-invalid': ariaInvalid,
   className,
   classNames,
   ref,
+  ...rest
 }: DateInputProps): ReactNode {
   const generatedId = useId()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
@@ -498,14 +650,16 @@ export function DateInput({
         const sorted = [...parsedPartsList].sort(
           (a, b) => partsToDate(a).getTime() - partsToDate(b).getTime(),
         )
-        const formatted = sorted.map((p) => formatDisplayString(p, type, useSeconds))
+        const formatted = sorted.map((p) => formatDisplayString(p, type, useSeconds, format))
         return formatted.length === 2
           ? `${formatted[0]}${rangeSeparator}${formatted[1]}`
           : (formatted[0] ?? '')
       }
-      return parsedPartsList.map((p) => formatDisplayString(p, type, useSeconds)).join(separator)
+      return parsedPartsList
+        .map((p) => formatDisplayString(p, type, useSeconds, format))
+        .join(separator)
     }
-    return formatDisplayString(parsedPartsList[0], type, useSeconds)
+    return formatDisplayString(parsedPartsList[0], type, useSeconds, format)
   })()
 
   const hasValue = displayText.length > 0
@@ -559,16 +713,33 @@ export function DateInput({
             return null
           }
           const existing = parsedPartsList[index]
-          return isDatetime && existing
-            ? {
-                ...parsed,
-                hour: existing.hour,
-                minute: existing.minute,
-                second: existing.second,
-              }
-            : parsed
+          const merged =
+            isDatetime && existing
+              ? {
+                  ...parsed,
+                  hour: existing.hour,
+                  minute: existing.minute,
+                  second: existing.second,
+                }
+              : parsed
+          if (isDatetime && allowedTimes) {
+            const position: DateInputRangePosition | undefined = range
+              ? index === 0
+                ? 'start'
+                : 'end'
+              : undefined
+            return resolveAllowedTime(
+              merged,
+              allowedTimes(formatPickerString(merged, 'date'), position),
+              useSeconds,
+            )
+          }
+          return merged
         })
         .filter((item): item is DateTimeParts => item !== null)
+      if (range && nextValue.length === 2 && nextParts.length < 2) {
+        return
+      }
       emitPartsList(nextParts)
 
       if (shouldCloseOnSelect && range && nextParts.length === 2) {
@@ -592,7 +763,14 @@ export function DateInput({
             second: existing.second,
           }
         : parsed
-    emitPartsList([merged])
+    const resolved =
+      isDatetime && allowedTimes
+        ? resolveAllowedTime(merged, allowedTimes(formatPickerString(merged, 'date')), useSeconds)
+        : merged
+    if (!resolved) {
+      return
+    }
+    emitPartsList([resolved])
 
     if (shouldCloseOnSelect && !isMultiple) {
       setIsOpen(false)
@@ -600,12 +778,30 @@ export function DateInput({
   }
 
   function handleSingleTimeChange(next: DateTimeParts): void {
+    if (
+      allowedTimes &&
+      !isPartsTimeAllowed(next, allowedTimes(formatPickerString(next, 'date')), useSeconds)
+    ) {
+      return
+    }
     emitPartsList([next])
   }
 
   function handleRangeTimeChange(index: 0 | 1, next: DateTimeParts): void {
     if (parsedPartsList.length < 2) {
       return
+    }
+    if (allowedTimes) {
+      const position: DateInputRangePosition = index === 0 ? 'start' : 'end'
+      if (
+        !isPartsTimeAllowed(
+          next,
+          allowedTimes(formatPickerString(next, 'date'), position),
+          useSeconds,
+        )
+      ) {
+        return
+      }
     }
     const updated: DateTimeParts[] = [...parsedPartsList]
     updated[index] = next
@@ -631,15 +827,32 @@ export function DateInput({
     trailingIcon
   )
 
+  const singleParts = parsedPartsList[0] ?? getDefaultTodayParts()
+  const startParts = parsedPartsList[0] ?? getDefaultTodayParts()
+  const endParts = parsedPartsList[1] ?? getDefaultTodayParts()
+  const singleAllowedTime =
+    isDatetime && !range && allowedTimes
+      ? allowedTimes(formatPickerString(singleParts, 'date'))
+      : undefined
+  const startAllowedTime =
+    isDatetime && range && allowedTimes
+      ? allowedTimes(formatPickerString(startParts, 'date'), 'start')
+      : undefined
+  const endAllowedTime =
+    isDatetime && range && allowedTimes
+      ? allowedTimes(formatPickerString(endParts, 'date'), 'end')
+      : undefined
+
   const datetimeActionsNode = isDatetime ? (
     <div className={styles.datetimePanel}>
       {range ? (
         <div className={styles.datetimeRangeRow}>
           <TimeSelectGroup
             labelPrefix="Start"
-            parts={parsedPartsList[0] ?? getDefaultTodayParts()}
+            parts={startParts}
             useSeconds={useSeconds}
             disabled={isDisabled || isReadOnly || parsedPartsList.length < 2}
+            allowedTime={startAllowedTime}
             selectClassName={styles.timeSelect}
             groupClassName={styles.timeGroup}
             separatorClassName={styles.timeSeparator}
@@ -650,9 +863,10 @@ export function DateInput({
           </span>
           <TimeSelectGroup
             labelPrefix="End"
-            parts={parsedPartsList[1] ?? getDefaultTodayParts()}
+            parts={endParts}
             useSeconds={useSeconds}
             disabled={isDisabled || isReadOnly || parsedPartsList.length < 2}
+            allowedTime={endAllowedTime}
             selectClassName={styles.timeSelect}
             groupClassName={styles.timeGroup}
             separatorClassName={styles.timeSeparator}
@@ -663,9 +877,10 @@ export function DateInput({
         <div className={styles.datetimeRow}>
           <TimeSelectGroup
             labelPrefix="Time"
-            parts={parsedPartsList[0] ?? getDefaultTodayParts()}
+            parts={singleParts}
             useSeconds={useSeconds}
             disabled={isDisabled || isReadOnly}
+            allowedTime={singleAllowedTime}
             selectClassName={styles.timeSelect}
             groupClassName={styles.timeGroup}
             separatorClassName={styles.timeSeparator}
@@ -711,12 +926,19 @@ export function DateInput({
         }}
       >
         <BasePopover.Trigger
+          {...rest}
           id={inputId}
           ref={setTriggerRef}
           disabled={isDisabled}
-          aria-invalid={hasError || undefined}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
+          aria-invalid={hasError || ariaInvalid || undefined}
+          onFocus={(event) => {
+            setIsFocused(true)
+            onFocus?.(event)
+          }}
+          onBlur={(event) => {
+            setIsFocused(false)
+            onBlur?.(event)
+          }}
           className={styles.trigger}
         >
           <span

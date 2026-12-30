@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import type { ReactNode, Ref } from 'react'
+import { useImperativeHandle, useState } from 'react'
+import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import type { MonthKey, WeekKey } from '../../locale/types'
 import { useLocale } from '../../provider/varlet-provider'
@@ -20,7 +20,17 @@ export interface DatePickerClassNames {
   actions?: string
 }
 
-export interface DatePickerProps {
+/**
+ * Imperative handle exposed via `actionsRef` on `DatePicker`.
+ */
+export interface DatePickerHandle {
+  /**
+   * Resets the active view panel and preview year/month back to the current value (or `fallbackViewDate` / today).
+   */
+  resetPreview: () => void
+}
+
+export interface DatePickerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'> {
   /**
    * Selection granularity mode.
    * @default 'date'
@@ -70,6 +80,23 @@ export interface DatePickerProps {
    * @default true
    */
   showTitle?: boolean
+  /**
+   * Whether to highlight the current day, month, and year.
+   * @default true
+   */
+  showCurrent?: boolean
+  /**
+   * Fallback ISO date string (`YYYY`, `YYYY-MM`, or `YYYY-MM-DD`) used to anchor the initial preview when `value` is empty.
+   */
+  fallbackViewDate?: string
+  /**
+   * Callback fired when the user switches the previewed year, month, or day panel.
+   */
+  onPreview?: (year: number, month: number, dayOfMonth?: number) => void
+  /**
+   * Imperative actions ref exposing `resetPreview()`.
+   */
+  actionsRef?: Ref<DatePickerHandle>
   /**
    * Custom hint text displayed in the header banner across all views.
    * Defaults to the active locale's date picker hints.
@@ -128,17 +155,42 @@ function getTodayIso(): string {
   return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`
 }
 
-function parsePreviewAnchor(value: string | string[] | undefined): { year: number; month: number } {
-  const first = Array.isArray(value) ? value[0] : value
-  if (typeof first === 'string' && /^\d{4}/.test(first)) {
-    const parts = first.split('-')
-    const year = Number(parts[0])
-    const month = Number(parts[1])
-    return {
-      year: Number.isFinite(year) ? year : new Date().getFullYear(),
-      month:
-        Number.isFinite(month) && month >= 1 && month <= 12 ? month : new Date().getMonth() + 1,
+function parseIsoAnchor(input: string | undefined): { year: number; month: number } | null {
+  if (typeof input !== 'string') {
+    return null
+  }
+  const trimmed = input.trim()
+  const match = /^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/.exec(trimmed)
+  if (match) {
+    const year = Number(match[1])
+    const month = match[2] ? Number(match[2]) : new Date().getMonth() + 1
+    const day = match[3] ? Number(match[3]) : 1
+    if (!Number.isFinite(year) || month < 1 || month > 12 || day < 1 || day > 31) {
+      return null
     }
+    const probe = new Date(year, month - 1, day)
+    if (probe.getFullYear() !== year || probe.getMonth() !== month - 1 || probe.getDate() !== day) {
+      return null
+    }
+    return { year, month }
+  }
+  return null
+}
+
+function parsePreviewAnchor(
+  value: string | string[] | undefined,
+  fallbackViewDate?: string,
+): { year: number; month: number } {
+  const candidates = Array.isArray(value) ? value : [value]
+  for (const candidate of candidates) {
+    const parsed = parseIsoAnchor(candidate)
+    if (parsed) {
+      return parsed
+    }
+  }
+  const fallback = parseIsoAnchor(fallbackViewDate)
+  if (fallback) {
+    return fallback
   }
   const now = new Date()
   return { year: now.getFullYear(), month: now.getMonth() + 1 }
@@ -210,6 +262,10 @@ export function DatePicker({
   allowedDates,
   firstDayOfWeek = 0,
   showTitle = true,
+  showCurrent = true,
+  fallbackViewDate,
+  onPreview,
+  actionsRef,
   hint,
   readonly = false,
   elevation = true,
@@ -217,6 +273,7 @@ export function DatePicker({
   className,
   classNames,
   ref,
+  ...rest
 }: DatePickerProps): ReactNode {
   const locale = useLocale()
   const isArrayMode = multiple || range
@@ -226,7 +283,7 @@ export function DatePicker({
     onChange: onValueChange,
   })
 
-  const anchor = parsePreviewAnchor(rawValue)
+  const anchor = parsePreviewAnchor(rawValue, fallbackViewDate)
   const [previewYear, setPreviewYear] = useState<number>(anchor.year)
   const [previewMonth, setPreviewMonth] = useState<number>(anchor.month)
   const [activeView, setActiveView] = useState<DatePickerType>(type)
@@ -234,6 +291,8 @@ export function DatePicker({
   const styles = getDatePickerStyles()
   const elevationClass = formatElevation(elevation, 2)
   const todayIso = getTodayIso()
+  const currentYearIso = todayIso.slice(0, 4)
+  const currentMonthIso = todayIso.slice(0, 7)
 
   const selectedList: string[] = Array.isArray(rawValue)
     ? rawValue
@@ -242,6 +301,31 @@ export function DatePicker({
       : []
 
   const sortedRange = range && selectedList.length === 2 ? [...selectedList].sort() : null
+
+  function getPreviewDayOfMonth(): number | undefined {
+    if (type !== 'date' || isArrayMode) {
+      return undefined
+    }
+    const first = selectedList[0]
+    if (!first) {
+      return undefined
+    }
+    const dayPart = Number(first.split('-')[2])
+    return Number.isFinite(dayPart) && dayPart >= 1 && dayPart <= 31 ? dayPart : undefined
+  }
+
+  function emitPreview(year: number, month: number): void {
+    onPreview?.(year, month, getPreviewDayOfMonth())
+  }
+
+  function resetPreview(): void {
+    const nextAnchor = parsePreviewAnchor(rawValue, fallbackViewDate)
+    setActiveView(type)
+    setPreviewYear(nextAnchor.year)
+    setPreviewMonth(nextAnchor.month)
+  }
+
+  useImperativeHandle(actionsRef, () => ({ resetPreview }))
 
   function isSelected(iso: string): boolean {
     return selectedList.includes(iso)
@@ -296,6 +380,13 @@ export function DatePicker({
     }
     setPreviewYear(nextYear)
     setPreviewMonth(nextMonth)
+    emitPreview(nextYear, nextMonth)
+  }
+
+  function stepYear(delta: number): void {
+    const nextYear = previewYear + delta
+    setPreviewYear(nextYear)
+    emitPreview(nextYear, previewMonth)
   }
 
   function handleYearClick(year: number): void {
@@ -305,6 +396,7 @@ export function DatePicker({
       return
     }
     setPreviewYear(year)
+    emitPreview(year, previewMonth)
     setActiveView('month')
   }
 
@@ -314,7 +406,9 @@ export function DatePicker({
       commitSelection(monthStr)
       return
     }
-    setPreviewMonth(Number(monthKey))
+    const nextMonth = Number(monthKey)
+    setPreviewMonth(nextMonth)
+    emitPreview(previewYear, nextMonth)
     setActiveView('date')
   }
 
@@ -400,6 +494,7 @@ export function DatePicker({
 
   return (
     <div
+      {...rest}
       ref={ref}
       data-type={type}
       data-view={activeView}
@@ -478,7 +573,7 @@ export function DatePicker({
                 const disabled = !isDateAllowed(iso, min, max, allowedDates)
                 const selected = isSelected(iso)
                 const inRange = isInRange(iso)
-                const isToday = iso === todayIso
+                const isToday = showCurrent && iso === todayIso
                 return (
                   <div key={iso} className={styles.dayCell}>
                     <button
@@ -488,6 +583,7 @@ export function DatePicker({
                       aria-pressed={selected}
                       data-date={iso}
                       data-today={isToday ? '' : undefined}
+                      data-current={isToday ? '' : undefined}
                       data-selected={selected ? '' : undefined}
                       data-in-range={inRange ? '' : undefined}
                       data-disabled={disabled ? '' : undefined}
@@ -509,7 +605,7 @@ export function DatePicker({
               <button
                 type="button"
                 aria-label="Previous year"
-                onClick={() => setPreviewYear((y) => y - 1)}
+                onClick={() => stepYear(-1)}
                 className={styles.headerArrow}
               >
                 <ChevronLeftIcon />
@@ -524,7 +620,7 @@ export function DatePicker({
               <button
                 type="button"
                 aria-label="Next year"
-                onClick={() => setPreviewYear((y) => y + 1)}
+                onClick={() => stepYear(1)}
                 className={styles.headerArrow}
               >
                 <ChevronRightIcon />
@@ -537,6 +633,7 @@ export function DatePicker({
                 const disabled = !isDateAllowed(iso, min, max, allowedDates)
                 const selected = isSelected(iso)
                 const inRange = isInRange(iso)
+                const isCurrent = showCurrent && iso === currentMonthIso
                 return (
                   <button
                     key={iso}
@@ -544,6 +641,7 @@ export function DatePicker({
                     disabled={disabled}
                     aria-pressed={selected}
                     data-month={iso}
+                    data-current={isCurrent ? '' : undefined}
                     data-selected={selected ? '' : undefined}
                     data-in-range={inRange ? '' : undefined}
                     data-disabled={disabled ? '' : undefined}
@@ -565,6 +663,7 @@ export function DatePicker({
               const disabled = !isDateAllowed(iso, min, max, allowedDates)
               const selected = isSelected(iso)
               const inRange = isInRange(iso)
+              const isCurrent = showCurrent && iso === currentYearIso
               return (
                 <button
                   key={iso}
@@ -572,6 +671,7 @@ export function DatePicker({
                   disabled={disabled}
                   aria-pressed={selected}
                   data-year={iso}
+                  data-current={isCurrent ? '' : undefined}
                   data-selected={selected ? '' : undefined}
                   data-in-range={inRange ? '' : undefined}
                   data-disabled={disabled ? '' : undefined}

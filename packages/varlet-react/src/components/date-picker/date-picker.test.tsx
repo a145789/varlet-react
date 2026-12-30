@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { useState } from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { createRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { enUS } from '../../locale/en-US'
 import { VarletProvider } from '../../provider/varlet-provider'
 import { DatePicker } from './index'
+import type { DatePickerHandle } from './index'
 
 describe('DatePicker', () => {
   it('selects a single date and switches months', () => {
@@ -107,5 +108,158 @@ describe('DatePicker', () => {
       </VarletProvider>,
     )
     expect(screen.getByText('Choose a year')).toBeInTheDocument()
+  })
+
+  it('uses fallbackViewDate when value is empty and prefers value when present', () => {
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <DatePicker fallbackViewDate="2020-08-15" />
+      </VarletProvider>,
+    )
+    expect(screen.getByText('August 2020')).toBeInTheDocument()
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <DatePicker key="with-value" defaultValue="2025-05-10" fallbackViewDate="2020-08-15" />
+      </VarletProvider>,
+    )
+    expect(screen.getByText('May 2025')).toBeInTheDocument()
+  })
+
+  it('toggles current day, month, and year highlight with showCurrent', () => {
+    const now = new Date()
+    const year = String(now.getFullYear())
+    const month = String(now.getMonth() + 1).padStart(2, '0')
+    const day = String(now.getDate()).padStart(2, '0')
+    const todayIso = `${year}-${month}-${day}`
+    const thisMonthIso = `${year}-${month}`
+
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <DatePicker showCurrent />
+      </VarletProvider>,
+    )
+    expect(screen.getByRole('button', { name: todayIso })).toHaveAttribute('data-today', '')
+    expect(screen.getByRole('button', { name: todayIso })).toHaveAttribute('data-current', '')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <DatePicker key="hidden-day" showCurrent={false} />
+      </VarletProvider>,
+    )
+    expect(screen.getByRole('button', { name: todayIso })).not.toHaveAttribute('data-today')
+    expect(screen.getByRole('button', { name: todayIso })).not.toHaveAttribute('data-current')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <DatePicker key="month-show" type="month" showCurrent />
+      </VarletProvider>,
+    )
+    const monthBtn = document.querySelector(`[data-month="${thisMonthIso}"]`)
+    expect(monthBtn).toHaveAttribute('data-current', '')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <DatePicker key="month-hide" type="month" showCurrent={false} />
+      </VarletProvider>,
+    )
+    expect(document.querySelector(`[data-month="${thisMonthIso}"]`)).not.toHaveAttribute(
+      'data-current',
+    )
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <DatePicker key="year-show" type="year" showCurrent />
+      </VarletProvider>,
+    )
+    expect(document.querySelector(`[data-year="${year}"]`)).toHaveAttribute('data-current', '')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <DatePicker key="year-hide" type="year" showCurrent={false} />
+      </VarletProvider>,
+    )
+    expect(document.querySelector(`[data-year="${year}"]`)).not.toHaveAttribute('data-current')
+  })
+
+  it('fires onPreview when switching month, year, and panel views', () => {
+    const onPreview = vi.fn()
+    render(
+      <VarletProvider locale={enUS}>
+        <DatePicker defaultValue="2025-05-10" onPreview={onPreview} />
+      </VarletProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next month' }))
+    expect(onPreview).toHaveBeenLastCalledWith(2025, 6, 10)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Previous month' }))
+    expect(onPreview).toHaveBeenLastCalledWith(2025, 5, 10)
+
+    // Switch to month panel and step year
+    fireEvent.click(screen.getByRole('button', { name: 'May 2025' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next year' }))
+    expect(onPreview).toHaveBeenLastCalledWith(2026, 5, 10)
+
+    // Pick a month to return to day panel
+    fireEvent.click(screen.getByRole('button', { name: 'JUL' }))
+    expect(onPreview).toHaveBeenLastCalledWith(2026, 7, 10)
+
+    // Switch to year panel and select a year
+    fireEvent.click(screen.getByRole('button', { name: '2026' }))
+    fireEvent.click(screen.getByRole('button', { name: '2028' }))
+    expect(onPreview).toHaveBeenLastCalledWith(2028, 7, 10)
+  })
+
+  it('exposes resetPreview via actionsRef while keeping ref pointing to root div', () => {
+    const divRef = createRef<HTMLDivElement>()
+    const actionsRef = createRef<DatePickerHandle>()
+    render(
+      <VarletProvider locale={enUS}>
+        <DatePicker
+          ref={divRef}
+          actionsRef={actionsRef}
+          fallbackViewDate="2022-03-01"
+          data-testid="dp-root"
+        />
+      </VarletProvider>,
+    )
+
+    expect(divRef.current).toBe(screen.getByTestId('dp-root'))
+    expect(divRef.current).toBeInstanceOf(HTMLDivElement)
+    expect(screen.getByText('March 2022')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next month' }))
+    fireEvent.click(screen.getByRole('button', { name: 'April 2022' }))
+    expect(screen.getByTestId('dp-root')).toHaveAttribute('data-view', 'month')
+
+    act(() => {
+      actionsRef.current?.resetPreview()
+    })
+
+    expect(screen.getByTestId('dp-root')).toHaveAttribute('data-view', 'date')
+    expect(screen.getByText('March 2022')).toBeInTheDocument()
+  })
+
+  it('forwards native HTML attributes to root element', () => {
+    const onClick = vi.fn()
+    render(
+      <VarletProvider locale={enUS}>
+        <DatePicker
+          id="dp-custom"
+          data-testid="dp-attr"
+          aria-label="Event calendar"
+          tabIndex={0}
+          onClick={onClick}
+        />
+      </VarletProvider>,
+    )
+
+    const root = screen.getByTestId('dp-attr')
+    expect(root).toHaveAttribute('id', 'dp-custom')
+    expect(root).toHaveAttribute('aria-label', 'Event calendar')
+    expect(root).toHaveAttribute('tabindex', '0')
+    fireEvent.click(root)
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 })

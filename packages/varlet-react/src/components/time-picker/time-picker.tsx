@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { PointerEvent, ReactNode, Ref } from 'react'
+import type { HTMLAttributes, PointerEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useLocale } from '../../provider/varlet-provider'
 import { cn } from '../../utils/cn'
@@ -29,7 +29,7 @@ export interface TimePickerClassNames {
   actions?: string
 }
 
-export interface TimePickerProps {
+export interface TimePickerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'> {
   /**
    * Hour display format.
    * @default 'ampm'
@@ -222,6 +222,7 @@ export function TimePicker({
   className,
   classNames,
   ref,
+  ...rest
 }: TimePickerProps): ReactNode {
   const locale = useLocale()
   const [rawValue, setRawValue] = useControllableState<string>({
@@ -320,6 +321,7 @@ export function TimePicker({
 
   return (
     <div
+      {...rest}
       ref={ref}
       data-format={format}
       data-mode={mode}

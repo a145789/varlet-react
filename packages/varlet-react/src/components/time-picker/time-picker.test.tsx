@@ -53,4 +53,24 @@ describe('TimePicker', () => {
     render(<TimePicker hint="Select time" />)
     expect(screen.getByText('Select time')).toBeInTheDocument()
   })
+
+  it('forwards native HTML attributes to root element', () => {
+    const onClick = vi.fn()
+    render(
+      <TimePicker
+        id="tp-root"
+        data-testid="time-picker-root"
+        aria-label="Pick meeting time"
+        tabIndex={0}
+        onClick={onClick}
+      />,
+    )
+
+    const root = screen.getByTestId('time-picker-root')
+    expect(root).toHaveAttribute('id', 'tp-root')
+    expect(root).toHaveAttribute('aria-label', 'Pick meeting time')
+    expect(root).toHaveAttribute('tabindex', '0')
+    fireEvent.click(root)
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
 })

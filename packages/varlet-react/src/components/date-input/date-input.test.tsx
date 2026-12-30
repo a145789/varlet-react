@@ -138,4 +138,140 @@ describe('DateInput', () => {
     )
     expect(screen.getByText('2025-05-01 | 2025-05-03')).toBeInTheDocument()
   })
+
+  it('formats display text using custom format tokens without changing emitted value', () => {
+    const onValueChange = vi.fn()
+    const { rerender } = render(
+      <DateInput
+        label="Formatted"
+        defaultValue="2025-05-03"
+        format="YYYY/MM/DD"
+        onValueChange={onValueChange}
+      />,
+    )
+    const trigger = screen.getByRole('button', { name: 'Formatted' })
+    expect(trigger).toHaveTextContent('2025/05/03')
+    fireEvent.click(trigger)
+    fireEvent.click(screen.getByRole('button', { name: '2025-05-20' }))
+    expect(onValueChange).toHaveBeenCalledWith('2025-05-20')
+    expect(trigger).toHaveTextContent('2025/05/20')
+
+    rerender(
+      <DateInput
+        key="dt-tokens"
+        label="Moment"
+        type="datetime"
+        defaultValue="2025-05-03 09:04:07"
+        format="YY-M-D H:m:s [UTC]"
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Moment' })).toHaveTextContent('25-5-3 9:4:7 UTC')
+  })
+
+  it('enforces allowedTimes in single datetime mode and resolves disallowed time on date pick', () => {
+    const onValueChange = vi.fn()
+    const allowedTimes = vi.fn((date: string) => ({
+      hours: date === '2025-05-11' ? (h: number) => h >= 12 : (h: number) => h >= 9 && h <= 17,
+      minutes: (m: number) => m % 15 === 0,
+      seconds: (s: number) => s === 0 || s === 30,
+    }))
+
+    render(
+      <DateInput
+        label="Slot"
+        type="datetime"
+        defaultValue="2025-05-10 10:00:00"
+        allowedTimes={allowedTimes}
+        onValueChange={onValueChange}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Slot' }))
+    expect(allowedTimes).toHaveBeenCalledWith('2025-05-10')
+
+    const hourSelect = screen.getByLabelText('Time hour')
+    const minuteSelect = screen.getByLabelText('Time minute')
+    const secondSelect = screen.getByLabelText('Time second')
+
+    expect(hourSelect.querySelector('option[value="8"]')).toBeDisabled()
+    expect(hourSelect.querySelector('option[value="10"]')).not.toBeDisabled()
+    expect(minuteSelect.querySelector('option[value="10"]')).toBeDisabled()
+    expect(minuteSelect.querySelector('option[value="15"]')).not.toBeDisabled()
+    expect(secondSelect.querySelector('option[value="12"]')).toBeDisabled()
+    expect(secondSelect.querySelector('option[value="30"]')).not.toBeDisabled()
+
+    // Disallowed hour change is ignored
+    fireEvent.change(hourSelect, { target: { value: '8' } })
+    expect(onValueChange).not.toHaveBeenCalled()
+
+    // Allowed hour change commits
+    fireEvent.change(hourSelect, { target: { value: '11' } })
+    expect(onValueChange).toHaveBeenLastCalledWith('2025-05-10 11:00:00')
+
+    // Picking a date where current hour (11) is disallowed resolves to first allowed hour (12)
+    fireEvent.click(screen.getByRole('button', { name: '2025-05-11' }))
+    expect(onValueChange).toHaveBeenLastCalledWith('2025-05-11 12:00:00')
+  })
+
+  it('enforces allowedTimes with position in range datetime mode', () => {
+    const onValueChange = vi.fn()
+    const allowedTimes = vi.fn((_date: string, position?: 'start' | 'end') =>
+      position === 'start'
+        ? { hours: (h: number) => h >= 8 && h <= 12 }
+        : { hours: (h: number) => h >= 14 && h <= 20 },
+    )
+
+    render(
+      <DateInput
+        label="Window"
+        type="datetime"
+        range
+        defaultValue={['2025-05-10 09:00:00', '2025-05-12 16:00:00']}
+        allowedTimes={allowedTimes}
+        onValueChange={onValueChange}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Window' }))
+    expect(allowedTimes).toHaveBeenCalledWith('2025-05-10', 'start')
+    expect(allowedTimes).toHaveBeenCalledWith('2025-05-12', 'end')
+
+    const startHour = screen.getByLabelText('Start hour')
+    const endHour = screen.getByLabelText('End hour')
+
+    expect(startHour.querySelector('option[value="15"]')).toBeDisabled()
+    expect(startHour.querySelector('option[value="10"]')).not.toBeDisabled()
+    expect(endHour.querySelector('option[value="10"]')).toBeDisabled()
+    expect(endHour.querySelector('option[value="18"]')).not.toBeDisabled()
+
+    fireEvent.change(startHour, { target: { value: '15' } })
+    expect(onValueChange).not.toHaveBeenCalled()
+
+    fireEvent.change(endHour, { target: { value: '18' } })
+    expect(onValueChange).toHaveBeenLastCalledWith(['2025-05-10 09:00:00', '2025-05-12 18:00:00'])
+  })
+
+  it('forwards rest attributes and composes onFocus/onBlur on trigger button', () => {
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    render(
+      <DateInput
+        label="Start Date"
+        data-testid="date-input-trigger"
+        tabIndex={2}
+        aria-describedby="helper-id"
+        onFocus={onFocus}
+        onBlur={onBlur}
+      />,
+    )
+
+    const trigger = screen.getByTestId('date-input-trigger')
+    expect(trigger).toHaveAttribute('tabindex', '2')
+    expect(trigger).toHaveAttribute('aria-describedby', 'helper-id')
+
+    fireEvent.focus(trigger)
+    fireEvent.blur(trigger)
+    expect(onFocus).toHaveBeenCalledTimes(1)
+    expect(onBlur).toHaveBeenCalledTimes(1)
+  })
 })
