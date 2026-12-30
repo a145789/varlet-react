@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
+  AutoComplete,
   Button,
   Checkbox,
   CheckboxGroup,
@@ -10,12 +11,98 @@ import {
   Input,
   Radio,
   RadioGroup,
+  Rate,
+  SegmentedButton,
+  SegmentedButtons,
   Select,
   Slider,
   Switch,
+  snackbar,
 } from 'varlet-react'
 import type { FormHandle } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const EMAIL_SUFFIXES = ['@qq.com', '@163.com', '@gmail.com']
+
+const ZH = {
+  example: '表单示例',
+  username: '请输入用户名',
+  usernameMessage: '用户名不能为空',
+  password: '请输入密码',
+  passwordMessage: '密码不能为空',
+  passwordMinLengthMessage: '密码长度不能低于8位',
+  email: '请输入邮箱',
+  emailMessage: '邮箱不能为空',
+  department: '请选择部门',
+  departmentMessage: '必须选一个部门',
+  eat: '吃饭',
+  sleep: '睡觉',
+  play: '打游戏',
+  departmentUnit: '部',
+  group: '请选择组织',
+  groupMessage: '至少选择一个组织',
+  groupUnit: '组',
+  day: '天',
+  week: '周',
+  month: '月',
+  periodMessage: '必须选择一个周期',
+  genderMessage: '必须选择一个性别',
+  male: '男',
+  female: '女',
+  rateMessage: '必须大于2',
+  likeMessage: '至少选择一个爱好',
+  licenseMessage: '您必须开启',
+  countMessage: '必须大于10',
+  rangeMessage: '必须大于10',
+  controller: '表单控制',
+  reset: '清空表单',
+  resetValidation: '清空验证',
+  validate: '触发验证',
+  disabled: '表单禁用',
+  readonly: '表单只读',
+  passed: '校验通过',
+  failed: '请修正高亮的错误项',
+}
+
+const EN = {
+  example: 'Form Example',
+  username: 'Please input username',
+  usernameMessage: 'The username cannot be empty',
+  password: 'Please input password',
+  passwordMessage: 'The password cannot be empty',
+  passwordMinLengthMessage: 'The password cannot be less than 8 characters',
+  email: 'Please input email',
+  emailMessage: 'The email cannot be empty',
+  department: 'Please select department',
+  departmentMessage: 'The select cannot be empty',
+  eat: 'Eat',
+  sleep: 'Sleep',
+  play: 'Play game',
+  departmentUnit: ' department',
+  group: 'Please select group',
+  groupMessage: 'The select cannot be empty',
+  groupUnit: ' group',
+  day: 'Day',
+  week: 'Week',
+  month: 'Month',
+  periodMessage: 'A period must be selected',
+  genderMessage: 'The gender cannot be empty',
+  male: 'Male',
+  female: 'Female',
+  rateMessage: 'It has to be greater than 2',
+  likeMessage: 'The select cannot be empty',
+  licenseMessage: 'You must turn on',
+  countMessage: 'It has to be greater than 10',
+  rangeMessage: 'It has to be greater than 10',
+  controller: 'Form control',
+  reset: 'Empty form',
+  resetValidation: 'Empty the validation',
+  validate: 'Trigger validation',
+  disabled: 'Form disabled',
+  readonly: 'Form readonly',
+  passed: 'Validation passed',
+  failed: 'Please fix the highlighted errors',
+}
 
 export default function FormBasicDemo(): ReactNode {
   const formRef = useRef<FormHandle>(null)
@@ -23,152 +110,58 @@ export default function FormBasicDemo(): ReactNode {
   const [readOnly, setReadOnly] = useState(false)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [role, setRole] = useState('')
-  const [skills, setSkills] = useState<string[]>([])
-  const [gender, setGender] = useState<string | number>('male')
-  const [likes, setLikes] = useState<string[]>([])
+  const [email, setEmail] = useState('')
+  const [department, setDepartment] = useState('')
+  const [group, setGroup] = useState<string[]>([])
+  const [period, setPeriod] = useState('')
+  const [gender, setGender] = useState<string | number>('')
+  const [like, setLike] = useState<string[]>([])
+  const [score, setScore] = useState(0)
+  const [license, setLicense] = useState(false)
   const [count, setCount] = useState<number | null>(0)
-  const [range, setRange] = useState<number>(0)
-  const [newsletter, setNewsletter] = useState(true)
-  const [accepted, setAccepted] = useState(false)
-  const [status, setStatus] = useState('')
+  const [range, setRange] = useState(0)
+  const t = useDemoLocale(ZH, EN)
 
-  const t = useDemoLocale(
-    {
-      title: '完整表单示例',
-      username: '用户名',
-      usernameDesc: '输入 "admin" 可体验异步校验失败',
-      usernamePlaceholder: '例如 varlet-dev',
-      usernameMin: '至少输入 3 个字符',
-      usernameTaken: '用户名 "admin" 已被占用',
-      password: '密码',
-      passwordPlaceholder: '至少 8 位密码',
-      passwordReq: '密码不能为空',
-      passwordMin: '密码长度不能少于 8 位',
-      role: '角色',
-      rolePlaceholder: '请选择角色',
-      roleReq: '请选择一个角色',
-      frontend: '前端工程师',
-      design: '设计工程师',
-      fullstack: '全栈工程师',
-      skills: '技术栈（多选）',
-      skillsPlaceholder: '至少选择 1 项',
-      skillsReq: '至少选择一项技术栈',
-      gender: '性别',
-      male: '男',
-      female: '女',
-      likes: '兴趣爱好',
-      eat: '吃饭',
-      sleep: '睡觉',
-      play: '玩耍',
-      likesReq: '至少选择一项兴趣',
-      count: '数量（需大于 10）',
-      countReq: '数量必须大于 10',
-      range: '评分滑块（需大于 10）',
-      rangeReq: '滑块值必须大于 10',
-      updates: '订阅产品更新',
-      agree: '我同意服务条款',
-      agreeReq: '必须同意服务条款',
-      controller: '表单控制',
-      submit: '提交表单',
-      validate: '校验',
-      clearErrors: '清空校验',
-      reset: '重置表单',
-      toggleDisabled: '切换禁用',
-      toggleReadonly: '切换只读',
-      notSubmitted: '尚未提交',
-      passed: '校验通过！',
-      failed: '请修正高亮的错误项。',
-      submitted: '表单提交成功！',
-      cleared: '已清空校验信息。',
-      resetDone: '表单已重置。',
-    },
-    {
-      title: 'Complete Form Example',
-      username: 'Username',
-      usernameDesc: 'Try "admin" to see async validation fail',
-      usernamePlaceholder: 'e.g. varlet-dev',
-      usernameMin: 'At least 3 characters',
-      usernameTaken: 'Username "admin" is already taken',
-      password: 'Password',
-      passwordPlaceholder: 'Minimum 8 characters',
-      passwordReq: 'Password is required',
-      passwordMin: 'Password must be at least 8 characters',
-      role: 'Role',
-      rolePlaceholder: 'Choose your role',
-      roleReq: 'Please select a role',
-      frontend: 'Frontend Engineer',
-      design: 'Design Engineer',
-      fullstack: 'Full-Stack Engineer',
-      skills: 'Skills (Multiple)',
-      skillsPlaceholder: 'Select at least 1 skill',
-      skillsReq: 'Please pick at least 1 skill',
-      gender: 'Gender',
-      male: 'Male',
-      female: 'Female',
-      likes: 'Interests',
-      eat: 'Eat',
-      sleep: 'Sleep',
-      play: 'Play',
-      likesReq: 'Select at least one interest',
-      count: 'Count (must be > 10)',
-      countReq: 'Count must be greater than 10',
-      range: 'Slider Score (must be > 10)',
-      rangeReq: 'Value must be greater than 10',
-      updates: 'Product updates',
-      agree: 'I agree to the terms of service',
-      agreeReq: 'You must accept the terms',
-      controller: 'Form Controls',
-      submit: 'Submit',
-      validate: 'Validate',
-      clearErrors: 'Clear Errors',
-      reset: 'Reset',
-      toggleDisabled: 'Toggle Disabled',
-      toggleReadonly: 'Toggle ReadOnly',
-      notSubmitted: 'Not submitted yet',
-      passed: 'Validation passed!',
-      failed: 'Please fix the highlighted errors.',
-      submitted: 'Form submitted successfully!',
-      cleared: 'Validation cleared.',
-      resetDone: 'Form reset.',
-    },
-  )
+  const [emailPrefix = ''] = email.split('@')
+  const emailOptions = EMAIL_SUFFIXES.map((suffix) => ({
+    label: `${emailPrefix}${suffix}`,
+    value: `${emailPrefix}${suffix}`,
+  }))
 
-  const handleValidate = async (): Promise<void> => {
+  const departmentOptions = [
+    { label: `${t.eat}${t.departmentUnit}`, value: 'eat' },
+    { label: `${t.sleep}${t.departmentUnit}`, value: 'sleep' },
+    { label: `${t.play}${t.departmentUnit}`, value: 'play' },
+  ]
+
+  const groupOptions = [
+    { label: `${t.eat}${t.groupUnit}`, value: 'eat' },
+    { label: `${t.sleep}${t.groupUnit}`, value: 'sleep' },
+    { label: `${t.play}${t.groupUnit}`, value: 'play' },
+  ]
+
+  async function handleValidate(): Promise<void> {
     const valid = await formRef.current?.validate()
-    setStatus(valid ? t.passed : t.failed)
+    if (valid) {
+      snackbar.success(t.passed)
+    } else {
+      snackbar.warning(t.failed)
+    }
   }
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.title}</h3>
-      <Form
-        ref={formRef}
-        disabled={disabled}
-        readOnly={readOnly}
-        className="flex flex-col gap-4"
-        onValidationSubmit={(valid) => {
-          setStatus(valid ? t.submitted : t.failed)
-        }}
-      >
+      <h3 className="demo-title">{t.example}</h3>
+      <Form ref={formRef} disabled={disabled} readOnly={readOnly} className="flex flex-col gap-4">
         <Field
           name="username"
-          label={t.username}
-          description={t.usernameDesc}
           value={username}
-          required
-          rules={[
-            (val) => (String(val ?? '').trim().length >= 3 ? true : t.usernameMin),
-            async (val) => {
-              await new Promise((resolve) => setTimeout(resolve, 250))
-              return String(val).trim().toLowerCase() !== 'admin' ? true : t.usernameTaken
-            },
-          ]}
+          rules={(val) => (String(val ?? '').trim() ? true : t.usernameMessage)}
           onReset={() => setUsername('')}
         >
           <Input
             variant="outlined"
-            placeholder={t.usernamePlaceholder}
+            placeholder={t.username}
             value={username}
             onValueChange={setUsername}
             clearable
@@ -177,19 +170,17 @@ export default function FormBasicDemo(): ReactNode {
 
         <Field
           name="password"
-          label={t.password}
           value={password}
-          required
           rules={[
-            (val) => (String(val ?? '').length > 0 ? true : t.passwordReq),
-            (val) => (String(val ?? '').length >= 8 ? true : t.passwordMin),
+            (val) => (String(val ?? '').length > 0 ? true : t.passwordMessage),
+            (val) => (String(val ?? '').length >= 8 ? true : t.passwordMinLengthMessage),
           ]}
           onReset={() => setPassword('')}
         >
           <Input
             variant="outlined"
             type="password"
-            placeholder={t.passwordPlaceholder}
+            placeholder={t.password}
             value={password}
             onValueChange={setPassword}
             clearable
@@ -197,54 +188,74 @@ export default function FormBasicDemo(): ReactNode {
         </Field>
 
         <Field
-          name="role"
-          label={t.role}
-          value={role}
-          required
-          rules={(val) => (val ? true : t.roleReq)}
-          onReset={() => setRole('')}
+          name="email"
+          value={email}
+          rules={(val) => (String(val ?? '').trim() ? true : t.emailMessage)}
+          onReset={() => setEmail('')}
+        >
+          <AutoComplete
+            variant="outlined"
+            placeholder={t.email}
+            options={emailOptions}
+            value={email}
+            onValueChange={setEmail}
+          />
+        </Field>
+
+        <Field
+          name="department"
+          value={department}
+          rules={(val) => (val ? true : t.departmentMessage)}
+          onReset={() => setDepartment('')}
         >
           <Select
             variant="outlined"
-            placeholder={t.rolePlaceholder}
-            options={[
-              { label: t.frontend, value: 'frontend' },
-              { label: t.design, value: 'design' },
-              { label: t.fullstack, value: 'fullstack' },
-            ]}
-            value={role}
+            placeholder={t.department}
+            options={departmentOptions}
+            value={department}
             onValueChange={(next) => {
-              if (typeof next === 'string') setRole(next)
+              if (typeof next === 'string') setDepartment(next)
             }}
           />
         </Field>
 
         <Field
-          name="skills"
-          label={t.skills}
-          value={skills}
-          required
-          rules={(val) => (Array.isArray(val) && val.length >= 1 ? true : t.skillsReq)}
-          onReset={() => setSkills([])}
+          name="group"
+          value={group}
+          rules={(val) => (Array.isArray(val) && val.length >= 1 ? true : t.groupMessage)}
+          onReset={() => setGroup([])}
         >
           <Select
             variant="outlined"
             multiple
-            clearable
-            placeholder={t.skillsPlaceholder}
-            options={[
-              { label: 'React 19', value: 'react' },
-              { label: 'TypeScript', value: 'ts' },
-              { label: 'Tailwind CSS', value: 'tw' },
-            ]}
-            value={skills}
+            placeholder={t.group}
+            options={groupOptions}
+            value={group}
             onValueChange={(next) => {
-              if (Array.isArray(next)) setSkills(next)
+              if (Array.isArray(next)) setGroup(next)
             }}
           />
         </Field>
 
-        <Field name="gender" label={t.gender} value={gender} onReset={() => setGender('male')}>
+        <Field
+          name="period"
+          value={period}
+          rules={(val) => (val ? true : t.periodMessage)}
+          onReset={() => setPeriod('')}
+        >
+          <SegmentedButtons value={period} onValueChange={(val) => setPeriod(String(val))}>
+            <SegmentedButton value="day">{t.day}</SegmentedButton>
+            <SegmentedButton value="week">{t.week}</SegmentedButton>
+            <SegmentedButton value="month">{t.month}</SegmentedButton>
+          </SegmentedButtons>
+        </Field>
+
+        <Field
+          name="gender"
+          value={gender}
+          rules={(val) => (val ? true : t.genderMessage)}
+          onReset={() => setGender('')}
+        >
           <RadioGroup value={gender} onValueChange={setGender}>
             <Radio value="male">{t.male}</Radio>
             <Radio value="female">{t.female}</Radio>
@@ -252,13 +263,12 @@ export default function FormBasicDemo(): ReactNode {
         </Field>
 
         <Field
-          name="likes"
-          label={t.likes}
-          value={likes}
-          rules={(val) => (Array.isArray(val) && val.length > 0 ? true : t.likesReq)}
-          onReset={() => setLikes([])}
+          name="like"
+          value={like}
+          rules={(val) => (Array.isArray(val) && val.length > 0 ? true : t.likeMessage)}
+          onReset={() => setLike([])}
         >
-          <CheckboxGroup value={likes} onValueChange={setLikes}>
+          <CheckboxGroup value={like} onValueChange={setLike}>
             <Checkbox value="eat">{t.eat}</Checkbox>
             <Checkbox value="sleep">{t.sleep}</Checkbox>
             <Checkbox value="play">{t.play}</Checkbox>
@@ -266,10 +276,27 @@ export default function FormBasicDemo(): ReactNode {
         </Field>
 
         <Field
+          name="score"
+          value={score}
+          rules={(val) => (Number(val) >= 3 ? true : t.rateMessage)}
+          onReset={() => setScore(0)}
+        >
+          <Rate value={score} onValueChange={setScore} />
+        </Field>
+
+        <Field
+          name="license"
+          value={license}
+          rules={(val) => (val === true ? true : t.licenseMessage)}
+          onReset={() => setLicense(false)}
+        >
+          <Switch variant="md3" checked={license} onCheckedChange={setLicense} />
+        </Field>
+
+        <Field
           name="count"
-          label={t.count}
           value={count}
-          rules={(val) => (Number(val) > 10 ? true : t.countReq)}
+          rules={(val) => (Number(val) > 10 ? true : t.countMessage)}
           onReset={() => setCount(0)}
         >
           <Counter value={count} onValueChange={setCount} min={0} max={20} />
@@ -277,9 +304,8 @@ export default function FormBasicDemo(): ReactNode {
 
         <Field
           name="range"
-          label={t.range}
           value={range}
-          rules={(val) => (Number(val) > 10 ? true : t.rangeReq)}
+          rules={(val) => (Number(val) > 10 ? true : t.rangeMessage)}
           onReset={() => setRange(0)}
         >
           <Slider
@@ -289,79 +315,31 @@ export default function FormBasicDemo(): ReactNode {
             }}
           />
         </Field>
-
-        <Field
-          name="newsletter"
-          label={t.updates}
-          value={newsletter}
-          onReset={() => setNewsletter(true)}
-        >
-          <Switch checked={newsletter} onCheckedChange={setNewsletter} />
-        </Field>
-
-        <Field
-          name="accepted"
-          value={accepted}
-          rules={(val) => (val === true ? true : t.agreeReq)}
-          onReset={() => setAccepted(false)}
-        >
-          <Checkbox checked={accepted} onCheckedChange={setAccepted}>
-            {t.agree}
-          </Checkbox>
-        </Field>
-
-        <h3 className="demo-title">{t.controller}</h3>
-        <div className="demo-row">
-          <Button type="submit" color="primary">
-            {t.submit}
-          </Button>
-          <Button type="button" variant="tonal" onClick={handleValidate}>
-            {t.validate}
-          </Button>
-          <Button
-            type="button"
-            variant="outlined"
-            onClick={() => {
-              formRef.current?.resetValidation()
-              setStatus(t.cleared)
-            }}
-          >
-            {t.clearErrors}
-          </Button>
-          <Button
-            type="button"
-            variant="text"
-            onClick={() => {
-              formRef.current?.reset()
-              setStatus(t.resetDone)
-            }}
-          >
-            {t.reset}
-          </Button>
-        </div>
       </Form>
 
-      <div className="demo-row mt-3">
-        <Button
-          type="button"
-          size="small"
-          color="info"
-          variant={disabled ? 'filled' : 'tonal'}
-          onClick={() => setDisabled((prev) => !prev)}
-        >
-          {t.toggleDisabled}
+      <h3 className="demo-title">{t.controller}</h3>
+      <div className="flex flex-col gap-3">
+        <Button type="button" color="danger" block onClick={() => formRef.current?.reset()}>
+          {t.reset}
         </Button>
         <Button
           type="button"
-          size="small"
           color="warning"
-          variant={readOnly ? 'filled' : 'tonal'}
-          onClick={() => setReadOnly((prev) => !prev)}
+          block
+          onClick={() => formRef.current?.resetValidation()}
         >
-          {t.toggleReadonly}
+          {t.resetValidation}
+        </Button>
+        <Button type="button" color="success" block onClick={() => void handleValidate()}>
+          {t.validate}
+        </Button>
+        <Button type="button" color="info" block onClick={() => setDisabled((prev) => !prev)}>
+          {t.disabled}
+        </Button>
+        <Button type="button" color="primary" block onClick={() => setReadOnly((prev) => !prev)}>
+          {t.readonly}
         </Button>
       </div>
-      <p className="demo-status">{status || t.notSubmitted}</p>
     </section>
   )
 }

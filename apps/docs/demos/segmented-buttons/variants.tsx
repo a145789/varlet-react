@@ -1,49 +1,99 @@
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { SegmentedButton, SegmentedButtons } from 'varlet-react'
+import { Button, Field, Form, SegmentedButton, SegmentedButtons } from 'varlet-react'
+import type { FormHandle } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  size: '尺寸',
+  colors: '语义颜色',
+  vertical: '垂直布局',
+  formValidation: '表单验证',
+  day: '天',
+  week: '周',
+  month: '月',
+  chooseDay: '请选择天',
+  validate: '验证',
+}
+
+const EN = {
+  size: 'Size',
+  colors: 'Colors',
+  vertical: 'Vertical',
+  formValidation: 'Form Validation',
+  day: 'Day',
+  week: 'Week',
+  month: 'Month',
+  chooseDay: 'Please choose day',
+  validate: 'Validate',
+}
+
 export default function SegmentedButtonsVariantsDemo(): ReactNode {
-  const t = useDemoLocale(
-    {
-      title: '尺寸、颜色与垂直方向',
-      small: '小尺寸',
-      large: '大尺寸（成功色）',
-      vertical: '垂直布局',
-      top: '顶部',
-      middle: '居中',
-      bottom: '底部',
-    },
-    {
-      title: 'Sizes, Colors & Direction',
-      small: 'Small',
-      large: 'Large (success)',
-      vertical: 'Vertical',
-      top: 'Top',
-      middle: 'Middle',
-      bottom: 'Bottom',
-    },
-  )
+  const formRef = useRef<FormHandle>(null)
+  const [validationVal, setValidationVal] = useState<string>('')
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.title}</h3>
+      <h3 className="demo-title">{t.size}</h3>
       <div className="flex flex-col items-start gap-4">
-        <SegmentedButtons size="small" defaultValue="a" aria-label={t.small}>
-          <SegmentedButton value="a">A</SegmentedButton>
-          <SegmentedButton value="b">B</SegmentedButton>
-          <SegmentedButton value="c">C</SegmentedButton>
+        <SegmentedButtons size="large" defaultValue="day" aria-label="Large">
+          <SegmentedButton value="day">{t.day}</SegmentedButton>
+          <SegmentedButton value="week">{t.week}</SegmentedButton>
+          <SegmentedButton value="month">{t.month}</SegmentedButton>
         </SegmentedButtons>
-        <SegmentedButtons size="large" color="success" defaultValue="b" aria-label={t.large}>
-          <SegmentedButton value="a">S</SegmentedButton>
-          <SegmentedButton value="b">M</SegmentedButton>
-          <SegmentedButton value="c">L</SegmentedButton>
+        <SegmentedButtons size="normal" defaultValue="day" aria-label="Normal">
+          <SegmentedButton value="day">{t.day}</SegmentedButton>
+          <SegmentedButton value="week">{t.week}</SegmentedButton>
+          <SegmentedButton value="month">{t.month}</SegmentedButton>
         </SegmentedButtons>
-        <SegmentedButtons direction="vertical" defaultValue="middle" aria-label={t.vertical}>
-          <SegmentedButton value="top">{t.top}</SegmentedButton>
-          <SegmentedButton value="middle">{t.middle}</SegmentedButton>
-          <SegmentedButton value="bottom">{t.bottom}</SegmentedButton>
+        <SegmentedButtons size="small" defaultValue="day" aria-label="Small">
+          <SegmentedButton value="day">{t.day}</SegmentedButton>
+          <SegmentedButton value="week">{t.week}</SegmentedButton>
+          <SegmentedButton value="month">{t.month}</SegmentedButton>
         </SegmentedButtons>
       </div>
+
+      <h3 className="demo-title">{t.colors}</h3>
+      <SegmentedButtons color="info" defaultValue="week" aria-label={t.colors}>
+        <SegmentedButton value="day">{t.day}</SegmentedButton>
+        <SegmentedButton value="week">{t.week}</SegmentedButton>
+        <SegmentedButton value="month">{t.month}</SegmentedButton>
+      </SegmentedButtons>
+
+      <h3 className="demo-title">{t.vertical}</h3>
+      <div className="self-start">
+        <SegmentedButtons direction="vertical" defaultValue="week" aria-label={t.vertical}>
+          <SegmentedButton value="day">{t.day}</SegmentedButton>
+          <SegmentedButton value="week">{t.week}</SegmentedButton>
+          <SegmentedButton value="month">{t.month}</SegmentedButton>
+        </SegmentedButtons>
+      </div>
+
+      <h3 className="demo-title">{t.formValidation}</h3>
+      <Form ref={formRef} className="flex flex-col gap-3">
+        <Field name="period" value={validationVal} rules={(val) => val === 'day' || t.chooseDay}>
+          <SegmentedButtons
+            value={validationVal}
+            onValueChange={(val) => setValidationVal(String(val))}
+            aria-label={t.formValidation}
+          >
+            <SegmentedButton value="day">{t.day}</SegmentedButton>
+            <SegmentedButton value="week">{t.week}</SegmentedButton>
+            <SegmentedButton value="month">{t.month}</SegmentedButton>
+          </SegmentedButtons>
+        </Field>
+        <Button
+          type="button"
+          color="primary"
+          block
+          onClick={() => {
+            void formRef.current?.validate()
+          }}
+        >
+          {t.validate}
+        </Button>
+      </Form>
     </section>
   )
 }

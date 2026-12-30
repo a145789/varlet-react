@@ -4,62 +4,64 @@ import { Button, Checkbox, Field, Form } from 'varlet-react'
 import type { FormHandle } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  basicUsage: '基本使用',
+  currentValue: '当前的值:',
+  disabled: '禁用',
+  readonly: '只读',
+  checkboxValidate: '复选框字段校验',
+  checkboxValidateMessage: '请勾选',
+  validateBtn: '校验',
+}
+
+const EN = {
+  basicUsage: 'Basic Usage',
+  currentValue: 'Current value:',
+  disabled: 'Disabled',
+  readonly: 'Readonly',
+  checkboxValidate: 'Checkbox Validation',
+  checkboxValidateMessage: 'Please check your choices',
+  validateBtn: 'Validate',
+}
+
 export default function CheckboxBasicDemo(): ReactNode {
   const formRef = useRef<FormHandle>(null)
-  const [checked, setChecked] = useState(true)
+  const [checked, setChecked] = useState(false)
   const [agreed, setAgreed] = useState(false)
-  const t = useDemoLocale(
-    {
-      basic: '基础用法、禁用与只读',
-      accept: '同意条款',
-      disabled: '禁用',
-      readonly: '只读',
-      status: '当前值',
-      validateTitle: '单选值校验',
-      mustAgree: '请先勾选同意协议',
-      validateBtn: '校验',
-    },
-    {
-      basic: 'Basic, Disabled & ReadOnly',
-      accept: 'Accept terms',
-      disabled: 'Disabled',
-      readonly: 'ReadOnly',
-      status: 'Checked',
-      validateTitle: 'Checkbox Validation',
-      mustAgree: 'Please agree to continue',
-      validateBtn: 'Validate',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.basic}</h3>
-      <div className="demo-row gap-5">
-        <Checkbox checked={checked} onCheckedChange={setChecked}>
-          {t.accept}
-        </Checkbox>
-        <Checkbox defaultChecked disabled>
-          {t.disabled}
-        </Checkbox>
-        <Checkbox defaultChecked readOnly>
-          {t.readonly}
-        </Checkbox>
-      </div>
-      <p className="demo-status">
-        {t.status}: {checked ? 'true' : 'false'}
-      </p>
+      <h3 className="demo-title">{t.basicUsage}</h3>
+      <Checkbox checked={checked} onCheckedChange={setChecked}>
+        {t.currentValue} {String(checked)}
+      </Checkbox>
 
-      <h3 className="demo-title">{t.validateTitle}</h3>
+      <h3 className="demo-title">{t.disabled}</h3>
+      <Checkbox defaultChecked={false} disabled>
+        {t.currentValue} false
+      </Checkbox>
+
+      <h3 className="demo-title">{t.readonly}</h3>
+      <Checkbox defaultChecked={false} readOnly>
+        {t.currentValue} false
+      </Checkbox>
+
+      <h3 className="demo-title">{t.checkboxValidate}</h3>
       <Form ref={formRef} className="flex flex-col gap-3">
-        <Field name="agreed" value={agreed} rules={(val) => (val === true ? true : t.mustAgree)}>
+        <Field
+          name="agreed"
+          value={agreed}
+          rules={(val) => (val === true ? true : t.checkboxValidateMessage)}
+        >
           <Checkbox checked={agreed} onCheckedChange={setAgreed}>
-            {t.accept}
+            {t.currentValue} {String(agreed)}
           </Checkbox>
         </Field>
         <div className="demo-row">
           <Button
             type="button"
-            variant="tonal"
+            color="primary"
             size="small"
             onClick={() => {
               void formRef.current?.validate()

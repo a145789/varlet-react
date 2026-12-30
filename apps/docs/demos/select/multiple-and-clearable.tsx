@@ -3,47 +3,39 @@ import type { ReactNode } from 'react'
 import { Select } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  title: '可清除与多选',
+  clearable: '可清除',
+  multiple: '多选',
+  chipMultiple: '纸片风格的多选',
+  eat: '吃饭',
+  sleep: '睡觉',
+  play: '打游戏',
+  coding: '写代码',
+}
+
+const EN = {
+  title: 'Clearable & Multiple',
+  clearable: 'Clearable',
+  multiple: 'Multiple Selection',
+  chipMultiple: 'Multiple choice of paper style',
+  eat: 'Eat',
+  sleep: 'Sleep',
+  play: 'Play game',
+  coding: 'Coding',
+}
+
 export default function SelectMultipleAndClearableDemo(): ReactNode {
   const [role, setRole] = useState<string>('eat')
-  const [multi, setMulti] = useState<string[]>(['eat', 'sleep'])
-  const [chipMulti, setChipMulti] = useState<string[]>(['eat', 'coding'])
-  const t = useDemoLocale(
-    {
-      title: '可清除、多选与纸片多选',
-      clearable: '单选可清除（clearable）',
-      multiple: '多选（左侧复选框）',
-      chipMultiple: '纸片多选（chip multiple）',
-      placeholder: '请选择',
-      eat: '吃饭',
-      sleep: '睡觉',
-      play: '玩耍',
-      coding: '写代码',
-      legacy: '旧版（禁用）',
-      selected: '已选值',
-      none: '（无）',
-    },
-    {
-      title: 'Clearable, Multiple & Chip Multiple',
-      clearable: 'Clearable Single Select',
-      multiple: 'Multiple (Left Checkboxes)',
-      chipMultiple: 'Chip Multiple (chip multiple)',
-      placeholder: 'Please select',
-      eat: 'Eat',
-      sleep: 'Sleep',
-      play: 'Play',
-      coding: 'Coding',
-      legacy: 'Legacy (disabled)',
-      selected: 'Selected',
-      none: '(none)',
-    },
-  )
+  const [multi, setMulti] = useState<string[]>([])
+  const [chipMulti, setChipMulti] = useState<string[]>([])
+  const t = useDemoLocale(ZH, EN)
 
   const options = [
     { label: t.eat, value: 'eat' },
     { label: t.sleep, value: 'sleep' },
     { label: t.play, value: 'play' },
     { label: t.coding, value: 'coding' },
-    { label: t.legacy, value: 'legacy', disabled: true },
   ]
 
   return (
@@ -53,8 +45,7 @@ export default function SelectMultipleAndClearableDemo(): ReactNode {
         <Select
           variant="outlined"
           clearable
-          label={t.clearable}
-          placeholder={t.placeholder}
+          placeholder={t.clearable}
           options={options}
           value={role}
           onValueChange={(next) => {
@@ -64,9 +55,7 @@ export default function SelectMultipleAndClearableDemo(): ReactNode {
         <Select
           variant="outlined"
           multiple
-          clearable
-          label={t.multiple}
-          placeholder={t.placeholder}
+          placeholder={t.multiple}
           options={options}
           value={multi}
           onValueChange={(next) => {
@@ -77,9 +66,7 @@ export default function SelectMultipleAndClearableDemo(): ReactNode {
           variant="outlined"
           multiple
           chip
-          clearable
-          label={t.chipMultiple}
-          placeholder={t.placeholder}
+          placeholder={t.chipMultiple}
           options={options}
           value={chipMulti}
           onValueChange={(next) => {
@@ -87,9 +74,6 @@ export default function SelectMultipleAndClearableDemo(): ReactNode {
           }}
         />
       </div>
-      <p className="demo-status">
-        {t.selected}: {role || t.none} | [{chipMulti.join(', ')}]
-      </p>
     </section>
   )
 }

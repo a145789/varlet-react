@@ -11,27 +11,26 @@ const CITIES: AutoCompleteOption[] = [
   { value: 'Shenzhen' },
 ]
 
+const ZH = {
+  radius: '菜单圆角',
+  normal: '常规圆角',
+  large: '大圆角',
+  states: '只读',
+  readonly: '只读',
+}
+
+const EN = {
+  radius: 'Menu Radius',
+  normal: 'Normal Menu Radius',
+  large: 'Large Menu Radius',
+  states: 'Readonly',
+  readonly: 'Readonly',
+}
+
 export default function AutoCompleteMenuRadiusDemo(): ReactNode {
   const [normalVal, setNormalVal] = useState('')
   const [largeVal, setLargeVal] = useState('')
-  const t = useDemoLocale(
-    {
-      radius: '菜单圆角（menuRadius）',
-      normal: '常规圆角（normal / 4px）',
-      large: '大圆角（large / 12px）',
-      placeholder: '选择或输入城市',
-      states: '禁用与只读',
-      readonly: '只读状态',
-    },
-    {
-      radius: 'Menu Radius (menuRadius)',
-      normal: 'Normal (4px)',
-      large: 'Large (12px)',
-      placeholder: 'Type a city',
-      states: 'ReadOnly',
-      readonly: 'ReadOnly',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
@@ -40,8 +39,7 @@ export default function AutoCompleteMenuRadiusDemo(): ReactNode {
         <AutoComplete
           variant="outlined"
           menuRadius="normal"
-          label={t.normal}
-          placeholder={t.placeholder}
+          placeholder={t.normal}
           options={CITIES}
           value={normalVal}
           onValueChange={setNormalVal}
@@ -50,8 +48,7 @@ export default function AutoCompleteMenuRadiusDemo(): ReactNode {
         <AutoComplete
           variant="outlined"
           menuRadius="large"
-          label={t.large}
-          placeholder={t.placeholder}
+          placeholder={t.large}
           options={CITIES}
           value={largeVal}
           onValueChange={setLargeVal}
@@ -60,13 +57,7 @@ export default function AutoCompleteMenuRadiusDemo(): ReactNode {
       </div>
 
       <h3 className="demo-title">{t.states}</h3>
-      <AutoComplete
-        variant="filled"
-        label={t.readonly}
-        defaultValue="Hangzhou"
-        options={CITIES}
-        readOnly
-      />
+      <AutoComplete variant="filled" placeholder={t.readonly} options={CITIES} readOnly />
     </section>
   )
 }

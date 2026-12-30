@@ -3,36 +3,37 @@ import type { ReactNode } from 'react'
 import { Select } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  radius: '菜单圆角',
+  normalRadius: '常规圆角',
+  largeRadius: '大圆角',
+  align: '文本对齐',
+  left: '左对齐',
+  center: '居中对齐',
+  right: '右对齐',
+  eat: '吃饭',
+  sleep: '睡觉',
+  play: '打游戏',
+}
+
+const EN = {
+  radius: 'Menu Radius',
+  normalRadius: 'Normal Menu Radius',
+  largeRadius: 'Large Menu Radius',
+  align: 'Text Align',
+  left: 'Left',
+  center: 'Center',
+  right: 'Right',
+  eat: 'Eat',
+  sleep: 'Sleep',
+  play: 'Play game',
+}
+
 export default function SelectRadiusAndAlignDemo(): ReactNode {
-  const [normalVal, setNormalVal] = useState('eat')
-  const [largeVal, setLargeVal] = useState('sleep')
+  const [normalVal, setNormalVal] = useState('')
+  const [largeVal, setLargeVal] = useState('')
   const [alignVal, setAlignVal] = useState('eat')
-  const t = useDemoLocale(
-    {
-      radius: '菜单圆角（menuRadius）',
-      normalRadius: '常规圆角（normal / 4px）',
-      largeRadius: '大圆角（large / 12px）',
-      align: '文本对齐（textAlign）',
-      left: '左对齐（left）',
-      center: '居中对齐（center）',
-      right: '右对齐（right）',
-      eat: '吃饭',
-      sleep: '睡觉',
-      play: '玩耍',
-    },
-    {
-      radius: 'Menu Radius (menuRadius)',
-      normalRadius: 'Normal (4px)',
-      largeRadius: 'Large (12px)',
-      align: 'Text Align (textAlign)',
-      left: 'Left Align',
-      center: 'Center Align',
-      right: 'Right Align',
-      eat: 'Eat',
-      sleep: 'Sleep',
-      play: 'Play',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   const options = [
     { label: t.eat, value: 'eat' },
@@ -47,7 +48,7 @@ export default function SelectRadiusAndAlignDemo(): ReactNode {
         <Select
           variant="outlined"
           menuRadius="normal"
-          label={t.normalRadius}
+          placeholder={t.normalRadius}
           options={options}
           value={normalVal}
           onValueChange={(next) => {
@@ -57,7 +58,7 @@ export default function SelectRadiusAndAlignDemo(): ReactNode {
         <Select
           variant="outlined"
           menuRadius="large"
-          label={t.largeRadius}
+          placeholder={t.largeRadius}
           options={options}
           value={largeVal}
           onValueChange={(next) => {
@@ -71,7 +72,7 @@ export default function SelectRadiusAndAlignDemo(): ReactNode {
         <Select
           variant="outlined"
           textAlign="left"
-          label={t.left}
+          placeholder={t.left}
           options={options}
           value={alignVal}
           onValueChange={(next) => {
@@ -81,7 +82,7 @@ export default function SelectRadiusAndAlignDemo(): ReactNode {
         <Select
           variant="outlined"
           textAlign="center"
-          label={t.center}
+          placeholder={t.center}
           options={options}
           value={alignVal}
           onValueChange={(next) => {
@@ -91,7 +92,7 @@ export default function SelectRadiusAndAlignDemo(): ReactNode {
         <Select
           variant="outlined"
           textAlign="right"
-          label={t.right}
+          placeholder={t.right}
           options={options}
           value={alignVal}
           onValueChange={(next) => {

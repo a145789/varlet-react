@@ -4,38 +4,39 @@ import { AutoComplete } from 'varlet-react'
 import type { AutoCompleteOption } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-const frameworks: AutoCompleteOption[] = [
-  { value: 'React' },
-  { value: 'Vue' },
-  { value: 'Solid' },
-  { value: 'Svelte' },
-  { value: 'Angular' },
-]
+const SUFFIXES = ['@qq.com', '@163.com', '@gmail.com']
+
+function buildEmailOptions(value: string): AutoCompleteOption[] {
+  const [prefix = ''] = value.split('@')
+  return SUFFIXES.map((suffix) => ({
+    label: `${prefix}${suffix}`,
+    value: `${prefix}${suffix}`,
+  }))
+}
+
+const ZH = {
+  title: '外观变体',
+  standard: '标准外观',
+  outlined: '外边框外观',
+  filled: '填充外观',
+  smallSize: '小尺寸',
+  placeholder: '请输入文本',
+}
+
+const EN = {
+  title: 'Variants',
+  standard: 'Standard Variant',
+  outlined: 'Outlined Variant',
+  filled: 'Filled Variant',
+  smallSize: 'Small Size',
+  placeholder: 'Please enter text',
+}
 
 export default function AutoCompleteBasicDemo(): ReactNode {
-  const [value, setValue] = useState('')
-  const t = useDemoLocale(
-    {
-      title: '基础用法与外观变体',
-      standard: '标准风格',
-      outlined: '描边风格',
-      filled: '填充风格',
-      placeholder: '输入框架名称',
-      emptyText: '无匹配结果',
-      status: '当前值',
-      empty: '（空）',
-    },
-    {
-      title: 'Basic Usage & Variants',
-      standard: 'Standard',
-      outlined: 'Outlined',
-      filled: 'Filled',
-      placeholder: 'Type a framework',
-      emptyText: 'No matches found',
-      status: 'Value',
-      empty: '(empty)',
-    },
-  )
+  const [standard, setStandard] = useState('')
+  const [outlined, setOutlined] = useState('')
+  const [filled, setFilled] = useState('')
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
@@ -43,32 +44,29 @@ export default function AutoCompleteBasicDemo(): ReactNode {
       <div className="flex flex-col gap-5">
         <AutoComplete
           variant="standard"
-          label={t.standard}
-          placeholder={t.placeholder}
-          options={frameworks}
-          value={value}
-          onValueChange={setValue}
+          placeholder={t.standard}
+          options={buildEmailOptions(standard)}
+          value={standard}
+          onValueChange={setStandard}
           clearable
-          emptyText={t.emptyText}
         />
         <AutoComplete
           variant="outlined"
-          label={t.outlined}
-          placeholder={t.placeholder}
-          options={frameworks}
+          placeholder={t.outlined}
+          options={buildEmailOptions(outlined)}
+          value={outlined}
+          onValueChange={setOutlined}
           clearable
         />
         <AutoComplete
           variant="filled"
           size="small"
-          label={t.filled}
-          placeholder={t.placeholder}
-          options={frameworks}
+          placeholder={t.smallSize}
+          options={buildEmailOptions(filled)}
+          value={filled}
+          onValueChange={setFilled}
         />
       </div>
-      <p className="demo-status">
-        {t.status}: {value || t.empty}
-      </p>
     </section>
   )
 }

@@ -4,55 +4,49 @@ import { Button, Field, Form, Slider } from 'varlet-react'
 import type { FormHandle } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  basicUsage: '基本使用',
+  disable: '禁用',
+  readonly: '只读',
+  validateValue: '值的校验',
+  errMsg: '错误信息',
+  validateBtn: '校验',
+}
+
+const EN = {
+  basicUsage: 'Basic Usage',
+  disable: 'Disable',
+  readonly: 'Readonly',
+  validateValue: 'Validate Value',
+  errMsg: 'Value must be greater than 35',
+  validateBtn: 'Validate',
+}
+
 export default function SliderBasicDemo(): ReactNode {
   const formRef = useRef<FormHandle>(null)
   const [value, setValue] = useState<number>(36)
   const [ruleValue, setRuleValue] = useState<number>(20)
-  const t = useDemoLocale(
-    {
-      basic: '基础用法',
-      status: '当前值',
-      states: '禁用与只读',
-      validateTitle: '值校验（需大于 35）',
-      validateError: '需要大于 35',
-      validateBtn: '校验',
-    },
-    {
-      basic: 'Basic Usage',
-      status: 'Value',
-      states: 'Disabled & ReadOnly',
-      validateTitle: 'Validation (must be > 35)',
-      validateError: 'Value must be greater than 35',
-      validateBtn: 'Validate',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.basic}</h3>
+      <h3 className="demo-title">{t.basicUsage}</h3>
       <Slider
         value={value}
         onValueChange={(next) => {
           if (typeof next === 'number') setValue(next)
         }}
       />
-      <p className="demo-status">
-        {t.status}: {value}
-      </p>
 
-      <h3 className="demo-title">{t.states}</h3>
-      <div className="flex flex-col gap-3">
-        <Slider defaultValue={55} disabled />
-        <Slider defaultValue={75} readOnly />
-      </div>
+      <h3 className="demo-title">{t.disable}</h3>
+      <Slider defaultValue={40} disabled />
 
-      <h3 className="demo-title">{t.validateTitle}</h3>
+      <h3 className="demo-title">{t.readonly}</h3>
+      <Slider defaultValue={40} readOnly />
+
+      <h3 className="demo-title">{t.validateValue}</h3>
       <Form ref={formRef} className="flex flex-col gap-3">
-        <Field
-          name="threshold"
-          value={ruleValue}
-          rules={(val) => Number(val) > 35 || t.validateError}
-        >
+        <Field name="threshold" value={ruleValue} rules={(val) => Number(val) > 35 || t.errMsg}>
           <Slider
             value={ruleValue}
             onValueChange={(next) => {
@@ -63,7 +57,7 @@ export default function SliderBasicDemo(): ReactNode {
         <div className="demo-row">
           <Button
             type="button"
-            variant="tonal"
+            color="primary"
             size="small"
             onClick={() => {
               void formRef.current?.validate()

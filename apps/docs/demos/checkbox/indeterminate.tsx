@@ -3,49 +3,46 @@ import type { ReactNode } from 'react'
 import { Button, Checkbox, CheckboxGroup } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-const ALL_FRUITS = ['apple', 'banana', 'cherry']
+const ALL_ITEMS = ['eat', 'sleep', 'game']
+
+const ZH = {
+  indeterminate: '不确定状态',
+  indeterminateValue: '不确定状态的值:',
+  toggle: '切换',
+  selectAllTitle: '全选联动',
+  selectAll: '全选',
+  eat: '吃饭',
+  sleep: '睡觉',
+  game: '游戏',
+}
+
+const EN = {
+  indeterminate: 'Indeterminate',
+  indeterminateValue: 'Indeterminate:',
+  toggle: 'Toggle',
+  selectAllTitle: 'Select All',
+  selectAll: 'Select All',
+  eat: 'Eat',
+  sleep: 'Sleep',
+  game: 'Game',
+}
 
 export default function CheckboxIndeterminateDemo(): ReactNode {
   const [standaloneIndeterminate, setStandaloneIndeterminate] = useState(true)
   const [standaloneChecked, setStandaloneChecked] = useState(false)
-  const [selected, setSelected] = useState<string[]>(['apple'])
-  const t = useDemoLocale(
-    {
-      standalone: '半选状态切换',
-      indeterminateLabel: '当前不确定态',
-      toggle: '切换半选态',
-      selectAllTitle: '全选联动',
-      selectAll: '全选',
-      apple: '苹果',
-      banana: '香蕉',
-      cherry: '樱桃',
-      selectedLabel: '已选',
-      none: '无',
-    },
-    {
-      standalone: 'Indeterminate Toggle',
-      indeterminateLabel: 'Indeterminate',
-      toggle: 'Toggle',
-      selectAllTitle: 'Indeterminate Select All',
-      selectAll: 'Select All',
-      apple: 'Apple',
-      banana: 'Banana',
-      cherry: 'Cherry',
-      selectedLabel: 'Selected',
-      none: 'none',
-    },
-  )
+  const [selected, setSelected] = useState<string[]>(['eat'])
+  const t = useDemoLocale(ZH, EN)
 
-  const allChecked = selected.length === ALL_FRUITS.length
-  const indeterminate = selected.length > 0 && selected.length < ALL_FRUITS.length
+  const allChecked = selected.length === ALL_ITEMS.length
+  const indeterminate = selected.length > 0 && selected.length < ALL_ITEMS.length
 
   function toggleAll(nextChecked: boolean): void {
-    setSelected(nextChecked ? ALL_FRUITS : [])
+    setSelected(nextChecked ? ALL_ITEMS : [])
   }
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.standalone}</h3>
+      <h3 className="demo-title">{t.indeterminate}</h3>
       <div className="demo-row">
         <Checkbox
           checked={standaloneChecked}
@@ -55,7 +52,7 @@ export default function CheckboxIndeterminateDemo(): ReactNode {
             setStandaloneChecked(next)
           }}
         >
-          {t.indeterminateLabel}: {String(standaloneIndeterminate)}
+          {t.indeterminateValue} {String(standaloneIndeterminate)}
         </Checkbox>
         <Button
           size="small"
@@ -76,22 +73,17 @@ export default function CheckboxIndeterminateDemo(): ReactNode {
         >
           {t.selectAll}
         </Checkbox>
-        <div className="border-t border-outline/30 pt-3">
-          <CheckboxGroup
-            value={selected}
-            onValueChange={setSelected}
-            allValues={ALL_FRUITS}
-            direction="horizontal"
-          >
-            <Checkbox value="apple">{t.apple}</Checkbox>
-            <Checkbox value="banana">{t.banana}</Checkbox>
-            <Checkbox value="cherry">{t.cherry}</Checkbox>
-          </CheckboxGroup>
-        </div>
+        <CheckboxGroup
+          value={selected}
+          onValueChange={setSelected}
+          allValues={ALL_ITEMS}
+          direction="horizontal"
+        >
+          <Checkbox value="eat">{t.eat}</Checkbox>
+          <Checkbox value="sleep">{t.sleep}</Checkbox>
+          <Checkbox value="game">{t.game}</Checkbox>
+        </CheckboxGroup>
       </div>
-      <p className="demo-status">
-        {t.selectedLabel}: {selected.join(', ') || t.none}
-      </p>
     </section>
   )
 }

@@ -3,45 +3,43 @@ import type { ReactNode } from 'react'
 import { Icon, Select } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  variants: '外观变体',
+  standard: '标准外观',
+  outlined: '外边框外观',
+  filled: '填充外观',
+  placeholder: '请选择一个选项',
+  relation: '文本关联值',
+  currentSelect: '当前选择的是:',
+  customIcon: '自定义图标',
+  smallSize: '小尺寸',
+  eat: '吃饭',
+  sleep: '睡觉',
+  play: '打游戏',
+}
+
+const EN = {
+  variants: 'Variants',
+  standard: 'Standard Variant',
+  outlined: 'Outlined Variant',
+  filled: 'Filled Variant',
+  placeholder: 'Please select an option',
+  relation: 'Label relation value',
+  currentSelect: 'The current selection is:',
+  customIcon: 'Custom Icon',
+  smallSize: 'Small Size',
+  eat: 'Eat',
+  sleep: 'Sleep',
+  play: 'Play game',
+}
+
 export default function SelectBasicDemo(): ReactNode {
   const [standardVal, setStandardVal] = useState<string>('')
   const [relationVal, setRelationVal] = useState<string>('')
   const [outlinedVal, setOutlinedVal] = useState<string>('')
   const [filledVal, setFilledVal] = useState<string>('')
-  const [affixVal, setAffixVal] = useState<string>('eat')
-  const [radiusVal, setRadiusVal] = useState<string>('')
-  const t = useDemoLocale(
-    {
-      variants: '标准、描边与填充',
-      standard: '标准风格（standard）',
-      outlined: '描边风格（outlined）',
-      filled: '填充风格（filled）',
-      placeholder: '请选择',
-      relation: '文本关联值',
-      currentSelect: '当前选择',
-      affix: '前缀与后缀（prefix / suffix）',
-      small: '小尺寸（size="small"）',
-      radius: '大圆角菜单（largeRadius）',
-      eat: '吃饭',
-      sleep: '睡觉',
-      play: '玩耍（禁用）',
-    },
-    {
-      variants: 'Standard, Outlined & Filled',
-      standard: 'Standard',
-      outlined: 'Outlined',
-      filled: 'Filled',
-      placeholder: 'Please select',
-      relation: 'Label-Value Relation',
-      currentSelect: 'Current selection',
-      affix: 'Prefix & Suffix',
-      small: 'Small Size (size="small")',
-      radius: 'Large Radius Popup (largeRadius)',
-      eat: 'Eat',
-      sleep: 'Sleep',
-      play: 'Play (disabled)',
-    },
-  )
+  const [affixVal, setAffixVal] = useState<string>('1')
+  const t = useDemoLocale(ZH, EN)
 
   const options = [
     { label: t.eat, value: '1' },
@@ -55,8 +53,7 @@ export default function SelectBasicDemo(): ReactNode {
       <div className="flex flex-col gap-5">
         <Select
           variant="standard"
-          label={t.standard}
-          placeholder={t.placeholder}
+          placeholder={t.standard}
           options={options}
           value={standardVal}
           onValueChange={(next) => {
@@ -65,21 +62,19 @@ export default function SelectBasicDemo(): ReactNode {
         />
         <Select
           variant="standard"
-          label={t.relation}
-          placeholder={t.placeholder}
+          placeholder={t.relation}
           options={options}
           value={relationVal}
           onValueChange={(next) => {
             if (typeof next === 'string') setRelationVal(next)
           }}
         />
-        <p className="demo-status -mt-3">
-          {t.currentSelect}: {relationVal || '-'}
-        </p>
+        <div className="-mt-3 text-sm text-on-surface-variant">
+          {t.currentSelect} {relationVal}
+        </div>
         <Select
           variant="outlined"
-          label={t.outlined}
-          placeholder={t.placeholder}
+          placeholder={t.outlined}
           options={options}
           value={outlinedVal}
           onValueChange={(next) => {
@@ -88,8 +83,7 @@ export default function SelectBasicDemo(): ReactNode {
         />
         <Select
           variant="filled"
-          label={t.filled}
-          placeholder={t.placeholder}
+          placeholder={t.filled}
           options={options}
           value={filledVal}
           onValueChange={(next) => {
@@ -98,12 +92,12 @@ export default function SelectBasicDemo(): ReactNode {
         />
         <Select
           variant="outlined"
-          label={t.affix}
-          prefix={<Icon name="account-circle" size={18} />}
-          suffix={<Icon name="star-outline" size={18} />}
+          placeholder={t.customIcon}
+          prefix={<Icon name="github" size={18} />}
+          suffix={<Icon name="github" size={18} />}
           options={[
-            { label: t.eat, value: 'eat' },
-            { label: t.sleep, value: 'sleep' },
+            { label: t.eat, value: '1' },
+            { label: t.sleep, value: '2' },
           ]}
           value={affixVal}
           onValueChange={(next) => {
@@ -113,24 +107,11 @@ export default function SelectBasicDemo(): ReactNode {
         <Select
           variant="outlined"
           size="small"
-          label={t.small}
-          placeholder={t.placeholder}
+          placeholder={t.smallSize}
           options={[
-            { label: t.eat, value: 'eat' },
-            { label: t.sleep, value: 'sleep' },
+            { label: t.eat, value: '1' },
+            { label: t.sleep, value: '2' },
           ]}
-          defaultValue="eat"
-        />
-        <Select
-          variant="outlined"
-          largeRadius
-          label={t.radius}
-          placeholder={t.placeholder}
-          options={options}
-          value={radiusVal}
-          onValueChange={(next) => {
-            if (typeof next === 'string') setRadiusVal(next)
-          }}
         />
       </div>
     </section>

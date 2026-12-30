@@ -1,43 +1,56 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Rate } from 'varlet-react'
+import { Icon, Rate, snackbar } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const ZH = {
+  basicUsage: '基本使用',
+  halfStar: '使用半星',
+  clearable: '可清空',
+  listenEvent: '监听事件',
+}
+
+const EN = {
+  basicUsage: 'Basic Usage',
+  halfStar: 'Allow Half Rating',
+  clearable: 'Can Be Cleared',
+  listenEvent: 'Listen Event',
+}
 
 export default function RateBasicDemo(): ReactNode {
   const [score, setScore] = useState(3)
-  const [halfScore, setHalfScore] = useState(2.5)
-  const t = useDemoLocale(
-    {
-      title: '基础用法与半星评分',
-      basic: '基础评分（可清空）',
-      half: '半星评分',
-      score: '当前评分',
-    },
-    {
-      title: 'Basic & Half-Star Rating',
-      basic: 'Basic (clearable)',
-      half: 'Half star',
-      score: 'Score',
-    },
-  )
+  const [halfScore, setHalfScore] = useState(3.5)
+  const [clearScore, setClearScore] = useState(3.5)
+  const [eventScore, setEventScore] = useState(3)
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.title}</h3>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-on-surface-variant">
-            {t.basic} — {t.score}: {score}
-          </span>
-          <Rate value={score} onValueChange={setScore} clearable />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-on-surface-variant">
-            {t.half} — {t.score}: {halfScore}
-          </span>
-          <Rate value={halfScore} onValueChange={setHalfScore} half color="primary" />
-        </div>
+      <h3 className="demo-title">{t.basicUsage}</h3>
+      <div className="flex flex-col gap-2">
+        <Rate value={score} onValueChange={setScore} />
+        <Rate
+          value={score}
+          onValueChange={setScore}
+          icon={<Icon name="thumb-up" size={24} />}
+          emptyIcon={<Icon name="thumb-up-outline" size={24} />}
+        />
       </div>
+
+      <h3 className="demo-title">{t.halfStar}</h3>
+      <Rate count={8} value={halfScore} onValueChange={setHalfScore} half />
+
+      <h3 className="demo-title">{t.clearable}</h3>
+      <Rate value={clearScore} onValueChange={setClearScore} clearable half />
+
+      <h3 className="demo-title">{t.listenEvent}</h3>
+      <Rate
+        value={eventScore}
+        onValueChange={(next) => {
+          setEventScore(next)
+          snackbar.info(`click ${next}`)
+        }}
+      />
     </section>
   )
 }

@@ -4,33 +4,33 @@ import { AutoComplete } from 'varlet-react'
 import type { AutoCompleteOption } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-const DOMAINS = ['gmail.com', 'outlook.com', 'varlet.dev']
+const SUFFIXES = ['@qq.com', '@163.com', '@gmail.com']
+
+const ZH = {
+  title: '自定义菜单显示时机',
+  placeholder: '自定义菜单显示时机',
+  validate: '字段校验',
+  maxMessage: '文本长度必须大于6',
+  disabled: '禁用',
+}
+
+const EN = {
+  title: 'Custom Menu Show Timing',
+  placeholder: 'Custom Menu Show Timing',
+  validate: 'Validate',
+  maxMessage: 'Text length must be greater than 6',
+  disabled: 'Disabled',
+}
 
 export default function AutoCompleteEmailDemo(): ReactNode {
-  const [email, setEmail] = useState('')
-  const prefix = email.split('@')[0] ?? ''
-  const options: AutoCompleteOption[] = prefix
-    ? DOMAINS.map((domain) => ({ value: `${prefix}@${domain}` }))
-    : []
-
-  const t = useDemoLocale(
-    {
-      title: '自定义显示时机（getShow）',
-      label: '邮箱补全',
-      placeholder: '输入前缀与 @ 触发补全',
-      hint: '输入包含 @ 时展开推荐列表',
-      errorLabel: '校验错误',
-      error: '请输入有效邮箱地址',
-    },
-    {
-      title: 'Custom Trigger (getShow)',
-      label: 'Email Suggestion',
-      placeholder: 'Type name and @',
-      hint: 'Popup appears once @ is entered',
-      errorLabel: 'Invalid State',
-      error: 'Please enter a valid email',
-    },
-  )
+  const [value, setValue] = useState('')
+  const [checked, setChecked] = useState('abc')
+  const t = useDemoLocale(ZH, EN)
+  const prefix = value.split('@')[0] ?? ''
+  const options: AutoCompleteOption[] = SUFFIXES.map((suffix) => ({
+    label: `${prefix}${suffix}`,
+    value: `${prefix}${suffix}`,
+  }))
 
   return (
     <section className="demo-section">
@@ -38,22 +38,22 @@ export default function AutoCompleteEmailDemo(): ReactNode {
       <div className="flex flex-col gap-5">
         <AutoComplete
           variant="outlined"
-          label={t.label}
           placeholder={t.placeholder}
-          hint={t.hint}
-          value={email}
-          onValueChange={setEmail}
+          value={value}
+          onValueChange={setValue}
           options={options}
-          getShow={(val) => val.includes('@')}
+          getShow={(val) => val.length > 3}
           clearable
         />
         <AutoComplete
           variant="outlined"
-          label={t.errorLabel}
-          errorMessage={t.error}
+          placeholder={t.validate}
+          value={checked}
+          onValueChange={setChecked}
+          errorMessage={checked.length > 0 && checked.length <= 6 ? t.maxMessage : undefined}
           options={options}
-          disabled
         />
+        <AutoComplete variant="outlined" placeholder={t.disabled} options={options} disabled />
       </div>
     </section>
   )

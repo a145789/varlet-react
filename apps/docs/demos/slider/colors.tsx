@@ -2,15 +2,16 @@ import type { ReactNode } from 'react'
 import { Slider } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  title: '语义颜色',
+}
+
+const EN = {
+  title: 'Colors',
+}
+
 export default function SliderColorsDemo(): ReactNode {
-  const t = useDemoLocale(
-    {
-      title: '语义颜色',
-    },
-    {
-      title: 'Colors',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">

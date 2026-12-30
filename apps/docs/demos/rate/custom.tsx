@@ -1,56 +1,75 @@
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Rate } from 'varlet-react'
+import { Button, Field, Form, Icon, Rate } from 'varlet-react'
+import type { FormHandle } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-function HeartIcon(): ReactNode {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-    </svg>
-  )
+const ZH = {
+  customTotalRating: '自定义评分总数',
+  customRatingIconStyle: '自定义评分图标样式',
+  customRatingIconSizeAndGap: '自定义评分图标尺寸与间隔',
+  disabledAndReadonly: '禁用与只读',
+  validate: '字段校验',
+  errorMessage: '必须大于2',
+  validateBtn: '校验',
+}
+
+const EN = {
+  customTotalRating: 'Customize Total Rating',
+  customRatingIconStyle: 'Customize Rating Icon Style',
+  customRatingIconSizeAndGap: 'Customize Rating Icon Size And Gap',
+  disabledAndReadonly: 'Disabled And Readonly',
+  validate: 'Validate',
+  errorMessage: 'It has to be greater than 2',
+  validateBtn: 'Validate',
 }
 
 export default function RateCustomDemo(): ReactNode {
-  const t = useDemoLocale(
-    {
-      title: '自定义图标、尺寸与状态',
-      custom: '自定义图标与间距',
-      readonly: '只读',
-      disabled: '禁用',
-    },
-    {
-      title: 'Custom Icons, Size & States',
-      custom: 'Custom icon & gap',
-      readonly: 'Read-only',
-      disabled: 'Disabled',
-    },
-  )
+  const formRef = useRef<FormHandle>(null)
+  const [ruleScore, setRuleScore] = useState(3)
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.title}</h3>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-on-surface-variant">{t.custom}</span>
-          <Rate
-            count={6}
-            defaultValue={4}
-            color="danger"
-            emptyColor="#d0d0d0"
-            gap={8}
-            icon={<HeartIcon />}
-            emptyIcon={<HeartIcon />}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-on-surface-variant">{t.readonly}</span>
-          <Rate defaultValue={3.5} half readOnly size={20} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-on-surface-variant">{t.disabled}</span>
-          <Rate defaultValue={2} disabled size={20} />
-        </div>
+      <h3 className="demo-title">{t.customTotalRating}</h3>
+      <Rate count={8} defaultValue={3} />
+
+      <h3 className="demo-title">{t.customRatingIconStyle}</h3>
+      <Rate
+        defaultValue={3}
+        color="danger"
+        emptyColor="var(--color-danger)"
+        icon={<Icon name="heart" size={24} />}
+        emptyIcon={<Icon name="heart-outline" size={24} />}
+      />
+
+      <h3 className="demo-title">{t.customRatingIconSizeAndGap}</h3>
+      <Rate defaultValue={3} size={30} gap={6} />
+
+      <h3 className="demo-title">{t.disabledAndReadonly}</h3>
+      <div className="flex flex-col gap-2">
+        <Rate defaultValue={3} disabled />
+        <Rate defaultValue={3} readOnly />
       </div>
+
+      <h3 className="demo-title">{t.validate}</h3>
+      <Form ref={formRef} className="flex flex-col gap-3">
+        <Field name="rate" value={ruleScore} rules={(val) => Number(val) >= 3 || t.errorMessage}>
+          <Rate value={ruleScore} onValueChange={setRuleScore} />
+        </Field>
+        <div className="demo-row">
+          <Button
+            type="button"
+            color="primary"
+            size="small"
+            onClick={() => {
+              void formRef.current?.validate()
+            }}
+          >
+            {t.validateBtn}
+          </Button>
+        </div>
+      </Form>
     </section>
   )
 }

@@ -4,79 +4,91 @@ import { Button, Checkbox, CheckboxGroup, Divider, Field, Form } from 'varlet-re
 import type { FormHandle } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-const ALL_KEYS = ['react', 'base-ui', 'tailwind']
+const ALL_KEYS = ['0', '1']
+
+const ZH = {
+  checkboxGroup: '复选框组',
+  eat: '吃饭',
+  sleep: '睡觉',
+  checkAll: '全选',
+  inverseAll: '反选',
+  currentValue: '当前的值:',
+  vertical: '垂直布局',
+  validate: '复选框组字段校验',
+  validateMessage: '请全选',
+  validateBtn: '校验',
+}
+
+const EN = {
+  checkboxGroup: 'CheckboxGroup',
+  eat: 'Eat',
+  sleep: 'Sleep',
+  checkAll: 'Check All',
+  inverseAll: 'Inverse All',
+  currentValue: 'Current value:',
+  vertical: 'Vertical Direction',
+  validate: 'CheckboxGroup Validate',
+  validateMessage: 'Please check all',
+  validateBtn: 'Validate',
+}
 
 export default function CheckboxGroupDemo(): ReactNode {
   const formRef = useRef<FormHandle>(null)
-  const [value, setValue] = useState<string[]>(['react', 'tailwind'])
-  const t = useDemoLocale(
-    {
-      title: '复选框组（全选 / 反选与校验）',
-      checkAll: '全选',
-      inverseAll: '反选',
-      validate: '校验（需全选 3 项）',
-      mustAll: '请勾选全部选项',
-      status: '当前值',
-    },
-    {
-      title: 'Checkbox Group (Check All / Inverse & Validation)',
-      checkAll: 'Check All',
-      inverseAll: 'Inverse All',
-      validate: 'Validate (need all 3)',
-      mustAll: 'Please select all 3 options',
-      status: 'Value',
-    },
-  )
+  const [value, setValue] = useState<string[]>([])
+  const [verticalVal, setVerticalVal] = useState<string[]>([])
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.title}</h3>
+      <h3 className="demo-title">{t.checkboxGroup}</h3>
       <Form ref={formRef} className="flex flex-col gap-3">
         <Field
-          name="stack"
+          name="group"
           value={value}
-          rules={(val) => (Array.isArray(val) && val.length === ALL_KEYS.length ? true : t.mustAll)}
+          rules={(val) => (Array.isArray(val) && val.length === 2 ? true : t.validateMessage)}
         >
-          <CheckboxGroup value={value} onValueChange={setValue} direction="vertical">
-            <Checkbox value="react" color="primary">
-              React 19
-            </Checkbox>
-            <Checkbox value="base-ui" color="info">
-              Base UI
-            </Checkbox>
-            <Checkbox value="tailwind" color="success">
-              Tailwind CSS v4
-            </Checkbox>
+          <CheckboxGroup value={value} onValueChange={setValue}>
+            <Checkbox value="0">{t.eat}</Checkbox>
+            <Checkbox value="1">{t.sleep}</Checkbox>
           </CheckboxGroup>
         </Field>
-        <p className="demo-status">
-          {t.status}: [{value.join(', ')}]
-        </p>
+        <div className="text-sm text-on-surface-variant">
+          {t.currentValue} [{value.join(', ')}]
+        </div>
         <Divider />
         <div className="demo-row">
-          <Button type="button" size="small" color="primary" onClick={() => setValue(ALL_KEYS)}>
+          <Button type="button" color="primary" size="small" onClick={() => setValue(ALL_KEYS)}>
             {t.checkAll}
           </Button>
           <Button
             type="button"
+            color="primary"
             size="small"
-            variant="tonal"
             onClick={() => setValue((prev) => ALL_KEYS.filter((item) => !prev.includes(item)))}
           >
             {t.inverseAll}
           </Button>
           <Button
             type="button"
-            size="small"
             variant="outlined"
+            size="small"
             onClick={() => {
               void formRef.current?.validate()
             }}
           >
-            {t.validate}
+            {t.validateBtn}
           </Button>
         </div>
       </Form>
+
+      <h3 className="demo-title">{t.vertical}</h3>
+      <CheckboxGroup value={verticalVal} onValueChange={setVerticalVal} direction="vertical">
+        <Checkbox value="0">{t.eat}</Checkbox>
+        <Checkbox value="1">{t.sleep}</Checkbox>
+      </CheckboxGroup>
+      <div className="text-sm text-on-surface-variant">
+        {t.currentValue} [{verticalVal.join(', ')}]
+      </div>
     </section>
   )
 }

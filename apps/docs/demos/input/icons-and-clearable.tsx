@@ -3,31 +3,25 @@ import type { ReactNode } from 'react'
 import { Icon, Input } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  title: '显示图标与可清除',
+  clearable: '可清除',
+  displayIcon: '显示图标',
+  password: '密码',
+  placeholder: '请输入文本',
+}
+
+const EN = {
+  title: 'Display Icon & Clearable',
+  clearable: 'Clearable',
+  displayIcon: 'Display Icon',
+  password: 'Password',
+  placeholder: 'Please enter text',
+}
+
 export default function InputIconsAndClearableDemo(): ReactNode {
   const [query, setQuery] = useState('Material Design 3')
-  const [cleared, setCleared] = useState(0)
-  const t = useDemoLocale(
-    {
-      title: '图标与可清除',
-      search: '搜索',
-      searchPlaceholder: '搜索组件...',
-      account: '账号',
-      accountPlaceholder: '请输入账号名',
-      password: '密码',
-      passwordPlaceholder: '请输入密码',
-      clearCount: '清除次数',
-    },
-    {
-      title: 'Icons & Clearable',
-      search: 'Search',
-      searchPlaceholder: 'Search components...',
-      account: 'Account',
-      accountPlaceholder: 'Your handle',
-      password: 'Password',
-      passwordPlaceholder: 'Enter password',
-      clearCount: 'Cleared count',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
@@ -35,35 +29,29 @@ export default function InputIconsAndClearableDemo(): ReactNode {
       <div className="flex flex-col gap-4">
         <Input
           variant="outlined"
-          label={t.search}
-          placeholder={t.searchPlaceholder}
+          label={t.clearable}
+          placeholder={t.placeholder}
           value={query}
           onValueChange={setQuery}
-          onClear={() => setCleared((prev) => prev + 1)}
           clearable
           prefix={<Icon name="magnify" size={18} />}
         />
         <Input
           variant="standard"
-          label={t.account}
-          placeholder={t.accountPlaceholder}
+          label={t.displayIcon}
+          placeholder={t.placeholder}
           prefix={<Icon name="account-circle" size={18} />}
-          suffix={<span className="text-xs text-on-surface-variant">.dev</span>}
+          suffix={<Icon name="github" size={18} />}
         />
         <Input
           variant="outlined"
           type="password"
           label={t.password}
-          placeholder={t.passwordPlaceholder}
+          placeholder={t.placeholder}
           prefix={<Icon name="lock-outline" size={18} />}
           clearable
         />
       </div>
-      {cleared > 0 && (
-        <p className="demo-status">
-          {t.clearCount}: {cleared}
-        </p>
-      )}
     </section>
   )
 }

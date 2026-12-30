@@ -3,24 +3,21 @@ import type { ReactNode } from 'react'
 import { Input } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  title: '文本域与最大长度',
+  textarea: '文本域',
+  maxlength: '最大长度',
+}
+
+const EN = {
+  title: 'Textarea & Maxlength',
+  textarea: 'Textarea',
+  maxlength: 'Maxlength',
+}
+
 export default function InputTextareaAndCountDemo(): ReactNode {
-  const [bio, setBio] = useState('Building MD3 apps with React 19 and Base UI.')
-  const t = useDemoLocale(
-    {
-      title: '文本域与字数统计',
-      bio: '个人简介',
-      bioPlaceholder: '介绍一下你自己',
-      project: '项目标题',
-      projectPlaceholder: '最多输入 24 个字符',
-    },
-    {
-      title: 'Textarea & Character Count',
-      bio: 'Bio',
-      bioPlaceholder: 'Tell us about yourself',
-      project: 'Project Title',
-      projectPlaceholder: 'Up to 24 characters',
-    },
-  )
+  const [text, setText] = useState('')
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
@@ -29,22 +26,15 @@ export default function InputTextareaAndCountDemo(): ReactNode {
         <Input
           variant="outlined"
           textarea
-          rows={4}
-          label={t.bio}
-          placeholder={t.bioPlaceholder}
-          value={bio}
-          onValueChange={setBio}
-          maxLength={120}
+          rows={3}
+          placeholder={t.textarea}
+          value={text}
+          onValueChange={setText}
+          maxLength={100}
           showCount
           clearable
         />
-        <Input
-          variant="standard"
-          label={t.project}
-          placeholder={t.projectPlaceholder}
-          maxLength={24}
-          showCount
-        />
+        <Input variant="standard" placeholder={t.maxlength} maxLength={10} showCount />
       </div>
     </section>
   )

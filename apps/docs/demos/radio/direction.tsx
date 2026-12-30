@@ -4,63 +4,50 @@ import { Button, Field, Form, Radio, RadioGroup } from 'varlet-react'
 import type { FormHandle } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  horizontal: '水平布局',
+  vertical: '垂直布局',
+  currentValue: '当前的值:',
+  validateTitle: '单选框组字段校验',
+  eat: '吃饭',
+  sleep: '睡觉',
+  mustEat: '必须选择吃饭',
+  validateBtn: '校验',
+}
+
+const EN = {
+  horizontal: 'Horizontal Direction',
+  vertical: 'Vertical Direction',
+  currentValue: 'Current value:',
+  validateTitle: 'RadioGroup Validate',
+  eat: 'Eat',
+  sleep: 'Sleep',
+  mustEat: 'Please check eat',
+  validateBtn: 'Validate',
+}
+
 export default function RadioDirectionDemo(): ReactNode {
   const formRef = useRef<FormHandle>(null)
-  const [plan, setPlan] = useState<string | number>('pro')
+  const [verticalVal, setVerticalVal] = useState<string | number>(0)
   const [choice, setChoice] = useState<string | number>(1)
-  const t = useDemoLocale(
-    {
-      horizontal: '水平排列',
-      vertical: '垂直排列',
-      light: '浅色',
-      dark: '深色',
-      system: '跟随系统',
-      free: '入门版 — 免费',
-      pro: '专业版 — ¥79 / 月',
-      team: '团队版 — ¥249 / 月',
-      currentPlan: '当前方案',
-      validateTitle: '单选框组校验',
-      eat: '吃饭',
-      sleep: '睡觉',
-      mustEat: '必须勾选吃饭',
-      validateBtn: '校验',
-    },
-    {
-      horizontal: 'Horizontal',
-      vertical: 'Vertical',
-      light: 'Light',
-      dark: 'Dark',
-      system: 'System',
-      free: 'Starter — Free',
-      pro: 'Pro — $12 / mo',
-      team: 'Team — $39 / mo',
-      currentPlan: 'Plan',
-      validateTitle: 'RadioGroup Validation',
-      eat: 'Eat',
-      sleep: 'Sleep',
-      mustEat: 'Please select Eat',
-      validateBtn: 'Validate',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.horizontal}</h3>
-      <RadioGroup defaultValue="light" direction="horizontal">
-        <Radio value="light">{t.light}</Radio>
-        <Radio value="dark">{t.dark}</Radio>
-        <Radio value="system">{t.system}</Radio>
+      <RadioGroup defaultValue={0} direction="horizontal">
+        <Radio value={0}>{t.eat}</Radio>
+        <Radio value={1}>{t.sleep}</Radio>
       </RadioGroup>
 
       <h3 className="demo-title">{t.vertical}</h3>
-      <RadioGroup value={plan} onValueChange={setPlan} direction="vertical">
-        <Radio value="free">{t.free}</Radio>
-        <Radio value="pro">{t.pro}</Radio>
-        <Radio value="team">{t.team}</Radio>
+      <RadioGroup value={verticalVal} onValueChange={setVerticalVal} direction="vertical">
+        <Radio value={0}>{t.eat}</Radio>
+        <Radio value={1}>{t.sleep}</Radio>
       </RadioGroup>
-      <p className="demo-status">
-        {t.currentPlan}: {plan}
-      </p>
+      <div className="text-sm text-on-surface-variant">
+        {t.currentValue} {verticalVal}
+      </div>
 
       <h3 className="demo-title">{t.validateTitle}</h3>
       <Form ref={formRef} className="flex flex-col gap-3">
@@ -70,10 +57,13 @@ export default function RadioDirectionDemo(): ReactNode {
             <Radio value={1}>{t.sleep}</Radio>
           </RadioGroup>
         </Field>
+        <div className="text-sm text-on-surface-variant">
+          {t.currentValue} {choice}
+        </div>
         <div className="demo-row">
           <Button
             type="button"
-            variant="tonal"
+            color="primary"
             size="small"
             onClick={() => {
               void formRef.current?.validate()

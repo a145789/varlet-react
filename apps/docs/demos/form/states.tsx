@@ -2,29 +2,30 @@ import type { ReactNode } from 'react'
 import { Field, Form, Input, Select } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  disabledTitle: '表单禁用',
+  org: '组织',
+  region: '地区',
+  na: '北美',
+  eu: '欧洲',
+  ap: '亚太',
+  readonlyTitle: '表单只读',
+  apiKey: 'API 密钥',
+}
+
+const EN = {
+  disabledTitle: 'Form Disabled',
+  org: 'Organization',
+  region: 'Region',
+  na: 'North America',
+  eu: 'Europe',
+  ap: 'Asia Pacific',
+  readonlyTitle: 'Form Readonly',
+  apiKey: 'API Key',
+}
+
 export default function FormStatesDemo(): ReactNode {
-  const t = useDemoLocale(
-    {
-      disabledTitle: '继承禁用态表单',
-      org: '组织',
-      region: '地区',
-      na: '北美',
-      eu: '欧洲',
-      ap: '亚太',
-      readonlyTitle: '继承只读态表单',
-      apiKey: 'API 密钥',
-    },
-    {
-      disabledTitle: 'Inherited Disabled Form',
-      org: 'Organization',
-      region: 'Region',
-      na: 'North America',
-      eu: 'Europe',
-      ap: 'Asia Pacific',
-      readonlyTitle: 'Inherited ReadOnly Form',
-      apiKey: 'API Key',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   const regionOptions = [
     { label: t.na, value: 'na' },

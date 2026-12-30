@@ -1,60 +1,47 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { OtpInput } from 'varlet-react'
+import { OtpInput, snackbar } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const ZH = {
+  basicUsage: '基本使用',
+  variant: '不同风格',
+  complete: '完成事件',
+  completeMessage: '输入完成：',
+}
+
+const EN = {
+  basicUsage: 'Basic Usage',
+  variant: 'Variants',
+  complete: 'Complete Event',
+  completeMessage: 'Completed: ',
+}
 
 export default function OtpInputBasicDemo(): ReactNode {
   const [code, setCode] = useState('')
-  const [completed, setCompleted] = useState('')
-  const t = useDemoLocale(
-    {
-      title: '基础用法与外观变体',
-      outlined: '描边（默认）',
-      filled: '填充',
-      standard: '标准下划线',
-      status: '当前值',
-      completed: '已完成',
-      empty: '（空）',
-    },
-    {
-      title: 'Basic Usage & Variants',
-      outlined: 'Outlined (default)',
-      filled: 'Filled',
-      standard: 'Standard underline',
-      status: 'Value',
-      completed: 'Completed',
-      empty: '(empty)',
-    },
-  )
+  const [completeVal, setCompleteVal] = useState('')
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.title}</h3>
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-on-surface-variant">{t.outlined}</span>
-          <OtpInput
-            length={6}
-            variant="outlined"
-            value={code}
-            onValueChange={setCode}
-            onComplete={setCompleted}
-            aria-label={t.outlined}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-on-surface-variant">{t.filled}</span>
-          <OtpInput length={4} variant="filled" aria-label={t.filled} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-on-surface-variant">{t.standard}</span>
-          <OtpInput length={4} variant="standard" aria-label={t.standard} />
-        </div>
+      <h3 className="demo-title">{t.basicUsage}</h3>
+      <OtpInput length={6} value={code} onValueChange={setCode} aria-label={t.basicUsage} />
+
+      <h3 className="demo-title">{t.variant}</h3>
+      <div className="flex flex-col gap-4">
+        <OtpInput length={6} variant="standard" aria-label="Standard" />
+        <OtpInput length={6} variant="outlined" aria-label="Outlined" />
+        <OtpInput length={6} variant="filled" aria-label="Filled" />
       </div>
-      <p className="demo-status">
-        {t.status}: {code || t.empty}
-        {completed ? ` · ${t.completed}: ${completed}` : ''}
-      </p>
+
+      <h3 className="demo-title">{t.complete}</h3>
+      <OtpInput
+        length={6}
+        value={completeVal}
+        onValueChange={setCompleteVal}
+        onComplete={(val) => snackbar.success(`${t.completeMessage}${val}`)}
+        aria-label={t.complete}
+      />
     </section>
   )
 }

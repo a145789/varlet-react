@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Icon, Input } from 'varlet-react'
+import { Input } from 'varlet-react'
 import type { StandardSchemaV1 } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
@@ -17,42 +17,31 @@ function createMinLengthSchema(min: number, message: string): StandardSchemaV1<s
   }
 }
 
+const ZH = {
+  title: '字段校验、禁用与只读',
+  validate: '字段校验',
+  validateWithZod: 'Schema 校验',
+  maxMessage: '文本长度必须大于6',
+  disabled: '禁用',
+  readonly: '只读',
+}
+
+const EN = {
+  title: 'Validate, Disabled & Readonly',
+  validate: 'Validate',
+  validateWithZod: 'Schema Validation',
+  maxMessage: 'Text length must be greater than 6',
+  disabled: 'Disabled',
+  readonly: 'Readonly',
+}
+
 export default function InputStatesDemo(): ReactNode {
   const [text, setText] = useState('abc')
   const [schemaText, setSchemaText] = useState('var')
-  const t = useDemoLocale(
-    {
-      title: '校验、禁用与只读',
-      ruleLabel: '长度校验（规则函数）',
-      rulePlaceholder: '长度需大于 6',
-      minMsg: '文本长度必须大于 6',
-      schemaLabel: 'Standard Schema 校验',
-      schemaPlaceholder: '至少输入 7 个字符',
-      emailLabel: '邮箱',
-      emailError: '请输入有效的邮箱地址',
-      disabledLabel: '禁用',
-      disabledValue: '不可编辑',
-      readonlyLabel: '只读',
-      readonlyValue: '仅可选中文本',
-    },
-    {
-      title: 'Validation, Disabled & ReadOnly',
-      ruleLabel: 'Length Validation (Rule)',
-      rulePlaceholder: 'Length must be > 6',
-      minMsg: 'Text length must be greater than 6',
-      schemaLabel: 'Standard Schema Validation',
-      schemaPlaceholder: 'At least 7 characters',
-      emailLabel: 'Email',
-      emailError: 'Please enter a valid email address',
-      disabledLabel: 'Disabled',
-      disabledValue: 'Cannot edit',
-      readonlyLabel: 'ReadOnly',
-      readonlyValue: 'Selectable text only',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
-  const ruleError = text.length > 0 && text.length <= 6 ? t.minMsg : undefined
-  const schemaResult = createMinLengthSchema(7, t.minMsg)['~standard'].validate(schemaText)
+  const ruleError = text.length > 0 && text.length <= 6 ? t.maxMessage : undefined
+  const schemaResult = createMinLengthSchema(7, t.maxMessage)['~standard'].validate(schemaText)
   const schemaError =
     schemaText.length > 0 && 'issues' in schemaResult && schemaResult.issues
       ? schemaResult.issues[0]?.message
@@ -64,8 +53,7 @@ export default function InputStatesDemo(): ReactNode {
       <div className="flex flex-col gap-4">
         <Input
           variant="standard"
-          label={t.ruleLabel}
-          placeholder={t.rulePlaceholder}
+          placeholder={t.validate}
           value={text}
           onValueChange={setText}
           errorMessage={ruleError}
@@ -73,22 +61,14 @@ export default function InputStatesDemo(): ReactNode {
         />
         <Input
           variant="outlined"
-          label={t.schemaLabel}
-          placeholder={t.schemaPlaceholder}
+          placeholder={t.validateWithZod}
           value={schemaText}
           onValueChange={setSchemaText}
           errorMessage={schemaError}
           clearable
         />
-        <Input
-          variant="outlined"
-          label={t.emailLabel}
-          defaultValue="invalid-email"
-          errorMessage={t.emailError}
-          prefix={<Icon name="email-outline" size={18} />}
-        />
-        <Input variant="standard" label={t.disabledLabel} defaultValue={t.disabledValue} disabled />
-        <Input variant="outlined" label={t.readonlyLabel} defaultValue={t.readonlyValue} readOnly />
+        <Input variant="standard" placeholder={t.disabled} defaultValue={t.disabled} disabled />
+        <Input variant="outlined" placeholder={t.readonly} defaultValue={t.readonly} readOnly />
       </div>
     </section>
   )

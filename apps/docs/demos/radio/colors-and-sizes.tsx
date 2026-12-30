@@ -2,33 +2,34 @@ import type { ReactNode } from 'react'
 import { Radio, RadioGroup } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  colors: '颜色',
+  sizes: '尺寸',
+  primary: '主色',
+  info: '信息',
+  success: '成功',
+  warning: '警告',
+  danger: '危险',
+  small: '小',
+  normal: '正常',
+  large: '大',
+}
+
+const EN = {
+  colors: 'Colors',
+  sizes: 'Sizes',
+  primary: 'Primary',
+  info: 'Info',
+  success: 'Success',
+  warning: 'Warning',
+  danger: 'Danger',
+  small: 'Small',
+  normal: 'Normal',
+  large: 'Large',
+}
+
 export default function RadioColorsAndSizesDemo(): ReactNode {
-  const t = useDemoLocale(
-    {
-      colors: '语义颜色',
-      sizes: '尺寸',
-      primary: '主色',
-      info: '信息',
-      success: '成功',
-      warning: '警告',
-      danger: '危险',
-      small: '小',
-      normal: '正常',
-      large: '大',
-    },
-    {
-      colors: 'Colors',
-      sizes: 'Sizes',
-      primary: 'Primary',
-      info: 'Info',
-      success: 'Success',
-      warning: 'Warning',
-      danger: 'Danger',
-      small: 'Small',
-      normal: 'Normal',
-      large: 'Large',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">

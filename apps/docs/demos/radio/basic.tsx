@@ -3,52 +3,50 @@ import type { ReactNode } from 'react'
 import { Radio, RadioGroup } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  radioGroup: '单选框组',
+  eat: '吃饭',
+  sleep: '睡觉',
+  currentValue: '当前的值:',
+  disabled: '禁用',
+  readonly: '只读',
+}
+
+const EN = {
+  radioGroup: 'RadioGroup',
+  eat: 'Eat',
+  sleep: 'Sleep',
+  currentValue: 'Current value:',
+  disabled: 'Disabled',
+  readonly: 'Readonly',
+}
+
 export default function RadioBasicDemo(): ReactNode {
-  const [value, setValue] = useState<string | number>('react')
-  const t = useDemoLocale(
-    {
-      basic: '基础用法',
-      selected: '当前值',
-      states: '禁用与只读',
-      disabledA: '禁用 A',
-      disabledB: '禁用 B',
-      readonlyX: '只读 X',
-      readonlyY: '只读 Y',
-    },
-    {
-      basic: 'Basic Usage',
-      selected: 'Selected',
-      states: 'Disabled & ReadOnly',
-      disabledA: 'Disabled A',
-      disabledB: 'Disabled B',
-      readonlyX: 'ReadOnly X',
-      readonlyY: 'ReadOnly Y',
-    },
-  )
+  const [value, setValue] = useState<string | number>(0)
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.basic}</h3>
+      <h3 className="demo-title">{t.radioGroup}</h3>
       <RadioGroup value={value} onValueChange={setValue}>
-        <Radio value="react">React 19</Radio>
-        <Radio value="base-ui">Base UI</Radio>
-        <Radio value="tailwind">Tailwind CSS</Radio>
+        <Radio value={0}>{t.eat}</Radio>
+        <Radio value={1}>{t.sleep}</Radio>
       </RadioGroup>
-      <p className="demo-status">
-        {t.selected}: {value}
-      </p>
-
-      <h3 className="demo-title">{t.states}</h3>
-      <div className="demo-row gap-5">
-        <RadioGroup defaultValue="a" disabled>
-          <Radio value="a">{t.disabledA}</Radio>
-          <Radio value="b">{t.disabledB}</Radio>
-        </RadioGroup>
-        <RadioGroup defaultValue="x" readOnly>
-          <Radio value="x">{t.readonlyX}</Radio>
-          <Radio value="y">{t.readonlyY}</Radio>
-        </RadioGroup>
+      <div className="text-sm text-on-surface-variant">
+        {t.currentValue} {value}
       </div>
+
+      <h3 className="demo-title">{t.disabled}</h3>
+      <RadioGroup defaultValue={0} disabled>
+        <Radio value={0}>{t.eat}</Radio>
+        <Radio value={1}>{t.sleep}</Radio>
+      </RadioGroup>
+
+      <h3 className="demo-title">{t.readonly}</h3>
+      <RadioGroup defaultValue={0} readOnly>
+        <Radio value={0}>{t.eat}</Radio>
+        <Radio value={1}>{t.sleep}</Radio>
+      </RadioGroup>
     </section>
   )
 }

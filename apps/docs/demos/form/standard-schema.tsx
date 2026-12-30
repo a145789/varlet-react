@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Field, Form, Input } from 'varlet-react'
+import { Button, Field, Form, Input, snackbar } from 'varlet-react'
 import type { FormHandle, StandardSchemaV1 } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
@@ -39,41 +39,39 @@ function makePasswordSchema(minMsg: string): StandardSchemaV1<string> {
   }
 }
 
+const ZH = {
+  title: 'Standard Schema 校验',
+  email: '邮箱',
+  emailReq: '请输入邮箱地址',
+  emailInvalid: '邮箱格式不正确',
+  password: '密码',
+  passwordPlaceholder: '至少 8 个字符',
+  passwordMin: '密码长度不能少于 8 个字符',
+  signIn: '登录',
+  reset: '重置',
+  validPrefix: '凭据有效：',
+  failed: 'Schema 校验失败',
+}
+
+const EN = {
+  title: 'Standard Schema Validation',
+  email: 'Email',
+  emailReq: 'Email is required',
+  emailInvalid: 'Invalid email format',
+  password: 'Password',
+  passwordPlaceholder: 'Minimum 8 characters',
+  passwordMin: 'Password must be at least 8 characters',
+  signIn: 'Sign In',
+  reset: 'Reset',
+  validPrefix: 'Valid credentials for ',
+  failed: 'Schema validation failed',
+}
+
 export default function FormStandardSchemaDemo(): ReactNode {
   const formRef = useRef<FormHandle>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [result, setResult] = useState('')
-  const t = useDemoLocale(
-    {
-      title: 'Standard Schema (~standard)',
-      email: '邮箱',
-      emailReq: '请输入邮箱地址',
-      emailInvalid: '邮箱格式不正确',
-      password: '密码',
-      passwordPlaceholder: '至少 8 个字符',
-      passwordMin: '密码长度不能少于 8 个字符',
-      signIn: '登录',
-      reset: '重置',
-      awaiting: '等待提交',
-      validPrefix: '凭据有效：',
-      failed: 'Schema 校验失败',
-    },
-    {
-      title: 'Standard Schema (~standard)',
-      email: 'Email',
-      emailReq: 'Email is required',
-      emailInvalid: 'Invalid email format',
-      password: 'Password',
-      passwordPlaceholder: 'Minimum 8 characters',
-      passwordMin: 'Password must be at least 8 characters',
-      signIn: 'Sign In',
-      reset: 'Reset',
-      awaiting: 'Awaiting submission',
-      validPrefix: 'Valid credentials for ',
-      failed: 'Schema validation failed',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
@@ -82,7 +80,11 @@ export default function FormStandardSchemaDemo(): ReactNode {
         ref={formRef}
         className="flex flex-col gap-4"
         onValidationSubmit={(valid) => {
-          setResult(valid ? `${t.validPrefix}${email}` : t.failed)
+          if (valid) {
+            snackbar.success(`${t.validPrefix}${email}`)
+          } else {
+            snackbar.warning(t.failed)
+          }
         }}
       >
         <Field
@@ -130,7 +132,6 @@ export default function FormStandardSchemaDemo(): ReactNode {
           </Button>
         </div>
       </Form>
-      <p className="demo-status">{result || t.awaiting}</p>
     </section>
   )
 }

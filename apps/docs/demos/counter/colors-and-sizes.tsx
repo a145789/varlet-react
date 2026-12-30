@@ -2,19 +2,20 @@ import type { ReactNode } from 'react'
 import { Counter } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  colors: '语义颜色',
+  sizes: '预设尺寸',
+  size: '设置尺寸',
+}
+
+const EN = {
+  colors: 'Colors',
+  sizes: 'Preset Sizes',
+  size: 'Set Size',
+}
+
 export default function CounterColorsAndSizesDemo(): ReactNode {
-  const t = useDemoLocale(
-    {
-      colors: '语义颜色',
-      sizes: '预设尺寸',
-      customSize: '自定义尺寸（buttonSize / inputWidth / inputTextSize）',
-    },
-    {
-      colors: 'Colors',
-      sizes: 'Preset Sizes',
-      customSize: 'Custom Size (buttonSize / inputWidth / inputTextSize)',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
@@ -34,7 +35,7 @@ export default function CounterColorsAndSizesDemo(): ReactNode {
         <Counter defaultValue={3} size="large" />
       </div>
 
-      <h3 className="demo-title">{t.customSize}</h3>
+      <h3 className="demo-title">{t.size}</h3>
       <Counter defaultValue={0} inputTextSize="18px" inputWidth="50px" buttonSize="36px" />
     </section>
   )

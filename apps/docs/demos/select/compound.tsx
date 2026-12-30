@@ -3,28 +3,27 @@ import type { ReactNode } from 'react'
 import { Icon, Select } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  title: '组合式 API',
+  placeholder: '选择城市',
+  tokyo: '东京',
+  shanghai: '上海',
+  sf: '旧金山',
+  london: '伦敦',
+}
+
+const EN = {
+  title: 'Compound API',
+  placeholder: 'Select a city',
+  tokyo: 'Tokyo',
+  shanghai: 'Shanghai',
+  sf: 'San Francisco',
+  london: 'London',
+}
+
 export default function SelectCompoundDemo(): ReactNode {
   const [city, setCity] = useState<string>('tokyo')
-  const t = useDemoLocale(
-    {
-      title: '组合式 API 与大圆角菜单',
-      placeholder: '选择城市',
-      tokyo: '东京',
-      shanghai: '上海',
-      sf: '旧金山',
-      london: '伦敦（不可选）',
-      selected: '当前城市',
-    },
-    {
-      title: 'Compound API & Large Radius Popup',
-      placeholder: 'Select a city',
-      tokyo: 'Tokyo',
-      shanghai: 'Shanghai',
-      sf: 'San Francisco',
-      london: 'London (Unavailable)',
-      selected: 'Selected city',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
   const cityLabels: Record<string, string> = {
     tokyo: t.tokyo,
@@ -78,9 +77,6 @@ export default function SelectCompoundDemo(): ReactNode {
           </Select.Positioner>
         </Select.Portal>
       </Select.Root>
-      <p className="demo-status">
-        {t.selected}: {cityLabels[city] ?? city}
-      </p>
     </section>
   )
 }
