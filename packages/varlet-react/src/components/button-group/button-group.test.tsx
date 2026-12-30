@@ -98,6 +98,27 @@ describe('ButtonGroup', () => {
     expect(screen.getByRole('button', { name: 'G1' }).style.color).toBe('#fff')
   })
 
+  it('applies w-fit when block is false and w-full when block is true', () => {
+    const { rerender } = render(
+      <ButtonGroup>
+        <Button>One</Button>
+        <Button>Two</Button>
+      </ButtonGroup>,
+    )
+    const group = screen.getByRole('group')
+    expect(group).toHaveClass('w-fit')
+    expect(group).not.toHaveClass('w-full')
+
+    rerender(
+      <ButtonGroup block>
+        <Button>One</Button>
+        <Button>Two</Button>
+      </ButtonGroup>,
+    )
+    expect(group).toHaveClass('w-full')
+    expect(group).not.toHaveClass('w-fit')
+  })
+
   it('provides context values to descendants via React 19 <Context value>', () => {
     render(
       <ButtonGroup mode="text" direction="column" color="success">

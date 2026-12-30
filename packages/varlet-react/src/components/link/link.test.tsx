@@ -15,7 +15,7 @@ describe('Link', () => {
     const link = screen.getByRole('link', { name: 'Docs' })
     expect(ref.current).toBeInstanceOf(HTMLAnchorElement)
     expect(link).toHaveAttribute('href', 'https://example.com')
-    expect(link).toHaveClass('text-primary', 'no-underline', 'hover:underline')
+    expect(link).toHaveClass('w-fit', 'text-primary', 'no-underline', 'hover:underline')
   })
 
   it('supports semantic colors, underline modes, and icon slots', () => {

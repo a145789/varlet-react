@@ -106,11 +106,14 @@ describe('Button', () => {
 
     for (const type of types) {
       rerender(
-        <Button loading loadingType={type} color="primary">
+        <Button loading loadingType={type} color="primary" loadingColor="#123456">
           Saving
         </Button>,
       )
-      expect(button.querySelector(`[data-loading-type="${type}"]`)).toBeInTheDocument()
+      const indicator = button.querySelector(`[data-loading-type="${type}"]`) as HTMLElement
+      expect(indicator).toBeInTheDocument()
+      expect(indicator).toHaveAttribute('role', 'status')
+      expect(indicator.style.color).toBe('#123456')
     }
   })
 

@@ -130,10 +130,6 @@ export interface ButtonProps extends Omit<BaseButtonProps, 'className' | 'color'
   ref?: Ref<HTMLButtonElement>
 }
 
-const RECT_DELAYS = ['1.75s', '1.5s', '1.25s', '1s', '0.75s', '0.5s', '0.25s', '0s'] as const
-const CUBE_DELAYS = ['0.2s', '0.4s', '0.6s', '0.8s'] as const
-const DISAPPEAR_DELAYS = ['-0.4s', '-0.2s', '0s'] as const
-
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   return (
     value !== null &&
@@ -155,115 +151,15 @@ function ButtonLoadingIndicator({
   color,
   radius,
 }: ButtonLoadingIndicatorProps): ReactNode {
-  if (type === 'circle' || type === 'wave') {
-    return (
-      <Loading
-        type={type}
-        size={size}
-        color={color}
-        radius={radius}
-        className="pointer-events-none gap-0"
-        data-loading-type={type}
-      />
-    )
-  }
-
-  if (type === 'rect') {
-    return (
-      <svg
-        width="26"
-        height="14"
-        viewBox="0 0 26 14"
-        fill="currentColor"
-        aria-hidden="true"
-        data-loading-type="rect"
-        className="shrink-0"
-      >
-        {RECT_DELAYS.map((delay, index) => (
-          <rect key={delay} x={index * 3.25} y="2" width="2.8" height="10" opacity="0.3">
-            <animate
-              attributeName="opacity"
-              values="0.3;1;0.3;1;0.3"
-              dur="2s"
-              begin={delay}
-              repeatCount="indefinite"
-            />
-          </rect>
-        ))}
-      </svg>
-    )
-  }
-
-  if (type === 'cube') {
-    return (
-      <svg
-        width="24"
-        height="14"
-        viewBox="0 0 24 14"
-        fill="currentColor"
-        aria-hidden="true"
-        data-loading-type="cube"
-        className="shrink-0"
-      >
-        {CUBE_DELAYS.map((delay, index) => {
-          const x = index * 6 + 0.5
-          return (
-            <g key={delay} transform={`translate(${x}, 5)`}>
-              <rect width="4" height="4">
-                <animateTransform
-                  attributeName="transform"
-                  type="rotate"
-                  values="0 4 4;90 4 4"
-                  dur="1.5s"
-                  begin={delay}
-                  repeatCount="indefinite"
-                />
-                <animateTransform
-                  attributeName="transform"
-                  type="scale"
-                  values="1;0.3"
-                  dur="1.5s"
-                  begin={delay}
-                  additive="sum"
-                  repeatCount="indefinite"
-                />
-                <animate
-                  attributeName="opacity"
-                  values="1;0"
-                  dur="1.5s"
-                  begin={delay}
-                  repeatCount="indefinite"
-                />
-              </rect>
-            </g>
-          )
-        })}
-      </svg>
-    )
-  }
-
   return (
-    <svg
-      width="24"
-      height="14"
-      viewBox="0 0 24 14"
-      fill="currentColor"
-      aria-hidden="true"
-      data-loading-type="disappear"
-      className="shrink-0"
-    >
-      {DISAPPEAR_DELAYS.map((delay, index) => (
-        <circle key={delay} cx={index * 8 + 4} cy="7" r="2.8" opacity="1">
-          <animate
-            attributeName="opacity"
-            values="1;0;1"
-            dur="1s"
-            begin={delay}
-            repeatCount="indefinite"
-          />
-        </circle>
-      ))}
-    </svg>
+    <Loading
+      type={type}
+      size={size}
+      color={color}
+      radius={radius}
+      className="pointer-events-none gap-0"
+      data-loading-type={type}
+    />
   )
 }
 

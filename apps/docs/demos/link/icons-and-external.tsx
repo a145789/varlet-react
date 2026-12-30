@@ -48,9 +48,7 @@ export default function LinkIconsAndExternalDemo(): ReactNode {
       <section className="demo-section">
         <h3 className="demo-title">{t.slotTitle}</h3>
         <Link href="https://varletjs.org" external underline="none">
-          <Button color="primary" size="small">
-            {t.buttonText}
-          </Button>
+          <Button color="primary">{t.buttonText}</Button>
         </Link>
       </section>
     </div>

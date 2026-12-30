@@ -30,7 +30,7 @@ const loadingTv = tv({
     waveBar: 'var-loading-wave-item inline-block h-full bg-current first:ml-0',
     dots: 'inline-flex items-center justify-around flex-nowrap shrink-0',
     dot: 'var-loading-disappear-item rounded-full bg-current',
-    cube: 'inline-flex items-center shrink-0',
+    cube: 'inline-flex items-center justify-center shrink-0',
     cubeItem: 'var-loading-cube-item inline-block bg-current first:ml-0',
     rect: 'inline-flex items-center justify-center flex-nowrap shrink-0',
     rectItem: 'var-loading-rect-item bg-current',

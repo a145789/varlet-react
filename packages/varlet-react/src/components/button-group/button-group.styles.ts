@@ -37,7 +37,7 @@ const buttonGroupTv = tv({
     },
     block: {
       true: 'flex w-full [&>*]:flex-1',
-      false: '',
+      false: 'w-fit',
     },
   },
   compoundVariants: [
