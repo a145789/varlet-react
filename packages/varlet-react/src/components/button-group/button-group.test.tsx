@@ -119,6 +119,26 @@ describe('ButtonGroup', () => {
     expect(group).not.toHaveClass('w-fit')
   })
 
+  it('defaults elevation to true and allows opting out with elevation={false}', () => {
+    const { rerender } = render(
+      <ButtonGroup color="primary">
+        <ContextReader />
+      </ButtonGroup>,
+    )
+    const group = screen.getByRole('group')
+
+    expect(group).toHaveClass('var-elevation-2')
+    expect(screen.getByTestId('ctx')).toHaveTextContent('normal:row:elevated:primary')
+
+    rerender(
+      <ButtonGroup color="primary" elevation={false}>
+        <ContextReader />
+      </ButtonGroup>,
+    )
+    expect(group).not.toHaveClass('var-elevation-2')
+    expect(screen.getByTestId('ctx')).toHaveTextContent('normal:row:filled:primary')
+  })
+
   it('provides context values to descendants via React 19 <Context value>', () => {
     render(
       <ButtonGroup mode="text" direction="column" color="success">

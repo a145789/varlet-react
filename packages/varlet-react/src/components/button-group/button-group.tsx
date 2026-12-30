@@ -72,7 +72,7 @@ export interface ButtonGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   direction?: ButtonGroupDirection
   /**
    * Elevation shadow level (`0`–`24`) applied when `mode="normal"`.
-   * @default false
+   * @default true
    */
   elevation?: boolean | number | string
   /**
@@ -106,7 +106,7 @@ export function ButtonGroup({
   textColor,
   mode = 'normal',
   direction = 'row',
-  elevation = false,
+  elevation = true,
   block = false,
   style,
   className,
