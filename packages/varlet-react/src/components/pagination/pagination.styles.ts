@@ -20,7 +20,7 @@ const paginationTv = tv({
     simpleDivider: 'whitespace-nowrap text-sm text-on-surface-variant',
     sizeChangerWrapper: 'relative inline-flex items-center text-on-surface',
     sizeChanger:
-      'h-8 cursor-pointer appearance-none border-0 bg-transparent pr-5 pl-1 text-sm text-on-surface outline-none disabled:cursor-not-allowed disabled:text-text-disabled',
+      'h-8 cursor-pointer appearance-none [-webkit-appearance:none] [-moz-appearance:none] bg-none border-0 bg-transparent pr-5 pl-1 text-sm text-on-surface outline-none [&::picker-icon]:hidden disabled:cursor-not-allowed disabled:text-text-disabled',
     sizeChangerIcon: 'pointer-events-none absolute top-1/2 right-0 -translate-y-1/2',
     jumper: 'inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-on-surface-variant',
     jumperInput:

@@ -104,7 +104,7 @@ describe('Pagination', () => {
     expect(page2).toHaveClass('var-elevation-2', 'bg-primary', 'text-on-primary')
     expect(next).toHaveClass('var-elevation-2', 'rounded-[4px]', 'bg-surface-container')
 
-    rerender(<Pagination total={50} defaultCurrent={1} />)
+    rerender(<Pagination key="page-1" total={50} defaultCurrent={1} />)
     expect(screen.getByRole('button', { name: 'Previous page' })).not.toHaveClass('var-elevation-2')
     expect(screen.getByRole('button', { name: 'Previous page' })).toHaveClass(
       'bg-transparent',
