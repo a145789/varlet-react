@@ -5,17 +5,17 @@ import { useDemoLocale } from '../_shared/use-demo-locale'
 export default function AppBarColorsAndStyleDemo(): ReactNode {
   const t = useDemoLocale(
     {
-      title: '圆角、表面色与阴影',
+      title: '圆角与弱背景色',
       defaultColor: '默认颜色',
-      surface: '表面色（无阴影）',
-      round: '圆角导航栏',
+      surface: '弱背景色',
+      round: '开启圆角',
       gradient: '自定义渐变背景',
     },
     {
-      title: 'Round, Surface & Elevation',
+      title: 'Round & Surface App Bar',
       defaultColor: 'Default Color',
-      surface: 'Surface (No Elevation)',
-      round: 'Round AppBar',
+      surface: 'Surface App Bar',
+      round: 'Use Border Radius',
       gradient: 'Custom Gradient',
     },
   )
@@ -30,12 +30,24 @@ export default function AppBarColorsAndStyleDemo(): ReactNode {
           color="surface"
           elevation={false}
           left={
-            <Button variant="text" shape="round" size="small" className="text-inherit">
+            <Button
+              variant="text"
+              shape="round"
+              size="small"
+              className="text-inherit"
+              aria-label="Back"
+            >
               <Icon name="arrow-left" size={20} />
             </Button>
           }
           right={
-            <Button variant="text" shape="round" size="small" className="text-inherit">
+            <Button
+              variant="text"
+              shape="round"
+              size="small"
+              className="text-inherit"
+              aria-label="More"
+            >
               <Icon name="dots-vertical" size={20} />
             </Button>
           }
@@ -43,7 +55,7 @@ export default function AppBarColorsAndStyleDemo(): ReactNode {
         <AppBar title={t.round} color="primary" round elevation={4} />
         <AppBar
           title={t.gradient}
-          color="linear-gradient(90deg, rgba(29,68,147,0.92) 0%, rgba(74,198,170,0.92) 100%)"
+          color="linear-gradient(to right top, rgba(29, 68, 147, 0.85) 0%, rgba(74, 198, 170, 0.95) 100%)"
           textColor="#ffffff"
           round
         />

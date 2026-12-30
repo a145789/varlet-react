@@ -11,7 +11,7 @@ const ZH = {
   success: '成功链接',
   warning: '警告链接',
   danger: '危险链接',
-  customText: '自定义颜色链接',
+  customText: '链接',
 }
 
 const EN = {
@@ -23,7 +23,7 @@ const EN = {
   success: 'Success Link',
   warning: 'Warning Link',
   danger: 'Danger Link',
-  customText: 'Custom Link',
+  customText: 'Link',
 }
 
 export default function LinkColorsDemo(): ReactNode {
@@ -59,14 +59,14 @@ export default function LinkColorsDemo(): ReactNode {
         <h3 className="demo-title">{t.customTitle}</h3>
         <Space size={[12, 14]}>
           <Link href="#link-teal" style={{ color: '#009688' }} onClick={(e) => e.preventDefault()}>
-            {t.customText} (#009688)
+            {t.customText}
           </Link>
           <Link
             href="#link-purple"
             style={{ color: '#ab47bc' }}
             onClick={(e) => e.preventDefault()}
           >
-            {t.customText} (#ab47bc)
+            {t.customText}
           </Link>
         </Space>
       </section>
