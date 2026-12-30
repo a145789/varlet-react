@@ -26,6 +26,9 @@ Reference repo (read-only): `d:\work_space\fork\varlet` (use for MD3 tokens, loc
 - **React Compiler 1.0 (Oxc Rust)**: enabled natively in Rust via `oxc-transform-react` + `@vitejs/plugin-react` (`react({ compiler: { target: '19' } })`) in both library build (`vp pack`) and tests (`vp test`), with zero Babel dependencies.
   - **DO NOT manually write `useMemo`, `useCallback`, or `React.memo`** unless proven necessary for a non-React external subscription identity edge case.
   - Strictly obey Rules of React (`react/rules-of-hooks: error`, pure render, never mutate props/state/context).
+- **React Compiler & `vp pack` invariants**:
+  - Do NOT call `setState` synchronously inside `useEffect` / `useLayoutEffect` (`react(set-state-in-effect)` causes React Compiler to skip optimizing the component). Derive values during render or mutate DOM CSS variables directly via ref (as in `FieldDecorator`).
+  - Keep `vp pack` split into separate JS (`dts: false` + Oxc React Compiler) and DTS (`dts: { dtsOnly: true }`) configs so declaration output is never stripped.
 - **RSC Compatibility**: Library entry bundle includes `'use client';` banner so Next.js / RSC consumers work out of the box.
 
 ## 3. API & Naming Conventions (Base UI Style)
@@ -63,10 +66,14 @@ Reference repo (read-only): `d:\work_space\fork\varlet` (use for MD3 tokens, loc
   - `@theme inline` → maps MD3 roles into Tailwind v4 tokens (`bg-primary`, `text-on-primary`, `bg-danger`, `bg-surface-container-high`, `text-on-surface-variant`, `border-outline`, etc.)
 - Define component styles in `<name>.styles.ts` using `tailwind-variants` (`tv`). Merge user `className` with `cn()` (`clsx` + `tailwind-merge`).
 - Only put complex animations, keyframes, and elevation shadows into plain CSS files wrapped in `@layer components`.
+- **CSS bundling invariant**: `scripts/build-styles.mjs` only bundles `src/styles/{theme,elevation,animations}.css`. Put reusable `@keyframes` and complex animation rules in `src/styles/animations.css` wrapped in `@layer components` instead of creating unbundled per-component `.css` files.
 
 ## 6. Transitions, Mobile Gestures & Base UI Coverage
 
 - **Standard enter/exit transitions**: use Base UI `data-[starting-style]` / `data-[ending-style]` + Tailwind CSS transitions (zero heavy animation libraries).
+- **Tailwind CSS v4 transform transition trap**: Tailwind v4 emits individual `scale:` and `translate:` properties instead of `transform:`. Never pair `scale-*` / `translate-*` with `transition-[opacity,transform]` alone — either use explicit `[transform:...]` with `transition-[transform,...]` + `will-change-transform`, or list `scale` / `translate` explicitly in `transition-[...]`.
+- **Exit fade-out trap**: Never put `@keyframes ... forwards` on elements whose exit relies on a CSS attribute/class override (e.g. Ripple fade-out) — use pure CSS transitions + double-rAF instead.
+- **Valid HTML nesting**: Never render `<button>` inside `<button>` (e.g. closable chips inside `<Select.Trigger>` must use `<span role="button" tabIndex={0}>` stopping `pointerDown`/`mouseDown`/`click`).
 - **Mobile gesture components**: use lightweight native Pointer Events + CSS Transform hooks (no Framer Motion / heavy gesture deps).
 - **Wrap `@base-ui/react/*` whenever available**:
   `Button`, `Dialog`, `AlertDialog`, `Popup/Drawer`, `Menu`, `Tooltip`, `Popover`, `Select`, `AutoComplete (Combobox)`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`, `Slider`, `Tabs`, `Collapse (Accordion)`, `CollapseTransition (Collapsible)`, `Progress`, `Divider (Separator)`, `Form/Field`, `Input`, `OtpInput`, `Counter (NumberField)`, `SegmentedButtons (ToggleGroup)`, `Snackbar (Toast)`.
@@ -81,7 +88,7 @@ packages/varlet-react/src/components/<name>/
 ├── index.ts              # Explicit public component & type exports
 ├── <name>.tsx            # Component implementation (clean, flat, documented)
 ├── <name>.styles.ts      # tailwind-variants definitions using MD3 tokens
-├── <name>.css            # Optional: only keyframes/complex CSS in @layer components
+├── (animations in src/styles/animations.css; avoid unbundled per-component .css)
 └── <name>.test.tsx       # Vitest + Testing Library unit tests
 ```
 
@@ -89,6 +96,11 @@ packages/varlet-react/src/components/<name>/
 
 - **Docs**: Rspress v2 (`apps/docs`) with `@rspress/plugin-preview` (`iframe-fixed`) for single-source-of-truth demos + `@varlet/touch-emulator` + `<VarletProvider>` dark/lang sync, and `llms: true`.
 - **Git**: Conventional Commits (`chore(repo): ...`, `feat(core): ...`, `feat(button): ...`, `docs(site): ...`), small milestone commits, `.vite-hooks` + `vp staged` pre-commit check.
+- **Pre-mounted Hosts (test hygiene)**: `<VarletProvider>` already mounts `<DialogHost />`, `<SnackbarHost />`, `<ActionSheetHost />`, `<ImagePreviewHost />`, `<LoadingBarHost />`, and `<PickerHost />`. Do NOT mount duplicate `*Host` components inside `<VarletProvider>` in unit tests.
+- **GitHub Pages & SSH workflow**:
+  - Push `.github/workflows/*` via SSH (`git@github.com:a145789/varlet-react.git`) because the local `gh` OAuth token has `repo` scope only (no `workflow` scope).
+  - CI overrides `.npmrc` China mirror with `--registry=https://registry.npmjs.org` and builds docs with `DOCS_BASE=/varlet-react/`.
+- **Demo parity check**: Run `node scripts/check-demo-parity.mjs <slug...>` before committing visual/demo alignment batches.
 - **Verification workflow** (run from repo root after any change):
   1. `pnpm typecheck`
   2. `pnpm build`
