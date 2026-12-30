@@ -1,6 +1,5 @@
-import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Icon, Menu } from 'varlet-react'
+import { Button, Icon, Menu, snackbar } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {
@@ -12,8 +11,6 @@ const zh = {
   resources: '资源',
   docs: '使用文档',
   help: '帮助中心',
-  selectedPrefix: '已选择：',
-  none: '无',
 }
 
 const en = {
@@ -25,18 +22,15 @@ const en = {
   resources: 'Resources',
   docs: 'Documentation',
   help: 'Help Center',
-  selectedPrefix: 'Selected: ',
-  none: 'None',
 }
 
 export default function MenuGroupsDemo(): ReactNode {
   const t = useDemoLocale(zh, en)
-  const [selected, setSelected] = useState<string | null>(null)
 
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.sectionTitle}</h3>
-      <div className="demo-row">
+      <div>
         <Menu.Root>
           <Menu.Trigger render={<Button variant="outlined">{t.workspace}</Button>} />
           <Menu.Portal>
@@ -46,13 +40,13 @@ export default function MenuGroupsDemo(): ReactNode {
                   <Menu.GroupLabel>{t.account}</Menu.GroupLabel>
                   <Menu.Item
                     icon={<Icon name="account-circle" size={18} />}
-                    onClick={() => setSelected(t.profile)}
+                    onClick={() => snackbar.info(t.profile)}
                   >
                     {t.profile}
                   </Menu.Item>
                   <Menu.Item
                     icon={<Icon name="cog-outline" size={18} />}
-                    onClick={() => setSelected(t.settings)}
+                    onClick={() => snackbar.info(t.settings)}
                   >
                     {t.settings}
                   </Menu.Item>
@@ -62,13 +56,13 @@ export default function MenuGroupsDemo(): ReactNode {
                   <Menu.GroupLabel>{t.resources}</Menu.GroupLabel>
                   <Menu.Item
                     icon={<Icon name="file-document-outline" size={18} />}
-                    onClick={() => setSelected(t.docs)}
+                    onClick={() => snackbar.info(t.docs)}
                   >
                     {t.docs}
                   </Menu.Item>
                   <Menu.Item
                     icon={<Icon name="help-circle-outline" size={18} />}
-                    onClick={() => setSelected(t.help)}
+                    onClick={() => snackbar.info(t.help)}
                   >
                     {t.help}
                   </Menu.Item>
@@ -78,10 +72,6 @@ export default function MenuGroupsDemo(): ReactNode {
           </Menu.Portal>
         </Menu.Root>
       </div>
-      <p className="demo-status">
-        {t.selectedPrefix}
-        {selected ?? t.none}
-      </p>
     </section>
   )
 }

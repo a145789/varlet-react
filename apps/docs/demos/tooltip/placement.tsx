@@ -1,21 +1,17 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Icon, Select, Space, Tooltip } from 'varlet-react'
+import { Button, Icon, Select, Tooltip } from 'varlet-react'
 import type { TooltipAlign, TooltipSide } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {
-  sectionTitle: '弹出位置与偏移量',
-  offsetTitle: '偏移量（sideOffset）',
-  offsetBtn: 'sideOffset: 18',
-  tooltipText: 'Tooltip',
+  sectionTitle: '弹出位置',
+  offsetTitle: '偏移量',
 }
 
 const en = {
-  sectionTitle: 'Placement & Offset',
-  offsetTitle: 'Offset (sideOffset)',
-  offsetBtn: 'sideOffset: 18',
-  tooltipText: 'Tooltip',
+  sectionTitle: 'Placement',
+  offsetTitle: 'Offset',
 }
 
 const PLACEMENTS = [
@@ -48,35 +44,37 @@ export default function TooltipPlacementDemo(): ReactNode {
   const { side, align } = splitPlacement(placement)
 
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">{t.sectionTitle}</h3>
-      <Select
-        variant="outlined"
-        size="small"
-        value={placement}
-        options={PLACEMENT_OPTIONS}
-        onValueChange={(next) => {
-          if (typeof next === 'string') {
-            setPlacement(next as Placement)
-          }
-        }}
-      />
-      <div className="mt-3 flex h-[180px] items-center justify-center rounded-xl bg-surface-container-low">
-        <Tooltip content={placement} side={side} align={align} defaultOpen={false}>
-          <Button color="primary" aria-label={placement}>
-            <Icon name="star" size={18} />
-          </Button>
-        </Tooltip>
-      </div>
+    <div className="flex flex-col gap-4">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.sectionTitle}</h3>
+        <Select
+          variant="outlined"
+          size="small"
+          value={placement}
+          options={PLACEMENT_OPTIONS}
+          onValueChange={(next) => {
+            if (typeof next === 'string') {
+              setPlacement(next as Placement)
+            }
+          }}
+        />
+        <div className="flex h-[200px] items-center justify-center">
+          <Tooltip content="Tooltip" side={side} align={align}>
+            <Button color="primary" aria-label={placement}>
+              <Icon name="star" size={18} />
+            </Button>
+          </Tooltip>
+        </div>
+      </section>
 
-      <h3 className="demo-title mt-4">{t.offsetTitle}</h3>
-      <Space wrap size="small">
-        <Tooltip content={t.tooltipText} sideOffset={18}>
-          <Button variant="tonal" color="primary">
-            {t.offsetBtn}
-          </Button>
-        </Tooltip>
-      </Space>
-    </section>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.offsetTitle}</h3>
+        <div>
+          <Tooltip content="Tooltip" sideOffset={18}>
+            <Button color="primary">{t.offsetTitle}</Button>
+          </Tooltip>
+        </div>
+      </section>
+    </div>
   )
 }

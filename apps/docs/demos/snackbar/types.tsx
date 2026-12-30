@@ -7,7 +7,7 @@ const zh = {
   success: '成功',
   warning: '警告',
   info: '消息',
-  danger: '错误',
+  error: '错误',
   loading: '加载',
   text: '这是一个消息条！！',
   wait: '等待中...',
@@ -19,7 +19,7 @@ const en = {
   success: 'Success',
   warning: 'Warning',
   info: 'Info',
-  danger: 'Danger',
+  error: 'Error',
   loading: 'Loading',
   text: "Hello, I'm a snackbar",
   wait: 'waiting...',
@@ -51,7 +51,7 @@ export default function SnackbarTypesDemo(): ReactNode {
           {t.info}
         </Button>
         <Button color="danger" block onClick={() => snackbar.danger(t.text)}>
-          {t.danger}
+          {t.error}
         </Button>
         <Button color="primary" block onClick={openLoading}>
           {t.loading}

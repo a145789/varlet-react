@@ -10,33 +10,33 @@ const LONG_OPTIONS = Array.from({ length: 30 }, (_, index) => ({
 }))
 
 const ZH = {
-  scrollable: '可滚动列表',
+  scrollable: '可滚动',
   placement: '弹出位置',
   disabledTrigger: '禁用触发器',
-  controlledOpen: '受控展开状态',
+  controlledOpen: '受控状态',
   placeholder: '请选择',
   toggleOpen: '切换展开',
   disabledBtn: '已禁用',
-  topStart: '上方左对齐',
-  bottomEnd: '下方右对齐',
+  topStart: 'top-start',
+  bottomEnd: 'bottom-end',
   eat: '吃饭',
   sleep: '睡觉',
-  play: '玩游戏',
+  play: '打游戏',
 }
 
 const EN = {
-  scrollable: 'Scrollable Options',
+  scrollable: 'Scrollable',
   placement: 'Placement',
-  disabledTrigger: 'Disabled Trigger',
-  controlledOpen: 'Controlled Open',
-  placeholder: 'Please select',
-  toggleOpen: 'Toggle menu',
+  disabledTrigger: 'Disabled',
+  controlledOpen: 'Controlled',
+  placeholder: 'Please Select',
+  toggleOpen: 'Toggle',
   disabledBtn: 'Disabled',
   topStart: 'top-start',
   bottomEnd: 'bottom-end',
   eat: 'Eat',
   sleep: 'Sleep',
-  play: 'Play',
+  play: 'Play game',
 }
 
 export default function MenuSelectAdvancedDemo(): ReactNode {
@@ -55,11 +55,7 @@ export default function MenuSelectAdvancedDemo(): ReactNode {
           options={LONG_OPTIONS}
           value={scrollVal}
           onValueChange={(next) => setScrollVal(next as MenuSelectValue)}
-          trigger={
-            <Button variant="outlined" color="primary">
-              {scrollVal ?? t.placeholder}
-            </Button>
-          }
+          trigger={<Button color="primary">{scrollVal ?? t.placeholder}</Button>}
         />
       </section>
 
@@ -108,7 +104,7 @@ export default function MenuSelectAdvancedDemo(): ReactNode {
         <h3 className="demo-title">{t.controlledOpen}</h3>
         <Space align="center" size={[12, 12]}>
           <Button size="small" variant="tonal" onClick={() => setOpen((prev) => !prev)}>
-            {t.toggleOpen}: {String(open)}
+            {t.toggleOpen}
           </Button>
           <MenuSelect
             open={open}

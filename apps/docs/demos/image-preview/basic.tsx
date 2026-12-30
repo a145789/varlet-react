@@ -1,57 +1,97 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, ImagePreview, Space, imagePreview } from 'varlet-react'
+import { Button, ImagePreview, Space, imagePreview, snackbar } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-const IMAGES = [
-  'https://varletjs.org/varlet/cat.jpg',
-  'https://varletjs.org/varlet/cat2.jpg',
-  'https://varletjs.org/varlet/cat3.jpg',
-]
+const IMAGES = ['https://varletjs.org/varlet/cat.jpg', 'https://varletjs.org/varlet/cat2.jpg']
+const SINGLE_IMAGE = ['https://varletjs.org/varlet/cat.jpg']
 
 const zh = {
-  sectionTitle: '基础与函数式调用',
-  declarative: '组件调用',
-  imperative: '函数调用',
-  withClose: '显示关闭按钮',
-  tip: '支持滚轮 / 双击缩放、左右滑动与 Esc / 方向键切换。',
+  functionCall: '函数调用',
+  componentCall: '组件调用',
+  preview: '基本使用',
+  callback: '处理回调函数',
+  basicUse: '基本使用',
+  initialPosition: '指定初始位置',
+  closeable: '展示关闭按钮',
+  closeEvent: '监听关闭事件',
+  shutdownEvent: '触发了关闭事件。',
 }
 
 const en = {
-  sectionTitle: 'Declarative & Imperative Preview',
-  declarative: 'Declarative Preview',
-  imperative: 'Imperative Call',
-  withClose: 'With Close Button',
-  tip: 'Supports wheel / double-tap zoom, drag swipe, and Esc / Arrow keys.',
+  functionCall: 'Function Call',
+  componentCall: 'Component Call',
+  preview: 'Basic usage',
+  callback: 'Handle callback function',
+  basicUse: 'Basic usage',
+  initialPosition: 'Specify initial position',
+  closeable: 'Display the close button',
+  closeEvent: 'Listen for close event',
+  shutdownEvent: 'The shutdown event was triggered.',
 }
 
 export default function ImagePreviewBasicDemo(): ReactNode {
   const t = useDemoLocale(zh, en)
-  const [open, setOpen] = useState(false)
+  const [show, setShow] = useState(false)
+  const [currentShow, setCurrentShow] = useState(false)
+  const [closeShow, setCloseShow] = useState(false)
+  const [closeEventShow, setCloseEventShow] = useState(false)
 
   return (
-    <section className="demo-section space-y-3">
-      <h3 className="demo-title">{t.sectionTitle}</h3>
-      <Space wrap>
-        <Button color="primary" onClick={() => setOpen(true)}>
-          {t.declarative}
-        </Button>
-        <Button
-          variant="tonal"
-          onClick={() => imagePreview.open({ images: IMAGES, initialIndex: 1 })}
-        >
-          {t.imperative}
-        </Button>
-        <Button
-          variant="outlined"
-          onClick={() => imagePreview.open({ images: IMAGES, closeable: true })}
-        >
-          {t.withClose}
-        </Button>
-      </Space>
-      <p className="demo-status">{t.tip}</p>
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.functionCall}</h3>
+        <Space direction="column" size={14}>
+          <Button color="primary" block onClick={() => imagePreview.open({ images: SINGLE_IMAGE })}>
+            {t.preview}
+          </Button>
+          <Button
+            color="primary"
+            block
+            onClick={() =>
+              imagePreview.open({
+                images: IMAGES,
+                onChange: (index) => snackbar.open(String(index)),
+              })
+            }
+          >
+            {t.callback}
+          </Button>
+        </Space>
+      </section>
 
-      <ImagePreview open={open} onOpenChange={setOpen} images={IMAGES} closeable />
-    </section>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.componentCall}</h3>
+        <Space direction="column" size={14}>
+          <Button color="warning" block onClick={() => setShow(true)}>
+            {t.basicUse}
+          </Button>
+          <Button color="warning" block onClick={() => setCurrentShow(true)}>
+            {t.initialPosition}
+          </Button>
+          <Button color="warning" block onClick={() => setCloseShow(true)}>
+            {t.closeable}
+          </Button>
+          <Button color="warning" block onClick={() => setCloseEventShow(true)}>
+            {t.closeEvent}
+          </Button>
+        </Space>
+      </section>
+
+      <ImagePreview open={show} onOpenChange={setShow} images={SINGLE_IMAGE} />
+      <ImagePreview
+        open={currentShow}
+        onOpenChange={setCurrentShow}
+        images={IMAGES}
+        initialIndex={1}
+      />
+      <ImagePreview open={closeShow} onOpenChange={setCloseShow} images={IMAGES} closeable />
+      <ImagePreview
+        open={closeEventShow}
+        onOpenChange={setCloseEventShow}
+        images={IMAGES}
+        onClose={() => snackbar.open({ content: t.shutdownEvent, duration: 1000 })}
+      />
+    </div>
   )
 }

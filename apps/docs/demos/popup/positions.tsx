@@ -11,9 +11,7 @@ const zh = {
   top: '上方弹出',
   left: '左侧弹出',
   right: '右侧弹出',
-  text: '素胚勾勒出青花笔锋浓转淡，瓶身描绘的牡丹一如你初妆，冉冉檀香透过窗心事我了然，宣纸上走笔至此搁一半。',
-  positionPrefix: '当前方向：',
-  close: '关闭',
+  text: '素胚勾勒出青花笔锋浓转淡, 瓶身描绘的牡丹一如你初妆, 冉冉檀香透过窗心事我了然, 宣纸上走笔至此搁一半。',
 }
 
 const en = {
@@ -24,8 +22,6 @@ const en = {
   left: 'Left Popup',
   right: 'Right Popup',
   text: 'As he came into the window. It was the sound of a crescendo. He came into her apartment. He left the bloodstains on the carpet.',
-  positionPrefix: 'Position: ',
-  close: 'Close',
 }
 
 const POSITIONS: readonly PopupPosition[] = ['center', 'bottom', 'top', 'left', 'right']
@@ -48,8 +44,6 @@ export default function PopupPositionsDemo(): ReactNode {
     setOpen(true)
   }
 
-  const isHorizontal = position === 'left' || position === 'right'
-
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.sectionTitle}</h3>
@@ -62,24 +56,7 @@ export default function PopupPositionsDemo(): ReactNode {
       </Space>
 
       <Popup open={open} onOpenChange={setOpen} position={position} safeArea>
-        <div
-          className={
-            isHorizontal
-              ? 'flex h-full w-65 flex-col gap-3 p-6'
-              : 'flex max-w-75 flex-col gap-3 p-6'
-          }
-        >
-          <h4 className="m-0 text-base font-medium text-on-surface">
-            {t.positionPrefix}
-            {position}
-          </h4>
-          <p className="m-0 text-sm leading-relaxed text-on-surface-variant">{t.text}</p>
-          <div className="mt-auto flex justify-end">
-            <Button variant="text" color="primary" onClick={() => setOpen(false)}>
-              {t.close}
-            </Button>
-          </div>
-        </div>
+        <div className="w-[280px] p-6 text-sm leading-relaxed text-on-surface">{t.text}</div>
       </Popup>
     </section>
   )

@@ -5,31 +5,17 @@ import type { DialogAction } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {
-  sectionTitle: '异步关闭拦截',
+  sectionTitle: '异步关闭',
   trigger: '异步关闭',
   title: '兰亭序',
-  message: '点击确认或取消后按钮会进入加载状态，并在 1 秒后关闭。',
-  idle: '空闲',
-  closingConfirm: '正在提交确认...',
-  closingCancel: '正在取消...',
-  closing: '正在关闭...',
-  confirmDone: '已确认并关闭',
-  cancelDone: '已取消并关闭',
-  closeDone: '已关闭',
+  message: '兰亭临帖 行书如行云流水',
 }
 
 const en = {
-  sectionTitle: 'Async onBeforeClose',
-  trigger: 'Async Close',
+  sectionTitle: 'Asynchronous Closing',
+  trigger: 'Asynchronous Closing',
   title: 'Beat It',
-  message: 'Clicking Confirm or Cancel shows button loading and disables the opposite action.',
-  idle: 'Idle',
-  closingConfirm: 'Confirming...',
-  closingCancel: 'Canceling...',
-  closing: 'Closing...',
-  confirmDone: 'Confirmed and closed',
-  cancelDone: 'Canceled and closed',
-  closeDone: 'Closed',
+  message: "Don't Wanna See No Blood, Don't Be A Macho Man",
 }
 
 export default function DialogBeforeCloseDemo(): ReactNode {
@@ -39,7 +25,6 @@ export default function DialogBeforeCloseDemo(): ReactNode {
   const [cancelLoading, setCancelLoading] = useState(false)
   const [confirmDisabled, setConfirmDisabled] = useState(false)
   const [cancelDisabled, setCancelDisabled] = useState(false)
-  const [status, setStatus] = useState<string | null>(null)
 
   const isBusy = confirmLoading || cancelLoading
 
@@ -58,25 +43,18 @@ export default function DialogBeforeCloseDemo(): ReactNode {
     if (action === 'confirm') {
       setConfirmLoading(true)
       setCancelDisabled(true)
-      setStatus(t.closingConfirm)
     } else if (action === 'cancel') {
       setCancelLoading(true)
       setConfirmDisabled(true)
-      setStatus(t.closingCancel)
-    } else {
-      setStatus(t.closing)
     }
 
     window.setTimeout(() => {
       if (action === 'confirm') {
-        snackbar.success(t.confirmDone)
-        setStatus(t.confirmDone)
+        snackbar.success('confirm')
       } else if (action === 'cancel') {
-        snackbar.danger(t.cancelDone)
-        setStatus(t.cancelDone)
+        snackbar.danger('cancel')
       } else {
-        snackbar.info(t.closeDone)
-        setStatus(t.closeDone)
+        snackbar.info('close')
       }
       resetButtonStates()
       done()
@@ -89,7 +67,6 @@ export default function DialogBeforeCloseDemo(): ReactNode {
       <Button color="warning" block onClick={() => setOpen(true)}>
         {t.trigger}
       </Button>
-      <p className="demo-status">{status ?? t.idle}</p>
       <Dialog
         open={open}
         onOpenChange={(nextOpen) => {

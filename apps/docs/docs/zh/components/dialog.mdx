@@ -2,32 +2,32 @@
 
 基于 `@base-ui/react/dialog` 封装的 Material Design 3 对话框，同时支持 **扁平声明式 Props**、**命令式 `dialog.open()`** 以及 **复合子组件 `Dialog.Root`** 三种用法。
 
-## 基础声明式用法
-
-通过 `open` / `onOpenChange` 与扁平属性快速渲染标准 MD3 对话框：
-
-```tsx file="../../../demos/dialog/basic.tsx"
-```
-
-## 命令式调用
+## 函数调用
 
 调用小写的 `dialog.open()` 可直接唤起对话框，并通过 Promise 获取用户操作结果（`'confirm' | 'cancel' | 'close'`）：
 
 ```tsx file="../../../demos/dialog/imperative.tsx"
 ```
 
-## 复合组件模式
+## 组件调用
 
-需要完全自定义结构时，可组合使用 `Dialog.Root`、`Dialog.Trigger`、`Dialog.Portal`、`Dialog.Backdrop`、`Dialog.Popup`、`Dialog.Title`、`Dialog.Description` 与 `Dialog.Close`：
+通过 `open` / `onOpenChange` 与扁平属性快速渲染标准 MD3 对话框：
 
-```tsx file="../../../demos/dialog/compound.tsx"
+```tsx file="../../../demos/dialog/basic.tsx"
 ```
 
-## 异步关闭拦截
+## 异步关闭
 
 通过 `onBeforeClose(action, done)` 在关闭前执行异步校验或提交请求：
 
 ```tsx file="../../../demos/dialog/before-close.tsx"
+```
+
+## 自定义插槽
+
+需要完全自定义结构时，可组合使用 `Dialog.Root`、`Dialog.Trigger`、`Dialog.Portal`、`Dialog.Backdrop`、`Dialog.Popup`、`Dialog.Title`、`Dialog.Description` 与 `Dialog.Close`：
+
+```tsx file="../../../demos/dialog/compound.tsx"
 ```
 
 ## API

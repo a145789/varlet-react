@@ -2,32 +2,32 @@
 
 A Material Design 3 dialog built on `@base-ui/react/dialog`. Supports **flat declarative props**, the **imperative `dialog.open()` API**, and **compound subcomponents (`Dialog.Root`)**.
 
-## Basic Declarative Usage
-
-Use `open` / `onOpenChange` with flat props for standard MD3 confirmation dialogs:
-
-```tsx file="../../../demos/dialog/basic.tsx"
-```
-
-## Imperative API
+## Function Call
 
 Call lowercase `dialog.open()` to launch a dialog programmatically and await `'confirm' | 'cancel' | 'close'`:
 
 ```tsx file="../../../demos/dialog/imperative.tsx"
 ```
 
-## Compound Subcomponents
+## Component Call
 
-Compose `Dialog.Root`, `Dialog.Trigger`, `Dialog.Portal`, `Dialog.Backdrop`, `Dialog.Popup`, `Dialog.Title`, `Dialog.Description`, and `Dialog.Close` for full layout control:
+Use `open` / `onOpenChange` with flat props for standard MD3 confirmation dialogs:
 
-```tsx file="../../../demos/dialog/compound.tsx"
+```tsx file="../../../demos/dialog/basic.tsx"
 ```
 
-## Async Close Interception
+## Asynchronous Closing
 
 Intercept closing via `onBeforeClose(action, done)` to perform validation or async saves:
 
 ```tsx file="../../../demos/dialog/before-close.tsx"
+```
+
+## Custom Slots
+
+Compose `Dialog.Root`, `Dialog.Trigger`, `Dialog.Portal`, `Dialog.Backdrop`, `Dialog.Popup`, `Dialog.Title`, `Dialog.Description`, and `Dialog.Close` for full layout control:
+
+```tsx file="../../../demos/dialog/compound.tsx"
 ```
 
 ## API

@@ -3,11 +3,11 @@ import { Progress, Space } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {
-  sectionTitle: '其他样式与轨道',
+  sectionTitle: '其他样式',
 }
 
 const en = {
-  sectionTitle: 'Other Style & Track',
+  sectionTitle: 'Other Style',
 }
 
 export default function ProgressColorsAndTrackDemo(): ReactNode {
@@ -20,8 +20,6 @@ export default function ProgressColorsAndTrackDemo(): ReactNode {
         <Progress value={40} color="linear-gradient(131.53deg, #3fecff 0%, #6149f6 100%)" />
         <Progress value={40} color="info" />
         <Progress value={60} color="success" />
-        <Progress value={70} color="warning" />
-        <Progress value={85} color="danger" />
         <Progress value={80} lineWidth={8} color="#ff9f00" trackColor="#f5cb90" />
       </Space>
     </section>

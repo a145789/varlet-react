@@ -42,7 +42,7 @@ const EN = {
   error: 'Error',
   question: 'Question',
   empty: 'Empty',
-  description: 'Hi~ I am a description of the result page~',
+  description: "Hi, I'm a result description.",
   button: 'OK',
 }
 
@@ -55,18 +55,12 @@ export default function ResultBasicDemo(): ReactNode {
     <div className="flex flex-col gap-5">
       <section className="demo-section">
         <h3 className="demo-title">{t.basicUsage}</h3>
-        <div className="rounded-xl bg-surface-container-low">
-          <Result
-            type="success"
-            title={t.success}
-            description={t.description}
-            footer={
-              <Button color="success" size="small">
-                {t.button}
-              </Button>
-            }
-          />
-        </div>
+        <Result
+          type="success"
+          title={t.success}
+          description={t.description}
+          footer={<Button color="success">{t.button}</Button>}
+        />
       </section>
 
       <section className="demo-section">

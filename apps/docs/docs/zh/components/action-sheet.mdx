@@ -2,7 +2,14 @@
 
 基于 `Popup` 封装的底部弹出动作面板，同时支持声明式 `<ActionSheet>` 与命令式 `actionSheet.open()` 调用。
 
-## 基础用法
+## 函数调用
+
+调用小写 `actionSheet.open(options)` 可通过 Promise 获取用户选择的 `ActionSheetAction` 或 `'close'`：
+
+```tsx file="../../../demos/action-sheet/imperative.tsx"
+```
+
+## 组件调用
 
 传入 `actions` 并通过 `open` / `onOpenChange` 控制显示状态：
 
@@ -11,16 +18,9 @@
 
 ## 图标、颜色与禁用
 
-每项动作支持配置 `icon`、`color` 与 `disabled`，也可通过 `cancelButtonText` 自定义取消文案或设置 `closeOnClickAction={false}` 手动控制关闭：
+每项动作支持配置 `icon`、`color` 与 `disabled`，也可设置 `closeOnClickAction={false}` 手动控制关闭：
 
 ```tsx file="../../../demos/action-sheet/icons-and-states.tsx"
-```
-
-## 命令式调用
-
-调用小写 `actionSheet.open(options)` 可通过 Promise 获取用户选择的 `ActionSheetAction` 或 `'close'`；传入 `title={null}` 可隐藏默认标题：
-
-```tsx file="../../../demos/action-sheet/imperative.tsx"
 ```
 
 ## API

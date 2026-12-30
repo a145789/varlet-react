@@ -2,32 +2,25 @@
 
 Provides brief, non-blocking feedback messages. Supports both the **imperative `snackbar.*()` API** and the **declarative `<Snackbar />`** component.
 
-## Imperative API
-
-Call lowercase `snackbar.open()` to display a toast and receive a `{ close: () => void }` handle. Use `vertical` to stack actions below the message, or `snackbar.clear()` to dismiss all active snackbars:
-
-```tsx file="../../../demos/snackbar/basic.tsx"
-```
-
-## Types
-
-Shortcut methods are available for `info`, `success`, `warning`, `danger`, and `loading`:
-
-```tsx file="../../../demos/snackbar/types.tsx"
-```
-
-## Positions
-
-Display snackbars at `top`, `center`, or `bottom`:
-
-```tsx file="../../../demos/snackbar/positions.tsx"
-```
-
-## Declarative Snackbar
+## Component Call
 
 Render `<Snackbar />` directly in JSX with controlled `open` / `onOpenChange` or uncontrolled `defaultOpen`:
 
 ```tsx file="../../../demos/snackbar/declarative.tsx"
+```
+
+## Function Call
+
+Call lowercase `snackbar.open()` to display a toast and receive a `{ close: () => void }` handle:
+
+```tsx file="../../../demos/snackbar/basic.tsx"
+```
+
+## Snackbar Type
+
+Shortcut methods are available for `info`, `success`, `warning`, `danger`, and `loading`:
+
+```tsx file="../../../demos/snackbar/types.tsx"
 ```
 
 ## API

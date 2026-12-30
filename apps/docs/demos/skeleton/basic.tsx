@@ -6,14 +6,12 @@ const zh = {
   basicUsage: '基本使用',
   displayTitle: '显示标题',
   customRowsWidth: '自定义段落宽度',
-  staticSkeleton: '关闭脉冲动画',
 }
 
 const en = {
   basicUsage: 'Basic Usage',
   displayTitle: 'Display Title',
   customRowsWidth: 'Custom Rows Width',
-  staticSkeleton: 'Without Animation',
 }
 
 export default function SkeletonBasicDemo(): ReactNode {
@@ -33,10 +31,6 @@ export default function SkeletonBasicDemo(): ReactNode {
         <div>
           <h3 className="demo-title">{t.customRowsWidth}</h3>
           <Skeleton title rows={3} rowsWidth={['200px', '100px', '50px']} />
-        </div>
-        <div>
-          <h3 className="demo-title">{t.staticSkeleton}</h3>
-          <Skeleton title rows={2} animated={false} />
         </div>
       </Space>
     </section>

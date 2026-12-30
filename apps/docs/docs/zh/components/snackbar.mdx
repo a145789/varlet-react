@@ -2,32 +2,25 @@
 
 用于轻量级即时反馈提示，同时支持 **命令式 `snackbar.*()`** 与 **声明式 `<Snackbar />`** 两种用法。
 
-## 命令式调用
-
-调用小写 `snackbar.open()` 唤起消息条，并返回 `{ close: () => void }` 句柄；支持 `vertical` 纵向操作按钮与 `snackbar.clear()` 清空：
-
-```tsx file="../../../demos/snackbar/basic.tsx"
-```
-
-## 消息类型
-
-内置 `default`、`info`、`success`、`warning`、`danger`、`loading` 六种类型快捷方法：
-
-```tsx file="../../../demos/snackbar/types.tsx"
-```
-
-## 弹出位置
-
-通过 `position` 控制 `top`、`center`、`bottom` 三个显示位置：
-
-```tsx file="../../../demos/snackbar/positions.tsx"
-```
-
-## 声明式用法
+## 组件调用
 
 使用 `<Snackbar />` 配合受控 `open` / `onOpenChange` 或非受控 `defaultOpen` 在 JSX 中声明消息条：
 
 ```tsx file="../../../demos/snackbar/declarative.tsx"
+```
+
+## 函数调用
+
+调用小写 `snackbar.open()` 唤起消息条，并返回 `{ close: () => void }` 句柄：
+
+```tsx file="../../../demos/snackbar/basic.tsx"
+```
+
+## Snackbar 类型
+
+内置 `info`、`success`、`warning`、`danger`、`loading` 等类型快捷方法：
+
+```tsx file="../../../demos/snackbar/types.tsx"
 ```
 
 ## API

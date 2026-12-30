@@ -8,8 +8,8 @@ const zh = {
   start: '开始',
   finish: '结束',
   error: '错误',
-  custom: '自定义样式',
-  reset: '重置样式',
+  custom: '设置样式',
+  clear: '清除样式',
 }
 
 const en = {
@@ -18,24 +18,24 @@ const en = {
   finish: 'Finish',
   error: 'Error',
   custom: 'Custom Style',
-  reset: 'Reset Style',
+  clear: 'Clear Style',
 }
 
 export default function LoadingBarBasicDemo(): ReactNode {
   const t = useDemoLocale(zh, en)
-  const [customStyle, setCustomStyle] = useState(false)
+  const [hasCustomStyle, setHasCustomStyle] = useState(false)
 
   function toggleStyle(): void {
-    if (customStyle) {
+    if (hasCustomStyle) {
       loadingBar.resetConfig()
     } else {
       loadingBar.setConfig({
-        color: '#10afef',
         errorColor: '#ff8800',
+        color: '#10afef',
         height: 5,
       })
     }
-    setCustomStyle(!customStyle)
+    setHasCustomStyle(!hasCustomStyle)
   }
 
   return (
@@ -45,14 +45,14 @@ export default function LoadingBarBasicDemo(): ReactNode {
         <Button color="primary" block onClick={() => loadingBar.start()}>
           {t.start}
         </Button>
-        <Button color="success" block onClick={() => loadingBar.finish()}>
+        <Button color="primary" block onClick={() => loadingBar.finish()}>
           {t.finish}
         </Button>
-        <Button color="danger" block onClick={() => loadingBar.error()}>
+        <Button color="primary" block onClick={() => loadingBar.error()}>
           {t.error}
         </Button>
-        <Button variant="tonal" color="primary" block onClick={toggleStyle}>
-          {customStyle ? t.reset : t.custom}
+        <Button color="primary" block onClick={toggleStyle}>
+          {hasCustomStyle ? t.clear : t.custom}
         </Button>
       </Space>
     </section>

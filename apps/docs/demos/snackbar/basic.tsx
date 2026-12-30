@@ -5,29 +5,21 @@ import { useDemoLocale } from '../_shared/use-demo-locale'
 const zh = {
   sectionTitle: '函数调用',
   basicUsage: '基本使用',
-  duration: '显示时长（1s）',
+  duration: '显示时长',
   bottomDisplay: '底部显示',
-  verticalAction: '垂直排列',
-  custom: '自定义图标与操作',
-  clear: '清空消息条',
+  custom: '自定义',
   text: '这是一个消息条！！',
-  customText: 'Hello, Varlet',
   close: '关闭',
-  undo: '撤销',
 }
 
 const en = {
   sectionTitle: 'Function Call',
   basicUsage: 'Basic Usage',
-  duration: 'Display Duration (1s)',
+  duration: 'Display Duration',
   bottomDisplay: 'Bottom Display',
-  verticalAction: 'Multi-Line Action',
-  custom: 'Custom Icon & Action',
-  clear: 'Clear Active',
+  custom: 'Custom',
   text: "Hello, I'm a snackbar",
-  customText: 'Hello, Varlet',
   close: 'Close',
-  undo: 'Undo',
 }
 
 export default function SnackbarBasicDemo(): ReactNode {
@@ -38,7 +30,7 @@ export default function SnackbarBasicDemo(): ReactNode {
       content: (
         <span className="inline-flex items-center gap-2">
           <Icon name="heart" size={18} />
-          <span>{t.customText}</span>
+          <span>Hello, Varlet</span>
         </span>
       ),
       action: (
@@ -70,28 +62,8 @@ export default function SnackbarBasicDemo(): ReactNode {
         >
           {t.bottomDisplay}
         </Button>
-        <Button
-          color="warning"
-          block
-          onClick={() =>
-            snackbar.open({
-              content: t.text,
-              vertical: true,
-              action: (
-                <Button size="mini" variant="text" color="primary" onClick={() => snackbar.clear()}>
-                  {t.undo}
-                </Button>
-              ),
-            })
-          }
-        >
-          {t.verticalAction}
-        </Button>
         <Button color="warning" block onClick={openCustom}>
           {t.custom}
-        </Button>
-        <Button variant="outlined" color="default" block onClick={() => snackbar.clear()}>
-          {t.clear}
         </Button>
       </Space>
     </section>

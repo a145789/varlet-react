@@ -6,28 +6,26 @@ import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
   basicUsage: '基本使用',
-  onSelect: '监听选择事件',
+  onSelect: '选中事件',
   valueMapping: '值映射',
   optionDisabled: '选项禁用',
-  closeOnSelect: '选择后不关闭',
+  closeOnSelect: '选择选项时禁止关闭菜单',
   placeholder: '请选择',
   eat: '吃饭',
   sleep: '睡觉',
-  play: '玩游戏',
-  selected: '已选择',
+  play: '打游戏',
 }
 
 const EN = {
   basicUsage: 'Basic Usage',
-  onSelect: 'On Select Event',
+  onSelect: 'Selected Event',
   valueMapping: 'Value Mapping',
   optionDisabled: 'Option Disabled',
-  closeOnSelect: 'Keep Open on Select',
-  placeholder: 'Please select',
+  closeOnSelect: 'Disable Close On Select',
+  placeholder: 'Please Select',
   eat: 'Eat',
   sleep: 'Sleep',
-  play: 'Play',
-  selected: 'Select',
+  play: 'Play game',
 }
 
 export default function MenuSelectBasicDemo(): ReactNode {
@@ -55,7 +53,7 @@ export default function MenuSelectBasicDemo(): ReactNode {
       <section className="demo-section">
         <h3 className="demo-title">{t.onSelect}</h3>
         <MenuSelect
-          onSelect={(val) => snackbar.info(`${t.selected}: ${String(val)}`)}
+          onSelect={(val) => snackbar.open(`Select: ${String(val)}`)}
           trigger={<Button color="primary">{t.placeholder}</Button>}
         >
           <MenuOption label={t.eat} />

@@ -4,24 +4,20 @@ import { Button, Cell, Dialog, Icon, Space } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {
-  sectionTitle: '自定义插槽与复合组件',
+  sectionTitle: '自定义插槽',
   customSlots: '自定义插槽',
   compoundTrigger: '复合组件 Dialog.Root',
-  message: '兰亭临帖，行书如行云流水。',
-  customLayout: '自定义布局',
-  compoundDesc:
-    '自由组合 Dialog.Root、Trigger、Portal、Backdrop、Popup、Title、Description 与 Close。',
+  title: '兰亭序',
+  message: '兰亭临帖 行书如行云流水',
   close: '关闭',
 }
 
 const en = {
-  sectionTitle: 'Custom Slots & Compound API',
+  sectionTitle: 'Custom Slots',
   customSlots: 'Custom Slots',
-  compoundTrigger: 'Compound Dialog.Root',
-  message: "Don't wanna see no blood, don't be a macho man.",
-  customLayout: 'Custom Layout',
-  compoundDesc:
-    'Compose Dialog.Root, Trigger, Portal, Backdrop, Popup, Title, Description, and Close for complete control.',
+  compoundTrigger: 'Dialog.Root',
+  title: 'Beat It',
+  message: "Don't Wanna See No Blood, Don't Be A Macho Man",
   close: 'Close',
 }
 
@@ -49,8 +45,8 @@ export default function DialogCompoundDemo(): ReactNode {
             <Dialog.Backdrop />
             <Dialog.Viewport className="fixed inset-0 z-1001 flex items-center justify-center p-6">
               <Dialog.Popup className="p-6">
-                <Dialog.Title>{t.customLayout}</Dialog.Title>
-                <Dialog.Description className="mt-2">{t.compoundDesc}</Dialog.Description>
+                <Dialog.Title>{t.title}</Dialog.Title>
+                <Dialog.Description className="mt-2">{t.message}</Dialog.Description>
                 <div className="mt-5 flex justify-end gap-2">
                   <Dialog.Close
                     render={
@@ -69,11 +65,7 @@ export default function DialogCompoundDemo(): ReactNode {
       <Dialog
         open={slotOpen}
         onOpenChange={setSlotOpen}
-        title={
-          <span className="inline-flex items-center gap-2 text-primary">
-            <Icon name="information" size={24} />
-          </span>
-        }
+        title={<Icon name="information" size={24} className="text-primary" />}
       >
         <div className="-mx-6">
           <Cell title={t.message} border />

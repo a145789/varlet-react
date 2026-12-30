@@ -4,27 +4,25 @@ import type { TooltipColor } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {
-  sectionTitle: '主题色与自定义颜色',
+  themeColor: '主题色',
   defaultLabel: '默认',
   primaryLabel: '主要',
   infoLabel: '信息',
   successLabel: '成功',
   warningLabel: '警告',
   dangerLabel: '危险',
-  customLabel: '自定义颜色',
-  tooltipText: 'Tooltip',
+  customColor: '自定义颜色',
 }
 
 const en = {
-  sectionTitle: 'Theme Color & Custom Color',
+  themeColor: 'Theme Color',
   defaultLabel: 'Default',
   primaryLabel: 'Primary',
   infoLabel: 'Info',
   successLabel: 'Success',
   warningLabel: 'Warning',
   dangerLabel: 'Danger',
-  customLabel: 'Custom Color',
-  tooltipText: 'Tooltip',
+  customColor: 'Custom Color',
 }
 
 const COLORS: readonly TooltipColor[] = [
@@ -49,20 +47,26 @@ export default function TooltipColorsDemo(): ReactNode {
   }
 
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">{t.sectionTitle}</h3>
-      <Space wrap size="small">
-        {COLORS.map((color) => (
-          <Tooltip key={color} color={color} content={labels[color]}>
-            <Button color={color}>{labels[color]}</Button>
+    <div className="flex flex-col gap-4">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.themeColor}</h3>
+        <Space wrap size="small">
+          {COLORS.map((color) => (
+            <Tooltip key={color} color={color} content="Tooltip">
+              <Button color={color}>{labels[color]}</Button>
+            </Tooltip>
+          ))}
+        </Space>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.customColor}</h3>
+        <div>
+          <Tooltip content="Tooltip" arrow={false} className="bg-[#d81b60] text-white">
+            <Button color="primary">{t.customColor}</Button>
           </Tooltip>
-        ))}
-        <Tooltip content={t.tooltipText} arrow={false} className="bg-[#d81b60] text-white">
-          <Button variant="outlined" color="primary">
-            {t.customLabel}
-          </Button>
-        </Tooltip>
-      </Space>
-    </section>
+        </div>
+      </section>
+    </div>
   )
 }

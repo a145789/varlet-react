@@ -8,7 +8,7 @@ const zh = {
   basicUsage: '基本使用',
   multiLine: '垂直排列',
   bottomDisplay: '底部显示',
-  longDuration: '长显示时长',
+  longDuration: '显示时长',
   customIcon: '自定义图标',
   text: '这是一个消息条！！',
   close: '关闭',

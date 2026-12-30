@@ -2,7 +2,14 @@
 
 A bottom-anchored menu sheet built on `Popup` for presenting contextual actions. Supports both declarative `<ActionSheet>` and imperative `actionSheet.open()`.
 
-## Basic Usage
+## Function Call
+
+Call lowercase `actionSheet.open(options)` to launch an action sheet programmatically and await the chosen `ActionSheetAction` or `'close'`:
+
+```tsx file="../../../demos/action-sheet/imperative.tsx"
+```
+
+## Component Call
 
 Provide `actions` and control visibility with `open` / `onOpenChange`:
 
@@ -11,16 +18,9 @@ Provide `actions` and control visibility with `open` / `onOpenChange`:
 
 ## Icons, Colors & Disabled
 
-Each action supports `icon`, `color`, and `disabled`. Customize the cancel button with `cancelButtonText` or prevent auto-closing with `closeOnClickAction={false}`:
+Each action supports `icon`, `color`, and `disabled`. Use `closeOnClickAction={false}` to prevent auto-closing:
 
 ```tsx file="../../../demos/action-sheet/icons-and-states.tsx"
-```
-
-## Imperative API
-
-Call lowercase `actionSheet.open(options)` to launch an action sheet programmatically and await the chosen `ActionSheetAction` or `'close'`. Pass `title={null}` to hide the default locale title:
-
-```tsx file="../../../demos/action-sheet/imperative.tsx"
 ```
 
 ## API
