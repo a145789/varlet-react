@@ -88,17 +88,30 @@ function ArrowDownSvg({ className }: { className: string }): ReactNode {
   )
 }
 
-function SpinnerSvg({ className }: { className: string }): ReactNode {
+function SpinnerSvg({
+  className,
+  svgClassName,
+  circleClassName,
+}: {
+  className: string
+  svgClassName: string
+  circleClassName: string
+}): ReactNode {
   return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" strokeOpacity="0.25" />
-      <path
-        d="M21 12a9 9 0 0 0-9-9"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-    </svg>
+    <span className={className} aria-hidden="true">
+      <svg viewBox="25 25 50 50" fill="none" className={svgClassName} aria-hidden="true">
+        <circle
+          cx="50"
+          cy="50"
+          r="20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          className={circleClassName}
+        />
+      </svg>
+    </span>
   )
 }
 
@@ -280,7 +293,11 @@ export function PullRefresh({
       return (
         <>
           <span className={styles.icon}>
-            <SpinnerSvg className={styles.spinner} />
+            <SpinnerSvg
+              className={styles.spinner}
+              svgClassName={styles.spinnerSvg}
+              circleClassName={styles.spinnerCircle}
+            />
           </span>
           <span>{loadingText}</span>
         </>
