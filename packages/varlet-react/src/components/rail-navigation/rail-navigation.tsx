@@ -305,7 +305,10 @@ export function RailNavigationItem({
     >
       {hasIconArea && (
         <span className={styles.iconContainer} data-active={isActive ? '' : undefined}>
-          {renderIconWithBadge(displayedIcon, badge, expanded)}
+          {!expanded && <span aria-hidden="true" className={styles.indicator} />}
+          <span className="relative z-10 inline-flex items-center justify-center">
+            {renderIconWithBadge(displayedIcon, badge, expanded)}
+          </span>
         </span>
       )}
       {hasLabel && <span className={styles.label}>{labelContent}</span>}

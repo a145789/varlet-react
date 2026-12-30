@@ -9,13 +9,14 @@ const badgeTv = tv({
     content: [
       'inline-flex items-center justify-center shrink-0',
       'rounded-full font-medium leading-none text-center whitespace-nowrap',
-      'transition-[background-color,color,opacity,scale,translate,transform] duration-200',
+      'transition-[background-color,color,opacity,scale,translate,transform] duration-[150ms] ease-[var(--cubic-bezier)]',
+      'starting:opacity-0 starting:scale-75',
     ],
   },
   variants: {
     color: {
       default: {
-        content: 'bg-surface-container-high text-on-surface',
+        content: 'bg-surface-container-highest text-on-surface',
       },
       primary: {
         content: 'bg-primary text-on-primary',
@@ -38,7 +39,7 @@ const badgeTv = tv({
         content: 'w-2 h-2 p-0 min-w-0',
       },
       false: {
-        content: 'min-w-[18px] px-1.5 py-0.5 text-xs',
+        content: 'min-w-4 px-1.5 py-0.5 text-xs',
       },
     },
     positioned: {

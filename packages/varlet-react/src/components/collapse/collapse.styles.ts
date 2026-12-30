@@ -2,36 +2,36 @@ import { tv } from 'tailwind-variants'
 
 const collapseTv = tv({
   slots: {
-    root: 'w-full overflow-hidden rounded-xl bg-surface-container-low text-on-surface',
-    item: 'group transition-colors duration-200',
+    root: 'w-full overflow-hidden rounded-xl bg-surface-container-low text-on-surface transition-[background-color] duration-[250ms]',
+    item: 'group transition-[margin-top,background-color] duration-[250ms]',
     header: 'm-0',
     trigger: [
       'relative flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden',
-      'px-4 py-3 text-left text-md font-medium text-on-surface',
-      'transition-colors duration-200 select-none outline-none',
-      'hover:bg-on-surface/5',
+      'px-3 py-2.5 text-left text-base font-normal text-on-surface',
+      'transition-[color,background-color] duration-[250ms] ease-[var(--cubic-bezier)] select-none outline-none',
+      'hover:bg-on-surface/[0.06]',
       'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40',
-      'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:text-text-disabled',
+      'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     triggerContent: 'flex min-w-0 flex-1 items-center gap-2',
     triggerIcon: 'inline-flex shrink-0 items-center justify-center text-on-surface-variant',
     arrow: [
       'inline-flex shrink-0 items-center justify-center text-on-surface-variant',
-      'transition-transform duration-200 ease-out',
-      'group-data-[open]/trigger:rotate-180 data-[panel-open]:rotate-180',
+      'transition-[rotate,transform] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'group-data-[open]/trigger:-rotate-180 data-[panel-open]:-rotate-180',
     ],
     panel: [
       'h-[var(--accordion-panel-height)] overflow-hidden text-sm text-on-surface-variant',
-      'opacity-100 transition-[height,opacity] duration-200 ease-out',
+      'opacity-100 transition-[height,opacity] duration-[250ms] ease-[var(--cubic-bezier)]',
       'data-[starting-style]:h-0 data-[starting-style]:opacity-0',
       'data-[ending-style]:h-0 data-[ending-style]:opacity-0',
     ],
-    panelInner: 'px-4 pb-3 pt-1',
+    panelInner: 'px-3 pb-2.5 pt-0 break-words',
   },
   variants: {
     divider: {
       true: {
-        root: 'divide-y divide-outline/40',
+        root: 'divide-y divide-outline-variant',
       },
       false: {},
     },

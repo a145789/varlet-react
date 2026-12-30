@@ -111,8 +111,8 @@ export interface FabProps {
 function PlusIcon(): ReactNode {
   return (
     <svg
-      width="24"
-      height="24"
+      width="26"
+      height="26"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -130,8 +130,8 @@ function PlusIcon(): ReactNode {
 function CloseIcon(): ReactNode {
   return (
     <svg
-      width="24"
-      height="24"
+      width="22"
+      height="22"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -223,7 +223,15 @@ export function Fab({
         onClick={handleTriggerClick}
         className={cn(styles.trigger, elevationClass, classNames?.trigger)}
       >
-        <span className="inline-flex items-center justify-center">
+        <span
+          key={showActiveIcon ? 'active' : 'inactive'}
+          className={cn(
+            'inline-flex items-center justify-center leading-none',
+            'transition-[opacity,scale,rotate,transform] duration-[250ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
+            'starting:opacity-0 starting:scale-[0.4] starting:rotate-45',
+            showActiveIcon ? 'text-[22px]' : 'text-[26px]',
+          )}
+        >
           {showActiveIcon ? (activeIcon ?? <CloseIcon />) : (inactiveIcon ?? <PlusIcon />)}
         </span>
       </button>

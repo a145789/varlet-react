@@ -7,15 +7,15 @@ export type AvatarFit = 'fill' | 'contain' | 'cover' | 'none' | 'scale-down'
 const avatarTv = tv({
   base: [
     'relative inline-flex items-center justify-center overflow-hidden shrink-0 select-none',
-    'bg-surface-container-highest text-on-surface-variant font-medium leading-none',
-    'transition-[background-color,color,border-color] duration-200',
+    'bg-primary text-on-primary font-medium leading-none',
+    'transition-[background-color,color,border-color,scale,transform] duration-[200ms] ease-[var(--cubic-bezier)]',
   ],
   variants: {
     size: {
       mini: 'w-7 h-7 text-xs',
       small: 'w-9 h-9 text-sm',
-      normal: 'w-12 h-12 text-md',
-      large: 'w-16 h-16 text-lg',
+      normal: 'w-12 h-12 text-base',
+      large: 'w-16 h-16 text-xl',
     },
     round: {
       true: 'rounded-full',

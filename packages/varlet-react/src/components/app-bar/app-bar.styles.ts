@@ -5,11 +5,11 @@ export type AppBarPresetColor = 'default' | 'primary' | 'surface'
 
 const appBarTv = tv({
   slots: {
-    root: 'relative w-full transition-[background-color,color] duration-250',
-    toolbar: 'relative flex items-center h-14 px-2 gap-1',
+    root: 'relative w-full transition-[background-color,color,box-shadow] duration-[250ms] ease-[var(--cubic-bezier)]',
+    toolbar: 'relative flex items-center h-[54px] px-1.5 gap-1.5',
     left: 'flex items-center shrink-0 h-full z-10',
     right: 'flex items-center shrink-0 h-full z-10',
-    title: 'text-lg font-medium leading-6 whitespace-nowrap overflow-hidden text-ellipsis',
+    title: 'text-base font-normal leading-6 whitespace-nowrap overflow-hidden text-ellipsis',
     content: 'w-full',
   },
   variants: {
@@ -31,13 +31,13 @@ const appBarTv = tv({
         right: 'ml-auto',
       },
       center: {
-        title: ['absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-8rem)]', 'px-2 text-center'],
+        title: ['absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-8rem)]', 'px-3 text-center'],
         right: 'ml-auto',
       },
     },
     round: {
       true: {
-        root: 'rounded-lg',
+        root: 'rounded-[4px]',
       },
       false: {},
     },

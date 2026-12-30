@@ -119,6 +119,11 @@ export interface TabsTabProps {
 
 export interface TabsIndicatorProps {
   /**
+   * Renders a compact MD3 pill indicator (`3px` thick, `32px` centered bar).
+   * @default false
+   */
+  short?: boolean
+  /**
    * Custom class name merged via `tailwind-merge`.
    */
   className?: string
@@ -253,11 +258,19 @@ function TabsTab({
   )
 }
 
-function TabsIndicator({ className, ref }: TabsIndicatorProps): ReactNode {
+function TabsIndicator({ short = false, className, ref }: TabsIndicatorProps): ReactNode {
   const styleContext = useContext(TabsStyleContext)
-  const styles = getTabsStyles(styleContext)
+  const styles = getTabsStyles({ ...styleContext, short })
 
-  return <BaseTabs.Indicator ref={ref} className={cn(styles.indicator, className)} />
+  return (
+    <BaseTabs.Indicator
+      ref={ref}
+      data-short={short ? '' : undefined}
+      className={cn(styles.indicator, className)}
+    >
+      {short && <span className={styles.indicatorInner} aria-hidden="true" />}
+    </BaseTabs.Indicator>
+  )
 }
 
 function TabsPanel({

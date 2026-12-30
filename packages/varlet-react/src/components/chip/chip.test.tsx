@@ -38,7 +38,7 @@ describe('Chip', () => {
         Success
       </Chip>,
     )
-    expect(chip).toHaveClass('border', 'border-success', 'text-success', 'h-5')
+    expect(chip).toHaveClass('border', 'border-success', 'text-success', 'h-4')
   })
 
   it('renders startIcon, endIcon, and closable inline SVG button', () => {
@@ -97,6 +97,17 @@ describe('Chip', () => {
     expect(chip).toHaveClass('bg-warning', 'px-6')
     expect(chip).not.toHaveClass('bg-primary')
     expect(chip).not.toHaveClass('px-3')
+  })
+
+  it('attaches ripple wave on pointerdown when clickable or ripple is enabled', () => {
+    const onClick = vi.fn()
+    render(<Chip onClick={onClick}>Action</Chip>)
+    const chip = screen.getByText('Action')
+
+    fireEvent.pointerDown(chip)
+    expect(chip.querySelector('.var-ripple-wave')).toBeInTheDocument()
+    fireEvent.click(chip)
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 
   it('forwards native React 19 ref', () => {

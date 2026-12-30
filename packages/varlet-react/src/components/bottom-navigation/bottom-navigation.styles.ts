@@ -3,27 +3,28 @@ import { tv } from 'tailwind-variants'
 const bottomNavigationTv = tv({
   slots: {
     root: [
-      'relative flex w-full min-h-[80px] items-stretch',
+      'relative flex w-full min-h-[50px] items-stretch',
       'bg-surface-container text-on-surface-variant',
-      'transition-[background-color,border-color] duration-250',
+      'transition-[background-color,border-color] duration-[250ms] ease-[var(--cubic-bezier)]',
       'select-none',
     ],
     fab: [
       'absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-10',
-      'inline-flex items-center justify-center',
+      'inline-flex items-center justify-center rounded-[12px]',
     ],
     item: [
-      'relative flex flex-1 flex-col items-center justify-center gap-1 px-1 py-2',
+      'relative flex flex-1 flex-col items-center justify-center overflow-hidden px-1 py-1.5',
       'bg-transparent border-0 outline-none cursor-pointer',
-      'text-on-surface-variant transition-colors duration-200',
-      'disabled:text-text-disabled disabled:cursor-not-allowed',
-      'focus-visible:bg-on-surface/8',
+      'text-on-surface-variant transition-[color,background-color] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'hover:text-on-surface',
+      'disabled:text-text-disabled disabled:opacity-[var(--opacity-disabled)] disabled:cursor-not-allowed',
+      'focus-visible:bg-on-surface/[0.08]',
     ],
     iconContainer: [
-      'relative inline-flex items-center justify-center w-16 h-8 rounded-full',
-      'text-[22px] transition-[background-color,color] duration-200',
+      'relative inline-flex items-center justify-center w-[58px] h-[30px] rounded-full',
+      'text-[22px] transition-[background-color,color,scale,opacity] duration-[250ms] ease-[var(--cubic-bezier)]',
     ],
-    label: 'text-sm font-medium leading-4 whitespace-nowrap truncate max-w-full',
+    label: 'mt-[6px] text-xs font-medium leading-none whitespace-nowrap truncate max-w-full',
   },
   variants: {
     fixed: {
@@ -49,7 +50,9 @@ const bottomNavigationTv = tv({
         item: 'text-on-surface',
         iconContainer: 'bg-primary-container text-on-primary-container',
       },
-      false: {},
+      false: {
+        iconContainer: 'bg-transparent',
+      },
     },
   },
   defaultVariants: {

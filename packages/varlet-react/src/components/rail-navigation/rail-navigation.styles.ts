@@ -3,25 +3,29 @@ import { tv } from 'tailwind-variants'
 const railNavigationTv = tv({
   slots: {
     root: [
-      'flex flex-col items-center gap-2 py-3 px-1.5 min-h-full',
-      'bg-surface-container-low text-on-surface-variant',
-      'transition-[width,background-color,border-color] duration-250 ease-out',
+      'flex flex-col items-center gap-1 py-3 min-h-full',
+      'bg-surface-container text-on-surface-variant',
+      'transition-[width,background-color,border-color] duration-[250ms] ease-[var(--cubic-bezier)]',
       'select-none',
     ],
-    start: 'flex flex-col items-center gap-2 w-full mb-2',
-    nav: 'flex flex-col gap-1 w-full flex-1',
-    end: 'flex flex-col items-center gap-2 w-full mt-auto pt-2',
+    start: 'flex flex-col items-center gap-2 w-full py-1 mb-1',
+    nav: 'flex flex-col gap-1 w-full flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+    end: 'flex flex-col items-center gap-2 w-full mt-auto py-1',
     item: [
-      'relative flex items-center bg-transparent border-0 outline-none cursor-pointer',
-      'text-on-surface-variant transition-[background-color,color,width,padding] duration-200',
-      'disabled:text-text-disabled disabled:cursor-not-allowed',
-      'focus-visible:bg-on-surface/8',
+      'group relative flex items-center overflow-hidden bg-transparent border-0 outline-none cursor-pointer',
+      'text-on-surface-variant transition-[background-color,color,width,padding,opacity] duration-[250ms] ease-[var(--cubic-bezier)]',
+      'disabled:text-text-disabled disabled:opacity-[var(--opacity-disabled)] disabled:cursor-not-allowed',
+      'focus-visible:bg-on-surface/[0.08]',
     ],
     iconContainer: [
       'relative inline-flex items-center justify-center shrink-0 rounded-full',
-      'transition-[background-color,color] duration-200',
+      'transition-[background-color,color] duration-[250ms] ease-[var(--cubic-bezier)]',
     ],
-    label: 'text-xs font-medium leading-4 whitespace-nowrap truncate',
+    indicator: [
+      'pointer-events-none absolute inset-0 rounded-full bg-primary-container',
+      'origin-center transition-[scale,opacity,background-color] duration-[250ms] ease-[var(--cubic-bezier)]',
+    ],
+    label: 'text-xs font-medium leading-[1.5] whitespace-nowrap truncate',
   },
   variants: {
     expanded: {
@@ -34,10 +38,13 @@ const railNavigationTv = tv({
         label: 'text-sm flex-1',
       },
       false: {
-        root: 'w-[80px]',
-        item: 'w-full flex-col justify-center gap-1 py-1.5 rounded-2xl',
-        iconContainer: 'w-14 h-8 text-[22px]',
-        label: 'max-w-full px-1 text-center',
+        root: 'w-[80px] px-0',
+        item: 'w-full min-h-[64px] flex-col justify-center py-1.5 px-1 rounded-2xl',
+        iconContainer: [
+          'w-14 h-8 text-[24px]',
+          'before:pointer-events-none before:absolute before:inset-0 before:rounded-full before:bg-on-surface before:opacity-0 before:transition-opacity before:duration-150',
+        ],
+        label: 'mt-1 max-w-full px-1 text-center',
       },
     },
     border: {
@@ -48,13 +55,17 @@ const railNavigationTv = tv({
     },
     safeArea: {
       true: {
-        root: 'pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.375rem,env(safe-area-inset-left))]',
+        root: 'pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0px,env(safe-area-inset-left))]',
       },
       false: {},
     },
     active: {
-      true: {},
-      false: {},
+      true: {
+        indicator: 'scale-x-100 opacity-100',
+      },
+      false: {
+        indicator: 'scale-x-0 opacity-0',
+      },
     },
   },
   compoundVariants: [
@@ -63,7 +74,7 @@ const railNavigationTv = tv({
       active: true,
       class: {
         item: 'text-on-surface',
-        iconContainer: 'bg-primary-container text-on-primary-container',
+        iconContainer: 'text-on-primary-container',
       },
     },
     {
@@ -79,14 +90,14 @@ const railNavigationTv = tv({
       active: false,
       class: {
         item: 'hover:text-on-surface',
-        iconContainer: 'hover:bg-on-surface/8',
+        iconContainer: 'group-hover:before:opacity-[0.06] group-active:before:opacity-[0.1]',
       },
     },
     {
       expanded: true,
       active: false,
       class: {
-        item: 'hover:bg-on-surface/8 hover:text-on-surface',
+        item: 'hover:bg-on-surface/[0.08] hover:text-on-surface',
       },
     },
   ],
@@ -131,6 +142,7 @@ export interface RailNavigationItemStyleOptions {
 export interface RailNavigationItemSlots {
   item: string
   iconContainer: string
+  indicator: string
   label: string
 }
 
@@ -141,6 +153,7 @@ export function getRailNavigationItemStyles(
   return {
     item: slots.item(),
     iconContainer: slots.iconContainer(),
+    indicator: slots.indicator(),
     label: slots.label(),
   }
 }

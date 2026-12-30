@@ -1,4 +1,5 @@
 import type { HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
+import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { getChipClasses } from './chip.styles'
 import type { ChipColor, ChipSize, ChipVariant } from './chip.styles'
@@ -36,6 +37,11 @@ export interface ChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'classN
    * @default false
    */
   closable?: boolean
+  /**
+   * Enables the MD3 pointer/keyboard ripple effect (also enabled automatically when `onClick` is provided).
+   * @default false
+   */
+  ripple?: boolean
   /**
    * Callback fired when the close button is clicked.
    */
@@ -88,16 +94,40 @@ export function Chip({
   round = true,
   block = false,
   closable = false,
+  ripple = false,
   onClose,
   startIcon,
   endIcon,
   disabled = false,
+  onClick,
   children,
   className,
   ref,
   ...rest
 }: ChipProps): ReactNode {
-  const styles = getChipClasses({ variant, color, size, round, block, disabled })
+  const interactive = (ripple || onClick !== undefined) && !disabled
+  const rippleRef = useRipple({ disabled: !interactive })
+  const styles = getChipClasses({ variant, color, size, round, block, interactive, disabled })
+
+  function setChipRef(node: HTMLSpanElement | null): () => void {
+    const cleanupRipple = rippleRef(node)
+    let cleanupUserRef: (() => void) | void
+
+    if (typeof ref === 'function') {
+      cleanupUserRef = ref(node)
+    } else if (ref != null) {
+      ref.current = node
+    }
+
+    return () => {
+      cleanupRipple()
+      if (typeof cleanupUserRef === 'function') {
+        cleanupUserRef()
+      } else if (ref != null && typeof ref !== 'function') {
+        ref.current = null
+      }
+    }
+  }
 
   function handleClose(e: MouseEvent<HTMLButtonElement>): void {
     if (disabled) {
@@ -111,7 +141,8 @@ export function Chip({
   return (
     <span
       {...rest}
-      ref={ref}
+      ref={setChipRef}
+      onClick={disabled ? undefined : onClick}
       data-disabled={disabled ? '' : undefined}
       aria-disabled={disabled || undefined}
       className={cn(styles.root, className)}

@@ -110,4 +110,20 @@ describe('Tabs', () => {
     expect(panelRef.current).toBeInstanceOf(HTMLDivElement)
     expect(screen.getByText('Content B')).toBeInTheDocument()
   })
+
+  it('supports short pill indicator mode', () => {
+    const { container } = render(
+      <Tabs.Root defaultValue="a">
+        <Tabs.List>
+          <Tabs.Tab value="a">A</Tabs.Tab>
+          <Tabs.Tab value="b">B</Tabs.Tab>
+          <Tabs.Indicator short />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+    const indicator = container.querySelector('[data-short]')
+    expect(indicator).toBeInTheDocument()
+    expect(indicator).toHaveClass('bg-transparent', 'h-[3px]')
+    expect(indicator?.firstElementChild).toHaveClass('w-8', 'bg-primary')
+  })
 })

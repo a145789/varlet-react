@@ -11,7 +11,7 @@ const fabTv = tv({
     trigger: [
       'relative inline-flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center',
       'overflow-hidden rounded-[16px] select-none outline-none',
-      'transition-[background-color,color,box-shadow,scale,transform,opacity] duration-200',
+      'transition-[background-color,color,box-shadow,scale,transform,opacity] duration-[250ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
       'focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2',
       'active:scale-95',
       'disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-disabled disabled:text-text-disabled disabled:shadow-none',
@@ -19,8 +19,17 @@ const fabTv = tv({
     ],
     actions: [
       'pointer-events-none absolute z-10 flex items-center justify-center gap-3',
-      'opacity-0 scale-90 transition-[opacity,scale,translate,transform] duration-200 ease-[var(--cubic-bezier)]',
-      'data-[open]:pointer-events-auto data-[open]:opacity-100 data-[open]:scale-100',
+      'opacity-0 scale-90 transition-[opacity,scale,translate,transform] duration-[300ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
+      'data-[open]:pointer-events-auto data-[open]:opacity-100 data-[open]:scale-100 data-[open]:translate-x-0 data-[open]:translate-y-0',
+      '[&>button]:min-h-10 [&>button]:min-w-10 [&>button]:rounded-[12px]',
+      '[&>*]:opacity-0 [&>*]:scale-75 [&>*]:transition-[opacity,scale,translate,transform] [&>*]:duration-[250ms] [&>*]:ease-[cubic-bezier(0.4,0,0.2,1)]',
+      'data-[open]:[&>*]:opacity-100 data-[open]:[&>*]:scale-100',
+      'data-[open]:[&>*:nth-child(1)]:delay-[0ms]',
+      'data-[open]:[&>*:nth-child(2)]:delay-[35ms]',
+      'data-[open]:[&>*:nth-child(3)]:delay-[70ms]',
+      'data-[open]:[&>*:nth-child(4)]:delay-[105ms]',
+      'data-[open]:[&>*:nth-child(5)]:delay-[140ms]',
+      'data-[open]:[&>*:nth-child(6)]:delay-[175ms]',
     ],
   },
   variants: {
@@ -64,16 +73,16 @@ const fabTv = tv({
     },
     direction: {
       top: {
-        actions: 'bottom-full left-1/2 -translate-x-1/2 flex-col-reverse pb-3',
+        actions: 'bottom-full left-1/2 -translate-x-1/2 translate-y-10 flex-col-reverse pb-2.5',
       },
       bottom: {
-        actions: 'top-full left-1/2 -translate-x-1/2 flex-col pt-3',
+        actions: 'top-full left-1/2 -translate-x-1/2 -translate-y-10 flex-col pt-2.5',
       },
       left: {
-        actions: 'right-full top-1/2 -translate-y-1/2 flex-row-reverse pr-3',
+        actions: 'right-full top-1/2 -translate-y-1/2 translate-x-10 flex-row-reverse pr-2.5',
       },
       right: {
-        actions: 'left-full top-1/2 -translate-y-1/2 flex-row pl-3',
+        actions: 'left-full top-1/2 -translate-y-1/2 -translate-x-10 flex-row pl-2.5',
       },
     },
   },

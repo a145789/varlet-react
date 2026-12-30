@@ -7,12 +7,12 @@ export type ChipSize = 'mini' | 'small' | 'normal' | 'large'
 const chipTv = tv({
   slots: {
     root: [
-      'inline-flex items-center justify-center shrink-0 align-middle',
+      'relative inline-flex items-center justify-center shrink-0 overflow-hidden align-middle',
       'font-medium leading-none whitespace-nowrap select-none',
-      'transition-[background-color,color,border-color,opacity] duration-200',
+      'transition-[background-color,color,border-color,border-radius,opacity,filter] duration-[250ms] ease-[var(--cubic-bezier)]',
     ],
     closeButton: [
-      'inline-flex items-center justify-center shrink-0 rounded-full p-0.5 -mr-0.5',
+      'relative z-10 inline-flex items-center justify-center shrink-0 rounded-full p-0.5 -mr-0.5',
       'cursor-pointer text-current opacity-70 transition-opacity hover:opacity-100',
       'outline-none focus-visible:ring-2 focus-visible:ring-current/40',
       'disabled:pointer-events-none disabled:cursor-not-allowed',
@@ -36,16 +36,16 @@ const chipTv = tv({
     },
     size: {
       mini: {
-        root: 'h-5 px-1.5 text-xs gap-1',
+        root: 'h-4 px-1 text-[10px] gap-0.5',
       },
       small: {
-        root: 'h-6 px-2 text-sm gap-1',
+        root: 'h-6 px-1.5 text-xs gap-1',
       },
       normal: {
-        root: 'h-8 px-3 text-md gap-1.5',
+        root: 'h-8 px-2.5 text-sm gap-1.5',
       },
       large: {
-        root: 'h-10 px-4 text-lg gap-2',
+        root: 'h-10 px-[17px] text-base gap-1.5',
       },
     },
     round: {
@@ -59,6 +59,12 @@ const chipTv = tv({
     block: {
       true: {
         root: 'flex w-full',
+      },
+      false: {},
+    },
+    interactive: {
+      true: {
+        root: 'cursor-pointer hover:brightness-95 active:brightness-90',
       },
       false: {},
     },
@@ -132,6 +138,7 @@ const chipTv = tv({
     size: 'normal',
     round: true,
     block: false,
+    interactive: false,
     disabled: false,
   },
 })
@@ -142,6 +149,7 @@ export interface ChipStyleOptions {
   size?: ChipSize
   round?: boolean
   block?: boolean
+  interactive?: boolean
   disabled?: boolean
 }
 

@@ -3,13 +3,13 @@ import { tv } from 'tailwind-variants'
 const cellTv = tv({
   slots: {
     root: [
-      'relative box-border flex min-h-10 w-full items-center px-3 py-2.5',
-      'text-md text-on-surface outline-none transition-colors duration-200',
+      'relative box-border flex min-h-10 w-full items-center overflow-hidden px-3 py-2.5',
+      'text-sm text-on-surface outline-none transition-[background-color,color] duration-[200ms] ease-[var(--cubic-bezier)]',
     ],
     icon: 'mr-2 flex shrink-0 items-center text-on-surface-variant',
     content: 'min-w-0 flex-1',
-    title: 'truncate leading-normal text-on-surface',
-    description: 'mt-1 text-sm leading-normal text-on-surface-variant',
+    title: 'truncate leading-[1.5] text-on-surface',
+    description: 'mt-1 text-xs leading-[1.5] text-on-surface-variant',
     extra: 'ml-2 flex shrink-0 items-center text-on-surface-variant',
   },
   variants: {
@@ -18,7 +18,7 @@ const cellTv = tv({
         root: [
           'after:pointer-events-none after:absolute after:bottom-0',
           'after:left-[var(--var-cell-border-offset,12px)] after:right-[var(--var-cell-border-offset,12px)]',
-          'after:origin-bottom after:scale-y-50 after:border-b after:border-outline-variant after:content-[""]',
+          'after:origin-bottom after:scale-y-50 after:border-b after:border-outline-variant after:transition-[border-color] after:duration-[250ms] after:content-[""]',
         ],
       },
       false: {},
@@ -27,7 +27,7 @@ const cellTv = tv({
       true: {
         root: [
           'cursor-pointer select-none',
-          'hover:bg-on-surface/5',
+          'hover:bg-on-surface/[0.06] active:bg-on-surface/[0.1]',
           'focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset',
         ],
       },
