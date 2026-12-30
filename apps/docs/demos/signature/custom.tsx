@@ -1,34 +1,47 @@
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Signature } from 'varlet-react'
+import { Button, Signature, Space } from 'varlet-react'
+import type { SignatureRef } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  customStyle: '自定义样式',
+  confirm: '确认',
+  reset: '重置',
+}
+
+const EN = {
+  customStyle: 'Custom Style',
+  confirm: 'Confirm',
+  reset: 'Reset',
+}
+
 export default function SignatureCustomDemo(): ReactNode {
-  const t = useDemoLocale(
-    {
-      title: '自定义画笔与禁用状态',
-      styled: '蓝色粗线条 + 浅色背景',
-      disabled: '禁用状态',
-    },
-    {
-      title: 'Custom Stroke & Disabled',
-      styled: 'Blue stroke with custom background',
-      disabled: 'Disabled',
-    },
-  )
+  const signatureRef = useRef<SignatureRef | null>(null)
+  const [signature, setSignature] = useState('')
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.title}</h3>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-on-surface-variant">{t.styled}</span>
-          <Signature strokeColor="#3a7afe" lineWidth={4} backgroundColor="#f3f6ff" height={140} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-on-surface-variant">{t.disabled}</span>
-          <Signature disabled height={120} />
-        </div>
-      </div>
+      <h3 className="demo-title">{t.customStyle}</h3>
+      <Signature
+        ref={signatureRef}
+        strokeColor="var(--color-primary)"
+        lineWidth={4}
+        onConfirm={setSignature}
+        onReset={() => setSignature('')}
+      />
+      <Space className="mt-2.5">
+        <Button color="primary" onClick={() => signatureRef.current?.confirm()}>
+          {t.confirm}
+        </Button>
+        <Button color="primary" onClick={() => signatureRef.current?.reset()}>
+          {t.reset}
+        </Button>
+      </Space>
+      {signature ? (
+        <img src={signature} alt="Signature preview" className="mt-2.5 max-w-full" />
+      ) : null}
     </section>
   )
 }

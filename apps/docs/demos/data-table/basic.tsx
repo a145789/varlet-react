@@ -1,96 +1,162 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Chip, DataTable, Pagination } from 'varlet-react'
+import { DataTable, Pagination } from 'varlet-react'
 import type { DataTableColumn } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-interface Member extends Record<string, unknown> {
+interface Staff extends Record<string, unknown> {
   id: number
   name: string
   role: string
-  score: number
-  status: 'active' | 'pending'
+  status: string
 }
 
-const MEMBERS: Member[] = [
-  { id: 1, name: 'Alice', role: 'Design', score: 96, status: 'active' },
-  { id: 2, name: 'Bob', role: 'Frontend', score: 88, status: 'active' },
-  { id: 3, name: 'Charlie', role: 'Backend', score: 92, status: 'pending' },
-  { id: 4, name: 'Diana', role: 'QA', score: 85, status: 'active' },
-]
-
-const zh = {
-  sectionTitle: '排序、多选与分页插槽',
+const ZH = {
+  basicUsage: '基本使用',
+  customRender: '自定义列渲染',
+  customHeader: '自定义表头',
+  localPagination: '前端分页',
+  selection: '选择列',
+  selectedRows: '已选行',
   name: '姓名',
   role: '角色',
-  score: '评分',
   status: '状态',
-  active: '在线',
-  pending: '待审核',
-  selectedPrefix: '已选择行 ID：',
-  none: '无',
+  admin: '管理员',
+  maintainer: '维护者',
+  designer: '设计师',
+  reviewer: '评审',
+  engineer: '工程师',
+  operator: '操作员',
+  online: '在线',
+  offline: '离线',
+  busy: '忙碌',
+  user: '用户',
 }
 
-const en = {
-  sectionTitle: 'Sorting, Selection & Pagination Slot',
+const EN = {
+  basicUsage: 'Basic Usage',
+  customRender: 'Custom Column Render',
+  customHeader: 'Custom Header',
+  localPagination: 'Frontend Pagination',
+  selection: 'Selection',
+  selectedRows: 'Selected Rows',
   name: 'Name',
   role: 'Role',
-  score: 'Score',
   status: 'Status',
-  active: 'Active',
-  pending: 'Pending',
-  selectedPrefix: 'Selected IDs: ',
-  none: 'None',
+  admin: 'Admin',
+  maintainer: 'Maintainer',
+  designer: 'Designer',
+  reviewer: 'Reviewer',
+  engineer: 'Engineer',
+  operator: 'Operator',
+  online: 'Online',
+  offline: 'Offline',
+  busy: 'Busy',
+  user: 'User',
 }
 
 export default function DataTableBasicDemo(): ReactNode {
-  const t = useDemoLocale(zh, en)
-  const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>([])
+  const t = useDemoLocale(ZH, EN)
+  const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>([1, 3])
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(5)
 
-  const columns: DataTableColumn<Member>[] = [
-    { key: 'name', title: t.name, sortable: true },
+  const data: Staff[] = [
+    { id: 1, name: 'Ada', role: t.admin, status: t.online },
+    { id: 2, name: 'Linus', role: t.maintainer, status: t.offline },
+    { id: 3, name: 'Taylor', role: t.designer, status: t.online },
+    { id: 4, name: 'Evan', role: t.reviewer, status: t.busy },
+  ]
+
+  const manyRows: Staff[] = Array.from({ length: 24 }, (_, index) => ({
+    id: index + 1,
+    name: `${t.user} ${index + 1}`,
+    role: index % 2 === 0 ? t.engineer : t.operator,
+    status: index % 3 === 0 ? t.online : t.offline,
+  }))
+
+  const columns: DataTableColumn<Staff>[] = [
+    { key: 'name', title: t.name },
     { key: 'role', title: t.role },
-    { key: 'score', title: t.score, align: 'right', sortable: true },
+    { key: 'status', title: t.status },
+  ]
+
+  const renderColumns: DataTableColumn<Staff>[] = [
+    { key: 'name', title: t.name },
     {
       key: 'status',
       title: t.status,
-      align: 'center',
       render: (value) => (
-        <Chip size="small" color={value === 'active' ? 'success' : 'warning'} variant="tonal">
-          {value === 'active' ? t.active : t.pending}
-        </Chip>
+        <span className={value === t.online ? 'text-success' : 'text-on-surface-variant/60'}>
+          {String(value)}
+        </span>
       ),
     },
   ]
 
-  const pageData = MEMBERS.slice((page - 1) * 2, page * 2)
+  const customHeaderColumns: DataTableColumn<Staff>[] = [
+    { key: 'name', title: <span className="text-primary">{t.name}</span> },
+    { key: 'role', title: <span className="text-success">{t.role}</span> },
+    { key: 'status', title: <span className="text-warning">{t.status}</span> },
+  ]
+
+  const pageData = manyRows.slice((page - 1) * pageSize, page * pageSize)
+  const selectedRowNames = data
+    .filter((row) => selectedKeys.includes(row.id))
+    .map((row) => row.name)
+    .join(', ')
 
   return (
-    <section className="demo-section space-y-3">
-      <h3 className="demo-title">{t.sectionTitle}</h3>
-      <DataTable
-        columns={columns}
-        data={pageData}
-        selectable
-        selectedRowKeys={selectedKeys}
-        onSelectedRowKeysChange={(keys) => setSelectedKeys(keys)}
-        bordered
-        hoverable
-        pagination={
-          <Pagination
-            total={MEMBERS.length}
-            current={page}
-            size={2}
-            simple
-            onCurrentChange={setPage}
-          />
-        }
-      />
-      <p className="demo-status">
-        {t.selectedPrefix}
-        {selectedKeys.length > 0 ? selectedKeys.join(', ') : t.none}
-      </p>
-    </section>
+    <div className="space-y-6">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.basicUsage}</h3>
+        <DataTable columns={columns} data={data} />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.customRender}</h3>
+        <DataTable columns={renderColumns} data={data} />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.customHeader}</h3>
+        <DataTable columns={customHeaderColumns} data={data} />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.localPagination}</h3>
+        <DataTable
+          columns={columns}
+          data={pageData}
+          pagination={
+            <Pagination
+              total={manyRows.length}
+              current={page}
+              size={pageSize}
+              sizeOption={[5, 10]}
+              showSizeChanger
+              onChange={(nextPage, nextSize) => {
+                setPage(nextPage)
+                setPageSize(nextSize)
+              }}
+            />
+          }
+        />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.selection}</h3>
+        <DataTable
+          columns={columns}
+          data={data}
+          selectable
+          selectedRowKeys={selectedKeys}
+          onSelectedRowKeysChange={(keys) => setSelectedKeys(keys)}
+        />
+        <div className="mt-2 text-sm text-on-surface-variant">
+          {t.selectedRows}: {selectedRowNames || '-'}
+        </div>
+      </section>
+    </div>
   )
 }

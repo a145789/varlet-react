@@ -7,7 +7,6 @@ const ZH = {
   around: '环绕',
   center: '居中',
   between: '两端对齐',
-  button: '按钮',
 }
 
 const EN = {
@@ -15,30 +14,44 @@ const EN = {
   around: 'Space Around',
   center: 'Align Center',
   between: 'Space Between',
-  button: 'Button',
 }
 
 export default function SpaceAlignAndJustifyDemo(): ReactNode {
   const t = useDemoLocale(ZH, EN)
 
-  const modes = [
-    { key: 'end', justify: 'end' },
-    { key: 'around', justify: 'space-around' },
-    { key: 'center', justify: 'center' },
-    { key: 'between', justify: 'space-between' },
-  ] as const
-
   return (
     <div className="flex flex-col gap-5">
-      {modes.map(({ key, justify }) => (
-        <section key={key} className="demo-section">
-          <h3 className="demo-title">{t[key]}</h3>
-          <Space justify={justify} size={[10, 10]} className="w-full">
-            <Button color="primary">{t.button}1</Button>
-            <Button color="primary">{t.button}2</Button>
-          </Space>
-        </section>
-      ))}
+      <section className="demo-section">
+        <h3 className="demo-title">{t.end}</h3>
+        <Space justify="end" size={[10, 10]} className="w-full">
+          <Button>Button1</Button>
+          <Button>Button2</Button>
+        </Space>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.around}</h3>
+        <Space justify="space-around" size={[10, 10]} className="w-full">
+          <Button>Button1</Button>
+          <Button>Button2</Button>
+        </Space>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.center}</h3>
+        <Space justify="center" size={[10, 10]} className="w-full">
+          <Button>Button1</Button>
+          <Button>Button2</Button>
+        </Space>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.between}</h3>
+        <Space justify="space-between" size={[10, 10]} className="w-full">
+          <Button>Button1</Button>
+          <Button>Button2</Button>
+        </Space>
+      </section>
     </div>
   )
 }

@@ -4,100 +4,101 @@ import { DateInput, Space } from 'varlet-react'
 import type { DateInputValue } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-const zh = {
-  types: '年份与日期时间（type）',
-  year: '选择年份（year）',
-  datetime: '日期时间（datetime）',
-  datetimeNoSec: '不含秒（useSeconds=false）',
-  format: '值格式（valueFormat）',
-  timestamp: '时间戳格式（timestamp）',
-  dateObj: 'Date 对象格式（date）',
-  current: '当前值：',
+const ZH = {
+  datetime: '日期时间',
+  valueFormat: '值格式',
+  datetimePlaceholder: '请选择日期时间',
+  datetimeNoSecondsPlaceholder: '请选择日期时间（到分钟）',
+  datetimeMinMax: '限制日期时间范围',
+  timestamp: '时间戳绑定值',
+  dateObject: 'Date 对象绑定值',
+  currentValue: '当前值：',
 }
 
-const en = {
-  types: 'Year & DateTime Types',
-  year: 'Select Year (type="year")',
-  datetime: 'Date & Time (type="datetime")',
-  datetimeNoSec: 'Without Seconds (useSeconds=false)',
-  format: 'Output Value Format (valueFormat)',
-  timestamp: 'Timestamp (valueFormat="timestamp")',
-  dateObj: 'Date Object (valueFormat="date")',
-  current: 'Value: ',
+const EN = {
+  datetime: 'Date & Time',
+  valueFormat: 'Value Format',
+  datetimePlaceholder: 'Select datetime',
+  datetimeNoSecondsPlaceholder: 'Select datetime to minute',
+  datetimeMinMax: 'Datetime Min And Max',
+  timestamp: 'Timestamp Value',
+  dateObject: 'Date Object Value',
+  currentValue: 'Current value: ',
 }
 
 export default function DateInputDatetimeAndFormatDemo(): ReactNode {
-  const t = useDemoLocale(zh, en)
-  const [year, setYear] = useState<DateInputValue>('2025')
-  const [datetime, setDatetime] = useState<DateInputValue>('2025-05-10 14:30:00')
-  const [datetimeNoSec, setDatetimeNoSec] = useState<DateInputValue>('2025-05-10 09:15')
-  const [tsValue, setTsValue] = useState<DateInputValue>(
-    new Date(2025, 4, 10, 0, 0, 0, 0).getTime(),
-  )
-  const [dateValue, setDateValue] = useState<DateInputValue>(new Date(2025, 4, 12, 0, 0, 0, 0))
+  const t = useDemoLocale(ZH, EN)
+  const [datetime, setDatetime] = useState<DateInputValue>('2021-04-08 12:30:45')
+  const [datetimeNoSeconds, setDatetimeNoSeconds] = useState<DateInputValue>('2021-04-08 12:30')
+  const [datetimeMinMax, setDatetimeMinMax] = useState<DateInputValue>('2021-04-08 12:00:00')
+  const [timestampValue, setTimestampValue] = useState<DateInputValue>(1617811200000)
+  const [dateValue, setDateValue] = useState<DateInputValue>(new Date(2021, 3, 8, 0, 0, 0, 0))
 
   return (
-    <section className="demo-section space-y-6">
-      <div>
-        <h3 className="demo-title">{t.types}</h3>
+    <div className="space-y-8">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.datetime}</h3>
         <Space direction="column" size={16}>
           <DateInput
-            variant="outlined"
-            type="year"
-            label={t.year}
-            value={year}
-            onValueChange={(next) => {
-              if (!Array.isArray(next)) setYear(next)
-            }}
-          />
-          <DateInput
-            variant="outlined"
             type="datetime"
-            label={t.datetime}
+            placeholder={t.datetimePlaceholder}
             value={datetime}
-            clearable
+            hint={`${t.currentValue}${String(datetime)}`}
             onValueChange={(next) => {
               if (!Array.isArray(next)) setDatetime(next)
             }}
           />
           <DateInput
-            variant="filled"
+            variant="outlined"
             type="datetime"
             useSeconds={false}
-            label={t.datetimeNoSec}
-            value={datetimeNoSec}
+            placeholder={t.datetimeNoSecondsPlaceholder}
+            value={datetimeNoSeconds}
+            hint={`${t.currentValue}${String(datetimeNoSeconds)}`}
             onValueChange={(next) => {
-              if (!Array.isArray(next)) setDatetimeNoSec(next)
+              if (!Array.isArray(next)) setDatetimeNoSeconds(next)
+            }}
+          />
+          <DateInput
+            variant="filled"
+            type="datetime"
+            min="2021-04-08 09:30:00"
+            max="2021-04-20 18:00:00"
+            placeholder={t.datetimeMinMax}
+            value={datetimeMinMax}
+            hint={`${t.currentValue}${String(datetimeMinMax)}`}
+            onValueChange={(next) => {
+              if (!Array.isArray(next)) setDatetimeMinMax(next)
             }}
           />
         </Space>
-      </div>
+      </section>
 
-      <div>
-        <h3 className="demo-title">{t.format}</h3>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.valueFormat}</h3>
         <Space direction="column" size={16}>
           <DateInput
             variant="outlined"
             valueFormat="timestamp"
-            label={t.timestamp}
-            value={tsValue}
-            hint={`${t.current}${String(tsValue)}`}
+            placeholder={t.timestamp}
+            value={timestampValue}
+            hint={`${t.currentValue}${String(timestampValue)}`}
             onValueChange={(next) => {
-              if (!Array.isArray(next)) setTsValue(next)
+              if (!Array.isArray(next)) setTimestampValue(next)
             }}
           />
           <DateInput
-            variant="outlined"
+            variant="filled"
             valueFormat="date"
-            label={t.dateObj}
+            placeholder={t.dateObject}
             value={dateValue}
-            hint={`${t.current}${dateValue instanceof Date ? dateValue.toDateString() : String(dateValue)}`}
+            hint={`${t.currentValue}${dateValue instanceof Date ? dateValue.toDateString() : String(dateValue)}`}
             onValueChange={(next) => {
               if (!Array.isArray(next)) setDateValue(next)
             }}
           />
         </Space>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

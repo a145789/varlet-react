@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, DataTable } from 'varlet-react'
+import { Button, DataTable, Space } from 'varlet-react'
 import type { DataTableColumn, DataTableTableLayout } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
@@ -9,95 +9,107 @@ interface StaffRow extends Record<string, unknown> {
   name: string
   role: string
   department: string
-  city: string
+  location: string
   status: string
 }
 
-const STAFF_ROWS: StaffRow[] = Array.from({ length: 8 }, (_, index) => ({
-  id: index + 1,
-  name: `User ${index + 1}`,
-  role: index % 2 === 0 ? 'Frontend Engineer' : 'Platform Lead',
-  department: index % 2 === 0 ? 'Experience' : 'Infrastructure',
-  city: ['HZ', 'SH', 'SZ'][index % 3] ?? 'HZ',
-  status: index % 3 === 0 ? 'Online' : 'Offline',
-}))
+const ZH = {
+  fixedHeaderAndColumns: '固定表头/列',
+  layout: '表格布局',
+  name: '姓名',
+  role: '角色',
+  department: '部门',
+  city: '城市',
+  status: '状态',
+  user: '用户',
+  lead: '负责人',
+  platform: '平台',
+  experience: '体验',
+  infrastructure: '基础设施',
+  online: '在线',
+  offline: '离线',
+  busy: '忙碌',
+}
+
+const EN = {
+  fixedHeaderAndColumns: 'Fixed Header / Columns',
+  layout: 'Table Layout',
+  name: 'Name',
+  role: 'Role',
+  department: 'Dept',
+  city: 'City',
+  status: 'Status',
+  user: 'User',
+  lead: 'Lead',
+  platform: 'Platform',
+  experience: 'Exp',
+  infrastructure: 'Infra',
+  online: 'Online',
+  offline: 'Offline',
+  busy: 'Busy',
+}
 
 export default function DataTableLayoutAndFixedDemo(): ReactNode {
+  const t = useDemoLocale(ZH, EN)
   const [layout, setLayout] = useState<DataTableTableLayout>('fixed')
-  const t = useDemoLocale(
-    {
-      layout: '表格布局（tableLayout）',
-      fixed: '固定表头与固定列',
-      toggleFixed: '固定（fixed）',
-      toggleAuto: '自动（auto）',
-      name: '姓名',
-      role: '角色',
-      dept: '部门',
-      city: '城市',
-      status: '状态',
-    },
-    {
-      layout: 'Table Layout (tableLayout)',
-      fixed: 'Fixed Header & Fixed Columns',
-      toggleFixed: 'fixed',
-      toggleAuto: 'auto',
-      name: 'Name',
-      role: 'Role',
-      dept: 'Department',
-      city: 'City',
-      status: 'Status',
-    },
-  )
 
-  const fixedColumns: DataTableColumn<StaffRow>[] = [
-    { key: 'name', title: t.name, fixed: 'left', width: 96 },
-    { key: 'role', title: t.role, width: 150 },
-    { key: 'department', title: t.dept, width: 130 },
-    { key: 'city', title: t.city, width: 88 },
-    { key: 'status', title: t.status, fixed: 'right', width: 88, align: 'center' },
+  const scrollColumns: DataTableColumn<StaffRow>[] = [
+    { key: 'name', title: t.name, fixed: 'left', width: 104 },
+    { key: 'role', title: t.role, width: 126 },
+    { key: 'department', title: t.department, width: 120 },
+    { key: 'location', title: t.city, width: 100 },
+    { key: 'status', title: t.status, fixed: 'right', width: 96 },
   ]
 
+  const scrollData: StaffRow[] = Array.from({ length: 24 }, (_, index) => ({
+    id: index + 1,
+    name: `${t.user} ${index + 1}`,
+    role: index % 2 === 0 ? `FE ${t.lead}` : t.platform,
+    department: index % 2 === 0 ? t.experience : t.infrastructure,
+    location: ['HZ', 'SH', 'SZ'][index % 3] ?? 'HZ',
+    status: index % 3 === 0 ? t.online : index % 3 === 1 ? t.offline : t.busy,
+  }))
+
   return (
-    <section className="demo-section space-y-5">
-      <div>
+    <div className="space-y-6">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.fixedHeaderAndColumns}</h3>
+        <DataTable
+          columns={scrollColumns}
+          data={scrollData}
+          height={320}
+          fixedHeader
+          tableLayout="fixed"
+        />
+      </section>
+
+      <section className="demo-section">
         <h3 className="demo-title">{t.layout}</h3>
-        <div className="mb-3 flex gap-2">
+        <Space className="mb-3" size={8}>
           <Button
-            type="button"
             size="small"
+            color={layout === 'fixed' ? 'primary' : 'default'}
             variant={layout === 'fixed' ? 'filled' : 'outlined'}
             onClick={() => setLayout('fixed')}
           >
-            {t.toggleFixed}
+            fixed
           </Button>
           <Button
-            type="button"
             size="small"
+            color={layout === 'auto' ? 'primary' : 'default'}
             variant={layout === 'auto' ? 'filled' : 'outlined'}
             onClick={() => setLayout('auto')}
           >
-            {t.toggleAuto}
+            auto
           </Button>
-        </div>
+        </Space>
         <DataTable
-          columns={fixedColumns.slice(0, 3)}
-          data={STAFF_ROWS.slice(0, 3)}
+          columns={scrollColumns.slice(0, 3)}
+          data={scrollData.slice(0, 3)}
           tableLayout={layout}
           bordered
         />
-      </div>
-
-      <div>
-        <h3 className="demo-title">{t.fixed}</h3>
-        <DataTable
-          columns={fixedColumns}
-          data={STAFF_ROWS}
-          height={220}
-          fixedHeader
-          tableLayout="fixed"
-          striped
-        />
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

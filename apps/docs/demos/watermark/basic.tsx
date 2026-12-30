@@ -2,27 +2,52 @@ import type { ReactNode } from 'react'
 import { Watermark } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-const zh = {
-  sectionTitle: '基础文字水印',
-  body: '受保护的文档内容区域，自动适配 MD3 明暗主题文字颜色。',
+const ZH = {
+  textWatermark: '文字水印',
+  customGap: '自定义间距',
+  customOffset: '自定义偏移量',
+  customRotate: '自定义旋转角度',
 }
 
-const en = {
-  sectionTitle: 'Basic Text Watermark',
-  body: 'Protected content area with automatic MD3 light/dark ink adaptation.',
+const EN = {
+  textWatermark: 'Text Watermark',
+  customGap: 'Custom Gap',
+  customOffset: 'Custom Offset',
+  customRotate: 'Custom Rotate',
 }
 
 export default function WatermarkBasicDemo(): ReactNode {
-  const t = useDemoLocale(zh, en)
+  const t = useDemoLocale(ZH, EN)
 
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">{t.sectionTitle}</h3>
-      <Watermark content={['Varlet React', 'Confidential']} gap={[16, 12]} opacity={0.65}>
-        <div className="flex h-44 items-center justify-center rounded-xl bg-surface-container-low p-6 text-center text-sm text-on-surface-variant">
-          {t.body}
-        </div>
-      </Watermark>
-    </section>
+    <div className="space-y-6">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.textWatermark}</h3>
+        <Watermark content="Varlet">
+          <div className="h-[200px] w-full" />
+        </Watermark>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.customGap}</h3>
+        <Watermark content="Varlet" gap={[40, 40]}>
+          <div className="h-[200px] w-full" />
+        </Watermark>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.customOffset}</h3>
+        <Watermark content="Varlet" offset={[20, 20]}>
+          <div className="h-[200px] w-full" />
+        </Watermark>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.customRotate}</h3>
+        <Watermark content="Varlet" rotate={22} offset={[0, 20]}>
+          <div className="h-[200px] w-full" />
+        </Watermark>
+      </section>
+    </div>
   )
 }

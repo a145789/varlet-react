@@ -3,13 +3,11 @@ import { Button, Space } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
-  title: '间隙尺寸',
-  button: '按钮',
+  title: '间隙',
 }
 
 const EN = {
   title: 'Space Size',
-  button: 'Button',
 }
 
 export default function SpaceSizesDemo(): ReactNode {
@@ -19,12 +17,12 @@ export default function SpaceSizesDemo(): ReactNode {
     <section className="demo-section">
       <h3 className="demo-title">{t.title}</h3>
       <Space size={[20, 20]}>
-        {[1, 2, 3, 4, 5, 6].map((index) => (
-          <Button key={index} color="primary">
-            {t.button}
-            {index}
-          </Button>
-        ))}
+        <Button>Button1</Button>
+        <Button>Button2</Button>
+        <Button>Button3</Button>
+        <Button>Button4</Button>
+        <Button>Button5</Button>
+        <Button>Button6</Button>
       </Space>
     </section>
   )

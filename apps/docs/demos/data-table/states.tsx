@@ -1,84 +1,101 @@
-import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, DataTable } from 'varlet-react'
+import { DataTable, Icon } from 'varlet-react'
 import type { DataTableColumn } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-interface RowItem extends Record<string, unknown> {
+interface StaffRow extends Record<string, unknown> {
   id: number
   name: string
   role: string
+  status: string
 }
 
-const ROWS: RowItem[] = [
-  { id: 1, name: 'Ada', role: 'Admin' },
-  { id: 2, name: 'Linus', role: 'Maintainer' },
-  { id: 3, name: 'Taylor', role: 'Designer' },
-]
+const ZH = {
+  emptyText: '自定义空内容',
+  emptyTip: '暂无匹配数据',
+  loading: '加载状态',
+  sizes: '尺寸',
+  stripedAndBordered: '斑马纹与边框',
+  name: '姓名',
+  role: '角色',
+  status: '状态',
+  admin: '管理员',
+  maintainer: '维护者',
+  designer: '设计师',
+  reviewer: '评审',
+  online: '在线',
+  offline: '离线',
+  busy: '忙碌',
+}
+
+const EN = {
+  emptyText: 'Custom Empty Content',
+  emptyTip: 'No matching data',
+  loading: 'Loading',
+  sizes: 'Sizes',
+  stripedAndBordered: 'Striped & Bordered',
+  name: 'Name',
+  role: 'Role',
+  status: 'Status',
+  admin: 'Admin',
+  maintainer: 'Maintainer',
+  designer: 'Designer',
+  reviewer: 'Reviewer',
+  online: 'Online',
+  offline: 'Offline',
+  busy: 'Busy',
+}
 
 export default function DataTableStatesDemo(): ReactNode {
-  const [loading, setLoading] = useState(true)
-  const [size, setSize] = useState<'small' | 'normal' | 'large'>('small')
-  const t = useDemoLocale(
-    {
-      loading: '加载遮罩（loading）',
-      empty: '自定义空态（emptyText）',
-      sizes: '表格密度与斑马纹',
-      toggleLoading: '切换加载状态',
-      emptyMsg: '暂无匹配记录',
-      name: '姓名',
-      role: '角色',
-    },
-    {
-      loading: 'Loading Overlay',
-      empty: 'Custom Empty State',
-      sizes: 'Sizes & Striped Rows',
-      toggleLoading: 'Toggle Loading',
-      emptyMsg: 'No matching records',
-      name: 'Name',
-      role: 'Role',
-    },
-  )
+  const t = useDemoLocale(ZH, EN)
 
-  const columns: DataTableColumn<RowItem>[] = [
+  const columns: DataTableColumn<StaffRow>[] = [
     { key: 'name', title: t.name },
     { key: 'role', title: t.role },
+    { key: 'status', title: t.status },
+  ]
+
+  const data: StaffRow[] = [
+    { id: 1, name: 'Ada', role: t.admin, status: t.online },
+    { id: 2, name: 'Linus', role: t.maintainer, status: t.offline },
+    { id: 3, name: 'Taylor', role: t.designer, status: t.online },
+    { id: 4, name: 'Evan', role: t.reviewer, status: t.busy },
   ]
 
   return (
-    <section className="demo-section space-y-5">
-      <div>
+    <div className="space-y-6">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.emptyText}</h3>
+        <DataTable
+          columns={columns}
+          data={[]}
+          emptyText={
+            <div className="inline-flex items-center gap-2 text-on-surface-variant">
+              <Icon name="information" size={24} />
+              <span>{t.emptyTip}</span>
+            </div>
+          }
+        />
+      </section>
+
+      <section className="demo-section">
         <h3 className="demo-title">{t.loading}</h3>
-        <div className="mb-2">
-          <Button type="button" size="small" variant="tonal" onClick={() => setLoading((v) => !v)}>
-            {t.toggleLoading}
-          </Button>
-        </div>
-        <DataTable columns={columns} data={ROWS} loading={loading} />
-      </div>
+        <DataTable columns={columns} data={[]} loading />
+      </section>
 
-      <div>
-        <h3 className="demo-title">{t.empty}</h3>
-        <DataTable columns={columns} data={[]} emptyText={t.emptyMsg} bordered />
-      </div>
-
-      <div>
+      <section className="demo-section">
         <h3 className="demo-title">{t.sizes}</h3>
-        <div className="mb-2 flex gap-2">
-          {(['small', 'normal', 'large'] as const).map((preset) => (
-            <Button
-              key={preset}
-              type="button"
-              size="small"
-              variant={size === preset ? 'filled' : 'outlined'}
-              onClick={() => setSize(preset)}
-            >
-              {preset}
-            </Button>
-          ))}
+        <div className="space-y-3">
+          <DataTable columns={columns} data={data} size="small" />
+          <DataTable columns={columns} data={data} size="normal" />
+          <DataTable columns={columns} data={data} size="large" />
         </div>
-        <DataTable columns={columns} data={ROWS} size={size} striped />
-      </div>
-    </section>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.stripedAndBordered}</h3>
+        <DataTable columns={columns} data={data} striped bordered />
+      </section>
+    </div>
   )
 }

@@ -1,57 +1,41 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Signature } from 'varlet-react'
+import { Button, Signature, Space } from 'varlet-react'
 import type { SignatureRef } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
+const ZH = {
+  basicUsage: '基本使用',
+  confirm: '确认',
+  reset: '重置',
+}
+
+const EN = {
+  basicUsage: 'Basic Usage',
+  confirm: 'Confirm',
+  reset: 'Reset',
+}
+
 export default function SignatureBasicDemo(): ReactNode {
   const signatureRef = useRef<SignatureRef | null>(null)
-  const [dataUrl, setDataUrl] = useState('')
-  const t = useDemoLocale(
-    {
-      title: '基础签名板',
-      confirm: '确认导出',
-      reset: '重置',
-      preview: '导出预览',
-      empty: '请先在上方区域绘制签名',
-    },
-    {
-      title: 'Basic Signature Pad',
-      confirm: 'Confirm',
-      reset: 'Reset',
-      preview: 'Export Preview',
-      empty: 'Draw your signature above first',
-    },
-  )
+  const [signature, setSignature] = useState('')
+  const t = useDemoLocale(ZH, EN)
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.title}</h3>
-      <div className="flex flex-col gap-3">
-        <Signature
-          ref={signatureRef}
-          height={180}
-          onConfirm={(url) => setDataUrl(url)}
-          onReset={() => setDataUrl('')}
-        />
-        <div className="flex gap-2">
-          <Button variant="filled" color="primary" onClick={() => signatureRef.current?.confirm()}>
-            {t.confirm}
-          </Button>
-          <Button variant="outlined" onClick={() => signatureRef.current?.reset()}>
-            {t.reset}
-          </Button>
-        </div>
-        {dataUrl ? (
-          <img
-            src={dataUrl}
-            alt={t.preview}
-            className="max-h-28 w-full rounded-lg border border-outline/40 bg-surface-container-low object-contain"
-          />
-        ) : (
-          <p className="demo-status">{t.empty}</p>
-        )}
-      </div>
+      <h3 className="demo-title">{t.basicUsage}</h3>
+      <Signature ref={signatureRef} onConfirm={setSignature} onReset={() => setSignature('')} />
+      <Space className="mt-2.5">
+        <Button color="primary" onClick={() => signatureRef.current?.confirm()}>
+          {t.confirm}
+        </Button>
+        <Button color="primary" onClick={() => signatureRef.current?.reset()}>
+          {t.reset}
+        </Button>
+      </Space>
+      {signature ? (
+        <img src={signature} alt="Signature preview" className="mt-2.5 max-w-full" />
+      ) : null}
     </section>
   )
 }

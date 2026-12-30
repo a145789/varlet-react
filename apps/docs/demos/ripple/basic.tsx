@@ -3,13 +3,13 @@ import { useRipple } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
-  title: '基础用法',
-  hint: '点击或按 Enter / Space 触发水波纹',
+  basicUsage: '基本使用',
+  click: '点击',
 }
 
 const EN = {
-  title: 'Basic Usage',
-  hint: 'Click or press Enter / Space for ripple',
+  basicUsage: 'Basic Usage',
+  click: 'Click',
 }
 
 export default function RippleBasicDemo(): ReactNode {
@@ -18,14 +18,14 @@ export default function RippleBasicDemo(): ReactNode {
 
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.title}</h3>
+      <h3 className="demo-title">{t.basicUsage}</h3>
       <div
         ref={rippleRef}
         role="button"
         tabIndex={0}
-        className="var-elevation-2 flex h-24 cursor-pointer select-none items-center justify-center rounded-lg bg-surface-container-highest text-sm font-medium text-on-surface"
+        className="var-elevation-2 flex h-[100px] cursor-pointer select-none items-center justify-center bg-surface-container-highest text-sm text-on-surface transition-colors duration-250 [-webkit-tap-highlight-color:transparent]"
       >
-        {t.hint}
+        {t.click}
       </div>
     </section>
   )

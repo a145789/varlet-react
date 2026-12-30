@@ -4,144 +4,106 @@ import { Button, Drag } from 'varlet-react'
 import type { DragHandle } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-export default function DragBasicDemo(): ReactNode {
-  const dragBasicRef = useRef<DragHandle | null>(null)
-  const dragDirectionRef = useRef<DragHandle | null>(null)
-  const dragAttractXRef = useRef<DragHandle | null>(null)
-  const dragAttractYRef = useRef<DragHandle | null>(null)
-  const dragAttractXYRef = useRef<DragHandle | null>(null)
-  const dragBoundaryRef = useRef<DragHandle | null>(null)
+const ZH = {
+  basicUse: '基本使用',
+  direction: '拖拽方向',
+  attraction: '吸附方向',
+  xAttraction: '水平吸附',
+  yAttraction: '垂直吸附',
+  disabled: '禁用',
+  boundary: '拖拽区域',
+  reset: '重置位置',
+}
 
-  const t = useDemoLocale(
-    {
-      basicTitle: '基本使用',
-      basic: '自由拖拽',
-      directionTitle: '拖拽方向（direction）',
-      dirX: '仅 X 轴',
-      dirY: '仅 Y 轴',
-      attractionTitle: '吸附方向（attraction）',
-      attractX: 'X 轴吸附',
-      attractY: 'Y 轴吸附',
-      attractXY: 'XY 轴吸附',
-      disabledTitle: '禁用状态',
-      disabled: '不可拖拽',
-      boundaryTitle: '拖拽边界（boundary）',
-      boundary: '内缩 16px',
-      resetTitle: '重置位置',
-      reset: '重置全部',
-    },
-    {
-      basicTitle: 'Basic Use',
-      basic: 'Drag Me',
-      directionTitle: 'Direction',
-      dirX: 'X Axis',
-      dirY: 'Y Axis',
-      attractionTitle: 'Attraction',
-      attractX: 'Attract X',
-      attractY: 'Attract Y',
-      attractXY: 'Attract XY',
-      disabledTitle: 'Disabled',
-      disabled: 'Disabled',
-      boundaryTitle: 'Boundary',
-      boundary: 'Inset 16px',
-      resetTitle: 'Reset',
-      reset: 'Reset All',
-    },
-  )
+const EN = {
+  basicUse: 'Basic Use',
+  direction: 'Direction',
+  attraction: 'Attraction Direction',
+  xAttraction: 'X Attraction',
+  yAttraction: 'Y Attraction',
+  disabled: 'Disabled',
+  boundary: 'Boundary',
+  reset: 'Reset Position',
+}
+
+export default function DragBasicDemo(): ReactNode {
+  const dragRef = useRef<DragHandle | null>(null)
+  const drag2Ref = useRef<DragHandle | null>(null)
+  const drag3Ref = useRef<DragHandle | null>(null)
+  const drag4Ref = useRef<DragHandle | null>(null)
+  const drag5Ref = useRef<DragHandle | null>(null)
+  const t = useDemoLocale(ZH, EN)
 
   function resetAll(): void {
-    dragBasicRef.current?.reset()
-    dragDirectionRef.current?.reset()
-    dragAttractXRef.current?.reset()
-    dragAttractYRef.current?.reset()
-    dragAttractXYRef.current?.reset()
-    dragBoundaryRef.current?.reset()
+    dragRef.current?.reset()
+    drag2Ref.current?.reset()
+    drag3Ref.current?.reset()
+    drag4Ref.current?.reset()
+    drag5Ref.current?.reset()
   }
 
   return (
-    <section className="demo-section">
-      <div className="flex flex-col gap-5">
-        <div>
-          <h3 className="demo-title">{t.basicTitle}</h3>
-          <div className="relative h-[120px] w-full overflow-hidden rounded-2xl border border-dashed border-outline bg-surface-container-low p-3">
-            <Drag ref={dragBasicRef} direction="xy">
-              <Button color="primary" size="small">
-                {t.basic}
-              </Button>
-            </Drag>
-          </div>
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.basicUse}</h3>
+        <div className="relative h-[108px] w-full overflow-hidden rounded-lg border border-dashed border-outline-variant bg-surface-container-low p-3">
+          <Drag ref={dragRef}>
+            <Button color="primary">{t.basicUse}</Button>
+          </Drag>
         </div>
+      </section>
 
-        <div>
-          <h3 className="demo-title">{t.directionTitle}</h3>
-          <div className="relative flex h-[120px] w-full items-start gap-3 overflow-hidden rounded-2xl border border-dashed border-outline bg-surface-container-low p-3">
-            <Drag ref={dragDirectionRef} direction="x">
-              <Button color="primary" size="small">
-                {t.dirX}
-              </Button>
-            </Drag>
-            <Drag direction="y">
-              <Button variant="tonal" color="primary" size="small">
-                {t.dirY}
-              </Button>
-            </Drag>
-          </div>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.direction}</h3>
+        <div className="relative h-[96px] w-full overflow-hidden rounded-lg border border-dashed border-outline-variant bg-surface-container-low p-3">
+          <Drag ref={drag2Ref} direction="x">
+            <Button color="primary">{t.direction}</Button>
+          </Drag>
         </div>
+      </section>
 
-        <div>
-          <h3 className="demo-title">{t.attractionTitle}</h3>
-          <div className="relative flex h-[140px] w-full flex-wrap items-start gap-3 overflow-hidden rounded-2xl border border-dashed border-outline bg-surface-container-low p-3">
-            <Drag ref={dragAttractXRef} attraction="x">
-              <Button color="primary" size="small">
-                {t.attractX}
-              </Button>
-            </Drag>
-            <Drag ref={dragAttractYRef} attraction="y">
-              <Button variant="tonal" color="primary" size="small">
-                {t.attractY}
-              </Button>
-            </Drag>
-            <Drag ref={dragAttractXYRef} attraction="xy">
-              <Button variant="outlined" color="primary" size="small">
-                {t.attractXY}
-              </Button>
-            </Drag>
-          </div>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.attraction}</h3>
+        <div className="relative flex h-[120px] w-full items-start gap-3 overflow-hidden rounded-lg border border-dashed border-outline-variant bg-surface-container-low p-3">
+          <Drag ref={drag3Ref} attraction="x">
+            <Button color="primary">{t.xAttraction}</Button>
+          </Drag>
+          <Drag ref={drag4Ref} attraction="y">
+            <Button color="primary">{t.yAttraction}</Button>
+          </Drag>
         </div>
+      </section>
 
-        <div>
-          <h3 className="demo-title">{t.disabledTitle}</h3>
-          <div className="relative h-[80px] w-full overflow-hidden rounded-2xl border border-dashed border-outline bg-surface-container-low p-3">
-            <Drag disabled attraction="x">
-              <Button color="primary" size="small" disabled>
-                {t.disabled}
-              </Button>
-            </Drag>
-          </div>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.disabled}</h3>
+        <div className="relative h-[80px] w-full overflow-hidden rounded-lg border border-dashed border-outline-variant bg-surface-container-low p-3">
+          <Drag disabled attraction="x">
+            <Button color="primary" disabled>
+              {t.disabled}
+            </Button>
+          </Drag>
         </div>
+      </section>
 
-        <div>
-          <h3 className="demo-title">{t.boundaryTitle}</h3>
-          <div className="relative h-[140px] w-full overflow-hidden rounded-2xl border border-dashed border-outline bg-surface-container-low p-4">
-            <Drag
-              ref={dragBoundaryRef}
-              attraction="x"
-              boundary={{ top: 16, right: 16, bottom: 16, left: 16 }}
-            >
-              <Button color="primary" size="small">
-                {t.boundary}
-              </Button>
-            </Drag>
-          </div>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.boundary}</h3>
+        <div className="relative h-[128px] w-full overflow-hidden rounded-lg border border-dashed border-outline-variant bg-surface-container-low p-4">
+          <Drag
+            ref={drag5Ref}
+            attraction="x"
+            boundary={{ top: 15, right: 15, bottom: 15, left: 15 }}
+          >
+            <Button color="primary">{t.boundary}</Button>
+          </Drag>
         </div>
+      </section>
 
-        <div>
-          <h3 className="demo-title">{t.resetTitle}</h3>
-          <Button color="primary" onClick={resetAll}>
-            {t.reset}
-          </Button>
-        </div>
-      </div>
-    </section>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.reset}</h3>
+        <Button color="primary" onClick={resetAll}>
+          {t.reset}
+        </Button>
+      </section>
+    </div>
   )
 }

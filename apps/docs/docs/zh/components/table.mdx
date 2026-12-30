@@ -2,14 +2,14 @@
 
 MD3 风格的响应式滚动表格包装器，直接包裹语义化的 HTML `<table>` / `<thead>` / `<tbody>` 即可获得统一视觉样式。
 
-## 基础表格
+## 基础用法与变体
 
 ```tsx file="../../../demos/table/basic.tsx"
 ```
 
-## 固定高度滚动与边框
+## 尾部插槽与固定表头
 
-设置 `scrollerHeight` 后开启纵向滚动与表头吸顶，配合 `border` 显示完整单元格边框：
+使用 `<tfoot>` 放置分页控件，设置 `scrollerHeight` 后开启纵向滚动与表头吸顶：
 
 ```tsx file="../../../demos/table/scroll-border.tsx"
 ```
