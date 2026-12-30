@@ -2,6 +2,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { createContext, isValidElement, useContext } from 'react'
 import type { Context, ReactElement, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
+import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { getMenuSelectStyles } from './menu-select.styles'
 import type { MenuSelectPlacement, MenuSelectSize } from './menu-select.styles'
@@ -235,6 +236,7 @@ export function MenuOption({
   ref,
 }: MenuOptionProps): ReactNode {
   const ctx = useContext(MenuSelectContext)
+  const rippleRef = useRipple({ disabled })
   const resolvedValue: MenuSelectValue =
     value !== undefined
       ? value
@@ -245,6 +247,27 @@ export function MenuOption({
   const styles = getMenuSelectStyles(false, ctx?.size ?? 'normal')
   const closeOnClick = ctx ? ctx.closeOnSelect : true
 
+  function mergedRef(el: HTMLDivElement | null): () => void {
+    const cleanupRipple = rippleRef(el)
+    if (typeof ref === 'function') {
+      const cleanupRef = ref(el)
+      return () => {
+        cleanupRipple()
+        if (typeof cleanupRef === 'function') {
+          cleanupRef()
+        }
+      }
+    }
+    if (ref && typeof ref === 'object') {
+      ref.current = el
+      return () => {
+        cleanupRipple()
+        ref.current = null
+      }
+    }
+    return cleanupRipple
+  }
+
   function handleClick(): void {
     if (disabled || !ctx) {
       return
@@ -254,7 +277,7 @@ export function MenuOption({
 
   return (
     <BaseMenu.Item
-      ref={ref}
+      ref={mergedRef}
       disabled={disabled}
       closeOnClick={closeOnClick}
       aria-selected={isSelected}

@@ -16,16 +16,16 @@ const menuSelectTv = tv({
   slots: {
     positioner: 'z-50 outline-none',
     popup: [
-      'min-w-[140px] rounded-xl bg-surface-container py-1 text-on-surface var-elevation-2 outline-none',
+      'min-w-[140px] rounded-[4px] bg-surface-container py-0 text-on-surface var-elevation-2 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
-      'transition-[opacity,scale,transform] duration-180 ease-[var(--cubic-bezier)]',
-      'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',
-      'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
+      'transition-[opacity,scale,transform] duration-200 ease-[var(--cubic-bezier)]',
+      'data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.8]',
+      'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.8]',
       'data-[instant]:transition-none',
     ],
     option: [
-      'flex w-full cursor-pointer select-none items-center justify-between gap-2.5 text-on-surface outline-none transition-colors',
+      'relative overflow-hidden flex w-full cursor-pointer select-none items-center justify-between gap-2.5 text-on-surface outline-none transition-colors',
       'data-[highlighted]:bg-on-surface/8',
       'data-[selected]:bg-primary-container/50 data-[selected]:font-medium data-[selected]:text-primary',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-[var(--opacity-disabled)]',
@@ -37,21 +37,21 @@ const menuSelectTv = tv({
   variants: {
     scrollable: {
       true: {
-        popup: 'max-h-60 overflow-y-auto',
+        popup: 'max-h-[278px] overflow-y-auto',
       },
     },
     size: {
       mini: {
-        option: 'px-2.5 py-1 text-xs leading-4',
+        option: 'min-h-[24px] px-3 text-[10px] leading-4',
       },
       small: {
-        option: 'px-3 py-1.5 text-sm leading-5',
+        option: 'min-h-[30px] px-3 text-xs leading-5',
       },
       normal: {
-        option: 'px-3.5 py-2 text-md leading-5',
+        option: 'min-h-[38px] px-3 text-md leading-5',
       },
       large: {
-        option: 'px-4 py-2.5 text-lg leading-6',
+        option: 'min-h-[46px] px-3 text-base leading-6',
       },
     },
   },

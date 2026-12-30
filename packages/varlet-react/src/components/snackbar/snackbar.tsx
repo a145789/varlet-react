@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import type { ReactNode, Ref } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { ReactNode, Ref, TransitionEvent } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
 import { Loading } from '../loading'
@@ -150,6 +150,8 @@ function renderTypeIcon(type: SnackbarType, className: string): ReactNode {
   return null
 }
 
+const SNACKBAR_EXIT_MS = 320
+
 export function Snackbar({
   open: openProp,
   defaultOpen = false,
@@ -170,6 +172,15 @@ export function Snackbar({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   })
+  const [rendered, setRendered] = useState(open)
+  const [prevOpen, setPrevOpen] = useState(open)
+
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) {
+      setRendered(true)
+    }
+  }
 
   const setOpenRef = useRef(setOpen)
   useEffect(() => {
@@ -192,7 +203,21 @@ export function Snackbar({
     }
   }, [open, resolvedDuration])
 
-  if (!open) {
+  useEffect(() => {
+    if (open || !rendered || typeof window === 'undefined') {
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      setRendered(false)
+    }, SNACKBAR_EXIT_MS)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [open, rendered])
+
+  if (!rendered) {
     return null
   }
 
@@ -200,15 +225,26 @@ export function Snackbar({
   const body = content ?? children
   const icon = renderTypeIcon(type, styles.icon)
 
+  function handleTransitionEnd(event: TransitionEvent<HTMLDivElement>): void {
+    if (!open && event.target === event.currentTarget) {
+      setRendered(false)
+    }
+  }
+
   return (
     <div className={styles.container}>
       <div
         ref={ref}
-        role={type === 'danger' ? 'alert' : 'status'}
-        aria-live={type === 'danger' ? 'assertive' : 'polite'}
+        role={open ? (type === 'danger' ? 'alert' : 'status') : undefined}
+        aria-live={open ? (type === 'danger' ? 'assertive' : 'polite') : undefined}
+        aria-hidden={!open ? true : undefined}
+        inert={!open ? true : undefined}
+        data-open={open ? '' : undefined}
+        data-ending-style={!open ? '' : undefined}
         data-type={type}
         data-position={position}
         data-vertical={vertical ? '' : undefined}
+        onTransitionEnd={handleTransitionEnd}
         className={cn(styles.root, classNames?.root, className)}
       >
         <div className={cn(styles.content, classNames?.content)}>

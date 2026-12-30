@@ -5,14 +5,16 @@ export type SnackbarPosition = 'top' | 'center' | 'bottom'
 
 const snackbarTv = tv({
   slots: {
-    container: 'pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4',
+    container: 'pointer-events-none fixed inset-x-0 z-50 flex justify-center px-6',
     root: [
-      'pointer-events-auto flex min-w-[240px] max-w-[min(560px,calc(100vw-32px))] rounded-[12px]',
-      'px-4 py-3 text-md leading-5 var-elevation-3',
-      'will-change-[opacity,translate,transform]',
-      'transition-[opacity,scale,translate,transform] duration-200 ease-[var(--cubic-bezier)]',
+      'pointer-events-auto flex min-w-[256px] max-w-[min(560px,calc(100vw-48px))] rounded-[4px]',
+      'text-md leading-5 var-elevation-3',
+      'will-change-[opacity,scale,translate,transform] transform-gpu',
+      'transition-[opacity,scale,translate,transform] duration-300 ease-[var(--cubic-bezier)]',
+      'starting:opacity-0',
+      'data-[ending-style]:opacity-0 data-[ending-style]:pointer-events-none',
     ],
-    content: 'flex min-w-0 flex-1 items-center gap-2.5 break-words',
+    content: 'flex min-w-0 flex-1 items-center gap-2 break-words px-4 py-[14px]',
     icon: 'h-5 w-5 shrink-0',
     action: 'flex shrink-0 items-center gap-2',
   },
@@ -26,17 +28,27 @@ const snackbarTv = tv({
       loading: { root: 'bg-inverse-surface text-surface' },
     },
     position: {
-      top: { container: 'top-6 items-start' },
-      center: { container: 'inset-y-0 items-center' },
-      bottom: { container: 'bottom-6 items-end' },
+      top: {
+        container: 'top-6 items-start',
+        root: 'starting:-translate-y-[30px] data-[ending-style]:-translate-y-[30px]',
+      },
+      center: {
+        container: 'inset-y-0 items-center',
+        root: 'starting:scale-95 data-[ending-style]:scale-95',
+      },
+      bottom: {
+        container: 'bottom-6 items-end',
+        root: 'starting:translate-y-[30px] data-[ending-style]:translate-y-[30px]',
+      },
     },
     vertical: {
       true: {
-        root: 'flex-col items-stretch gap-2',
-        action: 'self-end',
+        root: 'flex-col items-stretch',
+        action: 'self-end mr-2 mb-2',
       },
       false: {
-        root: 'flex-row items-center gap-4',
+        root: 'flex-row items-center',
+        action: 'mx-2',
       },
     },
   },

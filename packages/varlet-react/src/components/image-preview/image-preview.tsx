@@ -146,7 +146,7 @@ function normalizeIndex(target: number, length: number, loop: boolean): number {
 
 function CloseIcon(): ReactNode {
   return (
-    <svg className="h-5 w-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <svg className="h-[22px] w-[22px]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   )
@@ -219,6 +219,15 @@ export function ImagePreview({
   const [offset, setOffset] = useState<Offset>({ x: 0, y: 0 })
   const [swipeDelta, setSwipeDelta] = useState<number>(0)
   const [isInteracting, setIsInteracting] = useState<boolean>(false)
+
+  const [rendered, setRendered] = useState(open)
+  const [prevOpen, setPrevOpen] = useState(open)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) {
+      setRendered(true)
+    }
+  }
 
   const prevOpenRef = useRef<boolean>(open)
   const pointersRef = useRef<Map<number, Offset>>(new Map())
@@ -438,7 +447,21 @@ export function ImagePreview({
     }
   }
 
-  if (!open || total === 0) {
+  useEffect(() => {
+    if (open || !rendered || typeof window === 'undefined') {
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      setRendered(false)
+    }, 300)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [open, rendered])
+
+  if (!rendered || total === 0) {
     return null
   }
 
@@ -470,9 +493,11 @@ export function ImagePreview({
       className={cn(styles.overlay, classNames?.overlay)}
     >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Image preview"
+        role={open ? 'dialog' : undefined}
+        aria-modal={open ? 'true' : undefined}
+        aria-label={open ? 'Image preview' : undefined}
+        aria-hidden={!open ? true : undefined}
+        inert={!open ? true : undefined}
         className={cn(styles.root, classNames?.root, className)}
       >
         <div

@@ -116,7 +116,7 @@ function scheduleFallbackCleanup(): void {
       fallbackRoot = null
       fallbackContainer = null
     }
-  }, 250)
+  }, 360)
 }
 
 function ensureFallbackHost(): void {

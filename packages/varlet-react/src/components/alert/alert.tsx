@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import { useEffect, useState } from 'react'
+import type { HTMLAttributes, ReactNode, Ref, TransitionEvent } from 'react'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
 import { getAlertStyles } from './alert.styles'
@@ -100,7 +100,7 @@ export interface AlertProps extends Omit<
 function renderDefaultIcon(color: AlertColor): ReactNode {
   if (color === 'success') {
     return (
-      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <svg className="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
         <path
           d="m8.5 12.5 2.3 2.3 4.7-5.1"
@@ -115,7 +115,7 @@ function renderDefaultIcon(color: AlertColor): ReactNode {
 
   if (color === 'warning') {
     return (
-      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <svg className="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"
           stroke="currentColor"
@@ -130,7 +130,7 @@ function renderDefaultIcon(color: AlertColor): ReactNode {
 
   if (color === 'danger') {
     return (
-      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <svg className="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
         <path d="m15 9-6 6m0-6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
@@ -138,7 +138,7 @@ function renderDefaultIcon(color: AlertColor): ReactNode {
   }
 
   return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
       <path d="M12 11v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       <circle cx="12" cy="8" r="1" fill="currentColor" />
@@ -148,11 +148,13 @@ function renderDefaultIcon(color: AlertColor): ReactNode {
 
 function CloseIcon(): ReactNode {
   return (
-    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   )
 }
+
+const ALERT_EXIT_MS = 220
 
 export function Alert({
   variant = 'tonal',
@@ -172,8 +174,23 @@ export function Alert({
   ...rest
 }: AlertProps): ReactNode {
   const [closed, setClosed] = useState(false)
+  const [rendered, setRendered] = useState(true)
 
-  if (closed) {
+  useEffect(() => {
+    if (!closed || !rendered || typeof window === 'undefined') {
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      setRendered(false)
+    }, ALERT_EXIT_MS)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [closed, rendered])
+
+  if (!rendered) {
     return null
   }
 
@@ -197,13 +214,23 @@ export function Alert({
     onClose?.()
   }
 
+  function handleTransitionEnd(event: TransitionEvent<HTMLDivElement>): void {
+    if (closed && event.target === event.currentTarget) {
+      setRendered(false)
+    }
+  }
+
   return (
     <div
       {...rest}
       ref={ref}
-      role={resolvedRole}
+      role={closed ? undefined : resolvedRole}
+      aria-hidden={closed ? true : undefined}
+      inert={closed ? true : undefined}
+      data-ending-style={closed ? '' : undefined}
       data-variant={variant}
       data-color={color}
+      onTransitionEnd={handleTransitionEnd}
       className={cn(styles.root, elevationClass, classNames?.root, className)}
     >
       {renderedIcon !== null && (

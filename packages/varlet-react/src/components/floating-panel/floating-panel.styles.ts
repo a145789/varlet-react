@@ -3,14 +3,15 @@ import { tv } from 'tailwind-variants'
 const floatingPanelTv = tv({
   slots: {
     root: [
-      'left-0 right-0 bottom-0 flex flex-col overflow-hidden rounded-t-[28px]',
-      'bg-surface-container-low text-on-surface will-change-transform',
+      'left-0 right-0 bottom-0 flex flex-col rounded-t-[28px]',
+      'bg-surface-container-low text-on-surface will-change-transform touch-none',
+      'after:content-[""] after:block after:absolute after:-bottom-[100vh] after:h-[100vh] after:w-full after:bg-inherit after:pointer-events-none',
     ],
     header: [
-      'flex items-center justify-center shrink-0 py-3 px-4',
+      'flex h-9 items-center justify-center shrink-0 px-4',
       'cursor-grab active:cursor-grabbing select-none touch-none',
     ],
-    handle: 'w-8 h-1 rounded-full bg-outline',
+    handle: 'w-8 h-1 rounded-[10px] bg-outline',
     content: 'flex-1 overflow-y-auto overscroll-contain px-4 pb-4',
   },
   variants: {

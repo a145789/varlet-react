@@ -51,7 +51,7 @@ describe('Menu', () => {
     expect(popup).toHaveClass(
       'bg-surface-container',
       'text-on-surface',
-      'rounded-xl',
+      'rounded-[4px]',
       'var-elevation-2',
       'py-1',
       'min-w-[160px]',

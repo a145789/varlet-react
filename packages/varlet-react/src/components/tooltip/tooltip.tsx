@@ -45,7 +45,7 @@ export interface TooltipProps {
   align?: TooltipAlign
   /**
    * Distance in pixels between the trigger and the tooltip popup.
-   * @default 8
+   * @default 10
    */
   sideOffset?: number
   /**
@@ -98,7 +98,7 @@ export interface TooltipProps {
 export interface TooltipPositionerProps extends BaseTooltipPositionerProps {
   /**
    * Distance in pixels between the trigger and the tooltip popup.
-   * @default 8
+   * @default 10
    */
   sideOffset?: number
 }
@@ -120,7 +120,7 @@ export interface TooltipArrowProps extends BaseTooltipArrowProps {
 }
 
 function TooltipPositioner({
-  sideOffset = 8,
+  sideOffset = 10,
   className,
   ...rest
 }: TooltipPositionerProps): ReactNode {
@@ -174,7 +174,7 @@ function TooltipFlat({
   content,
   side = 'top',
   align = 'center',
-  sideOffset = 8,
+  sideOffset = 10,
   color = 'default',
   open,
   defaultOpen = false,

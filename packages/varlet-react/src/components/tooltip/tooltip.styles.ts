@@ -6,12 +6,12 @@ const tooltipTv = tv({
   slots: {
     positioner: 'z-50 outline-none',
     popup: [
-      'relative max-w-[260px] rounded-lg px-2.5 py-1.5 text-xs font-medium leading-4 var-elevation-2',
+      'relative max-w-[260px] rounded-[4px] px-4 py-2 text-md font-normal leading-5 var-elevation-2',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
-      'transition-[opacity,scale,transform] duration-180 ease-[var(--cubic-bezier)]',
-      'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',
-      'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
+      'transition-[opacity,scale,transform] duration-200 ease-[var(--cubic-bezier)]',
+      'data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.8]',
+      'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.8]',
       'data-[instant]:transition-none',
     ],
     arrow: [

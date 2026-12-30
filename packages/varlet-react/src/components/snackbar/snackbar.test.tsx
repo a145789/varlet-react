@@ -42,7 +42,7 @@ describe('Snackbar', () => {
 
     render(<Snackbar open type="loading" content="Uploading..." onOpenChange={onOpenChange} />)
 
-    expect(document.querySelector('svg.animate-spin')).toBeInTheDocument()
+    expect(screen.getByRole('status').querySelector('svg')).toBeInTheDocument()
 
     act(() => {
       vi.advanceTimersByTime(10000)
@@ -159,6 +159,25 @@ describe('Snackbar', () => {
       snackbar.clear()
     })
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('plays exit presence state before unmounting', () => {
+    vi.useFakeTimers()
+    const { rerender } = render(<Snackbar open content="Bye" />)
+
+    const node = screen.getByRole('status')
+    expect(node).toHaveAttribute('data-open', '')
+    expect(node).not.toHaveAttribute('data-ending-style')
+
+    rerender(<Snackbar open={false} content="Bye" />)
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(node).toHaveAttribute('data-ending-style', '')
+    expect(node).toHaveAttribute('aria-hidden', 'true')
+
+    act(() => {
+      vi.advanceTimersByTime(350)
+    })
+    expect(node).not.toBeInTheDocument()
   })
 
   it('auto-mounts a fallback host when no SnackbarHost is rendered', () => {

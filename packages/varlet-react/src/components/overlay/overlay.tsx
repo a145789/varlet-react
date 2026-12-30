@@ -1,5 +1,12 @@
-import { useEffect } from 'react'
-import type { CSSProperties, HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
+import { useEffect, useState } from 'react'
+import type {
+  CSSProperties,
+  HTMLAttributes,
+  MouseEvent,
+  ReactNode,
+  Ref,
+  TransitionEvent,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
@@ -58,6 +65,8 @@ export interface OverlayProps extends Omit<
 let activeScrollLocks = 0
 let previousBodyOverflow = ''
 
+const OVERLAY_EXIT_MS = 280
+
 export function Overlay({
   open: openProp,
   defaultOpen = false,
@@ -77,6 +86,15 @@ export function Overlay({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   })
+  const [rendered, setRendered] = useState(open)
+  const [prevOpen, setPrevOpen] = useState(open)
+
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) {
+      setRendered(true)
+    }
+  }
 
   useEffect(() => {
     if (!open || !lockScroll || typeof document === 'undefined') {
@@ -97,7 +115,21 @@ export function Overlay({
     }
   }, [open, lockScroll])
 
-  if (!open || typeof document === 'undefined') {
+  useEffect(() => {
+    if (open || !rendered || typeof window === 'undefined') {
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      setRendered(false)
+    }, OVERLAY_EXIT_MS)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [open, rendered])
+
+  if (!rendered || typeof document === 'undefined') {
     return null
   }
 
@@ -116,13 +148,23 @@ export function Overlay({
     event.stopPropagation()
   }
 
+  function handleTransitionEnd(event: TransitionEvent<HTMLDivElement>): void {
+    if (!open && event.target === event.currentTarget) {
+      setRendered(false)
+    }
+  }
+
   return createPortal(
     <div
       {...rest}
       ref={ref}
-      data-open=""
+      aria-hidden={!open ? true : undefined}
+      inert={!open ? true : undefined}
+      data-open={open ? '' : undefined}
+      data-ending-style={!open ? '' : undefined}
       style={mergedStyle}
       onClick={handleOverlayClick}
+      onTransitionEnd={handleTransitionEnd}
       className={cn(styles.root, className)}
     >
       {hasChildren && (

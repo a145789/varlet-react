@@ -62,7 +62,7 @@ export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
   fixed?: boolean
   /**
    * Stacking order (`z-index`) for the panel.
-   * @default 100
+   * @default 999
    */
   zIndex?: number
   /**
@@ -123,7 +123,7 @@ export function FloatingPanel({
   elevation = 3,
   safeArea = false,
   fixed = true,
-  zIndex = 100,
+  zIndex = 999,
   header,
   classNames,
   children,
@@ -241,7 +241,7 @@ export function FloatingPanel({
         transform: `translate3d(0, calc(100% - ${visibleHeight}px), 0)`,
         transition: dragging
           ? 'none'
-          : `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1), background-color 250ms`,
+          : `transform ${duration}ms cubic-bezier(0.18, 0.89, 0.32, 1.28), background-color 250ms`,
       }}
       className={cn(styles.root, elevationClass, className)}
       onPointerDown={handlePointerDown}

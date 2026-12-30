@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { Overlay } from './index'
@@ -31,7 +31,8 @@ describe('Overlay', () => {
     expect(screen.getByText('Visible')).toBeInTheDocument()
   })
 
-  it('closes on backdrop click but stops propagation when clicking children', () => {
+  it('closes on backdrop click, plays exit transition, and stops propagation for children', () => {
+    vi.useFakeTimers()
     const onOpenChange = vi.fn()
     render(
       <Overlay defaultOpen onOpenChange={onOpenChange} data-testid="backdrop">
@@ -45,7 +46,13 @@ describe('Overlay', () => {
 
     fireEvent.click(screen.getByTestId('backdrop'))
     expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.getByTestId('backdrop')).toHaveAttribute('data-ending-style', '')
+
+    act(() => {
+      vi.advanceTimersByTime(300)
+    })
     expect(screen.queryByTestId('backdrop')).not.toBeInTheDocument()
+    vi.useRealTimers()
   })
 
   it('respects closeOnClick={false}', () => {

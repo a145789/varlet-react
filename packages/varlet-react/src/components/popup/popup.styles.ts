@@ -11,7 +11,7 @@ const popupTv = tv({
     ],
     viewport: 'fixed inset-0 z-50 flex pointer-events-none',
     popup: [
-      'pointer-events-auto relative outline-none overflow-auto',
+      'pointer-events-auto relative outline-none overflow-auto [scrollbar-width:none]',
       'bg-surface-container-high text-on-surface var-elevation-3',
       'will-change-[opacity,scale,translate,transform] transform-gpu',
       'transition-[opacity,scale,translate,transform] duration-250 ease-[var(--cubic-bezier)]',

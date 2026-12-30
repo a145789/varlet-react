@@ -6,16 +6,18 @@ export type AlertColor = 'default' | 'primary' | 'info' | 'success' | 'warning' 
 const alertTv = tv({
   slots: {
     root: [
-      'relative flex w-full items-start gap-3 rounded-[12px] px-4 py-3 text-md leading-5',
-      'transition-[background-color,color,border-color,box-shadow] duration-200',
+      'relative flex w-full items-start gap-3 rounded-[4px] px-4 py-4 text-md leading-normal',
+      'will-change-[opacity,scale,transform]',
+      'transition-[background-color,color,border-color,box-shadow,opacity,scale,transform] duration-200 ease-[var(--cubic-bezier)]',
+      'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.97] data-[ending-style]:pointer-events-none',
     ],
-    icon: 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center',
+    icon: 'mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center',
     content: 'min-w-0 flex-1 break-words',
-    title: 'font-medium leading-5',
-    message: 'text-md leading-5',
+    title: 'text-base font-medium leading-6',
+    message: 'text-md leading-normal',
     action: 'flex shrink-0 items-center gap-2 self-center',
     closeButton: [
-      'inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full',
+      'mt-px inline-flex h-[22px] w-[22px] shrink-0 cursor-pointer items-center justify-center rounded-full',
       'bg-transparent text-current opacity-75 transition-opacity duration-150',
       'hover:bg-current/10 hover:opacity-100',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40',
