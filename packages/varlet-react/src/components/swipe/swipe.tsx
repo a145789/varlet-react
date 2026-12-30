@@ -12,6 +12,11 @@ import type { CSSProperties, HTMLAttributes, PointerEvent, ReactNode, Ref } from
 import { cn } from '../../utils/cn'
 import { getSwipeIndicatorClass, getSwipeStyles } from './swipe.styles'
 
+/**
+ * Controls visibility of prev/next navigation arrow buttons.
+ */
+export type SwipeNavigation = boolean | 'hover'
+
 export interface SwipeClassNames {
   /**
    * Custom class name for the outer swipe viewport.
@@ -29,6 +34,10 @@ export interface SwipeClassNames {
    * Custom class name for each default indicator dot.
    */
   indicator?: string
+  /**
+   * Custom class name for the previous/next navigation arrow buttons.
+   */
+  navigation?: string
 }
 
 export interface SwipeIndicatorRenderProps {
@@ -104,6 +113,11 @@ export interface SwipeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChan
    */
   indicatorColor?: string
   /**
+   * Displays previous/next arrow buttons (`'hover'` reveals them on hover or focus-within).
+   * @default false
+   */
+  navigation?: SwipeNavigation
+  /**
    * Enables touch and pointer drag gestures.
    * @default true
    */
@@ -151,6 +165,30 @@ interface SwipeContextValue {
 
 const SwipeContext = createContext<SwipeContextValue>({ vertical: false })
 
+function NavChevronIcon({ direction }: { direction: 'left' | 'right' | 'up' | 'down' }): ReactNode {
+  const pathMap: Record<'left' | 'right' | 'up' | 'down', string> = {
+    left: 'M15 18l-6-6 6-6',
+    right: 'M9 18l6-6-6-6',
+    up: 'M18 15l-6-6-6 6',
+    down: 'M6 9l6 6 6-6',
+  }
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={pathMap[direction]} />
+    </svg>
+  )
+}
+
 function normalizeIndex(target: number, length: number, loop: boolean): number {
   if (length <= 0) {
     return 0
@@ -163,7 +201,7 @@ function normalizeIndex(target: number, length: number, loop: boolean): number {
 
 /**
  * Touch and pointer friendly carousel supporting horizontal/vertical layout,
- * autoplay, looping, custom indicators, and imperative navigation via `ref`.
+ * autoplay, looping, custom indicators, optional prev/next navigation, and imperative navigation via `ref`.
  */
 export function Swipe({
   initialIndex = 0,
@@ -173,6 +211,7 @@ export function Swipe({
   vertical = false,
   indicator = true,
   indicatorColor,
+  navigation = false,
   touchable = true,
   onChange,
   className,
@@ -327,7 +366,9 @@ export function Swipe({
     finishDrag(event)
   }
 
-  const styles = getSwipeStyles(vertical)
+  const hoverOnly = navigation === 'hover'
+  const showNavigation = navigation !== false && length > 1
+  const styles = getSwipeStyles(vertical, hoverOnly)
   const translateBase = -(clampedIndex * 100)
   const trackTransform = vertical
     ? `translate3d(0, calc(${translateBase}% + ${dragOffset}px), 0)`
@@ -363,6 +404,33 @@ export function Swipe({
         >
           {children}
         </div>
+
+        {showNavigation && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous slide"
+              disabled={!loop && clampedIndex === 0}
+              data-navigation={hoverOnly ? 'hover' : 'always'}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => prev()}
+              className={cn(styles.navigationPrev, classNames?.navigation)}
+            >
+              <NavChevronIcon direction={vertical ? 'up' : 'left'} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next slide"
+              disabled={!loop && clampedIndex === length - 1}
+              data-navigation={hoverOnly ? 'hover' : 'always'}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => next()}
+              className={cn(styles.navigationNext, classNames?.navigation)}
+            >
+              <NavChevronIcon direction={vertical ? 'down' : 'right'} />
+            </button>
+          </>
+        )}
 
         {indicator !== false && length > 1 && (
           <div className={cn(styles.indicators, classNames?.indicators)}>

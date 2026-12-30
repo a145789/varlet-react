@@ -1,5 +1,6 @@
 import { Children, createContext, useContext, useState } from 'react'
 import type { CSSProperties, HTMLAttributes, ReactEventHandler, ReactNode, Ref } from 'react'
+import { useInView } from '../../hooks/use-in-view'
 import { cn } from '../../utils/cn'
 import { toSizeUnit } from '../../utils/style'
 import { getAvatarClasses, getAvatarGroupClasses, getAvatarImageClasses } from './avatar.styles'
@@ -41,6 +42,11 @@ export interface AvatarProps extends Omit<
    * @default 'cover'
    */
   fit?: AvatarFit
+  /**
+   * Defers image `src` loading until the avatar enters the viewport using `IntersectionObserver`.
+   * @default false
+   */
+  lazy?: boolean
   /**
    * Adds a border ring around the avatar.
    * @default false
@@ -136,6 +142,7 @@ export function Avatar({
   size,
   round = true,
   fit = 'cover',
+  lazy = false,
   bordered = false,
   hoverable = false,
   borderColor,
@@ -151,10 +158,32 @@ export function Avatar({
 }: AvatarProps): ReactNode {
   const groupContext = useContext(AvatarGroupContext)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const { ref: inViewRef, isInView } = useInView({ once: true })
 
   const resolvedSize: AvatarSize = size ?? groupContext?.size ?? 'normal'
-  const showImage = Boolean(src) && failedSrc !== src
+  const shouldLoadImage = !lazy || isInView
+  const showImage = Boolean(src) && failedSrc !== src && shouldLoadImage
   const hasBorder = bordered || borderColor !== undefined
+
+  function setAvatarRef(node: HTMLDivElement | null): () => void {
+    const cleanupInView = lazy ? inViewRef(node) : undefined
+    let cleanupUserRef: (() => void) | void
+
+    if (typeof ref === 'function') {
+      cleanupUserRef = ref(node)
+    } else if (ref != null) {
+      ref.current = node
+    }
+
+    return () => {
+      cleanupInView?.()
+      if (typeof cleanupUserRef === 'function') {
+        cleanupUserRef()
+      } else if (ref != null && typeof ref !== 'function') {
+        ref.current = null
+      }
+    }
+  }
 
   const sizeUnit = isPresetSize(resolvedSize) ? undefined : toSizeUnit(resolvedSize)
 
@@ -205,8 +234,9 @@ export function Avatar({
   return (
     <div
       {...rest}
-      ref={ref}
+      ref={setAvatarRef}
       style={mergedStyle}
+      data-lazy={lazy ? '' : undefined}
       className={cn(
         getAvatarClasses({
           size: isPresetSize(resolvedSize) ? resolvedSize : undefined,

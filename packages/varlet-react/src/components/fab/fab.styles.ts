@@ -7,7 +7,7 @@ export type FabTrigger = 'click' | 'hover'
 
 const fabTv = tv({
   slots: {
-    root: 'inline-flex items-center justify-center',
+    root: 'inline-flex items-center justify-center transition-[opacity,scale,transform] duration-[250ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
     trigger: [
       'relative inline-flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center',
       'overflow-hidden rounded-[16px] select-none outline-none',
@@ -65,6 +65,20 @@ const fabTv = tv({
       true: {},
       false: {},
     },
+    visible: {
+      true: {},
+      false: {
+        root: 'pointer-events-none scale-0 opacity-0',
+      },
+    },
+    customVertical: {
+      true: {},
+      false: {},
+    },
+    customHorizontal: {
+      true: {},
+      false: {},
+    },
     position: {
       'left-top': {},
       'right-top': {},
@@ -91,44 +105,124 @@ const fabTv = tv({
     },
   },
   compoundVariants: [
-    // fixed positions without safe-area insets
-    { fixed: true, safeArea: false, position: 'left-top', class: { root: 'top-4 left-4' } },
-    { fixed: true, safeArea: false, position: 'right-top', class: { root: 'top-4 right-4' } },
-    { fixed: true, safeArea: false, position: 'left-bottom', class: { root: 'bottom-4 left-4' } },
-    { fixed: true, safeArea: false, position: 'right-bottom', class: { root: 'bottom-4 right-4' } },
-
-    // fixed positions with safe-area insets
+    // fixed vertical positions without safe-area insets
     {
       fixed: true,
+      customVertical: false,
+      safeArea: false,
+      position: 'left-top',
+      class: { root: 'top-4' },
+    },
+    {
+      fixed: true,
+      customVertical: false,
+      safeArea: false,
+      position: 'right-top',
+      class: { root: 'top-4' },
+    },
+    {
+      fixed: true,
+      customVertical: false,
+      safeArea: false,
+      position: 'left-bottom',
+      class: { root: 'bottom-4' },
+    },
+    {
+      fixed: true,
+      customVertical: false,
+      safeArea: false,
+      position: 'right-bottom',
+      class: { root: 'bottom-4' },
+    },
+
+    // fixed horizontal positions without safe-area insets
+    {
+      fixed: true,
+      customHorizontal: false,
+      safeArea: false,
+      position: 'left-top',
+      class: { root: 'left-4' },
+    },
+    {
+      fixed: true,
+      customHorizontal: false,
+      safeArea: false,
+      position: 'right-top',
+      class: { root: 'right-4' },
+    },
+    {
+      fixed: true,
+      customHorizontal: false,
+      safeArea: false,
+      position: 'left-bottom',
+      class: { root: 'left-4' },
+    },
+    {
+      fixed: true,
+      customHorizontal: false,
+      safeArea: false,
+      position: 'right-bottom',
+      class: { root: 'right-4' },
+    },
+
+    // fixed vertical positions with safe-area insets
+    {
+      fixed: true,
+      customVertical: false,
       safeArea: true,
       position: 'left-top',
-      class: {
-        root: 'top-[calc(1rem+env(safe-area-inset-top,0px))] left-[calc(1rem+env(safe-area-inset-left,0px))]',
-      },
+      class: { root: 'top-[calc(1rem+env(safe-area-inset-top,0px))]' },
     },
     {
       fixed: true,
+      customVertical: false,
       safeArea: true,
       position: 'right-top',
-      class: {
-        root: 'top-[calc(1rem+env(safe-area-inset-top,0px))] right-[calc(1rem+env(safe-area-inset-right,0px))]',
-      },
+      class: { root: 'top-[calc(1rem+env(safe-area-inset-top,0px))]' },
     },
     {
       fixed: true,
+      customVertical: false,
       safeArea: true,
       position: 'left-bottom',
-      class: {
-        root: 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-[calc(1rem+env(safe-area-inset-left,0px))]',
-      },
+      class: { root: 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]' },
     },
     {
       fixed: true,
+      customVertical: false,
       safeArea: true,
       position: 'right-bottom',
-      class: {
-        root: 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-[calc(1rem+env(safe-area-inset-right,0px))]',
-      },
+      class: { root: 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]' },
+    },
+
+    // fixed horizontal positions with safe-area insets
+    {
+      fixed: true,
+      customHorizontal: false,
+      safeArea: true,
+      position: 'left-top',
+      class: { root: 'left-[calc(1rem+env(safe-area-inset-left,0px))]' },
+    },
+    {
+      fixed: true,
+      customHorizontal: false,
+      safeArea: true,
+      position: 'right-top',
+      class: { root: 'right-[calc(1rem+env(safe-area-inset-right,0px))]' },
+    },
+    {
+      fixed: true,
+      customHorizontal: false,
+      safeArea: true,
+      position: 'left-bottom',
+      class: { root: 'left-[calc(1rem+env(safe-area-inset-left,0px))]' },
+    },
+    {
+      fixed: true,
+      customHorizontal: false,
+      safeArea: true,
+      position: 'right-bottom',
+      class: { root: 'right-[calc(1rem+env(safe-area-inset-right,0px))]' },
     },
   ],
   defaultVariants: {
@@ -137,6 +231,9 @@ const fabTv = tv({
     direction: 'top',
     fixed: true,
     safeArea: true,
+    visible: true,
+    customVertical: false,
+    customHorizontal: false,
   },
 })
 
@@ -146,6 +243,9 @@ export interface FabStyleOptions {
   direction?: FabDirection
   fixed?: boolean
   safeArea?: boolean
+  visible?: boolean
+  customVertical?: boolean
+  customHorizontal?: boolean
 }
 
 export interface FabSlots {

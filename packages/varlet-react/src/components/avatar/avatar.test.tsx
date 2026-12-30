@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { Avatar, AvatarGroup } from './index'
@@ -71,6 +71,50 @@ describe('Avatar', () => {
     render(<Avatar ref={ref}>U</Avatar>)
 
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
+  })
+
+  it('defers image loading until entering view when lazy is enabled', () => {
+    let observerCallback: IntersectionObserverCallback | null = null
+    const disconnect = vi.fn()
+    const observe = vi.fn()
+
+    const OriginalIntersectionObserver = globalThis.IntersectionObserver
+    class MockIntersectionObserver {
+      constructor(cb: IntersectionObserverCallback) {
+        observerCallback = cb
+      }
+      observe = observe
+      disconnect = disconnect
+      unobserve = vi.fn()
+      takeRecords = vi.fn(() => [])
+      root = null
+      rootMargin = ''
+      thresholds = []
+    }
+    globalThis.IntersectionObserver =
+      MockIntersectionObserver as unknown as typeof IntersectionObserver
+
+    try {
+      const ref = createRef<HTMLDivElement>()
+      render(<Avatar ref={ref} lazy src="https://example.com/lazy.png" alt="Lazy User" />)
+
+      expect(ref.current).toHaveAttribute('data-lazy', '')
+      expect(observe).toHaveBeenCalledWith(ref.current)
+      expect(screen.queryByRole('img')).not.toBeInTheDocument()
+
+      act(() => {
+        observerCallback?.(
+          [{ isIntersecting: true } as IntersectionObserverEntry],
+          {} as IntersectionObserver,
+        )
+      })
+
+      const img = screen.getByRole('img', { name: 'Lazy User' })
+      expect(img).toHaveAttribute('src', 'https://example.com/lazy.png')
+      expect(disconnect).toHaveBeenCalled()
+    } finally {
+      globalThis.IntersectionObserver = OriginalIntersectionObserver
+    }
   })
 })
 

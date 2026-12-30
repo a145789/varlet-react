@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import type { HTMLAttributes, PointerEvent, ReactNode, Ref } from 'react'
+import type { CSSProperties, HTMLAttributes, PointerEvent, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { getPullRefreshStyles } from './pull-refresh.styles'
 import type { PullRefreshStatus } from './pull-refresh.styles'
 
 export type { PullRefreshStatus }
+
+/**
+ * Scroll container target used to check whether pull-to-refresh can activate.
+ */
+export type PullRefreshTarget = string | HTMLElement | (() => HTMLElement | Window | null)
 
 export interface PullRefreshProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /**
@@ -36,6 +41,16 @@ export interface PullRefreshProps extends Omit<HTMLAttributes<HTMLDivElement>, '
    * @default 500
    */
   successDuration?: number
+  /**
+   * Reset/snap transition duration in milliseconds (or a CSS duration string).
+   * @default 300
+   */
+  animationDuration?: number | string
+  /**
+   * Custom scroll container target (CSS selector, element, or getter returning an element/window).
+   * Defaults to the nearest scrollable ancestor.
+   */
+  target?: PullRefreshTarget
   /**
    * Text displayed while pulling below the release threshold.
    * @default 'Pull down to refresh'
@@ -133,6 +148,34 @@ function CheckCircleSvg({ className }: { className: string }): ReactNode {
   )
 }
 
+function toDurationCss(value: number | string): string {
+  if (typeof value === 'number') {
+    return `${value}ms`
+  }
+  const trimmed = value.trim()
+  if (/^-?(?:\d+\.?\d*|\.\d+)$/.test(trimmed)) {
+    return `${trimmed}ms`
+  }
+  return value
+}
+
+function getElementScrollTop(node: HTMLElement | Window): number {
+  if (node === window) {
+    return window.scrollY || document.documentElement.scrollTop || 0
+  }
+  return (node as HTMLElement).scrollTop
+}
+
+function resolveTarget(target: PullRefreshTarget): HTMLElement | Window | null {
+  if (typeof target === 'string') {
+    return document.querySelector<HTMLElement>(target)
+  }
+  if (typeof target === 'function') {
+    return target()
+  }
+  return target
+}
+
 function getParentScrollTop(el: HTMLElement | null): number {
   let node = el?.parentElement ?? null
   while (node) {
@@ -155,6 +198,8 @@ export function PullRefresh({
   headHeight = 56,
   pullDistance,
   successDuration = 500,
+  animationDuration = 300,
+  target,
   pullingText = 'Pull down to refresh',
   loosingText = 'Release to refresh',
   loadingText = 'Refreshing...',
@@ -211,6 +256,12 @@ export function PullRefresh({
 
   const isInteractable = !disabled && status !== 'loading' && status !== 'success'
   const styles = getPullRefreshStyles({ status, transition: withTransition })
+  const transitionDuration = withTransition ? toDurationCss(animationDuration) : undefined
+
+  const trackStyle: CSSProperties = {
+    transform: `translate3d(0, ${distance}px, 0)`,
+    ...(transitionDuration !== undefined ? { transitionDuration } : undefined),
+  }
 
   const setRootRef = (node: HTMLDivElement | null): (() => void) => {
     rootRef.current = node
@@ -232,11 +283,21 @@ export function PullRefresh({
     }
   }
 
+  const getScrollTop = (): number => {
+    if (target !== undefined) {
+      const resolved = resolveTarget(target)
+      if (resolved) {
+        return getElementScrollTop(resolved)
+      }
+    }
+    return getParentScrollTop(rootRef.current)
+  }
+
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>): void => {
     if (!isInteractable || (event.button !== 0 && event.pointerType === 'mouse')) {
       return
     }
-    if (getParentScrollTop(rootRef.current) > 0) {
+    if (getScrollTop() > 0) {
       return
     }
 
@@ -344,7 +405,7 @@ export function PullRefresh({
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
     >
-      <div className={styles.track} style={{ transform: `translate3d(0, ${distance}px, 0)` }}>
+      <div className={styles.track} style={trackStyle}>
         <div
           aria-live="polite"
           style={{ height: `${headHeight}px`, top: `${-headHeight}px` }}

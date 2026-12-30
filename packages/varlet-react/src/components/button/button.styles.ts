@@ -37,6 +37,10 @@ const buttonTv = tv({
       round: 'rounded-full p-0 aspect-square',
       fab: 'rounded-[16px] w-14 h-14 p-0',
     },
+    iconContainer: {
+      true: 'aspect-square p-0',
+      false: '',
+    },
     block: {
       true: 'flex w-full',
       false: '',
@@ -273,12 +277,63 @@ const buttonTv = tv({
     { shape: 'round', size: 'small', class: 'w-7 h-7' },
     { shape: 'round', size: 'normal', class: 'w-9 h-9' },
     { shape: 'round', size: 'large', class: 'w-11 h-11' },
+
+    // iconContainer dimensions matching Vue Varlet MD3 icon-container
+    { iconContainer: true, size: 'mini', class: 'w-5 h-5' },
+    { iconContainer: true, size: 'small', class: 'w-7 h-7' },
+    { iconContainer: true, size: 'normal', class: 'w-9 h-9' },
+    { iconContainer: true, size: 'large', class: 'w-11 h-11' },
+
+    // iconContainer semantic colors (filled/tonal)
+    {
+      iconContainer: true,
+      variant: 'filled',
+      color: 'default',
+      disabled: false,
+      class: 'bg-surface-container-high text-on-surface-variant hover:brightness-95',
+    },
+    {
+      iconContainer: true,
+      variant: 'filled',
+      color: 'primary',
+      disabled: false,
+      class: 'bg-primary-container text-on-primary-container hover:brightness-95',
+    },
+    {
+      iconContainer: true,
+      variant: 'filled',
+      color: 'info',
+      disabled: false,
+      class: 'bg-info-container text-on-info-container hover:brightness-95',
+    },
+    {
+      iconContainer: true,
+      variant: 'filled',
+      color: 'success',
+      disabled: false,
+      class: 'bg-success-container text-on-success-container hover:brightness-95',
+    },
+    {
+      iconContainer: true,
+      variant: 'filled',
+      color: 'warning',
+      disabled: false,
+      class: 'bg-warning-container text-on-warning-container hover:brightness-95',
+    },
+    {
+      iconContainer: true,
+      variant: 'filled',
+      color: 'danger',
+      disabled: false,
+      class: 'bg-danger-container text-on-danger-container hover:brightness-95',
+    },
   ],
   defaultVariants: {
     variant: 'filled',
     color: 'default',
     size: 'normal',
     shape: 'pill',
+    iconContainer: false,
     block: false,
     loading: false,
     disabled: false,
@@ -290,6 +345,7 @@ export interface ButtonStyleOptions {
   color?: ButtonColor
   size?: ButtonSize
   shape?: ButtonShape
+  iconContainer?: boolean
   block?: boolean
   loading?: boolean
   disabled?: boolean

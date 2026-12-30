@@ -1,4 +1,5 @@
 import { Progress as BaseProgress } from '@base-ui/react/progress'
+import { useId } from 'react'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import {
@@ -6,9 +7,14 @@ import {
   PROGRESS_BG_COLOR_CLASSES,
   PROGRESS_STROKE_COLOR_CLASSES,
 } from './progress.styles'
-import type { ProgressColor, ProgressMode, ProgressSemanticColor } from './progress.styles'
+import type {
+  ProgressColor,
+  ProgressGradient,
+  ProgressMode,
+  ProgressSemanticColor,
+} from './progress.styles'
 
-export type { ProgressColor, ProgressMode }
+export type { ProgressColor, ProgressGradient, ProgressMode }
 
 export interface ProgressClassNames {
   /**
@@ -49,7 +55,7 @@ export interface ProgressProps extends Omit<
    */
   indeterminate?: boolean
   /**
-   * Semantic MD3 color token or custom CSS color string.
+   * Semantic MD3 color token, custom CSS color string, or gradient stop map (e.g. `{ '0%': '#3fecff', '100%': '#6149f6' }`).
    * @default 'primary'
    */
   color?: ProgressColor
@@ -106,8 +112,21 @@ export interface ProgressProps extends Omit<
 
 const INDETERMINATE_CIRCLE_RADIUS = 20
 
+function isGradientColor(color: ProgressColor): color is ProgressGradient {
+  return typeof color === 'object' && color !== null
+}
+
 function isSemanticColor(color: ProgressColor): color is ProgressSemanticColor {
-  return color in PROGRESS_BG_COLOR_CLASSES
+  return typeof color === 'string' && color in PROGRESS_BG_COLOR_CLASSES
+}
+
+function getSortedGradientStops(gradient: ProgressGradient): Array<[string, string]> {
+  return Object.entries(gradient).sort(([a], [b]) => Number.parseFloat(a) - Number.parseFloat(b))
+}
+
+function toLinearGradient(stops: Array<[string, string]>): string {
+  const formatted = stops.map(([offset, stopColor]) => `${stopColor} ${offset}`).join(', ')
+  return `linear-gradient(to right, ${formatted})`
 }
 
 export function Progress({
@@ -130,12 +149,15 @@ export function Progress({
   ref,
   ...rest
 }: ProgressProps): ReactNode {
+  const gradientId = useId()
   const styles = getProgressStyles(mode, indeterminate)
   const clampedValue = Math.min(max, Math.max(min, value))
   const range = max - min
   const percentage = range > 0 ? ((clampedValue - min) / range) * 100 : 0
   const rootValue = indeterminate ? null : clampedValue
-  const semantic = isSemanticColor(color)
+  const gradient = isGradientColor(color)
+  const gradientStops = gradient ? getSortedGradientStops(color) : []
+  const semantic = !gradient && isSemanticColor(color)
   const hasChildren = children !== undefined && children !== null && children !== false
   const showLabel = hasChildren || (label && !indeterminate)
   const labelContent = hasChildren ? children : `${Math.round(percentage)}%`
@@ -159,7 +181,11 @@ export function Progress({
       ...style,
     }
     const trackStyle: CSSProperties | undefined = trackColor ? { stroke: trackColor } : undefined
-    const indicatorStyle: CSSProperties | undefined = semantic ? undefined : { stroke: color }
+    const indicatorStyle: CSSProperties | undefined = gradient
+      ? { stroke: `url(#${gradientId})` }
+      : semantic
+        ? undefined
+        : { stroke: color }
 
     return (
       <BaseProgress.Root
@@ -181,6 +207,15 @@ export function Progress({
           style={{ transform: `rotate(${rotate}deg)` }}
           aria-hidden="true"
         >
+          {gradient && (
+            <defs>
+              <linearGradient id={gradientId} x1="100%" y1="0%" x2="0%" y2="0%">
+                {gradientStops.map(([offset, stopColor]) => (
+                  <stop key={offset} offset={offset} stopColor={stopColor} />
+                ))}
+              </linearGradient>
+            </defs>
+          )}
           {track && (
             <circle
               cx={center}
@@ -218,9 +253,11 @@ export function Progress({
     height: lineWidth,
     ...(track && trackColor ? { backgroundColor: trackColor } : undefined),
   }
-  const indicatorStyle: CSSProperties | undefined = semantic
-    ? undefined
-    : { backgroundColor: color }
+  const indicatorStyle: CSSProperties | undefined = gradient
+    ? { background: toLinearGradient(gradientStops) }
+    : semantic
+      ? undefined
+      : { backgroundColor: color }
   const indicatorColorClass = semantic ? PROGRESS_BG_COLOR_CLASSES[color] : undefined
 
   return (

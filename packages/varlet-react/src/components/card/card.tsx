@@ -1,4 +1,7 @@
-import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
+import { useEffect } from 'react'
+import type { CSSProperties, HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
+import { useControllableState } from '../../hooks/use-controllable-state'
+import { useHover } from '../../hooks/use-hover'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { formatElevation, toSizeUnit } from '../../utils/style'
@@ -6,6 +9,18 @@ import { getCardStyles } from './card.styles'
 import type { CardFit, CardLayout, CardVariant } from './card.styles'
 
 export type { CardFit, CardLayout, CardVariant }
+
+export interface CardHoverable {
+  /**
+   * Disables the hover overlay effect.
+   * @default false
+   */
+  disabled?: boolean
+  /**
+   * Custom CSS background color for the hover overlay layer.
+   */
+  color?: string
+}
 
 export interface CardClassNames {
   /**
@@ -36,6 +51,18 @@ export interface CardClassNames {
    * Custom class name for the flat extra footer slot.
    */
   extra?: string
+  /**
+   * Custom class name for the floating overlay container.
+   */
+  floatingOverlay?: string
+  /**
+   * Custom class name for the floating content region.
+   */
+  floatingContent?: string
+  /**
+   * Custom class name for the floating close button.
+   */
+  closeButton?: string
 }
 
 export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'className'> {
@@ -92,6 +119,33 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' 
    */
   ripple?: boolean
   /**
+   * Enables a hover overlay layer on the card surface, or configures `{ disabled, color }`.
+   * @default false
+   */
+  hoverable?: boolean | CardHoverable
+  /**
+   * Controlled floating fullscreen overlay state.
+   */
+  floating?: boolean
+  /**
+   * Initial floating state when uncontrolled.
+   * @default false
+   */
+  defaultFloating?: boolean
+  /**
+   * Callback fired when the floating state changes.
+   */
+  onFloatingChange?: (floating: boolean) => void
+  /**
+   * Transition duration in milliseconds for the floating overlay layer.
+   * @default 250
+   */
+  floatingDuration?: number
+  /**
+   * Additional content rendered inside the floating overlay layer when floating is active.
+   */
+  floatingContent?: ReactNode
+  /**
    * Elevation shadow level (`0`–`24`). Defaults to level `1` when `variant="elevated"`.
    */
   elevation?: boolean | number
@@ -146,6 +200,25 @@ export interface CardFooterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   ref?: Ref<HTMLDivElement>
 }
 
+function CloseIcon(): ReactNode {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  )
+}
+
 function CardHeader({ className, ref, children, ...rest }: CardHeaderProps): ReactNode {
   const styles = getCardStyles()
   return (
@@ -173,6 +246,22 @@ function CardFooter({ className, ref, children, ...rest }: CardFooterProps): Rea
   )
 }
 
+function normalizeHoverable(hoverable: boolean | CardHoverable): {
+  enabled: boolean
+  color?: string
+} {
+  if (typeof hoverable === 'object' && hoverable !== null) {
+    return {
+      enabled: !hoverable.disabled,
+      color: hoverable.color,
+    }
+  }
+  return {
+    enabled: hoverable,
+    color: undefined,
+  }
+}
+
 function CardFlat({
   variant = 'elevated',
   title,
@@ -186,6 +275,12 @@ function CardFlat({
   layout = 'column',
   extra,
   ripple = false,
+  hoverable = false,
+  floating,
+  defaultFloating = false,
+  onFloatingChange,
+  floatingDuration = 250,
+  floatingContent,
   elevation,
   children,
   className,
@@ -194,12 +289,38 @@ function CardFlat({
   ref,
   ...rest
 }: CardProps): ReactNode {
-  const rippleRef = useRipple({ disabled: !ripple })
+  const [isFloating, setIsFloating] = useControllableState<boolean>({
+    value: floating,
+    defaultValue: defaultFloating,
+    onChange: onFloatingChange,
+  })
+  const normalizedHoverable = normalizeHoverable(hoverable)
+  const { ref: hoverRef, isHovered } = useHover({
+    disabled: !normalizedHoverable.enabled,
+  })
+  const rippleRef = useRipple({ disabled: !ripple || isFloating })
+
+  useEffect(() => {
+    if (!isFloating || typeof document === 'undefined') {
+      return
+    }
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        setIsFloating(false)
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isFloating, setIsFloating])
+
   const styles = getCardStyles({
     variant,
     layout,
     fit,
     interactive: ripple || onClick !== undefined,
+    hoverable: normalizedHoverable.enabled,
   })
 
   const elevationClass =
@@ -211,6 +332,7 @@ function CardFlat({
 
   function setCardRef(node: HTMLDivElement | null): () => void {
     const cleanupRipple = rippleRef(node)
+    const cleanupHover = normalizedHoverable.enabled ? hoverRef(node) : undefined
     let cleanupUserRef: (() => void) | void
 
     if (typeof ref === 'function') {
@@ -221,12 +343,18 @@ function CardFlat({
 
     return () => {
       cleanupRipple()
+      cleanupHover?.()
       if (typeof cleanupUserRef === 'function') {
         cleanupUserRef()
       } else if (ref != null && typeof ref !== 'function') {
         ref.current = null
       }
     }
+  }
+
+  function handleCloseFloating(event: MouseEvent<HTMLButtonElement>): void {
+    event.stopPropagation()
+    setIsFloating(false)
   }
 
   const resolvedImageWidth = toSizeUnit(imageWidth)
@@ -244,6 +372,8 @@ function CardFlat({
   const hasDescription = description !== undefined && description !== null && description !== false
   const hasExtra = extra !== undefined && extra !== null && extra !== false
   const hasFlatMeta = hasTitle || hasSubtitle || hasDescription || hasExtra
+  const hasFloatingContent =
+    floatingContent !== undefined && floatingContent !== null && floatingContent !== false
 
   const flatContent = (
     <>
@@ -263,15 +393,8 @@ function CardFlat({
     </>
   )
 
-  return (
-    <div
-      {...rest}
-      ref={setCardRef}
-      onClick={onClick}
-      data-variant={variant}
-      data-layout={layout}
-      className={cn(styles.root, elevationClass, classNames?.root, className)}
-    >
+  const cardInner = (
+    <>
       {src !== undefined && (
         <img
           src={src}
@@ -284,6 +407,84 @@ function CardFlat({
         <div className={cn(styles.container, classNames?.container)}>{flatContent}</div>
       ) : (
         children
+      )}
+    </>
+  )
+
+  const showHoverOverlay = normalizedHoverable.enabled && !isFloating && isHovered
+  const hoverOverlayStyle: CSSProperties | undefined =
+    showHoverOverlay || normalizedHoverable.color !== undefined
+      ? {
+          ...(normalizedHoverable.color !== undefined
+            ? { backgroundColor: normalizedHoverable.color }
+            : undefined),
+          opacity: showHoverOverlay ? 0.08 : 0,
+        }
+      : undefined
+
+  const floatingOverlayStyle: CSSProperties = {
+    transitionDuration: `${floatingDuration}ms`,
+  }
+
+  return (
+    <div
+      {...rest}
+      ref={setCardRef}
+      onClick={onClick}
+      data-variant={variant}
+      data-layout={layout}
+      data-hoverable={normalizedHoverable.enabled ? '' : undefined}
+      data-hovered={showHoverOverlay ? '' : undefined}
+      data-floating={isFloating ? '' : undefined}
+      className={cn(styles.root, elevationClass, classNames?.root, className)}
+    >
+      {cardInner}
+      {normalizedHoverable.enabled && (
+        <div
+          aria-hidden="true"
+          data-card-hover-overlay=""
+          style={hoverOverlayStyle}
+          className={styles.hoverOverlay}
+        />
+      )}
+      {isFloating && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          data-floating=""
+          style={floatingOverlayStyle}
+          className={cn(styles.floatingOverlay, classNames?.floatingOverlay)}
+        >
+          {src !== undefined && (
+            <img
+              src={src}
+              alt={alt}
+              style={imageStyle}
+              className={cn(styles.image, classNames?.image)}
+            />
+          )}
+          <div className={cn(styles.container, classNames?.container)}>
+            {hasFlatMeta || src !== undefined ? flatContent : children}
+            {hasFloatingContent && (
+              <div
+                data-floating-content=""
+                style={{ transitionDuration: `${floatingDuration * 2}ms` }}
+                className={cn(styles.floatingContent, classNames?.floatingContent)}
+              >
+                {floatingContent}
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={handleCloseFloating}
+            style={{ transitionDuration: `${floatingDuration * 2}ms` }}
+            className={cn(styles.closeButton, classNames?.closeButton)}
+          >
+            <CloseIcon />
+          </button>
+        </div>
       )}
     </div>
   )

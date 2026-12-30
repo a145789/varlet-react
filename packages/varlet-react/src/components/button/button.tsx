@@ -46,6 +46,11 @@ export interface ButtonProps extends Omit<BaseButtonProps, 'className' | 'color'
    */
   shape?: ButtonShape
   /**
+   * Renders MD3 square/circular icon-container styling matching Vue Varlet.
+   * @default false
+   */
+  iconContainer?: boolean
+  /**
    * Whether the button stretches to fill its container width.
    * @default false
    */
@@ -267,6 +272,7 @@ export function Button({
   color,
   size,
   shape = 'pill',
+  iconContainer = false,
   block = false,
   loading = false,
   loadingType = 'circle',
@@ -366,6 +372,7 @@ export function Button({
       disabled={isDisabled}
       tabIndex={focusable ? tabIndex : -1}
       data-loading={isLoading ? '' : undefined}
+      data-icon-container={iconContainer ? '' : undefined}
       aria-busy={isLoading || undefined}
       style={mergedStyle}
       onClick={handleClick}
@@ -375,6 +382,7 @@ export function Button({
           color: resolvedColor,
           size: resolvedSize,
           shape,
+          iconContainer,
           block,
           loading: isLoading,
           disabled,

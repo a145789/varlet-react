@@ -1,6 +1,7 @@
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion'
-import { createContext, useContext } from 'react'
-import type { ReactNode, Ref } from 'react'
+import { createContext, useContext, useImperativeHandle, useRef } from 'react'
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react'
+import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
@@ -8,8 +9,35 @@ import { getCollapseStyles } from './collapse.styles'
 
 export type CollapseValue = string | number
 
+export interface CollapseToggleAllOptions {
+  /**
+   * Expands all items when `true`, collapses all items when `false`,
+   * or toggles each item's current expanded state when `'inverse'`.
+   */
+  expand: boolean | 'inverse'
+  /**
+   * Keeps disabled items in their current expanded state when `true`.
+   * @default false
+   */
+  skipDisabled?: boolean
+}
+
+export interface CollapseHandle {
+  /**
+   * Expands, collapses, or inverts all registered collapse items.
+   * No-op when `multiple` is `false` (single-item accordion mode).
+   */
+  toggleAll: (options: CollapseToggleAllOptions) => void
+}
+
+interface CollapseItemEntry {
+  disabled: boolean
+}
+
 interface CollapseRootContextValue {
   disabled: boolean
+  offset: boolean
+  registerItem: (value: CollapseValue, entry: CollapseItemEntry) => () => void
 }
 
 interface CollapseItemContextValue {
@@ -18,13 +46,18 @@ interface CollapseItemContextValue {
 
 const CollapseRootContext = createContext<CollapseRootContextValue>({
   disabled: false,
+  offset: true,
+  registerItem: () => () => {},
 })
 
 const CollapseItemContext = createContext<CollapseItemContextValue>({
   disabled: false,
 })
 
-export interface CollapseRootProps {
+export interface CollapseRootProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'defaultValue' | 'onChange' | 'className'
+> {
   /**
    * Controlled array of expanded item values.
    */
@@ -58,6 +91,15 @@ export interface CollapseRootProps {
    */
   divider?: boolean
   /**
+   * Adds MD3 vertical separation margin around expanded items matching Vue `collapseItem.less`.
+   * @default true
+   */
+  offset?: boolean
+  /**
+   * Imperative ref exposing `{ toggleAll }` without replacing the DOM `ref`.
+   */
+  actionsRef?: Ref<CollapseHandle>
+  /**
    * Custom class name merged via `tailwind-merge`.
    */
   className?: string
@@ -71,7 +113,7 @@ export interface CollapseRootProps {
   ref?: Ref<HTMLDivElement>
 }
 
-export interface CollapseItemProps {
+export interface CollapseItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /**
    * Unique value identifying this collapse item.
    */
@@ -95,7 +137,10 @@ export interface CollapseItemProps {
   ref?: Ref<HTMLDivElement>
 }
 
-export interface CollapseTriggerProps {
+export interface CollapseTriggerProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'className'
+> {
   /**
    * Optional leading icon rendered before the trigger label.
    */
@@ -119,7 +164,7 @@ export interface CollapseTriggerProps {
   ref?: Ref<HTMLButtonElement>
 }
 
-export interface CollapsePanelProps {
+export interface CollapsePanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /**
    * Keeps the panel mounted in the DOM while collapsed.
    * @default false
@@ -165,22 +210,71 @@ function CollapseRoot({
   disabled = false,
   elevation = true,
   divider = true,
+  offset = true,
+  actionsRef,
   className,
   children,
   ref,
+  ...rest
 }: CollapseRootProps): ReactNode {
-  const styles = getCollapseStyles({ divider })
+  const styles = getCollapseStyles({ divider, offset })
   const elevationClass = formatElevation(elevation, 1)
+  const itemsRef = useRef<Map<CollapseValue, CollapseItemEntry>>(new Map())
+
+  const [currentValue, setCurrentValue] = useControllableState<readonly CollapseValue[]>({
+    value,
+    defaultValue: defaultValue ?? [],
+    onChange: (next) => {
+      onValueChange?.([...next])
+    },
+  })
+
+  function registerItem(itemValue: CollapseValue, entry: CollapseItemEntry): () => void {
+    itemsRef.current.set(itemValue, entry)
+    return () => {
+      itemsRef.current.delete(itemValue)
+    }
+  }
+
+  function toggleAll(options: CollapseToggleAllOptions): void {
+    if (!multiple) {
+      return
+    }
+    const nextValues: CollapseValue[] = []
+    for (const [itemValue, entry] of itemsRef.current.entries()) {
+      const expanded = currentValue.includes(itemValue)
+      const isItemDisabled = disabled || entry.disabled
+      if (options.skipDisabled && isItemDisabled) {
+        if (expanded) {
+          nextValues.push(itemValue)
+        }
+        continue
+      }
+      if (options.expand === 'inverse') {
+        if (!expanded) {
+          nextValues.push(itemValue)
+        }
+      } else if (options.expand) {
+        nextValues.push(itemValue)
+      }
+    }
+    setCurrentValue(nextValues)
+  }
+
+  useImperativeHandle(actionsRef, () => ({
+    toggleAll,
+  }))
 
   return (
-    <CollapseRootContext value={{ disabled }}>
+    <CollapseRootContext value={{ disabled, offset, registerItem }}>
       <BaseAccordion.Root
+        {...rest}
         ref={ref}
-        value={value as CollapseValue[] | undefined}
-        defaultValue={defaultValue as CollapseValue[] | undefined}
-        onValueChange={onValueChange ? (nextValue) => onValueChange(nextValue) : undefined}
+        value={currentValue as CollapseValue[]}
+        onValueChange={(nextValue) => setCurrentValue(nextValue)}
         multiple={multiple}
         disabled={disabled}
+        data-offset={offset ? '' : undefined}
         className={cn(styles.root, elevationClass, className)}
       >
         {children}
@@ -195,15 +289,37 @@ function CollapseItem({
   className,
   children,
   ref,
+  ...rest
 }: CollapseItemProps): ReactNode {
   const rootContext = useContext(CollapseRootContext)
   const isDisabled = rootContext.disabled || disabled
-  const styles = getCollapseStyles()
+  const styles = getCollapseStyles({ offset: rootContext.offset })
+
+  function setItemRef(node: HTMLDivElement | null): () => void {
+    const unregister = node ? rootContext.registerItem(value, { disabled: isDisabled }) : undefined
+    let cleanupUserRef: (() => void) | void
+
+    if (typeof ref === 'function') {
+      cleanupUserRef = ref(node)
+    } else if (ref != null) {
+      ref.current = node
+    }
+
+    return () => {
+      unregister?.()
+      if (typeof cleanupUserRef === 'function') {
+        cleanupUserRef()
+      } else if (ref != null && typeof ref !== 'function') {
+        ref.current = null
+      }
+    }
+  }
 
   return (
     <CollapseItemContext value={{ disabled: isDisabled }}>
       <BaseAccordion.Item
-        ref={ref}
+        {...rest}
+        ref={setItemRef}
         value={value}
         disabled={disabled}
         className={cn(styles.item, className)}
@@ -220,6 +336,7 @@ function CollapseTrigger({
   className,
   children,
   ref,
+  ...rest
 }: CollapseTriggerProps): ReactNode {
   const itemContext = useContext(CollapseItemContext)
   const styles = getCollapseStyles()
@@ -249,6 +366,7 @@ function CollapseTrigger({
   return (
     <BaseAccordion.Header className={styles.header}>
       <BaseAccordion.Trigger
+        {...rest}
         ref={setTriggerRef}
         className={cn(styles.trigger, 'group/trigger', className)}
       >
@@ -275,11 +393,13 @@ function CollapsePanel({
   className,
   children,
   ref,
+  ...rest
 }: CollapsePanelProps): ReactNode {
   const styles = getCollapseStyles()
 
   return (
     <BaseAccordion.Panel
+      {...rest}
       ref={ref}
       keepMounted={keepMounted}
       className={cn(styles.panel, className)}

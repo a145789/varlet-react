@@ -108,4 +108,41 @@ describe('Progress', () => {
     const svg = screen.getByRole('progressbar').querySelector('svg') as SVGSVGElement
     expect(svg.style.transform).toBe('rotate(90deg)')
   })
+
+  it('supports gradient object color in linear and circle modes', () => {
+    const gradient = { '100%': '#6149f6', '0%': '#3fecff' }
+    const { rerender } = render(
+      <Progress value={70} color={gradient} classNames={{ indicator: 'grad-linear' }} />,
+    )
+
+    const indicator = document.querySelector('.grad-linear') as HTMLElement
+    expect(indicator.style.background).toContain('linear-gradient')
+    expect(indicator.style.background).toContain('0%')
+    expect(indicator.style.background).toContain('100%')
+
+    rerender(
+      <Progress
+        mode="circle"
+        value={70}
+        color={gradient}
+        classNames={{ indicator: 'grad-circle' }}
+      />,
+    )
+
+    const root = screen.getByRole('progressbar')
+    const linearGradient = root.querySelector('defs linearGradient') as SVGLinearGradientElement
+    expect(linearGradient).toBeInTheDocument()
+    const gradId = linearGradient.getAttribute('id')
+    expect(gradId).toBeTruthy()
+
+    const stops = linearGradient.querySelectorAll('stop')
+    expect(stops).toHaveLength(2)
+    expect(stops[0]).toHaveAttribute('offset', '0%')
+    expect(stops[0]).toHaveAttribute('stop-color', '#3fecff')
+    expect(stops[1]).toHaveAttribute('offset', '100%')
+    expect(stops[1]).toHaveAttribute('stop-color', '#6149f6')
+
+    const circleIndicator = root.querySelector('.grad-circle') as SVGCircleElement
+    expect(circleIndicator.style.stroke).toBe(`url(#${gradId})`)
+  })
 })

@@ -3,6 +3,7 @@ export type {
   FabClassNames,
   FabColor,
   FabDirection,
+  FabDrag,
   FabPosition,
   FabProps,
   FabTrigger,

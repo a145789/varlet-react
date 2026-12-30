@@ -87,4 +87,68 @@ describe('PullRefresh', () => {
     expect(onRefresh).not.toHaveBeenCalled()
     expect(root).toHaveAttribute('data-status', 'idle')
   })
+
+  it('respects custom target selector, element, and getter scrollTop', () => {
+    const scroller = document.createElement('div')
+    scroller.id = 'custom-scroller'
+    Object.defineProperty(scroller, 'scrollTop', { value: 50, configurable: true, writable: true })
+    document.body.appendChild(scroller)
+
+    try {
+      const { container, rerender } = render(
+        <PullRefresh target="#custom-scroller" headHeight={50}>
+          <div>Items</div>
+        </PullRefresh>,
+      )
+
+      const root = container.firstChild as HTMLDivElement
+      fireEvent.pointerDown(root, { pointerId: 1, clientY: 0, button: 0 })
+      fireEvent.pointerMove(root, { pointerId: 1, clientY: 120 })
+      expect(root).toHaveAttribute('data-status', 'idle')
+
+      Object.defineProperty(scroller, 'scrollTop', { value: 0, configurable: true, writable: true })
+      rerender(
+        <PullRefresh target={() => scroller} headHeight={50}>
+          <div>Items</div>
+        </PullRefresh>,
+      )
+      fireEvent.pointerDown(root, { pointerId: 2, clientY: 0, button: 0 })
+      fireEvent.pointerMove(root, { pointerId: 2, clientY: 40 })
+      expect(root).toHaveAttribute('data-status', 'pulling')
+      fireEvent.pointerUp(root, { pointerId: 2, clientY: 40 })
+
+      Object.defineProperty(scroller, 'scrollTop', {
+        value: 20,
+        configurable: true,
+        writable: true,
+      })
+      rerender(
+        <PullRefresh target={scroller} headHeight={50}>
+          <div>Items</div>
+        </PullRefresh>,
+      )
+      fireEvent.pointerDown(root, { pointerId: 3, clientY: 0, button: 0 })
+      fireEvent.pointerMove(root, { pointerId: 3, clientY: 120 })
+      expect(root).toHaveAttribute('data-status', 'idle')
+    } finally {
+      scroller.remove()
+    }
+  })
+
+  it('applies animationDuration to the track transition when releasing', () => {
+    const { container } = render(
+      <PullRefresh headHeight={50} animationDuration={450}>
+        <div>Items</div>
+      </PullRefresh>,
+    )
+
+    const root = container.firstChild as HTMLDivElement
+    const track = root.firstElementChild as HTMLDivElement
+
+    fireEvent.pointerDown(root, { pointerId: 1, clientY: 0, button: 0 })
+    fireEvent.pointerMove(root, { pointerId: 1, clientY: 30 })
+    fireEvent.pointerUp(root, { pointerId: 1, clientY: 30 })
+
+    expect(track.style.transitionDuration).toBe('450ms')
+  })
 })

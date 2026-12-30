@@ -1,9 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { Collapse } from './index'
-import type { CollapseValue } from './index'
+import type { CollapseHandle, CollapseValue } from './index'
 
 describe('Collapse', () => {
   it('toggles multiple panels by default in uncontrolled mode', () => {
@@ -157,5 +157,133 @@ describe('Collapse', () => {
     )
 
     expect(rootRef.current).toHaveClass('var-elevation-1', 'divide-y')
+  })
+
+  it('supports offset separation classes and defaults offset to true', () => {
+    const rootRef = createRef<HTMLDivElement>()
+    const itemRef = createRef<HTMLDivElement>()
+    const { rerender } = render(
+      <Collapse.Root ref={rootRef}>
+        <Collapse.Item ref={itemRef} value="a">
+          <Collapse.Trigger>Title</Collapse.Trigger>
+          <Collapse.Panel>Body</Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>,
+    )
+
+    expect(rootRef.current).toHaveAttribute('data-offset', '')
+    expect(itemRef.current?.className).toContain('mt-4')
+
+    rerender(
+      <Collapse.Root ref={rootRef} offset={false}>
+        <Collapse.Item ref={itemRef} value="a">
+          <Collapse.Trigger>Title</Collapse.Trigger>
+          <Collapse.Panel>Body</Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>,
+    )
+
+    expect(rootRef.current).not.toHaveAttribute('data-offset')
+    expect(itemRef.current?.className).not.toContain('mt-4')
+  })
+
+  it('exposes CollapseHandle toggleAll via actionsRef with expand/inverse/skipDisabled while preserving ref', () => {
+    const rootRef = createRef<HTMLDivElement>()
+    const actionsRef = createRef<CollapseHandle>()
+
+    render(
+      <Collapse.Root ref={rootRef} actionsRef={actionsRef} defaultValue={['one']}>
+        <Collapse.Item value="one">
+          <Collapse.Trigger>One</Collapse.Trigger>
+          <Collapse.Panel>Body One</Collapse.Panel>
+        </Collapse.Item>
+        <Collapse.Item value="two">
+          <Collapse.Trigger>Two</Collapse.Trigger>
+          <Collapse.Panel>Body Two</Collapse.Panel>
+        </Collapse.Item>
+        <Collapse.Item value="three" disabled>
+          <Collapse.Trigger>Three</Collapse.Trigger>
+          <Collapse.Panel>Body Three</Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>,
+    )
+
+    expect(rootRef.current).toBeInstanceOf(HTMLDivElement)
+
+    act(() => {
+      actionsRef.current?.toggleAll({ expand: true, skipDisabled: true })
+    })
+    expect(screen.getByRole('button', { name: 'One' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Two' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Three' })).toHaveAttribute('aria-expanded', 'false')
+
+    act(() => {
+      actionsRef.current?.toggleAll({ expand: 'inverse', skipDisabled: true })
+    })
+    expect(screen.getByRole('button', { name: 'One' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Two' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Three' })).toHaveAttribute('aria-expanded', 'false')
+
+    act(() => {
+      actionsRef.current?.toggleAll({ expand: true })
+    })
+    expect(screen.getByRole('button', { name: 'One' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Two' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Three' })).toHaveAttribute('aria-expanded', 'true')
+
+    act(() => {
+      actionsRef.current?.toggleAll({ expand: false, skipDisabled: true })
+    })
+    expect(screen.getByRole('button', { name: 'One' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Two' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Three' })).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('ignores toggleAll in single-item accordion mode', () => {
+    const actionsRef = createRef<CollapseHandle>()
+    const onValueChange = vi.fn()
+
+    render(
+      <Collapse.Root
+        multiple={false}
+        actionsRef={actionsRef}
+        defaultValue={['one']}
+        onValueChange={onValueChange}
+      >
+        <Collapse.Item value="one">
+          <Collapse.Trigger>One</Collapse.Trigger>
+          <Collapse.Panel>Body One</Collapse.Panel>
+        </Collapse.Item>
+        <Collapse.Item value="two">
+          <Collapse.Trigger>Two</Collapse.Trigger>
+          <Collapse.Panel>Body Two</Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>,
+    )
+
+    act(() => {
+      actionsRef.current?.toggleAll({ expand: true })
+    })
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('forwards HTMLAttributes ...rest to Root, Item, Trigger, and Panel', () => {
+    render(
+      <Collapse.Root data-testid="c-root" aria-label="FAQ">
+        <Collapse.Item value="a" data-testid="c-item" title="Item title">
+          <Collapse.Trigger data-testid="c-trigger" aria-describedby="desc">
+            Question
+          </Collapse.Trigger>
+          <Collapse.Panel keepMounted data-testid="c-panel" role="region">
+            Answer
+          </Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>,
+    )
+
+    expect(screen.getByTestId('c-root')).toHaveAttribute('aria-label', 'FAQ')
+    expect(screen.getByTestId('c-item')).toHaveAttribute('title', 'Item title')
+    expect(screen.getByTestId('c-trigger')).toHaveAttribute('aria-describedby', 'desc')
+    expect(screen.getByTestId('c-panel')).toHaveAttribute('role', 'region')
   })
 })

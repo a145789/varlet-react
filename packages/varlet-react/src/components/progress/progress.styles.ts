@@ -8,7 +8,8 @@ export type ProgressSemanticColor =
   | 'success'
   | 'warning'
   | 'danger'
-export type ProgressColor = ProgressSemanticColor | (string & {})
+export type ProgressGradient = Record<string, string>
+export type ProgressColor = ProgressSemanticColor | ProgressGradient | (string & {})
 
 export const PROGRESS_BG_COLOR_CLASSES: Record<ProgressSemanticColor, string> = {
   default: 'bg-on-surface-variant',

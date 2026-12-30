@@ -4,6 +4,7 @@ export type {
   SwipeHandle,
   SwipeIndicatorRenderProps,
   SwipeItemProps,
+  SwipeNavigation,
   SwipeProps,
   SwipeToOptions,
 } from './swipe'

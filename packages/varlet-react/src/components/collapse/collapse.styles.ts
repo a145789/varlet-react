@@ -35,14 +35,22 @@ const collapseTv = tv({
       },
       false: {},
     },
+    offset: {
+      true: {
+        item: '[&[data-open]:not(:first-child)]:mt-4 [[data-open]+&]:mt-4 [&[data-open]:not(:first-child)]:border-t-0 [[data-open]+&]:border-t-0',
+      },
+      false: {},
+    },
   },
   defaultVariants: {
     divider: true,
+    offset: true,
   },
 })
 
 export interface CollapseStyleOptions {
   divider?: boolean
+  offset?: boolean
 }
 
 export interface CollapseSlots {

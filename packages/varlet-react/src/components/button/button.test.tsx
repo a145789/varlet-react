@@ -257,4 +257,43 @@ describe('Button', () => {
     rerender(<Button>Focusable</Button>)
     expect(screen.getByRole('button', { name: 'Focusable' })).not.toHaveAttribute('tabindex', '-1')
   })
+
+  it('supports iconContainer styling matching Vue Varlet MD3 icon-container', () => {
+    const { rerender } = render(
+      <Button iconContainer color="primary" size="large" aria-label="Add">
+        +
+      </Button>,
+    )
+    const button = screen.getByRole('button', { name: 'Add' })
+    expect(button).toHaveAttribute('data-icon-container', '')
+    expect(button).toHaveClass(
+      'aspect-square',
+      'p-0',
+      'w-11',
+      'h-11',
+      'bg-primary-container',
+      'text-on-primary-container',
+    )
+
+    rerender(
+      <Button iconContainer color="danger" size="small" aria-label="Delete">
+        x
+      </Button>,
+    )
+    const dangerBtn = screen.getByRole('button', { name: 'Delete' })
+    expect(dangerBtn).toHaveClass('w-7', 'h-7', 'bg-danger-container', 'text-on-danger-container')
+
+    rerender(
+      <Button iconContainer color="default" aria-label="Default">
+        o
+      </Button>,
+    )
+    const defaultBtn = screen.getByRole('button', { name: 'Default' })
+    expect(defaultBtn).toHaveClass(
+      'w-9',
+      'h-9',
+      'bg-surface-container-high',
+      'text-on-surface-variant',
+    )
+  })
 })

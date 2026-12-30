@@ -6,6 +6,7 @@ export type {
   CardFit,
   CardFooterProps,
   CardHeaderProps,
+  CardHoverable,
   CardLayout,
   CardProps,
   CardVariant,

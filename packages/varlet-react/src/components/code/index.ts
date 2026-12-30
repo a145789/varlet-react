@@ -1,2 +1,8 @@
-export { Code } from './code'
-export type { CodeClassNames, CodeProps } from './code'
+export { Code, HighlighterProvider, useHighlighter } from './code'
+export type {
+  CodeClassNames,
+  CodeHighlighter,
+  CodeProps,
+  HighlighterContextValue,
+  HighlighterProviderProps,
+} from './code'

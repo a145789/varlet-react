@@ -122,4 +122,51 @@ describe('Swipe', () => {
     expect(onChange).toHaveBeenCalledWith(1)
     expect(screen.getByTestId('custom-ind')).toHaveTextContent('2/2')
   })
+
+  it('renders prev/next navigation arrow buttons when navigation is true and respects loop', () => {
+    const onChange = vi.fn()
+    render(
+      <Swipe navigation loop={false} onChange={onChange} classNames={{ navigation: 'custom-nav' }}>
+        <SwipeItem>Slide 1</SwipeItem>
+        <SwipeItem>Slide 2</SwipeItem>
+        <SwipeItem>Slide 3</SwipeItem>
+      </Swipe>,
+    )
+
+    const prevBtn = screen.getByRole('button', { name: 'Previous slide' })
+    const nextBtn = screen.getByRole('button', { name: 'Next slide' })
+
+    expect(prevBtn).toBeDisabled()
+    expect(nextBtn).not.toBeDisabled()
+    expect(prevBtn).toHaveClass('custom-nav')
+    expect(prevBtn).toHaveAttribute('data-navigation', 'always')
+    expect(prevBtn.querySelector('svg')).toBeInTheDocument()
+
+    fireEvent.click(nextBtn)
+    expect(onChange).toHaveBeenLastCalledWith(1)
+    expect(prevBtn).not.toBeDisabled()
+
+    fireEvent.click(nextBtn)
+    expect(onChange).toHaveBeenLastCalledWith(2)
+    expect(nextBtn).toBeDisabled()
+
+    fireEvent.click(prevBtn)
+    expect(onChange).toHaveBeenLastCalledWith(1)
+  })
+
+  it('applies hover-only visibility classes when navigation is hover', () => {
+    render(
+      <Swipe navigation="hover" indicator={false}>
+        <SwipeItem>Slide 1</SwipeItem>
+        <SwipeItem>Slide 2</SwipeItem>
+      </Swipe>,
+    )
+
+    const prevBtn = screen.getByRole('button', { name: 'Previous slide' })
+    const nextBtn = screen.getByRole('button', { name: 'Next slide' })
+
+    expect(prevBtn).toHaveAttribute('data-navigation', 'hover')
+    expect(prevBtn).toHaveClass('opacity-0', 'group-hover/swipe:opacity-100')
+    expect(nextBtn).toHaveAttribute('data-navigation', 'hover')
+  })
 })

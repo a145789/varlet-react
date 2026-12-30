@@ -20,17 +20,34 @@ const cardTv = tv({
       'break-words px-4 pt-8 first:pt-4 last:pb-4 text-sm leading-[22px] text-on-surface-variant',
     footer: 'flex items-center justify-end gap-2 px-4 pt-4 pb-4',
     extra: 'flex items-center justify-end gap-2 px-4 pt-8 pb-4',
+    hoverOverlay:
+      'pointer-events-none absolute inset-0 bg-on-surface opacity-0 transition-opacity duration-200',
+    floatingOverlay: [
+      'fixed inset-0 z-50 flex flex-col overflow-auto text-on-surface',
+      'transition-[opacity,background-color,color] ease-[cubic-bezier(0.45,0.19,0.06,0.89)]',
+      'starting:opacity-0',
+    ],
+    floatingContent: 'px-4 pb-20 pt-2 text-sm leading-[22px] text-on-surface-variant',
+    closeButton: [
+      'fixed right-4 bottom-4 z-[51] inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full',
+      'bg-[#212121] text-white var-elevation-6 outline-none',
+      'transition-[opacity,transform,scale] duration-200 hover:brightness-110 active:scale-95',
+      'focus-visible:ring-2 focus-visible:ring-primary/40',
+    ],
   },
   variants: {
     variant: {
       elevated: {
         root: 'bg-surface-container-low',
+        floatingOverlay: 'bg-surface-container-low',
       },
       filled: {
         root: 'bg-surface-container-highest',
+        floatingOverlay: 'bg-surface-container-highest',
       },
       outlined: {
         root: 'border border-outline bg-transparent',
+        floatingOverlay: 'bg-surface-container-low',
       },
     },
     layout: {
@@ -66,12 +83,19 @@ const cardTv = tv({
       },
       false: {},
     },
+    hoverable: {
+      true: {
+        root: 'cursor-pointer',
+      },
+      false: {},
+    },
   },
   defaultVariants: {
     variant: 'elevated',
     layout: 'column',
     fit: 'cover',
     interactive: false,
+    hoverable: false,
   },
 })
 
@@ -86,6 +110,10 @@ export interface CardSlots {
   description: string
   footer: string
   extra: string
+  hoverOverlay: string
+  floatingOverlay: string
+  floatingContent: string
+  closeButton: string
 }
 
 export interface CardStyleOptions {
@@ -93,6 +121,7 @@ export interface CardStyleOptions {
   layout?: CardLayout
   fit?: CardFit
   interactive?: boolean
+  hoverable?: boolean
 }
 
 export function getCardStyles(options: CardStyleOptions = {}): CardSlots {
@@ -108,5 +137,9 @@ export function getCardStyles(options: CardStyleOptions = {}): CardSlots {
     description: slots.description(),
     footer: slots.footer(),
     extra: slots.extra(),
+    hoverOverlay: slots.hoverOverlay(),
+    floatingOverlay: slots.floatingOverlay(),
+    floatingContent: slots.floatingContent(),
+    closeButton: slots.closeButton(),
   }
 }

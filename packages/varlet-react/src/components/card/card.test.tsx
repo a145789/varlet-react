@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { Card } from './index'
 
 describe('Card', () => {
@@ -119,5 +119,83 @@ describe('Card', () => {
     render(<Card ref={ref} title="Ref Card" />)
 
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
+  })
+
+  it('supports hoverable boolean and object config with custom color', () => {
+    const { container, rerender } = render(<Card hoverable title="Hover Card" />)
+    const root = container.firstElementChild as HTMLDivElement
+
+    expect(root).toHaveAttribute('data-hoverable', '')
+    const overlay = root.querySelector('[data-card-hover-overlay]') as HTMLElement
+    expect(overlay).toBeInTheDocument()
+
+    fireEvent.mouseEnter(root)
+    expect(root).toHaveAttribute('data-hovered', '')
+    expect(overlay.style.opacity).toBe('0.08')
+
+    fireEvent.mouseLeave(root)
+    expect(root).not.toHaveAttribute('data-hovered')
+
+    rerender(<Card hoverable={{ color: 'rgb(255, 0, 0)' }} title="Custom Hover" />)
+    const coloredOverlay = root.querySelector('[data-card-hover-overlay]') as HTMLElement
+    expect(coloredOverlay.style.backgroundColor).toBe('rgb(255, 0, 0)')
+
+    rerender(<Card hoverable={{ disabled: true }} title="Disabled Hover" />)
+    expect(root).not.toHaveAttribute('data-hoverable')
+    expect(root.querySelector('[data-card-hover-overlay]')).not.toBeInTheDocument()
+  })
+
+  it('supports floating overlay, floatingContent, floatingDuration, uncontrolled/controlled mode, and Escape close', () => {
+    const onFloatingChange = vi.fn()
+    const { container, rerender } = render(
+      <Card
+        title="Float Card"
+        defaultFloating={false}
+        onFloatingChange={onFloatingChange}
+        floatingDuration={400}
+        floatingContent={<div>Expanded details</div>}
+        classNames={{
+          floatingOverlay: 'custom-floating-overlay',
+          floatingContent: 'custom-floating-content',
+          closeButton: 'custom-close-btn',
+        }}
+      />,
+    )
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByText('Expanded details')).not.toBeInTheDocument()
+
+    rerender(
+      <Card
+        title="Float Card"
+        floating
+        onFloatingChange={onFloatingChange}
+        floatingDuration={400}
+        floatingContent={<div>Expanded details</div>}
+        classNames={{
+          floatingOverlay: 'custom-floating-overlay',
+          floatingContent: 'custom-floating-content',
+          closeButton: 'custom-close-btn',
+        }}
+      />,
+    )
+
+    const root = container.firstElementChild as HTMLDivElement
+    const dialog = screen.getByRole('dialog')
+    const content = dialog.querySelector('[data-floating-content]') as HTMLElement
+    const closeBtn = screen.getByRole('button', { name: 'Close' })
+
+    expect(root).toHaveAttribute('data-floating', '')
+    expect(dialog).toHaveClass('custom-floating-overlay')
+    expect(dialog.style.transitionDuration).toBe('400ms')
+    expect(content).toHaveClass('custom-floating-content')
+    expect(content).toHaveTextContent('Expanded details')
+    expect(closeBtn).toHaveClass('custom-close-btn')
+
+    fireEvent.click(closeBtn)
+    expect(onFloatingChange).toHaveBeenCalledWith(false)
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onFloatingChange).toHaveBeenCalledTimes(2)
   })
 })

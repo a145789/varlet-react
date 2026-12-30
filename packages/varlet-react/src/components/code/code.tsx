@@ -1,8 +1,60 @@
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { toSizeUnit } from '../../utils/style'
 import { getCodeStyles } from './code.styles'
+
+/**
+ * Function that converts raw source code into syntax-highlighted React nodes.
+ */
+export type CodeHighlighter = (code: string, language?: string, theme?: string) => ReactNode
+
+export interface HighlighterContextValue {
+  /**
+   * Syntax highlighter function provided by `<HighlighterProvider>`.
+   */
+  highlight?: CodeHighlighter
+  /**
+   * Default syntax theme name provided by `<HighlighterProvider>`.
+   */
+  theme?: string
+}
+
+export interface HighlighterProviderProps {
+  /**
+   * Custom highlighter function applied to descendant `<Code />` components.
+   */
+  highlight: CodeHighlighter
+  /**
+   * Default theme name passed to the highlighter when `<Code />` omits `theme`.
+   */
+  theme?: string
+  /**
+   * Descendant elements that inherit this highlighter configuration.
+   */
+  children?: ReactNode
+}
+
+const HighlighterContext = createContext<HighlighterContextValue>({})
+
+/**
+ * Zero-dependency context provider enabling consumers to plug in Shiki, Prism,
+ * Highlight.js, or any custom syntax highlighter without bundling it into `varlet-react`.
+ */
+export function HighlighterProvider({
+  highlight,
+  theme,
+  children,
+}: HighlighterProviderProps): ReactNode {
+  return <HighlighterContext value={{ highlight, theme }}>{children}</HighlighterContext>
+}
+
+/**
+ * Reads the nearest `<HighlighterProvider>` configuration.
+ */
+export function useHighlighter(): HighlighterContextValue {
+  return useContext(HighlighterContext)
+}
 
 export interface CodeClassNames {
   /**
@@ -48,6 +100,14 @@ export interface CodeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
    * Optional language label shown as a badge in the header.
    */
   language?: string
+  /**
+   * Optional syntax highlighting theme name passed to `highlight` (overrides `<HighlighterProvider>` theme).
+   */
+  theme?: string
+  /**
+   * Custom syntax highlighter function (overrides `<HighlighterProvider>` highlighter).
+   */
+  highlight?: CodeHighlighter
   /**
    * Displays line numbers along the left edge.
    * @default false
@@ -156,11 +216,13 @@ async function copyText(text: string): Promise<boolean> {
 
 /**
  * MD3 code block display featuring an optional language badge, line numbers,
- * word wrapping, max-height scrolling, and clipboard copy button.
+ * word wrapping, max-height scrolling, clipboard copy button, and pluggable syntax highlighting.
  */
 export function Code({
   code: codeProp,
   language,
+  theme,
+  highlight,
   showLineNumbers = false,
   copyable = true,
   maxHeight,
@@ -175,6 +237,7 @@ export function Code({
   ref,
   ...rest
 }: CodeProps): ReactNode {
+  const highlighterContext = useHighlighter()
   const [copied, setCopied] = useState<boolean>(false)
   const resetTimerRef = useRef<number | null>(null)
 
@@ -192,6 +255,12 @@ export function Code({
   const showHeader = Boolean(language) || copyable || Boolean(headerExtra)
   const bodyStyle: CSSProperties | undefined =
     maxHeight !== undefined ? { maxHeight: toSizeUnit(maxHeight) } : undefined
+
+  const resolvedHighlight = highlight ?? highlighterContext.highlight
+  const resolvedTheme = theme ?? highlighterContext.theme
+  const renderedCode: ReactNode = resolvedHighlight
+    ? resolvedHighlight(displayCode, language, resolvedTheme)
+    : displayCode
 
   const styles = getCodeStyles(wordWrap, copied)
 
@@ -212,7 +281,13 @@ export function Code({
   }
 
   return (
-    <div {...rest} ref={ref} style={style} className={cn(styles.root, classNames?.root, className)}>
+    <div
+      {...rest}
+      ref={ref}
+      style={style}
+      data-code-theme={resolvedTheme}
+      className={cn(styles.root, classNames?.root, className)}
+    >
       {showHeader && (
         <div className={cn(styles.header, classNames?.header)}>
           {language && (
@@ -247,7 +322,7 @@ export function Code({
               ))}
             </span>
           )}
-          <code className={cn(styles.code, classNames?.code)}>{displayCode}</code>
+          <code className={cn(styles.code, classNames?.code)}>{renderedCode}</code>
         </pre>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { Code } from './index'
+import { Code, HighlighterProvider, useHighlighter } from './index'
 
 describe('Code', () => {
   afterEach(() => {
@@ -51,5 +51,42 @@ describe('Code', () => {
     expect(codeEl.className).toContain('whitespace-pre-wrap')
     expect(codeEl.parentElement!.parentElement).toHaveStyle({ maxHeight: '120px' })
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('supports HighlighterProvider, useHighlighter, and per-Code highlight/theme overrides', () => {
+    const providerHighlight = vi.fn((source: string, lang?: string, theme?: string) => (
+      <span data-testid="provider-hl" data-lang={lang} data-theme-name={theme}>
+        {source.toUpperCase()}
+      </span>
+    ))
+    const localHighlight = vi.fn((source: string, lang?: string, theme?: string) => (
+      <span data-testid="local-hl" data-lang={lang} data-theme-name={theme}>
+        {`[${source}]`}
+      </span>
+    ))
+
+    function ContextReader() {
+      const ctx = useHighlighter()
+      return <span data-testid="ctx-theme">{ctx.theme}</span>
+    }
+
+    const { container } = render(
+      <HighlighterProvider highlight={providerHighlight} theme="github-dark">
+        <ContextReader />
+        <Code language="ts" code="const x = 1" />
+        <Code language="js" theme="github-light" highlight={localHighlight} code="let y = 2" />
+      </HighlighterProvider>,
+    )
+
+    expect(screen.getByTestId('ctx-theme')).toHaveTextContent('github-dark')
+    expect(providerHighlight).toHaveBeenCalledWith('const x = 1', 'ts', 'github-dark')
+    expect(screen.getByTestId('provider-hl')).toHaveTextContent('CONST X = 1')
+
+    expect(localHighlight).toHaveBeenCalledWith('let y = 2', 'js', 'github-light')
+    expect(screen.getByTestId('local-hl')).toHaveTextContent('[let y = 2]')
+
+    const codeRoots = container.querySelectorAll('[data-code-theme]')
+    expect(codeRoots[0]).toHaveAttribute('data-code-theme', 'github-dark')
+    expect(codeRoots[1]).toHaveAttribute('data-code-theme', 'github-light')
   })
 })

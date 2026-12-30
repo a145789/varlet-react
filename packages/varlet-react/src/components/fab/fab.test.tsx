@@ -148,4 +148,74 @@ describe('Fab', () => {
     expect(onClick).not.toHaveBeenCalled()
     expect(onOpenChange).not.toHaveBeenCalled()
   })
+
+  it('controls visibility separately from open state via visible prop', () => {
+    const { container, rerender } = render(
+      <Fab open visible={false}>
+        <button type="button">Action</button>
+      </Fab>,
+    )
+
+    const root = container.firstElementChild as HTMLElement
+    expect(root).toHaveAttribute('data-hidden', '')
+    expect(root).toHaveAttribute('data-open', '')
+    expect(root).toHaveAttribute('aria-hidden', 'true')
+    expect(root).toHaveClass('pointer-events-none', 'scale-0', 'opacity-0')
+
+    rerender(
+      <Fab open visible>
+        <button type="button">Action</button>
+      </Fab>,
+    )
+
+    expect(root).not.toHaveAttribute('data-hidden')
+    expect(root).toHaveAttribute('data-open', '')
+    expect(root).not.toHaveAttribute('aria-hidden')
+  })
+
+  it('supports custom top, bottom, left, right, zIndex offsets and ...rest forwarding', () => {
+    const { container } = render(
+      <Fab
+        id="my-fab"
+        data-testid="custom-fab"
+        aria-label="Quick actions"
+        top={24}
+        right="3rem"
+        zIndex={120}
+      />,
+    )
+
+    const root = container.firstElementChild as HTMLElement
+    expect(root).toHaveAttribute('id', 'my-fab')
+    expect(root).toHaveAttribute('data-testid', 'custom-fab')
+    expect(root).toHaveAttribute('aria-label', 'Quick actions')
+    expect(root.style.top).toBe('24px')
+    expect(root.style.right).toBe('3rem')
+    expect(root.style.zIndex).toBe('120')
+    expect(root).not.toHaveClass('bottom-4', 'right-4')
+  })
+
+  it('supports drag boolean and object config wrapping Drag', () => {
+    const ref = createRef<HTMLDivElement>()
+    const { container, rerender } = render(
+      <Fab ref={ref} drag fixed={false} data-testid="drag-fab" />,
+    )
+
+    let root = container.firstElementChild as HTMLElement
+    expect(root).toHaveAttribute('data-draggable', '')
+    expect(root).toHaveAttribute('data-testid', 'drag-fab')
+    expect(root).toHaveAttribute('data-direction', 'xy')
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
+
+    rerender(
+      <Fab
+        ref={ref}
+        drag={{ direction: 'x', attraction: 'x', boundary: { left: 8, right: 8 } }}
+        fixed={false}
+      />,
+    )
+    root = container.firstElementChild as HTMLElement
+    expect(root).toHaveAttribute('data-direction', 'x')
+    expect(root).toHaveAttribute('data-attraction', 'x')
+  })
 })
