@@ -20,7 +20,7 @@ const fabTv = tv({
     actions: [
       'pointer-events-none absolute z-10 flex items-center justify-center gap-3',
       'opacity-0 scale-90 transition-[opacity,scale,translate,transform] duration-[300ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
-      'data-[open]:pointer-events-auto data-[open]:opacity-100 data-[open]:scale-100 data-[open]:translate-x-0 data-[open]:translate-y-0',
+      'data-[open]:pointer-events-auto data-[open]:opacity-100 data-[open]:scale-100',
       '[&>button]:min-h-10 [&>button]:min-w-10 [&>button]:rounded-[12px]',
       '[&>*]:opacity-0 [&>*]:scale-75 [&>*]:transition-[opacity,scale,translate,transform] [&>*]:duration-[250ms] [&>*]:ease-[cubic-bezier(0.4,0,0.2,1)]',
       'data-[open]:[&>*]:opacity-100 data-[open]:[&>*]:scale-100',
@@ -73,16 +73,20 @@ const fabTv = tv({
     },
     direction: {
       top: {
-        actions: 'bottom-full left-1/2 -translate-x-1/2 translate-y-10 flex-col-reverse pb-2.5',
+        actions:
+          'bottom-full left-1/2 -translate-x-1/2 translate-y-10 data-[open]:translate-y-0 flex-col-reverse pb-2.5',
       },
       bottom: {
-        actions: 'top-full left-1/2 -translate-x-1/2 -translate-y-10 flex-col pt-2.5',
+        actions:
+          'top-full left-1/2 -translate-x-1/2 -translate-y-10 data-[open]:translate-y-0 flex-col pt-2.5',
       },
       left: {
-        actions: 'right-full top-1/2 -translate-y-1/2 translate-x-10 flex-row-reverse pr-2.5',
+        actions:
+          'right-full top-1/2 -translate-y-1/2 translate-x-10 data-[open]:translate-x-0 flex-row-reverse pr-2.5',
       },
       right: {
-        actions: 'left-full top-1/2 -translate-y-1/2 -translate-x-10 flex-row pl-2.5',
+        actions:
+          'left-full top-1/2 -translate-y-1/2 -translate-x-10 data-[open]:translate-x-0 flex-row pl-2.5',
       },
     },
   },

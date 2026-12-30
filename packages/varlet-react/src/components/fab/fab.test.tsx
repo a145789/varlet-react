@@ -109,6 +109,26 @@ describe('Fab', () => {
     expect(actions).toHaveClass('flex-row', 'left-full', 'custom-actions')
   })
 
+  it('preserves cross-axis centering transforms per direction when expanded', () => {
+    const { container, rerender } = render(
+      <Fab open fixed={false} direction="top">
+        <button type="button">Action</button>
+      </Fab>,
+    )
+    let actions = container.firstElementChild?.lastElementChild
+    expect(actions).toHaveClass('-translate-x-1/2', 'data-[open]:translate-y-0')
+    expect(actions).not.toHaveClass('data-[open]:translate-x-0')
+
+    rerender(
+      <Fab open fixed={false} direction="right">
+        <button type="button">Action</button>
+      </Fab>,
+    )
+    actions = container.firstElementChild?.lastElementChild
+    expect(actions).toHaveClass('-translate-y-1/2', 'data-[open]:translate-x-0')
+    expect(actions).not.toHaveClass('data-[open]:translate-y-0')
+  })
+
   it('disables interactions and removes elevation shadow when disabled', () => {
     const onClick = vi.fn()
     const onOpenChange = vi.fn()

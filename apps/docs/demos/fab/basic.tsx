@@ -186,7 +186,7 @@ export default function FabBasicDemo(): ReactNode {
         </div>
       </div>
 
-      <div className="relative h-64 w-full rounded-xl border border-outline/20 bg-surface-container-low p-4">
+      <div className="relative h-80 w-full rounded-xl border border-outline/20 bg-surface-container-low p-4">
         <p className="demo-status text-center">
           {t.lastAction}: {lastAction || t.none}
         </p>

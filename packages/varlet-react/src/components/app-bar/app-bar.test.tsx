@@ -26,9 +26,14 @@ describe('AppBar', () => {
     rerender(<AppBar title="Custom" color="rgb(10, 20, 30)" textColor="rgb(240, 240, 240)" />)
     header = screen.getByRole('banner')
     expect(header).toHaveStyle({
-      backgroundColor: 'rgb(10, 20, 30)',
+      background: 'rgb(10, 20, 30)',
       color: 'rgb(240, 240, 240)',
     })
+
+    const gradient = 'linear-gradient(135deg, rgb(102, 126, 234) 0%, rgb(118, 75, 162) 100%)'
+    rerender(<AppBar title="Gradient" color={gradient} />)
+    header = screen.getByRole('banner')
+    expect(header.style.background).toBe(gradient)
   })
 
   it('renders centered title, left/right slots, and extension children', () => {

@@ -77,4 +77,16 @@ describe('Pagination', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
     expect(onCurrentChange).toHaveBeenCalledWith(2)
   })
+
+  it('attaches ripple wave on enabled buttons only', () => {
+    render(<Pagination total={50} defaultCurrent={1} />)
+    const enabledBtn = screen.getByRole('button', { name: 'Page 2' })
+    const disabledBtn = screen.getByRole('button', { name: 'Previous page' })
+
+    fireEvent.pointerDown(enabledBtn)
+    expect(enabledBtn.querySelector('.var-ripple-wave')).toBeInTheDocument()
+
+    fireEvent.pointerDown(disabledBtn)
+    expect(disabledBtn.querySelector('.var-ripple-wave')).not.toBeInTheDocument()
+  })
 })

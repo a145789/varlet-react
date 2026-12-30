@@ -8,7 +8,7 @@ const treeMenuTv = tv({
     item: [
       'relative flex items-center w-full min-h-[40px] pr-3 py-2 rounded-full',
       'bg-transparent border-0 outline-none cursor-pointer text-left text-sm',
-      'text-on-surface transition-[background-color,color] duration-150',
+      'text-on-surface transition-[background-color,color] duration-[250ms] ease-[var(--cubic-bezier)]',
       'hover:bg-on-surface/8 focus-visible:bg-on-surface/10',
       'disabled:text-text-disabled disabled:hover:bg-transparent disabled:cursor-not-allowed',
     ],
@@ -16,9 +16,10 @@ const treeMenuTv = tv({
     label: 'flex-1 truncate font-medium',
     arrow: [
       'inline-flex items-center justify-center shrink-0 w-5 h-5 ml-2 text-on-surface-variant',
-      'transition-[transform] duration-200 ease-out',
+      'transition-[color,rotate,transform] duration-[250ms] ease-[var(--cubic-bezier)]',
     ],
-    collapseOuter: 'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
+    collapseOuter:
+      'grid transition-[grid-template-rows,opacity] duration-[250ms] ease-[var(--cubic-bezier)]',
     collapseInner: 'overflow-hidden',
     children: 'flex flex-col gap-0.5 pt-0.5',
   },

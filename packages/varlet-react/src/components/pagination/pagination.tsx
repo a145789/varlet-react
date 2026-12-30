@@ -1,6 +1,14 @@
 import { useState } from 'react'
-import type { ChangeEvent, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from 'react'
+import type {
+  ButtonHTMLAttributes,
+  ChangeEvent,
+  HTMLAttributes,
+  KeyboardEvent,
+  ReactNode,
+  Ref,
+} from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
+import { useRipple } from '../../hooks/use-ripple'
 import { useLocale } from '../../provider/varlet-provider'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
@@ -196,6 +204,19 @@ function ChevronRightIcon(): ReactNode {
   )
 }
 
+function PaginationButton({
+  disabled,
+  children,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement>): ReactNode {
+  const rippleRef = useRipple({ disabled })
+  return (
+    <button {...props} ref={rippleRef} type="button" disabled={disabled}>
+      {children}
+    </button>
+  )
+}
+
 /**
  * Navigation control for splitting large datasets into pages, with full pager,
  * compact mobile `simple` mode, size changer, quick jumper, and locale labels.
@@ -311,15 +332,14 @@ export function Pagination({
 
       {simple ? (
         <div className={styles.simple}>
-          <button
-            type="button"
+          <PaginationButton
             aria-label="Previous page"
             disabled={disabled || current <= 1}
             onClick={() => goToPage(current - 1)}
             className={cn(styles.item, classNames?.item)}
           >
             <ChevronLeftIcon />
-          </button>
+          </PaginationButton>
           <input
             type="text"
             inputMode="numeric"
@@ -337,28 +357,26 @@ export function Pagination({
             className={styles.simpleInput}
           />
           <span className={styles.simpleDivider}>/ {totalPages}</span>
-          <button
-            type="button"
+          <PaginationButton
             aria-label="Next page"
             disabled={disabled || current >= totalPages}
             onClick={() => goToPage(current + 1)}
             className={cn(styles.item, classNames?.item)}
           >
             <ChevronRightIcon />
-          </button>
+          </PaginationButton>
         </div>
       ) : (
         <ul className={styles.list}>
           <li>
-            <button
-              type="button"
+            <PaginationButton
               aria-label="Previous page"
               disabled={disabled || current <= 1}
               onClick={() => goToPage(current - 1)}
               className={cn(styles.item, classNames?.item)}
             >
               <ChevronLeftIcon />
-            </button>
+            </PaginationButton>
           </li>
 
           {tokens.map((token) => {
@@ -372,8 +390,7 @@ export function Pagination({
             const isActive = token === current
             return (
               <li key={token}>
-                <button
-                  type="button"
+                <PaginationButton
                   disabled={disabled}
                   aria-current={isActive ? 'page' : undefined}
                   aria-label={`Page ${token}`}
@@ -387,21 +404,20 @@ export function Pagination({
                   )}
                 >
                   {token}
-                </button>
+                </PaginationButton>
               </li>
             )
           })}
 
           <li>
-            <button
-              type="button"
+            <PaginationButton
               aria-label="Next page"
               disabled={disabled || current >= totalPages}
               onClick={() => goToPage(current + 1)}
               className={cn(styles.item, classNames?.item)}
             >
               <ChevronRightIcon />
-            </button>
+            </PaginationButton>
           </li>
         </ul>
       )}

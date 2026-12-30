@@ -143,7 +143,7 @@ export function AppBar({
 
   const mergedStyle: CSSProperties = {
     ...style,
-    ...(colorVariant === 'custom' ? { backgroundColor: color } : undefined),
+    ...(colorVariant === 'custom' ? { background: color } : undefined),
     ...(textColor !== undefined ? { color: textColor } : undefined),
     ...(zIndex !== undefined ? { zIndex } : undefined),
   }
