@@ -34,7 +34,7 @@ const progressTv = tv({
     root: 'relative text-sm',
     track: '',
     indicator: '',
-    label: 'text-on-surface-variant leading-none tabular-nums',
+    label: 'text-[var(--progress-label-color)] leading-none tabular-nums',
     svg: '',
   },
   variants: {

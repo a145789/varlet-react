@@ -25,7 +25,12 @@ describe('ActionSheet', () => {
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: enUS.dialogCancelButtonText })).toBeInTheDocument()
+    const cancelButton = screen.getByRole('button', { name: enUS.dialogCancelButtonText })
+    expect(cancelButton).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit' })).toHaveClass(
+      'text-[var(--action-sheet-action-item-color)]',
+    )
+    expect(cancelButton).toHaveClass('text-[var(--action-sheet-action-item-color)]')
   })
 
   it('uses zh-CN locale defaults and hides title when title={null}', () => {

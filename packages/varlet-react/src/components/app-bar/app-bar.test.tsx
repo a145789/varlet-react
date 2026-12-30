@@ -8,7 +8,11 @@ describe('AppBar', () => {
     render(<AppBar title="Home" />)
 
     const header = screen.getByRole('banner')
-    expect(header).toHaveClass('bg-primary', 'text-on-primary', 'var-elevation-2')
+    expect(header).toHaveClass(
+      'bg-[var(--app-bar-color)]',
+      'text-[var(--app-bar-text-color)]',
+      'var-elevation-2',
+    )
     expect(header).toHaveAttribute('data-title-position', 'left')
     expect(screen.getByText('Home')).toHaveClass('text-left')
   })

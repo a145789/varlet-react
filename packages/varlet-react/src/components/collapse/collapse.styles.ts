@@ -2,12 +2,12 @@ import { tv } from 'tailwind-variants'
 
 const collapseTv = tv({
   slots: {
-    root: 'w-full overflow-hidden rounded-none bg-surface-container-low text-on-surface transition-[background-color] duration-[250ms]',
+    root: 'w-full overflow-hidden rounded-none bg-surface-container-low text-[var(--collapse-text-color)] transition-[background-color] duration-[250ms]',
     item: 'group transition-[margin-top,background-color] duration-[250ms]',
     header: 'm-0',
     trigger: [
       'relative flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden',
-      'px-3 py-2.5 text-left text-base font-normal text-on-surface',
+      'px-3 py-2.5 text-left text-base font-normal text-[var(--collapse-text-color)]',
       'transition-[color,background-color] duration-[250ms] ease-[var(--cubic-bezier)] select-none outline-none',
       'hover:bg-on-surface/[0.06]',
       'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40',
@@ -21,7 +21,7 @@ const collapseTv = tv({
       'group-data-[open]/trigger:-rotate-180 data-[panel-open]:-rotate-180',
     ],
     panel: [
-      'h-[var(--accordion-panel-height)] overflow-hidden text-sm text-on-surface-variant',
+      'h-[var(--accordion-panel-height)] overflow-hidden text-sm text-[var(--collapse-text-color)]',
       'opacity-100 transition-[height,opacity] duration-[250ms] ease-[var(--cubic-bezier)]',
       'data-[starting-style]:h-0 data-[starting-style]:opacity-0',
       'data-[ending-style]:h-0 data-[ending-style]:opacity-0',

@@ -328,12 +328,7 @@ export function Step({
           <div
             aria-hidden="true"
             style={beforeLineStyle}
-            className={cn(
-              styles.line,
-              isBeforeLineActive && 'bg-primary',
-              isFirst && 'invisible',
-              classNames?.line,
-            )}
+            className={cn(styles.line, isFirst && 'invisible', classNames?.line)}
           />
           <div style={tagStyle} className={cn(styles.tag, classNames?.tag)}>
             {renderIcon()}
@@ -341,12 +336,7 @@ export function Step({
           <div
             aria-hidden="true"
             style={afterLineStyle}
-            className={cn(
-              styles.line,
-              isAfterLineActive && 'bg-primary',
-              isLast && 'invisible',
-              classNames?.line,
-            )}
+            className={cn(styles.line, isLast && 'invisible', classNames?.line)}
           />
         </div>
       ) : (
@@ -358,7 +348,7 @@ export function Step({
             <div
               aria-hidden="true"
               style={afterLineStyle}
-              className={cn(styles.line, isAfterLineActive && 'bg-primary', classNames?.line)}
+              className={cn(styles.line, classNames?.line)}
             />
           )}
         </div>

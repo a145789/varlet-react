@@ -12,7 +12,7 @@ const linkTv = tv({
   ],
   variants: {
     color: {
-      default: 'text-on-surface-variant hover:text-on-surface',
+      default: 'text-[var(--link-default-color)]',
       primary: 'text-primary',
       info: 'text-info',
       success: 'text-success',

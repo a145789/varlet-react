@@ -11,7 +11,7 @@ describe('Avatar', () => {
 
     expect(img).toHaveAttribute('src', 'https://example.com/u.png')
     expect(img).toHaveClass('object-cover')
-    expect(root).toHaveClass('w-12', 'h-12', 'rounded-full')
+    expect(root).toHaveClass('w-12', 'h-12', 'rounded-full', 'text-[var(--avatar-text-color)]')
   })
 
   it('supports preset sizes, custom numeric size, square shape, fit, border, and color', () => {

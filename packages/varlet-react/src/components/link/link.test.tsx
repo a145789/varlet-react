@@ -38,6 +38,18 @@ describe('Link', () => {
     expect(screen.getByTestId('end')).toBeInTheDocument()
   })
 
+  it('uses the MD3 default link color token', () => {
+    render(
+      <Link href="/default" color="default">
+        Default
+      </Link>,
+    )
+
+    expect(screen.getByRole('link', { name: 'Default' })).toHaveClass(
+      'text-[var(--link-default-color)]',
+    )
+  })
+
   it('sets safe target and rel attributes when external is true', () => {
     render(
       <Link href="https://varletjs.org" external underline="none">

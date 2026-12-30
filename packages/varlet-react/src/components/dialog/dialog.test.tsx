@@ -130,7 +130,10 @@ describe('Dialog', () => {
 
     const popup = screen.getByRole('dialog')
     expect(popup).toHaveClass('custom-popup')
-    expect(screen.getByText('Styled')).toHaveClass('custom-title')
+    expect(screen.getByText('Styled')).toHaveClass(
+      'custom-title',
+      'text-[var(--dialog-title-color)]',
+    )
     expect(screen.getByText('Body')).toHaveClass('custom-message')
     expect(screen.getByRole('button', { name: 'Close' }).querySelector('svg')).toBeInTheDocument()
   })

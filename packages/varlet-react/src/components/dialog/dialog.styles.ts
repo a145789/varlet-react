@@ -23,7 +23,7 @@ const dialogTv = tv({
       'text-on-surface-variant hover:bg-on-surface/8 transition-colors cursor-pointer',
       'outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
     ],
-    title: 'px-6 pt-6 text-[20px] font-normal leading-7 text-on-surface',
+    title: 'px-6 pt-6 text-[20px] font-normal leading-7 text-[var(--dialog-title-color)]',
     message: 'px-6 pt-4 pb-6 text-md leading-6 text-on-surface-variant',
     actions: 'flex items-center justify-end gap-2 px-6 pb-6',
   },

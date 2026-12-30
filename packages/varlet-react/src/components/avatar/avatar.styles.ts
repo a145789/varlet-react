@@ -7,7 +7,7 @@ export type AvatarFit = 'fill' | 'contain' | 'cover' | 'none' | 'scale-down'
 const avatarTv = tv({
   base: [
     'relative inline-flex items-center justify-center overflow-hidden shrink-0 select-none',
-    'bg-primary text-on-primary font-medium leading-none',
+    'bg-primary text-[var(--avatar-text-color)] font-medium leading-none',
     'transition-[background-color,color,border-color,scale,transform] duration-[200ms] ease-[var(--cubic-bezier)]',
   ],
   variants: {

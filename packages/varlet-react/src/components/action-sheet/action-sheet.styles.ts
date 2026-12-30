@@ -11,7 +11,7 @@ const actionSheetTv = tv({
     list: 'flex flex-col',
     action: [
       'relative flex w-full items-center gap-5 px-[18px] h-12 text-left text-md',
-      'text-on-surface bg-transparent border-0 outline-none cursor-pointer',
+      'text-[var(--action-sheet-action-item-color)] bg-transparent border-0 outline-none cursor-pointer',
       'transition-colors hover:bg-on-surface/8',
       'focus-visible:bg-on-surface/12',
       'disabled:text-text-disabled disabled:cursor-not-allowed disabled:hover:bg-transparent',
@@ -21,7 +21,7 @@ const actionSheetTv = tv({
     cancelDivider: 'h-2 bg-surface-container-low',
     cancelButton: [
       'relative flex w-full items-center justify-center h-12 px-[18px] text-md font-medium',
-      'text-on-surface bg-transparent border-0 outline-none cursor-pointer',
+      'text-[var(--action-sheet-action-item-color)] bg-transparent border-0 outline-none cursor-pointer',
       'transition-colors hover:bg-on-surface/8',
       'focus-visible:bg-on-surface/12',
     ],

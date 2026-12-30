@@ -33,7 +33,10 @@ describe('Tooltip', () => {
       </Tooltip>,
     )
 
-    expect(screen.getByText('Default tip')).toHaveClass('bg-inverse-surface', 'text-surface')
+    expect(screen.getByText('Default tip')).toHaveClass(
+      'bg-inverse-surface',
+      'text-[var(--tooltip-default-text-color)]',
+    )
 
     rerender(
       <Tooltip content="Danger tip" color="danger" open>

@@ -28,7 +28,7 @@ const appBarTv = tv({
         root: 'bg-surface-container text-on-surface',
       },
       primary: {
-        root: 'bg-primary text-on-primary',
+        root: 'bg-[var(--app-bar-color)] text-[var(--app-bar-text-color)]',
       },
       surface: {
         root: 'bg-surface text-on-surface',

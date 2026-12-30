@@ -40,6 +40,7 @@ describe('Select', () => {
     })
 
     const bananaOption = screen.getByRole('option', { name: 'Banana' })
+    expect(bananaOption).toHaveClass('text-[var(--option-text-color)]')
     expect(bananaOption.querySelector('svg')).not.toBeInTheDocument()
     await user.click(bananaOption)
 
@@ -107,6 +108,9 @@ describe('Select', () => {
     const trigger = screen.getByRole('combobox')
     expect(trigger.querySelector('button')).toBeNull()
     expect(trigger.querySelectorAll('.custom-chip')).toHaveLength(2)
+    expect(trigger.querySelectorAll('.custom-chip')[0]).toHaveClass(
+      'bg-[var(--select-chip-background-color)]',
+    )
 
     const removeApple = screen.getByRole('button', { name: 'Remove Apple' })
     await user.click(removeApple)

@@ -68,7 +68,7 @@ const bottomNavigationTv = tv({
     },
     active: {
       true: {
-        item: 'text-primary',
+        item: 'text-primary bg-[var(--bottom-navigation-item-active-background-color)]',
       },
       false: {
         iconContainer: 'bg-transparent',
@@ -81,7 +81,7 @@ const bottomNavigationTv = tv({
       active: true,
       class: {
         item: 'text-on-surface',
-        iconContainer: 'bg-primary-container text-on-primary-container',
+        iconContainer: 'bg-info-container text-on-info-container',
       },
     },
     {

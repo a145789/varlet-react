@@ -158,6 +158,12 @@ describe('Collapse', () => {
 
     expect(rootRef.current).toHaveClass('var-elevation-1', 'divide-y', 'rounded-none')
     expect(rootRef.current).not.toHaveClass('rounded-xl')
+    expect(rootRef.current).toHaveClass('text-[var(--collapse-text-color)]')
+    const trigger = screen.getByRole('button', { name: 'Title' })
+    expect(trigger).toHaveClass('text-[var(--collapse-text-color)]')
+    fireEvent.click(trigger)
+    const panel = screen.getByText('Body').parentElement
+    expect(panel).toHaveClass('text-[var(--collapse-text-color)]')
   })
 
   it('supports offset separation classes and defaults offset to true', () => {

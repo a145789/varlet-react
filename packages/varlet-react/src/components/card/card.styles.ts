@@ -13,7 +13,7 @@ const cardTv = tv({
     image: 'block shrink-0 transition-[width,height] duration-[250ms]',
     container: 'flex min-w-0 flex-1 flex-col',
     header: 'flex flex-col gap-1 px-4 pt-4 last:pb-4',
-    title: 'break-words text-base font-medium leading-[22px] text-on-surface',
+    title: 'break-words text-base font-medium leading-[22px] text-[var(--card-title-color)]',
     subtitle: 'break-words text-sm leading-[22px] text-on-surface-variant',
     body: 'px-4 pt-4 last:pb-4 text-sm leading-[22px] text-on-surface-variant',
     description:
@@ -30,7 +30,7 @@ const cardTv = tv({
     floatingContent: 'px-4 pb-20 pt-2 text-sm leading-[22px] text-on-surface-variant',
     closeButton: [
       'fixed right-4 bottom-4 z-[51] inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full',
-      'bg-[#212121] text-white var-elevation-6 outline-none',
+      'bg-primary-container text-on-primary-container var-elevation-6 outline-none',
       'transition-[opacity,transform,scale] duration-200 hover:brightness-110 active:scale-95',
       'focus-visible:ring-2 focus-visible:ring-primary/40',
     ],
@@ -38,8 +38,8 @@ const cardTv = tv({
   variants: {
     variant: {
       elevated: {
-        root: 'bg-surface-container-low',
-        floatingOverlay: 'bg-surface-container-low',
+        root: 'bg-[var(--card-surface-low-background)]',
+        floatingOverlay: 'bg-[var(--card-surface-low-background)]',
       },
       filled: {
         root: 'bg-surface-container-highest',
@@ -47,7 +47,7 @@ const cardTv = tv({
       },
       outlined: {
         root: 'border border-outline bg-transparent',
-        floatingOverlay: 'bg-surface-container-low',
+        floatingOverlay: 'bg-[var(--card-surface-low-background)]',
       },
     },
     layout: {

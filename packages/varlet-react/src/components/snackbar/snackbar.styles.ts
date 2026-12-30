@@ -23,12 +23,12 @@ const snackbarTv = tv({
   },
   variants: {
     type: {
-      default: { root: 'bg-inverse-surface text-surface' },
+      default: { root: 'bg-inverse-surface text-[var(--snackbar-color)]' },
       info: { root: 'bg-info text-on-info' },
       success: { root: 'bg-success text-on-success' },
       warning: { root: 'bg-warning text-on-warning' },
       danger: { root: 'bg-danger text-on-danger' },
-      loading: { root: 'bg-inverse-surface text-surface' },
+      loading: { root: 'bg-inverse-surface text-[var(--snackbar-color)]' },
     },
     position: {
       top: {

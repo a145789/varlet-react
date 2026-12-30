@@ -52,14 +52,18 @@ describe('Skeleton', () => {
 
     const card = root.firstChild as HTMLElement
     expect(card).toHaveStyle({ height: '200px' })
+    expect(card).toHaveClass('bg-[var(--skeleton-card-background-color)]')
 
     const article = root.children[1] as HTMLElement
     const avatar = article.firstChild as HTMLElement
     expect(avatar).toHaveStyle({ width: '48px', height: '48px' })
+    expect(avatar).toHaveClass('bg-[var(--skeleton-avatar-background-color)]')
 
     const section = article.children[1] as HTMLElement
     expect(section.children).toHaveLength(3)
     expect(section.children[0]).toHaveStyle({ width: '60%' })
+    expect(section.children[0]).toHaveClass('bg-[var(--skeleton-title-background-color)]')
+    expect(section.children[1]).toHaveClass('bg-[var(--skeleton-title-background-color)]')
     expect(section.children[1]).toHaveStyle({ width: '90%' })
     expect(section.children[2]).toHaveStyle({ width: '120px' })
   })
@@ -71,6 +75,7 @@ describe('Skeleton', () => {
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toHaveAttribute('data-fullscreen', '')
     expect(ref.current).toHaveClass('fixed', 'inset-0', 'var-skeleton-shimmer')
+    expect(ref.current).toHaveClass('bg-[var(--skeleton-title-background-color)]')
     expect(ref.current).toHaveStyle({ zIndex: '100' })
   })
 

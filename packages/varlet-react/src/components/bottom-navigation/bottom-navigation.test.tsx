@@ -28,8 +28,8 @@ describe('BottomNavigation', () => {
     expect(homeBtn).toHaveAttribute('data-active', '')
     expect(homeBtn).toHaveAttribute('aria-current', 'page')
     expect(homeBtn.querySelector('[data-active]')).toHaveClass(
-      'bg-primary-container',
-      'text-on-primary-container',
+      'bg-info-container',
+      'text-on-info-container',
     )
     expect(searchBtn).not.toHaveAttribute('data-active')
 
@@ -57,8 +57,11 @@ describe('BottomNavigation', () => {
     const homeBtn = screen.getByRole('button', { name: /Home/ })
     expect(nav).not.toHaveAttribute('data-variant')
     expect(nav).toHaveClass('min-h-[50px]')
-    expect(homeBtn).toHaveClass('text-primary')
-    expect(homeBtn.querySelector('[data-active]')).not.toHaveClass('bg-primary-container')
+    expect(homeBtn).toHaveClass(
+      'text-primary',
+      'bg-[var(--bottom-navigation-item-active-background-color)]',
+    )
+    expect(homeBtn.querySelector('[data-active]')).not.toHaveClass('bg-info-container')
   })
 
   it('supports animated prop and disables transitions when animated is false', () => {

@@ -60,7 +60,7 @@ const buttonTv = tv({
       variant: 'filled',
       color: 'default',
       disabled: false,
-      class: 'bg-surface-container-high text-primary hover:brightness-95',
+      class: 'bg-[var(--button-default-filled-color)] text-primary hover:brightness-95',
     },
     {
       variant: 'filled',
@@ -98,7 +98,7 @@ const buttonTv = tv({
       variant: 'tonal',
       color: 'default',
       disabled: false,
-      class: 'bg-surface-container-high text-on-surface-variant hover:brightness-95',
+      class: 'bg-[var(--button-default-filled-color)] text-on-surface-variant hover:brightness-95',
     },
     {
       variant: 'tonal',
@@ -212,7 +212,7 @@ const buttonTv = tv({
       variant: 'elevated',
       color: 'default',
       disabled: false,
-      class: 'bg-surface-container-low text-primary hover:brightness-95',
+      class: 'bg-[var(--button-default-color)] text-primary hover:brightness-95',
     },
     {
       variant: 'elevated',
@@ -290,7 +290,7 @@ const buttonTv = tv({
       variant: 'filled',
       color: 'default',
       disabled: false,
-      class: 'bg-surface-container-high text-on-surface-variant hover:brightness-95',
+      class: 'bg-[var(--button-default-filled-color)] text-on-surface-variant hover:brightness-95',
     },
     {
       iconContainer: true,

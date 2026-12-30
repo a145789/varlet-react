@@ -13,11 +13,11 @@ const stepsTv = tv({
       'text-xs font-medium leading-none',
       'transition-[background-color,border-color,color,scale,transform] duration-300 ease-[var(--cubic-bezier)]',
     ],
-    line: 'bg-outline-variant transition-[background-color] duration-300 ease-[var(--cubic-bezier)]',
+    line: 'bg-[var(--step-line-background)] transition-[background-color] duration-300 ease-[var(--cubic-bezier)]',
     content: 'flex flex-col',
     title:
       'text-sm font-normal leading-snug transition-[color] duration-300 ease-[var(--cubic-bezier)]',
-    description: 'mt-0.5 text-xs leading-relaxed text-on-surface-variant',
+    description: 'mt-0.5 text-xs leading-relaxed text-[var(--step-content-color)]',
   },
   variants: {
     direction: {
@@ -39,15 +39,15 @@ const stepsTv = tv({
     status: {
       wait: {
         tag: 'bg-surface-container-highest text-on-surface-variant border border-outline',
-        title: 'text-on-surface-variant',
+        title: 'text-[var(--step-content-color)]',
       },
       process: {
         tag: 'bg-primary text-on-primary',
-        title: 'text-primary font-medium',
+        title: 'text-[var(--step-content-active-color)] font-medium',
       },
       finish: {
         tag: 'bg-primary text-on-primary',
-        title: 'text-on-surface',
+        title: 'text-[var(--step-content-active-color)]',
       },
       error: {
         tag: 'bg-danger text-on-danger',

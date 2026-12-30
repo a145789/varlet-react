@@ -21,6 +21,7 @@ describe('Snackbar', () => {
     expect(node).toHaveTextContent('Saved successfully')
     expect(node).toHaveAttribute('data-type', 'default')
     expect(node).toHaveAttribute('data-position', 'bottom')
+    expect(node).toHaveClass('bg-inverse-surface', 'text-[var(--snackbar-color)]')
   })
 
   it('uses alert role for danger type and renders inline SVG icons for semantic types', () => {

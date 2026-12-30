@@ -11,7 +11,12 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: 'Submit' })
 
     expect(button).toBeInTheDocument()
-    expect(button).toHaveClass('bg-surface-container-high', 'text-primary', 'h-9', 'rounded-full')
+    expect(button).toHaveClass(
+      'bg-[var(--button-default-filled-color)]',
+      'text-primary',
+      'h-9',
+      'rounded-full',
+    )
   })
 
   it('supports orthogonal variant, color, size, shape, and block props', () => {
@@ -49,7 +54,18 @@ describe('Button', () => {
         Default Elevated
       </Button>,
     )
-    expect(button).toHaveClass('bg-surface-container-low', 'text-primary', 'var-elevation-2')
+    expect(button).toHaveClass(
+      'bg-[var(--button-default-color)]',
+      'text-primary',
+      'var-elevation-2',
+    )
+
+    rerender(
+      <Button variant="tonal" color="default">
+        Default Tonal
+      </Button>,
+    )
+    expect(button).toHaveClass('bg-[var(--button-default-filled-color)]', 'text-on-surface-variant')
 
     rerender(
       <Button variant="elevated" color="warning" shape="fab">
@@ -295,7 +311,7 @@ describe('Button', () => {
     expect(defaultBtn).toHaveClass(
       'w-9',
       'h-9',
-      'bg-surface-container-high',
+      'bg-[var(--button-default-filled-color)]',
       'text-on-surface-variant',
     )
   })
