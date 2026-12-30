@@ -18,7 +18,10 @@ describe('SegmentedButtons', () => {
 
     const dayBtn = screen.getByRole('button', { name: 'Day' })
     const weekBtn = screen.getByRole('button', { name: 'Week' })
+    const group = dayBtn.parentElement
 
+    expect(group).toHaveClass('w-fit', 'max-w-full')
+    expect(dayBtn).toHaveClass('border-[var(--segmented-buttons-border-color)]')
     expect(dayBtn).toHaveAttribute('aria-pressed', 'true')
     expect(weekBtn).toHaveAttribute('aria-pressed', 'false')
 

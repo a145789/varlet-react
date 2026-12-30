@@ -7,7 +7,7 @@ export type ChipSize = 'mini' | 'small' | 'normal' | 'large'
 const chipTv = tv({
   slots: {
     root: [
-      'relative inline-flex items-center justify-center shrink-0 overflow-hidden align-middle',
+      'relative inline-flex w-fit items-center justify-center shrink-0 overflow-hidden align-middle',
       'font-medium leading-none whitespace-nowrap select-none',
       'transition-[background-color,color,border-color,border-radius,opacity,filter] duration-[250ms] ease-[var(--cubic-bezier)]',
     ],
@@ -80,7 +80,7 @@ const chipTv = tv({
     {
       variant: 'filled',
       color: 'default',
-      class: { root: 'bg-surface-container-high text-on-surface' },
+      class: { root: 'bg-surface-container-high text-[var(--chip-default-text-color)]' },
     },
     { variant: 'filled', color: 'primary', class: { root: 'bg-primary text-on-primary' } },
     { variant: 'filled', color: 'info', class: { root: 'bg-info text-on-info' } },
@@ -92,7 +92,7 @@ const chipTv = tv({
     {
       variant: 'tonal',
       color: 'default',
-      class: { root: 'bg-surface-container-highest text-on-surface-variant' },
+      class: { root: 'bg-surface-container-highest text-[var(--chip-default-text-color)]' },
     },
     {
       variant: 'tonal',
@@ -124,7 +124,7 @@ const chipTv = tv({
     {
       variant: 'outlined',
       color: 'default',
-      class: { root: 'border-outline text-on-surface-variant' },
+      class: { root: 'border-outline text-[var(--chip-default-text-color)]' },
     },
     { variant: 'outlined', color: 'primary', class: { root: 'border-primary text-primary' } },
     { variant: 'outlined', color: 'info', class: { root: 'border-info text-info' } },

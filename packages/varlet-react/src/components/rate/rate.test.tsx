@@ -10,6 +10,7 @@ describe('Rate', () => {
     const slider = screen.getByRole('slider', { name: 'Rate' })
     const items = slider.querySelectorAll('[data-state]')
     expect(items).toHaveLength(5)
+    expect(slider).toHaveClass('w-fit')
 
     fireEvent.click(items[2])
     expect(onValueChange).toHaveBeenLastCalledWith(3)

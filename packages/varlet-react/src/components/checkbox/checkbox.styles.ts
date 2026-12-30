@@ -7,7 +7,7 @@ export type CheckboxGroupDirection = 'horizontal' | 'vertical'
 const checkboxTv = tv({
   slots: {
     root: [
-      'inline-flex cursor-pointer items-center gap-2.5 select-none',
+      'inline-flex w-fit cursor-pointer items-center gap-2.5 select-none',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     control: [

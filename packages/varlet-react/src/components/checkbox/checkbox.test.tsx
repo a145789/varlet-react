@@ -12,6 +12,7 @@ describe('Checkbox', () => {
     const checkbox = screen.getByRole('checkbox', { name: 'Accept terms' })
     expect(checkbox).toHaveAttribute('aria-checked', 'false')
     expect(checkbox.querySelector('svg')).not.toBeInTheDocument()
+    expect(checkbox.parentElement).toHaveClass('w-fit')
 
     fireEvent.click(checkbox)
     expect(checkbox).toHaveAttribute('aria-checked', 'true')

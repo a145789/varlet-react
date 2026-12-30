@@ -13,6 +13,17 @@ describe('Badge', () => {
     expect(content).not.toHaveClass('absolute')
   })
 
+  it('uses MD3 default tokens and fits its content width', () => {
+    render(<Badge color="default" value={7} />)
+    const content = screen.getByText('7')
+
+    expect(content).toHaveClass(
+      'bg-[var(--badge-default-color)]',
+      'text-[var(--badge-default-text-color)]',
+    )
+    expect(content.parentElement).toHaveClass('w-fit')
+  })
+
   it('truncates numeric values greater than maxValue', () => {
     const { rerender } = render(<Badge value={100} />)
     expect(screen.getByText('99+')).toBeInTheDocument()

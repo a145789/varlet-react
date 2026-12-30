@@ -11,7 +11,7 @@ export type SegmentedButtonsSize = 'small' | 'normal' | 'large'
 export type SegmentedButtonsDirection = 'horizontal' | 'vertical'
 
 const segmentedGroupTv = tv({
-  base: 'inline-flex overflow-hidden',
+  base: 'inline-flex w-fit max-w-full overflow-hidden',
   variants: {
     direction: {
       horizontal: 'flex-row items-stretch',
@@ -26,7 +26,7 @@ const segmentedGroupTv = tv({
 const segmentedButtonTv = tv({
   slots: {
     button: [
-      'group relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 overflow-hidden border border-outline bg-transparent font-medium text-on-surface outline-none',
+      'group relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 overflow-hidden border border-[var(--segmented-buttons-border-color)] bg-transparent font-medium text-on-surface outline-none',
       'transition-[background-color,color,border-color] duration-200 ease-[var(--cubic-bezier)]',
       'hover:bg-on-surface/[var(--opacity-hover)]',
       'focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary',

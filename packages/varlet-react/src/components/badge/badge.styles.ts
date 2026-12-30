@@ -5,7 +5,7 @@ export type BadgePosition = 'right-top' | 'right-bottom' | 'left-top' | 'left-bo
 
 const badgeTv = tv({
   slots: {
-    root: 'relative inline-flex items-center align-middle',
+    root: 'relative inline-flex w-fit items-center align-middle',
     content: [
       'inline-flex items-center justify-center shrink-0',
       'rounded-full font-medium leading-none text-center whitespace-nowrap',
@@ -17,7 +17,7 @@ const badgeTv = tv({
   variants: {
     color: {
       default: {
-        content: 'bg-surface-container-highest text-on-surface',
+        content: 'bg-[var(--badge-default-color)] text-[var(--badge-default-text-color)]',
       },
       primary: {
         content: 'bg-primary text-on-primary',

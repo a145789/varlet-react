@@ -16,7 +16,7 @@ export const LOADING_SEMANTIC_COLOR_CLASSES: Record<LoadingSemanticColor, string
 
 const loadingTv = tv({
   slots: {
-    root: 'inline-flex flex-col items-center justify-center',
+    root: 'inline-flex w-fit flex-col items-center justify-center',
     wrapper: 'relative',
     content: 'relative transition-opacity duration-300 opacity-100',
     contentActive: 'opacity-[0.38]',

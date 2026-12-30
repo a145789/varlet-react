@@ -9,7 +9,13 @@ describe('Chip', () => {
     const chip = screen.getByText('Tag')
 
     expect(chip.tagName).toBe('SPAN')
-    expect(chip).toHaveClass('bg-surface-container-high', 'text-on-surface', 'h-8', 'rounded-full')
+    expect(chip).toHaveClass(
+      'bg-surface-container-high',
+      'text-[var(--chip-default-text-color)]',
+      'h-8',
+      'rounded-full',
+      'w-fit',
+    )
   })
 
   it('supports variant, color, size, round, and block props', () => {
@@ -20,6 +26,7 @@ describe('Chip', () => {
     )
     const chip = screen.getByText('Primary')
     expect(chip).toHaveClass('bg-primary', 'text-on-primary', 'h-10', 'w-full', 'flex')
+    expect(chip).not.toHaveClass('w-fit')
 
     rerender(
       <Chip variant="tonal" color="danger" size="small" round={false}>

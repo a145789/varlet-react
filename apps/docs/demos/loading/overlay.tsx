@@ -29,7 +29,7 @@ export default function LoadingOverlayDemo(): ReactNode {
       <div>
         <Button onClick={() => setLoading((prev) => !prev)}>{loading ? t.close : t.open}</Button>
       </div>
-      <Loading description="LOADING" loading={loading}>
+      <Loading className="w-fit" description="LOADING" loading={loading}>
         <Card title={t.cardTitle} description={t.cardDesc} />
       </Loading>
     </section>

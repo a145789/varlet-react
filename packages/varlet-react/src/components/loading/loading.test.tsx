@@ -9,7 +9,7 @@ describe('Loading', () => {
 
     const status = screen.getByRole('status')
     expect(status).toHaveAttribute('aria-live', 'polite')
-    expect(status).toHaveClass('text-primary')
+    expect(status).toHaveClass('text-primary', 'w-fit')
     const circleWrap = status.querySelector('.var-loading-circle')
     expect(circleWrap).toBeInTheDocument()
     const svg = status.querySelector('svg')

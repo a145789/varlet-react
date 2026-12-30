@@ -5,7 +5,7 @@ export type RateSemanticColor = 'default' | 'primary' | 'info' | 'success' | 'wa
 const rateTv = tv({
   slots: {
     root: [
-      'inline-flex items-center outline-none',
+      'inline-flex w-fit items-center outline-none',
       'focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
