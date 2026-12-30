@@ -655,7 +655,7 @@ function SortIcon({
         <svg
           className={cn(
             'h-2.5 w-2.5 -mb-0.5',
-            order === 'asc' ? 'text-primary' : 'text-on-surface-variant/45',
+            order === 'asc' ? 'text-primary' : 'text-[var(--data-table-sort-trigger-color)]',
           )}
           viewBox="0 0 12 8"
           fill="currentColor"
@@ -665,7 +665,7 @@ function SortIcon({
         <svg
           className={cn(
             'h-2.5 w-2.5 -mt-0.5',
-            order === 'desc' ? 'text-primary' : 'text-on-surface-variant/45',
+            order === 'desc' ? 'text-primary' : 'text-[var(--data-table-sort-trigger-color)]',
           )}
           viewBox="0 0 12 8"
           fill="currentColor"
@@ -1200,9 +1200,13 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
   const stickyHeaderBg = plain
     ? 'bg-surface'
     : surface === 'low'
-      ? 'bg-surface-container-low'
+      ? 'bg-[var(--data-table-surface-low-background)]'
       : 'bg-surface-container'
-  const stickyBodyBg = plain ? 'bg-surface' : 'bg-surface-container-low'
+  const stickyBodyBg = plain
+    ? 'bg-surface'
+    : surface === 'low'
+      ? 'bg-[var(--data-table-surface-low-background)]'
+      : 'bg-surface-container-low'
   const customPaginationNode =
     !isBuiltInPagination && pagination !== undefined && pagination !== null && pagination !== false
       ? pagination
@@ -1334,8 +1338,10 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
                         isExpand && styles.expandCell,
                         (leftOffset !== undefined || rightOffset !== undefined) &&
                           cn('sticky z-[15]', stickyHeaderBg),
-                        isLastLeft && 'shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]',
-                        isFirstRight && 'shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)]',
+                        isLastLeft &&
+                          'shadow-[2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
+                        isFirstRight &&
+                          'shadow-[-2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
                       )}
                     >
                       {isSelection ? (
@@ -1576,8 +1582,10 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
                               isExpand && styles.expandCell,
                               (leftOffset !== undefined || rightOffset !== undefined) &&
                                 cn('sticky z-[5]', stickyBodyBg),
-                              isLastLeft && 'shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]',
-                              isFirstRight && 'shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)]',
+                              isLastLeft &&
+                                'shadow-[2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
+                              isFirstRight &&
+                                'shadow-[-2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
                               resolvedCellProps?.className,
                               classNames?.cell,
                             )}
@@ -1667,7 +1675,7 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
             current={normalizedPage}
             size={safePageSize}
             total={paginationTotal}
-            simple={paginationConfig?.simple}
+            simple={paginationConfig?.simple ?? false}
             elevation={paginationConfig?.elevation ?? false}
             disabled={loading || paginationConfig?.disabled === true}
             showSizeChanger={paginationConfig?.showSizeChanger}

@@ -32,23 +32,23 @@ const switchTv = tv({
     variant: {
       classic: {
         track: [
-          'opacity-60 border border-[var(--switch-classic-track-border)] bg-[var(--switch-classic-track-bg)]',
+          'opacity-60 border border-[var(--switch-classic-track-border)] bg-[var(--switch-track-background)]',
           'data-[checked]:border-transparent',
         ],
         ripple: '[transform:translate3d(0,0,0)]',
         thumb: [
-          'border border-[var(--switch-classic-handle-border)] bg-[var(--switch-classic-handle-bg)]',
+          'border border-[var(--switch-classic-handle-border)] bg-[var(--switch-handle-background)]',
           'data-[checked]:border-transparent',
         ],
       },
       md3: {
         track: [
-          'absolute inset-0 h-full w-full border-2 border-outline bg-surface-container-highest',
+          'absolute inset-0 h-full w-full border-2 border-[var(--switch-variant-track-border-color)] bg-surface-container-highest',
           'data-[checked]:border-transparent',
         ],
         ripple: '[transform:translate3d(0,0,0)]',
         thumb: [
-          'bg-outline text-on-primary [transform:scale(0.6667)]',
+          'bg-[var(--switch-variant-handle-background)] text-on-primary [transform:scale(0.6667)]',
           'data-[checked]:[transform:scale(1)]',
           'group-active/switch:group-not-data-[disabled]/switch:group-not-data-[readonly]/switch:[transform:scale(1.167)]',
         ],

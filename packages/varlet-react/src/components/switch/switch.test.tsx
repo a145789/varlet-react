@@ -229,11 +229,24 @@ describe('Switch', () => {
     const thumb = ripple.firstElementChild as HTMLElement
 
     for (const el of [track, thumb]) {
-      expect(el.className).not.toContain('[.dark_&]:bg-[#727272]')
-      expect(el.className).not.toContain("[[data-theme='dark']_&]:bg-[#727272]")
+      expect(el.className).not.toContain('.dark_&')
+      expect(el.className).not.toContain('data-theme=dark')
+      expect(el.className).not.toContain('#727272')
       expect(el).toHaveClass('data-[checked]:bg-primary')
     }
-    expect(track).toHaveClass('bg-[var(--switch-classic-track-bg)]')
-    expect(thumb).toHaveClass('bg-[var(--switch-classic-handle-bg)]')
+    expect(track).toHaveClass('bg-[var(--switch-track-background)]')
+    expect(thumb).toHaveClass('bg-[var(--switch-handle-background)]')
+  })
+
+  it('uses mapped MD3 variant tokens for the md3 track border and thumb', () => {
+    render(<Switch aria-label="MD3 tokens" variant="md3" />)
+
+    const control = screen.getByRole('switch', { name: 'MD3 tokens' })
+    const track = control.querySelector('span[aria-hidden="true"]') as HTMLElement
+    const ripple = control.querySelectorAll(':scope > span')[1] as HTMLElement
+    const thumb = ripple.firstElementChild as HTMLElement
+
+    expect(track).toHaveClass('border-[var(--switch-variant-track-border-color)]')
+    expect(thumb).toHaveClass('bg-[var(--switch-variant-handle-background)]')
   })
 })

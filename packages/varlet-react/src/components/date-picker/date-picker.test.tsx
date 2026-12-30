@@ -262,4 +262,47 @@ describe('DatePicker', () => {
     fireEvent.click(root)
     expect(onClick).toHaveBeenCalledTimes(1)
   })
+
+  it('disables elevation shadow by default and enables it when requested', () => {
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <DatePicker data-testid="dp-elevation" />
+      </VarletProvider>,
+    )
+
+    const root = screen.getByTestId('dp-elevation')
+    expect(root).not.toHaveClass('var-elevation-2')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <DatePicker data-testid="dp-elevation" elevation />
+      </VarletProvider>,
+    )
+    expect(screen.getByTestId('dp-elevation')).toHaveClass('var-elevation-2')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <DatePicker data-testid="dp-elevation" elevation={6} />
+      </VarletProvider>,
+    )
+    expect(screen.getByTestId('dp-elevation')).toHaveClass('var-elevation-6')
+  })
+
+  it('applies mapped date-picker color tokens to title, weekdays, and day cells', () => {
+    render(
+      <VarletProvider locale={enUS}>
+        <DatePicker value="2025-05-10" onValueChange={() => {}} data-testid="dp-tokens" />
+      </VarletProvider>,
+    )
+
+    const root = screen.getByTestId('dp-tokens')
+    const title = root.firstElementChild as HTMLElement
+    expect(title).toHaveClass('text-[var(--date-picker-title-color)]')
+
+    const weekCell = screen.getAllByRole('columnheader')[0] as HTMLElement
+    expect(weekCell).toHaveClass('text-[var(--day-picker-head-item-color)]')
+
+    const dayButton = screen.getByRole('button', { name: '2025-05-15' })
+    expect(dayButton).toHaveClass('text-[var(--date-picker-main-color)]')
+  })
 })

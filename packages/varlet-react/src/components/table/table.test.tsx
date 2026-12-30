@@ -47,9 +47,21 @@ describe('Table', () => {
     )
 
     expect(rootRef.current).toHaveAttribute('data-table-border', '')
-    expect(rootRef.current).toHaveClass('border', 'bg-surface-container-low')
+    expect(rootRef.current).toHaveClass(
+      'border',
+      'rounded-none',
+      'bg-[var(--table-surface-low-background)]',
+    )
+    expect(rootRef.current).not.toHaveClass('rounded-xl')
     const scroller = rootRef.current!.firstElementChild as HTMLDivElement
     expect(scroller).toHaveStyle({ maxHeight: '240px' })
+    expect(scroller).toHaveClass(
+      '[&_thead]:bg-[var(--table-surface-low-background)]',
+      '[&_thead]:text-[var(--table-thead-th-text-color)]',
+      '[&_tfoot]:bg-[var(--table-surface-low-background)]',
+      '[&_td]:text-[var(--table-tbody-td-text-color)]',
+      '[&_tbody_tr:hover]:bg-[var(--table-surface-low-row-hover-background)]',
+    )
 
     rerender(
       <Table ref={rootRef} plain elevation={4}>
@@ -64,6 +76,9 @@ describe('Table', () => {
     )
     expect(rootRef.current).not.toHaveClass('var-elevation-4')
     expect(rootRef.current).toHaveClass('bg-transparent')
+    expect(rootRef.current!.firstElementChild).toHaveClass(
+      '[&_tbody_tr:hover]:bg-[var(--table-plain-row-hover-background)]',
+    )
   })
 
   it('forwards HTML attributes and event handlers to the root element', () => {

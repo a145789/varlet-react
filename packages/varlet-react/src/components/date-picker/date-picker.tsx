@@ -109,7 +109,7 @@ export interface DatePickerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'd
   readonly?: boolean
   /**
    * Elevation shadow level (`0–24`) or boolean.
-   * @default true
+   * @default false
    */
   elevation?: boolean | number | string
   /**
@@ -268,7 +268,7 @@ export function DatePicker({
   actionsRef,
   hint,
   readonly = false,
-  elevation = true,
+  elevation = false,
   actions,
   className,
   classNames,

@@ -7,27 +7,27 @@ export type DataTableSurface = 'low'
 
 const dataTableTv = tv({
   slots: {
-    root: 'relative overflow-hidden rounded-xl bg-surface-container-low text-on-surface',
+    root: 'relative overflow-hidden rounded-none bg-surface-container-low text-on-surface',
     wrapper: 'w-full overflow-auto',
     table: 'w-full border-collapse text-left',
     thead: 'bg-surface-container',
     headerRow: 'border-b border-outline/60',
     headerCell:
-      'relative whitespace-nowrap font-semibold text-on-surface-variant transition-colors duration-150',
+      'relative whitespace-nowrap font-semibold text-[var(--data-table-header-cell-text-color)] transition-colors duration-150',
     headerInner: 'inline-flex items-center gap-1',
     sortButton:
-      'inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-inherit text-inherit hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary',
+      'inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-inherit text-[var(--data-table-sort-trigger-color)] hover:bg-[var(--data-table-sort-trigger-hover-background)] focus-visible:bg-[var(--data-table-sort-trigger-hover-background)] focus-visible:outline-2 focus-visible:outline-primary',
     sortIcons: 'inline-flex flex-col items-center leading-none',
     sortPriority: 'ml-0.5 text-[10px] font-semibold leading-none text-primary',
     resizeHandle:
       'absolute top-0 right-0 z-20 flex h-full w-2.5 cursor-col-resize touch-none select-none items-center justify-center after:h-4 after:w-[2px] after:rounded-full after:bg-on-surface-variant/35 after:transition-colors hover:after:bg-primary active:after:bg-primary',
     body: 'divide-y divide-outline/40',
     row: 'transition-colors duration-150',
-    cell: 'text-on-surface',
+    cell: 'text-[var(--data-table-body-cell-text-color)]',
     selectionCell: 'w-11 text-center',
     expandCell: 'w-11 text-center',
     expandRow: 'bg-surface-container/30',
-    expandContentCell: 'text-on-surface',
+    expandContentCell: 'text-[var(--data-table-body-cell-text-color)]',
     expandButton:
       'inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-on-surface-variant transition-colors duration-150 hover:bg-on-surface/8 hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]',
     treeCellInner: 'inline-flex max-w-full items-center gap-1',
@@ -37,7 +37,7 @@ const dataTableTv = tv({
     radioIndicator: 'block h-2.5 w-2.5 rounded-full bg-primary',
     tfoot: 'border-t border-outline/60 bg-surface-container/60 font-medium text-on-surface',
     footRow: 'border-b border-outline/40 last:border-b-0',
-    footCell: 'text-on-surface',
+    footCell: 'text-[var(--data-table-body-cell-text-color)]',
     empty: 'px-4 py-10 text-center text-sm text-on-surface-variant',
     loading:
       'absolute inset-0 z-20 flex items-center justify-center bg-surface/65 backdrop-blur-[1px]',
@@ -76,10 +76,10 @@ const dataTableTv = tv({
     surface: {
       default: {},
       low: {
-        root: 'bg-surface-container-low',
-        thead: 'bg-surface-container-low',
-        tfoot: 'bg-surface-container-low',
-        pagination: 'bg-surface-container-low',
+        root: 'bg-[var(--data-table-surface-low-background)]',
+        thead: 'bg-[var(--data-table-surface-low-background)]',
+        tfoot: 'bg-[var(--data-table-surface-low-background)]',
+        pagination: 'bg-[var(--data-table-surface-low-background)]',
       },
     },
     plain: {
@@ -94,7 +94,7 @@ const dataTableTv = tv({
     },
     bordered: {
       true: {
-        root: 'rounded-xl border border-outline/70',
+        root: 'rounded-none border border-outline/70',
       },
       false: {},
     },
@@ -150,7 +150,7 @@ const dataTableTv = tv({
       plain: true,
       hoverable: true,
       class: {
-        row: 'hover:bg-on-surface/4',
+        row: 'hover:bg-[var(--data-table-plain-row-hover-background)]',
       },
     },
   ],

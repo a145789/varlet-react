@@ -63,6 +63,50 @@ describe('DataTable', () => {
     expect(onSortChange).toHaveBeenLastCalledWith(null)
   })
 
+  it('uses zero radius and mapped MD3 tokens for surfaces, cells, sorting, and fixed columns', () => {
+    const fixedColumns: DataTableColumn<UserRow>[] = [
+      { key: 'name', title: 'Name', fixed: 'left', sortable: true, width: 120 },
+      { key: 'age', title: 'Age', fixed: 'right', width: 80 },
+    ]
+    const { container, rerender } = render(
+      <DataTable columns={fixedColumns} data={DATA} surface="low" />,
+    )
+
+    const root = container.firstChild as HTMLElement
+    expect(root).toHaveClass('rounded-none', 'bg-[var(--data-table-surface-low-background)]')
+    expect(root).not.toHaveClass('rounded-xl')
+
+    const thead = container.querySelector('thead') as HTMLElement
+    expect(thead).toHaveClass('bg-[var(--data-table-surface-low-background)]')
+
+    const headerCells = screen.getAllByRole('columnheader')
+    for (const headerCell of headerCells) {
+      expect(headerCell).toHaveClass('text-[var(--data-table-header-cell-text-color)]')
+    }
+    expect(headerCells[0]).toHaveClass(
+      'shadow-[2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
+    )
+    expect(headerCells[1]).toHaveClass(
+      'shadow-[-2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
+    )
+
+    const sortButton = screen.getByRole('button', { name: 'Name' })
+    expect(sortButton).toHaveClass(
+      'text-[var(--data-table-sort-trigger-color)]',
+      'hover:bg-[var(--data-table-sort-trigger-hover-background)]',
+      'focus-visible:bg-[var(--data-table-sort-trigger-hover-background)]',
+    )
+
+    for (const cell of screen.getAllByRole('cell')) {
+      expect(cell).toHaveClass('text-[var(--data-table-body-cell-text-color)]')
+    }
+
+    rerender(<DataTable columns={fixedColumns} data={DATA} plain />)
+    expect(container.firstChild).toHaveClass('rounded-none', 'bg-transparent')
+    const firstBodyRow = screen.getAllByRole('row')[1] as HTMLElement
+    expect(firstBodyRow).toHaveClass('hover:bg-[var(--data-table-plain-row-hover-background)]')
+  })
+
   it('supports selectable checkboxes including select-all', () => {
     const onSelectedRowKeysChange = vi.fn()
     render(
