@@ -11,7 +11,7 @@ const floatingPanelTv = tv({
       'flex h-9 items-center justify-center shrink-0 px-4',
       'cursor-grab active:cursor-grabbing select-none touch-none',
     ],
-    handle: 'w-8 h-1 rounded-[10px] bg-outline',
+    handle: 'w-8 h-1 rounded-[10px] bg-[var(--floating-panel-toolbar-background)]',
     content: 'flex-1 overflow-y-auto overscroll-contain px-4 pb-4',
   },
   variants: {

@@ -64,7 +64,8 @@ describe('Paper', () => {
         Low
       </Paper>,
     )
-    expect(el).toHaveClass('bg-surface-container-low', 'var-elevation-2')
+    expect(el).toHaveClass('bg-[var(--paper-surface-low-background)]', 'var-elevation-2')
+    expect(el).not.toHaveClass('bg-surface-container-low')
   })
 
   it('suppresses clicks and overlays when disabled', () => {

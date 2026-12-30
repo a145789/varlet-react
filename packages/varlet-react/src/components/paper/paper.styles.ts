@@ -36,7 +36,7 @@ const paperTv = tv({
     {
       variant: 'standard',
       surface: 'low',
-      class: 'bg-surface-container-low',
+      class: 'bg-[var(--paper-surface-low-background)]',
     },
   ],
   defaultVariants: {

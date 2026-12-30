@@ -42,7 +42,7 @@ const railNavigationTv = tv({
         item: 'w-full min-h-[64px] flex-col justify-center py-1.5 px-1 rounded-none',
         iconContainer: [
           'w-14 h-8 text-[24px]',
-          'before:pointer-events-none before:absolute before:inset-0 before:rounded-full before:bg-on-surface before:opacity-0 before:transition-opacity before:duration-150',
+          'before:pointer-events-none before:absolute before:inset-0 before:rounded-full before:bg-[var(--rail-navigation-item-indicator-hover-background)] before:opacity-0 before:transition-[background-color,opacity] before:duration-150',
         ],
         label: 'mt-1 max-w-full px-1 text-center',
       },
@@ -96,7 +96,7 @@ const railNavigationTv = tv({
       active: false,
       class: {
         item: 'hover:text-on-surface',
-        iconContainer: 'group-hover:before:opacity-[0.06]',
+        iconContainer: 'group-hover:before:opacity-100',
       },
     },
     {
@@ -104,14 +104,15 @@ const railNavigationTv = tv({
       active: false,
       ripple: false,
       class: {
-        iconContainer: 'group-active:before:opacity-[0.1]',
+        iconContainer:
+          'group-active:before:bg-[var(--rail-navigation-item-indicator-pressed-background)] group-active:before:opacity-100',
       },
     },
     {
       expanded: true,
       active: false,
       class: {
-        item: 'hover:bg-on-surface/[0.08] hover:text-on-surface',
+        item: 'hover:bg-[var(--rail-navigation-item-indicator-hover-background)] active:bg-[var(--rail-navigation-item-indicator-pressed-background)] hover:text-on-surface',
       },
     },
   ],

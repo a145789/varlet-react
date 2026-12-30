@@ -21,8 +21,12 @@ describe('FloatingPanel', () => {
 
     const panel = ref.current as HTMLDivElement
     expect(panel).toHaveAttribute('data-anchor', '100')
+    expect(panel).toHaveClass('var-elevation-3')
     expect(panel.style.height).toBe('400px')
     expect(panel.style.transform).toBe('translate3d(0, calc(100% - 100px), 0)')
+    expect(panel.querySelector('[aria-hidden="true"]')).toHaveClass(
+      'bg-[var(--floating-panel-toolbar-background)]',
+    )
 
     fireEvent.pointerDown(panel, { pointerId: 1, clientY: 500, button: 0 })
     fireEvent.pointerMove(panel, { pointerId: 1, clientY: 330 })
@@ -74,5 +78,29 @@ describe('FloatingPanel', () => {
     expect(screen.getByText('Custom Handle')).toBeInTheDocument()
     expect(ref.current).toHaveClass('absolute')
     expect(ref.current).toHaveAttribute('data-anchor', '260')
+  })
+
+  it('maps elevation true to level 3 and supports explicit levels and false', () => {
+    const { rerender } = render(
+      <FloatingPanel data-testid="floating-panel" elevation={false}>
+        <div>Content</div>
+      </FloatingPanel>,
+    )
+
+    expect(screen.getByTestId('floating-panel')).not.toHaveClass('var-elevation-3')
+
+    rerender(
+      <FloatingPanel data-testid="floating-panel" elevation>
+        <div>Content</div>
+      </FloatingPanel>,
+    )
+    expect(screen.getByTestId('floating-panel')).toHaveClass('var-elevation-3')
+
+    rerender(
+      <FloatingPanel data-testid="floating-panel" elevation={5}>
+        <div>Content</div>
+      </FloatingPanel>,
+    )
+    expect(screen.getByTestId('floating-panel')).toHaveClass('var-elevation-5')
   })
 })

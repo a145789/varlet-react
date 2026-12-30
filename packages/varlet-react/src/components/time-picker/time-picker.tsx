@@ -80,8 +80,8 @@ export interface TimePickerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'd
    */
   readonly?: boolean
   /**
-   * Elevation shadow level (`0–24`) or boolean.
-   * @default true
+   * Elevation shadow level (`0–24`) or boolean (`true` maps to level `2`).
+   * @default false
    */
   elevation?: boolean | number | string
   /**
@@ -217,7 +217,7 @@ export function TimePicker({
   showTitle = true,
   hint,
   readonly = false,
-  elevation = true,
+  elevation = false,
   actions,
   className,
   classNames,

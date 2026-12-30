@@ -70,6 +70,10 @@ describe('RailNavigation', () => {
     expect(
       screen.getByRole('button', { name: /Alerts/ }).querySelector('[data-dot]'),
     ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Alerts/ })).toHaveClass(
+      'hover:bg-[var(--rail-navigation-item-indicator-hover-background)]',
+      'active:bg-[var(--rail-navigation-item-indicator-pressed-background)]',
+    )
   })
 
   it('renders dot and count badges in compact mode and hides labels when showLabel is false', () => {
@@ -101,6 +105,13 @@ describe('RailNavigation', () => {
     expect(defaultAlpha).toHaveClass('rounded-none')
     expect(defaultAlpha.querySelector('[data-active]')).toHaveClass('text-on-info-container')
     expect(defaultAlpha.querySelector('span[aria-hidden="true"]')).toHaveClass('bg-info-container')
+    const defaultBetaIndicator = defaultBeta.querySelector('span[aria-hidden="true"]')
+    expect(defaultBetaIndicator?.parentElement).toHaveClass(
+      'before:bg-[var(--rail-navigation-item-indicator-hover-background)]',
+      'group-hover:before:opacity-100',
+      'group-active:before:bg-[var(--rail-navigation-item-indicator-pressed-background)]',
+      'group-active:before:opacity-100',
+    )
     fireEvent.pointerDown(defaultBeta)
     expect(defaultBeta.querySelector('.var-ripple-wave')).toBeNull()
 
@@ -117,7 +128,9 @@ describe('RailNavigation', () => {
     const rippleBeta = screen.getByRole('button', { name: /Beta/ })
     expect(rippleBeta).toHaveClass('rounded-none')
     expect(rippleAlpha.querySelector('span[aria-hidden="true"]')).toHaveClass('transition-none')
-    expect(rippleBeta.querySelector('[class*="group-active:before:opacity-[0.1]"]')).toBeNull()
+    expect(rippleBeta.querySelector('span[aria-hidden="true"]')?.parentElement).not.toHaveClass(
+      'group-active:before:bg-[var(--rail-navigation-item-indicator-pressed-background)]',
+    )
     fireEvent.pointerDown(rippleBeta)
     expect(rippleBeta.querySelector('.var-ripple-wave')).toBeInTheDocument()
   })

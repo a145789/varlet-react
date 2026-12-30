@@ -22,6 +22,9 @@ describe('MenuSelect', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Pick' }))
+    expect(screen.getByRole('menuitem', { name: 'Sleep' })).toHaveClass(
+      'text-[var(--menu-option-text-color)]',
+    )
     fireEvent.click(screen.getByRole('menuitem', { name: 'Sleep' }))
 
     expect(onValueChange).toHaveBeenCalledWith('sleep')

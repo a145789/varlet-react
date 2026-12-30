@@ -4,13 +4,13 @@ const treeMenuTv = tv({
   slots: {
     root: 'flex flex-col w-full bg-surface text-on-surface select-none',
     groupLabel: 'px-4 pt-3 pb-1 text-xs font-medium text-on-surface-variant tracking-wide',
-    divider: 'my-2 h-px w-full bg-outline-variant',
+    divider: 'my-2 h-px w-full bg-[var(--tree-menu-divider-color)]',
     item: [
-      'relative overflow-hidden flex items-center w-full min-h-[40px] pr-3 py-2 rounded-full',
+      'relative overflow-hidden flex items-center w-full min-h-[40px] pr-3 py-2 rounded-none',
       'bg-transparent border-0 outline-none cursor-pointer text-left text-sm',
       'text-on-surface transition-[background-color,color] duration-[250ms] ease-[var(--cubic-bezier)]',
-      'hover:bg-on-surface/8 focus-visible:bg-on-surface/10',
-      'disabled:text-text-disabled disabled:hover:bg-transparent disabled:cursor-not-allowed',
+      'hover:bg-[var(--tree-menu-item-hover-background)] active:bg-[var(--tree-menu-item-pressed-background)] focus-visible:bg-on-surface/10',
+      'disabled:text-text-disabled disabled:hover:bg-transparent disabled:active:bg-transparent disabled:cursor-not-allowed',
     ],
     icon: 'inline-flex items-center justify-center shrink-0 w-5 h-5 mr-2.5 text-[18px]',
     label: 'flex-1 truncate font-medium',
@@ -26,7 +26,7 @@ const treeMenuTv = tv({
   variants: {
     border: {
       true: {
-        root: 'border border-outline-variant rounded-2xl p-2',
+        root: 'border border-outline-variant p-2',
       },
       false: {},
     },

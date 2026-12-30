@@ -47,7 +47,7 @@ export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
   duration?: number
   /**
    * Elevation shadow level (`true` maps to level `3`).
-   * @default 3
+   * @default true
    */
   elevation?: boolean | number
   /**
@@ -120,7 +120,7 @@ export function FloatingPanel({
   onAnchorChange,
   contentDraggable = true,
   duration = 300,
-  elevation = 3,
+  elevation = true,
   safeArea = false,
   fixed = true,
   zIndex = 999,

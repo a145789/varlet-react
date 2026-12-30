@@ -4,12 +4,12 @@ const timePickerTv = tv({
   slots: {
     root: 'flex w-full max-w-[300px] flex-col overflow-hidden rounded-[20px] bg-surface-container-high text-on-surface select-none',
     title:
-      'flex min-h-[105px] flex-col gap-5 bg-surface-container-high px-5 pt-5 pb-4 text-on-surface',
+      'flex min-h-[105px] flex-col gap-5 bg-surface-container-high px-5 pt-5 pb-4 text-[var(--time-picker-title-color)]',
     hint: 'text-sm font-normal text-on-surface-variant',
     timeRow: 'flex items-center justify-end gap-2.5',
     segments: 'flex items-center gap-1 text-[40px] font-normal tabular-nums leading-[48px]',
     segmentButton: [
-      'cursor-pointer rounded-lg bg-surface-container-highest px-3 py-2 text-on-surface',
+      'cursor-pointer rounded-lg bg-surface-container-highest px-3 py-2 text-[var(--time-picker-title-color)]',
       'transition-[background-color,color] duration-300 ease-[var(--cubic-bezier)]',
       'hover:bg-primary-container/60 data-[active]:bg-primary-container data-[active]:text-on-primary-container',
       'focus-visible:outline-2 focus-visible:outline-primary',
@@ -35,10 +35,10 @@ const timePickerTv = tv({
       'pointer-events-none absolute top-0 left-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 ring-2 ring-primary',
     dialButton: [
       'absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full',
-      'text-sm font-medium tabular-nums text-on-surface transition-[background-color,color] duration-200 ease-[var(--cubic-bezier)]',
-      'hover:bg-on-surface/[var(--opacity-hover)] data-[inner]:text-xs data-[inner]:text-on-surface-variant',
+      'text-sm font-medium tabular-nums text-[var(--time-picker-clock-item-text-color)] transition-[background-color,color] duration-200 ease-[var(--cubic-bezier)]',
+      'hover:bg-on-surface/[var(--opacity-hover)] data-[inner]:text-xs',
       'data-[active]:bg-primary data-[active]:text-on-primary',
-      'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]',
+      'data-[disabled]:pointer-events-none data-[disabled]:bg-[var(--time-picker-clock-item-disable-background)] data-[disabled]:text-[var(--time-picker-clock-item-disable-color)]',
     ],
     actions: 'flex items-center justify-end gap-2 border-t border-outline-variant p-5',
   },

@@ -26,7 +26,7 @@ const menuSelectTv = tv({
       'data-[instant]:transition-none',
     ],
     option: [
-      'relative overflow-hidden flex w-full cursor-pointer select-none items-center justify-between gap-2.5 text-on-surface outline-none transition-colors',
+      'relative overflow-hidden flex w-full cursor-pointer select-none items-center justify-between gap-2.5 text-[var(--menu-option-text-color)] outline-none transition-colors',
       'data-[highlighted]:bg-on-surface/8',
       'data-[popup-open]:bg-on-surface/8',
       'data-[child-selected]:text-primary data-[child-selected]:font-medium',

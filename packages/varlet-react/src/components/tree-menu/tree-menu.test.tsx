@@ -81,7 +81,17 @@ describe('TreeMenu', () => {
     )
 
     expect(ref.current).toHaveClass('border', 'border-outline-variant')
-    expect(screen.getByRole('separator')).toBeInTheDocument()
+    expect(ref.current).not.toHaveClass('rounded-2xl')
+    const overviewButton = screen.getByRole('button', { name: 'Overview' })
+    expect(overviewButton).toHaveClass(
+      'rounded-none',
+      'hover:bg-[var(--tree-menu-item-hover-background)]',
+      'active:bg-[var(--tree-menu-item-pressed-background)]',
+    )
+    const separator = screen.getByRole('separator')
+    expect(separator).toBeInTheDocument()
+    expect(separator).toHaveClass('bg-[var(--tree-menu-divider-color)]')
+    expect(separator).not.toHaveClass('bg-outline-variant')
     expect(screen.getByText('Meta')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Button' })).toHaveStyle({ paddingLeft: '36px' })
 
