@@ -16,6 +16,12 @@ export default defineConfig({
   logo: '/logo.svg',
   logoText: 'Varlet React',
   llms: true,
+  i18nSource: {
+    outlineTitle: { zh: '本页目录', en: 'On this page' },
+    prevPageText: { zh: '上一页', en: 'Previous page' },
+    nextPageText: { zh: '下一页', en: 'Next page' },
+    searchPlaceholderText: { zh: '搜索文档...', en: 'Search docs...' },
+  },
   locales: [
     {
       lang: 'zh',
@@ -43,10 +49,6 @@ export default defineConfig({
       {
         lang: 'zh',
         label: '简体中文',
-        outlineTitle: '本页目录',
-        prevPageText: '上一页',
-        nextPageText: '下一页',
-        searchPlaceholderText: '搜索文档...',
         nav: [
           {
             text: '指南',
@@ -182,10 +184,6 @@ export default defineConfig({
       {
         lang: 'en',
         label: 'English',
-        outlineTitle: 'On this page',
-        prevPageText: 'Previous page',
-        nextPageText: 'Next page',
-        searchPlaceholderText: 'Search docs...',
         nav: [
           {
             text: 'Guide',

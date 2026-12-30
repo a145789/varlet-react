@@ -6,7 +6,7 @@
     "dev:docs": "pnpm --filter @varlet-react/docs dev",
     "build": "pnpm --filter varlet-react build",
     "build:docs": "pnpm --filter @varlet-react/docs build",
-    "typecheck": "pnpm --filter varlet-react typecheck",
+    "typecheck": "tsc --noEmit && pnpm -r --if-present typecheck",
     "test": "pnpm --filter varlet-react test",
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",

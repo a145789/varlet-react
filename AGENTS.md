@@ -19,6 +19,7 @@ Reference repo (read-only): `d:\work_space\fork\varlet` (use for MD3 tokens, loc
   - Every exported Props interface MUST have JSDoc comments on props with `@default` tags where applicable.
   - Use `import type { ... }` for type-only imports.
   - Do NOT use TypeScript `enum`, `namespace`, or parameter properties (`erasableSyntaxOnly`).
+  - **TS project layout**: shared `compilerOptions` live in `tsconfig.base.json`; root `tsconfig.json` only covers root `vite.config.ts`; `packages/varlet-react/tsconfig.json` covers `src` + `vite.config.ts`; `apps/docs/tsconfig.json` covers `demos`/`theme`/`rspress.config.ts`/`env.d.ts` and maps `varlet-react` to library `src`. Root `pnpm typecheck` runs root `tsc --noEmit` plus every workspace package's `typecheck` (`tsc --noEmit`).
 - **React**: `19.3.1` only (NO backward compatibility)
   - Accept `ref` directly as a regular prop. **NEVER use `forwardRef`**.
   - Use `<Context value={...}>`. **NEVER use `<Context.Provider>`**.

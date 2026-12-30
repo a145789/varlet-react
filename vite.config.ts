@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite-plus'
+import type { UserConfig } from 'vite-plus'
 
-export default defineConfig({
+const config: UserConfig = defineConfig({
   lint: {
     plugins: ['react', 'typescript', 'unicorn'],
     rules: {
@@ -25,3 +26,5 @@ export default defineConfig({
     '*.{ts,tsx,js,mjs,css}': 'vp check --fix',
   },
 })
+
+export default config

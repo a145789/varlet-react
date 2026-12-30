@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite-plus'
+import type { UserConfig } from 'vite-plus'
 
 const neverBundle = [
   'react',
@@ -15,7 +16,7 @@ const neverBundle = [
   'clsx',
 ]
 
-export default defineConfig({
+const config: UserConfig = defineConfig({
   plugins: [react({ compiler: { target: '19' } })],
   pack: [
     {
@@ -47,3 +48,5 @@ export default defineConfig({
     globals: false,
   },
 })
+
+export default config

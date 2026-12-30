@@ -419,6 +419,7 @@ export type {
   DataTableSize,
   DataTableSortOrder,
   DataTableSortState,
+  DataTableTableLayout,
 } from './components/data-table'
 
 export { Pagination } from './components/pagination'
@@ -523,7 +524,7 @@ export type {
 } from './components/time-picker'
 
 export { DateInput } from './components/date-input'
-export type { DateInputClassNames, DateInputProps } from './components/date-input'
+export type { DateInputClassNames, DateInputProps, DateInputValue } from './components/date-input'
 
 // Extended Forms
 export { Signature } from './components/signature'
