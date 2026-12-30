@@ -174,4 +174,104 @@ describe('ActionSheet', () => {
     })
     expect(await promise).toBe('close')
   })
+
+  it('supports overlay, overlayStyle, lockScroll, onClickOverlay, and ...rest forwarding', () => {
+    const onClickOverlay = vi.fn()
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <ActionSheet
+          open
+          actions={sampleActions}
+          overlayStyle={{ backgroundColor: 'rgb(10, 20, 30)' }}
+          closeOnClickOverlay={false}
+          onClickOverlay={onClickOverlay}
+          data-testid="sheet-rest"
+          id="custom-sheet-id"
+        />
+      </VarletProvider>,
+    )
+
+    const popup = screen.getByTestId('sheet-rest')
+    expect(popup).toHaveAttribute('id', 'custom-sheet-id')
+
+    const backdrop = document.querySelector('.bg-black\\/60') as HTMLElement
+    expect(backdrop.style.backgroundColor).toBe('rgb(10, 20, 30)')
+    fireEvent.click(backdrop)
+    expect(onClickOverlay).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <ActionSheet open actions={sampleActions} overlay={false} lockScroll={false} />
+      </VarletProvider>,
+    )
+    expect(document.querySelector('.bg-black\\/60')).not.toBeInTheDocument()
+  })
+
+  it('supports onOpened and onClosed callbacks', async () => {
+    const onOpened = vi.fn()
+    const onClosed = vi.fn()
+
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <ActionSheet open={false} actions={sampleActions} onOpened={onOpened} onClosed={onClosed} />
+      </VarletProvider>,
+    )
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <ActionSheet open actions={sampleActions} onOpened={onOpened} onClosed={onClosed} />
+      </VarletProvider>,
+    )
+
+    await waitFor(() => {
+      expect(onOpened).toHaveBeenCalledTimes(1)
+    })
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <ActionSheet open={false} actions={sampleActions} onOpened={onOpened} onClosed={onClosed} />
+      </VarletProvider>,
+    )
+
+    await waitFor(() => {
+      expect(onClosed).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('supports actionSheet.setDefaultOptions and actionSheet.resetDefaultOptions', async () => {
+    actionSheet.setDefaultOptions({ title: 'Default Sheet', cancelButtonText: 'Nope' })
+
+    render(
+      <VarletProvider locale={enUS}>
+        <div />
+      </VarletProvider>,
+    )
+
+    try {
+      let firstPromise!: Promise<ActionSheetResult>
+      act(() => {
+        firstPromise = actionSheet.open({ actions: sampleActions })
+      })
+
+      expect(await screen.findByText('Default Sheet')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Nope' })).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Nope' }))
+      expect(await firstPromise).toBe('close')
+
+      actionSheet.resetDefaultOptions()
+
+      let secondPromise!: Promise<ActionSheetResult>
+      act(() => {
+        secondPromise = actionSheet.open({ actions: sampleActions })
+      })
+
+      expect(await screen.findByText(enUS.actionSheetTitle)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: enUS.dialogCancelButtonText })).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: enUS.dialogCancelButtonText }))
+      expect(await secondPromise).toBe('close')
+    } finally {
+      actionSheet.resetDefaultOptions()
+      actionSheet.close()
+    }
+  })
 })

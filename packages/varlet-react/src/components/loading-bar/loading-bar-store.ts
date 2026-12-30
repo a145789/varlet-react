@@ -24,6 +24,19 @@ export interface LoadingBarConfig {
    * @default 0
    */
   top?: number | string
+  /**
+   * Delay in milliseconds before `loadingBar.finish()` completes the progress bar.
+   * @default 0
+   */
+  finishDelay?: number
+  /**
+   * Opacity applied to the bar root. Defaults to `1` while visible and `0` while hidden.
+   */
+  opacity?: number
+  /**
+   * Transition duration in milliseconds applied to the bar root.
+   */
+  transitionDuration?: number
 }
 
 interface LoadingBarStoreState {
@@ -46,6 +59,7 @@ const INITIAL_STATE: LoadingBarStoreState = {
 
 let state: LoadingBarStoreState = INITIAL_STATE
 let progressTimer: number | null = null
+let finishDelayTimer: number | null = null
 let hideTimer: number | null = null
 let resetTimer: number | null = null
 let mountedHosts = 0
@@ -83,6 +97,10 @@ function clearTimers(): void {
   if (progressTimer !== null) {
     window.clearInterval(progressTimer)
     progressTimer = null
+  }
+  if (finishDelayTimer !== null) {
+    window.clearTimeout(finishDelayTimer)
+    finishDelayTimer = null
   }
   if (hideTimer !== null) {
     window.clearTimeout(hideTimer)
@@ -219,6 +237,18 @@ function clear(): void {
 }
 
 function finish(): void {
+  const delay = state.config.finishDelay ?? 0
+  if (finishDelayTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(finishDelayTimer)
+    finishDelayTimer = null
+  }
+  if (delay > 0 && typeof window !== 'undefined') {
+    finishDelayTimer = window.setTimeout(() => {
+      finishDelayTimer = null
+      complete('success')
+    }, delay)
+    return
+  }
   complete('success')
 }
 
@@ -270,6 +300,14 @@ export interface LoadingBarImperativeApi {
    * Resets visual configuration back to library defaults.
    */
   resetConfig: () => void
+  /**
+   * Alias of `setConfig` matching Vue Varlet's imperative API.
+   */
+  setDefaultOptions: (options: Partial<LoadingBarConfig>) => void
+  /**
+   * Alias of `resetConfig` matching Vue Varlet's imperative API.
+   */
+  resetDefaultOptions: () => void
 }
 
 export const loadingBar: LoadingBarImperativeApi = {
@@ -279,6 +317,8 @@ export const loadingBar: LoadingBarImperativeApi = {
   clear,
   setConfig,
   resetConfig,
+  setDefaultOptions: setConfig,
+  resetDefaultOptions: resetConfig,
 }
 
 export interface LoadingBarHostProps {
@@ -314,5 +354,7 @@ export function LoadingBarHost({ isFallback = false }: LoadingBarHostProps): Rea
     errorColor: snapshot.config.errorColor,
     height: snapshot.config.height,
     top: snapshot.config.top,
+    opacity: snapshot.config.opacity,
+    transitionDuration: snapshot.config.transitionDuration,
   })
 }

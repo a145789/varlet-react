@@ -12,17 +12,22 @@ const popupTv = tv({
     viewport: 'fixed inset-0 z-50 flex pointer-events-none',
     popup: [
       'pointer-events-auto relative outline-none overflow-auto [scrollbar-width:none]',
-      'bg-surface-container-high text-on-surface var-elevation-3',
       'will-change-[opacity,scale,translate,transform] transform-gpu',
       'transition-[opacity,scale,translate,transform] duration-250 ease-[var(--cubic-bezier)]',
     ],
   },
   variants: {
+    defaultStyle: {
+      true: {
+        popup: 'bg-surface-container-high text-on-surface var-elevation-3',
+      },
+      false: {},
+    },
     position: {
       center: {
         viewport: 'items-center justify-center p-4',
         popup: [
-          'rounded-[28px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-32px)]',
+          'max-w-[calc(100vw-32px)] max-h-[calc(100vh-32px)]',
           'data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.3]',
           'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.3]',
         ],
@@ -30,7 +35,7 @@ const popupTv = tv({
       top: {
         viewport: 'items-start justify-center',
         popup: [
-          'w-full max-h-[85vh] rounded-b-[28px]',
+          'w-full max-h-[85vh]',
           'data-[starting-style]:-translate-y-full',
           'data-[ending-style]:-translate-y-full',
         ],
@@ -38,7 +43,7 @@ const popupTv = tv({
       bottom: {
         viewport: 'items-end justify-center',
         popup: [
-          'w-full max-h-[85vh] rounded-t-[28px]',
+          'w-full max-h-[85vh]',
           'data-[starting-style]:translate-y-full',
           'data-[ending-style]:translate-y-full',
         ],
@@ -46,7 +51,7 @@ const popupTv = tv({
       left: {
         viewport: 'items-center justify-start',
         popup: [
-          'h-full max-w-[85vw] rounded-r-[28px]',
+          'h-full max-w-[85vw]',
           'data-[starting-style]:-translate-x-full',
           'data-[ending-style]:-translate-x-full',
         ],
@@ -54,7 +59,7 @@ const popupTv = tv({
       right: {
         viewport: 'items-center justify-end',
         popup: [
-          'h-full max-w-[85vw] rounded-l-[28px]',
+          'h-full max-w-[85vw]',
           'data-[starting-style]:translate-x-full',
           'data-[ending-style]:translate-x-full',
         ],
@@ -72,6 +77,31 @@ const popupTv = tv({
     },
   },
   compoundVariants: [
+    {
+      position: 'center',
+      defaultStyle: true,
+      class: { popup: 'rounded-[28px]' },
+    },
+    {
+      position: 'top',
+      defaultStyle: true,
+      class: { popup: 'rounded-b-[28px]' },
+    },
+    {
+      position: 'bottom',
+      defaultStyle: true,
+      class: { popup: 'rounded-t-[28px]' },
+    },
+    {
+      position: 'left',
+      defaultStyle: true,
+      class: { popup: 'rounded-r-[28px]' },
+    },
+    {
+      position: 'right',
+      defaultStyle: true,
+      class: { popup: 'rounded-l-[28px]' },
+    },
     {
       position: 'top',
       safeArea: true,
@@ -102,6 +132,7 @@ const popupTv = tv({
     },
   ],
   defaultVariants: {
+    defaultStyle: true,
     position: 'center',
     safeArea: false,
     safeAreaTop: false,
@@ -118,8 +149,9 @@ export function getPopupStyles(
   position: PopupPosition = 'center',
   safeArea = false,
   safeAreaTop = false,
+  defaultStyle = true,
 ): PopupSlots {
-  const slots = popupTv({ position, safeArea, safeAreaTop })
+  const slots = popupTv({ position, safeArea, safeAreaTop, defaultStyle })
   return {
     backdrop: slots.backdrop(),
     viewport: slots.viewport(),

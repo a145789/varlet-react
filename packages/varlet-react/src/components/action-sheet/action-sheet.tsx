@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { useLocale } from '../../provider/varlet-provider'
@@ -57,7 +57,10 @@ export interface ActionSheetClassNames {
   cancelButton?: string
 }
 
-export interface ActionSheetProps {
+export interface ActionSheetProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'title' | 'className' | 'style' | 'children' | 'onSelect'
+> {
   /**
    * Controlled open state of the action sheet.
    */
@@ -110,6 +113,32 @@ export interface ActionSheetProps {
    * @default true
    */
   closeOnEscape?: boolean
+  /**
+   * Whether to render the backdrop overlay behind the action sheet.
+   * @default true
+   */
+  overlay?: boolean
+  /**
+   * Inline styles applied to the backdrop overlay.
+   */
+  overlayStyle?: CSSProperties
+  /**
+   * Whether to lock document body scrolling while the action sheet is open.
+   * @default true
+   */
+  lockScroll?: boolean
+  /**
+   * Fired after the action sheet finishes opening.
+   */
+  onOpened?: () => void
+  /**
+   * Fired after the action sheet finishes closing.
+   */
+  onClosed?: () => void
+  /**
+   * Fired when the backdrop overlay is clicked.
+   */
+  onClickOverlay?: () => void
   /**
    * Whether to apply bottom safe-area inset padding.
    * @default true
@@ -194,9 +223,16 @@ export function ActionSheet({
   closeOnClickAction = true,
   closeOnClickOverlay = true,
   closeOnEscape = true,
+  overlay = true,
+  overlayStyle,
+  lockScroll = true,
+  onOpened,
+  onClosed,
+  onClickOverlay,
   safeArea = true,
   className,
   classNames,
+  ...rest
 }: ActionSheetProps): ReactNode {
   const locale = useLocale()
   const [open, setOpen] = useControllableState<boolean>({
@@ -222,9 +258,16 @@ export function ActionSheet({
 
   return (
     <Popup
+      {...rest}
       open={open}
       onOpenChange={setOpen}
       position="bottom"
+      overlay={overlay}
+      overlayStyle={overlayStyle}
+      lockScroll={lockScroll}
+      onOpened={onOpened}
+      onClosed={onClosed}
+      onClickOverlay={onClickOverlay}
       safeArea={safeArea}
       closeOnClickOverlay={closeOnClickOverlay}
       closeOnEscape={closeOnEscape}

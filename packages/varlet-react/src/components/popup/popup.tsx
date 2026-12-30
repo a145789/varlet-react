@@ -1,6 +1,6 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import type { DialogRootChangeEventDetails } from '@base-ui/react/dialog'
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
 import { getPopupStyles } from './popup.styles'
@@ -19,7 +19,10 @@ export interface PopupClassNames {
   popup?: string
 }
 
-export interface PopupProps {
+export interface PopupProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'className' | 'style' | 'children'
+> {
   /**
    * Controlled open state of the popup.
    */
@@ -43,6 +46,40 @@ export interface PopupProps {
    * @default true
    */
   overlay?: boolean
+  /**
+   * Whether to lock document body scrolling while the popup is open.
+   * @default true
+   */
+  lockScroll?: boolean
+  /**
+   * Whether to apply the default MD3 popup surface background, elevation, and rounded corners.
+   * @default true
+   */
+  defaultStyle?: boolean
+  /**
+   * Portal mount container element. Defaults to `document.body` when omitted.
+   */
+  container?: HTMLElement | null
+  /**
+   * Fired after enter/exit animations complete when open state changes.
+   */
+  onOpenChangeComplete?: (open: boolean) => void
+  /**
+   * Fired after the popup finishes opening.
+   */
+  onOpened?: () => void
+  /**
+   * Fired after the popup finishes closing.
+   */
+  onClosed?: () => void
+  /**
+   * Fired when the backdrop overlay is clicked.
+   */
+  onClickOverlay?: () => void
+  /**
+   * Fired when the Escape key is pressed while the popup is open.
+   */
+  onKeyEscape?: () => void
   /**
    * Whether clicking outside the popup (on the overlay) closes it.
    * @default true
@@ -99,6 +136,9 @@ export function Popup({
   onOpenChange,
   position = 'center',
   overlay = true,
+  lockScroll = true,
+  defaultStyle = true,
+  container,
   closeOnClickOverlay = true,
   closeOnEscape = true,
   safeArea = false,
@@ -109,7 +149,13 @@ export function Popup({
   className,
   classNames,
   children,
+  onOpenChangeComplete,
+  onOpened,
+  onClosed,
+  onClickOverlay,
+  onKeyEscape,
   ref,
+  ...rest
 }: PopupProps): ReactNode {
   const [open, setOpen] = useControllableState<boolean>({
     value: openProp,
@@ -117,7 +163,7 @@ export function Popup({
     onChange: onOpenChange,
   })
 
-  const styles = getPopupStyles(position, safeArea, safeAreaTop)
+  const styles = getPopupStyles(position, safeArea, safeAreaTop, defaultStyle)
   const popupStyle: CSSProperties | undefined =
     zIndex !== undefined || style !== undefined
       ? {
@@ -125,6 +171,15 @@ export function Popup({
           ...style,
         }
       : undefined
+
+  function handleOpenChangeComplete(nextOpen: boolean): void {
+    onOpenChangeComplete?.(nextOpen)
+    if (nextOpen) {
+      onOpened?.()
+    } else {
+      onClosed?.()
+    }
+  }
 
   function handleRootOpenChange(
     nextOpen: boolean,
@@ -135,9 +190,12 @@ export function Popup({
       return
     }
 
-    if (eventDetails.reason === 'escape-key' && !closeOnEscape) {
-      eventDetails.cancel()
-      return
+    if (eventDetails.reason === 'escape-key') {
+      onKeyEscape?.()
+      if (!closeOnEscape) {
+        eventDetails.cancel()
+        return
+      }
     }
 
     if (eventDetails.reason === 'outside-press' && !closeOnClickOverlay) {
@@ -151,18 +209,26 @@ export function Popup({
   return (
     <BaseDialog.Root
       open={open}
+      modal={lockScroll ? true : 'trap-focus'}
       disablePointerDismissal={!closeOnClickOverlay}
       onOpenChange={handleRootOpenChange}
+      onOpenChangeComplete={handleOpenChangeComplete}
     >
-      <BaseDialog.Portal>
+      <BaseDialog.Portal container={container}>
         {overlay && (
           <BaseDialog.Backdrop
             className={cn(styles.backdrop, classNames?.backdrop)}
             style={overlayStyle}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                onClickOverlay?.()
+              }
+            }}
           />
         )}
         <BaseDialog.Viewport className={styles.viewport}>
           <BaseDialog.Popup
+            {...rest}
             ref={ref}
             data-position={position}
             style={popupStyle}

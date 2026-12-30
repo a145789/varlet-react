@@ -3,48 +3,14 @@ import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { Snackbar } from './snackbar'
-import type { SnackbarClassNames, SnackbarPosition, SnackbarType } from './snackbar'
+import type { SnackbarPosition, SnackbarProps, SnackbarType } from './snackbar'
 
 export type { SnackbarPosition, SnackbarType }
 
-export interface SnackbarOptions {
-  /**
-   * Message content displayed inside the snackbar.
-   */
-  content?: ReactNode
-  /**
-   * Semantic notification type controlling color and leading icon.
-   * @default 'default'
-   */
-  type?: SnackbarType
-  /**
-   * Vertical viewport anchor position.
-   * @default 'bottom'
-   */
-  position?: SnackbarPosition
-  /**
-   * Auto-dismiss timeout in milliseconds. Pass `0` to disable auto-dismiss.
-   * Defaults to `0` when `type="loading"` and `3000` otherwise.
-   * @default 3000
-   */
-  duration?: number
-  /**
-   * Optional trailing action element.
-   */
-  action?: ReactNode
-  /**
-   * Stacks the action below the content instead of placing it inline.
-   * @default false
-   */
-  vertical?: boolean
-  /**
-   * Custom class name merged onto the snackbar surface.
-   */
-  className?: string
-  /**
-   * Slot-level class name overrides.
-   */
-  classNames?: SnackbarClassNames
+export interface SnackbarOptions extends Omit<
+  SnackbarProps,
+  'open' | 'defaultOpen' | 'onOpenChange' | 'ref' | 'children'
+> {
   /**
    * Callback invoked once when the snackbar closes.
    */
@@ -73,6 +39,7 @@ const EMPTY_STATE: SnackbarStoreState = {
 }
 
 let state: SnackbarStoreState = EMPTY_STATE
+let defaultOptions: SnackbarOptions = {}
 let activeOnClose: (() => void) | null = null
 let nextId = 1
 let mountedHosts = 0
@@ -165,11 +132,22 @@ function closeById(id: number): void {
 }
 
 function normalizeOptions(options: SnackbarOptions | string, type?: SnackbarType): SnackbarOptions {
-  const normalized: SnackbarOptions = typeof options === 'string' ? { content: options } : options
+  const normalized: SnackbarOptions =
+    typeof options === 'string'
+      ? { ...defaultOptions, content: options }
+      : { ...defaultOptions, ...options }
   if (type !== undefined) {
     return { ...normalized, type }
   }
   return normalized
+}
+
+function setDefaultOptions(options: Partial<SnackbarOptions>): void {
+  defaultOptions = { ...defaultOptions, ...options }
+}
+
+function resetDefaultOptions(): void {
+  defaultOptions = {}
 }
 
 function showSnackbar(options: SnackbarOptions | string, type?: SnackbarType): SnackbarHandle {
@@ -231,6 +209,14 @@ export interface SnackbarImperativeApi {
    * Closes the currently active imperative snackbar.
    */
   clear: () => void
+  /**
+   * Merges default options applied to subsequent imperative snackbar calls.
+   */
+  setDefaultOptions: (options: Partial<SnackbarOptions>) => void
+  /**
+   * Resets default options back to library defaults.
+   */
+  resetDefaultOptions: () => void
 }
 
 export const snackbar: SnackbarImperativeApi = {
@@ -241,6 +227,8 @@ export const snackbar: SnackbarImperativeApi = {
   danger: (options) => showSnackbar(options, 'danger'),
   loading: (options) => showSnackbar(options, 'loading'),
   clear: closeCurrent,
+  setDefaultOptions,
+  resetDefaultOptions,
 }
 
 export interface SnackbarHostProps {

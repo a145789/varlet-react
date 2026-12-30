@@ -251,4 +251,134 @@ describe('Dialog', () => {
     )
     expect(screen.getByRole('dialog').style.width).toBe('50%')
   })
+
+  it('supports overlay={false}, onClickOverlay, onKeyEscape, and ...rest forwarding', () => {
+    const onClickOverlay = vi.fn()
+    const onKeyEscape = vi.fn()
+    const onOpenChange = vi.fn()
+
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <Dialog
+          open
+          message="With overlay"
+          data-testid="custom-dialog"
+          aria-describedby="custom-desc"
+          closeOnClickOverlay={false}
+          closeOnEscape={false}
+          onClickOverlay={onClickOverlay}
+          onKeyEscape={onKeyEscape}
+          onOpenChange={onOpenChange}
+        />
+      </VarletProvider>,
+    )
+
+    const popup = screen.getByTestId('custom-dialog')
+    expect(popup).toHaveAttribute('aria-describedby', 'custom-desc')
+
+    const backdrop = document.querySelector('.bg-black\\/60') as HTMLElement
+    fireEvent.click(backdrop)
+    expect(onClickOverlay).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    expect(onKeyEscape).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).not.toHaveBeenCalled()
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <Dialog open message="No overlay" overlay={false} lockScroll={false} />
+      </VarletProvider>,
+    )
+    expect(document.querySelector('.bg-black\\/60')).not.toBeInTheDocument()
+  })
+
+  it('supports onOpenChangeComplete, onOpened, and onClosed callbacks', async () => {
+    const onOpenChangeComplete = vi.fn()
+    const onOpened = vi.fn()
+    const onClosed = vi.fn()
+
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <Dialog
+          open={false}
+          message="Lifecycle"
+          onOpenChangeComplete={onOpenChangeComplete}
+          onOpened={onOpened}
+          onClosed={onClosed}
+        />
+      </VarletProvider>,
+    )
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <Dialog
+          open
+          message="Lifecycle"
+          onOpenChangeComplete={onOpenChangeComplete}
+          onOpened={onOpened}
+          onClosed={onClosed}
+        />
+      </VarletProvider>,
+    )
+
+    await waitFor(() => {
+      expect(onOpened).toHaveBeenCalledTimes(1)
+    })
+    expect(onOpenChangeComplete).toHaveBeenCalledWith(true)
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <Dialog
+          open={false}
+          message="Lifecycle"
+          onOpenChangeComplete={onOpenChangeComplete}
+          onOpened={onOpened}
+          onClosed={onClosed}
+        />
+      </VarletProvider>,
+    )
+
+    await waitFor(() => {
+      expect(onClosed).toHaveBeenCalledTimes(1)
+    })
+    expect(onOpenChangeComplete).toHaveBeenCalledWith(false)
+  })
+
+  it('supports dialog.setDefaultOptions and dialog.resetDefaultOptions', async () => {
+    dialog.setDefaultOptions({ title: 'Default Title', confirmButtonText: 'OK!' })
+
+    render(
+      <VarletProvider locale={enUS}>
+        <div>Host</div>
+      </VarletProvider>,
+    )
+
+    try {
+      let firstPromise!: Promise<'confirm' | 'cancel' | 'close'>
+      act(() => {
+        firstPromise = dialog.open('First')
+      })
+
+      expect(await screen.findByText('Default Title')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'OK!' })).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'OK!' }))
+      expect(await firstPromise).toBe('confirm')
+
+      dialog.resetDefaultOptions()
+
+      let secondPromise!: Promise<'confirm' | 'cancel' | 'close'>
+      act(() => {
+        secondPromise = dialog.open('Second')
+      })
+
+      expect(await screen.findByText(enUS.dialogTitle)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: enUS.dialogConfirmButtonText })).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: enUS.dialogConfirmButtonText }))
+      expect(await secondPromise).toBe('confirm')
+    } finally {
+      dialog.resetDefaultOptions()
+      dialog.close()
+    }
+  })
 })

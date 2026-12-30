@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { toSizeUnit } from '../../utils/style'
 import { getLoadingBarStyles } from './loading-bar.styles'
@@ -6,7 +6,10 @@ import type { LoadingBarStatus } from './loading-bar.styles'
 
 export type { LoadingBarStatus }
 
-export interface LoadingBarProps {
+export interface LoadingBarProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'className' | 'style' | 'color'
+> {
   /**
    * Current progress percentage from `0` to `100`.
    * @default 0
@@ -75,6 +78,7 @@ export function LoadingBar({
   className,
   style,
   ref,
+  ...rest
 }: LoadingBarProps): ReactNode {
   const clamped = Math.min(100, Math.max(0, Number.isFinite(progress) ? progress : 0))
   const isVisible = visible ?? status !== 'idle'
@@ -102,6 +106,7 @@ export function LoadingBar({
 
   return (
     <div
+      {...rest}
       ref={ref}
       role="progressbar"
       aria-valuemin={0}

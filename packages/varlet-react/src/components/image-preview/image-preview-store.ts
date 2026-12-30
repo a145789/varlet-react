@@ -25,6 +25,7 @@ const EMPTY_STATE: ImagePreviewStoreState = {
 }
 
 let state: ImagePreviewStoreState = EMPTY_STATE
+let defaultOptions: ImagePreviewOptions = {}
 let nextId = 1
 let mountedHosts = 0
 let fallbackContainer: HTMLDivElement | null = null
@@ -100,8 +101,8 @@ function closeInternal(): void {
 
 function openImagePreview(options: ImagePreviewOptions | readonly string[]): void {
   const normalized: ImagePreviewOptions = Array.isArray(options)
-    ? { images: options }
-    : (options as ImagePreviewOptions)
+    ? { ...defaultOptions, images: options }
+    : { ...defaultOptions, ...(options as ImagePreviewOptions) }
 
   if (cleanupTimer !== null && typeof window !== 'undefined') {
     window.clearTimeout(cleanupTimer)
@@ -122,6 +123,14 @@ function closeImagePreview(): void {
   closeInternal()
 }
 
+function setDefaultOptions(options: Partial<ImagePreviewOptions>): void {
+  defaultOptions = { ...defaultOptions, ...options }
+}
+
+function resetDefaultOptions(): void {
+  defaultOptions = {}
+}
+
 export interface ImagePreviewImperativeApi {
   /**
    * Opens the imperative image preview overlay.
@@ -132,11 +141,21 @@ export interface ImagePreviewImperativeApi {
    * Closes the currently active imperative image preview.
    */
   close: () => void
+  /**
+   * Merges default options applied to subsequent `imagePreview.open()` calls.
+   */
+  setDefaultOptions: (options: Partial<ImagePreviewOptions>) => void
+  /**
+   * Resets default options back to library defaults.
+   */
+  resetDefaultOptions: () => void
 }
 
 export const imagePreview: ImagePreviewImperativeApi = {
   open: openImagePreview,
   close: closeImagePreview,
+  setDefaultOptions,
+  resetDefaultOptions,
 }
 
 export interface ImagePreviewHostProps {

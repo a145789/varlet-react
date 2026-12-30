@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ReactNode, Ref, TransitionEvent } from 'react'
+import type { HTMLAttributes, ReactNode, Ref, TransitionEvent } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
 import { Loading } from '../loading'
+import type { LoadingColor, LoadingSize, LoadingType } from '../loading'
 import { getSnackbarStyles } from './snackbar.styles'
 import type { SnackbarPosition, SnackbarType } from './snackbar.styles'
 
@@ -24,7 +25,10 @@ export interface SnackbarClassNames {
   action?: string
 }
 
-export interface SnackbarProps {
+export interface SnackbarProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'content' | 'className' | 'children'
+> {
   /**
    * Controlled visibility state of the snackbar.
    */
@@ -59,6 +63,40 @@ export interface SnackbarProps {
    */
   duration?: number
   /**
+   * Displays an auto-dismiss countdown progress bar along the bottom edge when `duration > 0`.
+   * @default false
+   */
+  progress?: boolean
+  /**
+   * Blocks pointer interactions with elements underneath the snackbar while open.
+   * Defaults to `true` when `type="loading"` and `false` otherwise.
+   * @default false
+   */
+  forbidClick?: boolean
+  /**
+   * Locks `document.body` scrolling while the snackbar is open.
+   * @default false
+   */
+  lockScroll?: boolean
+  /**
+   * Loading indicator animation type forwarded to `<Loading />` when `type="loading"`.
+   */
+  loadingType?: LoadingType
+  /**
+   * Loading indicator size forwarded to `<Loading />` when `type="loading"`.
+   * @default 'small'
+   */
+  loadingSize?: LoadingSize
+  /**
+   * Loading indicator radius forwarded to `<Loading />` when `type="loading"`.
+   */
+  loadingRadius?: number | string
+  /**
+   * Loading indicator color forwarded to `<Loading />` when `type="loading"`.
+   * @default 'currentColor'
+   */
+  loadingColor?: LoadingColor
+  /**
    * Optional trailing action element (e.g., an Undo button or close trigger).
    */
   action?: ReactNode
@@ -72,6 +110,14 @@ export interface SnackbarProps {
    * @default false
    */
   vertical?: boolean
+  /**
+   * Fired after the snackbar finishes opening.
+   */
+  onOpened?: () => void
+  /**
+   * Fired after the snackbar finishes closing.
+   */
+  onClosed?: () => void
   /**
    * Custom class name merged onto the snackbar surface.
    */
@@ -90,12 +136,25 @@ export interface SnackbarProps {
   ref?: Ref<HTMLDivElement>
 }
 
-function renderTypeIcon(type: SnackbarType, className: string): ReactNode {
+interface LoadingIconOptions {
+  type?: LoadingType
+  size?: LoadingSize
+  radius?: number | string
+  color?: LoadingColor
+}
+
+function renderTypeIcon(
+  type: SnackbarType,
+  className: string,
+  loadingOptions: LoadingIconOptions,
+): ReactNode {
   if (type === 'loading') {
     return (
       <Loading
-        size="small"
-        color="currentColor"
+        type={loadingOptions.type}
+        size={loadingOptions.size ?? 'small'}
+        radius={loadingOptions.radius}
+        color={loadingOptions.color ?? 'currentColor'}
         role={undefined}
         aria-live={undefined}
         aria-hidden="true"
@@ -156,7 +215,32 @@ function renderTypeIcon(type: SnackbarType, className: string): ReactNode {
   return null
 }
 
+const SNACKBAR_ENTER_MS = 300
 const SNACKBAR_EXIT_MS = 320
+
+let activeScrollLocks = 0
+let previousBodyOverflow = ''
+
+function startProgressBar(el: HTMLDivElement | null, durationMs: number): (() => void) | undefined {
+  if (!el || typeof window === 'undefined') {
+    return undefined
+  }
+  el.style.transform = 'scaleX(1)'
+  el.style.transition = 'none'
+  let innerRaf = 0
+  const outerRaf = window.requestAnimationFrame(() => {
+    innerRaf = window.requestAnimationFrame(() => {
+      el.style.transition = `transform ${durationMs}ms linear`
+      el.style.transform = 'scaleX(0)'
+    })
+  })
+  return () => {
+    window.cancelAnimationFrame(outerRaf)
+    if (innerRaf) {
+      window.cancelAnimationFrame(innerRaf)
+    }
+  }
+}
 
 export function Snackbar({
   open: openProp,
@@ -166,13 +250,24 @@ export function Snackbar({
   type = 'default',
   position = 'bottom',
   duration,
+  progress = false,
+  forbidClick,
+  lockScroll = false,
+  loadingType,
+  loadingSize,
+  loadingRadius,
+  loadingColor,
   action,
   elevation = true,
   vertical = false,
+  onOpened,
+  onClosed,
   className,
   classNames,
   children,
+  onTransitionEnd,
   ref,
+  ...rest
 }: SnackbarProps): ReactNode {
   const [open, setOpen] = useControllableState<boolean>({
     value: openProp,
@@ -190,11 +285,39 @@ export function Snackbar({
   }
 
   const setOpenRef = useRef(setOpen)
+  const onOpenedRef = useRef(onOpened)
+  const onClosedRef = useRef(onClosed)
+  const openedFiredRef = useRef(false)
+  const closedFiredRef = useRef(false)
+
   useEffect(() => {
     setOpenRef.current = setOpen
+    onOpenedRef.current = onOpened
+    onClosedRef.current = onClosed
   })
 
   const resolvedDuration = duration ?? (type === 'loading' ? 0 : 3000)
+  const isForbidClick = forbidClick ?? type === 'loading'
+  const showProgress = progress && resolvedDuration > 0 && Number.isFinite(resolvedDuration)
+
+  useEffect(() => {
+    if (!open || !lockScroll || typeof document === 'undefined') {
+      return
+    }
+
+    if (activeScrollLocks === 0) {
+      previousBodyOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+    }
+    activeScrollLocks += 1
+
+    return () => {
+      activeScrollLocks -= 1
+      if (activeScrollLocks === 0) {
+        document.body.style.overflow = previousBodyOverflow
+      }
+    }
+  }, [open, lockScroll])
 
   useEffect(() => {
     if (!open || resolvedDuration <= 0 || typeof window === 'undefined') {
@@ -211,12 +334,35 @@ export function Snackbar({
   }, [open, resolvedDuration])
 
   useEffect(() => {
+    if (!open || typeof window === 'undefined') {
+      openedFiredRef.current = false
+      return
+    }
+
+    closedFiredRef.current = false
+    const timer = window.setTimeout(() => {
+      if (!openedFiredRef.current) {
+        openedFiredRef.current = true
+        onOpenedRef.current?.()
+      }
+    }, SNACKBAR_ENTER_MS)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [open])
+
+  useEffect(() => {
     if (open || !rendered || typeof window === 'undefined') {
       return
     }
 
     const timer = window.setTimeout(() => {
       setRendered(false)
+      if (!closedFiredRef.current) {
+        closedFiredRef.current = true
+        onClosedRef.current?.()
+      }
     }, SNACKBAR_EXIT_MS)
 
     return () => {
@@ -231,38 +377,73 @@ export function Snackbar({
   const styles = getSnackbarStyles(type, position, vertical)
   const elevationClass = formatElevation(elevation, 4)
   const body = content ?? children
-  const icon = renderTypeIcon(type, styles.icon)
+  const icon = renderTypeIcon(type, styles.icon, {
+    type: loadingType,
+    size: loadingSize,
+    radius: loadingRadius,
+    color: loadingColor,
+  })
 
   function handleTransitionEnd(event: TransitionEvent<HTMLDivElement>): void {
-    if (!open && event.target === event.currentTarget) {
+    onTransitionEnd?.(event)
+    if (event.target !== event.currentTarget) {
+      return
+    }
+    if (open) {
+      if (!openedFiredRef.current) {
+        openedFiredRef.current = true
+        onOpenedRef.current?.()
+      }
+    } else {
       setRendered(false)
+      if (!closedFiredRef.current) {
+        closedFiredRef.current = true
+        onClosedRef.current?.()
+      }
     }
   }
 
   return (
-    <div className={styles.container}>
-      <div
-        ref={ref}
-        role={open ? (type === 'danger' ? 'alert' : 'status') : undefined}
-        aria-live={open ? (type === 'danger' ? 'assertive' : 'polite') : undefined}
-        aria-hidden={!open ? true : undefined}
-        inert={!open ? true : undefined}
-        data-open={open ? '' : undefined}
-        data-ending-style={!open ? '' : undefined}
-        data-type={type}
-        data-position={position}
-        data-vertical={vertical ? '' : undefined}
-        onTransitionEnd={handleTransitionEnd}
-        className={cn(styles.root, elevationClass, classNames?.root, className)}
-      >
-        <div className={cn(styles.content, classNames?.content)}>
-          {icon}
-          <span className="min-w-0 flex-1">{body}</span>
+    <>
+      {isForbidClick && open && (
+        <div data-forbid-click="" aria-hidden="true" className={styles.forbidClick} />
+      )}
+      <div className={styles.container}>
+        <div
+          {...rest}
+          ref={ref}
+          role={open ? (type === 'danger' ? 'alert' : 'status') : undefined}
+          aria-live={open ? (type === 'danger' ? 'assertive' : 'polite') : undefined}
+          aria-hidden={!open ? true : undefined}
+          inert={!open ? true : undefined}
+          data-open={open ? '' : undefined}
+          data-ending-style={!open ? '' : undefined}
+          data-type={type}
+          data-position={position}
+          data-vertical={vertical ? '' : undefined}
+          data-forbid-click={isForbidClick ? '' : undefined}
+          onTransitionEnd={handleTransitionEnd}
+          className={cn(styles.root, elevationClass, classNames?.root, className)}
+        >
+          <div className={cn(styles.content, classNames?.content)}>
+            {icon}
+            <span className="min-w-0 flex-1">{body}</span>
+          </div>
+          {action !== undefined && action !== null && action !== false && (
+            <div className={cn(styles.action, classNames?.action)}>{action}</div>
+          )}
+          {showProgress && (
+            <div data-snackbar-progress="" aria-hidden="true" className={styles.progress}>
+              <div
+                ref={(el) => startProgressBar(el, resolvedDuration)}
+                data-duration={resolvedDuration}
+                style={{ transitionDuration: `${resolvedDuration}ms` }}
+                className={styles.progressBar}
+              />
+            </div>
+          )}
         </div>
-        {action !== undefined && action !== null && action !== false && (
-          <div className={cn(styles.action, classNames?.action)}>{action}</div>
-        )}
       </div>
-    </div>
+    </>
   )
 }

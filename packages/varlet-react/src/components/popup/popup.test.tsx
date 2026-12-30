@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { Popup } from './index'
@@ -131,5 +131,139 @@ describe('Popup', () => {
     expect(dialog).toHaveClass('pt-[env(safe-area-inset-top)]')
     const backdrop = document.querySelector('.bg-black\\/60') as HTMLElement
     expect(backdrop.style.backgroundColor).toBe('rgb(1, 2, 3)')
+  })
+
+  it('omits default surface styles when defaultStyle is false', () => {
+    render(
+      <Popup open defaultStyle={false} data-testid="plain-popup">
+        <div>Plain popup</div>
+      </Popup>,
+    )
+
+    const popup = screen.getByTestId('plain-popup')
+    expect(popup).not.toHaveClass('bg-surface-container-high', 'var-elevation-3', 'rounded-[28px]')
+    expect(popup).toHaveClass('pointer-events-auto')
+  })
+
+  it('renders portal into custom container when provided', () => {
+    const customContainer = document.createElement('div')
+    customContainer.setAttribute('data-testid', 'custom-container')
+    document.body.appendChild(customContainer)
+
+    try {
+      render(
+        <Popup open container={customContainer}>
+          <div>Portaled</div>
+        </Popup>,
+      )
+
+      expect(customContainer).toContainElement(screen.getByText('Portaled'))
+    } finally {
+      customContainer.remove()
+    }
+  })
+
+  it('fires onClickOverlay, onKeyEscape, and forwards HTML attributes', () => {
+    const onClickOverlay = vi.fn()
+    const onKeyEscape = vi.fn()
+    const onOpenChange = vi.fn()
+
+    render(
+      <Popup
+        open
+        data-testid="popup-rest"
+        id="my-popup"
+        closeOnClickOverlay={false}
+        closeOnEscape={false}
+        onClickOverlay={onClickOverlay}
+        onKeyEscape={onKeyEscape}
+        onOpenChange={onOpenChange}
+      >
+        <div>Events</div>
+      </Popup>,
+    )
+
+    const popup = screen.getByTestId('popup-rest')
+    expect(popup).toHaveAttribute('id', 'my-popup')
+
+    const backdrop = document.querySelector('.bg-black\\/60') as HTMLElement
+    fireEvent.click(backdrop)
+    expect(onClickOverlay).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    expect(onKeyEscape).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('fires onOpenChangeComplete, onOpened, and onClosed callbacks', async () => {
+    const onOpenChangeComplete = vi.fn()
+    const onOpened = vi.fn()
+    const onClosed = vi.fn()
+
+    const { rerender } = render(
+      <Popup
+        open={false}
+        onOpenChangeComplete={onOpenChangeComplete}
+        onOpened={onOpened}
+        onClosed={onClosed}
+      >
+        <div>Animated</div>
+      </Popup>,
+    )
+
+    rerender(
+      <Popup
+        open
+        onOpenChangeComplete={onOpenChangeComplete}
+        onOpened={onOpened}
+        onClosed={onClosed}
+      >
+        <div>Animated</div>
+      </Popup>,
+    )
+
+    await waitFor(() => {
+      expect(onOpened).toHaveBeenCalledTimes(1)
+    })
+    expect(onOpenChangeComplete).toHaveBeenCalledWith(true)
+
+    rerender(
+      <Popup
+        open={false}
+        onOpenChangeComplete={onOpenChangeComplete}
+        onOpened={onOpened}
+        onClosed={onClosed}
+      >
+        <div>Animated</div>
+      </Popup>,
+    )
+
+    await waitFor(() => {
+      expect(onClosed).toHaveBeenCalledTimes(1)
+    })
+    expect(onOpenChangeComplete).toHaveBeenCalledWith(false)
+  })
+
+  it('respects lockScroll={false} and restores body overflow on unmount', () => {
+    document.body.style.overflow = 'auto'
+
+    const { unmount: unmountUnlocked } = render(
+      <Popup open lockScroll={false}>
+        <div>Unlocked</div>
+      </Popup>,
+    )
+    expect(document.body.style.overflow).toBe('auto')
+    unmountUnlocked()
+    expect(document.body.style.overflow).toBe('auto')
+
+    const { unmount: unmountLocked } = render(
+      <Popup open lockScroll>
+        <div>Locked</div>
+      </Popup>,
+    )
+    unmountLocked()
+    expect(document.body.style.overflow).toBe('auto')
+    document.body.style.overflow = ''
   })
 })

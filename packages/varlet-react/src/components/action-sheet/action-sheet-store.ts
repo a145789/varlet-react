@@ -27,6 +27,7 @@ const EMPTY_STATE: ActionSheetStoreState = {
 }
 
 let state: ActionSheetStoreState = EMPTY_STATE
+let defaultOptions: ActionSheetOptions = {}
 let currentResolve: ((result: ActionSheetResult) => void) | null = null
 let pendingResult: ActionSheetResult | null = null
 let nextId = 1
@@ -129,7 +130,7 @@ function openActionSheet(options: ActionSheetOptions): Promise<ActionSheetResult
     currentResolve = resolve
     state = {
       open: true,
-      options,
+      options: { ...defaultOptions, ...options },
       id: nextId++,
     }
     emit()
@@ -138,6 +139,14 @@ function openActionSheet(options: ActionSheetOptions): Promise<ActionSheetResult
 
 function closeActionSheet(): void {
   closeInternal('close')
+}
+
+function setDefaultOptions(options: Partial<ActionSheetOptions>): void {
+  defaultOptions = { ...defaultOptions, ...options }
+}
+
+function resetDefaultOptions(): void {
+  defaultOptions = {}
 }
 
 export interface ActionSheetImperativeApi {
@@ -149,11 +158,21 @@ export interface ActionSheetImperativeApi {
    * Closes the currently active imperative action sheet.
    */
   close: () => void
+  /**
+   * Merges default options applied to subsequent `actionSheet.open()` calls.
+   */
+  setDefaultOptions: (options: Partial<ActionSheetOptions>) => void
+  /**
+   * Resets default options back to library defaults.
+   */
+  resetDefaultOptions: () => void
 }
 
 export const actionSheet: ActionSheetImperativeApi = {
   open: openActionSheet,
   close: closeActionSheet,
+  setDefaultOptions,
+  resetDefaultOptions,
 }
 
 export interface ActionSheetHostProps {

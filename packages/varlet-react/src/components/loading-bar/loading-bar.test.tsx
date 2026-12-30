@@ -100,9 +100,58 @@ describe('LoadingBar', () => {
   })
 
   it('applies opacity and transitionDuration styles', () => {
-    render(<LoadingBar status="loading" progress={40} opacity={0.5} transitionDuration={500} />)
-    const bar = screen.getByRole('progressbar')
+    render(
+      <LoadingBar
+        status="loading"
+        progress={40}
+        opacity={0.5}
+        transitionDuration={500}
+        data-testid="lb-rest"
+        id="custom-lb"
+      />,
+    )
+    const bar = screen.getByTestId('lb-rest')
+    expect(bar).toHaveAttribute('id', 'custom-lb')
     expect(bar.style.opacity).toBe('0.5')
     expect(bar.style.transitionDuration).toBe('500ms')
+  })
+
+  it('honors finishDelay, opacity, transitionDuration and setDefaultOptions/resetDefaultOptions', () => {
+    vi.useFakeTimers()
+    render(<LoadingBarHost />)
+
+    act(() => {
+      loadingBar.setDefaultOptions({
+        finishDelay: 400,
+        opacity: 0.7,
+        transitionDuration: 350,
+      })
+      loadingBar.start()
+    })
+
+    const bar = screen.getByRole('progressbar')
+    expect(bar.style.opacity).toBe('0.7')
+    expect(bar.style.transitionDuration).toBe('350ms')
+
+    act(() => {
+      loadingBar.finish()
+      vi.advanceTimersByTime(399)
+    })
+    expect(bar).toHaveAttribute('data-status', 'loading')
+
+    act(() => {
+      vi.advanceTimersByTime(1)
+    })
+    expect(bar).toHaveAttribute('data-status', 'success')
+    expect(bar).toHaveAttribute('aria-valuenow', '100')
+
+    act(() => {
+      vi.advanceTimersByTime(600)
+      loadingBar.resetDefaultOptions()
+      loadingBar.start()
+    })
+    const resetBar = screen.getByRole('progressbar')
+    expect(resetBar.style.opacity).toBe('1')
+    expect(resetBar.style.transitionDuration).toBe('')
   })
 })

@@ -24,6 +24,7 @@ const EMPTY_STATE: DialogStoreState = {
 }
 
 let state: DialogStoreState = EMPTY_STATE
+let defaultOptions: DialogOptions = {}
 let currentResolve: ((action: DialogAction) => void) | null = null
 let pendingAction: DialogAction | null = null
 let nextId = 1
@@ -113,7 +114,10 @@ function openDialog(options: DialogOptions | string): Promise<DialogAction> {
     resolveCurrent('close')
   }
 
-  const normalized: DialogOptions = typeof options === 'string' ? { message: options } : options
+  const normalized: DialogOptions =
+    typeof options === 'string'
+      ? { ...defaultOptions, message: options }
+      : { ...defaultOptions, ...options }
   pendingAction = null
 
   if (cleanupTimer !== null && typeof window !== 'undefined') {
@@ -138,6 +142,14 @@ function closeDialog(): void {
   closeInternal('close')
 }
 
+function setDefaultOptions(options: Partial<DialogOptions>): void {
+  defaultOptions = { ...defaultOptions, ...options }
+}
+
+function resetDefaultOptions(): void {
+  defaultOptions = {}
+}
+
 export interface DialogImperativeApi {
   /**
    * Opens an imperative dialog and resolves with the user action (`'confirm' | 'cancel' | 'close'`).
@@ -148,11 +160,21 @@ export interface DialogImperativeApi {
    * Closes the currently active imperative dialog.
    */
   close: () => void
+  /**
+   * Merges default options applied to subsequent `dialog.open()` calls.
+   */
+  setDefaultOptions: (options: Partial<DialogOptions>) => void
+  /**
+   * Resets default options back to library defaults.
+   */
+  resetDefaultOptions: () => void
 }
 
 export const dialog: DialogImperativeApi = {
   open: openDialog,
   close: closeDialog,
+  setDefaultOptions,
+  resetDefaultOptions,
 }
 
 export interface DialogHostProps {

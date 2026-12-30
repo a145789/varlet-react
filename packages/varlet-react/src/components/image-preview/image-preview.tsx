@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, MouseEvent, PointerEvent, ReactNode, WheelEvent } from 'react'
+import type {
+  CSSProperties,
+  HTMLAttributes,
+  MouseEvent,
+  PointerEvent,
+  ReactNode,
+  WheelEvent,
+} from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
 import { Overlay } from '../overlay'
@@ -43,7 +50,10 @@ export interface ImagePreviewIndicatorInfo {
   total: number
 }
 
-export interface ImagePreviewProps {
+export interface ImagePreviewProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'className' | 'style' | 'children' | 'onChange'
+> {
   /**
    * Controlled visibility state of the preview modal.
    */
@@ -98,6 +108,11 @@ export interface ImagePreviewProps {
    */
   closeOnKeyEscape?: boolean
   /**
+   * Prevents default browser behavior (context menu, drag, touch callout) on preview images.
+   * @default false
+   */
+  imagePreventDefault?: boolean
+  /**
    * Locks body scrolling while open.
    * @default true
    */
@@ -111,6 +126,22 @@ export interface ImagePreviewProps {
    * Callback fired when the active image index changes.
    */
   onChange?: (index: number) => void
+  /**
+   * Callback fired after a long press (~500ms) on the active image.
+   */
+  onLongPress?: (index: number) => void
+  /**
+   * Callback fired after the preview finishes opening.
+   */
+  onOpened?: () => void
+  /**
+   * Callback fired after the preview finishes closing.
+   */
+  onClosed?: () => void
+  /**
+   * Callback fired when the Escape key is pressed while the preview is open.
+   */
+  onKeyEscape?: () => void
   /**
    * Callback fired when the preview closes.
    */
@@ -129,6 +160,10 @@ interface Offset {
   x: number
   y: number
 }
+
+const LONG_PRESS_DELAY = 500
+const ENTER_DURATION_MS = 250
+const EXIT_DURATION_MS = 300
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
@@ -196,12 +231,18 @@ export function ImagePreview({
   closeable = false,
   closeOnClickOverlay = true,
   closeOnKeyEscape = true,
+  imagePreventDefault = false,
   lockScroll = true,
   zIndex = 1100,
   onChange,
+  onLongPress,
+  onOpened,
+  onClosed,
+  onKeyEscape,
   onClose,
   className,
   classNames,
+  ...rest
 }: ImagePreviewProps): ReactNode {
   const [open, setOpen] = useControllableState<boolean>({
     value: openProp,
@@ -237,9 +278,33 @@ export function ImagePreview({
   const panStartOffsetRef = useRef<Offset>({ x: 0, y: 0 })
   const lastTapRef = useRef<number>(0)
   const didMoveRef = useRef<boolean>(false)
+  const longPressTimerRef = useRef<number | null>(null)
+  const longPressFiredRef = useRef<boolean>(false)
+  const openedFiredRef = useRef<boolean>(false)
+  const closedFiredRef = useRef<boolean>(false)
+  const onLongPressRef = useRef(onLongPress)
+  const onOpenedRef = useRef(onOpened)
+  const onClosedRef = useRef(onClosed)
+  const onKeyEscapeRef = useRef(onKeyEscape)
   const viewportRef = useRef<HTMLDivElement | null>(null)
 
   const currentIndex = total > 0 ? clamp(activeIndex, 0, total - 1) : 0
+  const currentIndexRef = useRef<number>(currentIndex)
+
+  useEffect(() => {
+    onLongPressRef.current = onLongPress
+    onOpenedRef.current = onOpened
+    onClosedRef.current = onClosed
+    onKeyEscapeRef.current = onKeyEscape
+    currentIndexRef.current = currentIndex
+  })
+
+  function clearLongPressTimer(): void {
+    if (longPressTimerRef.current !== null && typeof window !== 'undefined') {
+      window.clearTimeout(longPressTimerRef.current)
+      longPressTimerRef.current = null
+    }
+  }
 
   function resetTransform(): void {
     setScale(1)
@@ -281,9 +346,12 @@ export function ImagePreview({
     }
 
     function handleKeyDown(event: KeyboardEvent): void {
-      if (event.key === 'Escape' && closeOnKeyEscape) {
-        event.preventDefault()
-        closePreview()
+      if (event.key === 'Escape') {
+        onKeyEscapeRef.current?.()
+        if (closeOnKeyEscape) {
+          event.preventDefault()
+          closePreview()
+        }
       } else if (event.key === 'ArrowLeft' && total > 1) {
         event.preventDefault()
         goTo(currentIndex - 1)
@@ -298,6 +366,34 @@ export function ImagePreview({
       window.removeEventListener('keydown', handleKeyDown)
     }
   })
+
+  useEffect(() => {
+    if (!open) {
+      clearLongPressTimer()
+    }
+    return () => {
+      clearLongPressTimer()
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open || typeof window === 'undefined') {
+      openedFiredRef.current = false
+      return
+    }
+
+    closedFiredRef.current = false
+    const timer = window.setTimeout(() => {
+      if (!openedFiredRef.current) {
+        openedFiredRef.current = true
+        onOpenedRef.current?.()
+      }
+    }, ENTER_DURATION_MS)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [open])
 
   function handleOverlayOpenChange(nextOpen: boolean): void {
     if (!nextOpen) {
@@ -340,10 +436,12 @@ export function ImagePreview({
       return
     }
     didMoveRef.current = false
+    longPressFiredRef.current = false
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
     setIsInteracting(true)
 
     if (pointersRef.current.size === 2) {
+      clearLongPressTimer()
       pinchStartDistanceRef.current = getPinchDistance()
       pinchStartScaleRef.current = scale
       dragStartRef.current = null
@@ -353,6 +451,14 @@ export function ImagePreview({
     if (pointersRef.current.size === 1) {
       dragStartRef.current = { x: event.clientX, y: event.clientY }
       panStartOffsetRef.current = offset
+      clearLongPressTimer()
+      if (onLongPressRef.current && typeof window !== 'undefined') {
+        longPressTimerRef.current = window.setTimeout(() => {
+          longPressTimerRef.current = null
+          longPressFiredRef.current = true
+          onLongPressRef.current?.(currentIndexRef.current)
+        }, LONG_PRESS_DELAY)
+      }
     }
   }
 
@@ -363,6 +469,7 @@ export function ImagePreview({
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
 
     if (pointersRef.current.size >= 2 && pinchStartDistanceRef.current) {
+      clearLongPressTimer()
       const dist = getPinchDistance()
       if (dist !== null && pinchStartDistanceRef.current > 0) {
         didMoveRef.current = true
@@ -387,6 +494,7 @@ export function ImagePreview({
     const dy = event.clientY - start.y
     if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
       didMoveRef.current = true
+      clearLongPressTimer()
     }
 
     if (scale > 1) {
@@ -400,6 +508,7 @@ export function ImagePreview({
   }
 
   function handlePointerUp(event: PointerEvent<HTMLDivElement>): void {
+    clearLongPressTimer()
     pointersRef.current.delete(event.pointerId)
 
     if (pointersRef.current.size < 2) {
@@ -439,7 +548,8 @@ export function ImagePreview({
   }
 
   function handleSlideClick(event: MouseEvent<HTMLDivElement>): void {
-    if (didMoveRef.current) {
+    if (didMoveRef.current || longPressFiredRef.current) {
+      longPressFiredRef.current = false
       return
     }
     if (event.target === event.currentTarget && closeOnClickOverlay) {
@@ -454,7 +564,11 @@ export function ImagePreview({
 
     const timer = window.setTimeout(() => {
       setRendered(false)
-    }, 300)
+      if (!closedFiredRef.current) {
+        closedFiredRef.current = true
+        onClosedRef.current?.()
+      }
+    }, EXIT_DURATION_MS)
 
     return () => {
       window.clearTimeout(timer)
@@ -490,9 +604,11 @@ export function ImagePreview({
       zIndex={zIndex}
       lockScroll={lockScroll}
       closeOnClick={closeOnClickOverlay}
+      closeOnKeyEscape={false}
       className={cn(styles.overlay, classNames?.overlay)}
     >
       <div
+        {...rest}
         role={open ? 'dialog' : undefined}
         aria-modal={open ? 'true' : undefined}
         aria-label={open ? 'Image preview' : undefined}
@@ -520,8 +636,19 @@ export function ImagePreview({
                     draggable={false}
                     style={isActive ? activeImageStyle : undefined}
                     onDoubleClick={isActive ? toggleDoubleTapZoom : undefined}
+                    onContextMenu={
+                      imagePreventDefault ? (event) => event.preventDefault() : undefined
+                    }
+                    onDragStart={
+                      imagePreventDefault ? (event) => event.preventDefault() : undefined
+                    }
+                    data-prevent-default={imagePreventDefault ? '' : undefined}
                     data-scale={isActive ? scale : 1}
-                    className={cn(styles.image, classNames?.image)}
+                    className={cn(
+                      styles.image,
+                      imagePreventDefault && '[-webkit-touch-callout:none]',
+                      classNames?.image,
+                    )}
                   />
                 </div>
               )

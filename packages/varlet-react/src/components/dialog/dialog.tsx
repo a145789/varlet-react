@@ -7,7 +7,7 @@ import type {
   DialogTitleProps,
 } from '@base-ui/react/dialog'
 import { useRef } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useLocale } from '../../provider/varlet-provider'
 import { cn } from '../../utils/cn'
@@ -62,7 +62,10 @@ export interface DialogClassNames {
   actions?: string
 }
 
-export interface DialogProps {
+export interface DialogProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'title' | 'children' | 'className' | 'style' | 'onClose'
+> {
   /**
    * Controlled open state of the dialog.
    */
@@ -128,6 +131,17 @@ export interface DialogProps {
    */
   showCloseButton?: boolean
   /**
+   * Whether to render the backdrop overlay behind the dialog.
+   * @default true
+   */
+  overlay?: boolean
+  /**
+   * Whether to lock document body scrolling while the dialog is open.
+   * When `false` and `modal` is `true`, focus remains trapped without locking page scroll.
+   * @default true
+   */
+  lockScroll?: boolean
+  /**
    * Whether clicking the backdrop closes the dialog.
    * @default true
    */
@@ -142,6 +156,26 @@ export interface DialogProps {
    * @default true
    */
   modal?: boolean | 'trap-focus'
+  /**
+   * Fired after enter/exit animations complete when open state changes.
+   */
+  onOpenChangeComplete?: (open: boolean) => void
+  /**
+   * Fired after the dialog finishes opening.
+   */
+  onOpened?: () => void
+  /**
+   * Fired after the dialog finishes closing.
+   */
+  onClosed?: () => void
+  /**
+   * Fired when the backdrop overlay is clicked.
+   */
+  onClickOverlay?: () => void
+  /**
+   * Fired when the Escape key is pressed while the dialog is open.
+   */
+  onKeyEscape?: () => void
   /**
    * Fired when the user clicks the confirm button.
    */
@@ -256,9 +290,16 @@ function DialogFlat({
   confirmButtonProps,
   cancelButtonProps,
   showCloseButton = false,
+  overlay = true,
+  lockScroll = true,
   closeOnClickOverlay = true,
   closeOnEscape = true,
   modal = true,
+  onOpenChangeComplete,
+  onOpened,
+  onClosed,
+  onClickOverlay,
+  onKeyEscape,
   onConfirm,
   onCancel,
   onClose,
@@ -269,6 +310,7 @@ function DialogFlat({
   style,
   dialogStyle,
   overlayStyle,
+  ...rest
 }: DialogProps): ReactNode {
   const locale = useLocale()
   const [open, setOpen] = useControllableState<boolean>({
@@ -347,6 +389,17 @@ function DialogFlat({
     }
   }
 
+  const resolvedModal: boolean | 'trap-focus' = modal === true && !lockScroll ? 'trap-focus' : modal
+
+  function handleOpenChangeComplete(nextOpen: boolean): void {
+    onOpenChangeComplete?.(nextOpen)
+    if (nextOpen) {
+      onOpened?.()
+    } else {
+      onClosed?.()
+    }
+  }
+
   function handleRootOpenChange(
     nextOpen: boolean,
     eventDetails: DialogRootChangeEventDetails,
@@ -356,9 +409,12 @@ function DialogFlat({
       return
     }
 
-    if (eventDetails.reason === 'escape-key' && !closeOnEscape) {
-      eventDetails.cancel()
-      return
+    if (eventDetails.reason === 'escape-key') {
+      onKeyEscape?.()
+      if (!closeOnEscape) {
+        eventDetails.cancel()
+        return
+      }
     }
 
     if (eventDetails.reason === 'outside-press' && !closeOnClickOverlay) {
@@ -383,17 +439,26 @@ function DialogFlat({
   return (
     <BaseDialog.Root
       open={open}
-      modal={modal}
+      modal={resolvedModal}
       disablePointerDismissal={!closeOnClickOverlay}
       onOpenChange={handleRootOpenChange}
+      onOpenChangeComplete={handleOpenChangeComplete}
     >
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop
-          className={cn(styles.backdrop, classNames?.backdrop)}
-          style={overlayStyle}
-        />
+        {overlay && (
+          <BaseDialog.Backdrop
+            className={cn(styles.backdrop, classNames?.backdrop)}
+            style={overlayStyle}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                onClickOverlay?.()
+              }
+            }}
+          />
+        )}
         <BaseDialog.Viewport className={cn(styles.viewport, classNames?.viewport)}>
           <BaseDialog.Popup
+            {...rest}
             className={cn(styles.popup, classNames?.popup, className)}
             style={popupStyle}
           >
