@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Cell, Icon, Switch } from 'varlet-react'
+import { Cell, Icon, Paper, Switch } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 interface ListItem {
@@ -12,17 +12,15 @@ interface ListItem {
 const INITIAL_ITEMS: ListItem[] = [
   { name: 'Vue2', icon: 'star', enabled: false },
   { name: 'Vue3', icon: 'heart', enabled: false },
-  { name: 'React', icon: 'check-circle-outline', enabled: true },
+  { name: 'React', icon: 'close-circle', enabled: false },
 ]
 
 const ZH = {
   title: '用作列表项',
-  disabled: '禁用状态',
 }
 
 const EN = {
   title: 'Use As List Item',
-  disabled: 'Disabled',
 }
 
 export default function CellInteractiveDemo(): ReactNode {
@@ -38,7 +36,7 @@ export default function CellInteractiveDemo(): ReactNode {
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.title}</h3>
-      <div className="overflow-hidden rounded-xl bg-surface-container-low shadow-sm">
+      <Paper elevation={2}>
         {items.map((item, index) => (
           <Cell
             key={item.name}
@@ -61,8 +59,7 @@ export default function CellInteractiveDemo(): ReactNode {
             }
           />
         ))}
-        <Cell border={false} disabled icon={<Icon name="lock" size={20} />} title={t.disabled} />
-      </div>
+      </Paper>
     </section>
   )
 }

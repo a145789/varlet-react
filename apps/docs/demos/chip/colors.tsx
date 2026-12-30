@@ -5,24 +5,24 @@ import { useDemoLocale } from '../_shared/use-demo-locale'
 const ZH = {
   title: '语义色彩',
   customTitle: '自定义颜色',
-  default: '默认',
-  primary: '主要',
-  info: '信息',
-  success: '成功',
-  warning: '警告',
-  danger: '危险',
+  default: '默认纸片',
+  primary: '主要纸片',
+  info: '信息纸片',
+  success: '成功纸片',
+  warning: '警告纸片',
+  danger: '危险纸片',
   chip: '纸片',
 }
 
 const EN = {
   title: 'Semantic Colors',
   customTitle: 'Custom Color',
-  default: 'Default',
-  primary: 'Primary',
-  info: 'Info',
-  success: 'Success',
-  warning: 'Warning',
-  danger: 'Danger',
+  default: 'Default Chip',
+  primary: 'Primary Chip',
+  info: 'Info Chip',
+  success: 'Success Chip',
+  warning: 'Warning Chip',
+  danger: 'Danger Chip',
   chip: 'Chip',
 }
 
@@ -50,10 +50,10 @@ export default function ChipColorsDemo(): ReactNode {
           <Chip variant="outlined" style={{ borderColor: '#009688', color: '#009688' }}>
             {t.chip}
           </Chip>
-          <Chip style={{ backgroundColor: '#faecd8', color: '#e6a23c' }}>{t.chip}</Chip>
-          <Chip variant="outlined" style={{ borderColor: '#e6a23c', color: '#e6a23c' }}>
+          <Chip variant="outlined" style={{ borderColor: '#faecd8', color: '#e6a23c' }}>
             {t.chip}
           </Chip>
+          <Chip style={{ backgroundColor: '#faecd8', color: '#e6a23c' }}>{t.chip}</Chip>
         </Space>
       </section>
     </div>

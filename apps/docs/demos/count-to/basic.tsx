@@ -1,13 +1,15 @@
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
-import { Button, CountTo, Space } from 'varlet-react'
+import { Button, CountTo } from 'varlet-react'
 import type { CountToHandle } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {
   basic: '基本使用',
-  precision: '小数精度与千分位',
-  customEase: '自定义缓动曲线',
+  precision: '精度',
+  duration: '自定义时长',
+  customStyle: '自定义样式',
+  customEase: '自定义动画曲线',
   manual: '手动控制',
   start: '开始',
   pause: '暂停',
@@ -16,8 +18,10 @@ const zh = {
 
 const en = {
   basic: 'Basic Usage',
-  precision: 'Precision & Separator',
-  customEase: 'Custom Easing',
+  precision: 'Precision',
+  duration: 'Custom Duration',
+  customStyle: 'Custom Style',
+  customEase: 'Custom Animation Curve',
   manual: 'Manual Control',
   start: 'Start',
   pause: 'Pause',
@@ -29,44 +33,59 @@ export default function CountToBasicDemo(): ReactNode {
   const countRef = useRef<CountToHandle | null>(null)
 
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">{t.basic}</h3>
-      <div className="text-2xl font-semibold">
-        <CountTo to={123456} />
-      </div>
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.basic}</h3>
+        <div className="text-xl font-medium">
+          <CountTo to={123456} />
+        </div>
+      </section>
 
-      <h3 className="demo-title mt-5">{t.precision}</h3>
-      <div className="text-2xl font-semibold text-primary">
-        <CountTo to={123456.78} precision={2} separator="," duration={1800} />
-      </div>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.precision}</h3>
+        <div className="text-xl font-medium">
+          <CountTo to={123456} precision={2} />
+        </div>
+      </section>
 
-      <h3 className="demo-title mt-5">{t.customEase}</h3>
-      <div className="text-2xl font-semibold">
-        <CountTo to={98765} duration={2000} timingFunction={(v) => 1 - (1 - v) ** 3} />
-      </div>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.duration}</h3>
+        <div className="text-xl font-medium">
+          <CountTo to={123456} duration={10000} />
+        </div>
+      </section>
 
-      <h3 className="demo-title mt-5">{t.manual}</h3>
-      <div className="mb-3 text-2xl font-semibold">
-        <CountTo
-          ref={countRef}
-          from={0}
-          to={50000}
-          duration={2500}
-          separator=","
-          autoStart={false}
-        />
-      </div>
-      <Space size={10}>
-        <Button color="primary" size="small" onClick={() => countRef.current?.start()}>
-          {t.start}
-        </Button>
-        <Button variant="tonal" size="small" onClick={() => countRef.current?.pause()}>
-          {t.pause}
-        </Button>
-        <Button variant="outlined" size="small" onClick={() => countRef.current?.reset()}>
-          {t.reset}
-        </Button>
-      </Space>
-    </section>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.customStyle}</h3>
+        <div className="text-xl font-medium">
+          <CountTo to={123456}>{(value) => value.toLocaleString()}</CountTo>
+        </div>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.customEase}</h3>
+        <div className="text-xl font-medium">
+          <CountTo to={123456} timingFunction={(v) => 1 - (1 - v) ** 3} />
+        </div>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.manual}</h3>
+        <div className="text-xl font-medium">
+          <CountTo ref={countRef} to={123456} autoStart={false} />
+        </div>
+        <div className="flex items-center justify-between">
+          <Button color="primary" size="small" onClick={() => countRef.current?.start()}>
+            {t.start}
+          </Button>
+          <Button size="small" onClick={() => countRef.current?.pause()}>
+            {t.pause}
+          </Button>
+          <Button size="small" onClick={() => countRef.current?.reset()}>
+            {t.reset}
+          </Button>
+        </div>
+      </section>
+    </div>
   )
 }

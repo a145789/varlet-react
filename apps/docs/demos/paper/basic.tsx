@@ -3,17 +3,17 @@ import { Paper, Space } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
+  basic: '基本使用',
   elevation: '海拔阴影',
-  shape: '圆角与尺寸',
-  round: '圆形',
-  radius: '圆角 12px',
+  round: '圆形纸张',
+  radius: '自定义圆角',
 }
 
 const EN = {
+  basic: 'Basic Usage',
   elevation: 'Elevation',
-  shape: 'Radius & Shape',
-  round: 'Round',
-  radius: 'Radius 12px',
+  round: 'Rounded Paper',
+  radius: 'Custom Border Radius',
 }
 
 export default function PaperBasicDemo(): ReactNode {
@@ -21,6 +21,11 @@ export default function PaperBasicDemo(): ReactNode {
 
   return (
     <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.basic}</h3>
+        <Paper elevation={2} width={88} height={88} />
+      </section>
+
       <section className="demo-section">
         <h3 className="demo-title">{t.elevation}</h3>
         <Space size={16}>
@@ -40,29 +45,13 @@ export default function PaperBasicDemo(): ReactNode {
       </section>
 
       <section className="demo-section">
-        <h3 className="demo-title">{t.shape}</h3>
-        <Space size={16}>
-          <Paper
-            elevation={2}
-            round
-            width={72}
-            height={72}
-            inline
-            className="items-center justify-center text-xs"
-          >
-            {t.round}
-          </Paper>
-          <Paper
-            elevation={2}
-            radius={12}
-            width={96}
-            height={72}
-            inline
-            className="items-center justify-center text-xs"
-          >
-            {t.radius}
-          </Paper>
-        </Space>
+        <h3 className="demo-title">{t.round}</h3>
+        <Paper elevation={2} round width={88} height={88} />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.radius}</h3>
+        <Paper elevation={2} radius={8} width={88} height={88} />
       </section>
     </div>
   )

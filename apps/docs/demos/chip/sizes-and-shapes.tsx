@@ -16,13 +16,13 @@ const ZH = {
 
 const EN = {
   sizeTitle: 'Chip Size',
-  shapeTitle: 'Non-Round Chip',
+  shapeTitle: 'Non Round Chip',
   blockTitle: 'Block Chip',
-  normal: 'Normal',
-  small: 'Small',
-  mini: 'Mini',
-  large: 'Large',
-  nonRound: 'Non-Round',
+  normal: 'Normal Chip',
+  small: 'Small Chip',
+  mini: 'Mini Chip',
+  large: 'Large Chip',
+  nonRound: 'Non Round Chip',
   block: 'Block Chip',
 }
 

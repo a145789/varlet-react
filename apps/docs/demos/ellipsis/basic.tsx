@@ -4,14 +4,14 @@ import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
   single: '单行省略',
-  multi: '多行省略（3 行）',
-  text: '这是一段很长的示例文本，用于展示 Ellipsis 组件在单行与多行模式下的自动截断省略效果。它遵循 Material Design 3 排版规范，并在溢出时自动隐藏多余内容。',
+  multi: '多行省略',
+  text: '其实没有什么事情是不可能的，我都拿到世界冠军了，真的没有什么事情是不可能的。',
 }
 
 const EN = {
-  single: 'Single Line',
-  multi: 'Multi Line (3 lines)',
-  text: 'This is a very long sample paragraph demonstrating how the Ellipsis component gracefully truncates single-line and multi-line text while preserving Material Design 3 typography.',
+  single: 'Single Line Ellipsis',
+  multi: 'Multiple Line Ellipsis',
+  text: 'I want to say english to everyone like, even you still are normal people, you still can work a world champion and no one trust you!',
 }
 
 export default function EllipsisBasicDemo(): ReactNode {
@@ -21,12 +21,12 @@ export default function EllipsisBasicDemo(): ReactNode {
     <div className="flex flex-col gap-5">
       <section className="demo-section">
         <h3 className="demo-title">{t.single}</h3>
-        <Ellipsis className="max-w-[260px] text-sm text-on-surface">{t.text}</Ellipsis>
+        <Ellipsis className="max-w-[200px] text-sm text-on-surface">{t.text}</Ellipsis>
       </section>
 
       <section className="demo-section">
         <h3 className="demo-title">{t.multi}</h3>
-        <Ellipsis lineClamp={3} className="max-w-[260px] text-sm leading-relaxed text-on-surface">
+        <Ellipsis lineClamp={3} className="max-w-[200px] text-sm text-on-surface">
           {t.text}
         </Ellipsis>
       </section>

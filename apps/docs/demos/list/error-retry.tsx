@@ -4,17 +4,19 @@ import { Cell, List } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {
-  sectionTitle: '错误重试',
-  itemPrefix: '条目 ',
-  errorHint: '加载失败，点击重试',
-  done: '加载完毕',
+  sectionTitle: '加载失败',
+  itemPrefix: '列表项: ',
+  loadingText: '正在努力输出',
+  errorHint: '出错了出错了',
+  done: '一滴都没有了',
 }
 
 const en = {
-  sectionTitle: 'Error Retry',
-  itemPrefix: 'Item ',
-  errorHint: 'Failed to load. Click to retry.',
-  done: 'Finished loading',
+  sectionTitle: 'Load Fail',
+  itemPrefix: 'List Item: ',
+  loadingText: 'loading QAQ',
+  errorHint: 'error TNT',
+  done: 'finished ORZ',
 }
 
 export default function ListErrorRetryDemo(): ReactNode {
@@ -43,11 +45,12 @@ export default function ListErrorRetryDemo(): ReactNode {
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.sectionTitle}</h3>
-      <div className="h-56 overflow-y-auto rounded-xl border border-outline/40 bg-surface-container-low">
+      <div className="h-56 overflow-y-auto border-y border-outline-variant/60">
         <List
           loading={loading}
           error={error}
           finished={finished}
+          loadingText={t.loadingText}
           errorText={t.errorHint}
           finishedText={t.done}
           onLoad={handleLoad}

@@ -14,13 +14,13 @@ const IMG_3 = makeAvatar('#2E7D32', '#A5D6A7')
 const IMG_4 = makeAvatar('#ED6C02', '#FFCC80')
 
 const ZH = {
-  horizontal: '头像水平分组（含溢出计数）',
+  horizontal: '头像水平分组',
   vertical: '头像垂直分组',
 }
 
 const EN = {
-  horizontal: 'Horizontal Group (with overflow)',
-  vertical: 'Vertical Group',
+  horizontal: 'Avatar Horizontal Group',
+  vertical: 'Avatar Vertical Group',
 }
 
 export default function AvatarGroupDemo(): ReactNode {

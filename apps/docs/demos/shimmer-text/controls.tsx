@@ -4,19 +4,15 @@ import { ShimmerText, Space, Switch } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
-  title: '速度控制与禁用状态',
-  fast: '快速流光 (0.9s)',
-  slow: '舒缓流光 (4s)',
-  disableLabel: '禁用动画',
-  status: '流光动画已就绪',
+  title: '速度与禁用',
+  generating: '内容生成中',
+  disableLabel: '禁用',
 }
 
 const EN = {
   title: 'Duration & Disabled',
-  fast: 'Fast Shimmer (0.9s)',
-  slow: 'Slow Shimmer (4s)',
-  disableLabel: 'Disable Animation',
-  status: 'Shimmer animation ready',
+  generating: 'Generating content',
+  disableLabel: 'Disabled',
 }
 
 export default function ShimmerTextControlsDemo(): ReactNode {
@@ -28,17 +24,14 @@ export default function ShimmerTextControlsDemo(): ReactNode {
       <h3 className="demo-title">{t.title}</h3>
       <Space direction="column" size={12}>
         <ShimmerText color="primary" duration={0.9} className="text-base font-medium">
-          {t.fast}
+          {t.generating}
         </ShimmerText>
-        <ShimmerText color="info" duration={4} className="text-base font-medium">
-          {t.slow}
-        </ShimmerText>
-        <div className="flex items-center justify-between pt-2 text-sm text-on-surface-variant">
-          <span>{t.disableLabel}</span>
+        <div className="flex items-center gap-3 text-sm text-on-surface-variant">
           <Switch checked={disabled} onCheckedChange={setDisabled} />
+          <span>{t.disableLabel}</span>
         </div>
         <ShimmerText color="success" disabled={disabled} className="text-base font-medium">
-          {t.status}
+          {t.generating}
         </ShimmerText>
       </Space>
     </section>

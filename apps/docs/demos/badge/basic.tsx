@@ -4,15 +4,17 @@ import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
   contentTitle: '自定义徽标内容',
-  maxTitle: '最大值截断',
-  customColorTitle: '自定义徽标样式',
+  maxTitle: '最大值',
+  customColorTitle: '自定义徽标颜色',
+  customValueTitle: '自定义徽标值',
   badgeLabel: '徽标',
 }
 
 const EN = {
   contentTitle: 'Custom Badge Content',
-  maxTitle: 'Maximum Value',
-  customColorTitle: 'Custom Badge Style',
+  maxTitle: 'Maximum',
+  customColorTitle: 'Custom Badge Color',
+  customValueTitle: 'Custom Badge Value',
   badgeLabel: 'Badge',
 }
 
@@ -40,14 +42,16 @@ export default function BadgeBasicDemo(): ReactNode {
 
       <section className="demo-section">
         <h3 className="demo-title">{t.customColorTitle}</h3>
-        <Space align="center" size={[12, 20]}>
-          <Badge value="NEW" classNames={{ content: 'bg-[#6200ea] text-white' }}>
-            <Chip>{t.badgeLabel}</Chip>
-          </Badge>
-          <Badge value="999+" color="primary" classNames={{ content: 'max-w-[44px] truncate' }}>
-            <Chip>{t.badgeLabel}</Chip>
-          </Badge>
-        </Space>
+        <Badge value={0} classNames={{ content: 'bg-[#6200ea] text-white' }}>
+          <Chip>{t.badgeLabel}</Chip>
+        </Badge>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.customValueTitle}</h3>
+        <Badge value="100000000" classNames={{ content: 'max-w-[44px] truncate' }}>
+          <Chip>{t.badgeLabel}</Chip>
+        </Badge>
       </section>
     </div>
   )

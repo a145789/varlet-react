@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Image } from 'varlet-react'
+import { Image, Space } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const FIT_MODES = ['fill', 'cover', 'none', 'contain', 'scale-down'] as const
@@ -20,28 +20,19 @@ const SAMPLE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
 )}`
 
 export default function ImageFitDemo(): ReactNode {
-  const t = useDemoLocale(
-    {
-      title: '填充模式',
-    },
-    {
-      title: 'Fit Mode',
-    },
-  )
+  const t = useDemoLocale({ title: '填充模式' }, { title: 'Fit Mode' })
 
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.title}</h3>
-      <div className="grid grid-cols-3 gap-3">
+      <Space size={[20, 20]}>
         {FIT_MODES.map((fit) => (
-          <div key={fit} className="flex flex-col items-center gap-1.5">
-            <div className="overflow-hidden rounded-lg border border-outline/40 bg-surface-container">
-              <Image src={SAMPLE_SVG} alt={`fit ${fit}`} width={88} height={88} fit={fit} />
-            </div>
+          <div key={fit} className="flex flex-col items-center gap-2">
+            <Image src={SAMPLE_SVG} alt={fit} width={86} height={86} fit={fit} />
             <span className="text-xs text-on-surface-variant">{fit}</span>
           </div>
         ))}
-      </div>
+      </Space>
     </section>
   )
 }

@@ -4,21 +4,20 @@ import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
   sectionTitle: '组合模式',
-  headerTitle: '复合卡片标题',
-  headerSub: 'Card.Header / Body / Footer',
-  bodyText: '通过复合子组件自由组合标题、正文、分割线与底部操作区，满足复杂卡片布局。',
-  cancel: '取消',
-  confirm: '确定',
+  title: '本草纲目',
+  subtitle: '我表情悠哉 跳个大概',
+  body: '如果华佗再世,崇洋都被医治,外邦来学汉字,激发我民族意识。',
+  action1: '操作 1',
+  action2: '操作 2',
 }
 
 const EN = {
   sectionTitle: 'Compound Mode',
-  headerTitle: 'Compound Card Title',
-  headerSub: 'Card.Header / Body / Footer',
-  bodyText:
-    'Compose Card.Header, Card.Body, Divider, and Card.Footer freely for custom card structures.',
-  cancel: 'Cancel',
-  confirm: 'Confirm',
+  title: 'Dangerous',
+  subtitle: 'The girl was dangerous',
+  body: 'The way she came into the place I knew right then and there.',
+  action1: 'ACTION 1',
+  action2: 'ACTION 2',
 }
 
 export default function CardCompoundDemo(): ReactNode {
@@ -29,17 +28,17 @@ export default function CardCompoundDemo(): ReactNode {
       <h3 className="demo-title">{t.sectionTitle}</h3>
       <Card variant="outlined">
         <Card.Header>
-          <div className="text-[18px] font-medium text-on-surface">{t.headerTitle}</div>
-          <div className="text-xs text-on-surface-variant">{t.headerSub}</div>
+          <div className="text-[18px] font-medium text-on-surface">{t.title}</div>
+          <div className="text-xs text-on-surface-variant">{t.subtitle}</div>
         </Card.Header>
         <Divider />
-        <Card.Body>{t.bodyText}</Card.Body>
+        <Card.Body>{t.body}</Card.Body>
         <Card.Footer>
           <Button variant="text" color="default" size="small">
-            {t.cancel}
+            {t.action1}
           </Button>
           <Button color="primary" size="small">
-            {t.confirm}
+            {t.action2}
           </Button>
         </Card.Footer>
       </Card>

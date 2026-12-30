@@ -1,22 +1,24 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Paper, Space } from 'varlet-react'
+import { Paper } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
-  title: '水波纹、悬停与激活态',
-  ripple: '点击水波纹',
-  hover: '悬停高亮',
-  active: '已激活',
-  inactive: '点击切换',
+  ripple: '水波效果',
+  hoverable: '悬停高亮',
+  customInteraction: '自定义水波效果/悬停效果',
+  interactionState: '交互状态',
+  active: '激活状态',
+  inactive: '未激活状态',
 }
 
 const EN = {
-  title: 'Ripple, Hover & Active',
-  ripple: 'Ripple',
-  hover: 'Hoverable',
+  ripple: 'Ripple Effect',
+  hoverable: 'Hoverable',
+  customInteraction: 'Custom Ripple / Hover Effect',
+  interactionState: 'Interactive States',
   active: 'Active',
-  inactive: 'Tap to toggle',
+  inactive: 'Inactive',
 }
 
 export default function PaperInteractionsDemo(): ReactNode {
@@ -24,44 +26,44 @@ export default function PaperInteractionsDemo(): ReactNode {
   const [active, setActive] = useState(false)
 
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">{t.title}</h3>
-      <Space size={12}>
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.ripple}</h3>
+        <Paper elevation={2} ripple width={88} height={88} />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.hoverable}</h3>
+        <Paper elevation={2} hoverable width={88} height={88} />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.customInteraction}</h3>
         <Paper
           elevation={2}
-          ripple
-          width={92}
-          height={76}
-          inline
-          className="items-center justify-center px-2 text-center text-xs"
-        >
-          {t.ripple}
-        </Paper>
-        <Paper
-          elevation={2}
-          hoverable={{ color: 'var(--color-primary)' }}
+          width={88}
+          height={88}
           ripple={{ color: 'var(--color-primary)' }}
-          width={92}
-          height={76}
-          inline
-          className="items-center justify-center px-2 text-center text-xs"
-        >
-          {t.hover}
-        </Paper>
+          hoverable={{ color: 'var(--color-primary)' }}
+        />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.interactionState}</h3>
         <Paper
-          elevation={2}
+          active={active}
           hoverable
           ripple
-          active={active}
-          onClick={() => setActive((prev) => !prev)}
-          width={92}
-          height={76}
+          elevation={2}
+          width={88}
+          height={88}
           inline
-          className="items-center justify-center px-2 text-center text-xs font-medium"
+          className="cursor-pointer items-center justify-center text-xs"
+          onClick={() => setActive((prev) => !prev)}
         >
           {active ? t.active : t.inactive}
         </Paper>
-      </Space>
-    </section>
+      </section>
+    </div>
   )
 }

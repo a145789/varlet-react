@@ -17,12 +17,12 @@ export default function BadgeColorsDemo(): ReactNode {
     <section className="demo-section">
       <h3 className="demo-title">{t.title}</h3>
       <Space align="center" size={[12, 16]}>
-        <Badge color="default" value={1} />
-        <Badge color="primary" value={2} />
-        <Badge color="info" value={3} />
-        <Badge color="success" value={4} />
-        <Badge color="warning" value={5} />
-        <Badge color="danger" value={6} />
+        <Badge color="default" value={0} />
+        <Badge color="primary" value={0} />
+        <Badge color="info" value={0} />
+        <Badge color="success" value={0} />
+        <Badge color="warning" value={0} />
+        <Badge color="danger" value={0} />
       </Space>
     </section>
   )

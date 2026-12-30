@@ -20,46 +20,36 @@ const SAMPLE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
 export default function ImageBasicDemo(): ReactNode {
   const t = useDemoLocale(
     {
-      basic: '基础用法',
+      basic: '基本使用',
       radius: '设置圆角',
-      ripple: '开启水波纹',
-      altBasic: '山景图片',
-      altRounded: '圆角图片',
-      altCircle: '圆形图片',
-      altRipple: '带水波纹图片',
+      ripple: '开启水波',
     },
     {
       basic: 'Basic Usage',
       radius: 'Set Radius',
       ripple: 'Use Ripple',
-      altBasic: 'Mountain landscape',
-      altRounded: 'Rounded landscape',
-      altCircle: 'Circular landscape',
-      altRipple: 'Landscape with ripple',
     },
   )
 
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">{t.basic}</h3>
-      <Image src={SAMPLE_SVG} alt={t.altBasic} width="100%" height={140} fit="cover" />
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.basic}</h3>
+        <Image src={SAMPLE_SVG} alt="preview" width="100%" height={140} fit="cover" />
+      </section>
 
-      <h3 className="demo-title">{t.radius}</h3>
-      <Space wrap size="normal">
-        <Image src={SAMPLE_SVG} alt={t.altRounded} width={88} height={88} radius={10} fit="cover" />
-        <Image src={SAMPLE_SVG} alt={t.altCircle} width={88} height={88} radius="50%" fit="cover" />
-      </Space>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.radius}</h3>
+        <Space wrap size="normal">
+          <Image src={SAMPLE_SVG} alt="rounded" width={88} height={88} radius={10} fit="cover" />
+          <Image src={SAMPLE_SVG} alt="circle" width={88} height={88} radius="50%" fit="cover" />
+        </Space>
+      </section>
 
-      <h3 className="demo-title">{t.ripple}</h3>
-      <Image
-        src={SAMPLE_SVG}
-        alt={t.altRipple}
-        width="100%"
-        height={132}
-        radius={12}
-        fit="cover"
-        ripple
-      />
-    </section>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.ripple}</h3>
+        <Image src={SAMPLE_SVG} alt="ripple" width="100%" height={132} fit="cover" ripple />
+      </section>
+    </div>
   )
 }

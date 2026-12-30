@@ -4,14 +4,14 @@ import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
   iconTitle: '显示图标',
-  descTitle: '图标与描述',
+  descTitle: '显示描述',
   content: '这是单元格',
-  description: '描述信息',
+  description: '描述',
 }
 
 const EN = {
   iconTitle: 'Show Icon',
-  descTitle: 'Icon & Description',
+  descTitle: 'Show Description',
   content: 'This is Cell',
   description: 'Description',
 }
@@ -23,7 +23,7 @@ export default function CellIconsAndExtraDemo(): ReactNode {
     <div className="flex flex-col gap-5">
       <section className="demo-section">
         <h3 className="demo-title">{t.iconTitle}</h3>
-        <div className="overflow-hidden rounded-xl bg-surface-container-low">
+        <div>
           <Cell
             icon={<Icon name="fire" size={20} />}
             title={t.content}
@@ -39,13 +39,14 @@ export default function CellIconsAndExtraDemo(): ReactNode {
 
       <section className="demo-section">
         <h3 className="demo-title">{t.descTitle}</h3>
-        <div className="overflow-hidden rounded-xl bg-surface-container-low">
+        <div>
           <Cell
             icon={<Icon name="fire" size={20} />}
             title={t.content}
             description={t.description}
             extra={<Icon name="information" size={20} />}
           />
+          <Cell title={t.content} description={t.description} />
         </div>
       </section>
     </div>

@@ -7,46 +7,63 @@ const COVER_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(
 )}`
 
 const ZH = {
-  mediaTitle: '显示图片与操作插槽',
-  title: 'Material Design 3',
-  subtitle: '自适应封面与底部操作',
-  desc: '通过 src 设置封面图片，并使用 extra 插槽在卡片底部放置操作按钮。',
+  showImage: '显示图片',
+  useSlot: '使用插槽',
+  title: '本草纲目',
+  subtitle: '我表情悠哉 跳个大概',
+  description:
+    '如果华佗再世,崇洋都被医治,外邦来学汉字,激发我民族意识。马钱子、决明子、苍耳子，还有莲子；黄药子、苦豆子、川楝子，我要面子。',
   action1: '操作 1',
   action2: '操作 2',
 }
 
 const EN = {
-  mediaTitle: 'Media & Action Slot',
-  title: 'Material Design 3',
-  subtitle: 'Cover image with extra actions',
-  desc: 'Provide a cover image via src and place trailing action buttons inside the extra slot.',
-  action1: 'Action 1',
-  action2: 'Action 2',
+  showImage: 'Show Image',
+  useSlot: 'Use Slot',
+  title: 'Dangerous',
+  subtitle: 'The girl was dangerous',
+  description:
+    'The way she came into the place I knew right then and there. There was something different about this girl.',
+  action1: 'ACTION 1',
+  action2: 'ACTION 2',
 }
 
 export default function CardMediaDemo(): ReactNode {
   const t = useDemoLocale(ZH, EN)
 
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">{t.mediaTitle}</h3>
-      <Card
-        src={COVER_IMAGE}
-        alt={t.title}
-        title={t.title}
-        subtitle={t.subtitle}
-        description={t.desc}
-        extra={
-          <Space size={[8, 8]}>
-            <Button variant="text" color="primary" size="small">
-              {t.action1}
-            </Button>
-            <Button color="primary" size="small">
-              {t.action2}
-            </Button>
-          </Space>
-        }
-      />
-    </section>
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.showImage}</h3>
+        <Card
+          src={COVER_IMAGE}
+          alt={t.title}
+          title={t.title}
+          subtitle={t.subtitle}
+          description={t.description}
+        />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.useSlot}</h3>
+        <Card
+          src={COVER_IMAGE}
+          alt={t.title}
+          title={t.title}
+          subtitle={t.subtitle}
+          description={t.description}
+          extra={
+            <Space size={[8, 8]}>
+              <Button color="primary" size="small">
+                {t.action1}
+              </Button>
+              <Button color="primary" size="small">
+                {t.action2}
+              </Button>
+            </Space>
+          }
+        />
+      </section>
+    </div>
   )
 }

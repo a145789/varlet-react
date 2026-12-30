@@ -5,14 +5,14 @@ import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {
   sectionTitle: '基本使用',
-  itemPrefix: '列表项 ',
-  finished: '已加载全部数据',
+  itemPrefix: '列表项: ',
+  finished: '一滴都没有了',
 }
 
 const en = {
   sectionTitle: 'Basic Usage',
-  itemPrefix: 'List Item ',
-  finished: 'All items loaded',
+  itemPrefix: 'List Item: ',
+  finished: 'finished ORZ',
 }
 
 export default function ListBasicDemo(): ReactNode {
@@ -39,7 +39,7 @@ export default function ListBasicDemo(): ReactNode {
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.sectionTitle}</h3>
-      <div className="h-64 overflow-y-auto rounded-xl border border-outline/40 bg-surface-container-low">
+      <div className="h-64 overflow-y-auto border-y border-outline-variant/60">
         <List
           loading={loading}
           finished={finished}

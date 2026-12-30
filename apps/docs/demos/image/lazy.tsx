@@ -25,19 +25,12 @@ const ITEMS = [
 ]
 
 export default function ImageLazyDemo(): ReactNode {
-  const t = useDemoLocale(
-    {
-      title: '开启懒加载（在容器内滚动）',
-    },
-    {
-      title: 'Lazy Loading (Scroll Inside Box)',
-    },
-  )
+  const t = useDemoLocale({ title: '开启懒加载' }, { title: 'Use LazyLoad' })
 
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.title}</h3>
-      <div className="h-56 overflow-y-auto rounded-xl border border-outline/40 bg-surface-container-low p-3">
+      <div className="h-56 overflow-y-auto border-y border-outline-variant/60 py-2">
         <div className="flex flex-col gap-3">
           {ITEMS.map((item) => (
             <Image
@@ -46,7 +39,6 @@ export default function ImageLazyDemo(): ReactNode {
               alt={item.label}
               width="100%"
               height={120}
-              radius={10}
               fit="cover"
               lazy
             />

@@ -3,15 +3,13 @@ import { ShimmerText } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
-  title: '基础流光文字',
-  loading: '正在生成智能回复...',
-  subtitle: 'Material Design 3 流光渐变效果',
+  title: '基本使用',
+  generating: '内容生成中',
 }
 
 const EN = {
-  title: 'Basic Shimmer Text',
-  loading: 'Generating response...',
-  subtitle: 'Material Design 3 gradient sweep effect',
+  title: 'Basic Usage',
+  generating: 'Generating content',
 }
 
 export default function ShimmerTextBasicDemo(): ReactNode {
@@ -20,10 +18,7 @@ export default function ShimmerTextBasicDemo(): ReactNode {
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.title}</h3>
-      <div className="flex flex-col gap-3">
-        <ShimmerText className="text-lg font-semibold">{t.loading}</ShimmerText>
-        <ShimmerText className="text-sm">{t.subtitle}</ShimmerText>
-      </div>
+      <ShimmerText className="text-base font-medium">{t.generating}</ShimmerText>
     </section>
   )
 }

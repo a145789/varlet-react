@@ -7,12 +7,12 @@ const AVATAR_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(
 )}`
 
 const ZH = {
-  colorTitle: '背景颜色与图标',
+  colorTitle: '背景颜色',
   borderTitle: '边框样式',
 }
 
 const EN = {
-  colorTitle: 'Background Color & Icon',
+  colorTitle: 'Background Color',
   borderTitle: 'Bordered Style',
 }
 
@@ -28,10 +28,7 @@ export default function AvatarBorderedDemo(): ReactNode {
             <Icon name="fire" size={22} />
           </Avatar>
           <Avatar color="var(--color-danger)" className="text-on-danger">
-            VR
-          </Avatar>
-          <Avatar color="var(--color-info)" className="text-on-info">
-            <Icon name="account-circle" size={22} />
+            VARLET
           </Avatar>
         </Space>
       </section>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Button, Card, Icon, Space } from 'varlet-react'
+import { Button, Card, Icon } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const SIDE_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -8,16 +8,18 @@ const SIDE_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(
 
 const ZH = {
   sectionTitle: '横向显示',
-  title: '山间晨光',
-  subtitle: '横向图文布局，适合列表摘要或音乐专辑展示。',
+  title: '本草纲目',
+  description:
+    '如果华佗再世,崇洋都被医治,外邦来学汉字,激发我民族意识。马钱子、决明子、苍耳子，还有莲子。',
   star: '收藏',
   heart: '喜欢',
 }
 
 const EN = {
-  sectionTitle: 'Horizontal Layout',
-  title: 'Morning Ridge',
-  subtitle: 'Horizontal media layout suited for feed summaries and album cards.',
+  sectionTitle: 'Horizontal',
+  title: 'Dangerous',
+  description:
+    'The way she came into the place I knew right then and there. There was something different about this girl.',
   star: 'Star',
   heart: 'Heart',
 }
@@ -33,16 +35,16 @@ export default function CardHorizontalDemo(): ReactNode {
         src={SIDE_IMAGE}
         alt={t.title}
         title={t.title}
-        subtitle={t.subtitle}
+        subtitle={t.description}
         extra={
-          <Space size={[4, 4]}>
+          <>
             <Button variant="text" shape="round" size="small" aria-label={t.star}>
               <Icon name="star" size={18} />
             </Button>
-            <Button variant="text" shape="round" size="small" color="danger" aria-label={t.heart}>
+            <Button variant="text" shape="round" size="small" aria-label={t.heart}>
               <Icon name="heart" size={18} />
             </Button>
-          </Space>
+          </>
         }
       />
     </section>

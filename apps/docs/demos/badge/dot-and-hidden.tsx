@@ -14,7 +14,7 @@ const EN = {
   dotTitle: 'Dot Badge',
   hiddenTitle: 'Hidden Badge',
   badge: 'Badge',
-  toggle: 'Toggle Hidden',
+  toggle: 'Click To Change The State',
 }
 
 export default function BadgeDotAndHiddenDemo(): ReactNode {
@@ -25,18 +25,13 @@ export default function BadgeDotAndHiddenDemo(): ReactNode {
     <div className="flex flex-col gap-5">
       <section className="demo-section">
         <h3 className="demo-title">{t.dotTitle}</h3>
-        <Space align="center" size={[12, 20]}>
-          <Badge dot color="danger" />
-          <Badge dot color="danger">
-            <Chip>{t.badge}</Chip>
-          </Badge>
-        </Space>
+        <Badge dot color="danger" />
       </section>
 
       <section className="demo-section">
         <h3 className="demo-title">{t.hiddenTitle}</h3>
-        <Space align="center" size={[12, 16]}>
-          <Badge color="danger" value={12} hidden={hidden}>
+        <Space align="center" size={[12, 24]}>
+          <Badge color="danger" value={0} hidden={hidden}>
             <Chip>{t.badge}</Chip>
           </Badge>
           <Button color="success" size="small" onClick={() => setHidden((prev) => !prev)}>

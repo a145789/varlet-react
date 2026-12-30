@@ -13,12 +13,12 @@ const ZH = {
 }
 
 const EN = {
-  positionTitle: 'Different Positions',
+  positionTitle: 'Different Positioning Badges',
   offsetTitle: 'Custom Offset',
-  rightTop: 'Upper Right',
-  rightBottom: 'Lower Right',
-  leftTop: 'Upper Left',
-  leftBottom: 'Lower Left',
+  rightTop: 'The Upper Right',
+  rightBottom: 'The Lower Right',
+  leftTop: 'The Upper Left',
+  leftBottom: 'The Lower Left',
   badge: 'Badge',
 }
 
@@ -29,17 +29,17 @@ export default function BadgePositionDemo(): ReactNode {
     <div className="flex flex-col gap-5">
       <section className="demo-section">
         <h3 className="demo-title">{t.positionTitle}</h3>
-        <Space size={[16, 20]}>
-          <Badge color="danger" value={5} position="right-top">
+        <Space size={[16, 24]}>
+          <Badge color="danger" value={0} position="right-top">
             <Chip>{t.rightTop}</Chip>
           </Badge>
-          <Badge color="danger" value={5} position="right-bottom">
+          <Badge color="danger" value={0} position="right-bottom">
             <Chip>{t.rightBottom}</Chip>
           </Badge>
-          <Badge color="danger" value={5} position="left-top">
+          <Badge color="danger" value={0} position="left-top">
             <Chip>{t.leftTop}</Chip>
           </Badge>
-          <Badge color="danger" value={5} position="left-bottom">
+          <Badge color="danger" value={0} position="left-bottom">
             <Chip>{t.leftBottom}</Chip>
           </Badge>
         </Space>
@@ -47,17 +47,17 @@ export default function BadgePositionDemo(): ReactNode {
 
       <section className="demo-section">
         <h3 className="demo-title">{t.offsetTitle}</h3>
-        <Space size={[16, 20]}>
-          <Badge color="danger" value={8} offsetX={6} offsetY={6} position="right-top">
+        <Space size={[16, 24]}>
+          <Badge color="danger" value={0} offsetX={6} offsetY={6} position="right-top">
             <Chip>{t.badge}</Chip>
           </Badge>
-          <Badge color="danger" value={8} offsetX={6} offsetY={6} position="right-bottom">
+          <Badge color="danger" value={0} offsetX={6} offsetY={6} position="right-bottom">
             <Chip>{t.badge}</Chip>
           </Badge>
-          <Badge color="danger" value={8} offsetX={6} offsetY={6} position="left-top">
+          <Badge color="danger" value={0} offsetX={6} offsetY={6} position="left-top">
             <Chip>{t.badge}</Chip>
           </Badge>
-          <Badge color="danger" value={8} offsetX={6} offsetY={6} position="left-bottom">
+          <Badge color="danger" value={0} offsetX={6} offsetY={6} position="left-bottom">
             <Chip>{t.badge}</Chip>
           </Badge>
         </Space>

@@ -5,9 +5,9 @@ import { useDemoLocale } from '../_shared/use-demo-locale'
 const COLORS = ['default', 'primary', 'success', 'danger', 'warning', 'info'] as const
 
 const ZH = {
-  filled: '填充纸片',
-  tonal: '柔和纸片 (Tonal)',
-  outlined: '空心纸片 (Outlined)',
+  filled: '纸片类型',
+  tonal: '柔和纸片',
+  outlined: '空心纸片',
   default: '默认纸片',
   primary: '主要纸片',
   success: '成功纸片',
@@ -17,15 +17,15 @@ const ZH = {
 }
 
 const EN = {
-  filled: 'Filled Chip',
+  filled: 'Chip Type',
   tonal: 'Tonal Chip',
-  outlined: 'Outlined Chip',
-  default: 'Default',
-  primary: 'Primary',
-  success: 'Success',
-  danger: 'Danger',
-  warning: 'Warning',
-  info: 'Info',
+  outlined: 'Plain Chip',
+  default: 'Default Chip',
+  primary: 'Primary Chip',
+  success: 'Success Chip',
+  danger: 'Danger Chip',
+  warning: 'Warning Chip',
+  info: 'Info Chip',
 }
 
 export default function ChipVariantsDemo(): ReactNode {

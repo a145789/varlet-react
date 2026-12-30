@@ -1,25 +1,24 @@
 import type { ReactNode } from 'react'
-import { Cell, Paper, Space } from 'varlet-react'
+import { Cell, Paper } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
-  variants: '变体与表面层级',
-  standard: '标准',
-  low: '低层级',
-  outlined: '描边',
+  outlined: '外边框',
   filled: '填充',
-  container: '嵌套列表容器',
-  row: '纸片内容项',
+  slot: '使用插槽',
+  paper: '纸张',
+  surfaceLow: '弱背景色',
+  surfaceLowTip: 'surface="low" 可以弱化背景色，目前只作用在 MD3 暗色主题。',
 }
 
 const EN = {
-  variants: 'Variants & Surface',
-  standard: 'Standard',
-  low: 'Low',
   outlined: 'Outlined',
   filled: 'Filled',
-  container: 'List Container',
-  row: 'Paper Item',
+  slot: 'Use Slot',
+  paper: 'Paper',
+  surfaceLow: 'Subtle Background',
+  surfaceLowTip:
+    'surface="low" softens the background color. It currently only takes effect in the MD3 dark theme.',
 }
 
 export default function PaperVariantsDemo(): ReactNode {
@@ -28,55 +27,28 @@ export default function PaperVariantsDemo(): ReactNode {
   return (
     <div className="flex flex-col gap-5">
       <section className="demo-section">
-        <h3 className="demo-title">{t.variants}</h3>
-        <Space size={12}>
-          <Paper
-            elevation={2}
-            width={72}
-            height={60}
-            inline
-            className="items-center justify-center text-xs"
-          >
-            {t.standard}
-          </Paper>
-          <Paper
-            elevation={2}
-            surface="low"
-            width={72}
-            height={60}
-            inline
-            className="items-center justify-center text-xs"
-          >
-            {t.low}
-          </Paper>
-          <Paper
-            variant="outlined"
-            width={72}
-            height={60}
-            inline
-            className="items-center justify-center text-xs"
-          >
-            {t.outlined}
-          </Paper>
-          <Paper
-            variant="filled"
-            width={72}
-            height={60}
-            inline
-            className="items-center justify-center text-xs"
-          >
-            {t.filled}
-          </Paper>
-        </Space>
+        <h3 className="demo-title">{t.outlined}</h3>
+        <Paper variant="outlined" width={88} height={88} />
       </section>
 
       <section className="demo-section">
-        <h3 className="demo-title">{t.container}</h3>
-        <Paper elevation={2} radius={8}>
-          <Cell title={`${t.row} 1`} border />
-          <Cell title={`${t.row} 2`} border />
-          <Cell title={`${t.row} 3`} />
+        <h3 className="demo-title">{t.filled}</h3>
+        <Paper variant="filled" width={88} height={88} />
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.slot}</h3>
+        <Paper elevation={2}>
+          <Cell>{t.paper}</Cell>
+          <Cell>{t.paper}</Cell>
+          <Cell>{t.paper}</Cell>
         </Paper>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.surfaceLow}</h3>
+        <p className="m-0 text-sm text-on-surface-variant">{t.surfaceLowTip}</p>
+        <Paper surface="low" elevation={2} width={88} height={88} />
       </section>
     </div>
   )
