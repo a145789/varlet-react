@@ -3,6 +3,19 @@ import { createRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { Tabs } from './index'
+import type { TabsHandle } from './index'
+
+function swipeElement(element: HTMLElement, startX: number, endX: number, y = 10): void {
+  fireEvent.pointerDown(element, { pointerId: 1, button: 0, clientX: startX, clientY: y })
+  fireEvent.pointerMove(element, {
+    pointerId: 1,
+    button: 0,
+    clientX: (startX + endX) / 2,
+    clientY: y,
+  })
+  fireEvent.pointerMove(element, { pointerId: 1, button: 0, clientX: endX, clientY: y })
+  fireEvent.pointerUp(element, { pointerId: 1, button: 0, clientX: endX, clientY: y })
+}
 
 describe('Tabs', () => {
   it('switches panels in uncontrolled mode and exposes active tab attributes', () => {
@@ -179,5 +192,310 @@ describe('Tabs', () => {
 
     expect(container.querySelector('[data-short]')).not.toBeInTheDocument()
     expect(container.querySelector('[data-indicator-variant="full"]')).toHaveClass('bg-primary')
+  })
+
+  it('forwards HTMLAttributes rest props on all subcomponents', () => {
+    render(
+      <Tabs.Root defaultValue="a" id="tabs-root" data-testid="root" aria-label="Demo tabs">
+        <Tabs.List id="tabs-list" data-testid="list" aria-label="Tab list">
+          <Tabs.Tab value="a" id="tab-a" data-testid="tab-a" title="Tab A">
+            A
+          </Tabs.Tab>
+          <Tabs.Indicator id="tabs-indicator" data-testid="indicator" />
+        </Tabs.List>
+        <Tabs.Panel value="a" id="panel-a" data-testid="panel-a" aria-label="Panel A">
+          Content A
+        </Tabs.Panel>
+      </Tabs.Root>,
+    )
+
+    expect(screen.getByTestId('root')).toHaveAttribute('id', 'tabs-root')
+    expect(screen.getByTestId('root')).toHaveAttribute('aria-label', 'Demo tabs')
+    expect(screen.getByTestId('list')).toHaveAttribute('id', 'tabs-list')
+    expect(screen.getByTestId('tab-a')).toHaveAttribute('title', 'Tab A')
+    expect(screen.getByTestId('indicator')).toHaveAttribute('id', 'tabs-indicator')
+    expect(screen.getByTestId('panel-a')).toHaveAttribute('aria-label', 'Panel A')
+  })
+
+  it('supports itemDirection distinct from orientation', () => {
+    const { rerender } = render(
+      <Tabs.Root defaultValue="a" variant="primary" itemDirection="horizontal">
+        <Tabs.List>
+          <Tabs.Tab value="a" icon={<svg data-testid="icon" />}>
+            Alpha
+          </Tabs.Tab>
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    const root = document.querySelector('[data-tabs-root]')
+    const tab = screen.getByRole('tab', { name: 'Alpha' })
+    expect(root).toHaveAttribute('data-item-direction', 'horizontal')
+    expect(tab).toHaveAttribute('data-item-direction', 'horizontal')
+    expect(tab).toHaveClass('flex-row', 'h-[44px]')
+
+    rerender(
+      <Tabs.Root defaultValue="a" variant="secondary" itemDirection="vertical">
+        <Tabs.List>
+          <Tabs.Tab value="a" icon={<svg data-testid="icon" />}>
+            Alpha
+          </Tabs.Tab>
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    expect(root).toHaveAttribute('data-item-direction', 'vertical')
+    expect(tab).toHaveAttribute('data-item-direction', 'vertical')
+    expect(tab).toHaveClass('flex-col', 'h-[66px]')
+  })
+
+  it('wraps Tabs.Root with Sticky when sticky is enabled and forwards sticky props', () => {
+    const { container } = render(
+      <Tabs.Root
+        defaultValue="a"
+        sticky
+        stickyCssMode
+        stickyZIndex={42}
+        offsetTop={16}
+        data-testid="sticky-tabs"
+      >
+        <Tabs.List>
+          <Tabs.Tab value="a">A</Tabs.Tab>
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    const stickyRoot = container.querySelector('[data-sticky-position="top"]') as HTMLElement
+    expect(stickyRoot).toBeInTheDocument()
+    expect(stickyRoot).toHaveClass('sticky')
+    expect(stickyRoot.style.top).toBe('16px')
+    expect(stickyRoot.style.zIndex).toBe('42')
+    expect(stickyRoot.contains(screen.getByTestId('sticky-tabs'))).toBe(true)
+  })
+
+  it('supports fixedBottom, safeArea, elevation, and scrollable', () => {
+    const { rerender } = render(
+      <Tabs.Root
+        defaultValue="a"
+        fixedBottom
+        safeArea
+        elevation
+        scrollable="always"
+        data-testid="root"
+      >
+        <Tabs.List data-testid="list">
+          <Tabs.Tab value="a">A</Tabs.Tab>
+          <Tabs.Tab value="b">B</Tabs.Tab>
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    const root = screen.getByTestId('root')
+    const list = screen.getByTestId('list')
+    expect(root).toHaveAttribute('data-fixed-bottom', '')
+    expect(root).toHaveAttribute('data-safe-area', '')
+    expect(root).toHaveAttribute('data-scrollable', 'always')
+    expect(root).toHaveClass(
+      'fixed',
+      'bottom-0',
+      'z-[99]',
+      'pb-[env(safe-area-inset-bottom)]',
+      'var-elevation-4',
+    )
+    expect(list).toHaveAttribute('data-scrollable', 'always')
+    expect(list).toHaveClass('overflow-x-scroll')
+    expect(screen.getByRole('tab', { name: 'A' })).toHaveClass('flex-none')
+
+    rerender(
+      <Tabs.Root
+        defaultValue="a"
+        elevation={8}
+        orientation="vertical"
+        scrollable="always"
+        data-testid="root"
+      >
+        <Tabs.List data-testid="list">
+          <Tabs.Tab value="a">A</Tabs.Tab>
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    expect(screen.getByTestId('root')).toHaveClass('var-elevation-8')
+    expect(screen.getByTestId('list')).toHaveClass('overflow-y-scroll')
+  })
+
+  it('fires onTabClick on enabled tabs (including active tab) and respects tab onClick preventDefault', () => {
+    const onTabClick = vi.fn()
+    const onValueChange = vi.fn()
+    const tabOnClick = vi.fn()
+    const preventedOnClick = vi.fn((event: React.MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault()
+    })
+
+    render(
+      <Tabs.Root defaultValue="a" onTabClick={onTabClick} onValueChange={onValueChange}>
+        <Tabs.List>
+          <Tabs.Tab value="a" onClick={tabOnClick}>
+            A
+          </Tabs.Tab>
+          <Tabs.Tab value="b" disabled>
+            B
+          </Tabs.Tab>
+          <Tabs.Tab value="c" onClick={preventedOnClick}>
+            C
+          </Tabs.Tab>
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    // Clicking already-active tab still calls onTabClick
+    fireEvent.click(screen.getByRole('tab', { name: 'A' }))
+    expect(tabOnClick).toHaveBeenCalledTimes(1)
+    expect(onTabClick).toHaveBeenCalledWith('a', expect.any(Object))
+    expect(onValueChange).not.toHaveBeenCalled()
+
+    // Clicking disabled tab does not call onTabClick
+    fireEvent.click(screen.getByRole('tab', { name: 'B' }))
+    expect(onTabClick).toHaveBeenCalledTimes(1)
+
+    // Calling preventDefault in tab onClick skips root onTabClick
+    fireEvent.click(screen.getByRole('tab', { name: 'C' }))
+    expect(preventedOnClick).toHaveBeenCalledTimes(1)
+    expect(onTabClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('switches panels on horizontal pointer swipe, skips disabled tabs, and supports loop', () => {
+    const onValueChange = vi.fn()
+    render(
+      <Tabs.Root defaultValue="a" canSwipe loop onValueChange={onValueChange}>
+        <Tabs.List>
+          <Tabs.Tab value="a">A</Tabs.Tab>
+          <Tabs.Tab value="b" disabled>
+            B
+          </Tabs.Tab>
+          <Tabs.Tab value="c">C</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="a">Panel A</Tabs.Panel>
+        <Tabs.Panel value="b">Panel B</Tabs.Panel>
+        <Tabs.Panel value="c">Panel C</Tabs.Panel>
+      </Tabs.Root>,
+    )
+
+    // Swipe left from A skips disabled B -> C
+    const panelA = screen.getByText('Panel A')
+    expect(panelA).toHaveAttribute('data-can-swipe', '')
+    expect(panelA).toHaveAttribute('data-animated', '')
+    swipeElement(panelA, 200, 100)
+    expect(screen.getByText('Panel C')).toBeInTheDocument()
+    expect(onValueChange).toHaveBeenLastCalledWith('c')
+
+    // Swipe left from C loops back to A
+    swipeElement(screen.getByText('Panel C'), 200, 100)
+    expect(screen.getByText('Panel A')).toBeInTheDocument()
+    expect(onValueChange).toHaveBeenLastCalledWith('a')
+
+    // Swipe right from A loops to C
+    swipeElement(screen.getByText('Panel A'), 100, 200)
+    expect(screen.getByText('Panel C')).toBeInTheDocument()
+    expect(onValueChange).toHaveBeenLastCalledWith('c')
+  })
+
+  it('does not wrap when loop is false and ignores vertical drags or disabled animated transition', () => {
+    const onValueChange = vi.fn()
+    render(
+      <Tabs.Root
+        defaultValue="a"
+        canSwipe
+        animated={false}
+        loop={false}
+        onValueChange={onValueChange}
+      >
+        <Tabs.List>
+          <Tabs.Tab value="a">A</Tabs.Tab>
+          <Tabs.Tab value="b">B</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="a">Panel A</Tabs.Panel>
+        <Tabs.Panel value="b">Panel B</Tabs.Panel>
+      </Tabs.Root>,
+    )
+
+    const panelA = screen.getByText('Panel A')
+    expect(panelA).not.toHaveAttribute('data-animated')
+    expect(panelA.style.transition).toBe('none')
+
+    // Swipe right at first tab does not loop
+    swipeElement(panelA, 100, 220)
+    expect(screen.getByText('Panel A')).toBeInTheDocument()
+    expect(onValueChange).not.toHaveBeenCalled()
+
+    // Predominantly vertical drag does not switch
+    fireEvent.pointerDown(panelA, { pointerId: 2, button: 0, clientX: 100, clientY: 100 })
+    fireEvent.pointerMove(panelA, { pointerId: 2, button: 0, clientX: 105, clientY: 180 })
+    fireEvent.pointerMove(panelA, { pointerId: 2, button: 0, clientX: 40, clientY: 220 })
+    fireEvent.pointerUp(panelA, { pointerId: 2, button: 0, clientX: 40, clientY: 220 })
+    expect(screen.getByText('Panel A')).toBeInTheDocument()
+    expect(onValueChange).not.toHaveBeenCalled()
+
+    // Cancelled pointer gesture resets drag state without switching tabs
+    fireEvent.pointerDown(panelA, { pointerId: 3, button: 0, clientX: 200, clientY: 20 })
+    fireEvent.pointerMove(panelA, { pointerId: 3, button: 0, clientX: 80, clientY: 20 })
+    fireEvent.pointerCancel(panelA, { pointerId: 3, button: 0, clientX: 80, clientY: 20 })
+    expect(screen.getByText('Panel A')).toBeInTheDocument()
+    expect(panelA.style.transform).toBe('')
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('supports uncontrolled swipe without defaultValue or value', () => {
+    render(
+      <Tabs.Root canSwipe>
+        <Tabs.List>
+          <Tabs.Tab value="first">First</Tabs.Tab>
+          <Tabs.Tab value="second">Second</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="first">First panel</Tabs.Panel>
+        <Tabs.Panel value="second">Second panel</Tabs.Panel>
+      </Tabs.Root>,
+    )
+
+    expect(screen.getByText('First panel')).toBeInTheDocument()
+    swipeElement(screen.getByText('First panel'), 200, 80)
+    expect(screen.getByText('Second panel')).toBeInTheDocument()
+  })
+
+  it('exposes resize and resizeSticky via actionsRef while keeping ref pointing to DOM', () => {
+    const rootRef = createRef<HTMLDivElement>()
+    const actionsRef = createRef<TabsHandle>()
+    const resizeListener = vi.fn()
+    window.addEventListener('resize', resizeListener)
+
+    render(
+      <Tabs.Root ref={rootRef} actionsRef={actionsRef} defaultValue="a" sticky>
+        <Tabs.List>
+          <Tabs.Tab value="a">A</Tabs.Tab>
+          <Tabs.Tab value="b">B</Tabs.Tab>
+          <Tabs.Indicator data-testid="indicator" />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    expect(rootRef.current).toBeInstanceOf(HTMLDivElement)
+    expect(actionsRef.current).toBeDefined()
+
+    const tabA = screen.getByRole('tab', { name: 'A' })
+    Object.defineProperty(tabA, 'offsetLeft', { value: 24, configurable: true })
+    Object.defineProperty(tabA, 'offsetTop', { value: 0, configurable: true })
+    Object.defineProperty(tabA, 'offsetWidth', { value: 80, configurable: true })
+    Object.defineProperty(tabA, 'offsetHeight', { value: 44, configurable: true })
+
+    actionsRef.current?.resize()
+    const indicator = screen.getByTestId('indicator')
+    expect(indicator.style.getPropertyValue('--active-tab-left')).toBe('24px')
+    expect(indicator.style.getPropertyValue('--active-tab-width')).toBe('80px')
+    expect(indicator.style.getPropertyValue('--active-tab-height')).toBe('44px')
+
+    actionsRef.current?.resizeSticky()
+    expect(resizeListener).toHaveBeenCalledTimes(1)
+
+    window.removeEventListener('resize', resizeListener)
   })
 })

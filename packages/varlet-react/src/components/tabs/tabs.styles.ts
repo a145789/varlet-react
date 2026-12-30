@@ -1,6 +1,8 @@
 import { tv } from 'tailwind-variants'
 
 export type TabsOrientation = 'horizontal' | 'vertical'
+export type TabsDirection = 'horizontal' | 'vertical'
+export type TabsScrollable = 'auto' | 'always'
 export type TabsVariant = 'primary' | 'secondary'
 export type TabsColor = 'primary' | 'info' | 'success' | 'warning' | 'danger'
 export type TabsIndicatorPosition = 'normal' | 'reverse'
@@ -53,6 +55,39 @@ const tabsTv = tv({
         tab: 'flex-row gap-2 data-[active]:text-on-surface',
       },
     },
+    itemDirection: {
+      horizontal: {
+        tab: 'flex-row gap-2 h-[44px]',
+      },
+      vertical: {
+        tab: 'flex-col gap-1 h-[66px]',
+      },
+    },
+    fixedBottom: {
+      true: {
+        root: 'fixed bottom-0 left-0 right-0 z-[99] w-full',
+      },
+      false: {},
+    },
+    safeArea: {
+      true: {
+        root: 'pb-[env(safe-area-inset-bottom)]',
+      },
+      false: {},
+    },
+    scrollable: {
+      auto: {},
+      always: {
+        tab: 'flex-none',
+      },
+    },
+    animated: {
+      true: {
+        panel:
+          'transition-[transform,opacity] duration-[250ms] ease-[var(--cubic-bezier)] will-change-transform',
+      },
+      false: {},
+    },
     color: {
       primary: {
         indicator: 'bg-primary',
@@ -83,6 +118,22 @@ const tabsTv = tv({
     },
   },
   compoundVariants: [
+    // Scrollable 'always' enforces scroll axis overflow explicitly
+    {
+      orientation: 'horizontal',
+      scrollable: 'always',
+      class: {
+        list: 'overflow-x-scroll overflow-y-hidden',
+      },
+    },
+    {
+      orientation: 'vertical',
+      scrollable: 'always',
+      class: {
+        list: 'overflow-x-hidden overflow-y-scroll',
+      },
+    },
+
     // Border & indicator edge placement per orientation + indicatorPosition
     {
       orientation: 'horizontal',
@@ -209,15 +260,24 @@ const tabsTv = tv({
     variant: 'primary',
     color: 'primary',
     indicatorPosition: 'normal',
+    fixedBottom: false,
+    safeArea: false,
+    scrollable: 'auto',
+    animated: false,
     short: false,
   },
 })
 
 export interface TabsStyleOptions {
   orientation?: TabsOrientation
+  itemDirection?: TabsDirection
   variant?: TabsVariant
   color?: TabsColor
   indicatorPosition?: TabsIndicatorPosition
+  fixedBottom?: boolean
+  safeArea?: boolean
+  scrollable?: TabsScrollable
+  animated?: boolean
   short?: boolean
 }
 
