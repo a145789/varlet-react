@@ -2,16 +2,25 @@
 
 基于 `FieldDecorator` 与 `@base-ui/react/popover` + `<DatePicker>` 构建的 Material Design 3 日期输入框，支持 `standard`、`outlined`、`filled` 三种变体、浮动标签、清除按钮、校验提示以及日期 / 月份 / 年份 / 范围 / 多选模式。
 
-## 基本使用
+## 标准外观
 
-```tsx file="../../../demos/date-input/basic.tsx"
+通过 `label` 启用 MD3 浮动标签，默认使用 `standard` 外观：
+
+```tsx file="../../../demos/date-input/standard.tsx"
 ```
 
-## 日期时间与值格式
+## 外边框外观
 
-设置 `type="datetime"` 可同时选择日期与时间（`useSeconds={false}` 可隐藏秒），配合 `valueFormat="timestamp"` 或 `valueFormat="date"` 输出时间戳或 `Date` 对象：
+设置 `variant="outlined"` 使用描边容器与动态 `<fieldset>/<legend>` 缺口，支持 `useSeconds={false}` 与 `valueFormat="date"`：
 
-```tsx file="../../../demos/date-input/datetime-and-format.tsx"
+```tsx file="../../../demos/date-input/outlined.tsx"
+```
+
+## 填充外观
+
+设置 `variant="filled"` 使用填充容器外观，支持日期时间范围选择：
+
+```tsx file="../../../demos/date-input/filled.tsx"
 ```
 
 ## API

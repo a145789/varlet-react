@@ -108,11 +108,11 @@ const selectTv = tv({
     size: {
       small: {
         trigger: 'min-h-8 py-1 text-[14px] leading-[20px]',
-        flatTrigger: 'text-[14px] leading-[20px]',
+        flatTrigger: 'min-h-[20px] text-[14px] leading-[20px]',
       },
       normal: {
         trigger: 'min-h-10 py-2 text-[16px] leading-[24px]',
-        flatTrigger: 'text-[16px] leading-[24px]',
+        flatTrigger: 'min-h-[24px] text-[16px] leading-[24px]',
       },
     },
     popupRadius: {

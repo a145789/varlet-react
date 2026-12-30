@@ -2,16 +2,25 @@
 
 A Material Design 3 date input field built with `FieldDecorator` and `<DatePicker>` inside a `@base-ui/react/popover`. Supports `standard`, `outlined`, and `filled` variants, floating labels, clearable button, validation messages, and `date` / `month` / `year` / `range` / `multiple` modes.
 
-## Basic Usage
+## Standard Variant
 
-```tsx file="../../../demos/date-input/basic.tsx"
+Uses the `standard` underline variant by default with `label` for the MD3 floating label:
+
+```tsx file="../../../demos/date-input/standard.tsx"
 ```
 
-## DateTime & Value Format
+## Outlined Variant
 
-Use `type="datetime"` for combined date and time selection (`useSeconds={false}` omits seconds), and use `valueFormat="timestamp"` or `valueFormat="date"` to emit numeric timestamps or `Date` instances instead of strings:
+Set `variant="outlined"` for a bordered container with a dynamic `<fieldset>/<legend>` notch, including `useSeconds={false}` and `valueFormat="date"`:
 
-```tsx file="../../../demos/date-input/datetime-and-format.tsx"
+```tsx file="../../../demos/date-input/outlined.tsx"
+```
+
+## Filled Variant
+
+Set `variant="filled"` for a tinted surface container appearance, including datetime range selection:
+
+```tsx file="../../../demos/date-input/filled.tsx"
 ```
 
 ## API

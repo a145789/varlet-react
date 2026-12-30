@@ -2,21 +2,28 @@
 
 复用 `FieldDecorator` 并基于 `@base-ui/react/autocomplete` 封装的自动补全输入框，支持 MD3 三种外观变体、浮动标签、一键清空与自定义弹层显示条件。
 
-## 基础用法与外观变体
+## 标准外观
 
-支持 `standard`、`outlined`、`filled` 外观变体以及 `small` / `normal` 尺寸，输入时自动过滤 `options`：
+通过 `label` 启用 MD3 浮动标签，默认使用 `standard` 外观，输入时自动过滤 `options`：
 
-```tsx file="../../../demos/auto-complete/basic.tsx"
+```tsx file="../../../demos/auto-complete/standard.tsx"
 ```
 
-## 自定义显示时机（getShow）
+## 外边框外观
 
-通过 `getShow` 控制推荐弹层何时展开（例如邮箱输入包含 `@` 后再提示）：
+设置 `variant="outlined"` 使用描边容器与动态 `<fieldset>/<legend>` 缺口：
 
-```tsx file="../../../demos/auto-complete/custom-trigger.tsx"
+```tsx file="../../../demos/auto-complete/outlined.tsx"
 ```
 
-## 菜单圆角与只读状态
+## 填充外观
+
+设置 `variant="filled"` 使用填充容器外观：
+
+```tsx file="../../../demos/auto-complete/filled.tsx"
+```
+
+## 菜单圆角
 
 通过 `menuRadius` 控制建议弹层的圆角大小（`'normal'` 为 `4px`，`'large'` 为 `12px`）：
 

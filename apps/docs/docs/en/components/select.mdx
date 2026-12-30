@@ -2,39 +2,52 @@
 
 A Material Design 3 select component built on `@base-ui/react/select`, aligned with Vue Varlet MD3 popup styling (full-row ripple, `bg-primary/20` selection highlight, left checkbox indicators in multiple mode, and closable chip pills).
 
-## Basic Usage
+## Standard Variant
 
-Pass an `options` array for rapid setup in `standard`, `outlined` (with dynamic legend notch), or `filled` variants, with `prefix` / `suffix`, `small` size, and `largeRadius` popups:
+Uses the `standard` underline variant by default with `label` for the MD3 floating label:
 
-```tsx file="../../../demos/select/basic.tsx"
+```tsx file="../../../demos/select/standard.tsx"
 ```
 
-## Multiple, Chip & Clearable
+## Outlined Variant
 
-Enable `multiple` for multi-select with left-side MD3 checkbox indicators, add `chip` to render closable chip pills inside the trigger, and enable `clearable` to reset the value:
+Set `variant="outlined"` for a bordered container with a dynamic `<fieldset>/<legend>` notch:
 
-```tsx file="../../../demos/select/multiple-and-clearable.tsx"
+```tsx file="../../../demos/select/outlined.tsx"
 ```
 
-## Validation, Empty, Disabled & ReadOnly
+## Filled Variant
 
-Supports `errorMessage`, `Form` / `Field` rule + Standard Schema validation, `emptyText`, `disabled`, and `readOnly`:
+Set `variant="filled"` for a tinted surface container appearance:
 
-```tsx file="../../../demos/select/states.tsx"
+```tsx file="../../../demos/select/filled.tsx"
 ```
 
-## Menu Radius & Text Alignment
+## Menu Radius
 
-Use `menuRadius="normal"` (`4px`) or `menuRadius="large"` (`12px`) to control popup corner radius, and `textAlign` (`'left'`, `'center'`, `'right'`) to align selected value and option text:
+Use `menuRadius="normal"` (`4px`) or `menuRadius="large"` (`12px`) to control popup corner radius:
 
-```tsx file="../../../demos/select/radius-and-align.tsx"
+```tsx file="../../../demos/select/radius.tsx"
 ```
 
 ## Compound API
 
-Compose `Select.Root`, `Select.Trigger`, `Select.Portal`, `Select.Positioner`, `Select.Popup` (`largeRadius`), and `Select.Option` (`checkbox`) for full rendering control:
+Compose `Select.Root`, `Select.Trigger`, `Select.Value`, `Select.Portal`, `Select.Positioner`, `Select.Popup`, and `Select.Option` for full rendering control:
 
-```tsx file="../../../demos/select/compound.tsx"
+```tsx
+<Select.Root defaultValue="apple">
+  <Select.Trigger variant="outlined" aria-label="Fruit">
+    <Select.Value />
+  </Select.Trigger>
+  <Select.Portal>
+    <Select.Positioner>
+      <Select.Popup menuRadius="large">
+        <Select.Option value="apple">Apple</Select.Option>
+        <Select.Option value="banana">Banana</Select.Option>
+      </Select.Popup>
+    </Select.Positioner>
+  </Select.Portal>
+</Select.Root>
 ```
 
 ## API

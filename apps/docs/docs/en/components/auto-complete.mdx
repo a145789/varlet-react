@@ -2,21 +2,28 @@
 
 An MD3 autocomplete input combining `FieldDecorator` with `@base-ui/react/autocomplete`, featuring floating labels, clearable state, custom filtering, and conditional popup visibility.
 
-## Basic Usage & Variants
+## Standard Variant
 
-Supports `standard`, `outlined`, and `filled` variants plus `small` / `normal` sizes with built-in substring filtering:
+Uses the `standard` underline variant by default with `label` for the MD3 floating label and built-in substring filtering:
 
-```tsx file="../../../demos/auto-complete/basic.tsx"
+```tsx file="../../../demos/auto-complete/standard.tsx"
 ```
 
-## Custom Trigger (`getShow`)
+## Outlined Variant
 
-Use `getShow` to control when the suggestions popup opens (for example, after typing `@` in an email field):
+Set `variant="outlined"` for a bordered container with a dynamic `<fieldset>/<legend>` notch:
 
-```tsx file="../../../demos/auto-complete/custom-trigger.tsx"
+```tsx file="../../../demos/auto-complete/outlined.tsx"
 ```
 
-## Menu Radius & ReadOnly
+## Filled Variant
+
+Set `variant="filled"` for a tinted surface container appearance:
+
+```tsx file="../../../demos/auto-complete/filled.tsx"
+```
+
+## Menu Radius
 
 Use `menuRadius="normal"` (`4px`) or `menuRadius="large"` (`12px`) to control the suggestions popup corner radius:
 

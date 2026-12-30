@@ -2,32 +2,25 @@
 
 基于 `@base-ui/react/input` 封装的 Material Design 3 文本输入框与多行文本域，支持与 `Form` 上下文自动继承 `disabled` 与 `readOnly`。
 
-## 基础用法
+## 标准外观
 
-支持 `standard`（下划线 + 中心展开聚焦条）、`outlined`（描边容器 + 动态 `<fieldset>/<legend>` 缺口）与 `filled`（填充容器）三种外观，以及 `small` 和 `normal` 尺寸。`label` 为 MD3 浮动标签，聚焦或有值时平滑上浮；同时传入 `placeholder` 时会在标签上浮后再显示，避免文字重叠：
+默认使用 `standard` 外观（下划线 + 中心展开聚焦条），`label` 为 MD3 浮动标签，聚焦或有值时平滑上浮；同时传入 `placeholder` 时会在标签上浮后再显示，避免文字重叠：
 
-```tsx file="../../../demos/input/basic.tsx"
+```tsx file="../../../demos/input/standard.tsx"
 ```
 
-## 图标与一键清除
+## 外边框外观
 
-通过 `prefix` / `suffix` 添加前后缀内容，开启 `clearable` 显示清空按钮：
+设置 `variant="outlined"` 使用描边容器与动态 `<fieldset>/<legend>` 缺口：
 
-```tsx file="../../../demos/input/icons-and-clearable.tsx"
+```tsx file="../../../demos/input/outlined.tsx"
 ```
 
-## 文本域与字数统计
+## 填充外观
 
-开启 `textarea` 切换为多行文本域，配合 `rows`、`maxLength` 与 `showCount` 实现字数统计：
+设置 `variant="filled"` 使用填充容器外观：
 
-```tsx file="../../../demos/input/textarea-and-count.tsx"
-```
-
-## 校验错误与状态
-
-使用 `errorMessage` 展示错误信息，并支持 `disabled` 与 `readOnly`：
-
-```tsx file="../../../demos/input/states.tsx"
+```tsx file="../../../demos/input/filled.tsx"
 ```
 
 ## API

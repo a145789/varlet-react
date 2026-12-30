@@ -2,32 +2,25 @@
 
 A Material Design 3 text input and textarea built on `@base-ui/react/input` that automatically inherits `disabled` and `readOnly` from `Form` context.
 
-## Basic Usage
+## Standard Variant
 
-Supports `standard` (underline with center-expanding focus bar), `outlined` (bordered container with dynamic `<fieldset>/<legend>` notch), and `filled` (tinted surface container) variants alongside `small` and `normal` sizes. `label` acts as the MD3 floating label and animates upward on focus or value, while `placeholder` fades in once floated so text never overlaps:
+Uses the `standard` underline variant with a center-expanding focus bar by default. `label` acts as the MD3 floating label and animates upward on focus or value; if `placeholder` is also provided, it fades in after the label floats:
 
-```tsx file="../../../demos/input/basic.tsx"
+```tsx file="../../../demos/input/standard.tsx"
 ```
 
-## Icons & Clearable
+## Outlined Variant
 
-Use `prefix` / `suffix` for leading and trailing adornments, and enable `clearable` for one-click clearing:
+Set `variant="outlined"` for a bordered container with a dynamic `<fieldset>/<legend>` notch:
 
-```tsx file="../../../demos/input/icons-and-clearable.tsx"
+```tsx file="../../../demos/input/outlined.tsx"
 ```
 
-## Textarea & Character Count
+## Filled Variant
 
-Enable `textarea` for multiline input, paired with `rows`, `maxLength`, and `showCount`:
+Set `variant="filled"` for a tinted surface container appearance:
 
-```tsx file="../../../demos/input/textarea-and-count.tsx"
-```
-
-## Validation, Disabled & ReadOnly
-
-Display error feedback with `errorMessage`, and toggle `disabled` or `readOnly`:
-
-```tsx file="../../../demos/input/states.tsx"
+```tsx file="../../../demos/input/filled.tsx"
 ```
 
 ## API
