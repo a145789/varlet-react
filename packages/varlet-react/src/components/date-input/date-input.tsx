@@ -1,4 +1,5 @@
 import { Popover as BasePopover } from '@base-ui/react/popover'
+import type { PopoverRootChangeEventDetails } from '@base-ui/react/popover'
 import { useId, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
@@ -601,6 +602,7 @@ export function DateInput({
 }: DateInputProps): ReactNode {
   const generatedId = useId()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const lastCloseReasonRef = useRef<string | undefined>(undefined)
   const formContext = useFormContext()
   const isDatetime = type === 'datetime'
   const isMultiple = multiple && !isDatetime
@@ -693,6 +695,24 @@ export function DateInput({
     event.stopPropagation()
     setRawValue(isArrayMode ? [] : '')
     onClear?.()
+  }
+
+  function handleOpenChange(nextOpen: boolean, eventDetails: PopoverRootChangeEventDetails): void {
+    if (isDisabled || isReadOnly) {
+      return
+    }
+    if (nextOpen) {
+      lastCloseReasonRef.current = undefined
+    } else {
+      lastCloseReasonRef.current = eventDetails.reason
+      if (eventDetails.reason === 'outside-press' || eventDetails.reason === 'focus-out') {
+        setIsFocused(false)
+        if (document.activeElement === triggerRef.current) {
+          triggerRef.current?.blur()
+        }
+      }
+    }
+    setIsOpen(nextOpen)
   }
 
   function emitPartsList(nextList: DateTimeParts[]): void {
@@ -892,15 +912,7 @@ export function DateInput({
   ) : undefined
 
   return (
-    <BasePopover.Root
-      open={isOpen && !isDisabled && !isReadOnly}
-      onOpenChange={(nextOpen) => {
-        if (isDisabled || isReadOnly) {
-          return
-        }
-        setIsOpen(nextOpen)
-      }}
-    >
+    <BasePopover.Root open={isOpen && !isDisabled && !isReadOnly} onOpenChange={handleOpenChange}>
       <FieldDecorator
         variant={variant}
         size={size}
@@ -959,6 +971,13 @@ export function DateInput({
           <BasePopover.Popup
             data-type={type}
             data-value-format={valueFormat}
+            finalFocus={() => {
+              const reason = lastCloseReasonRef.current
+              if (reason === 'outside-press' || reason === 'focus-out') {
+                return false
+              }
+              return true
+            }}
             className={cn(styles.popup, classNames?.popup)}
           >
             <DatePicker

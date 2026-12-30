@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { DateInput } from './index'
 
@@ -273,5 +274,40 @@ describe('DateInput', () => {
     fireEvent.blur(trigger)
     expect(onFocus).toHaveBeenCalledTimes(1)
     expect(onBlur).toHaveBeenCalledTimes(1)
+  })
+
+  it('blurs trigger and unfloats label when clicking outside to close the popover', async () => {
+    const user = userEvent.setup()
+    render(
+      <div>
+        <DateInput label="Birthday" placeholder="Pick a date" />
+        <button type="button">Outside</button>
+      </div>,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Birthday' })
+    const label = screen.getByText('Birthday')
+
+    await user.click(trigger)
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+      expect(label).toHaveAttribute('data-focused')
+      expect(label).toHaveAttribute('data-floating')
+    })
+
+    const fieldRoot = label.closest('div[data-focused]')
+    expect(fieldRoot).toHaveAttribute('data-focused')
+    expect(fieldRoot).toHaveAttribute('data-floating')
+
+    await user.click(screen.getByRole('button', { name: 'Outside' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(trigger).not.toHaveFocus()
+      expect(label).not.toHaveAttribute('data-focused')
+      expect(label).not.toHaveAttribute('data-floating')
+      expect(fieldRoot).not.toHaveAttribute('data-focused')
+      expect(fieldRoot).not.toHaveAttribute('data-floating')
+    })
   })
 })

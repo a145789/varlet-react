@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { AutoComplete } from './index'
 
@@ -140,5 +141,42 @@ describe('AutoComplete', () => {
     expect(onInput).toHaveBeenCalledTimes(1)
     expect(onKeyDown).toHaveBeenCalledTimes(1)
     expect(onBlur).toHaveBeenCalledTimes(1)
+  })
+
+  it('blurs and unfloats label when clicking outside without selecting an option', async () => {
+    const user = userEvent.setup()
+    render(
+      <div>
+        <AutoComplete label="Email" options={options} />
+        <button type="button" data-testid="autocomplete-outside">
+          Outside
+        </button>
+      </div>,
+    )
+
+    const input = screen.getByLabelText('Email')
+    const label = screen.getByText('Email')
+
+    await user.click(input)
+    await waitFor(() => {
+      expect(screen.getByRole('listbox')).toBeInTheDocument()
+      expect(label).toHaveAttribute('data-focused')
+      expect(label).toHaveAttribute('data-floating')
+    })
+
+    const fieldRoot = label.closest('div[data-focused]')
+    expect(fieldRoot).toHaveAttribute('data-focused')
+    expect(fieldRoot).toHaveAttribute('data-floating')
+
+    await user.click(screen.getByTestId('autocomplete-outside'))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+      expect(input).not.toHaveFocus()
+      expect(label).not.toHaveAttribute('data-focused')
+      expect(label).not.toHaveAttribute('data-floating')
+      expect(fieldRoot).not.toHaveAttribute('data-focused')
+      expect(fieldRoot).not.toHaveAttribute('data-floating')
+    })
   })
 })

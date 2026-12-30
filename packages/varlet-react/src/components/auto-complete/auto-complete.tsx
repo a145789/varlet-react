@@ -1,4 +1,5 @@
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
+import type { AutocompleteRootOpenChangeEventDetails } from '@base-ui/react/autocomplete'
 import { useId, useRef, useState } from 'react'
 import type { InputHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
@@ -268,6 +269,7 @@ export function AutoComplete({
 }: AutoCompleteProps): ReactNode {
   const generatedId = useId()
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const lastCloseReasonRef = useRef<string | undefined>(undefined)
   const formContext = useFormContext()
   const [currentValue, setValue] = useControllableState<string>({
     value,
@@ -337,6 +339,27 @@ export function AutoComplete({
     inputRef.current?.focus()
   }
 
+  function handleOpenChange(
+    nextOpen: boolean,
+    eventDetails: AutocompleteRootOpenChangeEventDetails,
+  ): void {
+    if (nextOpen && (isDisabled || isReadOnly)) {
+      return
+    }
+    if (nextOpen) {
+      lastCloseReasonRef.current = undefined
+    } else {
+      lastCloseReasonRef.current = eventDetails.reason
+      if (eventDetails.reason === 'outside-press' || eventDetails.reason === 'focus-out') {
+        setIsFocused(false)
+        if (document.activeElement === inputRef.current) {
+          inputRef.current?.blur()
+        }
+      }
+    }
+    setIsOpen(nextOpen)
+  }
+
   const clearButtonNode = showClearButton ? (
     <button
       type="button"
@@ -373,12 +396,7 @@ export function AutoComplete({
         }
       }}
       open={effectiveOpen}
-      onOpenChange={(nextOpen) => {
-        if (nextOpen && (isDisabled || isReadOnly)) {
-          return
-        }
-        setIsOpen(nextOpen)
-      }}
+      onOpenChange={handleOpenChange}
       openOnInputClick={openOnInputClick}
       disabled={isDisabled}
       readOnly={isReadOnly}
@@ -434,6 +452,13 @@ export function AutoComplete({
         <BaseAutocomplete.Positioner sideOffset={4} className={styles.positioner}>
           <BaseAutocomplete.Popup
             data-menu-radius={menuRadius}
+            finalFocus={() => {
+              const reason = lastCloseReasonRef.current
+              if (reason === 'outside-press' || reason === 'focus-out') {
+                return false
+              }
+              return true
+            }}
             className={cn(styles.popup, classNames?.popup)}
           >
             {hasEmptyText && (

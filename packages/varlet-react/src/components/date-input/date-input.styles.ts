@@ -31,6 +31,7 @@ const dateInputTv = tv({
     timeGroup: 'inline-flex items-center gap-1',
     timeSelect: [
       'h-8 min-w-[48px] cursor-pointer rounded-[6px] border border-outline bg-surface-container-lowest px-1.5 text-center text-xs font-medium text-on-surface outline-none',
+      '[-webkit-appearance:none] [&::picker-icon]:hidden',
       'transition-[border-color] duration-200 ease-[var(--cubic-bezier)]',
       'hover:border-on-surface focus:border-primary focus:ring-1 focus:ring-primary',
       'disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]',
