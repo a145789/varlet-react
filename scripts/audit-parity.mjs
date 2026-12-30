@@ -3,6 +3,10 @@ import path from 'node:path'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const reactComponentsRoot = path.join(repoRoot, 'packages/varlet-react/src/components')
+const reactAnimationsCssPath = path.join(
+  repoRoot,
+  'packages/varlet-react/src/styles/animations.css',
+)
 const vueUiRoot = 'd:/work_space/fork/varlet/packages/varlet-ui/src'
 
 const jsonMode = process.argv.includes('--json')
@@ -153,7 +157,24 @@ function analyzeVueComponent(slug) {
   }
 }
 
-function analyzeReactComponent(slug) {
+function loadAnimationTokens() {
+  const tokens = new Set()
+  if (!fs.existsSync(reactAnimationsCssPath)) {
+    return tokens
+  }
+  const css = fs.readFileSync(reactAnimationsCssPath, 'utf8')
+  for (const match of css.matchAll(/@keyframes\s+(var-[a-zA-Z0-9_-]+)/g)) {
+    tokens.add(match[1])
+  }
+  for (const match of css.matchAll(
+    /\.(var-[a-zA-Z0-9_-]+)(?:::?\w+)?\s*\{[^}]*animation\s*:\s*var-/g,
+  )) {
+    tokens.add(match[1])
+  }
+  return tokens
+}
+
+function analyzeReactComponent(slug, animationTokens) {
   const compDir = path.join(reactComponentsRoot, slug)
   const files = listReactSourceFiles(compDir)
 
@@ -165,6 +186,7 @@ function analyzeReactComponent(slug) {
   let hasStartingStyle = false
   let hasEndingStyle = false
   let hasCubicBezier = false
+  let hasVarKeyframe = false
   let hasVarElevation = false
   let isOverlayOrAnimated = false
 
@@ -175,14 +197,20 @@ function analyzeReactComponent(slug) {
     if (/\buseRipple\b|<Ripple\b/.test(content)) {
       hasRipple = true
     }
-    if (content.includes('data-[starting-style]')) {
+    if (content.includes('data-[starting-style]') || /\bstarting:/.test(content)) {
       hasStartingStyle = true
     }
     if (content.includes('data-[ending-style]')) {
       hasEndingStyle = true
     }
-    if (content.includes('cubic-bezier(')) {
+    if (content.includes('cubic-bezier(') || content.includes('var(--cubic-bezier)')) {
       hasCubicBezier = true
+    }
+    for (const token of animationTokens) {
+      if (content.includes(token)) {
+        hasVarKeyframe = true
+        break
+      }
     }
     if (/\bvar-elevation-\d+\b|\bformatElevation\b/.test(content)) {
       hasVarElevation = true
@@ -234,6 +262,7 @@ function analyzeReactComponent(slug) {
     hasStartingStyle,
     hasEndingStyle,
     hasCubicBezier,
+    hasVarKeyframe,
     hasVarElevation,
     isOverlayOrAnimated,
   }
@@ -247,6 +276,7 @@ function buildReport() {
     .sort()
 
   const vueExists = fs.existsSync(vueUiRoot)
+  const animationTokens = loadAnimationTokens()
   const components = []
 
   const allPlaceholderAnims = []
@@ -256,7 +286,7 @@ function buildReport() {
   const allMissingMotion = []
 
   for (const slug of reactSlugs) {
-    const react = analyzeReactComponent(slug)
+    const react = analyzeReactComponent(slug, animationTokens)
     const vue = vueExists
       ? analyzeVueComponent(slug)
       : {
@@ -278,7 +308,8 @@ function buildReport() {
       react.abruptUnmounts.length > 0
     const missingStartingStyle = !react.hasStartingStyle && !react.hasEndingStyle
     const missingCubicBezier = !react.hasCubicBezier
-    const missingMotion = needsMotion && missingStartingStyle && missingCubicBezier
+    const missingMotion =
+      needsMotion && missingStartingStyle && missingCubicBezier && !react.hasVarKeyframe
     const missingElevation = vue.hasElevation && !react.hasVarElevation
 
     allPlaceholderAnims.push(...react.placeholderAnims.map((item) => ({ slug, ...item })))
@@ -316,6 +347,7 @@ function buildReport() {
         hasStartingStyle: react.hasStartingStyle,
         hasEndingStyle: react.hasEndingStyle,
         hasCubicBezier: react.hasCubicBezier,
+        hasVarKeyframe: react.hasVarKeyframe,
         hasVarElevation: react.hasVarElevation,
         isOverlayOrAnimated: react.isOverlayOrAnimated,
       },

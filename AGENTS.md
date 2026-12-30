@@ -101,6 +101,7 @@ packages/varlet-react/src/components/<name>/
   - Push `.github/workflows/*` via SSH (`git@github.com:a145789/varlet-react.git`) because the local `gh` OAuth token has `repo` scope only (no `workflow` scope).
   - CI overrides `.npmrc` China mirror with `--registry=https://registry.npmjs.org` and builds docs with `DOCS_BASE=/varlet-react/`.
 - **Demo parity check**: Run `node scripts/check-demo-parity.mjs <slug...>` before committing visual/demo alignment batches.
+- **Vue MD3 spec & parity audit**: Run `node scripts/extract-vue-spec.mjs <slug...>` to inspect Vue Varlet MD3 light/dark tokens, transitions, `@keyframes`, and directive flags; run `node scripts/audit-parity.mjs` (`--json` supported) to audit visual/motion gaps across components.
 - **Verification workflow** (run from repo root after any change):
   1. `pnpm typecheck`
   2. `pnpm build`
