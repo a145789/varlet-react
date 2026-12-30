@@ -10,6 +10,7 @@ const zh = {
   modifyTitle: '修改标题',
   hideButton: '隐藏按钮',
   customActionButtons: '自定义操作按钮',
+  centerAlign: '居中文本对齐',
   handleUserBehavior: '处理用户行为',
   asyncClose: '异步关闭',
   title: '兰亭序',
@@ -28,6 +29,7 @@ const en = {
   modifyTitle: 'Modify Title',
   hideButton: 'Hide Button',
   customActionButtons: 'Custom Action Buttons',
+  centerAlign: 'Centered Message',
   handleUserBehavior: 'Handle User Behavior',
   asyncClose: 'Asynchronous Closing',
   title: 'Beat It',
@@ -82,6 +84,14 @@ export default function DialogImperativeDemo(): ReactNode {
     })
   }
 
+  function centerMessage(): void {
+    void dialog.open({
+      title: t.title,
+      message: t.message,
+      messageAlign: 'center',
+    })
+  }
+
   async function handleAction(): Promise<void> {
     const action = await dialog.open(t.message)
     notifyAction(action)
@@ -118,6 +128,9 @@ export default function DialogImperativeDemo(): ReactNode {
         </Button>
         <Button color="primary" block onClick={customActionButtons}>
           {t.customActionButtons}
+        </Button>
+        <Button color="primary" block onClick={centerMessage}>
+          {t.centerAlign}
         </Button>
         <Button color="primary" block onClick={handleAction}>
           {t.handleUserBehavior}

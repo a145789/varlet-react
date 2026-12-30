@@ -1,5 +1,7 @@
 import { tv } from 'tailwind-variants'
 
+export type DialogMessageAlign = 'left' | 'center' | 'right'
+
 const dialogTv = tv({
   slots: {
     backdrop: [
@@ -25,7 +27,27 @@ const dialogTv = tv({
     message: 'px-6 pt-4 pb-6 text-md leading-6 text-on-surface-variant',
     actions: 'flex items-center justify-end gap-2 px-6 pb-6',
   },
+  variants: {
+    messageAlign: {
+      left: {
+        message: 'text-left',
+      },
+      center: {
+        message: 'text-center',
+      },
+      right: {
+        message: 'text-right',
+      },
+    },
+  },
+  defaultVariants: {
+    messageAlign: 'left',
+  },
 })
+
+export interface DialogStyleOptions {
+  messageAlign?: DialogMessageAlign
+}
 
 export interface DialogSlots {
   backdrop: string
@@ -37,8 +59,8 @@ export interface DialogSlots {
   actions: string
 }
 
-export function getDialogStyles(): DialogSlots {
-  const slots = dialogTv()
+export function getDialogStyles(options: DialogStyleOptions = {}): DialogSlots {
+  const slots = dialogTv(options)
   return {
     backdrop: slots.backdrop(),
     viewport: slots.viewport(),

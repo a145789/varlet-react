@@ -2,9 +2,9 @@
 
 遵循 Material Design 3 规范的顶部导航栏，用于展示页面标题与常用操作入口。
 
-## 基础与标题对齐
+## 基础、标题对齐与大尺寸
 
-通过 `left` 与 `right` 配置两侧操作区，通过 `titlePosition` 控制标题 `'left'` 或 `'center'` 对齐：
+通过 `left` 与 `right` 配置两侧操作区，通过 `titlePosition` 控制标题 `'left'`、`'center'` 或 `'right'` 对齐，通过 `size="large"` 切换为 MD3 Large 高度（`64px`）：
 
 ```tsx file="../../../demos/app-bar/basic.tsx"
 ```
@@ -30,7 +30,8 @@
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | `title` | 标题内容 | `ReactNode` | - |
-| `titlePosition` | 标题对齐方式 | `'left' \| 'center'` | `'left'` |
+| `titlePosition` | 标题对齐方式 | `'left' \| 'center' \| 'right'` | `'left'` |
+| `size` | 工具栏高度规格（`'normal'` = `54px`，`'large'` = `64px`） | `'normal' \| 'large'` | `'normal'` |
 | `left` | 左侧操作区插槽 | `ReactNode` | - |
 | `right` | 右侧操作区插槽 | `ReactNode` | - |
 | `color` | 预设颜色或自定义背景色/渐变 | `'default' \| 'primary' \| 'surface' \| (string & {})` | `'primary'` |

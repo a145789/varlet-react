@@ -3,5 +3,6 @@ export type {
   AppBarClassNames,
   AppBarPresetColor,
   AppBarProps,
+  AppBarSize,
   AppBarTitlePosition,
 } from './app-bar'

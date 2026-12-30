@@ -13,8 +13,8 @@
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `direction` | 允许拖拽的方向 | `'x' \| 'y' \| 'both'` | `'both'` |
-| `attraction` | 松手后自动吸附到最近边缘的轴向 | `'x' \| 'y' \| 'both'` | - |
+| `direction` | 允许拖拽的方向（`'both'` 作为 `'xy'` 的兼容别名保留） | `'x' \| 'y' \| 'xy' \| 'both'` | `'xy'` |
+| `attraction` | 松手后自动吸附到最近边缘的轴向（`'both'` 作为 `'xy'` 的兼容别名保留） | `'x' \| 'y' \| 'xy' \| 'both'` | - |
 | `boundary` | 相对父容器或视口的边界内缩 `{ top, right, bottom, left }` | `DragBoundary` | - |
 | `disabled` | 是否禁用拖拽 | `boolean` | `false` |
 | `fixed` | 是否使用 `fixed` 视口定位 | `boolean` | `false` |

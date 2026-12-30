@@ -10,6 +10,9 @@ import type { SeparatorProps as BaseSeparatorProps } from '@base-ui/react/separa
 import type { ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { getMenuStyles } from './menu.styles'
+import type { MenuRadius } from './menu.styles'
+
+export type { MenuRadius }
 
 export interface MenuPositionerProps extends BaseMenuPositionerProps {
   /**
@@ -19,7 +22,13 @@ export interface MenuPositionerProps extends BaseMenuPositionerProps {
   sideOffset?: number
 }
 
-export interface MenuPopupProps extends BaseMenuPopupProps {}
+export interface MenuPopupProps extends BaseMenuPopupProps {
+  /**
+   * Corner radius preset for the menu popup (`'normal'` = `4px`, `'large'` = `12px`).
+   * @default 'normal'
+   */
+  radius?: MenuRadius
+}
 
 export interface MenuItemProps extends BaseMenuItemProps {
   /**
@@ -52,11 +61,12 @@ function MenuPositioner({ sideOffset = 6, className, ...rest }: MenuPositionerPr
   )
 }
 
-function MenuPopup({ className, ...rest }: MenuPopupProps): ReactNode {
-  const styles = getMenuStyles()
+function MenuPopup({ radius = 'normal', className, ...rest }: MenuPopupProps): ReactNode {
+  const styles = getMenuStyles({ radius })
   return (
     <BaseMenu.Popup
       {...rest}
+      data-radius={radius}
       className={(state) =>
         cn(styles.popup, typeof className === 'function' ? className(state) : className)
       }

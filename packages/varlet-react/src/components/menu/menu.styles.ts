@@ -1,10 +1,12 @@
 import { tv } from 'tailwind-variants'
 
+export type MenuRadius = 'normal' | 'large'
+
 const menuTv = tv({
   slots: {
     positioner: 'z-50 outline-none',
     popup: [
-      'min-w-[160px] rounded-[4px] bg-surface-container py-1 text-on-surface var-elevation-2 outline-none',
+      'min-w-[160px] bg-surface-container py-1 text-on-surface var-elevation-2 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale,transform] duration-200 ease-[var(--cubic-bezier)]',
@@ -27,6 +29,14 @@ const menuTv = tv({
     groupLabel: 'select-none px-3 py-1.5 text-xs font-medium leading-4 text-on-surface-variant',
   },
   variants: {
+    radius: {
+      normal: {
+        popup: 'rounded-[4px]',
+      },
+      large: {
+        popup: 'rounded-[12px]',
+      },
+    },
     danger: {
       true: {
         item: 'text-danger data-[highlighted]:bg-danger/8',
@@ -34,7 +44,15 @@ const menuTv = tv({
       },
     },
   },
+  defaultVariants: {
+    radius: 'normal',
+  },
 })
+
+export interface MenuStyleOptions {
+  danger?: boolean
+  radius?: MenuRadius
+}
 
 export interface MenuSlots {
   positioner: string
@@ -49,8 +67,9 @@ export interface MenuSlots {
 /**
  * Resolves Tailwind v4 MD3 slot class names for Menu.
  */
-export function getMenuStyles(danger = false): MenuSlots {
-  const slots = menuTv({ danger })
+export function getMenuStyles(options: boolean | MenuStyleOptions = {}): MenuSlots {
+  const normalized: MenuStyleOptions = typeof options === 'boolean' ? { danger: options } : options
+  const slots = menuTv(normalized)
   return {
     positioner: slots.positioner(),
     popup: slots.popup(),

@@ -32,6 +32,13 @@
 ```tsx file="../../../demos/tabs/vertical.tsx"
 ```
 
+## 指示条样式与位置
+
+通过 `Tabs.Root` 的 `indicatorVariant="short"` 切换紧凑短指示条（也可在 `Tabs.Indicator` 上单独传 `short` 覆盖），通过 `indicatorPosition="reverse"` 将指示条翻转到顶部或左侧：
+
+```tsx file="../../../demos/tabs/indicators.tsx"
+```
+
 ## API
 
 ### Tabs.Root Props
@@ -44,6 +51,16 @@
 | `orientation` | 排列方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `variant` | MD3 视觉变体 | `'primary' \| 'secondary'` | `'primary'` |
 | `color` | 语义颜色 | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `indicatorPosition` | 指示条位置（`'reverse'` 翻转至顶部或左侧） | `'normal' \| 'reverse'` | `'normal'` |
+| `indicatorVariant` | 指示条宽度风格（可被 `Tabs.Indicator` 的 `short` 覆盖） | `'full' \| 'short'` | `'full'` |
+
+### Tabs.Indicator Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `short` | 是否渲染紧凑胶囊短指示条（未传时继承 `Tabs.Root` 的 `indicatorVariant`） | `boolean` | - |
+| `className` | 自定义类名 | `string` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLSpanElement>` | - |
 
 ### Tabs.List Props
 

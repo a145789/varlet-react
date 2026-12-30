@@ -32,6 +32,13 @@ Set `orientation="vertical"` for side-aligned tab lists:
 ```tsx file="../../../demos/tabs/vertical.tsx"
 ```
 
+## Indicator Style & Position
+
+Use `indicatorVariant="short"` for the compact pill indicator (overridable per `<Tabs.Indicator short={...} />`), and `indicatorPosition="reverse"` to place the indicator on the top or left edge:
+
+```tsx file="../../../demos/tabs/indicators.tsx"
+```
+
 ## API
 
 ### Tabs.Root Props
@@ -44,6 +51,16 @@ Set `orientation="vertical"` for side-aligned tab lists:
 | `orientation` | Tabs layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `variant` | MD3 tab style variant | `'primary' \| 'secondary'` | `'primary'` |
 | `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `indicatorPosition` | Active indicator edge (`'reverse'` flips to top or left) | `'normal' \| 'reverse'` | `'normal'` |
+| `indicatorVariant` | Active indicator width mode (overridable via `Tabs.Indicator` `short`) | `'full' \| 'short'` | `'full'` |
+
+### Tabs.Indicator Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `short` | Render compact pill indicator (inherits `Tabs.Root` `indicatorVariant` when omitted) | `boolean` | - |
+| `className` | Custom class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLSpanElement>` | - |
 
 ### Tabs.List Props
 

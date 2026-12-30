@@ -23,6 +23,13 @@
 ```tsx file="../../../demos/menu/groups.tsx"
 ```
 
+## 圆角规格、偏移与状态
+
+通过 `Menu.Popup` 的 `radius` 属性在常规（`4px`）与大圆角（`12px`）之间切换，并结合 `sideOffset`、`disabled`、`onOpenChange` 使用：
+
+```tsx file="../../../demos/menu/radius.tsx"
+```
+
 ## API
 
 ### 复合子组件
@@ -38,6 +45,13 @@
 | `Menu.Separator` | 水平分割线 |
 | `Menu.Group` | 菜单分组容器 |
 | `Menu.GroupLabel` | 分组标题 |
+
+### Menu.Popup Props
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `radius` | 弹出层圆角规格（`'normal'` = `4px`，`'large'` = `12px`） | `'normal' \| 'large'` | `'normal'` |
+| `className` | 自定义类名 | `string` | - |
 
 ### Menu.Item Props
 

@@ -183,4 +183,43 @@ describe('Dialog', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
   })
+
+  it('supports messageAlign in both flat Dialog and imperative dialog.open()', async () => {
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <Dialog open message="Centered body" messageAlign="center" />
+      </VarletProvider>,
+    )
+
+    const centered = screen.getByText('Centered body')
+    expect(centered).toHaveAttribute('data-message-align', 'center')
+    expect(centered).toHaveClass('text-center')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <Dialog open message="Right body" messageAlign="right" />
+      </VarletProvider>,
+    )
+
+    const rightAligned = screen.getByText('Right body')
+    expect(rightAligned).toHaveAttribute('data-message-align', 'right')
+    expect(rightAligned).toHaveClass('text-right')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <div>Host</div>
+      </VarletProvider>,
+    )
+
+    let promise!: Promise<'confirm' | 'cancel' | 'close'>
+    act(() => {
+      promise = dialog.open({ message: 'Imperative center', messageAlign: 'center' })
+    })
+
+    const imperativeMsg = await screen.findByText('Imperative center')
+    expect(imperativeMsg).toHaveAttribute('data-message-align', 'center')
+    expect(imperativeMsg).toHaveClass('text-center')
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+    expect(await promise).toBe('confirm')
+  })
 })

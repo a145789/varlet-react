@@ -3,9 +3,9 @@ import type { HTMLAttributes, PointerEvent, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { getDragStyles } from './drag.styles'
 
-export type DragDirection = 'x' | 'y' | 'both'
+export type DragDirection = 'x' | 'y' | 'xy' | 'both'
 
-export type DragAttraction = 'x' | 'y' | 'both'
+export type DragAttraction = 'x' | 'y' | 'xy' | 'both'
 
 export interface DragBoundary {
   /** Top inset boundary in pixels (or CSS numeric string). */
@@ -32,12 +32,12 @@ export interface DragHandle {
 
 export interface DragProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /**
-   * Movement axis constraint.
-   * @default 'both'
+   * Movement axis constraint (`'both'` is kept as a backward-compatible alias for `'xy'`).
+   * @default 'xy'
    */
   direction?: DragDirection
   /**
-   * Automatically snaps to the nearest boundary edge along the specified axis on release.
+   * Automatically snaps to the nearest boundary edge along the specified axis on release (`'both'` is kept as a backward-compatible alias for `'xy'`).
    */
   attraction?: DragAttraction
   /**
@@ -110,7 +110,7 @@ function clamp(val: number, min: number, max: number): number {
  * Lightweight native Pointer Events draggable wrapper with boundary clamping and edge attraction.
  */
 export function Drag({
-  direction = 'both',
+  direction = 'xy',
   attraction,
   boundary,
   disabled = false,
@@ -235,8 +235,8 @@ export function Drag({
       session.moved = true
     }
 
-    const canX = direction === 'x' || direction === 'both'
-    const canY = direction === 'y' || direction === 'both'
+    const canX = direction === 'x' || direction === 'xy' || direction === 'both'
+    const canY = direction === 'y' || direction === 'xy' || direction === 'both'
 
     const nextX = canX
       ? clamp(session.startX + dx, session.range.minX, session.range.maxX)
@@ -263,8 +263,8 @@ export function Drag({
 
     if (attraction && !disabled) {
       const { minX, maxX, minY, maxY } = session.range
-      const attractX = attraction === 'x' || attraction === 'both'
-      const attractY = attraction === 'y' || attraction === 'both'
+      const attractX = attraction === 'x' || attraction === 'xy' || attraction === 'both'
+      const attractY = attraction === 'y' || attraction === 'xy' || attraction === 'both'
 
       if (attractX && Number.isFinite(minX) && Number.isFinite(maxX)) {
         finalPos = {
@@ -294,6 +294,8 @@ export function Drag({
       {...rest}
       ref={elRef}
       data-disabled={disabled ? '' : undefined}
+      data-direction={direction}
+      data-attraction={attraction}
       style={{
         ...style,
         zIndex,

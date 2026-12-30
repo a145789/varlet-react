@@ -2,9 +2,9 @@ import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
 import { getAppBarStyles } from './app-bar.styles'
-import type { AppBarPresetColor, AppBarTitlePosition } from './app-bar.styles'
+import type { AppBarPresetColor, AppBarSize, AppBarTitlePosition } from './app-bar.styles'
 
-export type { AppBarPresetColor, AppBarTitlePosition }
+export type { AppBarPresetColor, AppBarSize, AppBarTitlePosition }
 
 export interface AppBarClassNames {
   /**
@@ -42,6 +42,11 @@ export interface AppBarProps extends Omit<
    * @default 'left'
    */
   titlePosition?: AppBarTitlePosition
+  /**
+   * Height size preset of the toolbar (`'normal'` = `54px`, `'large'` = `64px`).
+   * @default 'normal'
+   */
+  size?: AppBarSize
   /**
    * Slot rendered on the leading (left) side of the toolbar.
    */
@@ -113,6 +118,7 @@ function isPresetColor(color: string): color is AppBarPresetColor {
 export function AppBar({
   title,
   titlePosition = 'left',
+  size = 'normal',
   left,
   right,
   color = 'primary',
@@ -132,6 +138,7 @@ export function AppBar({
 }: AppBarProps): ReactNode {
   const colorVariant = isPresetColor(color) ? color : 'custom'
   const styles = getAppBarStyles({
+    size,
     color: colorVariant,
     titlePosition,
     round,
@@ -159,6 +166,7 @@ export function AppBar({
       ref={ref}
       style={Object.keys(mergedStyle).length > 0 ? mergedStyle : undefined}
       data-title-position={titlePosition}
+      data-size={size}
       data-fixed={fixed ? '' : undefined}
       data-sticky={sticky ? '' : undefined}
       data-round={round ? '' : undefined}

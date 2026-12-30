@@ -23,6 +23,13 @@ Organize related actions using `Menu.Group` and `Menu.GroupLabel`:
 ```tsx file="../../../demos/menu/groups.tsx"
 ```
 
+## Radius, Offset & States
+
+Use `radius` on `Menu.Popup` to toggle between normal (`4px`) and large (`12px`) corner rounding, alongside `sideOffset`, `disabled`, and controlled `open`/`onOpenChange`:
+
+```tsx file="../../../demos/menu/radius.tsx"
+```
+
 ## API
 
 ### Compound Subcomponents
@@ -38,6 +45,13 @@ Organize related actions using `Menu.Group` and `Menu.GroupLabel`:
 | `Menu.Separator` | Horizontal divider between items or groups |
 | `Menu.Group` | Groups related menu items |
 | `Menu.GroupLabel` | Accessible label for a `Menu.Group` |
+
+### Menu.Popup Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `radius` | Corner radius preset (`'normal'` = `4px`, `'large'` = `12px`) | `'normal' \| 'large'` | `'normal'` |
+| `className` | Custom class name | `string` | - |
 
 ### Menu.Item Props
 

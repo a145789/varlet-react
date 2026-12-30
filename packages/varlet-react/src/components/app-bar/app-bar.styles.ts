@@ -1,18 +1,27 @@
 import { tv } from 'tailwind-variants'
 
-export type AppBarTitlePosition = 'left' | 'center'
+export type AppBarTitlePosition = 'left' | 'center' | 'right'
+export type AppBarSize = 'normal' | 'large'
 export type AppBarPresetColor = 'default' | 'primary' | 'surface'
 
 const appBarTv = tv({
   slots: {
     root: 'relative w-full transition-[background-color,color,box-shadow] duration-[250ms] ease-[var(--cubic-bezier)]',
-    toolbar: 'relative flex items-center h-[54px] px-1.5 gap-1.5',
+    toolbar: 'relative flex items-center px-1.5 gap-1.5',
     left: 'flex items-center shrink-0 h-full z-10',
     right: 'flex items-center shrink-0 h-full z-10',
     title: 'text-base font-normal leading-6 whitespace-nowrap overflow-hidden text-ellipsis',
     content: 'w-full',
   },
   variants: {
+    size: {
+      normal: {
+        toolbar: 'h-[54px]',
+      },
+      large: {
+        toolbar: 'h-[64px]',
+      },
+    },
     color: {
       default: {
         root: 'bg-surface-container text-on-surface',
@@ -32,6 +41,10 @@ const appBarTv = tv({
       },
       center: {
         title: ['absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-8rem)]', 'px-3 text-center'],
+        right: 'ml-auto',
+      },
+      right: {
+        title: 'flex-1 min-w-0 px-3 text-right',
         right: 'ml-auto',
       },
     },
@@ -61,6 +74,7 @@ const appBarTv = tv({
     },
   },
   defaultVariants: {
+    size: 'normal',
     color: 'primary',
     titlePosition: 'left',
     round: false,
@@ -71,6 +85,7 @@ const appBarTv = tv({
 })
 
 export interface AppBarStyleOptions {
+  size?: AppBarSize
   color?: AppBarPresetColor | 'custom'
   titlePosition?: AppBarTitlePosition
   round?: boolean

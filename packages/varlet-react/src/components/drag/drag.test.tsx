@@ -106,4 +106,41 @@ describe('Drag', () => {
     expect(onStart).not.toHaveBeenCalled()
     expect(dragEl.style.transform).toBe('translate3d(0px, 0px, 0)')
   })
+
+  it('supports direction="xy" and attraction="xy" as well as backward-compatible "both"', () => {
+    const onEnd = vi.fn()
+    const { rerender } = render(
+      <div data-testid="container">
+        <Drag data-testid="drag" direction="xy" attraction="xy" onEnd={onEnd}>
+          Orb
+        </Drag>
+      </div>,
+    )
+
+    const container = screen.getByTestId('container')
+    const dragEl = screen.getByTestId('drag')
+    mockRect(container, 0, 0, 200, 200)
+    mockRect(dragEl, 20, 20, 40, 40)
+
+    expect(dragEl).toHaveAttribute('data-direction', 'xy')
+    expect(dragEl).toHaveAttribute('data-attraction', 'xy')
+
+    fireEvent.pointerDown(dragEl, { pointerId: 1, clientX: 40, clientY: 40, button: 0 })
+    fireEvent.pointerMove(dragEl, { pointerId: 1, clientX: 150, clientY: 160 })
+    expect(dragEl.style.transform).toBe('translate3d(110px, 120px, 0)')
+
+    fireEvent.pointerUp(dragEl, { pointerId: 1, clientX: 150, clientY: 160 })
+    expect(onEnd).toHaveBeenCalledWith({ x: 140, y: 140 }, expect.anything())
+    expect(dragEl.style.transform).toBe('translate3d(140px, 140px, 0)')
+
+    rerender(
+      <div data-testid="container">
+        <Drag data-testid="drag" direction="both" attraction="both" onEnd={onEnd}>
+          Orb
+        </Drag>
+      </div>,
+    )
+    expect(screen.getByTestId('drag')).toHaveAttribute('data-direction', 'both')
+    expect(screen.getByTestId('drag')).toHaveAttribute('data-attraction', 'both')
+  })
 })

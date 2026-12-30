@@ -6,5 +6,6 @@ export type {
   MenuItemProps,
   MenuPopupProps,
   MenuPositionerProps,
+  MenuRadius,
   MenuSeparatorProps,
 } from './menu'

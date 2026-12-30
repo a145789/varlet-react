@@ -14,7 +14,9 @@ import { cn } from '../../utils/cn'
 import { Button } from '../button/button'
 import type { ButtonProps } from '../button/button'
 import { getDialogStyles } from './dialog.styles'
+import type { DialogMessageAlign } from './dialog.styles'
 
+export type { DialogMessageAlign }
 export type DialogAction = 'confirm' | 'cancel' | 'close'
 
 /**
@@ -82,6 +84,11 @@ export interface DialogProps {
    * Dialog body message text or node.
    */
   message?: ReactNode
+  /**
+   * Horizontal text alignment of the dialog message body.
+   * @default 'left'
+   */
+  messageAlign?: DialogMessageAlign
   /**
    * Optional custom content rendered below `message` inside the dialog popup.
    */
@@ -223,6 +230,7 @@ function DialogFlat({
   onOpenChange,
   title,
   message,
+  messageAlign = 'left',
   children,
   confirmButton = true,
   cancelButton = true,
@@ -249,7 +257,7 @@ function DialogFlat({
   })
   const closingApprovedRef = useRef(false)
 
-  const styles = getDialogStyles()
+  const styles = getDialogStyles({ messageAlign })
   const resolvedTitle = title === undefined ? locale.dialogTitle : title
   const resolvedConfirmText = confirmButtonText ?? locale.dialogConfirmButtonText
   const resolvedCancelText = cancelButtonText ?? locale.dialogCancelButtonText
@@ -373,7 +381,10 @@ function DialogFlat({
             )}
 
             {hasMessage && (
-              <BaseDialog.Description className={cn(styles.message, classNames?.message)}>
+              <BaseDialog.Description
+                data-message-align={messageAlign}
+                className={cn(styles.message, classNames?.message)}
+              >
                 {message}
               </BaseDialog.Description>
             )}

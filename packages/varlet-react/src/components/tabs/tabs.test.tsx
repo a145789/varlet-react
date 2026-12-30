@@ -126,4 +126,58 @@ describe('Tabs', () => {
     expect(indicator).toHaveClass('bg-transparent', 'h-[3px]')
     expect(indicator?.firstElementChild).toHaveClass('w-8', 'bg-primary')
   })
+
+  it('supports indicatorVariant="short" and indicatorPosition="reverse" on Tabs.Root', () => {
+    const { container, rerender } = render(
+      <Tabs.Root defaultValue="a" indicatorVariant="short" indicatorPosition="reverse">
+        <Tabs.List>
+          <Tabs.Tab value="a">A</Tabs.Tab>
+          <Tabs.Tab value="b">B</Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    let list = screen.getByRole('tablist')
+    let indicator = container.querySelector('[data-short]')
+    expect(list).toHaveClass('border-t')
+    expect(indicator).toBeInTheDocument()
+    expect(indicator).toHaveAttribute('data-indicator-position', 'reverse')
+    expect(indicator).toHaveAttribute('data-indicator-variant', 'short')
+    expect(indicator).toHaveClass('top-0', 'bg-transparent', 'h-[3px]')
+    expect(indicator?.firstElementChild).toHaveClass('w-8', 'rounded-b-[3px]', 'bg-primary')
+
+    rerender(
+      <Tabs.Root
+        defaultValue="a"
+        orientation="vertical"
+        indicatorVariant="short"
+        indicatorPosition="reverse"
+      >
+        <Tabs.List>
+          <Tabs.Tab value="a">A</Tabs.Tab>
+          <Tabs.Tab value="b">B</Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    list = screen.getByRole('tablist')
+    indicator = container.querySelector('[data-short]')
+    expect(list).toHaveClass('border-l')
+    expect(indicator).toHaveClass('left-0', 'bg-transparent', 'w-[3px]')
+    expect(indicator?.firstElementChild).toHaveClass('h-8', 'rounded-r-[3px]', 'bg-primary')
+
+    rerender(
+      <Tabs.Root defaultValue="a" indicatorVariant="short" indicatorPosition="normal">
+        <Tabs.List>
+          <Tabs.Tab value="a">A</Tabs.Tab>
+          <Tabs.Indicator short={false} />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    expect(container.querySelector('[data-short]')).not.toBeInTheDocument()
+    expect(container.querySelector('[data-indicator-variant="full"]')).toHaveClass('bg-primary')
+  })
 })

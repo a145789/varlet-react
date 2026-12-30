@@ -2,7 +2,9 @@ export { Tabs } from './tabs'
 export type {
   TabsColor,
   TabsComponent,
+  TabsIndicatorPosition,
   TabsIndicatorProps,
+  TabsIndicatorVariant,
   TabsListProps,
   TabsOrientation,
   TabsPanelProps,

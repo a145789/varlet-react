@@ -10,8 +10,12 @@ export default function AppBarBasicDemo(): ReactNode {
       basic: '基础用法',
       slots: '添加左右插槽',
       centered: '标题居中',
+      rightAligned: '标题靠右',
+      largeSize: '大尺寸（MD3 Large）',
       title: '标题',
       centerTitle: '居中标题',
+      rightTitle: '靠右标题',
+      largeTitle: '大尺寸标题',
       back: '点击了返回',
       search: '点击了搜索',
       like: '点击了收藏',
@@ -22,8 +26,12 @@ export default function AppBarBasicDemo(): ReactNode {
       basic: 'Basic Usage',
       slots: 'Left & Right Slots',
       centered: 'Centered Title',
+      rightAligned: 'Right-Aligned Title',
+      largeSize: 'Large Size (MD3)',
       title: 'Title',
       centerTitle: 'Centered Title',
+      rightTitle: 'Right Title',
+      largeTitle: 'Large Title',
       back: 'Clicked Back',
       search: 'Clicked Search',
       like: 'Clicked Favorite',
@@ -116,6 +124,88 @@ export default function AppBarBasicDemo(): ReactNode {
             >
               <Icon name="magnify" size={20} />
             </Button>
+          }
+        />
+
+        <h3 className="demo-title">{t.rightAligned}</h3>
+        <AppBar
+          title={t.rightTitle}
+          titlePosition="right"
+          left={
+            <Button
+              variant="text"
+              shape="round"
+              size="small"
+              className="text-inherit"
+              aria-label={t.back}
+              onClick={() => setAction(t.back)}
+            >
+              <Icon name="arrow-left" size={20} />
+            </Button>
+          }
+          right={
+            <Button
+              variant="text"
+              shape="round"
+              size="small"
+              className="text-inherit"
+              aria-label={t.more}
+              onClick={() => setAction(t.more)}
+            >
+              <Icon name="dots-vertical" size={20} />
+            </Button>
+          }
+        />
+
+        <h3 className="demo-title">{t.largeSize}</h3>
+        <AppBar
+          size="large"
+          title={t.largeTitle}
+          left={
+            <Button
+              variant="text"
+              shape="round"
+              size="small"
+              className="text-inherit"
+              aria-label={t.back}
+              onClick={() => setAction(t.back)}
+            >
+              <Icon name="arrow-left" size={22} />
+            </Button>
+          }
+          right={
+            <div className="flex items-center">
+              <Button
+                variant="text"
+                shape="round"
+                size="small"
+                className="text-inherit"
+                aria-label={t.search}
+                onClick={() => setAction(t.search)}
+              >
+                <Icon name="magnify" size={20} />
+              </Button>
+              <Button
+                variant="text"
+                shape="round"
+                size="small"
+                className="text-inherit"
+                aria-label={t.like}
+                onClick={() => setAction(t.like)}
+              >
+                <Icon name="heart" size={20} />
+              </Button>
+              <Button
+                variant="text"
+                shape="round"
+                size="small"
+                className="text-inherit"
+                aria-label={t.more}
+                onClick={() => setAction(t.more)}
+              >
+                <Icon name="dots-vertical" size={20} />
+              </Button>
+            </div>
           }
         />
       </Space>

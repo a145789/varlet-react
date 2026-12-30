@@ -100,7 +100,7 @@ export default function MenuIconsAndStatesDemo(): ReactNode {
           />
           <Menu.Portal>
             <Menu.Positioner align="start">
-              <Menu.Popup className="rounded-2xl">
+              <Menu.Popup radius="large">
                 <Menu.Item onClick={() => setLastAction(t.copy)}>{t.copy}</Menu.Item>
                 <Menu.Item onClick={() => setLastAction(t.share)}>{t.share}</Menu.Item>
               </Menu.Popup>

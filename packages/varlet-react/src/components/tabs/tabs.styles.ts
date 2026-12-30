@@ -3,6 +3,8 @@ import { tv } from 'tailwind-variants'
 export type TabsOrientation = 'horizontal' | 'vertical'
 export type TabsVariant = 'primary' | 'secondary'
 export type TabsColor = 'primary' | 'info' | 'success' | 'warning' | 'danger'
+export type TabsIndicatorPosition = 'normal' | 'reverse'
+export type TabsIndicatorVariant = 'full' | 'short'
 
 const tabsTv = tv({
   slots: {
@@ -28,17 +30,20 @@ const tabsTv = tv({
     orientation: {
       horizontal: {
         root: 'flex-col',
-        list: 'flex-row items-center overflow-x-auto overflow-y-hidden border-b [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        list: 'flex-row items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         tab: 'h-[44px]',
-        indicator:
-          'bottom-0 left-0 w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)]',
+        indicator: 'left-0 w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)]',
       },
       vertical: {
         root: 'flex-row',
-        list: 'flex-col items-stretch overflow-x-hidden overflow-y-auto border-r [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        list: 'flex-col items-stretch overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         tab: 'h-[66px]',
-        indicator: 'top-0 right-0 h-[var(--active-tab-height)] translate-y-[var(--active-tab-top)]',
+        indicator: 'top-0 h-[var(--active-tab-height)] translate-y-[var(--active-tab-top)]',
       },
+    },
+    indicatorPosition: {
+      normal: {},
+      reverse: {},
     },
     variant: {
       primary: {
@@ -78,6 +83,40 @@ const tabsTv = tv({
     },
   },
   compoundVariants: [
+    // Border & indicator edge placement per orientation + indicatorPosition
+    {
+      orientation: 'horizontal',
+      indicatorPosition: 'normal',
+      class: {
+        list: 'border-b',
+        indicator: 'bottom-0',
+      },
+    },
+    {
+      orientation: 'horizontal',
+      indicatorPosition: 'reverse',
+      class: {
+        list: 'border-t',
+        indicator: 'top-0',
+      },
+    },
+    {
+      orientation: 'vertical',
+      indicatorPosition: 'normal',
+      class: {
+        list: 'border-r',
+        indicator: 'right-0',
+      },
+    },
+    {
+      orientation: 'vertical',
+      indicatorPosition: 'reverse',
+      class: {
+        list: 'border-l',
+        indicator: 'left-0',
+      },
+    },
+
     // Primary tabs tint the active label with the semantic color
     { variant: 'primary', color: 'primary', class: { tab: 'data-[active]:text-primary' } },
     { variant: 'primary', color: 'info', class: { tab: 'data-[active]:text-info' } },
@@ -89,8 +128,16 @@ const tabsTv = tv({
     {
       orientation: 'horizontal',
       variant: 'primary',
+      indicatorPosition: 'normal',
       short: false,
       class: { indicator: 'h-[3px] rounded-t-[3px]' },
+    },
+    {
+      orientation: 'horizontal',
+      variant: 'primary',
+      indicatorPosition: 'reverse',
+      short: false,
+      class: { indicator: 'h-[3px] rounded-b-[3px]' },
     },
     {
       orientation: 'horizontal',
@@ -101,8 +148,16 @@ const tabsTv = tv({
     {
       orientation: 'vertical',
       variant: 'primary',
+      indicatorPosition: 'normal',
       short: false,
       class: { indicator: 'w-[3px] rounded-l-[3px]' },
+    },
+    {
+      orientation: 'vertical',
+      variant: 'primary',
+      indicatorPosition: 'reverse',
+      short: false,
+      class: { indicator: 'w-[3px] rounded-r-[3px]' },
     },
     {
       orientation: 'vertical',
@@ -114,6 +169,7 @@ const tabsTv = tv({
     // Short pill indicator matching Vue Varlet MD3 (3px thickness, 32px inner pill)
     {
       orientation: 'horizontal',
+      indicatorPosition: 'normal',
       short: true,
       class: {
         indicator: 'h-[3px]',
@@ -121,11 +177,30 @@ const tabsTv = tv({
       },
     },
     {
+      orientation: 'horizontal',
+      indicatorPosition: 'reverse',
+      short: true,
+      class: {
+        indicator: 'h-[3px]',
+        indicatorInner: 'h-full w-8 max-w-full rounded-b-[3px]',
+      },
+    },
+    {
       orientation: 'vertical',
+      indicatorPosition: 'normal',
       short: true,
       class: {
         indicator: 'w-[3px]',
         indicatorInner: 'h-8 w-full max-h-full rounded-l-[3px]',
+      },
+    },
+    {
+      orientation: 'vertical',
+      indicatorPosition: 'reverse',
+      short: true,
+      class: {
+        indicator: 'w-[3px]',
+        indicatorInner: 'h-8 w-full max-h-full rounded-r-[3px]',
       },
     },
   ],
@@ -133,6 +208,7 @@ const tabsTv = tv({
     orientation: 'horizontal',
     variant: 'primary',
     color: 'primary',
+    indicatorPosition: 'normal',
     short: false,
   },
 })
@@ -141,6 +217,7 @@ export interface TabsStyleOptions {
   orientation?: TabsOrientation
   variant?: TabsVariant
   color?: TabsColor
+  indicatorPosition?: TabsIndicatorPosition
   short?: boolean
 }
 

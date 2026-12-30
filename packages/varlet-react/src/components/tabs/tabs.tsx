@@ -4,21 +4,31 @@ import type { ReactNode, Ref } from 'react'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { getTabsStyles } from './tabs.styles'
-import type { TabsColor, TabsOrientation, TabsVariant } from './tabs.styles'
+import type {
+  TabsColor,
+  TabsIndicatorPosition,
+  TabsIndicatorVariant,
+  TabsOrientation,
+  TabsVariant,
+} from './tabs.styles'
 
-export type { TabsColor, TabsOrientation, TabsVariant }
+export type { TabsColor, TabsIndicatorPosition, TabsIndicatorVariant, TabsOrientation, TabsVariant }
 export type TabsValue = string | number
 
 interface TabsStyleContextValue {
   orientation: TabsOrientation
   variant: TabsVariant
   color: TabsColor
+  indicatorPosition: TabsIndicatorPosition
+  indicatorVariant: TabsIndicatorVariant
 }
 
 const TabsStyleContext = createContext<TabsStyleContextValue>({
   orientation: 'horizontal',
   variant: 'primary',
   color: 'primary',
+  indicatorPosition: 'normal',
+  indicatorVariant: 'full',
 })
 
 export interface TabsRootProps {
@@ -50,6 +60,18 @@ export interface TabsRootProps {
    * @default 'primary'
    */
   color?: TabsColor
+  /**
+   * Placement edge of the active indicator bar relative to the tab list.
+   * `'normal'` places it at bottom (horizontal) or right (vertical); `'reverse'` flips to top or left.
+   * @default 'normal'
+   */
+  indicatorPosition?: TabsIndicatorPosition
+  /**
+   * Visual width/length mode of the active indicator bar.
+   * Can be overridden per `<Tabs.Indicator short={...} />`.
+   * @default 'full'
+   */
+  indicatorVariant?: TabsIndicatorVariant
   /**
    * Custom class name merged via `tailwind-merge`.
    */
@@ -120,7 +142,7 @@ export interface TabsTabProps {
 export interface TabsIndicatorProps {
   /**
    * Renders a compact MD3 pill indicator (`3px` thick, `32px` centered bar).
-   * @default false
+   * When omitted, inherits `indicatorVariant === 'short'` from `<Tabs.Root>`.
    */
   short?: boolean
   /**
@@ -164,20 +186,24 @@ function TabsRoot({
   orientation = 'horizontal',
   variant = 'primary',
   color = 'primary',
+  indicatorPosition = 'normal',
+  indicatorVariant = 'full',
   className,
   children,
   ref,
 }: TabsRootProps): ReactNode {
-  const styles = getTabsStyles({ orientation, variant, color })
+  const styles = getTabsStyles({ orientation, variant, color, indicatorPosition })
 
   return (
-    <TabsStyleContext value={{ orientation, variant, color }}>
+    <TabsStyleContext value={{ orientation, variant, color, indicatorPosition, indicatorVariant }}>
       <BaseTabs.Root
         ref={ref}
         value={value}
         defaultValue={defaultValue}
         onValueChange={onValueChange ? (nextValue) => onValueChange(nextValue) : undefined}
         orientation={orientation}
+        data-indicator-position={indicatorPosition}
+        data-indicator-variant={indicatorVariant}
         className={cn(styles.root, className)}
       >
         {children}
@@ -258,17 +284,20 @@ function TabsTab({
   )
 }
 
-function TabsIndicator({ short = false, className, ref }: TabsIndicatorProps): ReactNode {
+function TabsIndicator({ short, className, ref }: TabsIndicatorProps): ReactNode {
   const styleContext = useContext(TabsStyleContext)
-  const styles = getTabsStyles({ ...styleContext, short })
+  const isShort = short ?? styleContext.indicatorVariant === 'short'
+  const styles = getTabsStyles({ ...styleContext, short: isShort })
 
   return (
     <BaseTabs.Indicator
       ref={ref}
-      data-short={short ? '' : undefined}
+      data-short={isShort ? '' : undefined}
+      data-indicator-position={styleContext.indicatorPosition}
+      data-indicator-variant={isShort ? 'short' : 'full'}
       className={cn(styles.indicator, className)}
     >
-      {short && <span className={styles.indicatorInner} aria-hidden="true" />}
+      {isShort && <span className={styles.indicatorInner} aria-hidden="true" />}
     </BaseTabs.Indicator>
   )
 }

@@ -13,8 +13,8 @@ A lightweight native Pointer Events draggable wrapper using GPU `translate3d`, s
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| `direction` | Allowed drag axis | `'x' \| 'y' \| 'both'` | `'both'` |
-| `attraction` | Axis to snap toward nearest edge on release | `'x' \| 'y' \| 'both'` | - |
+| `direction` | Allowed drag axis (`'both'` retained as a backward-compatible alias for `'xy'`) | `'x' \| 'y' \| 'xy' \| 'both'` | `'xy'` |
+| `attraction` | Axis to snap toward nearest edge on release (`'both'` retained as a backward-compatible alias for `'xy'`) | `'x' \| 'y' \| 'xy' \| 'both'` | - |
 | `boundary` | Boundary inset `{ top, right, bottom, left }` | `DragBoundary` | - |
 | `disabled` | Disables dragging | `boolean` | `false` |
 | `fixed` | Uses `fixed` viewport positioning | `boolean` | `false` |

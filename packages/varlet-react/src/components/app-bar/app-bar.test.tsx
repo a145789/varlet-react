@@ -90,4 +90,27 @@ describe('AppBar', () => {
     expect(bars[1]).toHaveClass('sticky', 'top-0')
     expect(bars[1]).toHaveAttribute('data-sticky', '')
   })
+
+  it('supports titlePosition="right" and size="large"', () => {
+    const { rerender } = render(<AppBar title="Right Aligned" titlePosition="right" />)
+    let header = screen.getByRole('banner')
+    expect(header).toHaveAttribute('data-title-position', 'right')
+    expect(header).toHaveAttribute('data-size', 'normal')
+    expect(screen.getByText('Right Aligned')).toHaveClass('text-right')
+    expect(header.firstElementChild).toHaveClass('h-[54px]')
+
+    rerender(
+      <AppBar
+        title="Large Bar"
+        size="large"
+        titlePosition="right"
+        left={<button type="button">Back</button>}
+      />,
+    )
+    header = screen.getByRole('banner')
+    expect(header).toHaveAttribute('data-size', 'large')
+    expect(header).toHaveAttribute('data-title-position', 'right')
+    expect(header.firstElementChild).toHaveClass('h-[64px]')
+    expect(screen.getByText('Large Bar')).toHaveClass('text-right')
+  })
 })

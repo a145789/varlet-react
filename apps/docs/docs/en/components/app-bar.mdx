@@ -2,9 +2,9 @@
 
 AppBar displays top-level navigation, page titles, and quick actions following Material Design 3 styling.
 
-## Basic & Title Position
+## Basic, Title Position & Large Size
 
-Use `left` and `right` for leading/trailing actions and `titlePosition` to align the title `'left'` or `'center'`:
+Use `left` and `right` for leading/trailing actions, `titlePosition` to align the title `'left'`, `'center'`, or `'right'`, and `size="large"` for the MD3 Large Top App Bar height (`64px`):
 
 ```tsx file="../../../demos/app-bar/basic.tsx"
 ```
@@ -30,7 +30,8 @@ Pass additional elements as `children` (for example `<Tabs.Root>`) to extend the
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
 | `title` | Bar title | `ReactNode` | - |
-| `titlePosition` | Title alignment | `'left' \| 'center'` | `'left'` |
+| `titlePosition` | Title alignment | `'left' \| 'center' \| 'right'` | `'left'` |
+| `size` | Toolbar height preset (`'normal'` = `54px`, `'large'` = `64px`) | `'normal' \| 'large'` | `'normal'` |
 | `left` | Leading action slot | `ReactNode` | - |
 | `right` | Trailing action slot | `ReactNode` | - |
 | `color` | Color preset or custom CSS background | `'default' \| 'primary' \| 'surface' \| (string & {})` | `'primary'` |

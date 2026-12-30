@@ -4,6 +4,7 @@ export type {
   DialogBeforeClose,
   DialogClassNames,
   DialogComponent,
+  DialogMessageAlign,
   DialogProps,
 } from './dialog'
 export { DialogHost, dialog } from './dialog-store'

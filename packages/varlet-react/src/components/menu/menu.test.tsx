@@ -114,4 +114,41 @@ describe('Menu', () => {
     fireEvent.click(item)
     expect(onClick).not.toHaveBeenCalled()
   })
+
+  it('supports radius="normal" and radius="large" on Menu.Popup', () => {
+    const { rerender } = render(
+      <Menu.Root defaultOpen>
+        <Menu.Trigger>Options</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup>
+              <Menu.Item>Item</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>,
+    )
+
+    let popup = screen.getByRole('menu')
+    expect(popup).toHaveAttribute('data-radius', 'normal')
+    expect(popup).toHaveClass('rounded-[4px]')
+
+    rerender(
+      <Menu.Root defaultOpen>
+        <Menu.Trigger>Options</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup radius="large">
+              <Menu.Item>Item</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>,
+    )
+
+    popup = screen.getByRole('menu')
+    expect(popup).toHaveAttribute('data-radius', 'large')
+    expect(popup).toHaveClass('rounded-[12px]')
+    expect(popup).not.toHaveClass('rounded-[4px]')
+  })
 })
