@@ -1,17 +1,52 @@
-import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
+import { Fragment, isValidElement, useEffect, useRef, useState } from 'react'
+import type {
+  CSSProperties,
+  HTMLAttributes,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+  Ref,
+  TdHTMLAttributes,
+} from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useLocale } from '../../provider/varlet-provider'
 import { cn } from '../../utils/cn'
 import { formatElevation, toSizeUnit } from '../../utils/style'
 import { Checkbox } from '../checkbox'
+import { Pagination } from '../pagination'
+import {
+  buildBodyRows,
+  buildFootRows,
+  buildHeaderRows,
+  buildTreeData,
+  clampWidth,
+  collectSelectableBranchKeys,
+  computeTreeSelectionStates,
+  flattenLeafColumns,
+  getColumnId,
+  getColumnMaxWidth,
+  getColumnMinWidth,
+  isExpandColumn,
+  isGroupColumn,
+  isRowSelectableForColumn,
+  isSelectionColumn,
+  parsePx,
+  syncAncestorSelection,
+} from './data-table.helpers'
 import { ALIGN_CLASS, getDataTableStyles, HEADER_JUSTIFY_CLASS } from './data-table.styles'
-import type { DataTableAlign, DataTableSize, DataTableTableLayout } from './data-table.styles'
+import type {
+  DataTableAlign,
+  DataTableSize,
+  DataTableSurface,
+  DataTableTableLayout,
+} from './data-table.styles'
 
-export type { DataTableAlign, DataTableSize, DataTableTableLayout }
+export type { DataTableAlign, DataTableSize, DataTableSurface, DataTableTableLayout }
 
 export type DataTableSortMode = 'single' | 'multiple'
 
 export type DataTableSortOrder = 'asc' | 'desc'
+
+export type DataTableColumnFixed = 'left' | 'right'
 
 export interface DataTableSortState {
   /**
@@ -24,7 +59,130 @@ export interface DataTableSortState {
   order: DataTableSortOrder
 }
 
-export interface DataTableColumn<T extends Record<string, unknown> = Record<string, unknown>> {
+export interface DataTableRowBaseContext<
+  T extends Record<string, unknown> = Record<string, unknown>,
+> {
+  /**
+   * Row data record.
+   */
+  row: T
+  /**
+   * Row index within the flattened data source.
+   */
+  rowIndex: number
+}
+
+export interface DataTableSummaryContext<
+  T extends Record<string, unknown> = Record<string, unknown>,
+> {
+  /**
+   * Active rows currently displayed by the table.
+   */
+  data: T[]
+}
+
+export interface DataTableSummaryCell {
+  /**
+   * Content rendered inside the summary cell.
+   */
+  value?: ReactNode
+  /**
+   * Number of columns spanned by this summary cell.
+   * @default 1
+   */
+  colSpan?: number
+  /**
+   * Number of rows spanned by this summary cell.
+   * @default 1
+   */
+  rowSpan?: number
+}
+
+export type DataTableSummary<T extends Record<string, unknown> = Record<string, unknown>> = (
+  context: DataTableSummaryContext<T>,
+) =>
+  | Record<string, DataTableSummaryCell | undefined>
+  | Array<Record<string, DataTableSummaryCell | undefined>>
+
+export type DataTableCellSpan<T extends Record<string, unknown> = Record<string, unknown>> =
+  | number
+  | ((context: DataTableRowBaseContext<T>) => number)
+
+export type DataTableColumnSelectable<
+  T extends Record<string, unknown> = Record<string, unknown>,
+> = boolean | ((context: DataTableRowBaseContext<T>) => boolean)
+
+export type DataTableRowProps<T extends Record<string, unknown> = Record<string, unknown>> =
+  | HTMLAttributes<HTMLTableRowElement>
+  | ((context: DataTableRowBaseContext<T>) => HTMLAttributes<HTMLTableRowElement> | undefined)
+
+export type DataTableRowClass<T extends Record<string, unknown> = Record<string, unknown>> =
+  | string
+  | ((context: DataTableRowBaseContext<T>) => string | undefined)
+
+export type DataTableColumnCellProps<T extends Record<string, unknown> = Record<string, unknown>> =
+  | TdHTMLAttributes<HTMLTableCellElement>
+  | ((context: DataTableRowBaseContext<T>) => TdHTMLAttributes<HTMLTableCellElement> | undefined)
+
+export interface DataTableBaseColumn<T extends Record<string, unknown> = Record<string, unknown>> {
+  /**
+   * Fixed column width (number treated as pixels).
+   */
+  width?: string | number
+  /**
+   * Minimum column width (number treated as pixels).
+   */
+  minWidth?: string | number
+  /**
+   * Maximum column width (number treated as pixels).
+   */
+  maxWidth?: string | number
+  /**
+   * Horizontal text alignment for body cells (and header cells if `titleAlign` is omitted).
+   * @default 'left'
+   */
+  align?: DataTableAlign
+  /**
+   * Horizontal text alignment override for header cells.
+   */
+  titleAlign?: DataTableAlign
+  /**
+   * Header column span for leaf header cells.
+   * @default 1
+   */
+  titleColSpan?: number
+  /**
+   * Pins the column to the left or right edge while horizontally scrolling.
+   */
+  fixed?: DataTableColumnFixed
+  /**
+   * Enables pointer drag resizing via a handle on the right edge of the header cell.
+   * @default false
+   */
+  resizable?: boolean
+  /**
+   * Column span for body cells (static number or resolver function).
+   * @default 1
+   */
+  colSpan?: DataTableCellSpan<T>
+  /**
+   * Row span for body cells (static number or resolver function).
+   * @default 1
+   */
+  rowSpan?: DataTableCellSpan<T>
+  /**
+   * Extra HTML attributes applied to each body `<td>` for this column.
+   */
+  cellProps?: DataTableColumnCellProps<T>
+}
+
+export interface DataTableFieldColumn<
+  T extends Record<string, unknown> = Record<string, unknown>,
+> extends DataTableBaseColumn<T> {
+  /**
+   * Column kind omitted for regular field and grouped header columns.
+   */
+  type?: undefined
   /**
    * Header label rendered in `<thead>`.
    */
@@ -38,22 +196,9 @@ export interface DataTableColumn<T extends Record<string, unknown> = Record<stri
    */
   dataIndex?: keyof T & string
   /**
-   * Fixed column width (number treated as pixels).
+   * Nested child columns for multi-level grouped headers.
    */
-  width?: string | number
-  /**
-   * Minimum column width (number treated as pixels).
-   */
-  minWidth?: string | number
-  /**
-   * Horizontal text alignment for header and body cells.
-   * @default 'left'
-   */
-  align?: DataTableAlign
-  /**
-   * Pins the column to the left or right edge while horizontally scrolling.
-   */
-  fixed?: 'left' | 'right'
+  children?: readonly DataTableColumn<T>[]
   /**
    * Enables sorting on this column (`true` for default comparator, or pass a custom comparator).
    * @default false
@@ -63,6 +208,105 @@ export interface DataTableColumn<T extends Record<string, unknown> = Record<stri
    * Custom renderer for cell contents.
    */
   render?: (value: unknown, record: T, index: number) => ReactNode
+}
+
+export interface DataTableSelectionColumn<
+  T extends Record<string, unknown> = Record<string, unknown>,
+> extends DataTableBaseColumn<T> {
+  /**
+   * Identifies a selection checkbox/radio column.
+   */
+  type: 'selection'
+  /**
+   * Optional unique key for the selection column.
+   */
+  key?: string
+  /**
+   * Optional header content (used instead of default select-all checkbox when single-select).
+   */
+  title?: ReactNode
+  /**
+   * When `true`, renders checkboxes with select-all; when `false`, renders single-row radios.
+   * @default true
+   */
+  multiple?: boolean
+  /**
+   * Controls whether rows (or specific rows) can be selected.
+   * @default true
+   */
+  selectable?: DataTableColumnSelectable<T>
+}
+
+export interface DataTableExpandColumn<
+  T extends Record<string, unknown> = Record<string, unknown>,
+> extends DataTableBaseColumn<T> {
+  /**
+   * Identifies an expandable row toggle column.
+   */
+  type: 'expand'
+  /**
+   * Optional unique key for the expand column.
+   */
+  key?: string
+  /**
+   * Optional header content rendered above the expand toggle buttons.
+   */
+  title?: ReactNode
+  /**
+   * Determines whether a given row shows an expand toggle.
+   */
+  expandable?: (context: DataTableRowBaseContext<T>) => boolean
+  /**
+   * Renders the content displayed inside the expanded row panel.
+   */
+  renderExpand?: (context: DataTableRowBaseContext<T>) => ReactNode
+}
+
+export type DataTableColumn<T extends Record<string, unknown> = Record<string, unknown>> =
+  | DataTableFieldColumn<T>
+  | DataTableSelectionColumn<T>
+  | DataTableExpandColumn<T>
+
+export interface DataTablePaginationConfig {
+  /**
+   * Renders a compact mobile pagination layout.
+   * @default false
+   */
+  simple?: boolean
+  /**
+   * Elevation level passed to the pagination bar.
+   * @default false
+   */
+  elevation?: boolean | number
+  /**
+   * Disables all pagination controls.
+   * @default false
+   */
+  disabled?: boolean
+  /**
+   * Displays a page-size selector dropdown.
+   * @default false
+   */
+  showSizeChanger?: boolean
+  /**
+   * Displays a quick jump-to-page input.
+   * @default false
+   */
+  showQuickJumper?: boolean
+  /**
+   * Maximum number of numbered pager buttons rendered between prev/next controls.
+   * @default 5
+   */
+  maxPagerCount?: number
+  /**
+   * Selectable page size options for the size changer.
+   * @default [10, 20, 50, 100]
+   */
+  sizeOption?: readonly number[]
+  /**
+   * Optional formatter displaying the total item count and active `[start, end]` range.
+   */
+  showTotal?: (total: number, range: readonly [number, number]) => ReactNode
 }
 
 export interface DataTableClassNames {
@@ -87,6 +331,10 @@ export interface DataTableClassNames {
    */
   body?: string
   /**
+   * Custom class name for the `<tfoot>` element.
+   */
+  footer?: string
+  /**
    * Custom class name for each body `<tr>`.
    */
   row?: string
@@ -94,6 +342,10 @@ export interface DataTableClassNames {
    * Custom class name for each body `<td>`.
    */
   cell?: string
+  /**
+   * Custom class name for expanded detail rows.
+   */
+  expandRow?: string
   /**
    * Custom class name for the empty state cell.
    */
@@ -112,7 +364,7 @@ export interface DataTableProps<
   T extends Record<string, unknown> = Record<string, unknown>,
 > extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /**
-   * Column configuration array describing headers, alignment, sorting, and rendering.
+   * Column configuration array describing headers, alignment, sorting, grouping, and rendering.
    */
   columns: readonly DataTableColumn<T>[]
   /**
@@ -125,7 +377,15 @@ export interface DataTableProps<
    */
   rowKey?: (keyof T & string) | ((row: T, index: number) => string | number)
   /**
-   * Prepends a checkbox column for row selection.
+   * Extra HTML attributes applied to each body `<tr>`.
+   */
+  rowProps?: DataTableRowProps<T>
+  /**
+   * Extra class name applied to each body `<tr>` (string or resolver function).
+   */
+  rowClass?: DataTableRowClass<T>
+  /**
+   * Prepends a checkbox column for row selection when no `type: 'selection'` column is defined.
    * @default false
    */
   selectable?: boolean
@@ -142,6 +402,51 @@ export interface DataTableProps<
    * Callback fired when row selection changes.
    */
   onSelectedRowKeysChange?: (keys: (string | number)[], rows: T[]) => void
+  /**
+   * Controlled array of expanded row keys for `type: 'expand'` columns.
+   */
+  expandedRowKeys?: readonly (string | number)[]
+  /**
+   * Initial expanded row keys when uncontrolled.
+   * @default []
+   */
+  defaultExpandedRowKeys?: readonly (string | number)[]
+  /**
+   * Callback fired when expanded rows change.
+   */
+  onExpandedRowKeysChange?: (keys: (string | number)[]) => void
+  /**
+   * Enables hierarchical tree row rendering using `childrenKey`.
+   * @default false
+   */
+  tree?: boolean
+  /**
+   * Enables parent-child cascading selection when `tree` and multiple selection are active.
+   * @default true
+   */
+  cascade?: boolean
+  /**
+   * Row property name storing nested child rows in tree mode.
+   * @default 'children'
+   */
+  childrenKey?: string
+  /**
+   * Controlled array of expanded tree node keys.
+   */
+  expandedTreeRowKeys?: readonly (string | number)[]
+  /**
+   * Initial expanded tree node keys when uncontrolled.
+   * @default []
+   */
+  defaultExpandedTreeRowKeys?: readonly (string | number)[]
+  /**
+   * Callback fired when expanded tree row keys change.
+   */
+  onExpandedTreeRowKeysChange?: (keys: (string | number)[]) => void
+  /**
+   * Renders one or more summary rows inside `<tfoot>`.
+   */
+  summary?: DataTableSummary<T>
   /**
    * Controlled sort state (`{ key, order } | null`). Used in single-sort mode or as fallback for the primary sorter.
    */
@@ -179,7 +484,7 @@ export interface DataTableProps<
    */
   tableLayout?: DataTableTableLayout
   /**
-   * Disables built-in client-side sorting when sorting is performed on the server.
+   * Disables built-in client-side sorting and pagination slicing when handled on the server.
    * @default false
    */
   remote?: boolean
@@ -193,6 +498,23 @@ export interface DataTableProps<
    */
   height?: string | number
   /**
+   * Maximum height of the scroll container (number treated as pixels). Takes precedence over `height`.
+   */
+  maxHeight?: string | number
+  /**
+   * Minimum width of the `<table>` element to enable horizontal scrolling (number treated as pixels).
+   */
+  scrollX?: string | number
+  /**
+   * Optional MD3 surface preset (`'low'`).
+   */
+  surface?: DataTableSurface
+  /**
+   * Renders a transparent, borderless flat table without container rounding or default elevation.
+   * @default false
+   */
+  plain?: boolean
+  /**
    * Displays a translucent loading overlay with an inline SVG spinner.
    * @default false
    */
@@ -202,10 +524,15 @@ export interface DataTableProps<
    */
   emptyText?: ReactNode
   /**
-   * Displays vertical cell borders and an outer border.
+   * Displays an outer border around the table container.
    * @default false
    */
   bordered?: boolean
+  /**
+   * Displays vertical borders between table cells.
+   * @default false
+   */
+  cellBordered?: boolean
   /**
    * Applies subtle alternating row background shading.
    * @default false
@@ -222,14 +549,44 @@ export interface DataTableProps<
    */
   size?: DataTableSize
   /**
-   * Elevation shadow level (`0`–`24`).
+   * Elevation shadow level (`0`–`24`). Defaults to `true` unless `plain` is enabled.
    * @default true
    */
   elevation?: boolean | number
   /**
-   * Optional pagination element rendered in the footer slot.
+   * Built-in pagination (`true` or config object) or a custom `ReactNode` footer element.
    */
-  pagination?: ReactNode
+  pagination?: boolean | DataTablePaginationConfig | ReactNode
+  /**
+   * Controlled current page number (1-based) for built-in pagination.
+   */
+  page?: number
+  /**
+   * Initial page number when uncontrolled.
+   * @default 1
+   */
+  defaultPage?: number
+  /**
+   * Callback fired when the current page changes.
+   */
+  onPageChange?: (page: number) => void
+  /**
+   * Controlled number of rows per page for built-in pagination.
+   */
+  pageSize?: number
+  /**
+   * Initial page size when uncontrolled.
+   * @default 10
+   */
+  defaultPageSize?: number
+  /**
+   * Callback fired when the page size changes.
+   */
+  onPageSizeChange?: (pageSize: number) => void
+  /**
+   * Total record count used by built-in pagination when `remote` is enabled.
+   */
+  total?: number
   /**
    * Callback invoked when a body row is clicked.
    */
@@ -250,34 +607,21 @@ export interface DataTableProps<
 
 const EMPTY_KEYS: readonly (string | number)[] = []
 const EMPTY_SORTERS: readonly DataTableSortState[] = []
-const SELECTION_COL_WIDTH = 44
+const CONTROL_COL_WIDTH = 44
 
-function parseNumericWidth(width: string | number | undefined): number {
-  if (typeof width === 'number' && Number.isFinite(width)) {
-    return width
+function isPaginationConfig(
+  value: boolean | DataTablePaginationConfig | ReactNode,
+): value is DataTablePaginationConfig {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    isValidElement(value) ||
+    Array.isArray(value)
+  ) {
+    return false
   }
-  if (typeof width === 'string') {
-    const match = /^(\d+(?:\.\d+)?)px$/i.exec(width.trim())
-    if (match) {
-      return Number(match[1])
-    }
-  }
-  return 120
-}
-
-function resolveRowKey<T extends Record<string, unknown>>(
-  row: T,
-  index: number,
-  rowKey: (keyof T & string) | ((row: T, index: number) => string | number),
-): string | number {
-  if (typeof rowKey === 'function') {
-    return rowKey(row, index)
-  }
-  const value = row[rowKey]
-  if (typeof value === 'string' || typeof value === 'number') {
-    return value
-  }
-  return index
+  const proto: unknown = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
 }
 
 function defaultCompare(a: unknown, b: unknown): number {
@@ -334,6 +678,28 @@ function SortIcon({
   )
 }
 
+function ExpandChevronIcon({ expanded }: { expanded: boolean }): ReactNode {
+  return (
+    <svg
+      className={cn(
+        'h-4 w-4 transition-transform duration-150',
+        expanded && 'rotate-90 text-primary',
+      )}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M6 3.5 10.5 8 6 12.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 function SpinnerIcon(): ReactNode {
   return (
     <svg
@@ -349,17 +715,30 @@ function SpinnerIcon(): ReactNode {
 }
 
 /**
- * MD3 data table supporting typed columns, custom cell renderers, client/remote sorting,
- * multi-row checkbox selection, sticky headers, loading overlay, empty state, and pagination slot.
+ * MD3 data table supporting typed columns, grouped headers, cell spans, tree rows with cascade
+ * selection, expandable rows, summary footers, single/multiple sorting, sticky/fixed columns,
+ * resizable columns, built-in/custom pagination, loading overlay, and empty state.
  */
 export function DataTable<T extends Record<string, unknown> = Record<string, unknown>>({
   columns,
   data,
   rowKey = 'id' as keyof T & string,
+  rowProps,
+  rowClass,
   selectable = false,
   selectedRowKeys: selectedRowKeysProp,
   defaultSelectedRowKeys = EMPTY_KEYS,
   onSelectedRowKeysChange,
+  expandedRowKeys: expandedRowKeysProp,
+  defaultExpandedRowKeys = EMPTY_KEYS,
+  onExpandedRowKeysChange,
+  tree = false,
+  cascade = true,
+  childrenKey = 'children',
+  expandedTreeRowKeys: expandedTreeRowKeysProp,
+  defaultExpandedTreeRowKeys = EMPTY_KEYS,
+  onExpandedTreeRowKeysChange,
+  summary,
   sort: sortProp,
   defaultSort = null,
   onSortChange,
@@ -371,14 +750,26 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
   remote = false,
   fixedHeader = false,
   height,
+  maxHeight,
+  scrollX,
+  surface,
+  plain = false,
   loading = false,
   emptyText,
   bordered = false,
+  cellBordered = false,
   striped = false,
   hoverable = true,
   size = 'normal',
-  elevation = true,
+  elevation,
   pagination,
+  page: pageProp,
+  defaultPage = 1,
+  onPageChange,
+  pageSize: pageSizeProp,
+  defaultPageSize = 10,
+  onPageSizeChange,
+  total,
   onRowClick,
   className,
   classNames,
@@ -391,6 +782,41 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
     value: selectedRowKeysProp,
     defaultValue: defaultSelectedRowKeys,
   })
+  const [expandedRowKeys, setExpandedRowKeys] = useControllableState<readonly (string | number)[]>({
+    value: expandedRowKeysProp,
+    defaultValue: defaultExpandedRowKeys,
+    onChange: (next) => {
+      onExpandedRowKeysChange?.([...next])
+    },
+  })
+  const [expandedTreeRowKeys, setExpandedTreeRowKeys] = useControllableState<
+    readonly (string | number)[]
+  >({
+    value: expandedTreeRowKeysProp,
+    defaultValue: defaultExpandedTreeRowKeys,
+    onChange: (next) => {
+      onExpandedTreeRowKeysChange?.([...next])
+    },
+  })
+  const [page, setPage] = useControllableState<number>({
+    value: pageProp,
+    defaultValue: defaultPage,
+    onChange: onPageChange,
+  })
+  const [pageSize, setPageSize] = useControllableState<number>({
+    value: pageSizeProp,
+    defaultValue: defaultPageSize,
+    onChange: onPageSizeChange,
+  })
+  const [resizedColumnWidths, setResizedColumnWidths] = useState<Record<string, number>>({})
+  const stopResizeRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    return () => {
+      stopResizeRef.current?.()
+    }
+  }, [])
+
   const controlledSorters: readonly DataTableSortState[] | undefined =
     sortersProp !== undefined
       ? sortersProp
@@ -410,15 +836,37 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
     },
   })
 
-  const sortableColumnMap = new Map<string, DataTableColumn<T>>()
-  for (const col of columns) {
-    if (col.sortable) {
+  // Normalize columns: prepend synthetic checkbox column when legacy `selectable` prop is used
+  const rawLeafColumns = flattenLeafColumns(columns)
+  const hasExplicitSelectionColumn = rawLeafColumns.some(isSelectionColumn)
+  const effectiveColumns: readonly DataTableColumn<T>[] =
+    selectable && !hasExplicitSelectionColumn
+      ? [
+          {
+            type: 'selection',
+            key: '__selection__',
+            width: CONTROL_COL_WIDTH,
+          },
+          ...columns,
+        ]
+      : columns
+  const leafColumns = flattenLeafColumns(effectiveColumns)
+  const headerRows = buildHeaderRows(effectiveColumns, leafColumns)
+  const selectionColumn = leafColumns.find(isSelectionColumn)
+  const expandColumn = leafColumns.find(isExpandColumn)
+  const isMultipleSelection = selectionColumn ? selectionColumn.multiple !== false : true
+  const isSelectionColSelectable = selectionColumn ? selectionColumn.selectable !== false : false
+
+  // Sorting operates across all leaf columns (including grouped headers)
+  const sortableColumnMap = new Map<string, DataTableFieldColumn<T>>()
+  for (const col of leafColumns) {
+    if (!isSelectionColumn(col) && !isExpandColumn(col) && col.sortable) {
       sortableColumnMap.set(col.key, col)
     }
   }
 
   const applicableSorters = activeSorters.filter((sorter) => sortableColumnMap.has(sorter.key))
-  const displayedData: readonly T[] =
+  const sortedData: readonly T[] =
     !remote && applicableSorters.length > 0
       ? [...data].sort((a, b) => {
           for (const sorter of applicableSorters) {
@@ -439,64 +887,167 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
         })
       : data
 
-  const rowKeys = displayedData.map((row, idx) => resolveRowKey(row, idx, rowKey))
-  const selectedKeySet = new Set(selectedKeys)
-  const selectedCountInView = rowKeys.filter((k) => selectedKeySet.has(k)).length
-  const allSelected = rowKeys.length > 0 && selectedCountInView === rowKeys.length
-  const someSelected = selectedCountInView > 0 && !allSelected
+  // Pagination: built-in when `pagination` is `true` or a plain config object
+  const isBuiltInPagination = pagination === true || isPaginationConfig(pagination)
+  const paginationConfig = isPaginationConfig(pagination) ? pagination : undefined
+  const safePageSize = Math.max(1, pageSize)
+  const paginationTotal = isBuiltInPagination
+    ? remote
+      ? (total ?? 0)
+      : sortedData.length
+    : sortedData.length
+  const showBuiltInPagination = isBuiltInPagination && paginationTotal > 0
+  const totalPages = showBuiltInPagination
+    ? Math.max(1, Math.ceil(paginationTotal / safePageSize))
+    : 1
+  const normalizedPage = Math.max(1, Math.min(totalPages, Math.floor(page)))
+  const pagedData: readonly T[] =
+    showBuiltInPagination && !remote
+      ? sortedData.slice((normalizedPage - 1) * safePageSize, normalizedPage * safePageSize)
+      : sortedData
 
-  // Compute sticky left/right offsets for fixed columns
-  const fixedLeftOffsets = new Map<string, number>()
-  const fixedRightOffsets = new Map<string, number>()
-  let lastFixedLeftKey: string | undefined
-  let firstFixedRightKey: string | undefined
-  let leftAcc = selectable ? SELECTION_COL_WIDTH : 0
-  for (const col of columns) {
-    if (col.fixed === 'left') {
-      fixedLeftOffsets.set(col.key, leftAcc)
-      leftAcc += parseNumericWidth(col.width)
-      lastFixedLeftKey = col.key
-    }
+  // Tree rows & body rows
+  const expandedRowKeySet = new Set(expandedRowKeys)
+  const expandedTreeRowKeySet = new Set(expandedTreeRowKeys)
+  const treeData = buildTreeData(pagedData, tree, childrenKey, rowKey, expandedTreeRowKeySet)
+  const firstTreeColumnIndex = tree
+    ? leafColumns.findIndex((col) => !isSelectionColumn(col) && !isExpandColumn(col))
+    : -1
+  const bodyRows = buildBodyRows(
+    treeData.visibleFlatRows,
+    leafColumns,
+    expandedRowKeySet,
+    firstTreeColumnIndex,
+  )
+  const footRows = buildFootRows(summary, pagedData, leafColumns)
+
+  // Selection state (supports tree cascade, single radio, and per-row selectable predicate)
+  const cascadeSelectionEnabled =
+    tree && cascade && selectionColumn !== undefined && isMultipleSelection
+  const selectedKeySet = new Set(selectedKeys)
+  const treeSelectionStates = computeTreeSelectionStates(
+    pagedData,
+    selectionColumn,
+    cascadeSelectionEnabled,
+    selectedKeySet,
+    childrenKey,
+    treeData.meta,
+  )
+
+  function isRowKeySelected(key: string | number): boolean {
+    return treeSelectionStates.get(key)?.checked ?? selectedKeySet.has(key)
   }
-  let rightAcc = 0
-  for (let i = columns.length - 1; i >= 0; i -= 1) {
-    const col = columns[i]
-    if (col.fixed === 'right') {
-      fixedRightOffsets.set(col.key, rightAcc)
-      rightAcc += parseNumericWidth(col.width)
-      firstFixedRightKey = col.key
-    }
+
+  function isRowKeyIndeterminate(key: string | number): boolean {
+    return treeSelectionStates.get(key)?.indeterminate ?? false
   }
+
+  const currentSelectableRows = selectionColumn
+    ? treeData.allFlatRows.filter((flatRow) =>
+        isRowSelectableForColumn(flatRow.row, flatRow.rowIndex, selectionColumn),
+      )
+    : []
+  const allSelected =
+    currentSelectableRows.length > 0 &&
+    currentSelectableRows.every((flatRow) => isRowKeySelected(flatRow.key))
+  const someSelected =
+    !allSelected &&
+    currentSelectableRows.some(
+      (flatRow) => isRowKeySelected(flatRow.key) || isRowKeyIndeterminate(flatRow.key),
+    )
 
   function emitSelection(nextKeys: (string | number)[]): void {
     const nextKeySet = new Set(nextKeys)
-    const nextRows = data.filter((row, idx) => nextKeySet.has(resolveRowKey(row, idx, rowKey)))
+    const sourcePool =
+      showBuiltInPagination && !remote
+        ? buildTreeData(sortedData, tree, childrenKey, rowKey, expandedTreeRowKeySet).allFlatRows
+        : treeData.allFlatRows
+    const nextRows = sourcePool
+      .filter((flatRow) => nextKeySet.has(flatRow.key))
+      .map((flatRow) => flatRow.row)
     setSelectedKeys(nextKeys)
     onSelectedRowKeysChange?.(nextKeys, nextRows)
   }
 
   function handleToggleAll(checked: boolean): void {
-    if (checked) {
-      const merged = new Set<string | number>(selectedKeys)
-      for (const k of rowKeys) {
-        merged.add(k)
-      }
-      emitSelection(Array.from(merged))
-    } else {
-      const viewSet = new Set(rowKeys)
-      emitSelection(selectedKeys.filter((k) => !viewSet.has(k)))
+    if (!selectionColumn || !isSelectionColSelectable || !isMultipleSelection) {
+      return
     }
+    const nextKeys = new Set<string | number>(selectedKeys)
+    for (const flatRow of currentSelectableRows) {
+      if (checked) {
+        nextKeys.add(flatRow.key)
+      } else {
+        nextKeys.delete(flatRow.key)
+      }
+    }
+    emitSelection(Array.from(nextKeys))
   }
 
-  function handleToggleRow(key: string | number, checked: boolean): void {
-    if (checked) {
-      if (selectedKeySet.has(key)) {
-        return
-      }
-      emitSelection([...selectedKeys, key])
-    } else {
-      emitSelection(selectedKeys.filter((k) => k !== key))
+  function handleToggleRow(key: string | number, row: T, rowIndex: number, checked: boolean): void {
+    if (
+      !selectionColumn ||
+      !isSelectionColSelectable ||
+      !isRowSelectableForColumn(row, rowIndex, selectionColumn)
+    ) {
+      return
     }
+
+    if (!isMultipleSelection) {
+      emitSelection(checked ? [key] : selectedKeys.filter((k) => k !== key))
+      return
+    }
+
+    const nextKeys = new Set<string | number>(selectedKeys)
+    if (cascadeSelectionEnabled) {
+      for (const branchKey of collectSelectableBranchKeys(
+        row,
+        selectionColumn,
+        childrenKey,
+        treeData.meta,
+      )) {
+        if (checked) {
+          nextKeys.add(branchKey)
+        } else {
+          nextKeys.delete(branchKey)
+        }
+      }
+      syncAncestorSelection(nextKeys, key, selectionColumn, childrenKey, treeData.meta)
+    } else if (checked) {
+      nextKeys.add(key)
+    } else {
+      nextKeys.delete(key)
+    }
+    emitSelection(Array.from(nextKeys))
+  }
+
+  function handleToggleExpandRow(key: string | number, row: T, rowIndex: number): void {
+    if (!expandColumn) {
+      return
+    }
+    if (expandColumn.expandable && !expandColumn.expandable({ row, rowIndex })) {
+      return
+    }
+    const next = new Set(expandedRowKeys)
+    if (next.has(key)) {
+      next.delete(key)
+    } else {
+      next.add(key)
+    }
+    setExpandedRowKeys(Array.from(next))
+  }
+
+  function handleToggleTreeRow(key: string | number, expandable: boolean): void {
+    if (!tree || !expandable) {
+      return
+    }
+    const next = new Set(expandedTreeRowKeys)
+    if (next.has(key)) {
+      next.delete(key)
+    } else {
+      next.add(key)
+    }
+    setExpandedTreeRowKeys(Array.from(next))
   }
 
   function handleSortClick(columnKey: string): void {
@@ -526,21 +1077,136 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
     }
   }
 
-  const effectiveFixedHeader = fixedHeader || height !== undefined
+  function getResolvedColumnWidth(column: DataTableColumn<T>, columnIndex: number): number {
+    const columnId = getColumnId(column, columnIndex)
+    const resized = resizedColumnWidths[columnId]
+    if (resized !== undefined) {
+      return resized
+    }
+    const explicit = parsePx(column.width)
+    if (explicit !== undefined) {
+      return clampWidth(explicit, getColumnMinWidth(column), getColumnMaxWidth(column))
+    }
+    if (isSelectionColumn(column) || isExpandColumn(column)) {
+      return CONTROL_COL_WIDTH
+    }
+    const minWidth = getColumnMinWidth(column)
+    if (minWidth !== undefined) {
+      return minWidth
+    }
+    return 120
+  }
+
+  function handleResizeStart(
+    event: ReactPointerEvent<HTMLSpanElement>,
+    column: DataTableColumn<T>,
+    columnIndex: number,
+  ): void {
+    if (!column.resizable || event.button !== 0) {
+      return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+
+    const thElement = event.currentTarget.closest('th')
+    const measuredWidth = thElement ? thElement.getBoundingClientRect().width : 0
+    const startWidth =
+      measuredWidth > 0 ? measuredWidth : getResolvedColumnWidth(column, columnIndex)
+    const startX = event.clientX
+    const columnId = getColumnId(column, columnIndex)
+    const minWidth = getColumnMinWidth(column)
+    const maxWidth = getColumnMaxWidth(column)
+
+    stopResizeRef.current?.()
+
+    function handleMove(moveEvent: PointerEvent): void {
+      const nextWidth = clampWidth(startWidth + (moveEvent.clientX - startX), minWidth, maxWidth)
+      setResizedColumnWidths((prev) => ({
+        ...prev,
+        [columnId]: nextWidth,
+      }))
+    }
+
+    function detach(): void {
+      window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerup', detach)
+      window.removeEventListener('pointercancel', detach)
+      stopResizeRef.current = null
+    }
+
+    window.addEventListener('pointermove', handleMove)
+    window.addEventListener('pointerup', detach)
+    window.addEventListener('pointercancel', detach)
+    stopResizeRef.current = detach
+  }
+
+  // Compute sticky left/right offsets by leaf column index
+  const fixedLeftOffsets = new Map<number, number>()
+  const fixedRightOffsets = new Map<number, number>()
+  let lastFixedLeftIndex = -1
+  let firstFixedRightIndex = -1
+  let leftAcc = 0
+  for (let i = 0; i < leafColumns.length; i += 1) {
+    const col = leafColumns[i]
+    if (col.fixed === 'left') {
+      fixedLeftOffsets.set(i, leftAcc)
+      leftAcc += getResolvedColumnWidth(col, i)
+      lastFixedLeftIndex = i
+    }
+  }
+  let rightAcc = 0
+  for (let i = leafColumns.length - 1; i >= 0; i -= 1) {
+    const col = leafColumns[i]
+    if (col.fixed === 'right') {
+      fixedRightOffsets.set(i, rightAcc)
+      rightAcc += getResolvedColumnWidth(col, i)
+      firstFixedRightIndex = i
+    }
+  }
+
+  const hasColWidths = leafColumns.some((col, idx) => {
+    const columnId = getColumnId(col, idx)
+    return (
+      resizedColumnWidths[columnId] !== undefined ||
+      col.width !== undefined ||
+      col.minWidth !== undefined ||
+      col.maxWidth !== undefined ||
+      isSelectionColumn(col) ||
+      isExpandColumn(col)
+    )
+  })
+
+  const resolvedMaxHeight = maxHeight ?? height
+  const effectiveFixedHeader = fixedHeader || resolvedMaxHeight !== undefined
   const styles = getDataTableStyles({
     size,
     tableLayout,
+    surface,
+    plain,
     bordered,
+    cellBordered,
     fixedHeader: effectiveFixedHeader,
     hoverable,
     striped,
     clickable: Boolean(onRowClick),
   })
-  const elevationClass = formatElevation(elevation, 1)
+  const resolvedElevation = elevation ?? (plain ? false : true)
+  const elevationClass = formatElevation(resolvedElevation, 1)
   const wrapperStyle: CSSProperties | undefined =
-    height !== undefined ? { maxHeight: toSizeUnit(height) } : undefined
-  const colSpan = columns.length + (selectable ? 1 : 0)
-  const hasFixedLeft = fixedLeftOffsets.size > 0
+    resolvedMaxHeight !== undefined ? { maxHeight: toSizeUnit(resolvedMaxHeight) } : undefined
+  const tableStyle: CSSProperties | undefined =
+    scrollX !== undefined ? { minWidth: toSizeUnit(scrollX) } : undefined
+
+  const stickyHeaderBg = plain
+    ? 'bg-surface'
+    : surface === 'low'
+      ? 'bg-surface-container-low'
+      : 'bg-surface-container'
+  const stickyBodyBg = plain ? 'bg-surface' : 'bg-surface-container-low'
+  const customPaginationNode =
+    !isBuiltInPagination && pagination !== undefined && pagination !== null && pagination !== false
+      ? pagination
+      : null
 
   return (
     <div
@@ -549,182 +1215,438 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
       style={style}
       data-table-layout={tableLayout}
       data-sort-mode={sortMode}
+      data-surface={surface}
+      data-plain={plain ? '' : undefined}
+      data-bordered={bordered ? '' : undefined}
+      data-cell-bordered={cellBordered ? '' : undefined}
       aria-busy={loading || undefined}
       className={cn(styles.root, elevationClass, classNames?.root, className)}
     >
       <div className={cn(styles.wrapper, classNames?.wrapper)} style={wrapperStyle}>
-        <table className={cn(styles.table, classNames?.table)}>
-          <thead className={cn(styles.thead, classNames?.header)}>
-            <tr className={styles.headerRow}>
-              {selectable && (
-                <th
-                  className={cn(
-                    styles.headerCell,
-                    styles.selectionCell,
-                    hasFixedLeft && 'sticky left-0 z-[15] bg-surface-container',
-                  )}
-                >
-                  <Checkbox
-                    size="small"
-                    aria-label="Select all rows"
-                    checked={allSelected}
-                    indeterminate={someSelected}
-                    disabled={displayedData.length === 0}
-                    onCheckedChange={handleToggleAll}
-                  />
-                </th>
-              )}
-              {columns.map((column) => {
-                const align: DataTableAlign = column.align ?? 'left'
-                const sorterIndex = activeSorters.findIndex((sorter) => sorter.key === column.key)
-                const sortOrder = sorterIndex >= 0 ? activeSorters[sorterIndex].order : undefined
-                const showPriority =
-                  sortMode === 'multiple' && activeSorters.length > 1 && sorterIndex >= 0
-                const leftOffset = fixedLeftOffsets.get(column.key)
-                const rightOffset = fixedRightOffsets.get(column.key)
-                const cellStyle: CSSProperties | undefined =
-                  column.width !== undefined ||
-                  column.minWidth !== undefined ||
-                  leftOffset !== undefined ||
-                  rightOffset !== undefined
+        <table className={cn(styles.table, classNames?.table)} style={tableStyle}>
+          {hasColWidths && (
+            <colgroup>
+              {leafColumns.map((column, colIndex) => {
+                const columnId = getColumnId(column, colIndex)
+                const resized = resizedColumnWidths[columnId]
+                const colStyle: CSSProperties =
+                  resized !== undefined
                     ? {
-                        width: toSizeUnit(column.width),
-                        minWidth: toSizeUnit(column.minWidth),
-                        left: leftOffset !== undefined ? `${leftOffset}px` : undefined,
-                        right: rightOffset !== undefined ? `${rightOffset}px` : undefined,
+                        width: toSizeUnit(resized),
+                        minWidth: toSizeUnit(resized),
+                        maxWidth: toSizeUnit(resized),
                       }
-                    : undefined
-
-                return (
-                  <th
-                    key={column.key}
-                    style={cellStyle}
-                    aria-sort={
-                      column.sortable
-                        ? sortOrder === 'asc'
-                          ? 'ascending'
-                          : sortOrder === 'desc'
-                            ? 'descending'
-                            : 'none'
-                        : undefined
-                    }
-                    className={cn(
-                      styles.headerCell,
-                      ALIGN_CLASS[align],
-                      (leftOffset !== undefined || rightOffset !== undefined) &&
-                        'sticky z-[15] bg-surface-container',
-                      column.key === lastFixedLeftKey && 'shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]',
-                      column.key === firstFixedRightKey &&
-                        'shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)]',
-                    )}
-                  >
-                    {column.sortable ? (
-                      <button
-                        type="button"
-                        onClick={() => handleSortClick(column.key)}
-                        className={cn(styles.sortButton, HEADER_JUSTIFY_CLASS[align])}
-                      >
-                        <span>{column.title}</span>
-                        <SortIcon
-                          order={sortOrder}
-                          priority={showPriority ? sorterIndex + 1 : undefined}
-                          priorityClassName={styles.sortPriority}
-                        />
-                      </button>
-                    ) : (
-                      <span className={cn(styles.headerInner, HEADER_JUSTIFY_CLASS[align])}>
-                        {column.title}
-                      </span>
-                    )}
-                  </th>
-                )
+                    : {
+                        width:
+                          column.width !== undefined
+                            ? toSizeUnit(column.width)
+                            : isSelectionColumn(column) || isExpandColumn(column)
+                              ? `${CONTROL_COL_WIDTH}px`
+                              : undefined,
+                        minWidth: toSizeUnit(column.minWidth),
+                        maxWidth: toSizeUnit(column.maxWidth),
+                      }
+                return <col key={columnId} style={colStyle} />
               })}
-            </tr>
+            </colgroup>
+          )}
+
+          <thead className={cn(styles.thead, classNames?.header)}>
+            {headerRows.map((headerRow, headerRowIndex) => (
+              <tr key={`header-row-${headerRowIndex}`} className={styles.headerRow}>
+                {headerRow.map((headerCell) => {
+                  const column = headerCell.column
+                  const isSelection = isSelectionColumn(column)
+                  const isExpand = isExpandColumn(column)
+                  const isGroup = isGroupColumn(column)
+                  const align: DataTableAlign =
+                    column.titleAlign ??
+                    column.align ??
+                    (isGroup || isSelection || isExpand ? 'center' : 'left')
+                  const leafIndex = headerCell.startLeafColumnIndex
+                  const columnId = getColumnId(column, leafIndex)
+                  const resized = headerCell.isLeaf ? resizedColumnWidths[columnId] : undefined
+                  const leftOffset =
+                    headerCell.fixed === 'left' ? fixedLeftOffsets.get(leafIndex) : undefined
+                  const rightOffset =
+                    headerCell.fixed === 'right'
+                      ? fixedRightOffsets.get(headerCell.endLeafColumnIndex)
+                      : undefined
+                  const isLastLeft =
+                    headerCell.fixed === 'left' &&
+                    headerCell.endLeafColumnIndex === lastFixedLeftIndex
+                  const isFirstRight =
+                    headerCell.fixed === 'right' &&
+                    headerCell.startLeafColumnIndex === firstFixedRightIndex
+
+                  const sortable = !isSelection && !isExpand && !isGroup && Boolean(column.sortable)
+                  const sorterIndex = sortable
+                    ? activeSorters.findIndex((sorter) => sorter.key === column.key)
+                    : -1
+                  const sortOrder = sorterIndex >= 0 ? activeSorters[sorterIndex].order : undefined
+                  const showPriority =
+                    sortMode === 'multiple' && activeSorters.length > 1 && sorterIndex >= 0
+
+                  const cellStyle: CSSProperties = {
+                    width:
+                      resized !== undefined
+                        ? toSizeUnit(resized)
+                        : headerCell.isLeaf
+                          ? toSizeUnit(column.width)
+                          : undefined,
+                    minWidth:
+                      resized !== undefined
+                        ? toSizeUnit(resized)
+                        : headerCell.isLeaf
+                          ? toSizeUnit(column.minWidth)
+                          : undefined,
+                    maxWidth:
+                      resized !== undefined
+                        ? toSizeUnit(resized)
+                        : headerCell.isLeaf
+                          ? toSizeUnit(column.maxWidth)
+                          : undefined,
+                    left: leftOffset !== undefined ? `${leftOffset}px` : undefined,
+                    right: rightOffset !== undefined ? `${rightOffset}px` : undefined,
+                  }
+                  const hasStyle = Object.values(cellStyle).some((v) => v !== undefined)
+
+                  return (
+                    <th
+                      key={headerCell.key}
+                      colSpan={headerCell.colSpan}
+                      rowSpan={headerCell.rowSpan}
+                      style={hasStyle ? cellStyle : undefined}
+                      data-resizable={headerCell.isLeaf && column.resizable ? '' : undefined}
+                      aria-sort={
+                        sortable
+                          ? sortOrder === 'asc'
+                            ? 'ascending'
+                            : sortOrder === 'desc'
+                              ? 'descending'
+                              : 'none'
+                          : undefined
+                      }
+                      className={cn(
+                        styles.headerCell,
+                        ALIGN_CLASS[align],
+                        isSelection && styles.selectionCell,
+                        isExpand && styles.expandCell,
+                        (leftOffset !== undefined || rightOffset !== undefined) &&
+                          cn('sticky z-[15]', stickyHeaderBg),
+                        isLastLeft && 'shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]',
+                        isFirstRight && 'shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)]',
+                      )}
+                    >
+                      {isSelection ? (
+                        column.title !== undefined ? (
+                          <span className={cn(styles.headerInner, HEADER_JUSTIFY_CLASS[align])}>
+                            {column.title}
+                          </span>
+                        ) : isMultipleSelection ? (
+                          <Checkbox
+                            size="small"
+                            aria-label="Select all rows"
+                            checked={allSelected}
+                            indeterminate={someSelected}
+                            disabled={
+                              !isSelectionColSelectable || currentSelectableRows.length === 0
+                            }
+                            onCheckedChange={handleToggleAll}
+                          />
+                        ) : null
+                      ) : isExpand ? (
+                        column.title !== undefined ? (
+                          <span className={cn(styles.headerInner, HEADER_JUSTIFY_CLASS[align])}>
+                            {column.title}
+                          </span>
+                        ) : null
+                      ) : sortable ? (
+                        <button
+                          type="button"
+                          onClick={() => handleSortClick(column.key)}
+                          className={cn(styles.sortButton, HEADER_JUSTIFY_CLASS[align])}
+                        >
+                          <span>{column.title}</span>
+                          <SortIcon
+                            order={sortOrder}
+                            priority={showPriority ? sorterIndex + 1 : undefined}
+                            priorityClassName={styles.sortPriority}
+                          />
+                        </button>
+                      ) : (
+                        <span className={cn(styles.headerInner, HEADER_JUSTIFY_CLASS[align])}>
+                          {column.title}
+                        </span>
+                      )}
+
+                      {headerCell.isLeaf && column.resizable && (
+                        <span
+                          aria-hidden="true"
+                          data-resize-handle=""
+                          onPointerDown={(event) => handleResizeStart(event, column, leafIndex)}
+                          onClick={(event) => event.stopPropagation()}
+                          className={styles.resizeHandle}
+                        />
+                      )}
+                    </th>
+                  )
+                })}
+              </tr>
+            ))}
           </thead>
 
           <tbody className={cn(styles.body, classNames?.body)}>
-            {displayedData.length === 0 ? (
+            {bodyRows.length === 0 ? (
               <tr>
-                <td colSpan={colSpan} className={cn(styles.empty, classNames?.empty)}>
+                <td colSpan={leafColumns.length} className={cn(styles.empty, classNames?.empty)}>
                   {emptyText ?? locale.dataTableEmptyText}
                 </td>
               </tr>
             ) : (
-              displayedData.map((row, rowIndex) => {
-                const key = rowKeys[rowIndex]
-                const isSelected = selectedKeySet.has(key)
+              bodyRows.map((bodyRow) => {
+                const { key, row, rowIndex } = bodyRow
+                const isSelected = isRowKeySelected(key)
+                const baseCtx = { row, rowIndex }
+                const resolvedRowProps =
+                  typeof rowProps === 'function' ? rowProps(baseCtx) : rowProps
+                const resolvedRowClass =
+                  typeof rowClass === 'function' ? rowClass(baseCtx) : rowClass
+                const rowHasClick = Boolean(onRowClick || resolvedRowProps?.onClick)
 
                 return (
-                  <tr
-                    key={key}
-                    data-selected={isSelected ? '' : undefined}
-                    onClick={onRowClick ? () => onRowClick(row, rowIndex) : undefined}
-                    className={cn(
-                      styles.row,
-                      isSelected && 'bg-primary-container/25',
-                      classNames?.row,
-                    )}
-                  >
-                    {selectable && (
-                      <td
-                        className={cn(
-                          styles.cell,
-                          styles.selectionCell,
-                          hasFixedLeft && 'sticky left-0 z-[5] bg-surface-container-low',
-                          classNames?.cell,
-                        )}
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        <Checkbox
-                          size="small"
-                          aria-label={`Select row ${rowIndex + 1}`}
-                          checked={isSelected}
-                          onCheckedChange={(checked) => handleToggleRow(key, checked)}
-                        />
-                      </td>
-                    )}
-                    {columns.map((column) => {
-                      const align: DataTableAlign = column.align ?? 'left'
-                      const field = column.dataIndex ?? column.key
-                      const value = row[field]
-                      const content: ReactNode = column.render
-                        ? column.render(value, row, rowIndex)
-                        : (value as ReactNode)
-                      const leftOffset = fixedLeftOffsets.get(column.key)
-                      const rightOffset = fixedRightOffsets.get(column.key)
-                      const tdStyle: CSSProperties | undefined =
-                        leftOffset !== undefined || rightOffset !== undefined
-                          ? {
-                              left: leftOffset !== undefined ? `${leftOffset}px` : undefined,
-                              right: rightOffset !== undefined ? `${rightOffset}px` : undefined,
+                  <Fragment key={key}>
+                    <tr
+                      {...resolvedRowProps}
+                      data-selected={isSelected ? '' : undefined}
+                      data-level={tree ? bodyRow.level : undefined}
+                      onClick={
+                        rowHasClick
+                          ? (event) => {
+                              resolvedRowProps?.onClick?.(event)
+                              onRowClick?.(row, rowIndex)
                             }
                           : undefined
+                      }
+                      className={cn(
+                        styles.row,
+                        isSelected && 'bg-primary-container/25',
+                        resolvedRowClass,
+                        resolvedRowProps?.className,
+                        classNames?.row,
+                      )}
+                    >
+                      {bodyRow.cells.map((bodyCell) => {
+                        const column = bodyCell.column
+                        const isSelection = isSelectionColumn(column)
+                        const isExpand = isExpandColumn(column)
+                        const align: DataTableAlign =
+                          column.align ?? (isSelection || isExpand ? 'center' : 'left')
+                        const leftOffset =
+                          column.fixed === 'left'
+                            ? fixedLeftOffsets.get(bodyCell.columnIndex)
+                            : undefined
+                        const rightOffset =
+                          column.fixed === 'right'
+                            ? fixedRightOffsets.get(bodyCell.columnIndex)
+                            : undefined
+                        const isLastLeft =
+                          column.fixed === 'left' && bodyCell.columnIndex === lastFixedLeftIndex
+                        const isFirstRight =
+                          column.fixed === 'right' && bodyCell.columnIndex === firstFixedRightIndex
 
-                      return (
-                        <td
-                          key={column.key}
-                          style={tdStyle}
-                          className={cn(
-                            styles.cell,
-                            ALIGN_CLASS[align],
-                            (leftOffset !== undefined || rightOffset !== undefined) &&
-                              'sticky z-[5] bg-surface-container-low',
-                            column.key === lastFixedLeftKey &&
-                              'shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]',
-                            column.key === firstFixedRightKey &&
-                              'shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)]',
-                            classNames?.cell,
-                          )}
-                        >
-                          {content}
+                        const resolvedCellProps =
+                          typeof column.cellProps === 'function'
+                            ? column.cellProps(baseCtx)
+                            : column.cellProps
+                        const maxWidthStyle = toSizeUnit(column.maxWidth)
+                        const tdStyle: CSSProperties = {
+                          ...resolvedCellProps?.style,
+                          maxWidth: maxWidthStyle ?? resolvedCellProps?.style?.maxWidth,
+                          left: leftOffset !== undefined ? `${leftOffset}px` : undefined,
+                          right: rightOffset !== undefined ? `${rightOffset}px` : undefined,
+                        }
+                        const hasTdStyle = Object.values(tdStyle).some((v) => v !== undefined)
+
+                        let cellContent: ReactNode
+                        if (isSelection) {
+                          const rowSelectable =
+                            isSelectionColSelectable &&
+                            isRowSelectableForColumn(row, rowIndex, column)
+                          cellContent = isMultipleSelection ? (
+                            <Checkbox
+                              size="small"
+                              aria-label={`Select row ${rowIndex + 1}`}
+                              checked={isSelected}
+                              indeterminate={isRowKeyIndeterminate(key)}
+                              disabled={!rowSelectable}
+                              onCheckedChange={(checked) =>
+                                handleToggleRow(key, row, rowIndex, checked)
+                              }
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              role="radio"
+                              aria-checked={isSelected}
+                              aria-label={`Select row ${rowIndex + 1}`}
+                              data-checked={isSelected ? '' : undefined}
+                              disabled={!rowSelectable}
+                              onClick={() => handleToggleRow(key, row, rowIndex, !isSelected)}
+                              className={styles.radioButton}
+                            >
+                              {isSelected && <span className={styles.radioIndicator} />}
+                            </button>
+                          )
+                        } else if (isExpand) {
+                          const canExpand = column.expandable ? column.expandable(baseCtx) : true
+                          cellContent = canExpand ? (
+                            <button
+                              type="button"
+                              aria-label={bodyRow.expanded ? 'Collapse row' : 'Expand row'}
+                              aria-expanded={bodyRow.expanded}
+                              data-expanded={bodyRow.expanded ? '' : undefined}
+                              onClick={() => handleToggleExpandRow(key, row, rowIndex)}
+                              className={styles.expandButton}
+                            >
+                              <ExpandChevronIcon expanded={bodyRow.expanded} />
+                            </button>
+                          ) : null
+                        } else {
+                          const field = column.dataIndex ?? column.key
+                          const value = row[field]
+                          const rendered: ReactNode = column.render
+                            ? column.render(value, row, rowIndex)
+                            : (value as ReactNode)
+
+                          if (bodyCell.treeLevel !== undefined) {
+                            const indentPx = bodyCell.treeLevel * 20
+                            cellContent = (
+                              <span
+                                className={styles.treeCellInner}
+                                style={indentPx > 0 ? { paddingLeft: `${indentPx}px` } : undefined}
+                              >
+                                {bodyCell.treeExpandable ? (
+                                  <button
+                                    type="button"
+                                    aria-label={
+                                      bodyCell.treeExpanded
+                                        ? 'Collapse tree row'
+                                        : 'Expand tree row'
+                                    }
+                                    aria-expanded={bodyCell.treeExpanded}
+                                    data-tree-toggle=""
+                                    data-expanded={bodyCell.treeExpanded ? '' : undefined}
+                                    onClick={(event) => {
+                                      event.stopPropagation()
+                                      handleToggleTreeRow(key, Boolean(bodyCell.treeExpandable))
+                                    }}
+                                    className={styles.expandButton}
+                                  >
+                                    <ExpandChevronIcon expanded={Boolean(bodyCell.treeExpanded)} />
+                                  </button>
+                                ) : treeData.hasAnyTreeChildren ? (
+                                  <span className={styles.treeSpacer} aria-hidden="true" />
+                                ) : null}
+                                <span>{rendered}</span>
+                              </span>
+                            )
+                          } else {
+                            cellContent = rendered
+                          }
+                        }
+
+                        return (
+                          <td
+                            {...resolvedCellProps}
+                            key={bodyCell.key}
+                            colSpan={bodyCell.colSpan}
+                            rowSpan={bodyCell.rowSpan}
+                            style={hasTdStyle ? tdStyle : undefined}
+                            onClick={(event) => {
+                              if (isSelection || isExpand) {
+                                event.stopPropagation()
+                              }
+                              resolvedCellProps?.onClick?.(event)
+                            }}
+                            className={cn(
+                              styles.cell,
+                              ALIGN_CLASS[align],
+                              isSelection && styles.selectionCell,
+                              isExpand && styles.expandCell,
+                              (leftOffset !== undefined || rightOffset !== undefined) &&
+                                cn('sticky z-[5]', stickyBodyBg),
+                              isLastLeft && 'shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]',
+                              isFirstRight && 'shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)]',
+                              resolvedCellProps?.className,
+                              classNames?.cell,
+                            )}
+                          >
+                            {cellContent}
+                          </td>
+                        )
+                      })}
+                    </tr>
+
+                    {expandColumn && bodyRow.expanded && (
+                      <tr
+                        data-expanded-row=""
+                        className={cn(styles.expandRow, classNames?.expandRow)}
+                      >
+                        <td colSpan={leafColumns.length} className={styles.expandContentCell}>
+                          {expandColumn.renderExpand?.(baseCtx)}
                         </td>
-                      )
-                    })}
-                  </tr>
+                      </tr>
+                    )}
+                  </Fragment>
                 )
               })
             )}
           </tbody>
+
+          {footRows.length > 0 && (
+            <tfoot className={cn(styles.tfoot, classNames?.footer)}>
+              {footRows.map((footRow, footRowIndex) => (
+                <tr key={`foot-row-${footRowIndex}`} className={styles.footRow}>
+                  {footRow.map((footCell) => {
+                    const align: DataTableAlign = footCell.column.align ?? 'left'
+                    const leftOffset =
+                      footCell.column.fixed === 'left'
+                        ? fixedLeftOffsets.get(footCell.columnIndex)
+                        : undefined
+                    const rightOffset =
+                      footCell.column.fixed === 'right'
+                        ? fixedRightOffsets.get(footCell.columnIndex)
+                        : undefined
+                    const footStyle: CSSProperties | undefined =
+                      leftOffset !== undefined || rightOffset !== undefined
+                        ? {
+                            left: leftOffset !== undefined ? `${leftOffset}px` : undefined,
+                            right: rightOffset !== undefined ? `${rightOffset}px` : undefined,
+                          }
+                        : undefined
+
+                    return (
+                      <td
+                        key={footCell.key}
+                        colSpan={footCell.colSpan}
+                        rowSpan={footCell.rowSpan}
+                        style={footStyle}
+                        className={cn(
+                          styles.footCell,
+                          ALIGN_CLASS[align],
+                          (leftOffset !== undefined || rightOffset !== undefined) &&
+                            cn('sticky z-[5]', stickyBodyBg),
+                        )}
+                      >
+                        {footCell.value}
+                      </td>
+                    )
+                  })}
+                </tr>
+              ))}
+            </tfoot>
+          )}
         </table>
       </div>
 
@@ -739,8 +1661,28 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
         </div>
       )}
 
-      {pagination !== undefined && pagination !== null && pagination !== false && (
-        <div className={cn(styles.pagination, classNames?.pagination)}>{pagination}</div>
+      {showBuiltInPagination && (
+        <div className={cn(styles.pagination, classNames?.pagination)}>
+          <Pagination
+            current={normalizedPage}
+            size={safePageSize}
+            total={paginationTotal}
+            simple={paginationConfig?.simple}
+            elevation={paginationConfig?.elevation ?? false}
+            disabled={loading || paginationConfig?.disabled === true}
+            showSizeChanger={paginationConfig?.showSizeChanger}
+            showQuickJumper={paginationConfig?.showQuickJumper}
+            maxPagerCount={paginationConfig?.maxPagerCount}
+            sizeOption={paginationConfig?.sizeOption}
+            showTotal={paginationConfig?.showTotal}
+            onCurrentChange={setPage}
+            onSizeChange={setPageSize}
+          />
+        </div>
+      )}
+
+      {customPaginationNode !== null && (
+        <div className={cn(styles.pagination, classNames?.pagination)}>{customPaginationNode}</div>
       )}
     </div>
   )
