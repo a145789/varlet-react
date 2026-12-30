@@ -56,6 +56,10 @@ Compose `Dialog.Root`, `Dialog.Trigger`, `Dialog.Portal`, `Dialog.Backdrop`, `Di
 | `onClose` | Callback when closed via close button, backdrop, or Escape | `() => void` | - |
 | `onBeforeClose` | Interceptor before closing | `(action, done) => boolean \| void \| Promise<boolean \| void>` | - |
 | `classNames` | Slot class overrides | `{ backdrop?, viewport?, popup?, closeButton?, title?, message?, actions? }` | - |
+| `width` | Dialog popup width; numbers are converted to `px` | `number \| string` | Existing default width |
+| `style` | Inline styles for the popup surface | `CSSProperties` | - |
+| `dialogStyle` | Inline styles for the popup surface (Vue parity alias, merged after `style`) | `CSSProperties` | - |
+| `overlayStyle` | Inline styles for the backdrop overlay | `CSSProperties` | - |
 
 ### Imperative API
 

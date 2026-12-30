@@ -56,6 +56,10 @@
 | `onClose` | 点击关闭按钮、遮罩或按 Esc 关闭回调 | `() => void` | - |
 | `onBeforeClose` | 关闭前拦截器 | `(action, done) => boolean \| void \| Promise<boolean \| void>` | - |
 | `classNames` | 插槽自定义类名 | `{ backdrop?, viewport?, popup?, closeButton?, title?, message?, actions? }` | - |
+| `width` | 对话框宽度，数字自动转为 `px` | `number \| string` | 现有默认宽度 |
+| `style` | 弹窗面板内联样式 | `CSSProperties` | - |
+| `dialogStyle` | 弹窗面板内联样式（Vue 兼容别名，合并优先级高于 `style`） | `CSSProperties` | - |
+| `overlayStyle` | 遮罩层内联样式 | `CSSProperties` | - |
 
 ### 命令式 API
 

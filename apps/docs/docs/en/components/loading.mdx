@@ -38,6 +38,7 @@ Wrap any content with `children` and toggle `loading` with `type` and an optiona
 | --- | --- | --- | --- |
 | `type` | Animation type (`'dots'` is an alias of `'disappear'`) | `'circle' \| 'cube' \| 'wave' \| 'rect' \| 'disappear' \| 'dots'` | `'circle'` |
 | `size` | Indicator size | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
+| `radius` | Radius of the circular indicator; diameter becomes `radius * 2` and overrides `size` | `number \| string` | - |
 | `color` | Semantic color token or custom CSS color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger' \| (string & {})` | `'primary'` |
 | `description` | Optional description text or node | `ReactNode` | - |
 | `loading` | Show overlay when wrapping `children` | `boolean` | `false` |
