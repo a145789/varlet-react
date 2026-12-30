@@ -105,11 +105,14 @@ export { Tabs } from './components/tabs'
 export type {
   TabsColor,
   TabsComponent,
+  TabsDirection,
+  TabsHandle,
   TabsIndicatorProps,
   TabsListProps,
   TabsOrientation,
   TabsPanelProps,
   TabsRootProps,
+  TabsScrollable,
   TabsTabProps,
   TabsValue,
   TabsVariant,
@@ -413,12 +416,28 @@ export type {
 export { DataTable } from './components/data-table'
 export type {
   DataTableAlign,
+  DataTableBaseColumn,
+  DataTableCellSpan,
   DataTableClassNames,
   DataTableColumn,
+  DataTableColumnCellProps,
+  DataTableColumnFixed,
+  DataTableColumnSelectable,
+  DataTableExpandColumn,
+  DataTableFieldColumn,
+  DataTablePaginationConfig,
   DataTableProps,
+  DataTableRowBaseContext,
+  DataTableRowClass,
+  DataTableRowProps,
+  DataTableSelectionColumn,
   DataTableSize,
   DataTableSortOrder,
   DataTableSortState,
+  DataTableSummary,
+  DataTableSummaryCell,
+  DataTableSummaryContext,
+  DataTableSurface,
   DataTableTableLayout,
 } from './components/data-table'
 
@@ -510,6 +529,7 @@ export type {
 export { DatePicker } from './components/date-picker'
 export type {
   DatePickerClassNames,
+  DatePickerHandle,
   DatePickerProps,
   DatePickerType,
 } from './components/date-picker'
@@ -524,7 +544,13 @@ export type {
 } from './components/time-picker'
 
 export { DateInput } from './components/date-input'
-export type { DateInputClassNames, DateInputProps, DateInputValue } from './components/date-input'
+export type {
+  DateInputAllowedTimes,
+  DateInputClassNames,
+  DateInputProps,
+  DateInputRangePosition,
+  DateInputValue,
+} from './components/date-input'
 
 // Extended Forms
 export { Signature } from './components/signature'
@@ -564,6 +590,8 @@ export { Uploader } from './components/uploader'
 export type {
   UploaderClassNames,
   UploaderFile,
+  UploaderFileFit,
   UploaderFileState,
+  UploaderHandle,
   UploaderProps,
 } from './components/uploader'
