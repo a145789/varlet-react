@@ -1,94 +1,112 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, MenuOption, MenuSelect, Space } from 'varlet-react'
+import { Button, MenuOption, MenuSelect, snackbar } from 'varlet-react'
 import type { MenuSelectValue } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-const zh = {
-  basic: '基本使用',
-  multiple: '多选模式',
-  scrollable: '可滚动与定位',
+const ZH = {
+  basicUsage: '基本使用',
+  onSelect: '监听选择事件',
+  valueMapping: '值映射',
+  optionDisabled: '选项禁用',
+  closeOnSelect: '选择后不关闭',
   placeholder: '请选择',
   eat: '吃饭',
   sleep: '睡觉',
   play: '玩游戏',
-  coding: '写代码',
-  rest: '休息',
+  selected: '已选择',
 }
 
-const en = {
-  basic: 'Basic Usage',
-  multiple: 'Multiple Selection',
-  scrollable: 'Scrollable & Placement',
+const EN = {
+  basicUsage: 'Basic Usage',
+  onSelect: 'On Select Event',
+  valueMapping: 'Value Mapping',
+  optionDisabled: 'Option Disabled',
+  closeOnSelect: 'Keep Open on Select',
   placeholder: 'Please select',
   eat: 'Eat',
   sleep: 'Sleep',
   play: 'Play',
-  coding: 'Coding',
-  rest: 'Rest',
+  selected: 'Select',
 }
 
 export default function MenuSelectBasicDemo(): ReactNode {
-  const t = useDemoLocale(zh, en)
-  const [single, setSingle] = useState<MenuSelectValue>('')
-  const [multi, setMulti] = useState<MenuSelectValue[]>([])
-  const [scrollVal, setScrollVal] = useState<MenuSelectValue>('')
-
-  const longOptions = Array.from({ length: 20 }, (_, i) => ({
-    label: `Option ${i + 1}`,
-    value: `opt-${i + 1}`,
-  }))
+  const t = useDemoLocale(ZH, EN)
+  const [basicVal, setBasicVal] = useState<MenuSelectValue | undefined>(undefined)
+  const [mappedVal, setMappedVal] = useState<MenuSelectValue | undefined>(undefined)
+  const [disabledOptVal, setDisabledOptVal] = useState<MenuSelectValue | undefined>(undefined)
+  const [stayOpenVal, setStayOpenVal] = useState<MenuSelectValue | undefined>(undefined)
 
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">{t.basic}</h3>
-      <Space direction="column" size={14}>
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.basicUsage}</h3>
         <MenuSelect
-          value={single}
-          onValueChange={(next) => setSingle(next as MenuSelectValue)}
-          trigger={<Button color="primary">{single || t.placeholder}</Button>}
+          value={basicVal}
+          onValueChange={(next) => setBasicVal(next as MenuSelectValue)}
+          trigger={<Button color="primary">{basicVal ?? t.placeholder}</Button>}
         >
-          <MenuOption label={t.eat} value={t.eat} />
-          <MenuOption label={t.sleep} value={t.sleep} />
-          <MenuOption label={t.play} value={t.play} disabled />
+          <MenuOption label={t.eat} />
+          <MenuOption label={t.sleep} />
+          <MenuOption label={t.play} />
         </MenuSelect>
+      </section>
 
-        <div>
-          <h4 className="demo-title">{t.multiple}</h4>
-          <MenuSelect
-            multiple
-            value={multi}
-            onValueChange={(next) => setMulti(next as MenuSelectValue[])}
-            trigger={
-              <Button variant="tonal" color="primary">
-                {multi.length > 0 ? multi.join(', ') : t.placeholder}
-              </Button>
-            }
-          >
-            <MenuOption label={t.eat} value={t.eat} />
-            <MenuOption label={t.sleep} value={t.sleep} />
-            <MenuOption label={t.play} value={t.play} />
-            <MenuOption label={t.coding} value={t.coding} />
-            <MenuOption label={t.rest} value={t.rest} />
-          </MenuSelect>
-        </div>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.onSelect}</h3>
+        <MenuSelect
+          onSelect={(val) => snackbar.info(`${t.selected}: ${String(val)}`)}
+          trigger={<Button color="primary">{t.placeholder}</Button>}
+        >
+          <MenuOption label={t.eat} />
+          <MenuOption label={t.sleep} />
+          <MenuOption label={t.play} />
+        </MenuSelect>
+      </section>
 
-        <div>
-          <h4 className="demo-title">{t.scrollable}</h4>
-          <MenuSelect
-            scrollable
-            placement="top-start"
-            options={longOptions}
-            value={scrollVal}
-            onValueChange={(next) => setScrollVal(next as MenuSelectValue)}
-            trigger={
-              <Button variant="outlined" color="primary">
-                {scrollVal || t.placeholder}
-              </Button>
-            }
-          />
-        </div>
-      </Space>
-    </section>
+      <section className="demo-section">
+        <h3 className="demo-title">{t.valueMapping}</h3>
+        <MenuSelect
+          value={mappedVal}
+          onValueChange={(next) => setMappedVal(next as MenuSelectValue)}
+          trigger={
+            <Button color="primary">
+              {mappedVal !== undefined ? `value: ${String(mappedVal)}` : t.placeholder}
+            </Button>
+          }
+        >
+          <MenuOption label={t.eat} value={1} />
+          <MenuOption label={t.sleep} value={2} />
+          <MenuOption label={t.play} value={3} />
+        </MenuSelect>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.optionDisabled}</h3>
+        <MenuSelect
+          value={disabledOptVal}
+          onValueChange={(next) => setDisabledOptVal(next as MenuSelectValue)}
+          trigger={<Button color="primary">{disabledOptVal ?? t.placeholder}</Button>}
+        >
+          <MenuOption label={t.eat} />
+          <MenuOption label={t.sleep} />
+          <MenuOption label={t.play} disabled />
+        </MenuSelect>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.closeOnSelect}</h3>
+        <MenuSelect
+          closeOnSelect={false}
+          value={stayOpenVal}
+          onValueChange={(next) => setStayOpenVal(next as MenuSelectValue)}
+          trigger={<Button color="primary">{stayOpenVal ?? t.placeholder}</Button>}
+        >
+          <MenuOption label={t.eat} />
+          <MenuOption label={t.sleep} />
+          <MenuOption label={t.play} />
+        </MenuSelect>
+      </section>
+    </div>
   )
 }

@@ -1,12 +1,26 @@
 # MenuSelect 菜单选择器
 
-基于 `@base-ui/react/menu` 构建的下拉菜单选择器，支持单选、多选、长列表滚动、弹出位置与键盘导航。
+基于 `@base-ui/react/menu` 构建的下拉菜单选择器，支持单选、多选、四种尺寸、值映射、禁用选项、长列表滚动、弹出位置与受控展开状态。
 
-## 基本使用
+## 基础用法与事件
 
-搭配 `<MenuSelect>` 与 `<MenuOption>`（或 `options` 简写数组）使用，支持 `multiple`、`closeOnSelect`、`scrollable` 与 `placement`：
+覆盖基本使用、`onSelect` 回调、值映射、选项禁用以及 `closeOnSelect={false}` 保持展开：
 
 ```tsx file="../../../demos/menu-select/basic.tsx"
+```
+
+## 尺寸、多选与选项配置
+
+支持 `mini`、`small`、`normal`、`large` 四种选项尺寸，多选模式，`options` 简写数组以及前置图标：
+
+```tsx file="../../../demos/menu-select/sizes-and-options.tsx"
+```
+
+## 滚动、定位与受控状态
+
+覆盖 30 项长列表滚动（`scrollable`）、弹出方向（`placement`）、禁用触发器与受控 `open`：
+
+```tsx file="../../../demos/menu-select/advanced.tsx"
 ```
 
 ## API
@@ -23,10 +37,16 @@
 | `multiple` | 是否开启多选 | `boolean` | `false` |
 | `closeOnSelect` | 选中后是否关闭菜单 | `boolean` | `!multiple` |
 | `placement` | 弹出位置 | `'bottom' \| 'bottom-start' \| 'bottom-end' \| 'top' \| 'top-start' \| 'top-end' \| 'left' \| 'right'` | `'bottom-start'` |
+| `sideOffset` | 触发器与菜单的间距（`px`） | `number` | `6` |
 | `scrollable` | 是否启用滚动容器 | `boolean` | `false` |
 | `size` | 选项尺寸 | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
 | `options` | 快捷选项数组 | `MenuSelectOptionItem[]` | - |
 | `disabled` | 是否禁用触发器 | `boolean` | `false` |
+| `open` | 受控展开状态 | `boolean` | - |
+| `defaultOpen` | 非受控初始展开状态 | `boolean` | `false` |
+| `onOpenChange` | 展开状态变化回调 | `(open: boolean) => void` | - |
+| `className` | 自定义弹出容器类名 | `string` | - |
+| `classNames` | 插槽类名覆盖 | `{ popup?, option? }` | - |
 
 ### MenuOption Props
 
@@ -36,3 +56,5 @@
 | `value` | 选项值 | `string \| number` | `label` |
 | `icon` | 前置图标插槽 | `ReactNode` | - |
 | `disabled` | 是否禁用该选项 | `boolean` | `false` |
+| `className` | 自定义选项类名 | `string` | - |
+| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |

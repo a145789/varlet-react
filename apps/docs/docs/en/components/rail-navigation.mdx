@@ -1,12 +1,26 @@
 # RailNavigation
 
-A Material Design 3 vertical navigation rail supporting compact and expanded layouts, active icon swapping, badges, and top/bottom slots.
+A Material Design 3 vertical navigation rail supporting compact and expanded layouts, active icon swapping, ripple control, label visibility, badges, and top/bottom slots.
 
-## Basic Usage
+## Basic Usage, Ripple & Labels
 
-Supports controlled (`value` / `onValueChange`) and uncontrolled (`defaultValue`) modes with smooth toggling via `expanded`:
+Covers compact/expanded toggling (with `activeIcon`), `ripple` control, and `showLabel` paired with `<Switch>` and `<Tooltip>`:
 
 ```tsx file="../../../demos/rail-navigation/basic.tsx"
+```
+
+## Match by Name, Disabled & Badges
+
+Supports string `value` matching, disabled items, and dot, numeric, or custom `<Badge>` indicators:
+
+```tsx file="../../../demos/rail-navigation/states-and-badges.tsx"
+```
+
+## Events, Slots & Custom Navigation
+
+Listen to `onValueChange` and `onClick`, render top/bottom controls via `start` and `end`, or wrap items with `<Tooltip>` and links:
+
+```tsx file="../../../demos/rail-navigation/events-and-slots.tsx"
 ```
 
 ## API
@@ -25,6 +39,7 @@ Supports controlled (`value` / `onValueChange`) and uncontrolled (`defaultValue`
 | `safeArea` | Adds safe-area inset padding | `boolean` | `false` |
 | `start` | Slot rendered at the top of the rail | `ReactNode` | - |
 | `end` | Slot rendered at the bottom of the rail | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
 
 ### RailNavigationItem Props
@@ -37,4 +52,5 @@ Supports controlled (`value` / `onValueChange`) and uncontrolled (`defaultValue`
 | `activeIcon` | Icon rendered when active | `ReactNode` | - |
 | `badge` | Dot (`true`), count, or custom badge node | `ReactNode \| boolean \| number` | - |
 | `disabled` | Disables interaction | `boolean` | `false` |
+| `className` | Custom item class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |

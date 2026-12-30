@@ -1,10 +1,19 @@
 # Result 结果
 
-用于展示操作反馈或空状态的结果页组件，内置全部 6 种状态的 MD3 内联 SVG 插画，自适应浅色与深色模式。
+用于展示操作反馈或空状态的结果页组件，内置全部 6 种状态的 MD3 内联 SVG 插画（`success`、`warning`、`info`、`error`、`question`、`empty`），自适应浅色与深色模式。
 
-## 全部状态类型
+## 基础用法与全部类型
+
+支持内联展示与弹窗展示全部 6 种状态类型：
 
 ```tsx file="../../../demos/result/basic.tsx"
+```
+
+## 自定义插画与动画
+
+通过 `image` 替换默认插画，使用 `imageSize` 调整内置图标尺寸，并通过 `animation` 控制进入与勾号绘制动画：
+
+```tsx file="../../../demos/result/custom.tsx"
 ```
 
 ## API
@@ -19,7 +28,8 @@
 | `image` | 自定义插画或图片插槽 | `ReactNode` | - |
 | `imageSize` | 内置插画尺寸（数字默认为 `px`） | `number \| string` | `80` |
 | `footer` | 底部操作按钮插槽 | `ReactNode` | - |
-| `animation` | 是否开启动画光晕 | `boolean` | `true` |
+| `animation` | 是否开启内置插画进入与勾号绘制动画 | `boolean` | `true` |
+| `children` | 描述与底部之间的额外内容 | `ReactNode` | - |
 | `className` | 自定义类名 | `string` | - |
 | `style` | 内联样式 | `CSSProperties` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

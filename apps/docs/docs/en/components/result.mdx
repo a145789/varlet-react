@@ -1,10 +1,19 @@
 # Result
 
-Status and empty-state feedback view featuring built-in MD3 inline SVG illustrations for all 6 types, adapting automatically to light and dark themes.
+Status and empty-state feedback view featuring built-in MD3 inline SVG illustrations for all 6 types (`success`, `warning`, `info`, `error`, `question`, `empty`), adapting automatically to light and dark themes.
 
-## All Status Types
+## Basic Usage & All Types
+
+Render results inline or inside a `<Popup>` across all 6 status types:
 
 ```tsx file="../../../demos/result/basic.tsx"
+```
+
+## Custom Image & Animation
+
+Replace the default SVG with `image`, adjust the built-in icon size via `imageSize`, and control the entrance and checkmark draw animation with `animation`:
+
+```tsx file="../../../demos/result/custom.tsx"
 ```
 
 ## API
@@ -19,7 +28,8 @@ Status and empty-state feedback view featuring built-in MD3 inline SVG illustrat
 | `image` | Custom illustration or image slot | `ReactNode` | - |
 | `imageSize` | Built-in illustration size (numbers default to `px`) | `number \| string` | `80` |
 | `footer` | Action buttons slot | `ReactNode` | - |
-| `animation` | Enables subtle pulsing halo animation | `boolean` | `true` |
+| `animation` | Enables entrance and checkmark draw animation | `boolean` | `true` |
+| `children` | Extra content rendered between description and footer | `ReactNode` | - |
 | `className` | Custom class name | `string` | - |
 | `style` | Inline styles | `CSSProperties` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

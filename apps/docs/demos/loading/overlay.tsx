@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button, Card, Loading } from 'varlet-react'
+import type { LoadingType } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const LOADING_TYPES: readonly LoadingType[] = ['circle', 'cube', 'wave', 'rect', 'disappear']
 
 const ZH = {
   title: '包裹内容',
@@ -26,16 +29,33 @@ const EN = {
 export default function LoadingOverlayDemo(): ReactNode {
   const t = useDemoLocale(ZH, EN)
   const [loading, setLoading] = useState(false)
+  const [type, setType] = useState<LoadingType>('circle')
 
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.title}</h3>
-      <div className="demo-row">
+      <div className="mb-2.5 flex flex-wrap items-center gap-2">
         <Button color="primary" size="small" onClick={() => setLoading((prev) => !prev)}>
           {loading ? t.close : t.open}
         </Button>
       </div>
-      <Loading description={t.description} loading={loading} color="primary">
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        {LOADING_TYPES.map((item) => (
+          <Button
+            key={item}
+            size="mini"
+            variant={type === item ? 'filled' : 'tonal'}
+            color={type === item ? 'primary' : 'default'}
+            onClick={() => {
+              setType(item)
+              setLoading(true)
+            }}
+          >
+            {item}
+          </Button>
+        ))}
+      </div>
+      <Loading type={type} description={t.description} loading={loading} color="primary">
         <Card title={t.cardTitle} description={t.cardDesc} />
       </Loading>
     </section>

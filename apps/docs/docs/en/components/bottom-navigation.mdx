@@ -2,23 +2,30 @@
 
 A Material Design 3 bottom navigation bar composed with the namespace API: `BottomNavigation.Root` and `BottomNavigation.Item`.
 
-## Basic Navigation
+## Basic Usage & Match by Name
 
-Supports both controlled (`value` / `onValueChange`) and uncontrolled (`defaultValue`) modes with MD3 active pill indicators and ripple feedback:
+Supports controlled (`value` / `onValueChange`), uncontrolled (`defaultValue`), and numeric or string `value` matching:
 
 ```tsx file="../../../demos/bottom-navigation/basic.tsx"
 ```
 
 ## Badges & Disabled State
 
-Pass `true` for a dot badge or a number/node to `badge` on `BottomNavigation.Item`. Use `disabled` to prevent selection:
+Pass `true` for a dot badge or a number/custom `<Badge>` node to `badge` on `BottomNavigation.Item`. Use `disabled` to prevent selection:
 
 ```tsx file="../../../demos/bottom-navigation/badge-and-disabled.tsx"
 ```
 
-## Border, Elevation & FAB
+## Change & Click Events
 
-Toggle top borders with `border`, apply shadow depth with `elevation`, or place a floating action button via `fab`:
+Listen for active tab changes via `onValueChange` and item taps via `onClick`:
+
+```tsx file="../../../demos/bottom-navigation/events.tsx"
+```
+
+## Custom Color, Border, Elevation & FAB
+
+Customize active colors using `className` with `data-[active]`, toggle top borders and elevation via `border` / `elevation`, or place a floating action button in `fab`:
 
 ```tsx file="../../../demos/bottom-navigation/style-and-fab.tsx"
 ```

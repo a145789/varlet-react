@@ -1,31 +1,31 @@
 # Loading 加载
 
-用于页面或区块的加载状态指示，内置纯内联 SVG 动画（`circle`、`wave`、`dots`），无需依赖外部图标字体。
+用于页面或区块的加载状态指示，内置全部 5 种 Vue Varlet 动画类型（`circle`、`cube`、`wave`、`rect`、`disappear`，以及兼容别名 `dots`），采用纯 CSS / 内联 SVG 动画，无需依赖外部图标字体。
 
 ## 加载类型
 
-提供 `circle`、`wave` 与 `dots` 三种加载动画：
+提供 `circle`、`cube`、`wave`、`rect` 与 `disappear` 五种加载动画（`dots` 作为 `disappear` 的别名保留）：
 
 ```tsx file="../../../demos/loading/types.tsx"
 ```
 
-## 加载尺寸
-
-支持 `mini`、`small`、`normal`、`large` 四种尺寸：
-
-```tsx file="../../../demos/loading/sizes.tsx"
-```
-
 ## 颜色定制
 
-支持统一 6 色语义调色板，也可传入任意 CSS 颜色值：
+支持针对全部 5 种类型传入任意 CSS 颜色值，也支持统一的 6 色语义调色板：
 
 ```tsx file="../../../demos/loading/colors.tsx"
 ```
 
+## 加载尺寸
+
+全部 5 种类型均支持 `mini`、`small`、`normal`、`large` 四种尺寸：
+
+```tsx file="../../../demos/loading/sizes.tsx"
+```
+
 ## 内容遮罩模式
 
-传入 `children` 并配合 `loading` 与 `description`，即可在任意内容区域上展示居中加载遮罩：
+传入 `children` 并配合 `loading`、`type` 与 `description`，即可在任意内容区域上展示居中加载遮罩：
 
 ```tsx file="../../../demos/loading/overlay.tsx"
 ```
@@ -36,11 +36,12 @@
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `type` | 加载动画类型 | `'circle' \| 'wave' \| 'dots'` | `'circle'` |
+| `type` | 加载动画类型（`'dots'` 为 `'disappear'` 的兼容别名） | `'circle' \| 'cube' \| 'wave' \| 'rect' \| 'disappear' \| 'dots'` | `'circle'` |
 | `size` | 加载尺寸 | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
 | `color` | 语义色或自定义颜色值 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger' \| (string & {})` | `'primary'` |
 | `description` | 描述文案或自定义节点 | `ReactNode` | - |
 | `loading` | 包裹 `children` 时是否显示遮罩 | `boolean` | `false` |
 | `children` | 需要被遮罩的内容区域 | `ReactNode` | - |
+| `className` | 自定义根节点类名 | `string` | - |
 | `classNames` | 插槽自定义类名 | `{ root?, indicator?, description?, overlay? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

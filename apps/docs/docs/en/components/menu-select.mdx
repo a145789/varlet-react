@@ -1,12 +1,26 @@
 # MenuSelect
 
-A dropdown selection menu built on `@base-ui/react/menu`, supporting single and multiple selection, scrollable option lists, custom placement, and keyboard navigation.
+A dropdown selection menu built on `@base-ui/react/menu`, supporting single and multiple selection, 4 option sizes, value mapping, disabled options, scrollable lists, placement, and controlled open state.
 
-## Basic Usage
+## Basic Usage & Events
 
-Use `<MenuSelect>` with `<MenuOption>` items (or the shorthand `options` prop). Supports `multiple`, `closeOnSelect`, `scrollable`, and `placement`:
+Covers basic selection, `onSelect` callbacks, numeric value mapping, disabled options, and keeping the popup open with `closeOnSelect={false}`:
 
 ```tsx file="../../../demos/menu-select/basic.tsx"
+```
+
+## Sizes, Multiple Selection & Options
+
+Showcases all 4 sizes (`mini`, `small`, `normal`, `large`), `multiple` mode, the shorthand `options` array, and leading icons:
+
+```tsx file="../../../demos/menu-select/sizes-and-options.tsx"
+```
+
+## Scrollable, Placement & Controlled Open
+
+Demonstrates a 30-item scrollable list, popup `placement`, disabled trigger state, and controlled `open` / `onOpenChange`:
+
+```tsx file="../../../demos/menu-select/advanced.tsx"
 ```
 
 ## API
@@ -23,10 +37,16 @@ Use `<MenuSelect>` with `<MenuOption>` items (or the shorthand `options` prop). 
 | `multiple` | Enable multiple selection | `boolean` | `false` |
 | `closeOnSelect` | Close popup after selecting | `boolean` | `!multiple` |
 | `placement` | Popup placement | `'bottom' \| 'bottom-start' \| 'bottom-end' \| 'top' \| 'top-start' \| 'top-end' \| 'left' \| 'right'` | `'bottom-start'` |
+| `sideOffset` | Offset distance in pixels | `number` | `6` |
 | `scrollable` | Constrain popup height and scroll | `boolean` | `false` |
 | `size` | Option row size | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
 | `options` | Shorthand options array | `MenuSelectOptionItem[]` | - |
 | `disabled` | Disable trigger | `boolean` | `false` |
+| `open` | Controlled open state | `boolean` | - |
+| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
+| `onOpenChange` | Open state change callback | `(open: boolean) => void` | - |
+| `className` | Custom popup class name | `string` | - |
+| `classNames` | Slot class overrides | `{ popup?, option? }` | - |
 
 ### MenuOption Props
 
@@ -36,3 +56,5 @@ Use `<MenuSelect>` with `<MenuOption>` items (or the shorthand `options` prop). 
 | `value` | Selection value | `string \| number` | `label` |
 | `icon` | Leading icon slot | `ReactNode` | - |
 | `disabled` | Disable option | `boolean` | `false` |
+| `className` | Custom option class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

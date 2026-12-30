@@ -1,93 +1,121 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Result } from 'varlet-react'
-import type { ResultType } from 'varlet-react'
+import { Button, Popup, Result, Space } from 'varlet-react'
+import type { ButtonColor, ResultType } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
-const RESULT_TYPES: ResultType[] = ['success', 'info', 'warning', 'error', 'question', 'empty']
-
-const zh = {
-  sectionTitle: '全部状态类型',
-  titleMap: {
-    success: '操作成功',
-    info: '提示信息',
-    warning: '注意警告',
-    error: '提交失败',
-    question: '需要确认',
-    empty: '暂无数据',
-  },
-  descMap: {
-    success: '您的设置已经成功保存并生效。',
-    info: '请留意接下来的系统更新通知。',
-    warning: '部分配置尚未完成，请检查后再提交。',
-    error: '网络连接超时，请稍后重试。',
-    question: '您确定要继续执行此操作吗？',
-    empty: '当前列表为空，可以点击下方按钮新增。',
-  },
-  action: '知道了',
+interface ResultItemConfig {
+  type: ResultType
+  buttonColor?: ButtonColor
+  background?: string
+  textColor?: string
 }
 
-const en = {
-  sectionTitle: 'All Status Types',
-  titleMap: {
-    success: 'Success',
-    info: 'Information',
-    warning: 'Warning',
-    error: 'Error',
-    question: 'Confirm',
-    empty: 'Empty',
-  },
-  descMap: {
-    success: 'Your changes have been saved successfully.',
-    info: 'Please review the latest release details.',
-    warning: 'Some required fields still need attention.',
-    error: 'Request timed out. Please try again later.',
-    question: 'Are you sure you want to continue?',
-    empty: 'There are no items to display right now.',
-  },
-  action: 'Got it',
+const RESULT_CONFIGS: readonly ResultItemConfig[] = [
+  { type: 'success', buttonColor: 'success' },
+  { type: 'warning', buttonColor: 'warning' },
+  { type: 'info', buttonColor: 'info' },
+  { type: 'error', buttonColor: 'danger' },
+  { type: 'question', background: '#607d8b', textColor: '#fff' },
+  { type: 'empty', background: '#9e9e9e', textColor: '#fff' },
+]
+
+const ZH = {
+  basicUsage: '基本使用',
+  typeTitle: '类型',
+  success: '成功',
+  warning: '警告',
+  info: '信息',
+  error: '错误',
+  question: '疑问',
+  empty: '空值',
+  description: '嗨~ 我是结果页的一段描述~',
+  button: '知道了',
+}
+
+const EN = {
+  basicUsage: 'Basic Usage',
+  typeTitle: 'Type',
+  success: 'Success',
+  warning: 'Warning',
+  info: 'Info',
+  error: 'Error',
+  question: 'Question',
+  empty: 'Empty',
+  description: 'Hi~ I am a description of the result page~',
+  button: 'OK',
 }
 
 export default function ResultBasicDemo(): ReactNode {
-  const t = useDemoLocale(zh, en)
-  const [type, setType] = useState<ResultType>('success')
+  const t = useDemoLocale(ZH, EN)
+  const [activeType, setActiveType] = useState<ResultType | null>(null)
+  const activeConfig = RESULT_CONFIGS.find((item) => item.type === activeType) ?? null
 
   return (
-    <section className="demo-section">
-      <h3 className="demo-title">{t.sectionTitle}</h3>
-      <div className="mb-3 flex flex-wrap gap-2">
-        {RESULT_TYPES.map((item) => (
-          <Button
-            key={item}
-            size="small"
-            variant={type === item ? 'filled' : 'tonal'}
-            color={
-              item === 'error'
-                ? 'danger'
-                : item === 'empty'
-                  ? 'default'
-                  : item === 'question'
-                    ? 'primary'
-                    : item
+    <div className="flex flex-col gap-5">
+      <section className="demo-section">
+        <h3 className="demo-title">{t.basicUsage}</h3>
+        <div className="rounded-xl bg-surface-container-low">
+          <Result
+            type="success"
+            title={t.success}
+            description={t.description}
+            footer={
+              <Button color="success" size="small">
+                {t.button}
+              </Button>
             }
-            onClick={() => setType(item)}
-          >
-            {item}
-          </Button>
-        ))}
-      </div>
-      <div className="rounded-xl bg-surface-container-low">
-        <Result
-          type={type}
-          title={t.titleMap[type]}
-          description={t.descMap[type]}
-          footer={
-            <Button variant="filled" color="primary" size="small">
-              {t.action}
+          />
+        </div>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.typeTitle}</h3>
+        <Space direction="column" size="large">
+          {RESULT_CONFIGS.map((item) => (
+            <Button
+              key={item.type}
+              block
+              color={item.buttonColor}
+              background={item.background}
+              textColor={item.textColor}
+              onClick={() => setActiveType(item.type)}
+            >
+              {t[item.type]}
             </Button>
-          }
-        />
-      </div>
-    </section>
+          ))}
+        </Space>
+
+        <Popup
+          open={activeConfig !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setActiveType(null)
+            }
+          }}
+          className="w-[75vmin] max-w-[340px] bg-transparent p-0 shadow-none"
+        >
+          {activeConfig && (
+            <div className="rounded-2xl bg-surface-container-high">
+              <Result
+                type={activeConfig.type}
+                title={t[activeConfig.type]}
+                description={t.description}
+                footer={
+                  <Button
+                    color={activeConfig.buttonColor}
+                    background={activeConfig.background}
+                    textColor={activeConfig.textColor}
+                    onClick={() => setActiveType(null)}
+                  >
+                    {t.button}
+                  </Button>
+                }
+              />
+            </div>
+          )}
+        </Popup>
+      </section>
+    </div>
   )
 }

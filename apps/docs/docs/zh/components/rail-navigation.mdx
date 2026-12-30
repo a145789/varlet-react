@@ -1,12 +1,26 @@
 # RailNavigation 侧边导航栏
 
-遵循 Material Design 3 规范的垂直导航栏，支持紧凑与展开模式、选中图标切换、徽标提示及顶部/底部插槽。
+遵循 Material Design 3 规范的垂直导航栏，支持紧凑与展开模式、选中图标切换、水波纹开关、标签显隐、徽标提示及顶部/底部插槽。
 
-## 基础用法
+## 基础用法、水波纹与标签显隐
 
-支持受控（`value` / `onValueChange`）与非受控（`defaultValue`）模式，通过 `expanded` 在紧凑与展开宽度间平滑切换：
+覆盖紧凑/展开切换（含 `activeIcon` 激活图标）、`ripple` 控制以及结合 `<Switch>` 与 `<Tooltip>` 的 `showLabel` 交互：
 
 ```tsx file="../../../demos/rail-navigation/basic.tsx"
+```
+
+## 名称匹配、禁用态与徽标
+
+支持字符串 `value` 匹配、禁用单个导航项，以及红点、数字与自定义 `<Badge>` 徽标：
+
+```tsx file="../../../demos/rail-navigation/states-and-badges.tsx"
+```
+
+## 事件处理、插槽与自定义导航
+
+监听 `onValueChange` 与 `onClick`，通过 `start` / `end` 放置 FAB 与设置按钮，或搭配 `<Tooltip>` 与外部链接使用：
+
+```tsx file="../../../demos/rail-navigation/events-and-slots.tsx"
 ```
 
 ## API
@@ -25,6 +39,7 @@
 | `safeArea` | 是否开启安全区域内边距 | `boolean` | `false` |
 | `start` | 顶部插槽内容 | `ReactNode` | - |
 | `end` | 底部插槽内容 | `ReactNode` | - |
+| `className` | 自定义根节点类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLElement>` | - |
 
 ### RailNavigationItem Props
@@ -37,4 +52,5 @@
 | `activeIcon` | 激活态图标 | `ReactNode` | - |
 | `badge` | 红点（`true`）、数字或自定义徽标 | `ReactNode \| boolean \| number` | - |
 | `disabled` | 是否禁用 | `boolean` | `false` |
+| `className` | 自定义选项类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLButtonElement>` | - |

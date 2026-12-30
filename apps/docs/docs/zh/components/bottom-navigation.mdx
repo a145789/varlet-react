@@ -2,23 +2,30 @@
 
 遵循 Material Design 3 规范的底部导航栏，采用命名空间风格组合：`BottomNavigation.Root` 与 `BottomNavigation.Item`。
 
-## 基础用法
+## 基础用法与名称匹配
 
-支持受控（`value` / `onValueChange`）与非受控（`defaultValue`）模式，自带 MD3 胶囊激活态与水波纹反馈：
+支持受控（`value` / `onValueChange`）、非受控（`defaultValue`）以及数字索引或字符串名称匹配：
 
 ```tsx file="../../../demos/bottom-navigation/basic.tsx"
 ```
 
 ## 徽标与禁用态
 
-向 `BottomNavigation.Item` 的 `badge` 传入 `true` 显示红点，或传入数字/自定义节点；通过 `disabled` 禁用选项：
+向 `BottomNavigation.Item` 的 `badge` 传入 `true` 显示红点，或传入数字/自定义 `<Badge>` 节点；通过 `disabled` 禁用选项：
 
 ```tsx file="../../../demos/bottom-navigation/badge-and-disabled.tsx"
 ```
 
-## 边框、阴影与悬浮按钮
+## 切换与点击事件
 
-通过 `border` 显示顶部分割线，通过 `elevation` 调整阴影海拔，通过 `fab` 插入悬浮操作按钮：
+通过 `onValueChange` 监听激活项切换，通过子项的 `onClick` 监听点击：
+
+```tsx file="../../../demos/bottom-navigation/events.tsx"
+```
+
+## 自定义配色、边框阴影与悬浮按钮
+
+支持通过 `className` 与 `data-[active]` 定制激活态配色，使用 `border` / `elevation` 控制边框与阴影，并通过 `fab` 插入悬浮操作按钮：
 
 ```tsx file="../../../demos/bottom-navigation/style-and-fab.tsx"
 ```

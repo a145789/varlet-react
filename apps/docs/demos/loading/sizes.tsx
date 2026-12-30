@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
-import { Loading, Space } from 'varlet-react'
+import { Loading } from 'varlet-react'
+import type { LoadingSize, LoadingType } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
+
+const LOADING_TYPES: readonly LoadingType[] = ['circle', 'cube', 'wave', 'rect', 'disappear']
+const LOADING_SIZES: readonly LoadingSize[] = ['mini', 'small', 'normal', 'large']
 
 const ZH = {
   title: '大小',
@@ -16,25 +20,22 @@ export default function LoadingSizesDemo(): ReactNode {
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.title}</h3>
-      <div className="flex flex-col gap-4 py-1">
-        <Space align="center" justify="space-between" className="w-full">
-          <Loading type="circle" size="mini" />
-          <Loading type="circle" size="small" />
-          <Loading type="circle" size="normal" />
-          <Loading type="circle" size="large" />
-        </Space>
-        <Space align="center" justify="space-between" className="w-full">
-          <Loading type="wave" size="mini" />
-          <Loading type="wave" size="small" />
-          <Loading type="wave" size="normal" />
-          <Loading type="wave" size="large" />
-        </Space>
-        <Space align="center" justify="space-between" className="w-full">
-          <Loading type="dots" size="mini" />
-          <Loading type="dots" size="small" />
-          <Loading type="dots" size="normal" />
-          <Loading type="dots" size="large" />
-        </Space>
+      <div className="flex flex-col gap-3 py-1">
+        <div className="grid grid-cols-4 items-center justify-items-center gap-2 pb-1 text-[11px] text-on-surface-variant">
+          {LOADING_SIZES.map((size) => (
+            <span key={size}>{size}</span>
+          ))}
+        </div>
+        {LOADING_TYPES.map((type) => (
+          <div key={type} className="flex flex-col gap-1.5">
+            <span className="text-[11px] leading-none text-on-surface-variant">{type}</span>
+            <div className="grid grid-cols-4 items-center justify-items-center gap-2">
+              {LOADING_SIZES.map((size) => (
+                <Loading key={size} type={type} size={size} />
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   )

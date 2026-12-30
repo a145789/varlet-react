@@ -1,31 +1,31 @@
 # Loading
 
-Displays inline SVG loading indicators (`circle`, `wave`, `dots`) with zero dependency on external icon fonts.
+Displays loading indicators for all 5 Vue Varlet animation types (`circle`, `cube`, `wave`, `rect`, `disappear`, plus `'dots'` as an alias of `'disappear'`) using pure CSS and inline SVG with zero dependency on external icon fonts.
 
 ## Types
 
-Choose from `circle`, `wave`, and `dots` animations:
+Choose from `circle`, `cube`, `wave`, `rect`, and `disappear` animations (`dots` is supported as an alias of `disappear`):
 
 ```tsx file="../../../demos/loading/types.tsx"
 ```
 
-## Sizes
-
-Available sizes: `mini`, `small`, `normal`, and `large`:
-
-```tsx file="../../../demos/loading/sizes.tsx"
-```
-
 ## Colors
 
-Supports the 6-color semantic palette as well as any custom CSS color string:
+Customize colors across all 5 types with any CSS color value or the unified 6-color semantic palette:
 
 ```tsx file="../../../demos/loading/colors.tsx"
 ```
 
+## Sizes
+
+All 5 indicator types support `mini`, `small`, `normal`, and `large` presets:
+
+```tsx file="../../../demos/loading/sizes.tsx"
+```
+
 ## Content Overlay
 
-Wrap any content with `children` and toggle `loading` to display a centered overlay with an optional `description`:
+Wrap any content with `children` and toggle `loading` with `type` and an optional `description` to display a centered overlay:
 
 ```tsx file="../../../demos/loading/overlay.tsx"
 ```
@@ -36,11 +36,12 @@ Wrap any content with `children` and toggle `loading` to display a centered over
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| `type` | Animation type | `'circle' \| 'wave' \| 'dots'` | `'circle'` |
+| `type` | Animation type (`'dots'` is an alias of `'disappear'`) | `'circle' \| 'cube' \| 'wave' \| 'rect' \| 'disappear' \| 'dots'` | `'circle'` |
 | `size` | Indicator size | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
 | `color` | Semantic color token or custom CSS color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger' \| (string & {})` | `'primary'` |
 | `description` | Optional description text or node | `ReactNode` | - |
 | `loading` | Show overlay when wrapping `children` | `boolean` | `false` |
 | `children` | Wrapped content area | `ReactNode` | - |
+| `className` | Custom root class name | `string` | - |
 | `classNames` | Slot class overrides | `{ root?, indicator?, description?, overlay? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
