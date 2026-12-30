@@ -9,34 +9,14 @@ const buttonTv = tv({
     'font-medium leading-none whitespace-nowrap select-none cursor-pointer',
     'transition-[background-color,color,border-color,box-shadow,opacity] duration-200',
     'outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1',
-    'disabled:pointer-events-none disabled:cursor-not-allowed',
-    'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed',
   ],
   variants: {
     variant: {
-      filled: [
-        'disabled:bg-disabled disabled:text-text-disabled disabled:shadow-none',
-        'data-[disabled]:bg-disabled data-[disabled]:text-text-disabled data-[disabled]:shadow-none',
-      ],
-      tonal: [
-        'disabled:bg-disabled disabled:text-text-disabled disabled:shadow-none',
-        'data-[disabled]:bg-disabled data-[disabled]:text-text-disabled data-[disabled]:shadow-none',
-      ],
-      outlined: [
-        'border bg-transparent',
-        'disabled:border-disabled disabled:bg-transparent disabled:text-text-disabled',
-        'data-[disabled]:border-disabled data-[disabled]:bg-transparent data-[disabled]:text-text-disabled',
-      ],
-      text: [
-        'bg-transparent shadow-none',
-        'disabled:bg-transparent disabled:text-text-disabled',
-        'data-[disabled]:bg-transparent data-[disabled]:text-text-disabled',
-      ],
-      elevated: [
-        'bg-surface-container-low',
-        'disabled:bg-disabled disabled:text-text-disabled disabled:shadow-none',
-        'data-[disabled]:bg-disabled data-[disabled]:text-text-disabled data-[disabled]:shadow-none',
-      ],
+      filled: '',
+      tonal: '',
+      outlined: 'border bg-transparent',
+      text: 'bg-transparent shadow-none',
+      elevated: '',
     },
     color: {
       default: '',
@@ -65,103 +45,228 @@ const buttonTv = tv({
       true: 'cursor-wait',
       false: '',
     },
+    disabled: {
+      true: 'pointer-events-none cursor-not-allowed shadow-none',
+      false: '',
+    },
   },
   compoundVariants: [
-    // filled
+    // filled (disabled=false)
     {
       variant: 'filled',
       color: 'default',
-      class: 'bg-surface-container-high text-on-surface hover:brightness-95',
+      disabled: false,
+      class: 'bg-surface-container-high text-primary hover:brightness-95',
     },
     {
       variant: 'filled',
       color: 'primary',
+      disabled: false,
       class: 'bg-primary text-on-primary hover:brightness-95',
     },
-    { variant: 'filled', color: 'info', class: 'bg-info text-on-info hover:brightness-95' },
+    {
+      variant: 'filled',
+      color: 'info',
+      disabled: false,
+      class: 'bg-info text-on-info hover:brightness-95',
+    },
     {
       variant: 'filled',
       color: 'success',
+      disabled: false,
       class: 'bg-success text-on-success hover:brightness-95',
     },
     {
       variant: 'filled',
       color: 'warning',
+      disabled: false,
       class: 'bg-warning text-on-warning hover:brightness-95',
     },
-    { variant: 'filled', color: 'danger', class: 'bg-danger text-on-danger hover:brightness-95' },
+    {
+      variant: 'filled',
+      color: 'danger',
+      disabled: false,
+      class: 'bg-danger text-on-danger hover:brightness-95',
+    },
 
-    // tonal
+    // tonal (disabled=false)
     {
       variant: 'tonal',
       color: 'default',
+      disabled: false,
       class: 'bg-surface-container-high text-on-surface-variant hover:brightness-95',
     },
     {
       variant: 'tonal',
       color: 'primary',
+      disabled: false,
       class: 'bg-primary-container text-on-primary-container hover:brightness-95',
     },
     {
       variant: 'tonal',
       color: 'info',
+      disabled: false,
       class: 'bg-info-container text-on-info-container hover:brightness-95',
     },
     {
       variant: 'tonal',
       color: 'success',
+      disabled: false,
       class: 'bg-success-container text-on-success-container hover:brightness-95',
     },
     {
       variant: 'tonal',
       color: 'warning',
+      disabled: false,
       class: 'bg-warning-container text-on-warning-container hover:brightness-95',
     },
     {
       variant: 'tonal',
       color: 'danger',
+      disabled: false,
       class: 'bg-danger-container text-on-danger-container hover:brightness-95',
     },
 
-    // outlined
+    // outlined (disabled=false)
     {
       variant: 'outlined',
       color: 'default',
+      disabled: false,
       class: 'border-outline text-on-surface-variant hover:bg-on-surface/8',
     },
     {
       variant: 'outlined',
       color: 'primary',
+      disabled: false,
       class: 'border-primary text-primary hover:bg-primary/8',
     },
-    { variant: 'outlined', color: 'info', class: 'border-info text-info hover:bg-info/8' },
+    {
+      variant: 'outlined',
+      color: 'info',
+      disabled: false,
+      class: 'border-info text-info hover:bg-info/8',
+    },
     {
       variant: 'outlined',
       color: 'success',
+      disabled: false,
       class: 'border-success text-success hover:bg-success/8',
     },
     {
       variant: 'outlined',
       color: 'warning',
+      disabled: false,
       class: 'border-warning text-warning hover:bg-warning/8',
     },
-    { variant: 'outlined', color: 'danger', class: 'border-danger text-danger hover:bg-danger/8' },
+    {
+      variant: 'outlined',
+      color: 'danger',
+      disabled: false,
+      class: 'border-danger text-danger hover:bg-danger/8',
+    },
 
-    // text
-    { variant: 'text', color: 'default', class: 'text-on-surface-variant hover:bg-on-surface/8' },
-    { variant: 'text', color: 'primary', class: 'text-primary hover:bg-primary/8' },
-    { variant: 'text', color: 'info', class: 'text-info hover:bg-info/8' },
-    { variant: 'text', color: 'success', class: 'text-success hover:bg-success/8' },
-    { variant: 'text', color: 'warning', class: 'text-warning hover:bg-warning/8' },
-    { variant: 'text', color: 'danger', class: 'text-danger hover:bg-danger/8' },
+    // text (disabled=false)
+    {
+      variant: 'text',
+      color: 'default',
+      disabled: false,
+      class: 'text-on-surface-variant hover:bg-on-surface/8',
+    },
+    {
+      variant: 'text',
+      color: 'primary',
+      disabled: false,
+      class: 'text-primary hover:bg-primary/8',
+    },
+    {
+      variant: 'text',
+      color: 'info',
+      disabled: false,
+      class: 'text-info hover:bg-info/8',
+    },
+    {
+      variant: 'text',
+      color: 'success',
+      disabled: false,
+      class: 'text-success hover:bg-success/8',
+    },
+    {
+      variant: 'text',
+      color: 'warning',
+      disabled: false,
+      class: 'text-warning hover:bg-warning/8',
+    },
+    {
+      variant: 'text',
+      color: 'danger',
+      disabled: false,
+      class: 'text-danger hover:bg-danger/8',
+    },
 
-    // elevated
-    { variant: 'elevated', color: 'default', class: 'text-primary hover:bg-primary/8' },
-    { variant: 'elevated', color: 'primary', class: 'text-primary hover:bg-primary/8' },
-    { variant: 'elevated', color: 'info', class: 'text-info hover:bg-info/8' },
-    { variant: 'elevated', color: 'success', class: 'text-success hover:bg-success/8' },
-    { variant: 'elevated', color: 'warning', class: 'text-warning hover:bg-warning/8' },
-    { variant: 'elevated', color: 'danger', class: 'text-danger hover:bg-danger/8' },
+    // elevated (disabled=false) — matches Vue Varlet MD3 colored elevated buttons
+    {
+      variant: 'elevated',
+      color: 'default',
+      disabled: false,
+      class: 'bg-surface-container-low text-primary hover:brightness-95',
+    },
+    {
+      variant: 'elevated',
+      color: 'primary',
+      disabled: false,
+      class: 'bg-primary text-on-primary hover:brightness-95',
+    },
+    {
+      variant: 'elevated',
+      color: 'info',
+      disabled: false,
+      class: 'bg-info text-on-info hover:brightness-95',
+    },
+    {
+      variant: 'elevated',
+      color: 'success',
+      disabled: false,
+      class: 'bg-success text-on-success hover:brightness-95',
+    },
+    {
+      variant: 'elevated',
+      color: 'warning',
+      disabled: false,
+      class: 'bg-warning text-on-warning hover:brightness-95',
+    },
+    {
+      variant: 'elevated',
+      color: 'danger',
+      disabled: false,
+      class: 'bg-danger text-on-danger hover:brightness-95',
+    },
+
+    // disabled states (loading alone preserves semantic color)
+    {
+      variant: 'filled',
+      disabled: true,
+      class: 'bg-disabled text-text-disabled',
+    },
+    {
+      variant: 'tonal',
+      disabled: true,
+      class: 'bg-disabled text-text-disabled',
+    },
+    {
+      variant: 'elevated',
+      disabled: true,
+      class: 'bg-disabled text-text-disabled',
+    },
+    {
+      variant: 'outlined',
+      disabled: true,
+      class: 'border-disabled bg-transparent text-text-disabled',
+    },
+    {
+      variant: 'text',
+      disabled: true,
+      class: 'bg-transparent text-text-disabled',
+    },
 
     // round icon-button dimensions
     { shape: 'round', size: 'mini', class: 'w-5 h-5' },
@@ -176,6 +281,7 @@ const buttonTv = tv({
     shape: 'pill',
     block: false,
     loading: false,
+    disabled: false,
   },
 })
 
@@ -186,6 +292,7 @@ export interface ButtonStyleOptions {
   shape?: ButtonShape
   block?: boolean
   loading?: boolean
+  disabled?: boolean
 }
 
 export function getButtonClasses(options: ButtonStyleOptions = {}): string {

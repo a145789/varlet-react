@@ -1,27 +1,17 @@
 import type { ReactNode } from 'react'
-import { Button, ButtonGroup, Space } from 'varlet-react'
+import { Button, ButtonGroup, Icon, Space } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
-  direction: '垂直方向',
-  sizes: '不同尺寸',
-  top: '顶部',
-  center: '中间',
-  bottom: '底部',
-  a: '操作 A',
-  b: '操作 B',
-  c: '操作 C',
+  sizes: '按钮组尺寸',
+  vertical: '按钮组竖直排列',
+  button: '按钮',
 }
 
 const EN = {
-  direction: 'Vertical Direction',
-  sizes: 'Sizes',
-  top: 'Top',
-  center: 'Center',
-  bottom: 'Bottom',
-  a: 'Action A',
-  b: 'Action B',
-  c: 'Action C',
+  sizes: 'Button Group Size',
+  vertical: 'Vertical Button Group',
+  button: 'Button',
 }
 
 export default function ButtonGroupDirectionSizeDemo(): ReactNode {
@@ -30,36 +20,53 @@ export default function ButtonGroupDirectionSizeDemo(): ReactNode {
   return (
     <div className="flex flex-col gap-5">
       <section className="demo-section">
-        <h3 className="demo-title">{t.direction}</h3>
-        <Space size={16}>
-          <ButtonGroup direction="column" color="primary" elevation={1}>
-            <Button>{t.top}</Button>
-            <Button>{t.center}</Button>
-            <Button>{t.bottom}</Button>
+        <h3 className="demo-title">{t.sizes}</h3>
+        <Space size={[10, 10]}>
+          <ButtonGroup size="normal" color="primary" elevation={2}>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
           </ButtonGroup>
-          <ButtonGroup direction="column" mode="text" color="info">
-            <Button>{t.top}</Button>
-            <Button>{t.center}</Button>
-            <Button>{t.bottom}</Button>
+
+          <ButtonGroup size="large" color="primary" elevation={2}>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
           </ButtonGroup>
         </Space>
       </section>
 
       <section className="demo-section">
-        <h3 className="demo-title">{t.sizes}</h3>
-        <Space direction="column" size={12}>
-          <ButtonGroup size="mini" color="primary">
-            <Button>{t.a}</Button>
-            <Button>{t.b}</Button>
+        <h3 className="demo-title">{t.vertical}</h3>
+        <Space size={[16, 16]}>
+          <ButtonGroup color="primary" mode="text" direction="column">
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
           </ButtonGroup>
-          <ButtonGroup size="small" color="primary">
-            <Button>{t.a}</Button>
-            <Button>{t.b}</Button>
+
+          <ButtonGroup color="primary" mode="outline" direction="column">
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
           </ButtonGroup>
-          <ButtonGroup size="large" color="primary">
-            <Button>{t.a}</Button>
-            <Button>{t.b}</Button>
-            <Button>{t.c}</Button>
+
+          <ButtonGroup mode="tonal" direction="column">
+            <Button color="warning" aria-label="Warning">
+              <Icon name="warning" />
+            </Button>
+            <Button color="info" aria-label="Information">
+              <Icon name="information" />
+            </Button>
+            <Button color="success" aria-label="Check">
+              <Icon name="check" />
+            </Button>
+          </ButtonGroup>
+
+          <ButtonGroup color="primary" direction="column" elevation={2}>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
           </ButtonGroup>
         </Space>
       </section>

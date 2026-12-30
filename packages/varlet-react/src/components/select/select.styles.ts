@@ -19,10 +19,23 @@ const selectTv = tv({
       'data-[readonly]:cursor-default',
     ],
     value: 'min-w-0 flex-1 truncate transition-opacity duration-150',
-    icon: [
-      'inline-flex shrink-0 items-center justify-center text-on-surface-variant transition-transform duration-150',
-      'data-[popup-open]:rotate-180',
+    chipsValue:
+      'flex min-w-0 flex-1 flex-wrap items-center gap-[5px] py-[2px] transition-opacity duration-150',
+    chip: [
+      'inline-flex h-6 max-w-full shrink-0 items-center gap-1 rounded-full px-2',
+      'bg-surface-container-highest text-sm font-medium leading-none text-on-surface whitespace-nowrap',
     ],
+    chipLabel: 'truncate',
+    chipClose: [
+      'inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full',
+      'text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-on-surface',
+      'outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+    ],
+    icon: [
+      'inline-flex shrink-0 items-center justify-center text-on-surface-variant transition-[transform] duration-200 will-change-transform',
+      'data-[popup-open]:[transform:rotate(180deg)]',
+    ],
+    suffixGroup: 'inline-flex shrink-0 items-center gap-1.5',
     clearButton: [
       'inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-on-surface-variant',
       'transition-colors hover:bg-on-surface/8 hover:text-on-surface',
@@ -30,23 +43,32 @@ const selectTv = tv({
     ],
     positioner: 'z-50 outline-none',
     popup: [
-      'min-w-[var(--anchor-width)] max-h-72 overflow-y-auto rounded-xl bg-surface-container py-1 text-on-surface var-elevation-2 outline-none',
+      'min-w-[var(--anchor-width)] max-h-[278px] overflow-y-auto bg-surface-container py-[6px] text-on-surface var-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
-      'will-change-[opacity,scale,transform] transform-gpu',
-      'transition-[opacity,scale,transform] duration-180 ease-[var(--cubic-bezier)]',
-      'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',
-      'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
+      'will-change-[opacity,transform] transform-gpu',
+      'transition-[opacity,transform] duration-180 ease-[var(--cubic-bezier)]',
+      'data-[starting-style]:opacity-0 data-[starting-style]:[transform:scale(0.95)]',
+      'data-[ending-style]:opacity-0 data-[ending-style]:[transform:scale(0.95)]',
       'data-[instant]:transition-none',
     ],
     list: 'flex flex-col outline-none',
     option: [
-      'flex w-full cursor-pointer select-none items-center justify-between gap-2 px-3 py-2 text-sm leading-5 text-on-surface outline-none transition-colors',
+      'group/option relative flex min-h-[38px] w-full cursor-pointer select-none items-center justify-start gap-2.5 overflow-hidden px-3',
+      'text-[16px] leading-6 text-on-surface outline-none transition-colors [-webkit-tap-highlight-color:transparent]',
       'data-[highlighted]:bg-on-surface/8',
-      'data-[selected]:bg-primary-container/50 data-[selected]:font-medium data-[selected]:text-primary',
-      'data-[disabled]:pointer-events-none data-[disabled]:opacity-[var(--opacity-disabled)]',
+      'data-[selected]:bg-primary/20 data-[selected]:text-primary',
+      'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
-    optionIndicator: 'inline-flex shrink-0 items-center justify-center text-primary',
-    empty: 'px-3 py-4 text-center text-sm text-on-surface-variant',
+    optionCheckbox: [
+      'inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border-2 border-on-surface-variant bg-transparent',
+      'transition-[background-color,border-color,color] duration-150',
+      'group-data-[selected]/option:border-primary group-data-[selected]/option:bg-primary group-data-[selected]/option:text-on-primary',
+    ],
+    optionCheckIcon:
+      'h-3 w-3 opacity-0 transition-opacity duration-150 group-data-[selected]/option:opacity-100',
+    optionText: 'min-w-0 flex-1 truncate',
+    empty:
+      'flex h-[38px] items-center justify-center px-3 text-center text-sm text-on-surface-variant',
   },
   variants: {
     variant: {
@@ -91,10 +113,19 @@ const selectTv = tv({
         flatTrigger: 'text-[16px] leading-[24px]',
       },
     },
+    largeRadius: {
+      true: {
+        popup: 'rounded-[16px]',
+      },
+      false: {
+        popup: 'rounded-[4px]',
+      },
+    },
   },
   defaultVariants: {
     variant: 'standard',
     size: 'normal',
+    largeRadius: false,
   },
 })
 
@@ -102,19 +133,27 @@ export interface SelectSlots {
   trigger: string
   flatTrigger: string
   value: string
+  chipsValue: string
+  chip: string
+  chipLabel: string
+  chipClose: string
   icon: string
+  suffixGroup: string
   clearButton: string
   positioner: string
   popup: string
   list: string
   option: string
-  optionIndicator: string
+  optionCheckbox: string
+  optionCheckIcon: string
+  optionText: string
   empty: string
 }
 
 export interface GetSelectStylesOptions {
   variant?: SelectVariant
   size?: SelectSize
+  largeRadius?: boolean
 }
 
 /**
@@ -124,18 +163,26 @@ export function getSelectStyles(options: GetSelectStylesOptions = {}): SelectSlo
   const slots = selectTv({
     variant: options.variant ?? 'standard',
     size: options.size ?? 'normal',
+    largeRadius: options.largeRadius ?? false,
   })
   return {
     trigger: slots.trigger(),
     flatTrigger: slots.flatTrigger(),
     value: slots.value(),
+    chipsValue: slots.chipsValue(),
+    chip: slots.chip(),
+    chipLabel: slots.chipLabel(),
+    chipClose: slots.chipClose(),
     icon: slots.icon(),
+    suffixGroup: slots.suffixGroup(),
     clearButton: slots.clearButton(),
     positioner: slots.positioner(),
     popup: slots.popup(),
     list: slots.list(),
     option: slots.option(),
-    optionIndicator: slots.optionIndicator(),
+    optionCheckbox: slots.optionCheckbox(),
+    optionCheckIcon: slots.optionCheckIcon(),
+    optionText: slots.optionText(),
     empty: slots.empty(),
   }
 }

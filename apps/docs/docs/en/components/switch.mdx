@@ -1,17 +1,17 @@
 # Switch
 
-A Material Design 3 toggle switch built on `@base-ui/react/switch` for switching between on and off states.
+A toggle switch built on `@base-ui/react/switch`. Defaults to the classic Varlet thin-track silhouette with a raised circular thumb and ripple halo, and also supports the full `md3` capsule style.
 
-## Basic Usage
+## Basic Usage & Lazy Change
 
-Supports both controlled (`checked` / `onCheckedChange`) and uncontrolled (`defaultChecked`) modes:
+Supports controlled (`checked` / `onCheckedChange`), uncontrolled (`defaultChecked`), and sync/async `beforeChange` guards:
 
 ```tsx file="../../../demos/switch/basic.tsx"
 ```
 
-## Colors
+## Colors & Custom Color
 
-Supports `primary`, `info`, `success`, `warning`, and `danger`:
+Supports `primary`, `info`, `success`, `warning`, and `danger`, plus arbitrary CSS colors via `activeColor` and `inactiveColor`:
 
 ```tsx file="../../../demos/switch/colors.tsx"
 ```
@@ -23,11 +23,18 @@ Available sizes: `small`, `normal`, and `large`:
 ```tsx file="../../../demos/switch/sizes.tsx"
 ```
 
-## Loading, Disabled & ReadOnly
+## Loading, Disabled, ReadOnly & Validation
 
-Includes an inline SVG loading spinner and supports `loading`, `disabled`, and `readOnly` states:
+Includes an inline SVG loading spinner, `errorMessage` danger styling, and `Form` / `Field` rule + Standard Schema validation:
 
 ```tsx file="../../../demos/switch/states.tsx"
+```
+
+## Variants
+
+Defaults to `variant="classic"`, matching Vue Varlet. Set `variant="md3"` for the full Material Design 3 capsule switch:
+
+```tsx file="../../../demos/switch/variants.tsx"
 ```
 
 ## API
@@ -39,10 +46,15 @@ Includes an inline SVG loading spinner and supports `loading`, `disabled`, and `
 | `checked` | Controlled checked state | `boolean` | - |
 | `defaultChecked` | Initial uncontrolled checked state | `boolean` | `false` |
 | `onCheckedChange` | Change callback | `(checked: boolean) => void` | - |
+| `variant` | Visual silhouette variant | `'classic' \| 'md3'` | `'classic'` |
 | `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
 | `size` | Switch size | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `activeColor` | Custom CSS color when checked | `string` | - |
+| `inactiveColor` | Custom CSS color when unchecked | `string` | - |
+| `errorMessage` | Validation error message with danger styling | `ReactNode` | - |
+| `beforeChange` | Sync/async guard before committing toggle | `(nextChecked: boolean) => boolean \| void \| Promise<boolean \| void>` | - |
 | `loading` | Show inline loading spinner | `boolean` | `false` |
 | `disabled` | Disable interaction | `boolean` | `false` |
 | `readOnly` | Prevent state changes while remaining focusable | `boolean` | `false` |
-| `classNames` | Slot class overrides | `{ root?, thumb? }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
+| `classNames` | Slot class overrides | `{ root?, track?, ripple?, thumb? }` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |

@@ -1,30 +1,41 @@
 import { Button as BaseButton } from '@base-ui/react/button'
 import type { ButtonProps as BaseButtonProps } from '@base-ui/react/button'
 import { useState } from 'react'
-import type { MouseEvent, ReactNode, Ref } from 'react'
+import type { CSSProperties, MouseEvent, ReactNode, Ref } from 'react'
 import { useRipple } from '../../hooks/use-ripple'
 import { useVarletContext } from '../../provider/varlet-provider'
 import type { ButtonColor, ButtonSize, ButtonVariant } from '../../provider/varlet-provider'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
+import { useButtonGroupContext } from '../button-group'
+import { Loading } from '../loading'
 import { getButtonClasses } from './button.styles'
 import type { ButtonShape } from './button.styles'
 
 export type { ButtonColor, ButtonShape, ButtonSize, ButtonVariant }
 
+/**
+ * Loading indicator style rendered when a button is loading.
+ * Matches Vue Varlet's 5 loading indicator variants.
+ */
+export type ButtonLoadingType = 'circle' | 'wave' | 'cube' | 'rect' | 'disappear'
+
 export interface ButtonProps extends Omit<BaseButtonProps, 'className' | 'color' | 'onClick'> {
   /**
    * Visual variant following Material Design 3 button hierarchy.
+   * Falls back to parent `<ButtonGroup>` or `VarletProvider` defaults.
    * @default 'filled'
    */
   variant?: ButtonVariant
   /**
    * Semantic color token from the unified 6-color palette.
+   * Falls back to parent `<ButtonGroup>` or `VarletProvider` defaults.
    * @default 'default'
    */
   color?: ButtonColor
   /**
    * Button height, padding, and typography size.
+   * Falls back to parent `<ButtonGroup>` or `VarletProvider` defaults.
    * @default 'normal'
    */
   size?: ButtonSize
@@ -39,10 +50,15 @@ export interface ButtonProps extends Omit<BaseButtonProps, 'className' | 'color'
    */
   block?: boolean
   /**
-   * Displays an inline SVG loading spinner and blocks clicks.
+   * Displays a loading indicator centered over the hidden label and blocks clicks.
    * @default false
    */
   loading?: boolean
+  /**
+   * Indicator animation style used when `loading` or `autoLoading` is active.
+   * @default 'circle'
+   */
+  loadingType?: ButtonLoadingType
   /**
    * Automatically activates the loading state when `onClick` returns a Promise,
    * clearing it once the Promise settles.
@@ -50,12 +66,20 @@ export interface ButtonProps extends Omit<BaseButtonProps, 'className' | 'color'
    */
   autoLoading?: boolean
   /**
+   * Custom background color or CSS gradient (e.g. `'#66bb6a'` or `'linear-gradient(...)'`).
+   */
+  background?: string
+  /**
+   * Custom foreground text and icon color (e.g. `'#ffffff'`).
+   */
+  textColor?: string
+  /**
    * Whether to show the pointer/keyboard ripple effect.
    * Falls back to `VarletProvider`'s button defaults and global `ripple` setting.
    */
   ripple?: boolean
   /**
-   * Elevation shadow level (`0`–`24`). Defaults to level `1` when `variant="elevated"`.
+   * Elevation shadow level (`0`–`24`). Defaults to level `2` when `variant="elevated"` outside `<ButtonGroup>`.
    */
   elevation?: boolean | number
   /**
@@ -81,6 +105,10 @@ export interface ButtonProps extends Omit<BaseButtonProps, 'className' | 'color'
   ref?: Ref<HTMLButtonElement>
 }
 
+const RECT_DELAYS = ['1.75s', '1.5s', '1.25s', '1s', '0.75s', '0.5s', '0.25s', '0s'] as const
+const CUBE_DELAYS = ['0.2s', '0.4s', '0.6s', '0.8s'] as const
+const DISAPPEAR_DELAYS = ['-0.4s', '-0.2s', '0s'] as const
+
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   return (
     value !== null &&
@@ -89,16 +117,114 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   )
 }
 
-function ButtonSpinner(): ReactNode {
+function ButtonLoadingIndicator({ type }: { type: ButtonLoadingType }): ReactNode {
+  if (type === 'circle' || type === 'wave') {
+    return (
+      <Loading
+        type={type}
+        size="mini"
+        color="currentColor"
+        className="pointer-events-none gap-0"
+        data-loading-type={type}
+      />
+    )
+  }
+
+  if (type === 'rect') {
+    return (
+      <svg
+        width="26"
+        height="14"
+        viewBox="0 0 26 14"
+        fill="currentColor"
+        aria-hidden="true"
+        data-loading-type="rect"
+        className="shrink-0"
+      >
+        {RECT_DELAYS.map((delay, index) => (
+          <rect key={delay} x={index * 3.25} y="2" width="2.8" height="10" opacity="0.3">
+            <animate
+              attributeName="opacity"
+              values="0.3;1;0.3;1;0.3"
+              dur="2s"
+              begin={delay}
+              repeatCount="indefinite"
+            />
+          </rect>
+        ))}
+      </svg>
+    )
+  }
+
+  if (type === 'cube') {
+    return (
+      <svg
+        width="24"
+        height="14"
+        viewBox="0 0 24 14"
+        fill="currentColor"
+        aria-hidden="true"
+        data-loading-type="cube"
+        className="shrink-0"
+      >
+        {CUBE_DELAYS.map((delay, index) => {
+          const x = index * 6 + 0.5
+          return (
+            <g key={delay} transform={`translate(${x}, 5)`}>
+              <rect width="4" height="4">
+                <animateTransform
+                  attributeName="transform"
+                  type="rotate"
+                  values="0 4 4;90 4 4"
+                  dur="1.5s"
+                  begin={delay}
+                  repeatCount="indefinite"
+                />
+                <animateTransform
+                  attributeName="transform"
+                  type="scale"
+                  values="1;0.3"
+                  dur="1.5s"
+                  begin={delay}
+                  additive="sum"
+                  repeatCount="indefinite"
+                />
+                <animate
+                  attributeName="opacity"
+                  values="1;0"
+                  dur="1.5s"
+                  begin={delay}
+                  repeatCount="indefinite"
+                />
+              </rect>
+            </g>
+          )
+        })}
+      </svg>
+    )
+  }
+
   return (
     <svg
-      className="h-[1em] w-[1em] shrink-0 animate-[var-spin_0.75s_linear_infinite]"
-      viewBox="0 0 24 24"
-      fill="none"
+      width="24"
+      height="14"
+      viewBox="0 0 24 14"
+      fill="currentColor"
       aria-hidden="true"
+      data-loading-type="disappear"
+      className="shrink-0"
     >
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" strokeOpacity="0.25" />
-      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      {DISAPPEAR_DELAYS.map((delay, index) => (
+        <circle key={delay} cx={index * 8 + 4} cy="7" r="2.8" opacity="1">
+          <animate
+            attributeName="opacity"
+            values="1;0;1"
+            dur="1s"
+            begin={delay}
+            repeatCount="indefinite"
+          />
+        </circle>
+      ))}
     </svg>
   )
 }
@@ -110,12 +236,16 @@ export function Button({
   shape = 'pill',
   block = false,
   loading = false,
+  loadingType = 'circle',
   autoLoading = false,
+  background,
+  textColor,
   ripple,
   elevation,
   startIcon,
   endIcon,
   disabled = false,
+  style,
   className,
   onClick,
   children,
@@ -123,12 +253,15 @@ export function Button({
   ...rest
 }: ButtonProps): ReactNode {
   const { defaults, ripple: globalRipple } = useVarletContext()
+  const groupContext = useButtonGroupContext()
   const [internalLoading, setInternalLoading] = useState(false)
 
-  const resolvedVariant = variant ?? defaults.button?.variant ?? 'filled'
-  const resolvedColor = color ?? defaults.button?.color ?? 'default'
-  const resolvedSize = size ?? defaults.button?.size ?? 'normal'
+  const resolvedVariant = variant ?? groupContext?.variant ?? defaults.button?.variant ?? 'filled'
+  const resolvedColor = color ?? groupContext?.color ?? defaults.button?.color ?? 'default'
+  const resolvedSize = size ?? groupContext?.size ?? defaults.button?.size ?? 'normal'
   const resolvedRipple = ripple ?? defaults.button?.ripple ?? globalRipple
+  const resolvedBackground = background ?? groupContext?.background
+  const resolvedTextColor = textColor ?? groupContext?.textColor
 
   const isLoading = loading || internalLoading
   const isDisabled = disabled || isLoading
@@ -137,10 +270,21 @@ export function Button({
 
   const elevationClass =
     elevation !== undefined
-      ? formatElevation(elevation)
-      : resolvedVariant === 'elevated' && !isDisabled
-        ? formatElevation(true, 1)
-        : undefined
+      ? formatElevation(elevation, 2)
+      : groupContext !== null
+        ? undefined
+        : resolvedVariant === 'elevated' && !disabled
+          ? formatElevation(true, 2)
+          : undefined
+
+  const mergedStyle: CSSProperties | undefined =
+    (!disabled && (resolvedBackground || resolvedTextColor)) || style
+      ? {
+          ...style,
+          ...(!disabled && resolvedBackground ? { background: resolvedBackground } : undefined),
+          ...(!disabled && resolvedTextColor ? { color: resolvedTextColor } : undefined),
+        }
+      : undefined
 
   function setButtonRef(node: HTMLButtonElement | null): () => void {
     const cleanupRipple = rippleRef(node)
@@ -184,6 +328,7 @@ export function Button({
       disabled={isDisabled}
       data-loading={isLoading ? '' : undefined}
       aria-busy={isLoading || undefined}
+      style={mergedStyle}
       onClick={handleClick}
       className={cn(
         getButtonClasses({
@@ -193,14 +338,30 @@ export function Button({
           shape,
           block,
           loading: isLoading,
+          disabled,
         }),
         elevationClass,
         className,
       )}
     >
-      {isLoading ? <ButtonSpinner /> : startIcon}
-      {children}
-      {endIcon}
+      {isLoading && (
+        <span
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          aria-hidden="true"
+        >
+          <ButtonLoadingIndicator type={loadingType} />
+        </span>
+      )}
+      <span
+        className={cn(
+          'inline-flex items-center justify-center gap-[inherit]',
+          isLoading && 'opacity-0',
+        )}
+      >
+        {startIcon}
+        {children}
+        {endIcon}
+      </span>
     </BaseButton>
   )
 }

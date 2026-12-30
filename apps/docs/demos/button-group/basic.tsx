@@ -1,29 +1,19 @@
 import type { ReactNode } from 'react'
-import { Button, ButtonGroup, Space } from 'varlet-react'
+import { Button, ButtonGroup, Icon, Menu, Space } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
-  basic: '基础用法',
-  colors: '语义色彩',
-  variants: '视觉变体',
-  prev: '上一页',
-  current: '当前',
-  next: '下一页',
-  left: '左',
-  middle: '中',
-  right: '右',
+  themeColor: '按钮组主题色',
+  splitButton: '按钮拆分',
+  customColor: '自定义按钮组颜色',
+  button: '按钮',
 }
 
 const EN = {
-  basic: 'Basic Usage',
-  colors: 'Semantic Colors',
-  variants: 'Variants',
-  prev: 'Prev',
-  current: 'Now',
-  next: 'Next',
-  left: 'Left',
-  middle: 'Mid',
-  right: 'Right',
+  themeColor: 'Button Group Theme Color',
+  splitButton: 'Split Button',
+  customColor: 'Custom Button Group Color',
+  button: 'Button',
 }
 
 export default function ButtonGroupBasicDemo(): ReactNode {
@@ -32,49 +22,59 @@ export default function ButtonGroupBasicDemo(): ReactNode {
   return (
     <div className="flex flex-col gap-5">
       <section className="demo-section">
-        <h3 className="demo-title">{t.basic}</h3>
-        <ButtonGroup color="primary" elevation={2}>
-          <Button>{t.prev}</Button>
-          <Button>{t.current}</Button>
-          <Button>{t.next}</Button>
+        <h3 className="demo-title">{t.themeColor}</h3>
+        <Space size={[10, 10]}>
+          <ButtonGroup color="default" elevation={2}>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
+          </ButtonGroup>
+
+          <ButtonGroup color="primary" elevation={2}>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
+            <Button>{t.button}</Button>
+          </ButtonGroup>
+        </Space>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.splitButton}</h3>
+        <Menu.Root>
+          <ButtonGroup color="primary" elevation={2}>
+            <Button>{t.splitButton}</Button>
+            <Menu.Trigger
+              render={
+                <Button className="px-1.5" aria-label={t.splitButton}>
+                  <Icon name="menu-down" size={24} />
+                </Button>
+              }
+            />
+          </ButtonGroup>
+          <Menu.Portal>
+            <Menu.Positioner side="bottom" align="end" sideOffset={6}>
+              <Menu.Popup>
+                <Menu.Item>{t.splitButton} 1</Menu.Item>
+                <Menu.Item>{t.splitButton} 2</Menu.Item>
+                <Menu.Item>{t.splitButton} 3</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      </section>
+
+      <section className="demo-section">
+        <h3 className="demo-title">{t.customColor}</h3>
+        <ButtonGroup
+          color="primary"
+          elevation={2}
+          background="linear-gradient(to bottom right, #6750A4, #D0BCFF)"
+          textColor="#fff"
+        >
+          <Button>{t.button}</Button>
+          <Button>{t.button}</Button>
+          <Button>{t.button}</Button>
         </ButtonGroup>
-      </section>
-
-      <section className="demo-section">
-        <h3 className="demo-title">{t.colors}</h3>
-        <Space direction="column" size={12}>
-          <ButtonGroup color="info">
-            <Button>{t.left}</Button>
-            <Button>{t.middle}</Button>
-            <Button>{t.right}</Button>
-          </ButtonGroup>
-          <ButtonGroup color="success">
-            <Button>{t.left}</Button>
-            <Button>{t.middle}</Button>
-            <Button>{t.right}</Button>
-          </ButtonGroup>
-          <ButtonGroup color="danger">
-            <Button>{t.left}</Button>
-            <Button>{t.middle}</Button>
-            <Button>{t.right}</Button>
-          </ButtonGroup>
-        </Space>
-      </section>
-
-      <section className="demo-section">
-        <h3 className="demo-title">{t.variants}</h3>
-        <Space direction="column" size={12}>
-          <ButtonGroup variant="tonal" color="primary">
-            <Button>{t.left}</Button>
-            <Button>{t.middle}</Button>
-            <Button>{t.right}</Button>
-          </ButtonGroup>
-          <ButtonGroup variant="outlined" color="primary">
-            <Button>{t.left}</Button>
-            <Button>{t.middle}</Button>
-            <Button>{t.right}</Button>
-          </ButtonGroup>
-        </Space>
       </section>
     </div>
   )

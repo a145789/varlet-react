@@ -1,6 +1,5 @@
-import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Icon, Snackbar, Space } from 'varlet-react'
+import { Button, Icon, Space, snackbar } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
@@ -14,7 +13,6 @@ const ZH = {
   autoLoading: '自动加载',
   clickSuccess: '点击成功',
   touchstartSuccess: '触摸成功',
-  asyncDone: '异步操作成功',
 }
 
 const EN = {
@@ -28,25 +26,14 @@ const EN = {
   autoLoading: 'Auto Loading',
   clickSuccess: 'Click Success',
   touchstartSuccess: 'Touchstart Success',
-  asyncDone: 'Async action succeeded',
 }
 
 export default function ButtonIconsDemo(): ReactNode {
   const t = useDemoLocale(ZH, EN)
-  const [message, setMessage] = useState('')
-  const [open, setOpen] = useState(false)
-
-  function showToast(text: string): void {
-    setMessage(text)
-    setOpen(true)
-  }
 
   function handleAutoLoadingClick(): Promise<void> {
     return new Promise((resolve) => {
-      window.setTimeout(() => {
-        showToast(t.asyncDone)
-        resolve()
-      }, 1500)
+      window.setTimeout(resolve, 2000)
     })
   }
 
@@ -70,10 +57,10 @@ export default function ButtonIconsDemo(): ReactNode {
       <section className="demo-section">
         <h3 className="demo-title">{t.eventsTitle}</h3>
         <Space size={[10, 10]}>
-          <Button color="success" onClick={() => showToast(t.clickSuccess)}>
+          <Button color="success" onClick={() => snackbar.success(t.clickSuccess)}>
             {t.click}
           </Button>
-          <Button color="success" onTouchStart={() => showToast(t.touchstartSuccess)}>
+          <Button color="success" onTouchStart={() => snackbar.success(t.touchstartSuccess)}>
             {t.touchstart}
           </Button>
           <Button color="success" autoLoading onClick={handleAutoLoadingClick}>
@@ -81,8 +68,6 @@ export default function ButtonIconsDemo(): ReactNode {
           </Button>
         </Space>
       </section>
-
-      <Snackbar open={open} onOpenChange={setOpen} type="success" content={message} />
     </div>
   )
 }

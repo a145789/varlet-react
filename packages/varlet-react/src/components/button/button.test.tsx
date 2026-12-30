@@ -2,20 +2,16 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { VarletProvider } from '../../provider/varlet-provider'
+import { ButtonGroup } from '../button-group'
 import { Button } from './index'
 
 describe('Button', () => {
-  it('renders with default MD3 filled variant classes', () => {
+  it('renders with default MD3 filled variant classes matching Vue Varlet', () => {
     render(<Button>Submit</Button>)
     const button = screen.getByRole('button', { name: 'Submit' })
 
     expect(button).toBeInTheDocument()
-    expect(button).toHaveClass(
-      'bg-surface-container-high',
-      'text-on-surface',
-      'h-9',
-      'rounded-full',
-    )
+    expect(button).toHaveClass('bg-surface-container-high', 'text-primary', 'h-9', 'rounded-full')
   })
 
   it('supports orthogonal variant, color, size, shape, and block props', () => {
@@ -49,17 +45,18 @@ describe('Button', () => {
     expect(button).toHaveClass('bg-transparent', 'text-info')
 
     rerender(
+      <Button variant="elevated" color="default">
+        Default Elevated
+      </Button>,
+    )
+    expect(button).toHaveClass('bg-surface-container-low', 'text-primary', 'var-elevation-2')
+
+    rerender(
       <Button variant="elevated" color="warning" shape="fab">
         Fab
       </Button>,
     )
-    expect(button).toHaveClass(
-      'bg-surface-container-low',
-      'text-warning',
-      'var-elevation-1',
-      'w-14',
-      'h-14',
-    )
+    expect(button).toHaveClass('bg-warning', 'text-on-warning', 'var-elevation-2', 'w-14', 'h-14')
 
     rerender(
       <Button shape="round" size="normal">
@@ -69,10 +66,30 @@ describe('Button', () => {
     expect(button).toHaveClass('w-9', 'h-9', 'rounded-full', 'p-0')
   })
 
-  it('renders loading spinner and disables button when loading is true', () => {
-    const onClick = vi.fn()
+  it('renders colored elevated buttons across semantic palette with elevation 2', () => {
+    const colors = ['primary', 'info', 'success', 'warning', 'danger'] as const
     render(
-      <Button loading onClick={onClick}>
+      <>
+        {colors.map((color) => (
+          <Button key={color} variant="elevated" color={color}>
+            {color}
+          </Button>
+        ))}
+      </>,
+    )
+
+    for (const color of colors) {
+      const btn = screen.getByRole('button', { name: color })
+      expect(btn).toHaveClass(`bg-${color}`, `text-on-${color}`, 'var-elevation-2')
+    }
+  })
+
+  it('renders loading indicator for all 5 loadingType variants while preserving color', () => {
+    const onClick = vi.fn()
+    const types = ['circle', 'wave', 'cube', 'rect', 'disappear'] as const
+
+    const { rerender } = render(
+      <Button loading loadingType="circle" color="primary" onClick={onClick}>
         Saving
       </Button>,
     )
@@ -81,10 +98,58 @@ describe('Button', () => {
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('data-loading', '')
     expect(button).toHaveAttribute('aria-busy', 'true')
-    expect(button.querySelector('svg')).toBeInTheDocument()
+    expect(button).toHaveClass('bg-primary', 'text-on-primary')
+    expect(button).not.toHaveClass('bg-disabled')
 
     fireEvent.click(button)
     expect(onClick).not.toHaveBeenCalled()
+
+    for (const type of types) {
+      rerender(
+        <Button loading loadingType={type} color="primary">
+          Saving
+        </Button>,
+      )
+      expect(button.querySelector(`[data-loading-type="${type}"]`)).toBeInTheDocument()
+    }
+  })
+
+  it('supports custom background (solid and gradient) and textColor props', () => {
+    const { rerender } = render(
+      <Button background="#66bb6a" textColor="#ffffff">
+        Solid
+      </Button>,
+    )
+    const button = screen.getByRole('button', { name: 'Solid' })
+    expect(button.style.backgroundColor || button.style.background).toBe('#66bb6a')
+    expect(button.style.color).toBe('#ffffff')
+
+    const gradient = 'linear-gradient(to bottom right, #6750A4, #D0BCFF)'
+    rerender(
+      <Button background={gradient} textColor="#fff">
+        Gradient
+      </Button>,
+    )
+    expect(button.style.background).toContain('linear-gradient')
+    expect(button.style.color).toBe('#fff')
+  })
+
+  it('inherits defaults from ButtonGroup context while letting explicit props win', () => {
+    render(
+      <ButtonGroup variant="tonal" color="primary" size="large">
+        <Button>Inherited</Button>
+        <Button color="danger" size="small">
+          Overridden
+        </Button>
+      </ButtonGroup>,
+    )
+
+    const inherited = screen.getByRole('button', { name: 'Inherited' })
+    expect(inherited).toHaveClass('bg-primary-container', 'text-on-primary-container', 'h-11')
+
+    const overridden = screen.getByRole('button', { name: 'Overridden' })
+    expect(overridden).toHaveClass('bg-danger-container', 'text-on-danger-container', 'h-7')
+    expect(overridden).not.toHaveClass('bg-primary-container')
   })
 
   it('supports autoLoading when onClick returns a Promise', async () => {
@@ -107,7 +172,7 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('data-loading', '')
-    expect(button.querySelector('svg')).toBeInTheDocument()
+    expect(button.querySelector('[data-loading-type="circle"]')).toBeInTheDocument()
 
     await act(async () => {
       resolveTask()
@@ -120,13 +185,14 @@ describe('Button', () => {
   it('respects disabled state', () => {
     const onClick = vi.fn()
     render(
-      <Button disabled onClick={onClick}>
+      <Button disabled color="primary" onClick={onClick}>
         Disabled
       </Button>,
     )
     const button = screen.getByRole('button', { name: 'Disabled' })
 
     expect(button).toBeDisabled()
+    expect(button).toHaveClass('bg-disabled', 'text-text-disabled')
     fireEvent.click(button)
     expect(onClick).not.toHaveBeenCalled()
   })

@@ -1,17 +1,17 @@
 # Switch 开关
 
-基于 `@base-ui/react/switch` 封装的 Material Design 3 开关组件，用于在两种互斥状态间快速切换。
+基于 `@base-ui/react/switch` 封装的开关组件。默认采用与 Vue Varlet 一致的 `classic` 细轨凸起滑块风格，同时支持 `md3` 完整胶囊风格，内置按压涟漪与内联 SVG 加载指示器。
 
-## 基础用法
+## 基础用法与异步变更
 
-支持受控（`checked` / `onCheckedChange`）与非受控（`defaultChecked`）两种模式：
+支持受控（`checked` / `onCheckedChange`）、非受控（`defaultChecked`）与 `beforeChange` 同步/异步切换拦截：
 
 ```tsx file="../../../demos/switch/basic.tsx"
 ```
 
-## 语义色彩
+## 语义色彩与自定义颜色
 
-支持 `primary`、`info`、`success`、`warning`、`danger` 五种语义颜色：
+支持 `primary`、`info`、`success`、`warning`、`danger` 五种语义颜色，也可通过 `activeColor` / `inactiveColor` 指定任意 CSS 颜色：
 
 ```tsx file="../../../demos/switch/colors.tsx"
 ```
@@ -23,11 +23,18 @@
 ```tsx file="../../../demos/switch/sizes.tsx"
 ```
 
-## 加载、禁用与只读
+## 加载、禁用、只读与校验
 
-内置内联 SVG 加载指示器，支持 `loading`、`disabled` 与 `readOnly` 状态：
+内置内联 SVG 加载指示器，支持 `loading`、`disabled`、`readOnly`、`errorMessage` 以及结合 `Form` / `Field` 的规则函数与 Standard Schema 校验：
 
 ```tsx file="../../../demos/switch/states.tsx"
+```
+
+## 风格变体
+
+默认使用 `variant="classic"`，可切换至 `variant="md3"` 渲染标准 Material Design 3 胶囊开关：
+
+```tsx file="../../../demos/switch/variants.tsx"
 ```
 
 ## API
@@ -39,10 +46,15 @@
 | `checked` | 受控选中状态 | `boolean` | - |
 | `defaultChecked` | 非受控初始选中状态 | `boolean` | `false` |
 | `onCheckedChange` | 选中状态变化回调 | `(checked: boolean) => void` | - |
+| `variant` | 开关风格变体 | `'classic' \| 'md3'` | `'classic'` |
 | `color` | 语义颜色 | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
 | `size` | 开关尺寸 | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `activeColor` | 开启状态自定义颜色 | `string` | - |
+| `inactiveColor` | 关闭状态自定义颜色 | `string` | - |
+| `errorMessage` | 校验错误提示（触发危险色） | `ReactNode` | - |
+| `beforeChange` | 切换前同步/异步拦截钩子 | `(nextChecked: boolean) => boolean \| void \| Promise<boolean \| void>` | - |
 | `loading` | 是否显示加载状态 | `boolean` | `false` |
 | `disabled` | 是否禁用 | `boolean` | `false` |
 | `readOnly` | 是否只读 | `boolean` | `false` |
-| `classNames` | 插槽自定义类名 | `{ root?, thumb? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLElement>` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, track?, ripple?, thumb? }` | - |
+| `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |

@@ -18,14 +18,14 @@ const ZH = {
 const EN = {
   title: 'Semantic Colors',
   customColor: 'Custom Color',
-  default: 'Default',
-  primary: 'Primary',
-  info: 'Info',
-  success: 'Success',
-  warning: 'Warning',
-  danger: 'Danger',
-  bgText: 'Background/Text',
-  gradient: 'Linear Gradient',
+  default: 'Default Button',
+  primary: 'Primary Button',
+  info: 'Info Button',
+  success: 'Success Button',
+  warning: 'Warning Button',
+  danger: 'Danger Button',
+  bgText: 'Background/Text Color',
+  gradient: 'LinearGradient Color',
 }
 
 export default function ButtonColorsDemo(): ReactNode {
@@ -48,13 +48,10 @@ export default function ButtonColorsDemo(): ReactNode {
       <section className="demo-section">
         <h3 className="demo-title">{t.customColor}</h3>
         <Space size={[10, 10]}>
-          <Button style={{ backgroundColor: '#66bb6a', color: '#fff' }}>{t.bgText}</Button>
-          <Button
-            style={{
-              background: 'linear-gradient(to bottom right, #6750A4, #D0BCFF)',
-              color: '#fff',
-            }}
-          >
+          <Button background="#66bb6a" textColor="#fff">
+            {t.bgText}
+          </Button>
+          <Button background="linear-gradient(to bottom right, #6750A4, #D0BCFF)" textColor="#fff">
             {t.gradient}
           </Button>
         </Space>

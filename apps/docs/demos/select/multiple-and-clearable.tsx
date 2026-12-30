@@ -4,87 +4,91 @@ import { Select } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 export default function SelectMultipleAndClearableDemo(): ReactNode {
-  const [tags, setTags] = useState<string[]>(['ui', 'md3'])
-  const [role, setRole] = useState<string>('frontend')
+  const [role, setRole] = useState<string>('eat')
+  const [multi, setMulti] = useState<string[]>(['eat', 'sleep'])
+  const [chipMulti, setChipMulti] = useState<string[]>(['eat', 'coding'])
   const t = useDemoLocale(
     {
-      title: '多选与可清除',
-      tags: '标签',
-      tagsPlaceholder: '选择一个或多个标签',
-      ui: 'UI 组件库',
-      md3: 'Material 3',
-      a11y: '无障碍',
-      ts: 'TypeScript',
+      title: '可清除、多选与纸片多选',
+      clearable: '单选可清除（clearable）',
+      multiple: '多选（左侧复选框）',
+      chipMultiple: '纸片多选（chip multiple）',
+      placeholder: '请选择',
+      eat: '吃饭',
+      sleep: '睡觉',
+      play: '玩耍',
+      coding: '写代码',
       legacy: '旧版（禁用）',
-      role: '角色',
-      rolePlaceholder: '选择你的角色',
-      frontend: '前端工程师',
-      design: '设计工程师',
-      fullstack: '全栈工程师',
-      tagsLabel: '已选标签',
-      roleLabel: '角色',
+      selected: '已选值',
       none: '（无）',
     },
     {
-      title: 'Multiple & Clearable',
-      tags: 'Tags',
-      tagsPlaceholder: 'Select one or more tags',
-      ui: 'UI Library',
-      md3: 'Material 3',
-      a11y: 'Accessible',
-      ts: 'TypeScript',
+      title: 'Clearable, Multiple & Chip Multiple',
+      clearable: 'Clearable Single Select',
+      multiple: 'Multiple (Left Checkboxes)',
+      chipMultiple: 'Chip Multiple (chip multiple)',
+      placeholder: 'Please select',
+      eat: 'Eat',
+      sleep: 'Sleep',
+      play: 'Play',
+      coding: 'Coding',
       legacy: 'Legacy (disabled)',
-      role: 'Role',
-      rolePlaceholder: 'Pick your role',
-      frontend: 'Frontend Engineer',
-      design: 'Design Engineer',
-      fullstack: 'Full-Stack Engineer',
-      tagsLabel: 'Tags',
-      roleLabel: 'Role',
+      selected: 'Selected',
       none: '(none)',
     },
   )
 
+  const options = [
+    { label: t.eat, value: 'eat' },
+    { label: t.sleep, value: 'sleep' },
+    { label: t.play, value: 'play' },
+    { label: t.coding, value: 'coding' },
+    { label: t.legacy, value: 'legacy', disabled: true },
+  ]
+
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.title}</h3>
-      <div className="flex flex-col gap-4">
-        <Select
-          variant="outlined"
-          multiple
-          clearable
-          label={t.tags}
-          placeholder={t.tagsPlaceholder}
-          options={[
-            { label: t.ui, value: 'ui' },
-            { label: t.md3, value: 'md3' },
-            { label: t.a11y, value: 'a11y' },
-            { label: t.ts, value: 'ts' },
-            { label: t.legacy, value: 'legacy', disabled: true },
-          ]}
-          value={tags}
-          onValueChange={(next) => {
-            if (Array.isArray(next)) setTags(next)
-          }}
-        />
+      <div className="flex flex-col gap-5">
         <Select
           variant="outlined"
           clearable
-          label={t.role}
-          placeholder={t.rolePlaceholder}
-          options={[
-            { label: t.frontend, value: 'frontend' },
-            { label: t.design, value: 'design' },
-            { label: t.fullstack, value: 'fullstack' },
-          ]}
+          label={t.clearable}
+          placeholder={t.placeholder}
+          options={options}
           value={role}
           onValueChange={(next) => {
             if (typeof next === 'string') setRole(next)
           }}
         />
+        <Select
+          variant="outlined"
+          multiple
+          clearable
+          label={t.multiple}
+          placeholder={t.placeholder}
+          options={options}
+          value={multi}
+          onValueChange={(next) => {
+            if (Array.isArray(next)) setMulti(next)
+          }}
+        />
+        <Select
+          variant="outlined"
+          multiple
+          chip
+          clearable
+          label={t.chipMultiple}
+          placeholder={t.placeholder}
+          options={options}
+          value={chipMulti}
+          onValueChange={(next) => {
+            if (Array.isArray(next)) setChipMulti(next)
+          }}
+        />
       </div>
       <p className="demo-status">
-        {t.tagsLabel}: [{tags.join(', ')}] | {t.roleLabel}: {role || t.none}
+        {t.selected}: {role || t.none} | [{chipMulti.join(', ')}]
       </p>
     </section>
   )

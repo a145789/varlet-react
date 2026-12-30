@@ -1,24 +1,24 @@
 # Button 按钮
 
-按钮用于触发即时操作，基于 `@base-ui/react/button` 封装，遵循 Material Design 3 按钮层级与 6 色语义规范。
+按钮用于触发即时操作，基于 `@base-ui/react/button` 封装，遵循 Material Design 3 按钮层级与 6 色语义规范，与 Vue Varlet 视觉与交互保持高度一致。
 
 ## 按钮变体
 
-提供 `filled`、`tonal`、`outlined`、`text`、`elevated` 五种 MD3 视觉变体：
+提供 `elevated`、`filled`、`tonal`、`outlined`、`text` 五种 MD3 视觉变体及禁用状态：
 
 ```tsx file="../../../demos/button/variants.tsx"
 ```
 
-## 语义色彩
+## 语义色彩与自定义颜色
 
-支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义颜色：
+支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义颜色，也支持通过 `background` 与 `textColor` 传入纯色或渐变色：
 
 ```tsx file="../../../demos/button/colors.tsx"
 ```
 
 ## 按钮尺寸
 
-支持 `mini`、`small`、`normal`、`large` 四种尺寸：
+支持 `normal`、`small`、`mini`、`large` 四种尺寸：
 
 ```tsx file="../../../demos/button/sizes.tsx"
 ```
@@ -30,16 +30,16 @@
 ```tsx file="../../../demos/button/shapes.tsx"
 ```
 
-## 加载与自动加载
+## 加载状态
 
-传入 `loading` 手动显示加载状态；开启 `autoLoading` 后，当 `onClick` 返回 Promise 时按钮会自动进入加载状态并防止重复点击：
+传入 `loading` 手动显示加载状态，支持 `circle`、`rect`、`disappear`、`cube`、`wave` 五种 `loadingType` 指示器并保持按钮原有语义色：
 
 ```tsx file="../../../demos/button/loading.tsx"
 ```
 
-## 图标插槽
+## 图标插槽与注册事件
 
-通过 `startIcon` 与 `endIcon` 传入任意 `ReactNode`：
+通过 `startIcon` 与 `endIcon` 传入任意 `ReactNode`；开启 `autoLoading` 后，当 `onClick` 返回 Promise 时按钮会自动进入加载状态并防止重复点击：
 
 ```tsx file="../../../demos/button/icons.tsx"
 ```
@@ -50,15 +50,18 @@
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `variant` | 按钮变体 | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | `'filled'` |
-| `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
-| `size` | 按钮尺寸 | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
+| `variant` | 按钮变体（未传时继承 `ButtonGroup` 或 `VarletProvider`） | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | `'filled'` |
+| `color` | 语义颜色（未传时继承 `ButtonGroup` 或 `VarletProvider`） | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
+| `size` | 按钮尺寸（未传时继承 `ButtonGroup` 或 `VarletProvider`） | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
 | `shape` | 按钮形状 | `'pill' \| 'round' \| 'fab'` | `'pill'` |
 | `block` | 是否为块级按钮 | `boolean` | `false` |
 | `loading` | 是否显示加载状态 | `boolean` | `false` |
+| `loadingType` | 加载指示器类型 | `'circle' \| 'wave' \| 'cube' \| 'rect' \| 'disappear'` | `'circle'` |
 | `autoLoading` | 当 `onClick` 返回 Promise 时自动开启加载 | `boolean` | `false` |
+| `background` | 自定义背景色或渐变色（CSS `background`） | `string` | - |
+| `textColor` | 自定义文字与图标颜色 | `string` | - |
 | `ripple` | 是否启用水波纹效果 | `boolean` | 继承 `VarletProvider` |
-| `elevation` | 阴影层级（`0`–`24`），`elevated` 默认为 `1` | `boolean \| number` | - |
+| `elevation` | 阴影层级（`0`–`24`），`elevated` 在组外默认为 `2` | `boolean \| number` | - |
 | `startIcon` | 前置图标插槽 | `ReactNode` | - |
 | `endIcon` | 后置图标插槽 | `ReactNode` | - |
 | `render` | Base UI 多态渲染属性 | `ReactElement \| ((props) => ReactElement)` | - |

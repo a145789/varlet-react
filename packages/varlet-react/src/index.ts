@@ -44,7 +44,7 @@ export { Icon } from './components/icon'
 export type { IconProps } from './components/icon'
 
 export { Button } from './components/button'
-export type { ButtonProps, ButtonShape } from './components/button'
+export type { ButtonLoadingType, ButtonProps, ButtonShape } from './components/button'
 
 export { Dialog, DialogHost, dialog } from './components/dialog'
 export type {
@@ -83,7 +83,13 @@ export type {
 } from './components/snackbar'
 
 export { Switch } from './components/switch'
-export type { SwitchClassNames, SwitchColor, SwitchProps, SwitchSize } from './components/switch'
+export type {
+  SwitchClassNames,
+  SwitchColor,
+  SwitchProps,
+  SwitchSize,
+  SwitchVariant,
+} from './components/switch'
 
 export { Checkbox, CheckboxGroup } from './components/checkbox'
 export type {

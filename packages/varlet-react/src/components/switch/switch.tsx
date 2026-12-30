@@ -1,16 +1,27 @@
 import { Switch as BaseSwitch } from '@base-ui/react/switch'
-import type { ReactNode, Ref } from 'react'
+import { useState } from 'react'
+import type { CSSProperties, ReactNode, Ref } from 'react'
+import { useControllableState } from '../../hooks/use-controllable-state'
+import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { getSwitchStyles } from './switch.styles'
-import type { SwitchColor, SwitchSize } from './switch.styles'
+import type { SwitchColor, SwitchSize, SwitchVariant } from './switch.styles'
 
-export type { SwitchColor, SwitchSize }
+export type { SwitchColor, SwitchSize, SwitchVariant }
 
 export interface SwitchClassNames {
   /**
-   * Custom class name for the switch track root element.
+   * Custom class name for the switch interactive button root element.
    */
   root?: string
+  /**
+   * Custom class name for the switch track background element.
+   */
+  track?: string
+  /**
+   * Custom class name for the circular ripple halo element around the handle.
+   */
+  ripple?: string
   /**
    * Custom class name for the movable switch thumb element.
    */
@@ -32,6 +43,12 @@ export interface SwitchProps {
    */
   onCheckedChange?: (checked: boolean) => void
   /**
+   * Visual silhouette variant. `'classic'` matches Vue Varlet's default thin track with raised thumb;
+   * `'md3'` renders the full Material Design 3 capsule switch.
+   * @default 'classic'
+   */
+  variant?: SwitchVariant
+  /**
    * Semantic accent color when checked.
    * @default 'primary'
    */
@@ -41,6 +58,23 @@ export interface SwitchProps {
    * @default 'normal'
    */
   size?: SwitchSize
+  /**
+   * Custom CSS color applied when checked (overrides `color` unless `errorMessage` is set).
+   */
+  activeColor?: string
+  /**
+   * Custom CSS color applied when unchecked (overrides default off color unless `errorMessage` is set).
+   */
+  inactiveColor?: string
+  /**
+   * Validation error message displayed below the switch with danger track and thumb styling.
+   */
+  errorMessage?: ReactNode
+  /**
+   * Sync or async guard invoked before committing a toggle.
+   * Return `false` (or a promise resolving to `false`) to cancel the change.
+   */
+  beforeChange?: (nextChecked: boolean) => boolean | void | Promise<boolean | void>
   /**
    * Displays an inline SVG spinner inside the thumb and prevents toggling.
    * @default false
@@ -82,7 +116,7 @@ export interface SwitchProps {
    */
   'aria-labelledby'?: string
   /**
-   * Custom class name applied to the switch root track.
+   * Custom class name applied to the switch root button.
    */
   className?: string
   /**
@@ -98,7 +132,7 @@ export interface SwitchProps {
 function SwitchSpinner(): ReactNode {
   return (
     <svg
-      className="h-[70%] w-[70%] shrink-0 animate-[var-spin_0.75s_linear_infinite]"
+      className="h-[75%] w-[75%] shrink-0 animate-[var-spin_0.75s_linear_infinite]"
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
@@ -113,8 +147,13 @@ export function Switch({
   checked,
   defaultChecked = false,
   onCheckedChange,
+  variant = 'classic',
   color = 'primary',
   size = 'normal',
+  activeColor,
+  inactiveColor,
+  errorMessage,
+  beforeChange,
   loading = false,
   disabled = false,
   readOnly = false,
@@ -128,18 +167,104 @@ export function Switch({
   classNames,
   ref,
 }: SwitchProps): ReactNode {
-  const isDisabled = disabled || loading
-  const styles = getSwitchStyles({ color, size, loading })
+  const [isChecked, setIsChecked] = useControllableState<boolean>({
+    value: checked,
+    defaultValue: defaultChecked,
+    onChange: onCheckedChange,
+  })
+  const [pending, setPending] = useState(false)
 
-  return (
+  const hasError =
+    errorMessage !== undefined &&
+    errorMessage !== null &&
+    errorMessage !== false &&
+    errorMessage !== ''
+  const isLoading = loading || pending
+  const isDisabled = disabled || isLoading
+  const rippleColor = hasError ? 'var(--color-danger)' : isChecked ? activeColor : inactiveColor
+  const rippleRef = useRipple({
+    disabled: isDisabled || readOnly,
+    color: rippleColor,
+  })
+
+  const styles = getSwitchStyles({
+    variant,
+    color,
+    size,
+    loading: isLoading,
+    error: hasError,
+  })
+
+  const checkedAttr = isChecked ? '' : undefined
+  const uncheckedAttr = isChecked ? undefined : ''
+
+  let trackStyle: CSSProperties | undefined
+  let thumbStyle: CSSProperties | undefined
+  let rippleStyle: CSSProperties | undefined
+
+  if (!hasError) {
+    if (isChecked && activeColor) {
+      trackStyle = { backgroundColor: activeColor, borderColor: 'transparent' }
+      rippleStyle = { color: activeColor }
+      thumbStyle =
+        variant === 'classic'
+          ? { backgroundColor: activeColor, borderColor: 'transparent' }
+          : { color: activeColor }
+    } else if (!isChecked && inactiveColor) {
+      trackStyle =
+        variant === 'classic'
+          ? { backgroundColor: inactiveColor, borderColor: 'transparent' }
+          : { borderColor: inactiveColor }
+      rippleStyle = { color: inactiveColor }
+      thumbStyle =
+        variant === 'classic'
+          ? { backgroundColor: inactiveColor, borderColor: 'transparent' }
+          : { backgroundColor: inactiveColor }
+    }
+  }
+
+  function handleCheckedChange(nextChecked: boolean): void {
+    if (readOnly || isDisabled) {
+      return
+    }
+    if (!beforeChange) {
+      setIsChecked(nextChecked)
+      return
+    }
+
+    const result = beforeChange(nextChecked)
+    if (result === false) {
+      return
+    }
+
+    if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
+      setPending(true)
+      Promise.resolve(result)
+        .then((resolved) => {
+          if (resolved !== false) {
+            setIsChecked(nextChecked)
+          }
+        })
+        .catch(() => {
+          // Keep current state when beforeChange rejects.
+        })
+        .finally(() => {
+          setPending(false)
+        })
+      return
+    }
+
+    setIsChecked(nextChecked)
+  }
+
+  const switchControl = (
     <BaseSwitch.Root
       ref={ref as Ref<HTMLElement>}
       nativeButton
       render={<button type="button" />}
       id={id}
-      checked={checked}
-      defaultChecked={defaultChecked}
-      onCheckedChange={onCheckedChange ? (nextChecked) => onCheckedChange(nextChecked) : undefined}
+      checked={isChecked}
+      onCheckedChange={handleCheckedChange}
       disabled={isDisabled}
       readOnly={readOnly}
       required={required}
@@ -147,13 +272,50 @@ export function Switch({
       value={value}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
-      aria-busy={loading || undefined}
-      data-loading={loading ? '' : undefined}
+      aria-busy={isLoading || undefined}
+      aria-invalid={hasError || undefined}
+      data-loading={isLoading ? '' : undefined}
+      data-variant={variant}
+      data-invalid={hasError ? '' : undefined}
       className={cn(styles.root, classNames?.root, className)}
     >
-      <BaseSwitch.Thumb className={cn(styles.thumb, classNames?.thumb)}>
-        {loading && <SwitchSpinner />}
-      </BaseSwitch.Thumb>
+      <span
+        aria-hidden="true"
+        data-checked={checkedAttr}
+        data-unchecked={uncheckedAttr}
+        data-invalid={hasError ? '' : undefined}
+        style={trackStyle}
+        className={cn(styles.track, classNames?.track)}
+      />
+      <span
+        ref={rippleRef}
+        data-checked={checkedAttr}
+        data-unchecked={uncheckedAttr}
+        data-invalid={hasError ? '' : undefined}
+        style={rippleStyle}
+        className={cn(styles.ripple, classNames?.ripple)}
+      >
+        <BaseSwitch.Thumb
+          data-invalid={hasError ? '' : undefined}
+          style={thumbStyle}
+          className={cn(styles.thumb, classNames?.thumb)}
+        >
+          {isLoading && <SwitchSpinner />}
+        </BaseSwitch.Thumb>
+      </span>
     </BaseSwitch.Root>
+  )
+
+  if (!hasError) {
+    return switchControl
+  }
+
+  return (
+    <div className={styles.field}>
+      {switchControl}
+      <span role="alert" className={styles.errorMessage}>
+        {errorMessage}
+      </span>
+    </div>
   )
 }

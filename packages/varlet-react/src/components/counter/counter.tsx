@@ -1,6 +1,10 @@
 import { NumberField as BaseNumberField } from '@base-ui/react/number-field'
-import type { ReactNode, Ref } from 'react'
+import { useState } from 'react'
+import type { CSSProperties, ReactNode, Ref } from 'react'
+import { useControllableState } from '../../hooks/use-controllable-state'
+import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
+import { toSizeUnit } from '../../utils/style'
 import { getCounterStyles } from './counter.styles'
 import type { CounterColor, CounterSize } from './counter.styles'
 
@@ -11,6 +15,10 @@ export interface CounterClassNames {
    * Custom class name for the counter root element.
    */
   root?: string
+  /**
+   * Custom class name for the unified pill container.
+   */
+  pill?: string
   /**
    * Custom class name for the decrement button.
    */
@@ -23,6 +31,10 @@ export interface CounterClassNames {
    * Custom class name for the increment button.
    */
   increment?: string
+  /**
+   * Custom class name for the validation error message element.
+   */
+  message?: string
 }
 
 export interface CounterProps {
@@ -52,15 +64,40 @@ export interface CounterProps {
    */
   step?: number
   /**
-   * Semantic accent color for the circular stepper buttons.
+   * Number of fixed decimal places displayed and rounded to.
+   */
+  decimalLength?: number
+  /**
+   * Semantic accent color for the unified pill counter.
    * @default 'primary'
    */
   color?: CounterColor
   /**
-   * Button and input size preset.
+   * Pill, button, and input size preset.
    * @default 'normal'
    */
   size?: CounterSize
+  /**
+   * Custom width and height for the circular decrement and increment buttons (e.g. `36` or `'36px'`).
+   */
+  buttonSize?: number | string
+  /**
+   * Custom width for the centered numeric input (e.g. `50` or `'50px'`).
+   */
+  inputWidth?: number | string
+  /**
+   * Custom font size for the centered numeric input (e.g. `18` or `'18px'`).
+   */
+  inputTextSize?: number | string
+  /**
+   * Validation error message rendered below the pill with danger styling.
+   */
+  errorMessage?: ReactNode
+  /**
+   * Sync or async guard invoked before committing a numeric change.
+   * Return `false` (or a promise resolving to `false`) to cancel the change.
+   */
+  beforeChange?: (nextValue: number) => boolean | void | Promise<boolean | void>
   /**
    * Whether the entire counter ignores user interaction.
    * @default false
@@ -110,18 +147,26 @@ export interface CounterProps {
 
 function MinusIcon({ className }: { className: string }): ReactNode {
   return (
-    <svg className={className} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M3.5 8h9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   )
 }
 
 function PlusIcon({ className }: { className: string }): ReactNode {
   return (
-    <svg className={className} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M8 3.5v9M3.5 8h9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   )
+}
+
+function roundToDecimal(val: number, decimalLength: number | undefined): number {
+  if (decimalLength === undefined || !Number.isFinite(decimalLength) || decimalLength < 0) {
+    return val
+  }
+  const digits = Math.floor(decimalLength)
+  return Number(val.toFixed(digits))
 }
 
 export function Counter({
@@ -131,8 +176,14 @@ export function Counter({
   min,
   max,
   step = 1,
+  decimalLength,
   color = 'primary',
   size = 'normal',
+  buttonSize,
+  inputWidth,
+  inputTextSize,
+  errorMessage,
+  beforeChange,
   disabled = false,
   readOnly = false,
   disableDecrement = false,
@@ -144,43 +195,140 @@ export function Counter({
   classNames,
   ref,
 }: CounterProps): ReactNode {
-  const styles = getCounterStyles({ color, size })
+  const [currentValue, setCurrentValue] = useControllableState<number | null>({
+    value,
+    defaultValue: defaultValue ?? null,
+    onChange: onValueChange,
+  })
+  const [pending, setPending] = useState(false)
+
+  const hasError =
+    errorMessage !== undefined &&
+    errorMessage !== null &&
+    errorMessage !== false &&
+    errorMessage !== ''
+  const isDisabled = disabled || pending
+  const styles = getCounterStyles({ color, size, error: hasError })
+
+  const atMin = min !== undefined && currentValue !== null && currentValue <= min
+  const atMax = max !== undefined && currentValue !== null && currentValue >= max
+  const decDisabled = isDisabled || disableDecrement || atMin
+  const incDisabled = isDisabled || disableIncrement || atMax
+
+  const decRippleRef = useRipple({ disabled: decDisabled || readOnly })
+  const incRippleRef = useRipple({ disabled: incDisabled || readOnly })
+
+  const resolvedButtonSize = toSizeUnit(buttonSize)
+  const resolvedInputWidth = toSizeUnit(inputWidth)
+  const resolvedInputTextSize = toSizeUnit(inputTextSize)
+
+  const buttonStyle: CSSProperties | undefined = resolvedButtonSize
+    ? { width: resolvedButtonSize, height: resolvedButtonSize }
+    : undefined
+  const inputStyle: CSSProperties | undefined =
+    resolvedInputWidth || resolvedInputTextSize
+      ? {
+          width: resolvedInputWidth,
+          fontSize: resolvedInputTextSize,
+        }
+      : undefined
+
+  const numberFormat: Intl.NumberFormatOptions | undefined =
+    decimalLength !== undefined && Number.isFinite(decimalLength) && decimalLength >= 0
+      ? {
+          minimumFractionDigits: Math.floor(decimalLength),
+          maximumFractionDigits: Math.floor(decimalLength),
+          useGrouping: false,
+        }
+      : undefined
+
+  function handleValueChange(nextRaw: number | null): void {
+    if (readOnly || isDisabled) {
+      return
+    }
+    const nextValue = nextRaw === null ? null : roundToDecimal(nextRaw, decimalLength)
+
+    if (nextValue === null || !beforeChange) {
+      setCurrentValue(nextValue)
+      return
+    }
+
+    const result = beforeChange(nextValue)
+    if (result === false) {
+      return
+    }
+
+    if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
+      setPending(true)
+      Promise.resolve(result)
+        .then((resolved) => {
+          if (resolved !== false) {
+            setCurrentValue(nextValue)
+          }
+        })
+        .catch(() => {
+          // Keep current value when beforeChange rejects.
+        })
+        .finally(() => {
+          setPending(false)
+        })
+      return
+    }
+
+    setCurrentValue(nextValue)
+  }
 
   return (
     <BaseNumberField.Root
       ref={ref}
       id={id}
       name={name}
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={onValueChange ? (nextValue) => onValueChange(nextValue) : undefined}
+      value={currentValue}
+      onValueChange={handleValueChange}
       min={min}
       max={max}
       step={step}
+      format={numberFormat}
       disabled={disabled}
       readOnly={readOnly}
+      data-invalid={hasError ? '' : undefined}
+      data-pending={pending ? '' : undefined}
       className={cn(styles.root, classNames?.root, className)}
     >
-      <BaseNumberField.Group className={styles.group}>
+      <BaseNumberField.Group
+        data-invalid={hasError ? '' : undefined}
+        className={cn(styles.group, classNames?.pill)}
+      >
         <BaseNumberField.Decrement
+          ref={decRippleRef}
           aria-label="Decrement"
-          disabled={disabled || disableDecrement}
+          disabled={isDisabled || disableDecrement}
+          style={buttonStyle}
           className={cn(styles.button, classNames?.decrement)}
         >
           <MinusIcon className={styles.icon} />
         </BaseNumberField.Decrement>
         <BaseNumberField.Input
           readOnly={readOnly || !allowInput}
+          aria-invalid={hasError || undefined}
+          style={inputStyle}
           className={cn(styles.input, classNames?.input)}
         />
         <BaseNumberField.Increment
+          ref={incRippleRef}
           aria-label="Increment"
-          disabled={disabled || disableIncrement}
+          disabled={isDisabled || disableIncrement}
+          style={buttonStyle}
           className={cn(styles.button, classNames?.increment)}
         >
           <PlusIcon className={styles.icon} />
         </BaseNumberField.Increment>
       </BaseNumberField.Group>
+      {hasError && (
+        <span role="alert" className={cn(styles.errorMessage, classNames?.message)}>
+          {errorMessage}
+        </span>
+      )}
     </BaseNumberField.Root>
   )
 }

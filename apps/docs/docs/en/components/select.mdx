@@ -1,31 +1,31 @@
 # Select
 
-A Material Design 3 select component built on `@base-ui/react/select`, offering both a flat `options` shorthand and compound `Select.Root / Trigger / Portal / Positioner / Popup / Option` subcomponents.
+A Material Design 3 select component built on `@base-ui/react/select`, aligned with Vue Varlet MD3 popup styling (full-row ripple, `bg-primary/20` selection highlight, left checkbox indicators in multiple mode, and closable chip pills).
 
 ## Basic Usage
 
-Pass an `options` array for rapid setup in `standard`, `outlined` (with dynamic legend notch), or `filled` variants. `label` acts as the MD3 floating label that lifts when open, focused, or filled, while `placeholder` fades in once floated:
+Pass an `options` array for rapid setup in `standard`, `outlined` (with dynamic legend notch), or `filled` variants, with `prefix` / `suffix`, `small` size, and `largeRadius` popups:
 
 ```tsx file="../../../demos/select/basic.tsx"
 ```
 
-## Multiple & Clearable
+## Multiple, Chip & Clearable
 
-Enable `multiple` for multi-select, `clearable` to show a clear button when a value is selected, and `disabled` on individual options:
+Enable `multiple` for multi-select with left-side MD3 checkbox indicators, add `chip` to render closable chip pills inside the trigger, and enable `clearable` to reset the value:
 
 ```tsx file="../../../demos/select/multiple-and-clearable.tsx"
 ```
 
-## States & Empty Text
+## Validation, Empty, Disabled & ReadOnly
 
-Supports `errorMessage`, `emptyText`, `disabled`, and `readOnly`:
+Supports `errorMessage`, `Form` / `Field` rule + Standard Schema validation, `emptyText`, `disabled`, and `readOnly`:
 
 ```tsx file="../../../demos/select/states.tsx"
 ```
 
 ## Compound API
 
-Compose `Select.Root`, `Select.Trigger`, `Select.Portal`, `Select.Positioner`, `Select.Popup`, and `Select.Option` for full rendering control:
+Compose `Select.Root`, `Select.Trigger`, `Select.Portal`, `Select.Positioner`, `Select.Popup` (`largeRadius`), and `Select.Option` (`checkbox`) for full rendering control:
 
 ```tsx file="../../../demos/select/compound.tsx"
 ```
@@ -40,12 +40,15 @@ Compose `Select.Root`, `Select.Trigger`, `Select.Portal`, `Select.Positioner`, `
 | `value` | Controlled selected value(s) | `string \| string[]` | - |
 | `defaultValue` | Initial uncontrolled value(s) | `string \| string[]` | - |
 | `onValueChange` | Selection change callback | `(value: string \| string[]) => void` | - |
-| `multiple` | Enable multiple selection | `boolean` | `false` |
+| `multiple` | Enable multiple selection (with left checkboxes) | `boolean` | `false` |
+| `chip` | Render selected items as closable chips when `multiple` | `boolean` | `false` |
+| `largeRadius` | Use `16px` popup border radius instead of `4px` | `boolean` | `false` |
 | `variant` | Visual variant | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
 | `size` | Trigger size | `'small' \| 'normal'` | `'normal'` |
-| `label` | Label content | `ReactNode` | - |
+| `label` | Floating label content | `ReactNode` | - |
 | `placeholder` | Placeholder text | `string` | - |
 | `prefix` | Leading adornment slot | `ReactNode` | - |
+| `suffix` | Trailing adornment slot (beside clear button) | `ReactNode` | - |
 | `hint` | Helper text below the trigger | `ReactNode` | - |
 | `errorMessage` | Validation error message | `ReactNode` | - |
 | `clearable` | Show clear button when value is present | `boolean` | `false` |
@@ -54,7 +57,7 @@ Compose `Select.Root`, `Select.Trigger`, `Select.Portal`, `Select.Positioner`, `
 | `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
 | `name` | Native form field name | `string` | - |
 | `className` | Root element class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, trigger?, label?, popup?, option?, message? }` | - |
+| `classNames` | Slot class overrides | `{ root?, trigger?, label?, popup?, option?, chip?, message? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
 
 ### SelectOption
@@ -73,6 +76,6 @@ Compose `Select.Root`, `Select.Trigger`, `Select.Portal`, `Select.Positioner`, `
 | `Select.Trigger` | Dropdown trigger button (supports `variant`, `size`) |
 | `Select.Value` | Renders the selected value or `placeholder` inside the trigger |
 | `Select.Portal` | Renders popup in a portal |
-| `Select.Positioner` | Positioning wrapper |
-| `Select.Popup` | MD3 elevated option popup |
-| `Select.Option` | Individual selectable option |
+| `Select.Positioner` | Positioning wrapper (default `sideOffset={2}`) |
+| `Select.Popup` | MD3 elevated option popup (supports `largeRadius`) |
+| `Select.Option` | Individual selectable option (ripple + optional `checkbox`) |

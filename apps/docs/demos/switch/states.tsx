@@ -1,12 +1,28 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button, Field, Form, Switch } from 'varlet-react'
-import type { FormHandle } from 'varlet-react'
+import type { FormHandle, StandardSchemaV1 } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
+
+function makeMustBeOnSchema(msg: string): StandardSchemaV1<boolean> {
+  return {
+    '~standard': {
+      version: 1,
+      vendor: 'inline-example',
+      validate(value) {
+        if (value === true) {
+          return { value: true }
+        }
+        return { issues: [{ message: msg }] }
+      },
+    },
+  }
+}
 
 export default function SwitchStatesDemo(): ReactNode {
   const formRef = useRef<FormHandle>(null)
-  const [validValue, setValidValue] = useState(false)
+  const [ruleValue, setRuleValue] = useState(false)
+  const [schemaValue, setSchemaValue] = useState(true)
   const t = useDemoLocale(
     {
       title: '加载、禁用与只读',
@@ -14,7 +30,9 @@ export default function SwitchStatesDemo(): ReactNode {
       disabled: '禁用',
       disabledOff: '禁用关闭',
       readonly: '只读',
+      errorTitle: '错误状态（errorMessage）',
       validateTitle: '值校验（必须开启）',
+      schemaTitle: 'Standard Schema 校验（~standard）',
       validateError: '需要打开开关',
       validateBtn: '校验',
     },
@@ -24,7 +42,9 @@ export default function SwitchStatesDemo(): ReactNode {
       disabled: 'Disabled',
       disabledOff: 'Disabled Off',
       readonly: 'ReadOnly',
+      errorTitle: 'Error State (errorMessage)',
       validateTitle: 'Validation (must be ON)',
+      schemaTitle: 'Standard Schema Validation (~standard)',
       validateError: 'Switch must be turned on',
       validateBtn: 'Validate',
     },
@@ -52,10 +72,21 @@ export default function SwitchStatesDemo(): ReactNode {
         </div>
       </div>
 
+      <h3 className="demo-title">{t.errorTitle}</h3>
+      <Switch
+        checked={ruleValue}
+        onCheckedChange={setRuleValue}
+        errorMessage={!ruleValue ? t.validateError : undefined}
+      />
+
       <h3 className="demo-title">{t.validateTitle}</h3>
       <Form ref={formRef} className="flex flex-col gap-3">
-        <Field name="enabled" value={validValue} rules={(val) => val === true || t.validateError}>
-          <Switch checked={validValue} onCheckedChange={setValidValue} />
+        <Field name="enabled" value={ruleValue} rules={(val) => val === true || t.validateError}>
+          <Switch checked={ruleValue} onCheckedChange={setRuleValue} />
+        </Field>
+        <h3 className="demo-title">{t.schemaTitle}</h3>
+        <Field name="schemaEnabled" value={schemaValue} rules={makeMustBeOnSchema(t.validateError)}>
+          <Switch checked={schemaValue} onCheckedChange={setSchemaValue} />
         </Field>
         <div className="demo-row">
           <Button

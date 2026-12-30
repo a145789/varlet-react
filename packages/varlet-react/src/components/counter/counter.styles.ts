@@ -5,79 +5,85 @@ export type CounterSize = 'small' | 'normal' | 'large'
 
 const counterTv = tv({
   slots: {
-    root: [
-      'inline-flex items-center select-none',
-      'data-[disabled]:opacity-[var(--opacity-disabled)]',
-    ],
-    group: 'inline-flex items-center',
-    button: [
-      'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full',
+    root: ['inline-flex flex-col items-start select-none', 'data-[disabled]:cursor-not-allowed'],
+    group: [
+      'inline-flex items-center rounded-full',
       'transition-[background-color,color,opacity] duration-200',
-      'outline-none focus-visible:ring-2 focus-visible:ring-offset-1',
-      'disabled:cursor-not-allowed disabled:bg-disabled disabled:text-text-disabled disabled:hover:bg-disabled',
+      'data-[disabled]:opacity-[var(--opacity-disabled)] data-[disabled]:cursor-not-allowed',
+    ],
+    button: [
+      'relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full',
+      'bg-transparent p-0 text-current [-webkit-tap-highlight-color:transparent]',
+      'transition-[background-color,opacity] duration-200',
+      'hover:bg-current/12 active:bg-current/18',
+      'outline-none focus-visible:ring-2 focus-visible:ring-current/40',
+      'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent',
     ],
     input: [
-      'rounded-md border border-transparent bg-transparent text-center font-medium text-on-surface tabular-nums',
-      'outline-none transition-[border-color,background-color] duration-150',
-      'focus:border-outline focus:bg-surface-container-low',
+      'border-0 bg-transparent p-0 text-center font-normal text-current tabular-nums',
+      'outline-none',
       'read-only:cursor-default',
-      'disabled:cursor-not-allowed disabled:text-text-disabled',
+      'disabled:cursor-not-allowed',
     ],
     icon: 'shrink-0',
+    errorMessage: 'mt-1 text-xs leading-4 text-danger',
   },
   variants: {
     color: {
       primary: {
-        button:
-          'bg-primary text-on-primary hover:bg-primary/90 active:bg-primary/80 focus-visible:ring-primary/40',
+        group: 'bg-primary text-on-primary',
       },
       info: {
-        button:
-          'bg-info text-on-info hover:bg-info/90 active:bg-info/80 focus-visible:ring-info/40',
+        group: 'bg-info text-on-info',
       },
       success: {
-        button:
-          'bg-success text-on-success hover:bg-success/90 active:bg-success/80 focus-visible:ring-success/40',
+        group: 'bg-success text-on-success',
       },
       warning: {
-        button:
-          'bg-warning text-on-warning hover:bg-warning/90 active:bg-warning/80 focus-visible:ring-warning/40',
+        group: 'bg-warning text-on-warning',
       },
       danger: {
-        button:
-          'bg-danger text-on-danger hover:bg-danger/90 active:bg-danger/80 focus-visible:ring-danger/40',
+        group: 'bg-danger text-on-danger',
       },
     },
     size: {
       small: {
-        group: 'gap-1.5',
+        group: 'px-[3px]',
         button: 'h-6 w-6',
-        input: 'h-6 w-9 text-sm',
-        icon: 'h-3.5 w-3.5',
-      },
-      normal: {
-        group: 'gap-2',
-        button: 'h-8 w-8',
-        input: 'h-8 w-11 text-md',
+        input: 'mx-0.5 w-6 text-xs',
         icon: 'h-4 w-4',
       },
-      large: {
-        group: 'gap-2.5',
-        button: 'h-10 w-10',
-        input: 'h-10 w-14 text-lg',
-        icon: 'h-5 w-5',
+      normal: {
+        group: 'px-1',
+        button: 'h-7 w-7',
+        input: 'mx-1 w-7 text-sm',
+        icon: 'h-[18px] w-[18px]',
       },
+      large: {
+        group: 'px-1.5',
+        button: 'h-9 w-9',
+        input: 'mx-1.5 w-10 text-lg',
+        icon: 'h-6 w-6',
+      },
+    },
+    error: {
+      true: {
+        group: 'bg-danger text-on-danger',
+      },
+      false: {},
     },
   },
   defaultVariants: {
     color: 'primary',
     size: 'normal',
+    error: false,
   },
 })
 
 export interface CounterStyleOptions {
   color?: CounterColor
   size?: CounterSize
+  error?: boolean
 }
 
 export interface CounterSlots {
@@ -86,8 +92,12 @@ export interface CounterSlots {
   button: string
   input: string
   icon: string
+  errorMessage: string
 }
 
+/**
+ * Resolves Tailwind v4 MD3 slot class names for Counter.
+ */
 export function getCounterStyles(options: CounterStyleOptions = {}): CounterSlots {
   const slots = counterTv(options)
   return {
@@ -96,5 +106,6 @@ export function getCounterStyles(options: CounterStyleOptions = {}): CounterSlot
     button: slots.button(),
     input: slots.input(),
     icon: slots.icon(),
+    errorMessage: slots.errorMessage(),
   }
 }

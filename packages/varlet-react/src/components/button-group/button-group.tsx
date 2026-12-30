@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Context, HTMLAttributes, ReactNode, Ref } from 'react'
+import type { Context, CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import type { ButtonColor, ButtonSize, ButtonVariant } from '../../provider/varlet-provider'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
@@ -15,6 +15,10 @@ export interface ButtonGroupContextValue {
   color?: ButtonColor
   /** Shared button size. */
   size?: ButtonSize
+  /** Shared custom background or CSS gradient passed to child buttons. */
+  background?: string
+  /** Shared custom foreground text color passed to child buttons. */
+  textColor?: string
   /** Button group layout mode. */
   mode: ButtonGroupMode
   /** Stack direction. */
@@ -35,18 +39,27 @@ export function useButtonGroupContext(): ButtonGroupContextValue | null {
 
 export interface ButtonGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
   /**
-   * Visual variant applied to child buttons via CSS child selectors and context.
-   * Defaults to `'filled'` when `color` is specified in `normal` mode.
+   * Visual variant applied to child buttons via context.
+   * Derived automatically from `mode` for `'text'`, `'outline'`, `'tonal'`, and `'icon-container'`.
    */
   variant?: ButtonVariant
   /**
-   * Semantic MD3 color token applied to child buttons.
+   * Semantic MD3 color token applied to child buttons via context.
    */
   color?: ButtonColor
   /**
-   * Size applied to child buttons.
+   * Size applied to child buttons via context.
    */
   size?: ButtonSize
+  /**
+   * Custom background color or CSS gradient (e.g. `'linear-gradient(...)'`) applied
+   * seamlessly across the group container.
+   */
+  background?: string
+  /**
+   * Custom foreground text and icon color applied to child buttons via context.
+   */
+  textColor?: string
   /**
    * Group display mode controlling dividers and MD3 connected corner radii.
    * @default 'normal'
@@ -83,29 +96,49 @@ export interface ButtonGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 
 /**
  * Groups multiple `<Button />` elements together with connected MD3 border radii,
- * shared context values, and Tailwind child selector styling (zero coupling to `Button` internals).
+ * crisp dividers, and shared context defaults (explicit child `<Button>` props always win).
  */
 export function ButtonGroup({
   variant,
   color,
   size,
+  background,
+  textColor,
   mode = 'normal',
   direction = 'row',
   elevation = false,
   block = false,
+  style,
   className,
   children,
   ref,
   ...rest
 }: ButtonGroupProps): ReactNode {
   const effectiveVariant: ButtonVariant | undefined =
-    mode === 'text' ? 'text' : (variant ?? (color ? 'filled' : undefined))
+    mode === 'text'
+      ? 'text'
+      : mode === 'outline'
+        ? 'outlined'
+        : mode === 'tonal' || mode === 'icon-container'
+          ? 'tonal'
+          : (variant ?? (elevation ? 'elevated' : color ? 'filled' : undefined))
   const elevationClass = mode === 'normal' ? formatElevation(elevation, 2) : undefined
+
+  const mergedStyle: CSSProperties | undefined =
+    background || textColor || style
+      ? {
+          ...style,
+          ...(background ? { background } : undefined),
+          ...(textColor ? { color: textColor } : undefined),
+        }
+      : undefined
 
   const contextValue: ButtonGroupContextValue = {
     variant: effectiveVariant,
     color,
     size,
+    background: background ? 'transparent' : undefined,
+    textColor,
     mode,
     direction,
     elevation,
@@ -119,14 +152,13 @@ export function ButtonGroup({
         role={rest.role ?? 'group'}
         data-mode={mode}
         data-direction={direction}
+        style={mergedStyle}
         className={cn(
           getButtonGroupClasses({
             direction,
             mode,
-            block,
-            size,
             variant: effectiveVariant,
-            color,
+            block,
           }),
           elevationClass,
           className,

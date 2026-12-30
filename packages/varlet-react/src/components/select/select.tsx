@@ -6,8 +6,9 @@ import type {
   SelectTriggerProps as BaseSelectTriggerProps,
 } from '@base-ui/react/select'
 import { Fragment, useRef, useState } from 'react'
-import type { MouseEvent, ReactNode, Ref } from 'react'
+import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
+import { useRipple } from '../../hooks/use-ripple'
 import { useLocale } from '../../provider/varlet-provider'
 import { cn } from '../../utils/cn'
 import { FieldDecorator } from '../field-decorator'
@@ -56,6 +57,10 @@ export interface SelectClassNames {
    */
   option?: string
   /**
+   * Custom class name for selected chip pills when `chip` and `multiple` are enabled.
+   */
+  chip?: string
+  /**
    * Custom class name for the hint or error message element.
    */
   message?: string
@@ -84,6 +89,16 @@ export interface SelectProps {
    */
   multiple?: boolean
   /**
+   * Renders selected values as closable MD3 chip pills inside the trigger when `multiple` is `true`.
+   * @default false
+   */
+  chip?: boolean
+  /**
+   * Uses a larger MD3 corner radius (`16px`) for the dropdown popup menu instead of `4px`.
+   * @default false
+   */
+  largeRadius?: boolean
+  /**
    * Material Design 3 trigger visual style.
    * @default 'standard'
    */
@@ -105,6 +120,10 @@ export interface SelectProps {
    * Content rendered before the select value inside the control wrapper.
    */
   prefix?: ReactNode
+  /**
+   * Content rendered after the select value (alongside the clear button when visible).
+   */
+  suffix?: ReactNode
   /**
    * Helper text rendered below the select when there is no `errorMessage`.
    */
@@ -171,22 +190,34 @@ export interface SelectTriggerProps extends BaseSelectTriggerProps {
 export interface SelectPositionerProps extends BaseSelectPositionerProps {
   /**
    * Distance in pixels between the trigger and popup.
-   * @default 4
+   * @default 2
    */
   sideOffset?: number
 }
 
-export interface SelectPopupProps extends BaseSelectPopupProps {}
+export interface SelectPopupProps extends BaseSelectPopupProps {
+  /**
+   * Uses a larger MD3 corner radius (`16px`) for the dropdown popup menu instead of `4px`.
+   * @default false
+   */
+  largeRadius?: boolean
+}
 
-export interface SelectOptionProps extends BaseSelectItemProps {}
+export interface SelectOptionProps extends BaseSelectItemProps {
+  /**
+   * Shows a left-side MD3 checkbox visual indicator inside the option row (for multiple mode).
+   * @default false
+   */
+  checkbox?: boolean
+}
 
 function ChevronDownIcon(): ReactNode {
   return (
-    <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M4 6l4 4 4-4"
+        d="M7 10l5 5 5-5"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -194,13 +225,13 @@ function ChevronDownIcon(): ReactNode {
   )
 }
 
-function CheckIcon(): ReactNode {
+function CheckboxCheckIcon({ className }: { className: string }): ReactNode {
   return (
-    <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <svg className={className} viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
-        d="M3.5 8.5 6.5 11.5 12.5 4.5"
+        d="M3.2 8.2 6.4 11.4 12.8 4.6"
         stroke="currentColor"
-        strokeWidth="1.8"
+        strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -214,6 +245,28 @@ function ClearIcon(): ReactNode {
       <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   )
+}
+
+function mergeRefs<T extends HTMLElement>(
+  externalRef: Ref<T> | undefined,
+  rippleRef: (el: HTMLElement | null) => () => void,
+): (el: T | null) => () => void {
+  return (el: T | null): (() => void) => {
+    const cleanupRipple = rippleRef(el)
+    if (typeof externalRef === 'function') {
+      externalRef(el)
+    } else if (externalRef) {
+      ;(externalRef as { current: T | null }).current = el
+    }
+    return () => {
+      cleanupRipple()
+      if (typeof externalRef === 'function') {
+        externalRef(null)
+      } else if (externalRef) {
+        ;(externalRef as { current: T | null }).current = null
+      }
+    }
+  }
 }
 
 function SelectTrigger({
@@ -240,7 +293,7 @@ function SelectTrigger({
 }
 
 function SelectPositioner({
-  sideOffset = 4,
+  sideOffset = 2,
   alignItemWithTrigger = false,
   className,
   ...rest
@@ -258,8 +311,8 @@ function SelectPositioner({
   )
 }
 
-function SelectPopup({ className, ...rest }: SelectPopupProps): ReactNode {
-  const styles = getSelectStyles()
+function SelectPopup({ largeRadius = false, className, ...rest }: SelectPopupProps): ReactNode {
+  const styles = getSelectStyles({ largeRadius })
   return (
     <BaseSelect.Popup
       {...rest}
@@ -270,19 +323,31 @@ function SelectPopup({ className, ...rest }: SelectPopupProps): ReactNode {
   )
 }
 
-function SelectOptionItem({ className, children, ...rest }: SelectOptionProps): ReactNode {
+function SelectOptionItem({
+  checkbox = false,
+  disabled,
+  className,
+  children,
+  ref,
+  ...rest
+}: SelectOptionProps): ReactNode {
   const styles = getSelectStyles()
+  const rippleRef = useRipple({ disabled: Boolean(disabled) })
   return (
     <BaseSelect.Item
       {...rest}
+      ref={mergeRefs(ref as Ref<HTMLElement> | undefined, rippleRef)}
+      disabled={disabled}
       className={(state) =>
         cn(styles.option, typeof className === 'function' ? className(state) : className)
       }
     >
-      <BaseSelect.ItemText>{children}</BaseSelect.ItemText>
-      <BaseSelect.ItemIndicator className={styles.optionIndicator}>
-        <CheckIcon />
-      </BaseSelect.ItemIndicator>
+      {checkbox && (
+        <span aria-hidden="true" className={styles.optionCheckbox}>
+          <CheckboxCheckIcon className={styles.optionCheckIcon} />
+        </span>
+      )}
+      <BaseSelect.ItemText className={styles.optionText}>{children}</BaseSelect.ItemText>
     </BaseSelect.Item>
   )
 }
@@ -298,11 +363,14 @@ function SelectFlat({
   defaultValue,
   onValueChange,
   multiple = false,
+  chip = false,
+  largeRadius = false,
   variant = 'standard',
   size = 'normal',
   label,
   placeholder,
   prefix,
+  suffix,
   hint,
   errorMessage,
   clearable = false,
@@ -336,7 +404,7 @@ function SelectFlat({
     errorMessage !== ''
   const hasLabel = label !== undefined && label !== null && label !== false && label !== ''
   const resolvedEmptyText = emptyText ?? locale.selectEmptyText
-  const styles = getSelectStyles({ variant, size })
+  const styles = getSelectStyles({ variant, size, largeRadius })
 
   const selectedMultiple: string[] = Array.isArray(rawValue) ? rawValue : rawValue ? [rawValue] : []
   const selectedSingle = typeof rawValue === 'string' ? rawValue : (rawValue[0] ?? '')
@@ -344,6 +412,7 @@ function SelectFlat({
   const isFloating = hasLabel && (isOpen || isFocused || hasValue)
   const hidePlaceholder = hasLabel && !hasValue && !isFloating
   const showClearButton = clearable && hasValue && !isDisabled && !isReadOnly
+  const useChips = multiple && chip && selectedMultiple.length > 0
 
   function setTriggerRef(node: HTMLButtonElement | null): void {
     triggerRef.current = node
@@ -359,7 +428,7 @@ function SelectFlat({
       return
     }
     const target = event.target
-    if (target instanceof Element && target.closest('button')) {
+    if (target instanceof Element && target.closest('button, [data-select-chip-close]')) {
       return
     }
     triggerRef.current?.click()
@@ -370,11 +439,67 @@ function SelectFlat({
     setRawValue(multiple ? [] : '')
   }
 
+  function handleRemoveChipItem(targetValue: string): void {
+    if (isDisabled || isReadOnly) {
+      return
+    }
+    setRawValue(selectedMultiple.filter((item) => item !== targetValue))
+  }
+
+  function handleChipClosePointerDown(event: PointerEvent<HTMLSpanElement>): void {
+    event.stopPropagation()
+  }
+
+  function handleChipCloseMouseDown(event: MouseEvent<HTMLSpanElement>): void {
+    event.stopPropagation()
+    event.preventDefault()
+  }
+
+  function handleChipCloseClick(event: MouseEvent<HTMLSpanElement>, itemVal: string): void {
+    event.stopPropagation()
+    event.preventDefault()
+    handleRemoveChipItem(itemVal)
+  }
+
+  function handleChipCloseKeyDown(event: KeyboardEvent<HTMLSpanElement>, itemVal: string): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.stopPropagation()
+      event.preventDefault()
+      handleRemoveChipItem(itemVal)
+    }
+  }
+
   function renderValueContent(currentVal: unknown): ReactNode {
     if (multiple) {
       const list = Array.isArray(currentVal) ? (currentVal as string[]) : []
       if (list.length === 0) {
         return placeholder
+      }
+      if (chip) {
+        return list.map((itemVal) => {
+          const itemLabel = formatOptionLabel(itemVal, options)
+          const ariaLabelText = typeof itemLabel === 'string' ? itemLabel : itemVal
+          return (
+            <span key={itemVal} className={cn(styles.chip, classNames?.chip)}>
+              <span className={styles.chipLabel}>{itemLabel}</span>
+              {!isDisabled && !isReadOnly && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  data-select-chip-close=""
+                  aria-label={`Remove ${ariaLabelText}`}
+                  onPointerDown={handleChipClosePointerDown}
+                  onMouseDown={handleChipCloseMouseDown}
+                  onClick={(event) => handleChipCloseClick(event, itemVal)}
+                  onKeyDown={(event) => handleChipCloseKeyDown(event, itemVal)}
+                  className={styles.chipClose}
+                >
+                  <ClearIcon />
+                </span>
+              )}
+            </span>
+          )
+        })
       }
       return list.map((itemVal, index) => (
         <Fragment key={itemVal}>
@@ -398,7 +523,7 @@ function SelectFlat({
   const popupContent = (
     <BaseSelect.Portal>
       <BaseSelect.Positioner
-        sideOffset={4}
+        sideOffset={2}
         alignItemWithTrigger={false}
         className={styles.positioner}
       >
@@ -408,17 +533,15 @@ function SelectFlat({
               children
             ) : options && options.length > 0 ? (
               options.map((option) => (
-                <BaseSelect.Item
+                <SelectOptionItem
                   key={option.value}
                   value={option.value}
                   disabled={option.disabled}
-                  className={cn(styles.option, classNames?.option)}
+                  checkbox={multiple}
+                  className={classNames?.option}
                 >
-                  <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
-                  <BaseSelect.ItemIndicator className={styles.optionIndicator}>
-                    <CheckIcon />
-                  </BaseSelect.ItemIndicator>
-                </BaseSelect.Item>
+                  {option.label}
+                </SelectOptionItem>
               ))
             ) : (
               <div className={styles.empty}>{resolvedEmptyText}</div>
@@ -435,6 +558,17 @@ function SelectFlat({
     </button>
   ) : undefined
 
+  const hasSuffix = suffix !== undefined && suffix !== null && suffix !== false
+  const suffixNode =
+    clearButtonNode && hasSuffix ? (
+      <span className={styles.suffixGroup}>
+        {clearButtonNode}
+        {suffix}
+      </span>
+    ) : (
+      (clearButtonNode ?? (hasSuffix ? suffix : undefined))
+    )
+
   const fieldDecoratorContent = (
     <FieldDecorator
       variant={variant}
@@ -447,7 +581,7 @@ function SelectFlat({
       readOnly={isReadOnly}
       invalid={hasError}
       prefix={prefix}
-      suffix={clearButtonNode}
+      suffix={suffixNode}
       hint={hint}
       errorMessage={errorMessage}
       onControlClick={handleControlClick}
@@ -465,7 +599,12 @@ function SelectFlat({
         onBlur={() => setIsFocused(false)}
         className={cn(styles.flatTrigger, classNames?.trigger)}
       >
-        <span className={cn(styles.value, hidePlaceholder && 'opacity-0')}>
+        <span
+          className={cn(
+            useChips ? styles.chipsValue : styles.value,
+            hidePlaceholder && 'opacity-0',
+          )}
+        >
           <BaseSelect.Value placeholder={placeholder}>{renderValueContent}</BaseSelect.Value>
         </span>
         <BaseSelect.Icon className={styles.icon}>

@@ -3,56 +3,52 @@ import { Button, ButtonGroup, Icon, Space } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {
-  textMode: '文本模式',
-  iconMode: '图标容器模式',
-  opt1: '选项一',
-  opt2: '选项二',
-  opt3: '选项三',
+  modes: '按钮组模式',
+  button: '按钮',
 }
 
 const EN = {
-  textMode: 'Text Mode',
-  iconMode: 'Icon Container Mode',
-  opt1: 'Option 1',
-  opt2: 'Option 2',
-  opt3: 'Option 3',
+  modes: 'Button Group Mode',
+  button: 'Button',
 }
 
 export default function ButtonGroupModesDemo(): ReactNode {
   const t = useDemoLocale(ZH, EN)
 
   return (
-    <div className="flex flex-col gap-5">
-      <section className="demo-section">
-        <h3 className="demo-title">{t.textMode}</h3>
-        <Space direction="column" size={12}>
-          <ButtonGroup mode="text" color="primary">
-            <Button>{t.opt1}</Button>
-            <Button>{t.opt2}</Button>
-            <Button>{t.opt3}</Button>
-          </ButtonGroup>
-          <ButtonGroup mode="text" color="default">
-            <Button>{t.opt1}</Button>
-            <Button>{t.opt2}</Button>
-            <Button>{t.opt3}</Button>
-          </ButtonGroup>
-        </Space>
-      </section>
+    <section className="demo-section">
+      <h3 className="demo-title">{t.modes}</h3>
+      <Space direction="column" size={14}>
+        <ButtonGroup color="primary" mode="text">
+          <Button>{t.button}</Button>
+          <Button>{t.button}</Button>
+          <Button>{t.button}</Button>
+        </ButtonGroup>
 
-      <section className="demo-section">
-        <h3 className="demo-title">{t.iconMode}</h3>
-        <ButtonGroup mode="icon-container" variant="tonal" color="primary">
-          <Button aria-label="Home">
-            <Icon name="home" />
+        <ButtonGroup color="primary" mode="outline">
+          <Button>{t.button}</Button>
+          <Button>{t.button}</Button>
+          <Button>{t.button}</Button>
+        </ButtonGroup>
+
+        <ButtonGroup mode="tonal">
+          <Button color="warning" aria-label="Warning">
+            <Icon name="warning" />
           </Button>
-          <Button aria-label="Heart">
-            <Icon name="heart" />
+          <Button color="info" aria-label="Information">
+            <Icon name="information" />
           </Button>
-          <Button aria-label="Star">
-            <Icon name="star" />
+          <Button color="success" aria-label="Check">
+            <Icon name="check" />
           </Button>
         </ButtonGroup>
-      </section>
-    </div>
+
+        <ButtonGroup color="primary" elevation={2}>
+          <Button>{t.button}</Button>
+          <Button>{t.button}</Button>
+          <Button>{t.button}</Button>
+        </ButtonGroup>
+      </Space>
+    </section>
   )
 }

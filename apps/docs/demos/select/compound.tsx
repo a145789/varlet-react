@@ -7,7 +7,7 @@ export default function SelectCompoundDemo(): ReactNode {
   const [city, setCity] = useState<string>('tokyo')
   const t = useDemoLocale(
     {
-      title: '组合式 API 与自定义图标',
+      title: '组合式 API 与大圆角菜单',
       placeholder: '选择城市',
       tokyo: '东京',
       shanghai: '上海',
@@ -16,7 +16,7 @@ export default function SelectCompoundDemo(): ReactNode {
       selected: '当前城市',
     },
     {
-      title: 'Compound API & Custom Icons',
+      title: 'Compound API & Large Radius Popup',
       placeholder: 'Select a city',
       tokyo: 'Tokyo',
       shanghai: 'Shanghai',
@@ -49,7 +49,7 @@ export default function SelectCompoundDemo(): ReactNode {
         </Select.Trigger>
         <Select.Portal>
           <Select.Positioner>
-            <Select.Popup>
+            <Select.Popup largeRadius>
               <Select.Option value="tokyo">
                 <span className="inline-flex items-center gap-2">
                   <Icon name="map-marker-outline" size={16} />

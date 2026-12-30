@@ -5,39 +5,38 @@ import { useDemoLocale } from '../_shared/use-demo-locale'
 
 export default function SwitchBasicDemo(): ReactNode {
   const [checked, setChecked] = useState(true)
-  const [asyncChecked, setAsyncChecked] = useState(true)
-  const [asyncLoading, setAsyncLoading] = useState(false)
+  const [lazyChecked, setLazyChecked] = useState(true)
   const t = useDemoLocale(
     {
       basic: '基础用法',
       status: '受控状态',
       on: '开启',
       off: '关闭',
-      asyncTitle: '异步切换',
-      asyncHint: '模拟 500ms 异步确认后切换',
+      lazyTitle: '异步变更（beforeChange）',
+      lazyHint: '模拟 500ms 异步确认后切换',
     },
     {
       basic: 'Basic Usage',
       status: 'Controlled state',
       on: 'ON',
       off: 'OFF',
-      asyncTitle: 'Async Toggle',
-      asyncHint: 'Simulates a 500ms async confirmation before toggling',
+      lazyTitle: 'Lazy Change (beforeChange)',
+      lazyHint: 'Simulates a 500ms async confirmation before toggling',
     },
   )
 
-  function handleAsyncChange(next: boolean): void {
-    setAsyncLoading(true)
-    setTimeout(() => {
-      setAsyncChecked(next)
-      setAsyncLoading(false)
-    }, 500)
+  function handleBeforeChange(): Promise<boolean> {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve(true)
+      }, 500)
+    })
   }
 
   return (
     <section className="demo-section">
       <h3 className="demo-title">{t.basic}</h3>
-      <div className="demo-row gap-4">
+      <div className="demo-row gap-5">
         <Switch checked={checked} onCheckedChange={setChecked} />
         <Switch defaultChecked={false} />
       </div>
@@ -45,10 +44,14 @@ export default function SwitchBasicDemo(): ReactNode {
         {t.status}: {checked ? t.on : t.off}
       </p>
 
-      <h3 className="demo-title">{t.asyncTitle}</h3>
+      <h3 className="demo-title">{t.lazyTitle}</h3>
       <div className="demo-row gap-3">
-        <Switch checked={asyncChecked} loading={asyncLoading} onCheckedChange={handleAsyncChange} />
-        <span className="text-xs text-on-surface-variant">{t.asyncHint}</span>
+        <Switch
+          checked={lazyChecked}
+          beforeChange={handleBeforeChange}
+          onCheckedChange={setLazyChecked}
+        />
+        <span className="text-xs text-on-surface-variant">{t.lazyHint}</span>
       </div>
     </section>
   )

@@ -15,7 +15,7 @@ const OPTIONS: readonly SelectOption[] = [
 ]
 
 describe('Select', () => {
-  it('renders flat options shorthand, selects an option, and supports clearable', async () => {
+  it('renders flat options shorthand without right checkmark, selects an option, and supports clearable', async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(
@@ -24,12 +24,14 @@ describe('Select', () => {
         placeholder="Pick a fruit"
         options={OPTIONS}
         clearable
+        suffix={<span data-testid="custom-suffix">S</span>}
         onValueChange={onValueChange}
       />,
     )
 
     const trigger = screen.getByRole('combobox')
     expect(trigger).toHaveTextContent('Pick a fruit')
+    expect(screen.getByTestId('custom-suffix')).toBeInTheDocument()
 
     await user.click(trigger)
 
@@ -37,7 +39,9 @@ describe('Select', () => {
       expect(screen.getByRole('listbox')).toBeInTheDocument()
     })
 
-    await user.click(screen.getByRole('option', { name: 'Banana' }))
+    const bananaOption = screen.getByRole('option', { name: 'Banana' })
+    expect(bananaOption.querySelector('svg')).not.toBeInTheDocument()
+    await user.click(bananaOption)
 
     await waitFor(() => {
       expect(onValueChange).toHaveBeenCalledWith('banana')
@@ -52,7 +56,7 @@ describe('Select', () => {
     })
   })
 
-  it('supports multiple selection mode', async () => {
+  it('supports multiple selection mode with left-side checkbox indicator', async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
     render(
@@ -74,11 +78,61 @@ describe('Select', () => {
       expect(screen.getByRole('listbox')).toBeInTheDocument()
     })
 
-    await user.click(screen.getByRole('option', { name: 'Banana' }))
+    const bananaOption = screen.getByRole('option', { name: 'Banana' })
+    expect(bananaOption.querySelector('svg')).toBeInTheDocument()
+    await user.click(bananaOption)
 
     await waitFor(() => {
       expect(onValueChange).toHaveBeenCalledWith(['apple', 'banana'])
       expect(trigger).toHaveTextContent('Apple, Banana')
+    })
+  })
+
+  it('renders closable chips in multiple chip mode without nested button elements', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(
+      <Select
+        label="Chips"
+        multiple
+        chip
+        placeholder="Pick fruits"
+        options={OPTIONS}
+        defaultValue={['apple', 'banana']}
+        classNames={{ chip: 'custom-chip' }}
+        onValueChange={onValueChange}
+      />,
+    )
+
+    const trigger = screen.getByRole('combobox')
+    expect(trigger.querySelector('button')).toBeNull()
+    expect(trigger.querySelectorAll('.custom-chip')).toHaveLength(2)
+
+    const removeApple = screen.getByRole('button', { name: 'Remove Apple' })
+    await user.click(removeApple)
+
+    await waitFor(() => {
+      expect(onValueChange).toHaveBeenCalledWith(['banana'])
+      expect(trigger.querySelectorAll('.custom-chip')).toHaveLength(1)
+    })
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+  })
+
+  it('supports largeRadius popup corner radius', async () => {
+    const user = userEvent.setup()
+    render(
+      <Select
+        label="Radius"
+        largeRadius
+        options={OPTIONS}
+        classNames={{ popup: 'custom-popup' }}
+      />,
+    )
+
+    await user.click(screen.getByRole('combobox'))
+    await waitFor(() => {
+      const popup = document.querySelector('.custom-popup')
+      expect(popup).toHaveClass('rounded-[16px]', 'max-h-[278px]', 'var-elevation-3')
     })
   })
 

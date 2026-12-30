@@ -1,24 +1,24 @@
 # Counter 计数器
 
-基于 `@base-ui/react/number-field` 封装的 Material Design 3 数值步进计数器。
+基于 `@base-ui/react/number-field` 封装的一体化胶囊数值步进计数器，与 Vue Varlet MD3 实心胶囊外观保持一致。
 
 ## 基础用法
 
-支持受控（`value` / `onValueChange`）、非受控（`defaultValue`），以及 `min`、`max` 与 `step` 约束：
+支持受控（`value` / `onValueChange`）、非受控（`defaultValue`），以及 `min`、`max`、`step` 与 `decimalLength` 约束：
 
 ```tsx file="../../../demos/counter/basic.tsx"
 ```
 
 ## 颜色与尺寸
 
-支持 5 种语义颜色以及 `small`、`normal`、`large` 三种尺寸：
+支持 5 种语义颜色、`small` / `normal` / `large` 预设尺寸，以及 `buttonSize`、`inputWidth`、`inputTextSize` 自定义尺寸：
 
 ```tsx file="../../../demos/counter/colors-and-sizes.tsx"
 ```
 
-## 状态与输入控制
+## 状态、异步变更与校验
 
-支持 `disabled`、`readOnly` 以及通过 `allowInput={false}` 禁用手动输入（仅允许点击按钮增减）：
+支持 `disabled`、`readOnly`、`allowInput={false}`、`beforeChange` 异步拦截、`errorMessage` 危险态提示，以及规则函数和 Standard Schema 校验：
 
 ```tsx file="../../../demos/counter/states.tsx"
 ```
@@ -35,13 +35,19 @@
 | `min` | 最小值 | `number` | - |
 | `max` | 最大值 | `number` | - |
 | `step` | 步长 | `number` | `1` |
-| `color` | 语义颜色 | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `decimalLength` | 小数位数（格式化与四舍五入） | `number` | - |
+| `color` | 语义颜色（作用于整颗胶囊） | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
 | `size` | 计数器尺寸 | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `buttonSize` | 自定义增减按钮宽高 | `number \| string` | - |
+| `inputWidth` | 自定义输入框宽度 | `number \| string` | - |
+| `inputTextSize` | 自定义输入框字号 | `number \| string` | - |
+| `errorMessage` | 错误提示文案（胶囊切换为 `danger` 色） | `ReactNode` | - |
+| `beforeChange` | 变更前同步/异步拦截钩子 | `(nextValue: number) => boolean \| void \| Promise<boolean \| void>` | - |
 | `disabled` | 是否禁用 | `boolean` | `false` |
 | `readOnly` | 是否只读 | `boolean` | `false` |
 | `disableDecrement` | 是否禁用减少按钮 | `boolean` | `false` |
 | `disableIncrement` | 是否禁用增加按钮 | `boolean` | `false` |
 | `allowInput` | 是否允许直接输入 | `boolean` | `true` |
 | `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, decrement?, input?, increment? }` | - |
+| `classNames` | 插槽自定义类名 | `{ root?, pill?, decrement?, input?, increment?, message? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

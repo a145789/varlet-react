@@ -1,24 +1,24 @@
 # Button
 
-Buttons trigger immediate actions. Built on `@base-ui/react/button`, `<Button>` follows the Material Design 3 button hierarchy and unified 6-color semantic palette.
+Buttons trigger immediate actions. Built on `@base-ui/react/button`, `<Button>` follows the Material Design 3 button hierarchy and unified 6-color semantic palette with close visual and interaction parity to Vue Varlet.
 
 ## Variants
 
-Choose from `filled`, `tonal`, `outlined`, `text`, and `elevated`:
+Choose from `elevated`, `filled`, `tonal`, `outlined`, and `text`, plus disabled states:
 
 ```tsx file="../../../demos/button/variants.tsx"
 ```
 
-## Colors
+## Colors & Custom Color
 
-Supports `default`, `primary`, `info`, `success`, `warning`, and `danger`:
+Supports `default`, `primary`, `info`, `success`, `warning`, and `danger`, as well as custom solid or linear-gradient colors via `background` and `textColor`:
 
 ```tsx file="../../../demos/button/colors.tsx"
 ```
 
 ## Sizes
 
-Available sizes: `mini`, `small`, `normal`, and `large`:
+Available sizes: `normal`, `small`, `mini`, and `large`:
 
 ```tsx file="../../../demos/button/sizes.tsx"
 ```
@@ -30,16 +30,16 @@ Use `shape` (`pill`, `round`, `fab`) and `block` to control button geometry:
 ```tsx file="../../../demos/button/shapes.tsx"
 ```
 
-## Loading & Auto Loading
+## Loading Status
 
-Pass `loading` for controlled spinners, or enable `autoLoading` to automatically spin while an async `onClick` Promise is pending:
+Pass `loading` with any of the 5 `loadingType` indicators (`circle`, `rect`, `disappear`, `cube`, `wave`). The button preserves its semantic background color while loading:
 
 ```tsx file="../../../demos/button/loading.tsx"
 ```
 
-## Icons
+## Icons & Events
 
-Pass any `ReactNode` to `startIcon` and `endIcon`:
+Pass any `ReactNode` to `startIcon` and `endIcon`, or enable `autoLoading` to automatically spin while an async `onClick` Promise is pending:
 
 ```tsx file="../../../demos/button/icons.tsx"
 ```
@@ -50,15 +50,18 @@ Pass any `ReactNode` to `startIcon` and `endIcon`:
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| `variant` | Visual button hierarchy | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | `'filled'` |
-| `color` | Semantic color token | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
-| `size` | Button height and padding | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
+| `variant` | Visual button hierarchy (inherits from `ButtonGroup` / `VarletProvider`) | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | `'filled'` |
+| `color` | Semantic color token (inherits from `ButtonGroup` / `VarletProvider`) | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
+| `size` | Button height and padding (inherits from `ButtonGroup` / `VarletProvider`) | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
 | `shape` | Border radius and layout shape | `'pill' \| 'round' \| 'fab'` | `'pill'` |
 | `block` | Stretch button to full container width | `boolean` | `false` |
-| `loading` | Show inline SVG loading spinner | `boolean` | `false` |
+| `loading` | Show centered loading indicator | `boolean` | `false` |
+| `loadingType` | Loading indicator animation style | `'circle' \| 'wave' \| 'cube' \| 'rect' \| 'disappear'` | `'circle'` |
 | `autoLoading` | Auto-load when `onClick` returns a Promise | `boolean` | `false` |
+| `background` | Custom background color or CSS gradient | `string` | - |
+| `textColor` | Custom foreground text and icon color | `string` | - |
 | `ripple` | Enable pointer/keyboard ripple effect | `boolean` | From `VarletProvider` |
-| `elevation` | Shadow level (`0`–`24`); `elevated` defaults to `1` | `boolean \| number` | - |
+| `elevation` | Shadow level (`0`–`24`); `elevated` defaults to `2` outside groups | `boolean \| number` | - |
 | `startIcon` | Leading icon slot | `ReactNode` | - |
 | `endIcon` | Trailing icon slot | `ReactNode` | - |
 | `render` | Base UI polymorphic render prop | `ReactElement \| ((props) => ReactElement)` | - |

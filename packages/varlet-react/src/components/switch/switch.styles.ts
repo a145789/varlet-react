@@ -1,63 +1,84 @@
 import { tv } from 'tailwind-variants'
 
+export type SwitchVariant = 'classic' | 'md3'
 export type SwitchColor = 'primary' | 'info' | 'success' | 'warning' | 'danger'
 export type SwitchSize = 'small' | 'normal' | 'large'
 
 const switchTv = tv({
   slots: {
+    field: 'inline-flex flex-col items-start gap-1',
     root: [
-      'relative inline-flex shrink-0 cursor-pointer items-center rounded-full',
-      'border-2 border-outline bg-surface-container-highest',
-      'transition-[background-color,border-color,opacity] duration-200',
-      'outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1',
+      'group/switch relative inline-flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 align-middle',
+      'rounded-full outline-none [-webkit-tap-highlight-color:transparent]',
+      'transition-[opacity,filter] duration-200',
+      'focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
       'data-[readonly]:cursor-default',
     ],
-    thumb: [
-      'pointer-events-none flex items-center justify-center rounded-full',
-      'bg-outline text-surface-container-highest',
-      'transition-[translate,transform,width,height,background-color,color] duration-200 ease-[var(--cubic-bezier)]',
+    track: [
+      'pointer-events-none block rounded-full transition-[background-color,border-color,opacity] duration-[250ms]',
     ],
+    ripple: [
+      'absolute top-1/2 flex shrink-0 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full outline-none',
+      'transition-[transform] duration-300 ease-[var(--cubic-bezier)] will-change-transform',
+    ],
+    thumb: [
+      'pointer-events-none flex shrink-0 items-center justify-center rounded-full outline-none',
+      'transition-[background-color,color,border-color,transform] duration-200 ease-[var(--cubic-bezier)] will-change-transform',
+    ],
+    errorMessage: 'text-xs leading-4 text-danger',
   },
   variants: {
+    variant: {
+      classic: {
+        track: [
+          'opacity-60 border border-outline-variant/60 bg-surface-container-low',
+          "[[data-theme='dark']_&]:border-transparent [[data-theme='dark']_&]:bg-[#727272]",
+          '[.dark_&]:border-transparent [.dark_&]:bg-[#727272]',
+          'data-[checked]:border-transparent',
+        ],
+        ripple: '[transform:translate3d(0,0,0)]',
+        thumb: [
+          'border border-outline-variant/40 bg-surface-container-low var-elevation-2',
+          "[[data-theme='dark']_&]:border-transparent [[data-theme='dark']_&]:bg-[#727272]",
+          '[.dark_&]:border-transparent [.dark_&]:bg-[#727272]',
+          'data-[checked]:border-transparent',
+        ],
+      },
+      md3: {
+        track: [
+          'absolute inset-0 h-full w-full border-2 border-outline bg-surface-container-highest',
+          'data-[checked]:border-transparent',
+        ],
+        ripple: '[transform:translate3d(0,0,0)]',
+        thumb: [
+          'bg-outline text-on-primary [transform:scale(0.6667)]',
+          'data-[checked]:[transform:scale(1)]',
+          'group-active/switch:group-not-data-[disabled]/switch:group-not-data-[readonly]/switch:[transform:scale(1.167)]',
+        ],
+      },
+    },
     color: {
       primary: {
-        root: 'data-[checked]:border-primary data-[checked]:bg-primary',
-        thumb: 'data-[checked]:bg-on-primary data-[checked]:text-primary',
+        ripple: 'text-primary',
       },
       info: {
-        root: 'data-[checked]:border-info data-[checked]:bg-info',
-        thumb: 'data-[checked]:bg-on-info data-[checked]:text-info',
+        ripple: 'text-info',
       },
       success: {
-        root: 'data-[checked]:border-success data-[checked]:bg-success',
-        thumb: 'data-[checked]:bg-on-success data-[checked]:text-success',
+        ripple: 'text-success',
       },
       warning: {
-        root: 'data-[checked]:border-warning data-[checked]:bg-warning',
-        thumb: 'data-[checked]:bg-on-warning data-[checked]:text-warning',
+        ripple: 'text-warning',
       },
       danger: {
-        root: 'data-[checked]:border-danger data-[checked]:bg-danger',
-        thumb: 'data-[checked]:bg-on-danger data-[checked]:text-danger',
+        ripple: 'text-danger',
       },
     },
     size: {
-      small: {
-        root: 'h-6 w-10 p-[2px]',
-        thumb:
-          'h-3 w-3 translate-x-0.5 data-[checked]:h-4 data-[checked]:w-4 data-[checked]:translate-x-[16px]',
-      },
-      normal: {
-        root: 'h-8 w-[52px] p-[2px]',
-        thumb:
-          'h-4 w-4 translate-x-1 data-[checked]:h-6 data-[checked]:w-6 data-[checked]:translate-x-[20px]',
-      },
-      large: {
-        root: 'h-9 w-[60px] p-[2px]',
-        thumb:
-          'h-5 w-5 translate-x-1 data-[checked]:h-7 data-[checked]:w-7 data-[checked]:translate-x-[24px]',
-      },
+      small: {},
+      normal: {},
+      large: {},
     },
     loading: {
       true: {
@@ -65,34 +86,217 @@ const switchTv = tv({
       },
       false: {},
     },
+    error: {
+      true: {
+        track: 'border-transparent bg-danger data-[checked]:bg-danger',
+        ripple: 'text-danger',
+        thumb:
+          'border-transparent bg-danger text-on-danger data-[checked]:bg-danger data-[checked]:text-on-danger',
+      },
+      false: {},
+    },
   },
   compoundVariants: [
-    { loading: true, size: 'small', class: { thumb: 'h-4 w-4 translate-x-0' } },
-    { loading: true, size: 'normal', class: { thumb: 'h-6 w-6 translate-x-0' } },
-    { loading: true, size: 'large', class: { thumb: 'h-7 w-7 translate-x-0' } },
+    // Classic sizes
+    {
+      variant: 'classic',
+      size: 'small',
+      class: {
+        root: 'h-5 w-8',
+        track: 'h-[11.5px] w-[30px]',
+        ripple: 'left-[-8px] h-8 w-8 data-[checked]:[transform:translate3d(16px,0,0)]',
+        thumb: 'h-4 w-4',
+      },
+    },
+    {
+      variant: 'classic',
+      size: 'normal',
+      class: {
+        root: 'h-6 w-10',
+        track: 'h-[14.4px] w-[38px]',
+        ripple: 'left-[-10px] h-10 w-10 data-[checked]:[transform:translate3d(20px,0,0)]',
+        thumb: 'h-5 w-5',
+      },
+    },
+    {
+      variant: 'classic',
+      size: 'large',
+      class: {
+        root: 'h-7 w-12',
+        track: 'h-[17.5px] w-[46px]',
+        ripple: 'left-[-12px] h-12 w-12 data-[checked]:[transform:translate3d(24px,0,0)]',
+        thumb: 'h-6 w-6',
+      },
+    },
+
+    // MD3 sizes
+    {
+      variant: 'md3',
+      size: 'small',
+      class: {
+        root: 'h-6 w-10',
+        ripple: 'left-[-4px] h-8 w-8 data-[checked]:[transform:translate3d(16px,0,0)]',
+        thumb: 'h-[18px] w-[18px]',
+      },
+    },
+    {
+      variant: 'md3',
+      size: 'normal',
+      class: {
+        root: 'h-8 w-[52px]',
+        ripple: 'left-[-4px] h-10 w-10 data-[checked]:[transform:translate3d(20px,0,0)]',
+        thumb: 'h-6 w-6',
+      },
+    },
+    {
+      variant: 'md3',
+      size: 'large',
+      class: {
+        root: 'h-9 w-[60px]',
+        ripple: 'left-[-5px] h-[46px] w-[46px] data-[checked]:[transform:translate3d(24px,0,0)]',
+        thumb: 'h-7 w-7 [transform:scale(0.6428)] data-[checked]:[transform:scale(1)]',
+      },
+    },
+
+    // MD3 loading expands thumb so spinner is clearly visible even when unchecked
+    {
+      variant: 'md3',
+      loading: true,
+      class: {
+        thumb: '[transform:scale(1)]',
+      },
+    },
+
+    // Semantic colors when NOT in error state
+    {
+      variant: 'classic',
+      color: 'primary',
+      error: false,
+      class: {
+        track: 'data-[checked]:bg-primary',
+        thumb: 'text-primary data-[checked]:bg-primary data-[checked]:text-on-primary',
+      },
+    },
+    {
+      variant: 'classic',
+      color: 'info',
+      error: false,
+      class: {
+        track: 'data-[checked]:bg-info',
+        thumb: 'text-info data-[checked]:bg-info data-[checked]:text-on-info',
+      },
+    },
+    {
+      variant: 'classic',
+      color: 'success',
+      error: false,
+      class: {
+        track: 'data-[checked]:bg-success',
+        thumb: 'text-success data-[checked]:bg-success data-[checked]:text-on-success',
+      },
+    },
+    {
+      variant: 'classic',
+      color: 'warning',
+      error: false,
+      class: {
+        track: 'data-[checked]:bg-warning',
+        thumb: 'text-warning data-[checked]:bg-warning data-[checked]:text-on-warning',
+      },
+    },
+    {
+      variant: 'classic',
+      color: 'danger',
+      error: false,
+      class: {
+        track: 'data-[checked]:bg-danger',
+        thumb: 'text-danger data-[checked]:bg-danger data-[checked]:text-on-danger',
+      },
+    },
+
+    {
+      variant: 'md3',
+      color: 'primary',
+      error: false,
+      class: {
+        track: 'data-[checked]:bg-primary',
+        thumb: 'data-[checked]:bg-on-primary data-[checked]:text-primary',
+      },
+    },
+    {
+      variant: 'md3',
+      color: 'info',
+      error: false,
+      class: {
+        track: 'data-[checked]:bg-info',
+        thumb: 'data-[checked]:bg-on-info data-[checked]:text-info',
+      },
+    },
+    {
+      variant: 'md3',
+      color: 'success',
+      error: false,
+      class: {
+        track: 'data-[checked]:bg-success',
+        thumb: 'data-[checked]:bg-on-success data-[checked]:text-success',
+      },
+    },
+    {
+      variant: 'md3',
+      color: 'warning',
+      error: false,
+      class: {
+        track: 'data-[checked]:bg-warning',
+        thumb: 'data-[checked]:bg-on-warning data-[checked]:text-warning',
+      },
+    },
+    {
+      variant: 'md3',
+      color: 'danger',
+      error: false,
+      class: {
+        track: 'data-[checked]:bg-danger',
+        thumb: 'data-[checked]:bg-on-danger data-[checked]:text-danger',
+      },
+    },
   ],
   defaultVariants: {
+    variant: 'classic',
     color: 'primary',
     size: 'normal',
     loading: false,
+    error: false,
   },
 })
 
 export interface SwitchStyleOptions {
+  variant?: SwitchVariant
   color?: SwitchColor
   size?: SwitchSize
   loading?: boolean
+  error?: boolean
 }
 
 export interface SwitchSlots {
+  field: string
   root: string
+  track: string
+  ripple: string
   thumb: string
+  errorMessage: string
 }
 
+/**
+ * Resolves Tailwind v4 MD3 slot class names for Switch.
+ */
 export function getSwitchStyles(options: SwitchStyleOptions = {}): SwitchSlots {
   const slots = switchTv(options)
   return {
+    field: slots.field(),
     root: slots.root(),
+    track: slots.track(),
+    ripple: slots.ripple(),
     thumb: slots.thumb(),
+    errorMessage: slots.errorMessage(),
   }
 }

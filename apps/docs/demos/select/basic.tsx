@@ -1,114 +1,138 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Select } from 'varlet-react'
+import { Icon, Select } from 'varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 export default function SelectBasicDemo(): ReactNode {
-  const [framework, setFramework] = useState<string>('')
-  const [theme, setTheme] = useState<string>('')
-  const [action, setAction] = useState<string>('')
+  const [standardVal, setStandardVal] = useState<string>('')
+  const [relationVal, setRelationVal] = useState<string>('')
+  const [outlinedVal, setOutlinedVal] = useState<string>('')
+  const [filledVal, setFilledVal] = useState<string>('')
+  const [affixVal, setAffixVal] = useState<string>('eat')
+  const [radiusVal, setRadiusVal] = useState<string>('')
   const t = useDemoLocale(
     {
-      title: '标准、描边与填充',
-      framework: '框架',
-      frameworkPlaceholder: '请选择框架',
-      frameworkHint: '标准 MD3 下划线，展开或有值时标签上浮',
-      theme: '主题模式',
-      themePlaceholder: '选择主题',
-      light: '浅色',
-      dark: '深色',
-      system: '跟随系统',
-      filled: '填充风格',
-      filledPlaceholder: '请选择',
+      variants: '标准、描边与填充',
+      standard: '标准风格（standard）',
+      outlined: '描边风格（outlined）',
+      filled: '填充风格（filled）',
+      placeholder: '请选择',
+      relation: '文本关联值',
+      currentSelect: '当前选择',
+      affix: '前缀与后缀（prefix / suffix）',
+      small: '小尺寸（size="small"）',
+      radius: '大圆角菜单（largeRadius）',
       eat: '吃饭',
       sleep: '睡觉',
       play: '玩耍（禁用）',
-      small: '小尺寸',
-      selected: '当前选择',
     },
     {
-      title: 'Standard, Outlined & Filled',
-      framework: 'Framework',
-      frameworkPlaceholder: 'Select a framework',
-      frameworkHint: 'Standard MD3 underline with floating label',
-      theme: 'Theme Mode',
-      themePlaceholder: 'Choose a theme',
-      light: 'Light',
-      dark: 'Dark',
-      system: 'System',
-      filled: 'Filled Style',
-      filledPlaceholder: 'Choose an item',
+      variants: 'Standard, Outlined & Filled',
+      standard: 'Standard',
+      outlined: 'Outlined',
+      filled: 'Filled',
+      placeholder: 'Please select',
+      relation: 'Label-Value Relation',
+      currentSelect: 'Current selection',
+      affix: 'Prefix & Suffix',
+      small: 'Small Size (size="small")',
+      radius: 'Large Radius Popup (largeRadius)',
       eat: 'Eat',
       sleep: 'Sleep',
       play: 'Play (disabled)',
-      small: 'Small Size',
-      selected: 'Selected',
     },
   )
 
+  const options = [
+    { label: t.eat, value: '1' },
+    { label: t.sleep, value: '2' },
+    { label: t.play, value: '3', disabled: true },
+  ]
+
   return (
     <section className="demo-section">
-      <h3 className="demo-title">{t.title}</h3>
+      <h3 className="demo-title">{t.variants}</h3>
       <div className="flex flex-col gap-5">
         <Select
           variant="standard"
-          label={t.framework}
-          placeholder={t.frameworkPlaceholder}
-          hint={t.frameworkHint}
-          options={[
-            { label: 'React 19', value: 'react' },
-            { label: 'Vue 3', value: 'vue' },
-            { label: 'SolidJS', value: 'solid' },
-            { label: 'Svelte 5', value: 'svelte' },
-          ]}
-          value={framework}
+          label={t.standard}
+          placeholder={t.placeholder}
+          options={options}
+          value={standardVal}
           onValueChange={(next) => {
-            if (typeof next === 'string') setFramework(next)
+            if (typeof next === 'string') setStandardVal(next)
           }}
         />
         <Select
-          variant="outlined"
-          label={t.theme}
-          placeholder={t.themePlaceholder}
-          options={[
-            { label: t.light, value: 'light' },
-            { label: t.dark, value: 'dark' },
-            { label: t.system, value: 'system' },
-          ]}
-          value={theme}
+          variant="standard"
+          label={t.relation}
+          placeholder={t.placeholder}
+          options={options}
+          value={relationVal}
           onValueChange={(next) => {
-            if (typeof next === 'string') setTheme(next)
+            if (typeof next === 'string') setRelationVal(next)
+          }}
+        />
+        <p className="demo-status -mt-3">
+          {t.currentSelect}: {relationVal || '-'}
+        </p>
+        <Select
+          variant="outlined"
+          label={t.outlined}
+          placeholder={t.placeholder}
+          options={options}
+          value={outlinedVal}
+          onValueChange={(next) => {
+            if (typeof next === 'string') setOutlinedVal(next)
           }}
         />
         <Select
           variant="filled"
           label={t.filled}
-          placeholder={t.filledPlaceholder}
-          options={[
-            { label: t.eat, value: '1' },
-            { label: t.sleep, value: '2' },
-            { label: t.play, value: '3', disabled: true },
-          ]}
-          value={action}
+          placeholder={t.placeholder}
+          options={options}
+          value={filledVal}
           onValueChange={(next) => {
-            if (typeof next === 'string') setAction(next)
+            if (typeof next === 'string') setFilledVal(next)
+          }}
+        />
+        <Select
+          variant="outlined"
+          label={t.affix}
+          prefix={<Icon name="account-circle" size={18} />}
+          suffix={<Icon name="star-outline" size={18} />}
+          options={[
+            { label: t.eat, value: 'eat' },
+            { label: t.sleep, value: 'sleep' },
+          ]}
+          value={affixVal}
+          onValueChange={(next) => {
+            if (typeof next === 'string') setAffixVal(next)
           }}
         />
         <Select
           variant="outlined"
           size="small"
           label={t.small}
-          placeholder={t.themePlaceholder}
+          placeholder={t.placeholder}
           options={[
-            { label: t.light, value: 'light' },
-            { label: t.dark, value: 'dark' },
+            { label: t.eat, value: 'eat' },
+            { label: t.sleep, value: 'sleep' },
           ]}
-          defaultValue="light"
+          defaultValue="eat"
+        />
+        <Select
+          variant="outlined"
+          largeRadius
+          label={t.radius}
+          placeholder={t.placeholder}
+          options={options}
+          value={radiusVal}
+          onValueChange={(next) => {
+            if (typeof next === 'string') setRadiusVal(next)
+          }}
         />
       </div>
-      <p className="demo-status">
-        {t.selected}: {framework || '-'} {action ? `/ ${action}` : ''}
-      </p>
     </section>
   )
 }

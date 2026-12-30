@@ -1,17 +1,19 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { Switch } from './index'
 
 describe('Switch', () => {
-  it('renders an unchecked MD3 switch by default and toggles uncontrolled state', () => {
+  it('renders an unchecked classic switch by default and toggles uncontrolled state', () => {
     const onCheckedChange = vi.fn()
     render(<Switch aria-label="Notifications" onCheckedChange={onCheckedChange} />)
 
     const control = screen.getByRole('switch', { name: 'Notifications' })
+    expect(control).toHaveAttribute('data-variant', 'classic')
     expect(control).toHaveAttribute('aria-checked', 'false')
     expect(control).toHaveAttribute('data-unchecked', '')
+    expect(control).toHaveClass('h-6', 'w-10')
 
     fireEvent.click(control)
     expect(control).toHaveAttribute('aria-checked', 'true')
@@ -33,13 +35,53 @@ describe('Switch', () => {
     expect(control).toHaveAttribute('aria-checked', 'true')
   })
 
-  it('applies semantic color and size classes', () => {
-    const { rerender } = render(<Switch aria-label="Accent" color="danger" size="large" />)
+  it('applies md3 capsule variant, semantic color, and size classes', () => {
+    const { rerender } = render(
+      <Switch aria-label="Accent" variant="md3" color="danger" size="large" />,
+    )
     const control = screen.getByRole('switch', { name: 'Accent' })
-    expect(control).toHaveClass('h-9', 'w-[60px]', 'data-[checked]:bg-danger')
+    expect(control).toHaveAttribute('data-variant', 'md3')
+    expect(control).toHaveClass('h-9', 'w-[60px]')
+    expect(control.querySelector('span[aria-hidden="true"]')).toHaveClass(
+      'data-[checked]:bg-danger',
+    )
 
-    rerender(<Switch aria-label="Accent" color="success" size="small" />)
-    expect(control).toHaveClass('h-6', 'w-10', 'data-[checked]:bg-success')
+    rerender(<Switch aria-label="Accent" variant="md3" color="success" size="small" />)
+    expect(control).toHaveClass('h-6', 'w-10')
+    expect(control.querySelector('span[aria-hidden="true"]')).toHaveClass(
+      'data-[checked]:bg-success',
+    )
+  })
+
+  it('supports activeColor, inactiveColor, and errorMessage override', () => {
+    const { rerender } = render(
+      <Switch
+        aria-label="Custom colors"
+        defaultChecked={false}
+        activeColor="#ff9800"
+        inactiveColor="#607d8b"
+      />,
+    )
+    const control = screen.getByRole('switch', { name: 'Custom colors' })
+    const track = control.querySelector('span[aria-hidden="true"]') as HTMLElement
+    expect(track.style.backgroundColor).toBe('#607d8b')
+
+    fireEvent.click(control)
+    expect(track.style.backgroundColor).toBe('#ff9800')
+
+    rerender(
+      <Switch
+        aria-label="Custom colors"
+        defaultChecked
+        activeColor="#ff9800"
+        errorMessage="Must stay enabled"
+      />,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Must stay enabled')
+    expect(screen.getByRole('switch', { name: 'Custom colors' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
   })
 
   it('renders inline SVG spinner and prevents toggling when loading', () => {
@@ -54,6 +96,51 @@ describe('Switch', () => {
 
     fireEvent.click(control)
     expect(onCheckedChange).not.toHaveBeenCalled()
+  })
+
+  it('supports sync and async beforeChange guards', async () => {
+    const onCheckedChange = vi.fn()
+    const { rerender } = render(
+      <Switch
+        aria-label="Guard"
+        defaultChecked={false}
+        beforeChange={() => false}
+        onCheckedChange={onCheckedChange}
+      />,
+    )
+
+    const control = screen.getByRole('switch', { name: 'Guard' })
+    fireEvent.click(control)
+    expect(control).toHaveAttribute('aria-checked', 'false')
+    expect(onCheckedChange).not.toHaveBeenCalled()
+
+    let resolveGuard: ((val: boolean) => void) | undefined
+    rerender(
+      <Switch
+        aria-label="Guard"
+        defaultChecked={false}
+        beforeChange={() =>
+          new Promise<boolean>((resolve) => {
+            resolveGuard = resolve
+          })
+        }
+        onCheckedChange={onCheckedChange}
+      />,
+    )
+
+    fireEvent.click(control)
+    expect(control).toHaveAttribute('aria-busy', 'true')
+    expect(control).toHaveAttribute('aria-checked', 'false')
+
+    await act(async () => {
+      resolveGuard?.(true)
+    })
+
+    await waitFor(() => {
+      expect(control).toHaveAttribute('aria-checked', 'true')
+      expect(control).not.toHaveAttribute('aria-busy')
+      expect(onCheckedChange).toHaveBeenCalledWith(true)
+    })
   })
 
   it('ignores clicks when disabled or readOnly', () => {
@@ -78,12 +165,19 @@ describe('Switch', () => {
         ref={ref}
         aria-label="Custom"
         className="ring-4"
-        classNames={{ root: 'custom-root', thumb: 'custom-thumb' }}
+        classNames={{
+          root: 'custom-root',
+          track: 'custom-track',
+          ripple: 'custom-ripple',
+          thumb: 'custom-thumb',
+        }}
       />,
     )
 
     expect(ref.current).toBeInstanceOf(HTMLButtonElement)
     expect(ref.current).toHaveClass('custom-root', 'ring-4')
+    expect(ref.current?.querySelector('.custom-track')).toBeInTheDocument()
+    expect(ref.current?.querySelector('.custom-ripple')).toBeInTheDocument()
     expect(ref.current?.querySelector('.custom-thumb')).toBeInTheDocument()
   })
 })

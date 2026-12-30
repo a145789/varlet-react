@@ -16,7 +16,7 @@ function ContextReader() {
 }
 
 describe('ButtonGroup', () => {
-  it('renders a horizontal group with connected border radius and context', () => {
+  it('renders a horizontal group with connected border radius and context propagation', () => {
     const ref = createRef<HTMLDivElement>()
     render(
       <ButtonGroup ref={ref} color="primary" size="small" elevation={2}>
@@ -30,11 +30,14 @@ describe('ButtonGroup', () => {
     expect(ref.current).toBe(group)
     expect(group).toHaveAttribute('data-mode', 'normal')
     expect(group).toHaveAttribute('data-direction', 'row')
-    expect(group).toHaveClass('flex-row', 'var-elevation-2', '[&>*]:bg-primary', '[&>*]:h-7')
-    expect(screen.getByRole('button', { name: 'One' })).toBeInTheDocument()
+    expect(group).toHaveClass('flex-row', 'rounded-full', 'var-elevation-2')
+
+    const one = screen.getByRole('button', { name: 'One' })
+    expect(one).toHaveClass('bg-primary', 'text-on-primary', 'h-7')
+    expect(one).not.toHaveClass('var-elevation-2')
   })
 
-  it('supports vertical direction, text mode, icon-container mode, and block', () => {
+  it('supports text, outline, tonal, and icon-container modes with vertical direction', () => {
     const { rerender } = render(
       <ButtonGroup mode="text" direction="column" color="danger" block>
         <Button>A</Button>
@@ -43,17 +46,56 @@ describe('ButtonGroup', () => {
     )
 
     const group = screen.getByRole('group')
-    expect(group).toHaveClass('flex-col', 'w-full', '[&>*]:bg-transparent', '[&>*]:text-danger')
+    expect(group).toHaveClass('flex-col', 'w-full', '[&>*]:bg-transparent')
     expect(group).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'A' })).toHaveClass('text-danger')
 
     rerender(
-      <ButtonGroup mode="icon-container" variant="tonal" color="info">
+      <ButtonGroup mode="outline" color="primary">
+        <Button>O1</Button>
+        <Button>O2</Button>
+      </ButtonGroup>,
+    )
+    expect(group).toHaveAttribute('data-mode', 'outline')
+    expect(group).toHaveClass('[&>*:not(:first-child)]:border-l-0')
+    expect(screen.getByRole('button', { name: 'O1' })).toHaveClass('border-primary', 'text-primary')
+
+    rerender(
+      <ButtonGroup mode="tonal">
+        <Button color="warning">W</Button>
+        <Button color="info">I</Button>
+        <Button color="success">S</Button>
+      </ButtonGroup>,
+    )
+    expect(group).toHaveAttribute('data-mode', 'tonal')
+    expect(screen.getByRole('button', { name: 'W' })).toHaveClass('bg-warning-container')
+    expect(screen.getByRole('button', { name: 'I' })).toHaveClass('bg-info-container')
+    expect(screen.getByRole('button', { name: 'S' })).toHaveClass('bg-success-container')
+
+    rerender(
+      <ButtonGroup mode="icon-container" color="info">
         <Button>I1</Button>
         <Button>I2</Button>
       </ButtonGroup>,
     )
     expect(group).toHaveAttribute('data-mode', 'icon-container')
-    expect(group).toHaveClass('[&>*]:bg-info-container', 'gap-0.5')
+    expect(group).toHaveClass('gap-0.5')
+    expect(screen.getByRole('button', { name: 'I1' })).toHaveClass('bg-info-container')
+  })
+
+  it('applies custom gradient background to container and transparent background to children', () => {
+    const gradient = 'linear-gradient(to bottom right, #6750A4, #D0BCFF)'
+    render(
+      <ButtonGroup color="primary" background={gradient} textColor="#fff">
+        <Button>G1</Button>
+        <Button>G2</Button>
+      </ButtonGroup>,
+    )
+
+    const group = screen.getByRole('group')
+    expect(group.style.background).toContain('linear-gradient')
+    expect(screen.getByRole('button', { name: 'G1' }).style.background).toBe('transparent')
+    expect(screen.getByRole('button', { name: 'G1' }).style.color).toBe('#fff')
   })
 
   it('provides context values to descendants via React 19 <Context value>', () => {

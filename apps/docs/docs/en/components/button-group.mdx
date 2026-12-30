@@ -1,20 +1,20 @@
 # ButtonGroup
 
-`ButtonGroup` joins multiple `Button` elements with connected Material Design 3 corner radii, shared `ButtonGroupContext`, and decoupled Tailwind child selector styling.
+`ButtonGroup` joins multiple `Button` elements with connected Material Design 3 corner radii, crisp inner dividers, continuous gradient backgrounds, and shared `ButtonGroupContext` defaults (explicit child `<Button>` props always win).
 
-## Basic Usage, Colors & Variants
+## Theme Color, Split Button & Custom Gradient
 
 ```tsx file="../../../demos/button-group/basic.tsx"
 ```
 
 ## Modes
 
-Choose from `normal`, `text`, and `icon-container`:
+Choose from `normal`, `text`, `outline`, `tonal`, and `icon-container`:
 
 ```tsx file="../../../demos/button-group/modes.tsx"
 ```
 
-## Direction & Sizes
+## Sizes & Vertical Group
 
 ```tsx file="../../../demos/button-group/direction-and-size.tsx"
 ```
@@ -25,10 +25,12 @@ Choose from `normal`, `text`, and `icon-container`:
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| `variant` | Visual variant applied to child buttons | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | - |
-| `color` | Semantic color token | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | - |
-| `size` | Size applied to child buttons | `'mini' \| 'small' \| 'normal' \| 'large'` | - |
-| `mode` | Display mode and corner joining | `'text' \| 'normal' \| 'icon-container'` | `'normal'` |
+| `variant` | Visual variant default passed to child buttons | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | - |
+| `color` | Semantic color default passed to child buttons | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | - |
+| `size` | Size default passed to child buttons | `'mini' \| 'small' \| 'normal' \| 'large'` | - |
+| `background` | Custom background color or CSS gradient across the whole group | `string` | - |
+| `textColor` | Custom foreground color default passed to child buttons | `string` | - |
+| `mode` | Display mode and corner joining | `'normal' \| 'text' \| 'outline' \| 'tonal' \| 'icon-container'` | `'normal'` |
 | `direction` | Layout direction | `'row' \| 'column'` | `'row'` |
 | `elevation` | Shadow level (`mode="normal"` only) | `boolean \| number \| string` | `false` |
 | `block` | Stretch group to container width | `boolean` | `false` |

@@ -1,24 +1,24 @@
 # Counter
 
-A Material Design 3 numeric stepper built on `@base-ui/react/number-field`.
+A unified solid-pill numeric stepper built on `@base-ui/react/number-field`, matching Vue Varlet's MD3 pill silhouette.
 
 ## Basic Usage
 
-Supports controlled (`value` / `onValueChange`) and uncontrolled (`defaultValue`) modes with `min`, `max`, and `step` constraints:
+Supports controlled (`value` / `onValueChange`) and uncontrolled (`defaultValue`) modes with `min`, `max`, `step`, and `decimalLength`:
 
 ```tsx file="../../../demos/counter/basic.tsx"
 ```
 
 ## Colors & Sizes
 
-Choose from 5 semantic colors and `small`, `normal`, or `large` sizes:
+Choose from 5 semantic colors (coloring the entire pill), `small` / `normal` / `large` presets, or custom dimensions via `buttonSize`, `inputWidth`, and `inputTextSize`:
 
 ```tsx file="../../../demos/counter/colors-and-sizes.tsx"
 ```
 
-## States & Direct Input
+## States, Lazy Change & Validation
 
-Supports `disabled`, `readOnly`, and disabling keyboard editing via `allowInput={false}`:
+Supports `disabled`, `readOnly`, `allowInput={false}`, async `beforeChange`, `errorMessage`, and rule / Standard Schema validation:
 
 ```tsx file="../../../demos/counter/states.tsx"
 ```
@@ -35,13 +35,19 @@ Supports `disabled`, `readOnly`, and disabling keyboard editing via `allowInput=
 | `min` | Minimum allowed value | `number` | - |
 | `max` | Maximum allowed value | `number` | - |
 | `step` | Increment/decrement step | `number` | `1` |
-| `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
+| `decimalLength` | Fixed decimal places for display and rounding | `number` | - |
+| `color` | Semantic color for the whole pill | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
 | `size` | Counter size | `'small' \| 'normal' \| 'large'` | `'normal'` |
+| `buttonSize` | Custom decrement/increment button size | `number \| string` | - |
+| `inputWidth` | Custom input width | `number \| string` | - |
+| `inputTextSize` | Custom input font size | `number \| string` | - |
+| `errorMessage` | Error message (switches pill to `danger`) | `ReactNode` | - |
+| `beforeChange` | Sync/async guard before committing value change | `(nextValue: number) => boolean \| void \| Promise<boolean \| void>` | - |
 | `disabled` | Disable interaction | `boolean` | `false` |
 | `readOnly` | Prevent changes while focusable | `boolean` | `false` |
 | `disableDecrement` | Disable decrement button | `boolean` | `false` |
 | `disableIncrement` | Disable increment button | `boolean` | `false` |
 | `allowInput` | Allow typing directly into the input | `boolean` | `true` |
 | `className` | Root element class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, decrement?, input?, increment? }` | - |
+| `classNames` | Slot class overrides | `{ root?, pill?, decrement?, input?, increment?, message? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

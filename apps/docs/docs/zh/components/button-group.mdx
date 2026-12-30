@@ -1,20 +1,20 @@
 # ButtonGroup 按钮组
 
-`ButtonGroup` 将多个 `Button` 组合在一起，提供 MD3 相连圆角、统一上下文配置（`ButtonGroupContext`）以及基于 Tailwind 子选择器的解耦样式继承。
+`ButtonGroup` 将多个 `Button` 组合在一起，提供 MD3 相连圆角、清晰分隔线、无缝渐变背景，并通过 `ButtonGroupContext` 向子按钮透传默认值（子按钮显式属性始终优先）。
 
-## 基础用法、色彩与变体
+## 主题色、拆分按钮与自定义渐变
 
 ```tsx file="../../../demos/button-group/basic.tsx"
 ```
 
-## 展示模式
+## 按钮组模式
 
-支持 `normal`、`text` 与 `icon-container` 三种模式：
+支持 `normal`、`text`、`outline`、`tonal` 与 `icon-container` 模式：
 
 ```tsx file="../../../demos/button-group/modes.tsx"
 ```
 
-## 垂直方向与尺寸
+## 尺寸与竖直排列
 
 ```tsx file="../../../demos/button-group/direction-and-size.tsx"
 ```
@@ -25,10 +25,12 @@
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `variant` | 按钮组视觉变体 | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | - |
-| `color` | 语义色彩 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | - |
-| `size` | 按钮尺寸 | `'mini' \| 'small' \| 'normal' \| 'large'` | - |
-| `mode` | 按钮组模式 | `'text' \| 'normal' \| 'icon-container'` | `'normal'` |
+| `variant` | 按钮组视觉变体（子按钮未传时继承） | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | - |
+| `color` | 语义色彩（子按钮未传时继承） | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | - |
+| `size` | 按钮尺寸（子按钮未传时继承） | `'mini' \| 'small' \| 'normal' \| 'large'` | - |
+| `background` | 自定义背景色或 CSS 渐变（无缝覆盖整组容器） | `string` | - |
+| `textColor` | 自定义文字与图标颜色（通过上下文传给子按钮） | `string` | - |
+| `mode` | 按钮组模式 | `'normal' \| 'text' \| 'outline' \| 'tonal' \| 'icon-container'` | `'normal'` |
 | `direction` | 排列方向 | `'row' \| 'column'` | `'row'` |
 | `elevation` | 海拔阴影等级（`mode="normal"` 时生效） | `boolean \| number \| string` | `false` |
 | `block` | 是否撑满容器宽度 | `boolean` | `false` |
