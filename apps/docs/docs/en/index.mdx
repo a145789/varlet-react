@@ -3,8 +3,7 @@ pageType: home
 
 hero:
   name: Varlet React
-  text: Material Design 3 Components
-  tagline: Powered by React 19, Oxc Rust React Compiler, Base UI, and Tailwind CSS v4 — full parity with Vue Varlet across 75 component families, 4 hooks & 7 locales.
+  tagline: A Material Design 3 component library built with React 19, Oxc Rust React Compiler, Base UI, and Tailwind CSS v4 — full parity with Vue Varlet across 75 component families, 4 hooks, and 7 locales.
   image:
     src: /logo.svg
     alt: Varlet React
@@ -13,26 +12,35 @@ hero:
       text: Quick Start
       link: /en/guide/quick-start
     - theme: alt
-      text: Components (75)
+      text: Components
       link: /en/components/button
+    - theme: alt
+      text: Varlet Vue
+      link: https://varletjs.org/
 
 features:
-  - title: React 19 + Base UI Native
-    details: Native ref props, Oxc Rust React Compiler, and accessible Base UI primitives with zero Babel or legacy shims.
-    icon: ⚛️
-  - title: Full Varlet MD3 Component Parity
-    details: 75 component families, 4 interaction hooks (useRipple, useInView, useHover, useControllableState), and 7 locale packs.
-    icon: 🎨
-  - title: Powered by Tailwind CSS v4
-    details: Styled with @theme inline and tailwind-variants for zero-conflict class overrides via tailwind-merge.
-    icon: ⚡
-  - title: Single-Source Interactive Docs
-    details: Docs code blocks and the fixed mobile iframe preview share one source file with touch-emulator and theme/lang handshake sync.
-    icon: 📱
-  - title: Zero Icon Font Lock-in
-    details: Built-in controls use lightweight inline SVGs while external icon slots accept any ReactNode.
-    icon: 🧩
+  - title: Rich Components
+    details: 75 component families and 4 interaction hooks with full Varlet MD3 parity.
+    link: /en/components/button
+  - title: React 19 Native
+    details: Native ref props, Oxc Rust React Compiler, and accessible Base UI primitives with zero Babel.
+    link: /en/guide/quick-start
+  - title: MD3 Theming
+    details: Built-in Material Design 3 light & dark themes with a unified 6-color semantic palette.
+    link: /en/guide/theme
+  - title: Tailwind CSS v4
+    details: Styled with @theme inline and tailwind-variants for zero-conflict class overrides.
+    link: /en/components/style-provider
+  - title: TypeScript 7 Friendly
+    details: Strict isolatedDeclarations with full declaration output and JSDoc prop contracts.
+    link: /en/guide/quick-start
+  - title: Internationalization
+    details: 7 built-in locale packs (zhCN, zhTW, zhHK, enUS, jaJP, arEG, faIR) ready out of the box.
+    link: /en/components/style-provider
+  - title: Interactive Docs
+    details: Single-source demo code synced with a fixed mobile preview iframe and touch emulation.
+    link: /en/components/dialog
   - title: AI-Agent Friendly
-    details: Flat, explicit file architecture with strict TS 7 isolatedDeclarations and native llms.txt output.
-    icon: 🤖
+    details: Flat, explicit file architecture with native llms.txt and llms-full.txt output.
+    link: /en/guide/quick-start
 ---
