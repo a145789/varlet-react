@@ -44,6 +44,7 @@ describe('Signature', () => {
     )
 
     const canvas = screen.getByRole('img', { name: 'Signature pad' })
+    expect(canvas).toHaveClass('text-[var(--signature-stroke-color)]')
     fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 10, clientY: 20, button: 0 })
     fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 40, clientY: 50 })
     fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 40, clientY: 50 })
@@ -123,5 +124,44 @@ describe('Signature', () => {
 
     fireEvent.click(root)
     expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('resolves the default stroke color from computed color and CSS variables', () => {
+    const ctx = createMockContext()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx)
+
+    render(<Signature />)
+    const canvas = screen.getByRole('img', { name: 'Signature pad' })
+    const computedStyleSpy = vi.spyOn(window, 'getComputedStyle')
+
+    computedStyleSpy.mockReturnValue({
+      color: 'rgb(18, 52, 86)',
+      getPropertyValue: () => '',
+    } as unknown as CSSStyleDeclaration)
+
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 10, clientY: 20, button: 0 })
+    fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 10, clientY: 20 })
+    expect(ctx.strokeStyle).toBe('rgb(18, 52, 86)')
+
+    computedStyleSpy.mockReturnValue({
+      color: '',
+      getPropertyValue: (name: string) => (name === '--signature-stroke-color' ? '#123456' : ''),
+    } as unknown as CSSStyleDeclaration)
+
+    fireEvent.pointerDown(canvas, { pointerId: 2, clientX: 20, clientY: 30, button: 0 })
+    fireEvent.pointerUp(canvas, { pointerId: 2, clientX: 20, clientY: 30 })
+    expect(ctx.strokeStyle).toBe('#123456')
+
+    computedStyleSpy.mockReturnValue({
+      color: '',
+      getPropertyValue: () => '',
+    } as unknown as CSSStyleDeclaration)
+
+    fireEvent.pointerDown(canvas, { pointerId: 3, clientX: 30, clientY: 40, button: 0 })
+    fireEvent.pointerUp(canvas, { pointerId: 3, clientX: 30, clientY: 40 })
+    expect(ctx.strokeStyle).toBe('CanvasText')
+    expect(ctx.strokeStyle).not.toBe('#1d1b20')
+
+    vi.restoreAllMocks()
   })
 })

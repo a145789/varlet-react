@@ -138,6 +138,37 @@ function getSafeDataUrl(canvas: HTMLCanvasElement | null, type?: string, quality
   return canvas.toDataURL(type, quality)
 }
 
+/**
+ * Resolves a CSS color expression (including `var(...)` chains) into a concrete
+ * color value that `CanvasRenderingContext2D.strokeStyle` can consume.
+ */
+function resolveCanvasColor(value: string | undefined | null): string {
+  const trimmed = value?.trim() ?? ''
+  if (!trimmed) {
+    return ''
+  }
+  if (
+    !trimmed.includes('var(') ||
+    typeof document === 'undefined' ||
+    typeof window === 'undefined' ||
+    !document.body
+  ) {
+    return trimmed
+  }
+
+  const probe = document.createElement('span')
+  probe.style.position = 'absolute'
+  probe.style.visibility = 'hidden'
+  probe.style.pointerEvents = 'none'
+  probe.style.color = trimmed
+  document.body.appendChild(probe)
+  try {
+    return window.getComputedStyle(probe).color.trim()
+  } finally {
+    probe.remove()
+  }
+}
+
 export function Signature({
   strokeColor,
   lineWidth = 2,
@@ -165,6 +196,7 @@ export function Signature({
   const hasSignedRef = useRef(false)
   const activePointerIdRef = useRef<number | null>(null)
   const lastPointRef = useRef<Point | null>(null)
+  const strokeColorRef = useRef('')
   const formContext = useFormContext()
 
   const isDisabled = disabled || Boolean(formContext?.disabled)
@@ -214,13 +246,20 @@ export function Signature({
       return strokeColor
     }
     const canvas = canvasRef.current
-    if (canvas && typeof window !== 'undefined') {
-      const computed = window.getComputedStyle(canvas).color
-      if (computed) {
-        return computed
+    if (canvas && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      const computed = window.getComputedStyle(canvas)
+      const computedColor = resolveCanvasColor(computed.color)
+      if (computedColor) {
+        return computedColor
+      }
+      const cssVariableColor = resolveCanvasColor(
+        computed.getPropertyValue('--signature-stroke-color'),
+      )
+      if (cssVariableColor) {
+        return cssVariableColor
       }
     }
-    return '#1d1b20'
+    return 'CanvasText'
   }
 
   function getPoint(event: ReactPointerEvent<HTMLCanvasElement>): Point {
@@ -256,10 +295,12 @@ export function Signature({
     }
 
     if (ctx) {
+      const resolvedColor = resolveStrokeColor()
+      strokeColorRef.current = resolvedColor
       ctx.beginPath()
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
-      ctx.strokeStyle = resolveStrokeColor()
+      ctx.strokeStyle = resolvedColor
       ctx.lineWidth = lineWidth
       ctx.moveTo(point.x, point.y)
       ctx.lineTo(point.x + 0.01, point.y + 0.01)
@@ -282,7 +323,7 @@ export function Signature({
       ctx.beginPath()
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
-      ctx.strokeStyle = resolveStrokeColor()
+      ctx.strokeStyle = strokeColorRef.current || resolveStrokeColor()
       ctx.lineWidth = lineWidth
       ctx.moveTo(prev.x, prev.y)
       ctx.lineTo(point.x, point.y)

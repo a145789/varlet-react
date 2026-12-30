@@ -7,7 +7,7 @@ const signatureTv = tv({
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     canvas: [
-      'block h-full w-full cursor-crosshair touch-none select-none',
+      'block h-full w-full cursor-crosshair touch-none select-none text-[var(--signature-stroke-color)]',
       'data-[disabled]:cursor-not-allowed',
     ],
   },

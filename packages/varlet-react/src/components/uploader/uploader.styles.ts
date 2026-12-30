@@ -53,15 +53,15 @@ const uploaderTv = tv({
   variants: {
     variant: {
       standard: {
-        item: 'border border-outline-variant bg-surface-container-low [[data-theme=dark]_&]:bg-surface-container-highest',
+        item: 'border border-outline-variant bg-[var(--uploader-standard-background)]',
         trigger: [
-          'border border-dashed border-outline bg-surface-container-low [[data-theme=dark]_&]:bg-surface-container-highest',
+          'border border-dashed border-outline bg-[var(--uploader-standard-background)]',
           'hover:border-primary hover:bg-primary/[0.08]',
-          'data-[disabled]:hover:border-outline data-[disabled]:hover:bg-surface-container-low data-[disabled]:[[data-theme=dark]_&]:hover:bg-surface-container-highest',
+          'data-[disabled]:hover:border-outline data-[disabled]:hover:bg-[var(--uploader-standard-background)]',
         ],
         dropzone: [
-          'bg-surface-container-low [[data-theme=dark]_&]:bg-surface-container-highest',
-          'data-[disabled]:hover:bg-surface-container-low data-[disabled]:[[data-theme=dark]_&]:hover:bg-surface-container-highest',
+          'bg-[var(--uploader-standard-background)]',
+          'data-[disabled]:hover:bg-[var(--uploader-standard-background)]',
         ],
       },
       outlined: {

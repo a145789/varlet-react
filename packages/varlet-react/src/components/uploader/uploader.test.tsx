@@ -101,6 +101,38 @@ describe('Uploader', () => {
     expect(screen.getByRole('button', { name: 'Fill' })).toHaveClass('bg-surface-container-highest')
   })
 
+  it('uses the uploader background token instead of dark arbitrary variants', () => {
+    const { rerender } = render(
+      <Uploader
+        uploadText="Upload"
+        defaultFiles={[{ id: '1', name: 'doc.pdf', type: 'application/pdf' }]}
+      />,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Upload' })
+    expect(trigger).toHaveClass('bg-[var(--uploader-standard-background)]')
+    expect(trigger).toHaveClass('data-[disabled]:hover:bg-[var(--uploader-standard-background)]')
+    expect(trigger.className).not.toContain('data-theme=')
+    expect(trigger).not.toHaveClass('bg-surface-container-low')
+    expect(trigger).not.toHaveClass('bg-surface-container-highest')
+
+    const item = screen.getByText('doc.pdf').closest('.group') as HTMLElement
+    expect(item).not.toBeNull()
+    expect(item).toHaveClass('bg-[var(--uploader-standard-background)]')
+    expect(item.className).not.toContain('data-theme=')
+
+    rerender(<Uploader dropzone uploadText="Drop files" />)
+    const dropzone = screen.getByRole('button', { name: 'Drop files' })
+    expect(dropzone).toHaveClass('bg-[var(--uploader-standard-background)]')
+    expect(dropzone).toHaveClass('data-[disabled]:hover:bg-[var(--uploader-standard-background)]')
+    expect(dropzone.className).not.toContain('data-theme=')
+
+    rerender(<Uploader dropzone disabled uploadText="Drop files" />)
+    expect(screen.getByRole('button', { name: 'Drop files' })).toHaveClass(
+      'data-[disabled]:hover:bg-[var(--uploader-standard-background)]',
+    )
+  })
+
   it('supports resolveType file and data-url modes', async () => {
     const onAfterReadFile = vi.fn()
     const { container, rerender } = render(

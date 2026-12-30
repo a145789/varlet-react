@@ -3,6 +3,7 @@ import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { Result } from './index'
 import type { ResultType } from './index'
+import { RESULT_COLOR_MAP } from './result.styles'
 
 describe('Result', () => {
   const allTypes: ResultType[] = ['info', 'success', 'warning', 'error', 'question', 'empty']
@@ -65,5 +66,38 @@ describe('Result', () => {
 
     fireEvent.click(root)
     expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('maps every result type to result theme tokens without hardcoded light colors', () => {
+    allTypes.forEach((type) => {
+      const palette = RESULT_COLOR_MAP[type]
+      expect(palette.border).toMatch(new RegExp(`var\\(--result-${type}-(border-)?color`))
+      expect(palette.fg).toMatch(new RegExp(`var\\(--result-${type}-color`))
+    })
+    expect(RESULT_COLOR_MAP.success.track).toBe('var(--result-success-border-color)')
+
+    const serialized = JSON.stringify(RESULT_COLOR_MAP)
+    expect(serialized).not.toMatch(/#[0-9a-f]{3,6}/i)
+    expect(serialized).not.toContain('rgba(')
+  })
+
+  it.each(allTypes)('uses theme tokens in the "%s" illustration and title', (type) => {
+    const { container } = render(<Result type={type} title={`Title ${type}`} />)
+    const svg = screen.getByRole('img', { name: type })
+    const circles = svg.querySelectorAll('circle')
+
+    if (type === 'success') {
+      expect(circles[0]).toHaveAttribute('stroke', 'var(--result-success-border-color)')
+      expect(circles[1]).toHaveAttribute(
+        'stroke',
+        'var(--result-success-color, var(--color-success))',
+      )
+    } else {
+      expect(circles[0]).toHaveAttribute('stroke', RESULT_COLOR_MAP[type].border)
+      expect(svg.querySelector('path')).toHaveAttribute('fill', RESULT_COLOR_MAP[type].fg)
+    }
+
+    expect(container.firstChild).toHaveClass('text-[var(--result-title-color)]')
+    expect(screen.getByText(`Title ${type}`)).toHaveClass('text-[var(--result-title-color)]')
   })
 })
