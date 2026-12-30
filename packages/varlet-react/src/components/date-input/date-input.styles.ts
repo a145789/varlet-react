@@ -41,10 +41,10 @@ const dateInputTv = tv({
   variants: {
     size: {
       small: {
-        trigger: 'text-[14px] leading-[20px]',
+        trigger: 'min-h-[20px] text-[14px] leading-[20px]',
       },
       normal: {
-        trigger: 'text-[16px] leading-[24px]',
+        trigger: 'min-h-[24px] text-[16px] leading-[24px]',
       },
     },
   },
