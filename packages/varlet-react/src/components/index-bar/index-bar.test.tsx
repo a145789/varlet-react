@@ -98,4 +98,81 @@ describe('IndexBar', () => {
     })
     expect(onChange).toHaveBeenCalledWith('B')
   })
+
+  it('supports stickyCssMode=true (native CSS sticky) and default JS fixed mode', () => {
+    const { rerender, container } = render(
+      <div style={{ height: 200, overflowY: 'auto' }} data-testid="scroller">
+        <IndexBar stickyOffsetTop={12}>
+          <IndexAnchor index="A">Alpha</IndexAnchor>
+          <IndexAnchor index="B">Beta</IndexAnchor>
+        </IndexBar>
+      </div>,
+    )
+
+    const root = container.querySelector('[data-sticky-mode]') as HTMLElement
+    const headerA = screen.getByText('Alpha')
+    expect(root).toHaveAttribute('data-sticky-mode', 'fixed')
+    expect(headerA).toHaveAttribute('data-sticky-mode', 'fixed')
+    expect(headerA).toHaveClass('relative')
+    expect(headerA).not.toHaveClass('sticky')
+
+    const scroller = screen.getByTestId('scroller')
+    const anchorA = container.querySelector('[data-index-anchor="A"]') as HTMLElement
+    const anchorB = container.querySelector('[data-index-anchor="B"]') as HTMLElement
+    vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 200,
+      left: 0,
+      right: 300,
+      width: 300,
+      height: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    })
+    vi.spyOn(anchorA, 'getBoundingClientRect').mockReturnValue({
+      top: -20,
+      bottom: 180,
+      left: 0,
+      right: 300,
+      width: 300,
+      height: 200,
+      x: 0,
+      y: -20,
+      toJSON: () => ({}),
+    })
+    vi.spyOn(anchorB, 'getBoundingClientRect').mockReturnValue({
+      top: 180,
+      bottom: 380,
+      left: 0,
+      right: 300,
+      width: 300,
+      height: 200,
+      x: 0,
+      y: 180,
+      toJSON: () => ({}),
+    })
+
+    fireEvent.scroll(scroller)
+    expect(headerA.style.position).toBe('fixed')
+    expect(headerA.style.top).toBe('12px')
+    expect(headerA).toHaveAttribute('data-sticky-fixed', '')
+
+    rerender(
+      <div style={{ height: 200, overflowY: 'auto' }} data-testid="scroller">
+        <IndexBar stickyCssMode stickyOffsetTop={12}>
+          <IndexAnchor index="A">Alpha</IndexAnchor>
+          <IndexAnchor index="B">Beta</IndexAnchor>
+        </IndexBar>
+      </div>,
+    )
+
+    expect(headerA).toHaveAttribute('data-sticky-mode', 'css')
+    expect(headerA).toHaveClass('sticky')
+    expect(headerA).toHaveStyle({ top: '12px' })
+
+    fireEvent.scroll(scroller)
+    expect(headerA.style.position).toBe('')
+    expect(headerA).not.toHaveAttribute('data-sticky-fixed')
+  })
 })

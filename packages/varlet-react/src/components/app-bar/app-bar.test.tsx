@@ -113,4 +113,58 @@ describe('AppBar', () => {
     expect(header.firstElementChild).toHaveClass('h-[64px]')
     expect(screen.getByText('Large Bar')).toHaveClass('text-right')
   })
+
+  it('supports image, imageLinearGradient, and border props', () => {
+    const { rerender } = render(
+      <AppBar
+        title="Banner"
+        image="https://example.com/banner.jpg"
+        color="rgb(10, 20, 30)"
+        textColor="rgb(255, 255, 255)"
+        border
+      />,
+    )
+
+    let header = screen.getByRole('banner')
+    expect(header).toHaveAttribute('data-border', '')
+    expect(header).toHaveClass('border-b', 'border-outline-variant')
+    expect(header.style.backgroundImage).toBe('url("https://example.com/banner.jpg")')
+    expect(header.style.backgroundPosition).toBe('center center')
+    expect(header.style.backgroundSize).toBe('cover')
+    expect(header.style.background).not.toBe('rgb(10, 20, 30)')
+    expect(header.style.color).toBe('rgb(255, 255, 255)')
+
+    rerender(
+      <AppBar
+        title="Gradient Banner"
+        image="https://example.com/banner.jpg"
+        imageLinearGradient="to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.1)"
+      />,
+    )
+    header = screen.getByRole('banner')
+    expect(header.style.backgroundImage).toBe(
+      'linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.1)), url("https://example.com/banner.jpg")',
+    )
+    expect(header).not.toHaveAttribute('data-border')
+  })
+
+  it('renders a placeholder spacer matching height only when fixed and placeholder are true', () => {
+    const { container, rerender } = render(<AppBar title="Normal" placeholder />)
+    expect(container.querySelector('[data-placeholder]')).not.toBeInTheDocument()
+
+    rerender(
+      <AppBar
+        title="Fixed"
+        fixed
+        placeholder
+        size="large"
+        classNames={{ placeholder: 'slot-placeholder' }}
+      />,
+    )
+    const spacer = container.querySelector('[data-placeholder]') as HTMLDivElement
+    expect(spacer).toBeInTheDocument()
+    expect(spacer).toHaveClass('slot-placeholder')
+    expect(spacer).toHaveStyle({ height: '64px' })
+    expect(spacer).toHaveAttribute('aria-hidden', 'true')
+  })
 })

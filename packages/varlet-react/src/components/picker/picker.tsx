@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { PointerEvent, ReactNode, Ref, WheelEvent } from 'react'
+import type { HTMLAttributes, PointerEvent, ReactNode, Ref, WheelEvent } from 'react'
 import { useLocale } from '../../provider/varlet-provider'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
@@ -40,7 +40,10 @@ export interface PickerClassNames {
   option?: string
 }
 
-export interface PickerProps {
+export interface PickerProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'defaultValue' | 'title' | 'className' | 'children'
+> {
   /**
    * Multi-column option arrays (`PickerColumn[]`), or tree options (`PickerColumnOption[]`) when `cascade` is `true`.
    */
@@ -63,17 +66,17 @@ export interface PickerProps {
    */
   defaultValue?: PickerValue[]
   /**
-   * Callback fired whenever the selected values or indexes change.
+   * Callback fired whenever the selected values, indexes, or options change.
    */
-  onValueChange?: (values: PickerValue[], indexes: number[]) => void
+  onValueChange?: (values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void
   /**
    * Callback fired when the confirm button is clicked.
    */
-  onConfirm?: (values: PickerValue[], indexes: number[]) => void
+  onConfirm?: (values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void
   /**
    * Callback fired when the cancel button is clicked.
    */
-  onCancel?: (values: PickerValue[], indexes: number[]) => void
+  onCancel?: (values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void
   /**
    * Title shown in the toolbar. Defaults to the active locale's `pickerTitle`.
    */
@@ -168,6 +171,7 @@ interface ResolvedSelection {
   resolvedColumns: PickerColumn[]
   indexes: number[]
   values: PickerValue[]
+  options: PickerColumnOption[]
 }
 
 function resolvePickerState(
@@ -180,6 +184,7 @@ function resolvePickerState(
   const resolvedColumns: PickerColumn[] = []
   const indexes: number[] = []
   const values: PickerValue[] = []
+  const options: PickerColumnOption[] = []
 
   if (cascade) {
     let currentOptions = (columns as readonly PickerColumnOption[]) ?? []
@@ -199,6 +204,9 @@ function resolvePickerState(
       indexes.push(safeIdx)
       const picked = currentOptions[safeIdx]
       values.push(picked ? getOptionValue(picked, safeIdx) : '')
+      if (picked) {
+        options.push(picked)
+      }
       currentOptions = picked?.children ?? []
       depth += 1
     }
@@ -223,10 +231,13 @@ function resolvePickerState(
       indexes.push(safeIdx)
       const picked = col[safeIdx]
       values.push(picked ? getOptionValue(picked, safeIdx) : '')
+      if (picked) {
+        options.push(picked)
+      }
     }
   }
 
-  return { resolvedColumns, indexes, values }
+  return { resolvedColumns, indexes, values, options }
 }
 
 interface WheelColumnProps {
@@ -385,6 +396,7 @@ export function Picker({
   className,
   classNames,
   ref,
+  ...rest
 }: PickerProps): ReactNode {
   const locale = useLocale()
   const [uncontrolledIndexes, setUncontrolledIndexes] = useState<number[]>(() => {
@@ -426,19 +438,23 @@ export function Picker({
       setUncontrolledIndexes(nextResolved.indexes)
     }
 
-    onValueChange?.(nextResolved.values, nextResolved.indexes)
+    onValueChange?.(nextResolved.values, nextResolved.indexes, nextResolved.options)
   }
 
   function handleConfirm(): void {
-    onConfirm?.(resolved.values, resolved.indexes)
+    onConfirm?.(resolved.values, resolved.indexes, resolved.options)
   }
 
   function handleCancel(): void {
-    onCancel?.(resolved.values, resolved.indexes)
+    onCancel?.(resolved.values, resolved.indexes, resolved.options)
   }
 
   return (
-    <div ref={ref} className={cn(styles.root, elevationClass, classNames?.root, className)}>
+    <div
+      {...rest}
+      ref={ref}
+      className={cn(styles.root, elevationClass, classNames?.root, className)}
+    >
       {toolbar && (
         <div className={cn(styles.toolbar, classNames?.toolbar)}>
           <button

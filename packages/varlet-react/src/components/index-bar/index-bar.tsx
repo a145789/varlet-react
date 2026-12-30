@@ -25,6 +25,11 @@ export interface IndexBarProps extends Omit<
    */
   sticky?: boolean
   /**
+   * Uses native CSS `position: sticky` instead of JS-managed `position: fixed` for sticky headers.
+   * @default false
+   */
+  stickyCssMode?: boolean
+  /**
    * Top offset for sticky section headers (in px or CSS unit).
    * @default 0
    */
@@ -103,15 +108,21 @@ export interface IndexAnchorProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 interface AnchorEntry {
   index: IndexBarValue
   element: HTMLDivElement
+  header: HTMLDivElement | null
 }
 
 interface IndexBarContextValue {
   active: IndexBarValue | undefined
   sticky: boolean
+  stickyCssMode: boolean
   stickyOffsetTop: string
   zIndex: number
   highlightColor: string | undefined
-  registerAnchor: (index: IndexBarValue, element: HTMLDivElement | null) => void
+  registerAnchor: (
+    index: IndexBarValue,
+    element: HTMLDivElement | null,
+    header: HTMLDivElement | null,
+  ) => void
 }
 
 const IndexBarContext = createContext<IndexBarContextValue | null>(null)
@@ -199,6 +210,7 @@ function sortAnchorsByDomOrder(entries: AnchorEntry[]): AnchorEntry[] {
  */
 export function IndexBar({
   sticky = true,
+  stickyCssMode = false,
   stickyOffsetTop = 0,
   hideList = false,
   highlightColor,
@@ -215,7 +227,9 @@ export function IndexBar({
 }: IndexBarProps): ReactNode {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const railRef = useRef<HTMLUListElement | null>(null)
-  const anchorMapRef = useRef<Map<IndexBarValue, HTMLDivElement>>(new Map())
+  const anchorMapRef = useRef<
+    Map<IndexBarValue, { element: HTMLDivElement; header: HTMLDivElement | null }>
+  >(new Map())
   const isScrubbingRef = useRef(false)
   const scrubbingIndexRef = useRef<IndexBarValue | undefined>(undefined)
 
@@ -228,8 +242,8 @@ export function IndexBar({
 
   const syncAnchorList = (): void => {
     const entries: AnchorEntry[] = []
-    anchorMapRef.current.forEach((element, index) => {
-      entries.push({ index, element })
+    anchorMapRef.current.forEach(({ element, header }, index) => {
+      entries.push({ index, element, header })
     })
     const sorted = sortAnchorsByDomOrder(entries)
     const nextNames = sorted.map((item) => item.index)
@@ -247,9 +261,13 @@ export function IndexBar({
     })
   }
 
-  const registerAnchor = (index: IndexBarValue, element: HTMLDivElement | null): void => {
+  const registerAnchor = (
+    index: IndexBarValue,
+    element: HTMLDivElement | null,
+    header: HTMLDivElement | null,
+  ): void => {
     if (element) {
-      anchorMapRef.current.set(index, element)
+      anchorMapRef.current.set(index, { element, header })
     } else {
       anchorMapRef.current.delete(index)
     }
@@ -258,10 +276,63 @@ export function IndexBar({
 
   const getOrderedEntries = (): AnchorEntry[] => {
     const entries: AnchorEntry[] = []
-    anchorMapRef.current.forEach((element, index) => {
-      entries.push({ index, element })
+    anchorMapRef.current.forEach(({ element, header }, index) => {
+      entries.push({ index, element, header })
     })
     return sortAnchorsByDomOrder(entries)
+  }
+
+  const clearFixedStyles = (entry: AnchorEntry): void => {
+    entry.element.style.minHeight = ''
+    if (entry.header) {
+      entry.header.style.position = ''
+      entry.header.style.top = sticky ? offsetTopCss : ''
+      entry.header.style.left = ''
+      entry.header.style.width = ''
+      delete entry.header.dataset.stickyFixed
+    }
+  }
+
+  const updateFixedHeaders = (entries: AnchorEntry[], scrollerTop: number): void => {
+    if (!sticky || stickyCssMode) {
+      for (const entry of entries) {
+        clearFixedStyles(entry)
+      }
+      return
+    }
+
+    for (let i = 0; i < entries.length; i += 1) {
+      const entry = entries[i]
+      const headerEl = entry.header
+      if (!headerEl) {
+        continue
+      }
+
+      const rect = entry.element.getBoundingClientRect()
+      const relTop = rect.top - scrollerTop
+      const nextEntry = entries[i + 1]
+      const nextRelTop = nextEntry
+        ? nextEntry.element.getBoundingClientRect().top - scrollerTop
+        : Infinity
+
+      if (relTop <= offsetTopPx && nextRelTop > offsetTopPx) {
+        const headerHeight = headerEl.getBoundingClientRect().height || headerEl.offsetHeight
+        const pushTop =
+          nextRelTop - headerHeight < offsetTopPx ? nextRelTop - headerHeight : offsetTopPx
+
+        if (headerHeight > 0) {
+          entry.element.style.minHeight = `${headerHeight}px`
+        }
+        headerEl.style.position = 'fixed'
+        headerEl.style.top = `${scrollerTop + pushTop}px`
+        headerEl.style.left = `${rect.left}px`
+        headerEl.style.width = `${rect.width}px`
+        headerEl.style.zIndex = `${zIndex}`
+        headerEl.dataset.stickyFixed = ''
+      } else {
+        clearFixedStyles(entry)
+      }
+    }
   }
 
   const scrollTo = (index: IndexBarValue, emitClick = false): void => {
@@ -269,9 +340,9 @@ export function IndexBar({
       onClick?.(index)
     }
 
-    const targetEl = anchorMapRef.current.get(index)
+    const targetEntry = anchorMapRef.current.get(index)
     const rootEl = rootRef.current
-    if (!targetEl || !rootEl) {
+    if (!targetEntry || !rootEl) {
       return
     }
 
@@ -285,7 +356,7 @@ export function IndexBar({
       scroller === window ? 0 : (scroller as HTMLElement).getBoundingClientRect().top
     const currentScroll = getScrollTop(scroller)
     const targetTop =
-      targetEl.getBoundingClientRect().top - scrollerTop + currentScroll - offsetTopPx
+      targetEntry.element.getBoundingClientRect().top - scrollerTop + currentScroll - offsetTopPx
 
     scrollElementTo(scroller, targetTop, duration)
   }
@@ -302,9 +373,6 @@ export function IndexBar({
 
     const scroller = getParentScroller(node)
     const handleScroll = (): void => {
-      if (isScrubbingRef.current) {
-        return
-      }
       const entries = getOrderedEntries()
       if (entries.length === 0) {
         return
@@ -312,6 +380,13 @@ export function IndexBar({
 
       const scrollerTop =
         scroller === window ? 0 : (scroller as HTMLElement).getBoundingClientRect().top
+
+      updateFixedHeaders(entries, scrollerTop)
+
+      if (isScrubbingRef.current) {
+        return
+      }
+
       let nextActive: IndexBarValue = entries[0].index
 
       for (const entry of entries) {
@@ -329,9 +404,21 @@ export function IndexBar({
       }
     }
 
+    const handleResize = (): void => {
+      const entries = getOrderedEntries()
+      const scrollerTop =
+        scroller === window ? 0 : (scroller as HTMLElement).getBoundingClientRect().top
+      updateFixedHeaders(entries, scrollerTop)
+    }
+
     scroller.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', handleResize)
     return () => {
       scroller.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleResize)
+      for (const entry of getOrderedEntries()) {
+        clearFixedStyles(entry)
+      }
       rootRef.current = null
     }
   }
@@ -400,13 +487,19 @@ export function IndexBar({
       value={{
         active,
         sticky,
+        stickyCssMode,
         stickyOffsetTop: offsetTopCss,
         zIndex,
         highlightColor,
         registerAnchor,
       }}
     >
-      <div {...rest} ref={setRootRef} className={cn(styles.root, className)}>
+      <div
+        {...rest}
+        ref={setRootRef}
+        data-sticky-mode={sticky ? (stickyCssMode ? 'css' : 'fixed') : undefined}
+        className={cn(styles.root, className)}
+      >
         {children}
 
         {!hideList && anchorList.length > 0 && (
@@ -459,12 +552,16 @@ export function IndexAnchor({
   ...rest
 }: IndexAnchorProps): ReactNode {
   const ctx = useContext(IndexBarContext)
+  const anchorElRef = useRef<HTMLDivElement | null>(null)
+  const headerElRef = useRef<HTMLDivElement | null>(null)
   const isActive = ctx?.active === index
   const sticky = ctx?.sticky ?? true
-  const styles = getIndexAnchorStyles({ sticky, active: isActive })
+  const stickyCssMode = ctx?.stickyCssMode ?? false
+  const styles = getIndexAnchorStyles({ sticky, stickyCssMode, active: isActive })
 
   const setAnchorRef = (node: HTMLDivElement | null): (() => void) => {
-    ctx?.registerAnchor(index, node)
+    anchorElRef.current = node
+    ctx?.registerAnchor(index, node, headerElRef.current)
     let cleanupUserRef: (() => void) | void
 
     if (typeof ref === 'function') {
@@ -474,7 +571,8 @@ export function IndexAnchor({
     }
 
     return () => {
-      ctx?.registerAnchor(index, null)
+      anchorElRef.current = null
+      ctx?.registerAnchor(index, null, null)
       if (typeof cleanupUserRef === 'function') {
         cleanupUserRef()
       } else if (ref != null && typeof ref !== 'function') {
@@ -483,10 +581,22 @@ export function IndexAnchor({
     }
   }
 
+  const setHeaderRef = (node: HTMLDivElement | null): (() => void) => {
+    headerElRef.current = node
+    if (anchorElRef.current) {
+      ctx?.registerAnchor(index, anchorElRef.current, node)
+    }
+    return () => {
+      headerElRef.current = null
+    }
+  }
+
   return (
     <div {...rest} ref={setAnchorRef} data-index-anchor={String(index)} className={styles.anchor}>
       <div
+        ref={setHeaderRef}
         data-active={isActive ? '' : undefined}
+        data-sticky-mode={sticky ? (stickyCssMode ? 'css' : 'fixed') : undefined}
         style={{
           top: sticky ? (ctx?.stickyOffsetTop ?? '0px') : undefined,
           zIndex: ctx?.zIndex ?? 1,

@@ -1,6 +1,6 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { createContext, isValidElement, useContext } from 'react'
-import type { Context, ReactElement, ReactNode, Ref } from 'react'
+import type { Context, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
@@ -30,6 +30,10 @@ export interface MenuSelectOptionItem {
    * Optional leading icon element.
    */
   icon?: ReactNode
+  /**
+   * Nested submenu option items rendered as a cascading submenu.
+   */
+  children?: readonly MenuSelectOptionItem[]
 }
 
 export interface MenuSelectClassNames {
@@ -55,7 +59,10 @@ interface MenuSelectContextValue {
 const MenuSelectContext: Context<MenuSelectContextValue | null> =
   createContext<MenuSelectContextValue | null>(null)
 
-export interface MenuSelectProps {
+export interface MenuSelectProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'defaultValue' | 'onSelect' | 'className' | 'children'
+> {
   /**
    * Trigger element that toggles the selection menu.
    */
@@ -152,7 +159,10 @@ export interface MenuSelectProps {
   children?: ReactNode
 }
 
-export interface MenuOptionProps {
+export interface MenuOptionProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'className' | 'children'
+> {
   /**
    * Display label rendered inside the option.
    */
@@ -224,6 +234,48 @@ function CheckIcon({ className }: { className: string }): ReactNode {
   )
 }
 
+function ChevronRightIcon({ className }: { className: string }): ReactNode {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M6 3.5 10.5 8 6 12.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function getOptionValue(option: MenuSelectOptionItem): MenuSelectValue {
+  if (option.value !== undefined) {
+    return option.value
+  }
+  if (typeof option.label === 'string' || typeof option.label === 'number') {
+    return option.label
+  }
+  return ''
+}
+
+function hasSelectedDescendant(
+  option: MenuSelectOptionItem,
+  selectedValues: MenuSelectValue[],
+): boolean {
+  if (!option.children || option.children.length === 0) {
+    return false
+  }
+  for (const child of option.children) {
+    if (selectedValues.includes(getOptionValue(child))) {
+      return true
+    }
+    if (hasSelectedDescendant(child, selectedValues)) {
+      return true
+    }
+  }
+  return false
+}
+
 function normalizeSelectedValues(
   value: MenuSelectValue | MenuSelectValue[] | undefined,
   multiple: boolean,
@@ -244,7 +296,9 @@ export function MenuOption({
   icon,
   className,
   children,
+  onClick,
   ref,
+  ...rest
 }: MenuOptionProps): ReactNode {
   const ctx = useContext(MenuSelectContext)
   const rippleRef = useRipple({ disabled })
@@ -288,12 +342,18 @@ export function MenuOption({
 
   return (
     <BaseMenu.Item
+      {...rest}
       ref={mergedRef}
       disabled={disabled}
       closeOnClick={closeOnClick}
       aria-selected={isSelected}
       data-selected={isSelected ? '' : undefined}
-      onClick={handleClick}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) {
+          handleClick()
+        }
+      }}
       className={cn(styles.option, ctx?.optionClassName, className)}
     >
       <span className={styles.optionContent}>
@@ -331,6 +391,7 @@ export function MenuSelect({
   className,
   classNames,
   children,
+  ...rest
 }: MenuSelectProps): ReactNode {
   const [rawValue, setRawValue] = useControllableState<MenuSelectValue | MenuSelectValue[]>({
     value,
@@ -380,6 +441,55 @@ export function MenuSelect({
     <BaseMenu.Trigger disabled={disabled}>{trigger}</BaseMenu.Trigger>
   )
 
+  function renderOptionItem(option: MenuSelectOptionItem, index: number): ReactNode {
+    const key = option.value !== undefined ? String(option.value) : String(index)
+    if (option.children && option.children.length > 0) {
+      const childSelected = hasSelectedDescendant(option, selectedValues)
+      return (
+        <BaseMenu.SubmenuRoot key={key}>
+          <BaseMenu.SubmenuTrigger
+            disabled={option.disabled}
+            data-has-children=""
+            data-child-selected={childSelected ? '' : undefined}
+            className={cn(styles.option, classNames?.option)}
+          >
+            <span className={styles.optionContent}>
+              {option.icon !== undefined && option.icon !== null && (
+                <span className={styles.optionIcon} aria-hidden="true">
+                  {option.icon}
+                </span>
+              )}
+              <span className="min-w-0 flex-1 truncate">{option.label}</span>
+            </span>
+            <ChevronRightIcon className={styles.submenuArrow} />
+          </BaseMenu.SubmenuTrigger>
+          <BaseMenu.Portal>
+            <BaseMenu.Positioner
+              side="right"
+              align="start"
+              sideOffset={4}
+              className={styles.positioner}
+            >
+              <BaseMenu.Popup className={cn(styles.popup, elevationClass, classNames?.popup)}>
+                {option.children.map((child, childIndex) => renderOptionItem(child, childIndex))}
+              </BaseMenu.Popup>
+            </BaseMenu.Positioner>
+          </BaseMenu.Portal>
+        </BaseMenu.SubmenuRoot>
+      )
+    }
+
+    return (
+      <MenuOption
+        key={key}
+        label={option.label}
+        value={option.value}
+        disabled={option.disabled}
+        icon={option.icon}
+      />
+    )
+  }
+
   return (
     <BaseMenu.Root open={open} onOpenChange={(nextOpen) => setOpen(nextOpen)}>
       {triggerNode}
@@ -391,20 +501,13 @@ export function MenuSelect({
           className={styles.positioner}
         >
           <BaseMenu.Popup
+            {...rest}
             className={cn(styles.popup, elevationClass, classNames?.popup, className)}
           >
             <MenuSelectContext value={contextValue}>
               {children !== undefined
                 ? children
-                : options?.map((option, index) => (
-                    <MenuOption
-                      key={option.value !== undefined ? String(option.value) : String(index)}
-                      label={option.label}
-                      value={option.value}
-                      disabled={option.disabled}
-                      icon={option.icon}
-                    />
-                  ))}
+                : options?.map((option, index) => renderOptionItem(option, index))}
             </MenuSelectContext>
           </BaseMenu.Popup>
         </BaseMenu.Positioner>

@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { Popup } from '../popup'
 import { Picker } from './picker'
-import type { PickerProps, PickerValue } from './picker'
+import type { PickerColumn, PickerColumnOption, PickerProps, PickerValue } from './picker'
 
 export type PickerAction = 'confirm' | 'cancel' | 'close'
 
@@ -15,17 +15,19 @@ export interface PickerResult {
   values: PickerValue[]
   /** Final selected option indexes for each column. */
   indexes: number[]
+  /** Final selected option objects for each column. */
+  options: PickerColumnOption[]
 }
 
 export interface PickerOptions extends Omit<PickerProps, 'onConfirm' | 'onCancel'> {
   /**
    * Callback fired when the user confirms a selection.
    */
-  onConfirm?: (values: PickerValue[], indexes: PickerValue[] | number[]) => void
+  onConfirm?: (values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void
   /**
    * Callback fired when the user cancels the picker.
    */
-  onCancel?: (values: PickerValue[], indexes: number[]) => void
+  onCancel?: (values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void
   /**
    * Whether clicking outside the bottom sheet closes the picker.
    * @default true
@@ -37,6 +39,11 @@ export interface PickerOptions extends Omit<PickerProps, 'onConfirm' | 'onCancel
    */
   closeOnEscape?: boolean
 }
+
+export type PickerOpenInput =
+  | PickerOptions
+  | readonly PickerColumn[]
+  | readonly PickerColumnOption[]
 
 interface PickerStoreState {
   open: boolean
@@ -53,9 +60,11 @@ const EMPTY_STATE: PickerStoreState = {
 }
 
 let state: PickerStoreState = EMPTY_STATE
+let defaultOptions: Partial<PickerOptions> = {}
 let currentResolve: ((result: PickerResult) => void) | null = null
 let lastValues: PickerValue[] = []
 let lastIndexes: number[] = []
+let lastOptions: PickerColumnOption[] = []
 let nextId = 1
 let mountedHosts = 0
 let fallbackContainer: HTMLDivElement | null = null
@@ -118,31 +127,50 @@ function ensureFallbackHost(): void {
   fallbackRoot.render(createElement(PickerHost, { isFallback: true }))
 }
 
-function resolveCurrent(action: PickerAction, values: PickerValue[], indexes: number[]): void {
+function resolveCurrent(
+  action: PickerAction,
+  values: PickerValue[],
+  indexes: number[],
+  options: PickerColumnOption[],
+): void {
   const resolve = currentResolve
   currentResolve = null
-  resolve?.({ state: action, values, indexes })
+  resolve?.({ state: action, values, indexes, options })
 }
 
-function closeInternal(action: PickerAction, values = lastValues, indexes = lastIndexes): void {
+function closeInternal(
+  action: PickerAction,
+  values = lastValues,
+  indexes = lastIndexes,
+  options = lastOptions,
+): void {
   if (!state.open && !currentResolve) {
     return
   }
   state = { ...state, open: false }
   emit()
-  resolveCurrent(action, values, indexes)
+  resolveCurrent(action, values, indexes, options)
   if (fallbackRoot) {
     scheduleFallbackCleanup()
   }
 }
 
-function openPicker(options: PickerOptions): Promise<PickerResult> {
+function openPicker(input: PickerOpenInput): Promise<PickerResult> {
   if (currentResolve) {
-    resolveCurrent('close', lastValues, lastIndexes)
+    resolveCurrent('close', lastValues, lastIndexes, lastOptions)
   }
 
-  lastValues = options.value ?? options.defaultValue ?? []
+  const normalized: PickerOptions = Array.isArray(input)
+    ? { columns: input }
+    : (input as PickerOptions)
+  const mergedOptions: PickerOptions = {
+    ...defaultOptions,
+    ...normalized,
+  }
+
+  lastValues = mergedOptions.value ?? mergedOptions.defaultValue ?? []
   lastIndexes = []
+  lastOptions = []
 
   if (cleanupTimer !== null && typeof window !== 'undefined') {
     window.clearTimeout(cleanupTimer)
@@ -155,7 +183,7 @@ function openPicker(options: PickerOptions): Promise<PickerResult> {
     currentResolve = resolve
     state = {
       open: true,
-      options,
+      options: mergedOptions,
       id: nextId++,
     }
     emit()
@@ -166,20 +194,39 @@ function closePicker(): void {
   closeInternal('close')
 }
 
+function setDefaultOptions(options: Partial<PickerOptions>): void {
+  defaultOptions = { ...defaultOptions, ...options }
+}
+
+function resetDefaultOptions(): void {
+  defaultOptions = {}
+}
+
 export interface PickerImperativeApi {
   /**
-   * Opens an imperative bottom-sheet picker and resolves with `{ state, values, indexes }`.
+   * Opens an imperative bottom-sheet picker and resolves with `{ state, values, indexes, options }`.
+   * Accepts a `PickerOptions` object or a direct columns array shorthand.
    */
-  open: (options: PickerOptions) => Promise<PickerResult>
+  open: (options: PickerOpenInput) => Promise<PickerResult>
   /**
    * Closes the currently active imperative picker.
    */
   close: () => void
+  /**
+   * Merges default options applied to subsequent `picker.open()` calls.
+   */
+  setDefaultOptions: (options: Partial<PickerOptions>) => void
+  /**
+   * Resets default options back to library defaults.
+   */
+  resetDefaultOptions: () => void
 }
 
 export const picker: PickerImperativeApi = {
   open: openPicker,
   close: closePicker,
+  setDefaultOptions,
+  resetDefaultOptions,
 }
 
 export interface PickerHostProps {
@@ -230,22 +277,25 @@ export function PickerHost({ isFallback = false }: PickerHostProps): ReactNode {
     createElement(Picker, {
       key: snapshot.id,
       ...restOptions,
-      onValueChange: (values: PickerValue[], indexes: number[]) => {
+      onValueChange: (values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => {
         lastValues = values
         lastIndexes = indexes
-        onValueChange?.(values, indexes)
+        lastOptions = options
+        onValueChange?.(values, indexes, options)
       },
-      onConfirm: (values: PickerValue[], indexes: number[]) => {
+      onConfirm: (values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => {
         lastValues = values
         lastIndexes = indexes
-        onConfirm?.(values, indexes)
-        closeInternal('confirm', values, indexes)
+        lastOptions = options
+        onConfirm?.(values, indexes, options)
+        closeInternal('confirm', values, indexes, options)
       },
-      onCancel: (values: PickerValue[], indexes: number[]) => {
+      onCancel: (values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => {
         lastValues = values
         lastIndexes = indexes
-        onCancel?.(values, indexes)
-        closeInternal('cancel', values, indexes)
+        lastOptions = options
+        onCancel?.(values, indexes, options)
+        closeInternal('cancel', values, indexes, options)
       },
     }),
   )

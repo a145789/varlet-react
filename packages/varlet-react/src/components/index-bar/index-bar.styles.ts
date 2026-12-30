@@ -23,11 +23,14 @@ const indexBarTv = tv({
     ],
   },
   variants: {
-    sticky: {
-      true: {
+    stickyMode: {
+      none: {},
+      css: {
         anchorHeader: 'sticky',
       },
-      false: {},
+      fixed: {
+        anchorHeader: 'relative',
+      },
     },
     active: {
       true: {
@@ -38,7 +41,7 @@ const indexBarTv = tv({
     },
   },
   defaultVariants: {
-    sticky: false,
+    stickyMode: 'none',
     active: false,
   },
 })
@@ -62,6 +65,7 @@ export function getIndexBarListItemStyles(active = false): string {
 
 export interface IndexAnchorStyleOptions {
   sticky?: boolean
+  stickyCssMode?: boolean
   active?: boolean
 }
 
@@ -71,7 +75,8 @@ export interface IndexAnchorSlots {
 }
 
 export function getIndexAnchorStyles(options: IndexAnchorStyleOptions = {}): IndexAnchorSlots {
-  const slots = indexBarTv(options)
+  const stickyMode = !options.sticky ? 'none' : options.stickyCssMode ? 'css' : 'fixed'
+  const slots = indexBarTv({ stickyMode, active: options.active })
   return {
     anchor: slots.anchor(),
     anchorHeader: slots.anchorHeader(),

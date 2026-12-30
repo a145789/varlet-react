@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useRef } from 'react'
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
@@ -14,6 +14,8 @@ export type BottomNavigationValue = string | number
 
 interface BottomNavigationContextValue {
   value: BottomNavigationValue | undefined
+  variant: boolean
+  animated: boolean
   onSelect: (value: BottomNavigationValue) => void
 }
 
@@ -36,12 +38,32 @@ export interface BottomNavigationRootProps extends Omit<
    */
   onValueChange?: (value: BottomNavigationValue) => void
   /**
+   * Guard callback invoked before switching active items.
+   * Return `false` (or a Promise resolving to `false`) to cancel the change.
+   */
+  beforeChange?: (nextValue: BottomNavigationValue) => boolean | void | Promise<boolean | void>
+  /**
+   * Enables the MD3 active indicator pill variant (`66px` height with pill highlight behind the active icon).
+   * @default false
+   */
+  variant?: boolean
+  /**
+   * Enables transition animations when switching active items.
+   * @default true
+   */
+  animated?: boolean
+  /**
    * Fixes the navigation bar to the bottom of the viewport.
    * @default false
    */
   fixed?: boolean
   /**
-   * Renders a top hairline border using the MD3 `outline` token.
+   * Renders a spacer element matching the navigation bar height when `fixed` is `true`.
+   * @default false
+   */
+  placeholder?: boolean
+  /**
+   * Renders a top hairline border using the MD3 `outline-variant` token.
    * @default false
    */
   border?: boolean
@@ -150,7 +172,11 @@ function BottomNavigationRoot({
   value: valueProp,
   defaultValue,
   onValueChange,
+  beforeChange,
+  variant = false,
+  animated = true,
   fixed = false,
+  placeholder = false,
   border = false,
   safeArea = false,
   elevation = false,
@@ -162,6 +188,9 @@ function BottomNavigationRoot({
   ref,
   ...rest
 }: BottomNavigationRootProps): ReactNode {
+  const navRef = useRef<HTMLElement | null>(null)
+  const placeholderRef = useRef<HTMLDivElement | null>(null)
+
   const [value, setValue] = useControllableState<BottomNavigationValue | undefined>({
     value: valueProp,
     defaultValue,
@@ -172,28 +201,113 @@ function BottomNavigationRoot({
     },
   })
 
-  const styles = getBottomNavigationRootStyles({ fixed, border, safeArea })
+  const styles = getBottomNavigationRootStyles({ fixed, border, safeArea, variant })
   const elevationClass = formatElevation(elevation, 3)
   const mergedStyle = zIndex !== undefined ? { ...style, zIndex } : style
+  const showPlaceholder = fixed && placeholder
+
+  function syncPlaceholderHeight(): void {
+    const navEl = navRef.current
+    const placeholderEl = placeholderRef.current
+    if (!navEl || !placeholderEl) {
+      return
+    }
+    const measuredHeight = navEl.getBoundingClientRect().height || navEl.offsetHeight
+    if (measuredHeight > 0) {
+      placeholderEl.style.height = `${measuredHeight}px`
+    }
+  }
+
+  function setNavRef(node: HTMLElement | null): () => void {
+    navRef.current = node
+    let cleanupUserRef: (() => void) | void
+
+    if (typeof ref === 'function') {
+      cleanupUserRef = ref(node)
+    } else if (ref != null) {
+      ref.current = node
+    }
+
+    let resizeObserver: ResizeObserver | null = null
+    if (node && showPlaceholder) {
+      syncPlaceholderHeight()
+      window.addEventListener('resize', syncPlaceholderHeight)
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(syncPlaceholderHeight)
+        resizeObserver.observe(node)
+      }
+    }
+
+    return () => {
+      if (showPlaceholder) {
+        window.removeEventListener('resize', syncPlaceholderHeight)
+      }
+      resizeObserver?.disconnect()
+      navRef.current = null
+      if (typeof cleanupUserRef === 'function') {
+        cleanupUserRef()
+      } else if (ref != null && typeof ref !== 'function') {
+        ref.current = null
+      }
+    }
+  }
 
   const handleSelect = (nextValue: BottomNavigationValue): void => {
+    if (value === nextValue) {
+      return
+    }
+
+    if (beforeChange) {
+      const result = beforeChange(nextValue)
+      if (result === false) {
+        return
+      }
+      if (result instanceof Promise) {
+        void result.then((resolved) => {
+          if (resolved !== false) {
+            setValue(nextValue)
+          }
+        })
+        return
+      }
+    }
+
     setValue(nextValue)
   }
 
-  return (
-    <BottomNavigationContext value={{ value, onSelect: handleSelect }}>
+  const navNode = (
+    <BottomNavigationContext value={{ value, variant, animated, onSelect: handleSelect }}>
       <nav
         {...rest}
-        ref={ref}
+        ref={setNavRef}
         style={mergedStyle}
         data-fixed={fixed ? '' : undefined}
         data-border={border ? '' : undefined}
+        data-variant={variant ? '' : undefined}
+        data-animated={animated ? '' : undefined}
         className={cn(styles.root, elevationClass, className)}
       >
         {fab !== undefined && fab !== null && <div className={styles.fab}>{fab}</div>}
         {children}
       </nav>
     </BottomNavigationContext>
+  )
+
+  if (!showPlaceholder) {
+    return navNode
+  }
+
+  return (
+    <>
+      {navNode}
+      <div
+        ref={placeholderRef}
+        aria-hidden="true"
+        data-placeholder=""
+        style={{ height: variant ? '66px' : '50px' }}
+        className={styles.placeholder}
+      />
+    </>
   )
 }
 
@@ -211,7 +325,13 @@ function BottomNavigationItem({
 }: BottomNavigationItemProps): ReactNode {
   const context = useContext(BottomNavigationContext)
   const isActive = context !== null && context.value === value
-  const styles = getBottomNavigationItemStyles(isActive)
+  const isVariant = context?.variant ?? false
+  const isAnimated = context?.animated ?? true
+  const styles = getBottomNavigationItemStyles({
+    active: isActive,
+    variant: isVariant,
+    animated: isAnimated,
+  })
   const rippleRef = useRipple({ disabled })
 
   const labelContent = label ?? children
@@ -248,6 +368,8 @@ function BottomNavigationItem({
       disabled={disabled}
       data-active={isActive ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
+      data-variant={isVariant ? '' : undefined}
+      data-animated={isAnimated ? '' : undefined}
       aria-current={isActive ? 'page' : undefined}
       className={cn(styles.item, className)}
       onClick={(event) => {

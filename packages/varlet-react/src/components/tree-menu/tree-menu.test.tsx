@@ -106,4 +106,18 @@ describe('TreeMenu', () => {
     expect(onExpandedKeysChange).toHaveBeenCalledWith(['components', 'guides'])
     expect(screen.getByRole('button', { name: 'Guides' })).toHaveAttribute('aria-expanded', 'false')
   })
+
+  it('attaches ripple only when ripple prop is true', () => {
+    const { rerender } = render(<TreeMenu items={sampleItems} />)
+    const overviewBtn = screen.getByRole('button', { name: 'Overview' })
+    expect(overviewBtn).not.toHaveAttribute('data-ripple')
+
+    fireEvent.pointerDown(overviewBtn, { button: 0, pointerType: 'mouse' })
+    expect(overviewBtn.querySelector('.var-ripple-wave')).not.toBeInTheDocument()
+
+    rerender(<TreeMenu items={sampleItems} ripple />)
+    expect(overviewBtn).toHaveAttribute('data-ripple', '')
+    fireEvent.pointerDown(overviewBtn, { button: 0, pointerType: 'mouse' })
+    expect(overviewBtn.querySelector('.var-ripple-wave')).toBeInTheDocument()
+  })
 })

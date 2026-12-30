@@ -12,6 +12,7 @@ const appBarTv = tv({
     right: 'flex items-center shrink-0 h-full z-10',
     title: 'text-base font-normal leading-6 whitespace-nowrap overflow-hidden text-ellipsis',
     content: 'w-full',
+    placeholder: 'w-full shrink-0',
   },
   variants: {
     size: {
@@ -72,6 +73,12 @@ const appBarTv = tv({
       },
       false: {},
     },
+    border: {
+      true: {
+        root: 'border-b border-outline-variant',
+      },
+      false: {},
+    },
   },
   defaultVariants: {
     size: 'normal',
@@ -81,6 +88,7 @@ const appBarTv = tv({
     fixed: false,
     sticky: false,
     safeAreaTop: false,
+    border: false,
   },
 })
 
@@ -92,6 +100,7 @@ export interface AppBarStyleOptions {
   fixed?: boolean
   sticky?: boolean
   safeAreaTop?: boolean
+  border?: boolean
 }
 
 export interface AppBarSlots {
@@ -101,6 +110,7 @@ export interface AppBarSlots {
   right: string
   title: string
   content: string
+  placeholder: string
 }
 
 export function getAppBarStyles(options: AppBarStyleOptions = {}): AppBarSlots {
@@ -112,5 +122,6 @@ export function getAppBarStyles(options: AppBarStyleOptions = {}): AppBarSlots {
     right: slots.right(),
     title: slots.title(),
     content: slots.content(),
+    placeholder: slots.placeholder(),
   }
 }

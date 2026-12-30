@@ -111,4 +111,58 @@ describe('MenuSelect', () => {
     )
     expect(screen.getByRole('menu')).not.toHaveClass('var-elevation-2')
   })
+
+  it('supports nested submenu options via children and forwards HTMLAttributes', async () => {
+    const onValueChange = vi.fn()
+    const onOptionClick = vi.fn()
+
+    render(
+      <MenuSelect
+        data-testid="menu-popup"
+        aria-label="Actions menu"
+        trigger={<button type="button">Nested</button>}
+        onValueChange={onValueChange}
+        options={[
+          { label: 'Root Item', value: 'root' },
+          {
+            label: 'More',
+            value: 'more',
+            children: [
+              { label: 'Sub One', value: 'sub-1' },
+              { label: 'Sub Two', value: 'sub-2' },
+            ],
+          },
+        ]}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nested' }))
+    const popup = screen.getByTestId('menu-popup')
+    expect(popup).toHaveAttribute('aria-label', 'Actions menu')
+
+    const submenuTrigger = screen.getByRole('menuitem', { name: /More/ })
+    expect(submenuTrigger).toHaveAttribute('data-has-children', '')
+
+    fireEvent.keyDown(submenuTrigger, { key: 'ArrowRight' })
+    const subItem = await screen.findByRole('menuitem', { name: 'Sub Two' })
+    fireEvent.click(subItem)
+    expect(onValueChange).toHaveBeenCalledWith('sub-2')
+
+    render(
+      <MenuSelect open trigger={<button type="button">Direct</button>}>
+        <MenuOption
+          label="Custom"
+          value="custom"
+          data-testid="custom-option"
+          aria-describedby="hint"
+          onClick={onOptionClick}
+        />
+      </MenuSelect>,
+    )
+
+    const customOption = screen.getByTestId('custom-option')
+    expect(customOption).toHaveAttribute('aria-describedby', 'hint')
+    fireEvent.click(customOption)
+    expect(onOptionClick).toHaveBeenCalledTimes(1)
+  })
 })

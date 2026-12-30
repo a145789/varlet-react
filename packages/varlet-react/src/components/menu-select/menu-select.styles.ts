@@ -28,12 +28,15 @@ const menuSelectTv = tv({
     option: [
       'relative overflow-hidden flex w-full cursor-pointer select-none items-center justify-between gap-2.5 text-on-surface outline-none transition-colors',
       'data-[highlighted]:bg-on-surface/8',
+      'data-[popup-open]:bg-on-surface/8',
+      'data-[child-selected]:text-primary data-[child-selected]:font-medium',
       'data-[selected]:bg-primary-container/50 data-[selected]:font-medium data-[selected]:text-primary',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     optionContent: 'flex min-w-0 flex-1 items-center gap-2',
     optionIcon: 'inline-flex shrink-0 items-center justify-center text-on-surface-variant',
     checkIcon: 'h-4 w-4 shrink-0 text-primary',
+    submenuArrow: 'h-4 w-4 shrink-0 text-on-surface-variant',
   },
   variants: {
     scrollable: {
@@ -78,6 +81,7 @@ export interface MenuSelectSlots {
   optionContent: string
   optionIcon: string
   checkIcon: string
+  submenuArrow: string
 }
 
 /**
@@ -96,5 +100,6 @@ export function getMenuSelectStyles(
     optionContent: slots.optionContent(),
     optionIcon: slots.optionIcon(),
     checkIcon: slots.checkIcon(),
+    submenuArrow: slots.submenuArrow(),
   }
 }

@@ -7,24 +7,24 @@ import { Picker, picker } from './index'
 afterEach(() => {
   act(() => {
     picker.close()
+    picker.resetDefaultOptions()
   })
 })
 
 describe('Picker', () => {
-  it('selects options by click and triggers onValueChange / onConfirm / onCancel', () => {
+  it('selects options by click and triggers onValueChange / onConfirm / onCancel with 3rd options arg', () => {
     const onValueChange = vi.fn()
     const onConfirm = vi.fn()
     const onCancel = vi.fn()
+    const bananaOption = { text: 'Banana', value: 'banana' }
 
     render(
       <VarletProvider locale={enUS}>
         <Picker
+          data-testid="picker-root"
+          aria-label="Fruit picker"
           columns={[
-            [
-              { text: 'Apple', value: 'apple' },
-              { text: 'Banana', value: 'banana' },
-              { text: 'Cherry', value: 'cherry' },
-            ],
+            [{ text: 'Apple', value: 'apple' }, bananaOption, { text: 'Cherry', value: 'cherry' }],
           ]}
           onValueChange={onValueChange}
           onConfirm={onConfirm}
@@ -33,18 +33,26 @@ describe('Picker', () => {
       </VarletProvider>,
     )
 
+    expect(screen.getByTestId('picker-root')).toHaveAttribute('aria-label', 'Fruit picker')
+
     fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
-    expect(onValueChange).toHaveBeenCalledWith(['banana'], [1])
+    expect(onValueChange).toHaveBeenCalledWith(['banana'], [1], [bananaOption])
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
-    expect(onConfirm).toHaveBeenCalledWith(['banana'], [1])
+    expect(onConfirm).toHaveBeenCalledWith(['banana'], [1], [bananaOption])
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(onCancel).toHaveBeenCalledWith(['banana'], [1])
+    expect(onCancel).toHaveBeenCalledWith(['banana'], [1], [bananaOption])
   })
 
   it('supports cascade mode across multiple columns', () => {
     const onValueChange = vi.fn()
+    const nanjing = { text: 'Nanjing', value: 'nj' }
+    const jiangsu = {
+      text: 'Jiangsu',
+      value: 'js',
+      children: [nanjing, { text: 'Wuxi', value: 'wx' }],
+    }
     const columns = [
       {
         text: 'Sichuan',
@@ -54,14 +62,7 @@ describe('Picker', () => {
           { text: 'Mianyang', value: 'my' },
         ],
       },
-      {
-        text: 'Jiangsu',
-        value: 'js',
-        children: [
-          { text: 'Nanjing', value: 'nj' },
-          { text: 'Wuxi', value: 'wx' },
-        ],
-      },
+      jiangsu,
     ]
 
     render(
@@ -74,10 +75,10 @@ describe('Picker', () => {
     fireEvent.click(screen.getByRole('option', { name: 'Jiangsu' }))
 
     expect(screen.getByRole('option', { name: 'Nanjing' })).toBeInTheDocument()
-    expect(onValueChange).toHaveBeenCalledWith(['js', 'nj'], [1, 0])
+    expect(onValueChange).toHaveBeenCalledWith(['js', 'nj'], [1, 0], [jiangsu, nanjing])
   })
 
-  it('supports imperative picker.open() with VarletProvider', async () => {
+  it('supports imperative picker.open() with VarletProvider and returns options', async () => {
     render(
       <VarletProvider locale={enUS}>
         <div />
@@ -101,6 +102,58 @@ describe('Picker', () => {
       state: 'confirm',
       values: ['C'],
       indexes: [2],
+      options: [{ text: 'C' }],
+    })
+  })
+
+  it('supports columns array shorthand and setDefaultOptions / resetDefaultOptions', async () => {
+    render(
+      <VarletProvider locale={enUS}>
+        <div />
+      </VarletProvider>,
+    )
+
+    picker.setDefaultOptions({
+      title: 'Default Title',
+      confirmButtonText: 'OK',
+    })
+
+    let resultPromise!: ReturnType<typeof picker.open>
+    act(() => {
+      resultPromise = picker.open([
+        { text: 'X', value: 'x' },
+        { text: 'Y', value: 'y' },
+      ])
+    })
+
+    expect(screen.getByText('Default Title')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'OK' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('option', { name: 'Y' }))
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }))
+
+    const result = await resultPromise
+    expect(result).toEqual({
+      state: 'confirm',
+      values: ['y'],
+      indexes: [1],
+      options: [{ text: 'Y', value: 'y' }],
+    })
+
+    picker.resetDefaultOptions()
+    act(() => {
+      resultPromise = picker.open([[{ text: 'One' }, { text: 'Two' }]])
+    })
+
+    expect(screen.queryByText('Default Title')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    const cancelResult = await resultPromise
+    expect(cancelResult).toEqual({
+      state: 'cancel',
+      values: ['One'],
+      indexes: [0],
+      options: [{ text: 'One' }],
     })
   })
 

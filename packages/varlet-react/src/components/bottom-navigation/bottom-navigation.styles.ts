@@ -8,6 +8,7 @@ const bottomNavigationTv = tv({
       'transition-[background-color,border-color] duration-[250ms] ease-[var(--cubic-bezier)]',
       'select-none',
     ],
+    placeholder: 'w-full shrink-0',
     fab: [
       'absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-10',
       'inline-flex items-center justify-center rounded-[12px]',
@@ -21,10 +22,13 @@ const bottomNavigationTv = tv({
       'focus-visible:bg-on-surface/[0.08]',
     ],
     iconContainer: [
-      'relative inline-flex items-center justify-center w-[58px] h-[30px] rounded-full',
+      'relative inline-flex items-center justify-center rounded-full',
       'text-[22px] transition-[background-color,color,scale,opacity] duration-[250ms] ease-[var(--cubic-bezier)]',
     ],
-    label: 'mt-[6px] text-xs font-medium leading-none whitespace-nowrap truncate max-w-full',
+    label: [
+      'mt-[5px] text-xs font-medium leading-none whitespace-nowrap truncate max-w-full',
+      'transition-[font-size,scale,transform] duration-200 ease-[var(--cubic-bezier)]',
+    ],
   },
   variants: {
     fixed: {
@@ -45,20 +49,55 @@ const bottomNavigationTv = tv({
       },
       false: {},
     },
+    variant: {
+      true: {
+        root: 'min-h-[66px]',
+        item: 'pb-1.5',
+        iconContainer: 'w-[58px] h-[30px]',
+        label: 'mt-[6px]',
+      },
+      false: {},
+    },
+    animated: {
+      true: {},
+      false: {
+        item: 'transition-none',
+        iconContainer: 'transition-none',
+        label: 'transition-none',
+      },
+    },
     active: {
       true: {
-        item: 'text-on-surface',
-        iconContainer: 'bg-primary-container text-on-primary-container',
+        item: 'text-primary',
       },
       false: {
         iconContainer: 'bg-transparent',
       },
     },
   },
+  compoundVariants: [
+    {
+      variant: true,
+      active: true,
+      class: {
+        item: 'text-on-surface',
+        iconContainer: 'bg-primary-container text-on-primary-container',
+      },
+    },
+    {
+      animated: true,
+      active: true,
+      class: {
+        label: 'scale-[1.08]',
+      },
+    },
+  ],
   defaultVariants: {
     fixed: false,
     border: false,
     safeArea: false,
+    variant: false,
+    animated: true,
     active: false,
   },
 })
@@ -67,11 +106,13 @@ export interface BottomNavigationRootStyleOptions {
   fixed?: boolean
   border?: boolean
   safeArea?: boolean
+  variant?: boolean
 }
 
 export interface BottomNavigationRootSlots {
   root: string
   fab: string
+  placeholder: string
 }
 
 export function getBottomNavigationRootStyles(
@@ -81,7 +122,14 @@ export function getBottomNavigationRootStyles(
   return {
     root: slots.root(),
     fab: slots.fab(),
+    placeholder: slots.placeholder(),
   }
+}
+
+export interface BottomNavigationItemStyleOptions {
+  active?: boolean
+  variant?: boolean
+  animated?: boolean
 }
 
 export interface BottomNavigationItemSlots {
@@ -90,8 +138,10 @@ export interface BottomNavigationItemSlots {
   label: string
 }
 
-export function getBottomNavigationItemStyles(active = false): BottomNavigationItemSlots {
-  const slots = bottomNavigationTv({ active })
+export function getBottomNavigationItemStyles(
+  options: BottomNavigationItemStyleOptions = {},
+): BottomNavigationItemSlots {
+  const slots = bottomNavigationTv(options)
   return {
     item: slots.item(),
     iconContainer: slots.iconContainer(),

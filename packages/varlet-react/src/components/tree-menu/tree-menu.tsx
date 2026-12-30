@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
+import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { getTreeMenuItemStyles, getTreeMenuRootStyles } from './tree-menu.styles'
 
@@ -74,6 +75,11 @@ export interface TreeMenuProps extends Omit<
    */
   disabled?: boolean
   /**
+   * Enables the MD3 ripple effect on menu items.
+   * @default false
+   */
+  ripple?: boolean
+  /**
    * Custom class name merged onto the root `<nav>` element.
    */
   className?: string
@@ -130,6 +136,7 @@ interface TreeBranchProps {
   level: number
   indent: number
   menuDisabled: boolean
+  ripple: boolean
   activeKey: TreeMenuKey | undefined
   expandedSet: Set<TreeMenuKey>
   onSelect: (item: TreeMenuItem) => void
@@ -142,12 +149,15 @@ function TreeBranch({
   level,
   indent,
   menuDisabled,
+  ripple,
   activeKey,
   expandedSet,
   onSelect,
   onToggle,
 }: TreeBranchProps): ReactNode {
   const styles = getTreeMenuItemStyles()
+  const isDisabled = menuDisabled || Boolean(item.disabled)
+  const rippleRef = useRipple({ disabled: !ripple || isDisabled })
 
   if (item.type === 'divider') {
     return <div role="separator" className={styles.divider} />
@@ -167,6 +177,7 @@ function TreeBranch({
             level={level}
             indent={indent}
             menuDisabled={menuDisabled}
+            ripple={ripple}
             activeKey={activeKey}
             expandedSet={expandedSet}
             onSelect={onSelect}
@@ -181,7 +192,6 @@ function TreeBranch({
   const isExpanded = hasChildren && expandedSet.has(item.key)
   const isActive = activeKey === item.key
   const isActivePath = hasChildren && hasActiveDescendant(item, activeKey)
-  const isDisabled = menuDisabled || Boolean(item.disabled)
 
   const itemStyles = getTreeMenuItemStyles({
     active: isActive,
@@ -192,10 +202,12 @@ function TreeBranch({
   return (
     <div className="flex flex-col">
       <button
+        ref={rippleRef}
         type="button"
         disabled={isDisabled}
         data-tree-key={String(item.key)}
         data-active={isActive ? '' : undefined}
+        data-ripple={ripple ? '' : undefined}
         data-expanded={hasChildren ? (isExpanded ? 'true' : 'false') : undefined}
         aria-expanded={hasChildren ? isExpanded : undefined}
         aria-current={isActive ? 'page' : undefined}
@@ -239,6 +251,7 @@ function TreeBranch({
                   level={level + 1}
                   indent={indent}
                   menuDisabled={menuDisabled}
+                  ripple={ripple}
                   activeKey={activeKey}
                   expandedSet={expandedSet}
                   onSelect={onSelect}
@@ -268,6 +281,7 @@ export function TreeMenu({
   indent = 20,
   border = false,
   disabled = false,
+  ripple = false,
   className,
   ref,
   ...rest
@@ -328,6 +342,7 @@ export function TreeMenu({
           level={0}
           indent={indent}
           menuDisabled={disabled}
+          ripple={ripple}
           activeKey={activeKey}
           expandedSet={expandedSet}
           onSelect={handleSelect}

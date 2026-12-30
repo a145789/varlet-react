@@ -11,6 +11,7 @@ export type {
   PickerAction,
   PickerHostProps,
   PickerImperativeApi,
+  PickerOpenInput,
   PickerOptions,
   PickerResult,
 } from './picker-store'

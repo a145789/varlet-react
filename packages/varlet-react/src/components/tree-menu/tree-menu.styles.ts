@@ -6,7 +6,7 @@ const treeMenuTv = tv({
     groupLabel: 'px-4 pt-3 pb-1 text-xs font-medium text-on-surface-variant tracking-wide',
     divider: 'my-2 h-px w-full bg-outline-variant',
     item: [
-      'relative flex items-center w-full min-h-[40px] pr-3 py-2 rounded-full',
+      'relative overflow-hidden flex items-center w-full min-h-[40px] pr-3 py-2 rounded-full',
       'bg-transparent border-0 outline-none cursor-pointer text-left text-sm',
       'text-on-surface transition-[background-color,color] duration-[250ms] ease-[var(--cubic-bezier)]',
       'hover:bg-on-surface/8 focus-visible:bg-on-surface/10',

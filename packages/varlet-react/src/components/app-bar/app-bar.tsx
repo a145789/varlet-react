@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
@@ -27,6 +28,10 @@ export interface AppBarClassNames {
    * Custom class name for the extension content wrapper rendered below the toolbar.
    */
   content?: string
+  /**
+   * Custom class name for the placeholder spacer rendered when `fixed` and `placeholder` are enabled.
+   */
+  placeholder?: string
 }
 
 export interface AppBarProps extends Omit<
@@ -64,6 +69,24 @@ export interface AppBarProps extends Omit<
    * Custom CSS text color applied to the app bar.
    */
   textColor?: string
+  /**
+   * Background image URL rendered across the app bar with `cover` sizing.
+   */
+  image?: string
+  /**
+   * CSS linear-gradient value layered over `image` (e.g. `'to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0.2)'`).
+   */
+  imageLinearGradient?: string
+  /**
+   * Renders a bottom hairline border using the MD3 `outline-variant` token.
+   * @default false
+   */
+  border?: boolean
+  /**
+   * Renders a spacer element matching the app bar height when `fixed` is `true`.
+   * @default false
+   */
+  placeholder?: boolean
   /**
    * Elevation shadow level. `true` maps to level `2`.
    * @default true
@@ -123,6 +146,10 @@ export function AppBar({
   right,
   color = 'primary',
   textColor,
+  image,
+  imageLinearGradient,
+  border = false,
+  placeholder = false,
   elevation = true,
   round = false,
   fixed = false,
@@ -136,6 +163,9 @@ export function AppBar({
   ref,
   ...rest
 }: AppBarProps): ReactNode {
+  const headerRef = useRef<HTMLElement | null>(null)
+  const placeholderRef = useRef<HTMLDivElement | null>(null)
+
   const colorVariant = isPresetColor(color) ? color : 'custom'
   const styles = getAppBarStyles({
     size,
@@ -145,12 +175,26 @@ export function AppBar({
     fixed,
     sticky,
     safeAreaTop,
+    border,
   })
   const elevationClass = formatElevation(elevation, 2)
 
+  const hasImage = image !== undefined && image !== ''
+  const backgroundImage = hasImage
+    ? `${imageLinearGradient ? `linear-gradient(${imageLinearGradient}), ` : ''}url(${image})`
+    : undefined
+
   const mergedStyle: CSSProperties = {
     ...style,
-    ...(colorVariant === 'custom' ? { background: color } : undefined),
+    ...(hasImage
+      ? {
+          backgroundImage,
+          backgroundPosition: 'center center',
+          backgroundSize: 'cover',
+        }
+      : colorVariant === 'custom'
+        ? { background: color }
+        : undefined),
     ...(textColor !== undefined ? { color: textColor } : undefined),
     ...(zIndex !== undefined ? { zIndex } : undefined),
   }
@@ -159,17 +203,65 @@ export function AppBar({
   const hasTitle = title !== undefined && title !== null && title !== false && title !== ''
   const hasRight = right !== undefined && right !== null && right !== false
   const hasChildren = children !== undefined && children !== null && children !== false
+  const showPlaceholder = fixed && placeholder
 
-  return (
+  function syncPlaceholderHeight(): void {
+    const headerEl = headerRef.current
+    const placeholderEl = placeholderRef.current
+    if (!headerEl || !placeholderEl) {
+      return
+    }
+    const measuredHeight = headerEl.getBoundingClientRect().height || headerEl.offsetHeight
+    if (measuredHeight > 0) {
+      placeholderEl.style.height = `${measuredHeight}px`
+    }
+  }
+
+  function setHeaderRef(node: HTMLElement | null): () => void {
+    headerRef.current = node
+    let cleanupUserRef: (() => void) | void
+
+    if (typeof ref === 'function') {
+      cleanupUserRef = ref(node)
+    } else if (ref != null) {
+      ref.current = node
+    }
+
+    let resizeObserver: ResizeObserver | null = null
+    if (node && showPlaceholder) {
+      syncPlaceholderHeight()
+      window.addEventListener('resize', syncPlaceholderHeight)
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(syncPlaceholderHeight)
+        resizeObserver.observe(node)
+      }
+    }
+
+    return () => {
+      if (showPlaceholder) {
+        window.removeEventListener('resize', syncPlaceholderHeight)
+      }
+      resizeObserver?.disconnect()
+      headerRef.current = null
+      if (typeof cleanupUserRef === 'function') {
+        cleanupUserRef()
+      } else if (ref != null && typeof ref !== 'function') {
+        ref.current = null
+      }
+    }
+  }
+
+  const headerNode = (
     <header
       {...rest}
-      ref={ref}
+      ref={setHeaderRef}
       style={Object.keys(mergedStyle).length > 0 ? mergedStyle : undefined}
       data-title-position={titlePosition}
       data-size={size}
       data-fixed={fixed ? '' : undefined}
       data-sticky={sticky ? '' : undefined}
       data-round={round ? '' : undefined}
+      data-border={border ? '' : undefined}
       className={cn(styles.root, elevationClass, classNames?.root, className)}
     >
       <div className={styles.toolbar}>
@@ -179,5 +271,22 @@ export function AppBar({
       </div>
       {hasChildren && <div className={cn(styles.content, classNames?.content)}>{children}</div>}
     </header>
+  )
+
+  if (!showPlaceholder) {
+    return headerNode
+  }
+
+  return (
+    <>
+      {headerNode}
+      <div
+        ref={placeholderRef}
+        aria-hidden="true"
+        data-placeholder=""
+        style={{ height: size === 'large' ? '64px' : '54px' }}
+        className={cn(styles.placeholder, classNames?.placeholder)}
+      />
+    </>
   )
 }

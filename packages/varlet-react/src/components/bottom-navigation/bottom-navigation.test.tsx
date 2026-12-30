@@ -5,12 +5,12 @@ import { VarletProvider } from '../../provider/varlet-provider'
 import { BottomNavigation } from './index'
 
 describe('BottomNavigation', () => {
-  it('supports uncontrolled defaultValue and highlights active item with MD3 pill', () => {
+  it('supports uncontrolled defaultValue and highlights active item with MD3 pill when variant is true', () => {
     const onValueChange = vi.fn()
 
     render(
       <VarletProvider>
-        <BottomNavigation.Root defaultValue="home" onValueChange={onValueChange}>
+        <BottomNavigation.Root defaultValue="home" variant onValueChange={onValueChange}>
           <BottomNavigation.Item value="home" label="Home" icon={<span>H</span>} />
           <BottomNavigation.Item value="search" label="Search" icon={<span>S</span>} />
           <BottomNavigation.Item value="profile" label="Profile" disabled />
@@ -18,10 +18,13 @@ describe('BottomNavigation', () => {
       </VarletProvider>,
     )
 
+    const nav = screen.getByRole('navigation')
     const homeBtn = screen.getByRole('button', { name: /Home/ })
     const searchBtn = screen.getByRole('button', { name: /Search/ })
     const profileBtn = screen.getByRole('button', { name: /Profile/ })
 
+    expect(nav).toHaveAttribute('data-variant', '')
+    expect(nav).toHaveClass('min-h-[66px]')
     expect(homeBtn).toHaveAttribute('data-active', '')
     expect(homeBtn).toHaveAttribute('aria-current', 'page')
     expect(homeBtn.querySelector('[data-active]')).toHaveClass(
@@ -38,6 +41,125 @@ describe('BottomNavigation', () => {
     fireEvent.click(profileBtn)
     expect(onValueChange).toHaveBeenCalledTimes(1)
     expect(profileBtn).toBeDisabled()
+  })
+
+  it('uses standard active text highlight without pill when variant is false (default)', () => {
+    render(
+      <VarletProvider>
+        <BottomNavigation.Root defaultValue="home">
+          <BottomNavigation.Item value="home" label="Home" icon={<span>H</span>} />
+          <BottomNavigation.Item value="search" label="Search" icon={<span>S</span>} />
+        </BottomNavigation.Root>
+      </VarletProvider>,
+    )
+
+    const nav = screen.getByRole('navigation')
+    const homeBtn = screen.getByRole('button', { name: /Home/ })
+    expect(nav).not.toHaveAttribute('data-variant')
+    expect(nav).toHaveClass('min-h-[50px]')
+    expect(homeBtn).toHaveClass('text-primary')
+    expect(homeBtn.querySelector('[data-active]')).not.toHaveClass('bg-primary-container')
+  })
+
+  it('supports animated prop and disables transitions when animated is false', () => {
+    const { rerender } = render(
+      <VarletProvider>
+        <BottomNavigation.Root defaultValue="home">
+          <BottomNavigation.Item value="home" label="Home" icon={<span>H</span>} />
+        </BottomNavigation.Root>
+      </VarletProvider>,
+    )
+
+    expect(screen.getByRole('navigation')).toHaveAttribute('data-animated', '')
+    expect(screen.getByText('Home')).toHaveClass('scale-[1.08]')
+
+    rerender(
+      <VarletProvider>
+        <BottomNavigation.Root defaultValue="home" animated={false}>
+          <BottomNavigation.Item value="home" label="Home" icon={<span>H</span>} />
+        </BottomNavigation.Root>
+      </VarletProvider>,
+    )
+
+    expect(screen.getByRole('navigation')).not.toHaveAttribute('data-animated')
+    expect(screen.getByRole('button', { name: /Home/ })).toHaveClass('transition-none')
+    expect(screen.getByText('Home')).not.toHaveClass('scale-[1.08]')
+    expect(screen.getByText('Home')).toHaveClass('transition-none')
+  })
+
+  it('renders placeholder spacer only when fixed and placeholder are enabled', () => {
+    const { container, rerender } = render(
+      <VarletProvider>
+        <BottomNavigation.Root defaultValue="a" placeholder>
+          <BottomNavigation.Item value="a" label="Alpha" />
+        </BottomNavigation.Root>
+      </VarletProvider>,
+    )
+    expect(container.querySelector('[data-placeholder]')).not.toBeInTheDocument()
+
+    rerender(
+      <VarletProvider>
+        <BottomNavigation.Root defaultValue="a" fixed placeholder variant>
+          <BottomNavigation.Item value="a" label="Alpha" />
+        </BottomNavigation.Root>
+      </VarletProvider>,
+    )
+    const spacer = container.querySelector('[data-placeholder]')
+    expect(spacer).toBeInTheDocument()
+    expect(spacer).toHaveStyle({ height: '66px' })
+    expect(spacer).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('supports synchronous and async beforeChange guards', async () => {
+    const onValueChange = vi.fn()
+    const syncGuard = vi.fn((next: string | number) => next !== 'blocked')
+
+    const { rerender } = render(
+      <VarletProvider>
+        <BottomNavigation.Root
+          defaultValue="home"
+          beforeChange={syncGuard}
+          onValueChange={onValueChange}
+        >
+          <BottomNavigation.Item value="home" label="Home" />
+          <BottomNavigation.Item value="blocked" label="Blocked" />
+          <BottomNavigation.Item value="allowed" label="Allowed" />
+        </BottomNavigation.Root>
+      </VarletProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Home' }))
+    expect(syncGuard).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Blocked' }))
+    expect(syncGuard).toHaveBeenCalledWith('blocked')
+    expect(onValueChange).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Allowed' }))
+    expect(onValueChange).toHaveBeenCalledWith('allowed')
+
+    const asyncGuard = vi.fn(async (next: string | number) => next !== 'deny')
+    rerender(
+      <VarletProvider>
+        <BottomNavigation.Root
+          defaultValue="allowed"
+          beforeChange={asyncGuard}
+          onValueChange={onValueChange}
+        >
+          <BottomNavigation.Item value="allowed" label="Allowed" />
+          <BottomNavigation.Item value="deny" label="Deny" />
+          <BottomNavigation.Item value="pass" label="Pass" />
+        </BottomNavigation.Root>
+      </VarletProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deny' }))
+    await Promise.resolve()
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pass' }))
+    await Promise.resolve()
+    expect(onValueChange).toHaveBeenCalledWith('pass')
   })
 
   it('supports controlled value updates', () => {
