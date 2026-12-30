@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
+import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { useFormContext } from '../form/form-context'
 import { getUploaderStyles } from './uploader.styles'
@@ -264,7 +265,7 @@ function ErrorBadgeIcon(): ReactNode {
 function SpinnerIcon(): ReactNode {
   return (
     <svg
-      className="h-3 w-3 shrink-0 animate-spin"
+      className="h-3 w-3 shrink-0 animate-[var-spin_0.8s_linear_infinite]"
       viewBox="0 0 16 16"
       fill="none"
       aria-hidden="true"
@@ -326,6 +327,7 @@ export function Uploader({
   const isDisabled = disabled || Boolean(formContext?.disabled)
   const isReadOnly = readOnly || Boolean(formContext?.readOnly)
   const isInteractive = !isDisabled && !isReadOnly
+  const rippleRef = useRipple({ disabled: !isInteractive })
   const reachedMaxLength = maxLength !== undefined && currentFiles.length >= maxLength
   const showTrigger = !reachedMaxLength
   const styles = getUploaderStyles()
@@ -442,6 +444,7 @@ export function Uploader({
 
   const triggerNode = showTrigger ? (
     <button
+      ref={rippleRef}
       type="button"
       disabled={isDisabled || isReadOnly}
       data-disabled={isDisabled || isReadOnly ? '' : undefined}

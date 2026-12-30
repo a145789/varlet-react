@@ -3,21 +3,25 @@ import { tv } from 'tailwind-variants'
 const timePickerTv = tv({
   slots: {
     root: 'flex w-full max-w-[300px] flex-col overflow-hidden rounded-[20px] bg-surface-container-high text-on-surface select-none',
-    title: 'flex flex-col gap-2 bg-primary px-5 py-4 text-on-primary',
-    hint: 'text-xs font-medium tracking-wider uppercase opacity-80',
-    timeRow: 'flex items-center justify-between gap-3',
-    segments: 'flex items-baseline gap-1 text-3xl font-medium tabular-nums leading-9',
+    title:
+      'flex min-h-[105px] flex-col gap-5 bg-surface-container-high px-5 pt-5 pb-4 text-on-surface',
+    hint: 'text-sm font-normal text-on-surface-variant',
+    timeRow: 'flex items-center justify-end gap-2.5',
+    segments: 'flex items-center gap-1 text-[40px] font-normal tabular-nums leading-[48px]',
     segmentButton: [
-      'cursor-pointer rounded-md px-1.5 py-0.5 transition-colors',
-      'opacity-70 hover:opacity-100 data-[active]:bg-on-primary/15 data-[active]:opacity-100',
-      'focus-visible:outline-2 focus-visible:outline-on-primary',
+      'cursor-pointer rounded-lg bg-surface-container-highest px-3 py-2 text-on-surface',
+      'transition-[background-color,color] duration-300 ease-[var(--cubic-bezier)]',
+      'hover:bg-primary-container/60 data-[active]:bg-primary-container data-[active]:text-on-primary-container',
+      'focus-visible:outline-2 focus-visible:outline-primary',
     ],
-    separator: 'opacity-70',
-    ampmColumn: 'flex flex-col gap-1',
+    separator: 'text-on-surface-variant',
+    ampmColumn:
+      'flex flex-col overflow-hidden rounded-lg border border-outline divide-y divide-outline',
     ampmButton: [
-      'cursor-pointer rounded-md px-2 py-0.5 text-xs font-semibold tracking-wide transition-colors',
-      'opacity-65 hover:opacity-100 data-[active]:bg-on-primary/20 data-[active]:opacity-100',
-      'focus-visible:outline-2 focus-visible:outline-on-primary',
+      'cursor-pointer p-2 text-xs font-medium tracking-wide text-on-surface-variant',
+      'transition-[background-color,color] duration-300 ease-[var(--cubic-bezier)]',
+      'hover:bg-on-surface/[var(--opacity-hover)] data-[active]:bg-warning-container data-[active]:text-on-warning-container',
+      'focus-visible:outline-2 focus-visible:outline-primary',
     ],
     body: 'flex flex-col items-center justify-center p-5',
     clock: [
@@ -26,17 +30,17 @@ const timePickerTv = tv({
     ],
     centerDot:
       'pointer-events-none absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary',
-    hand: 'pointer-events-none absolute bottom-1/2 left-1/2 w-[2px] origin-bottom bg-primary',
+    hand: 'pointer-events-none absolute bottom-1/2 left-1/2 w-[2px] origin-bottom bg-primary will-change-transform',
     handThumb:
       'pointer-events-none absolute top-0 left-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 ring-2 ring-primary',
     dialButton: [
       'absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full',
-      'text-sm font-medium tabular-nums text-on-surface transition-colors',
-      'hover:bg-on-surface/8 data-[inner]:text-xs data-[inner]:text-on-surface-variant',
+      'text-sm font-medium tabular-nums text-on-surface transition-[background-color,color] duration-200 ease-[var(--cubic-bezier)]',
+      'hover:bg-on-surface/[var(--opacity-hover)] data-[inner]:text-xs data-[inner]:text-on-surface-variant',
       'data-[active]:bg-primary data-[active]:text-on-primary',
       'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
-    actions: 'flex items-center justify-end gap-2 border-t border-outline/30 px-3 py-2',
+    actions: 'flex items-center justify-end gap-2 border-t border-outline-variant p-5',
   },
 })
 

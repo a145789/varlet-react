@@ -411,11 +411,20 @@ export function DatePicker({
               {previewYear}
             </button>
           </div>
-          <div className={styles.dateText}>{renderTitleText()}</div>
+          <div className={cn(styles.dateText, range && 'text-[20px] leading-7')}>
+            {renderTitleText()}
+          </div>
         </div>
       )}
 
-      <div className={cn(styles.body, classNames?.body)}>
+      <div
+        key={activeView}
+        className={cn(
+          styles.body,
+          'transition-[opacity,scale] duration-300 ease-[var(--cubic-bezier)] starting:opacity-0 starting:scale-[0.98]',
+          classNames?.body,
+        )}
+      >
         {activeView === 'date' && (
           <>
             <div className={styles.header}>

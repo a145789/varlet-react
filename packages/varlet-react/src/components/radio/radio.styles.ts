@@ -7,62 +7,67 @@ export type RadioGroupDirection = 'horizontal' | 'vertical'
 const radioTv = tv({
   slots: {
     root: [
-      'inline-flex cursor-pointer items-center gap-2 select-none',
+      'inline-flex cursor-pointer items-center gap-2.5 select-none',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
       'data-[readonly]:cursor-default',
     ],
     control: [
       'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full',
       'border-2 border-on-surface-variant bg-transparent',
-      'transition-[border-color,opacity] duration-200',
-      'outline-none focus-visible:ring-2 focus-visible:ring-offset-1',
-      'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
-      'data-[readonly]:cursor-default',
+      'transition-[border-color,opacity] duration-200 ease-[var(--cubic-bezier)]',
+      'outline-none',
+      "before:pointer-events-none before:absolute before:left-1/2 before:top-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-on-surface before:opacity-0 before:scale-75 before:content-['']",
+      'before:transition-[opacity,scale,background-color] before:duration-200 before:ease-[var(--cubic-bezier)]',
+      'hover:before:opacity-[var(--opacity-hover)] hover:before:scale-100',
+      'active:before:opacity-[var(--opacity-focus)] active:before:scale-105',
+      'focus-visible:before:opacity-[var(--opacity-focus)] focus-visible:before:scale-100',
+      'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)] data-[disabled]:before:hidden',
+      'data-[readonly]:cursor-default data-[readonly]:before:hidden',
     ],
     indicator: [
-      'flex items-center justify-center rounded-full',
-      'transition-[scale,transform,opacity] duration-200 ease-[var(--cubic-bezier)]',
+      'relative z-[1] flex items-center justify-center rounded-full',
+      'transition-[scale,opacity] duration-200 ease-[var(--cubic-bezier)]',
       'data-[starting-style]:scale-0 data-[starting-style]:opacity-0',
       'data-[ending-style]:scale-0 data-[ending-style]:opacity-0',
     ],
-    label: 'text-on-surface leading-snug',
+    label: 'text-on-surface-variant leading-snug',
   },
   variants: {
     color: {
       primary: {
-        control: 'focus-visible:ring-primary/40 data-[checked]:border-primary',
+        control: 'data-[checked]:border-primary data-[checked]:before:bg-primary',
         indicator: 'bg-primary',
       },
       info: {
-        control: 'focus-visible:ring-info/40 data-[checked]:border-info',
+        control: 'data-[checked]:border-info data-[checked]:before:bg-info',
         indicator: 'bg-info',
       },
       success: {
-        control: 'focus-visible:ring-success/40 data-[checked]:border-success',
+        control: 'data-[checked]:border-success data-[checked]:before:bg-success',
         indicator: 'bg-success',
       },
       warning: {
-        control: 'focus-visible:ring-warning/40 data-[checked]:border-warning',
+        control: 'data-[checked]:border-warning data-[checked]:before:bg-warning',
         indicator: 'bg-warning',
       },
       danger: {
-        control: 'focus-visible:ring-danger/40 data-[checked]:border-danger',
+        control: 'data-[checked]:border-danger data-[checked]:before:bg-danger',
         indicator: 'bg-danger',
       },
     },
     size: {
       small: {
-        control: 'h-4 w-4',
+        control: 'h-4 w-4 before:h-7 before:w-7',
         indicator: 'h-2 w-2',
         label: 'text-sm',
       },
       normal: {
-        control: 'h-[18px] w-[18px]',
+        control: 'h-[18px] w-[18px] before:h-9 before:w-9',
         indicator: 'h-2.5 w-2.5',
         label: 'text-md',
       },
       large: {
-        control: 'h-6 w-6',
+        control: 'h-6 w-6 before:h-10 before:w-10',
         indicator: 'h-3 w-3',
         label: 'text-lg',
       },

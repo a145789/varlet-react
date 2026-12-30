@@ -10,7 +10,7 @@ const dateInputTv = tv({
     placeholder: 'text-on-surface-variant/60',
     clearButton: [
       'inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-on-surface-variant',
-      'transition-colors hover:bg-on-surface/8 hover:text-on-surface',
+      'transition-[background-color,color] duration-200 ease-[var(--cubic-bezier)] hover:bg-on-surface/[var(--opacity-hover)] hover:text-on-surface',
       'focus-visible:outline-2 focus-visible:outline-primary',
     ],
     suffixGroup: 'inline-flex shrink-0 items-center gap-1.5',
@@ -20,7 +20,7 @@ const dateInputTv = tv({
       'overflow-hidden rounded-[20px] bg-surface-container-high var-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
-      'transition-[opacity,scale,transform] duration-180 ease-[var(--cubic-bezier)]',
+      'transition-[opacity,scale] duration-200 ease-[var(--cubic-bezier)]',
       'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',
       'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
       'data-[instant]:transition-none',

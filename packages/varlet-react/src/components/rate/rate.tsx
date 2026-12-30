@@ -56,7 +56,7 @@ export interface RateProps {
   clearable?: boolean
   /**
    * Active icon color: MD3 semantic token or any valid CSS color string.
-   * @default 'warning'
+   * @default 'primary'
    */
   color?: RateColor
   /**
@@ -150,7 +150,7 @@ export function Rate({
   onValueChange,
   half = false,
   clearable = false,
-  color = 'warning',
+  color = 'primary',
   emptyColor,
   size = 24,
   gap = 4,
@@ -272,7 +272,7 @@ export function Rate({
               <span
                 className={cn(
                   styles.icon,
-                  emptyColor ? undefined : 'text-outline',
+                  emptyColor ? undefined : 'text-on-surface-variant',
                   classNames?.icon,
                 )}
                 style={inactiveStyle}

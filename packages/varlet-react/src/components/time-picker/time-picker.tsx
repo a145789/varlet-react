@@ -386,8 +386,13 @@ export function TimePicker({
 
       <div className={styles.body}>
         <div
+          key={mode}
           ref={clockRef}
-          className={cn(styles.clock, classNames?.clock)}
+          className={cn(
+            styles.clock,
+            'transition-opacity duration-300 ease-[var(--cubic-bezier)] starting:opacity-0',
+            classNames?.clock,
+          )}
           onPointerDown={(e) => {
             if ((e.target as HTMLElement).closest('button')) {
               return
@@ -412,7 +417,12 @@ export function TimePicker({
           onPointerCancel={() => setIsDragging(false)}
         >
           <div
-            className={cn(styles.hand, '[transform:translateX(-50%)_rotate(0deg)]')}
+            className={cn(
+              styles.hand,
+              '[transform:translateX(-50%)_rotate(0deg)]',
+              !isDragging &&
+                'transition-[transform,height] duration-200 ease-[var(--cubic-bezier)]',
+            )}
             style={{
               height: `${handLength}px`,
               transform: `translateX(-50%) rotate(${handAngle}deg)`,

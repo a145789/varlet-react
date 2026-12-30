@@ -5,29 +5,29 @@ export type FieldSize = 'small' | 'normal'
 
 const fieldDecoratorTv = tv({
   slots: {
-    root: 'group/field flex w-full flex-col gap-1',
+    root: 'group/field flex w-full flex-col gap-1.5',
     wrapper: [
-      'relative flex w-full gap-2 text-on-surface transition-colors duration-200',
+      'relative flex w-full gap-2 text-on-surface transition-[background-color,color] duration-200 ease-[var(--cubic-bezier)]',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     middle: 'relative flex min-w-0 flex-1',
     affix:
-      'inline-flex shrink-0 items-center justify-center text-on-surface-variant transition-colors duration-200',
+      'inline-flex shrink-0 items-center justify-center text-on-surface-variant transition-colors duration-200 ease-[var(--cubic-bezier)]',
     label: [
       'pointer-events-none absolute top-0 left-0 z-[1] inline-flex items-center gap-0.5 truncate origin-top-left select-none text-on-surface-variant',
       'max-w-[calc(100%-var(--var-field-prefix-offset,0px)-16px)]',
-      'transition-[transform,color] duration-[280ms] ease-[var(--cubic-bezier)] will-change-transform',
+      'transition-[transform,color,max-width] duration-[280ms] ease-[var(--cubic-bezier)] will-change-transform',
       'data-[focused]:text-primary',
       'data-[invalid]:text-danger data-[invalid]:data-[focused]:text-danger',
       'data-[disabled]:text-text-disabled',
     ],
     requiredMark: 'text-danger',
     fieldset: [
-      'pointer-events-none absolute inset-x-0 bottom-0 m-0 min-w-0 rounded-[4px] border border-outline transition-colors duration-200',
+      'pointer-events-none absolute inset-x-0 bottom-0 m-0 min-w-0 rounded-[4px] border border-outline transition-colors duration-200 ease-[var(--cubic-bezier)]',
       'group-hover/field:border-on-surface',
       'data-[focused]:border-2 data-[focused]:border-primary',
       'data-[invalid]:border-danger data-[invalid]:group-hover/field:border-danger data-[invalid]:data-[focused]:border-danger',
-      'data-[disabled]:border-disabled data-[disabled]:group-hover/field:border-disabled',
+      'data-[disabled]:border-text-disabled data-[disabled]:group-hover/field:border-text-disabled',
     ],
     legend: [
       'invisible block max-w-0 overflow-hidden whitespace-nowrap p-0 transition-[max-width] duration-[200ms] ease-[var(--cubic-bezier)]',
@@ -35,18 +35,25 @@ const fieldDecoratorTv = tv({
     ],
     legendText: 'inline-block px-[4px]',
     line: [
-      'pointer-events-none absolute inset-x-0 bottom-0 h-px bg-outline transition-colors duration-200',
+      'pointer-events-none absolute inset-x-0 bottom-0 h-px bg-outline transition-colors duration-200 ease-[var(--cubic-bezier)]',
       'group-hover/field:bg-on-surface',
-      'data-[invalid]:bg-danger data-[disabled]:bg-disabled data-[disabled]:group-hover/field:bg-disabled',
+      'data-[invalid]:bg-danger data-[disabled]:bg-text-disabled data-[disabled]:group-hover/field:bg-text-disabled',
     ],
     focusLine: [
       'pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-center [transform:scaleX(0)] bg-primary',
-      'transition-[transform,background-color] duration-[280ms] ease-[var(--cubic-bezier)] will-change-transform',
+      'transition-[transform,background-color] duration-300 ease-[var(--cubic-bezier)] will-change-transform',
       'data-[focused]:[transform:scaleX(1)]',
       'data-[invalid]:bg-danger',
     ],
-    footer: 'flex min-h-4 items-start justify-between gap-2 text-[12px] leading-[16px]',
-    message: 'text-on-surface-variant data-[invalid]:text-danger',
+    footer: [
+      'flex min-h-4 items-start justify-between gap-2 text-[12px] leading-[16px]',
+      'transition-[opacity,translate] duration-200 ease-[var(--cubic-bezier)]',
+      'starting:opacity-0 starting:-translate-y-1',
+    ],
+    message: [
+      'text-on-surface-variant data-[invalid]:text-danger',
+      'transition-[opacity,color] duration-200 ease-[var(--cubic-bezier)] starting:opacity-0',
+    ],
     count: 'ml-auto shrink-0 tabular-nums text-on-surface-variant',
   },
   variants: {
@@ -59,18 +66,18 @@ const fieldDecoratorTv = tv({
       },
       filled: {
         wrapper:
-          'rounded-t-[4px] bg-surface-container-highest hover:bg-on-surface/[0.08] data-[disabled]:hover:bg-surface-container-highest',
+          'rounded-t-[4px] bg-surface-container-high hover:bg-surface-container-highest data-[disabled]:hover:bg-surface-container-high',
       },
     },
     size: {
       small: {
         label: 'text-[14px] leading-[20px]',
-        fieldset: '-top-[7.5px] px-[7px] data-[focused]:px-[6px]',
+        fieldset: '-top-[7.5px] px-[9px] data-[focused]:px-[8px]',
         legend: 'h-[15px] text-[10.5px] leading-[15px]',
       },
       normal: {
         label: 'text-[16px] leading-[24px]',
-        fieldset: '-top-[9px] px-[9px] data-[focused]:px-[8px]',
+        fieldset: '-top-[9px] px-[11px] data-[focused]:px-[10px]',
         legend: 'h-[18px] text-[12px] leading-[18px]',
       },
     },
@@ -90,16 +97,16 @@ const fieldDecoratorTv = tv({
     },
   },
   compoundVariants: [
-    // Wrapper horizontal padding for outlined & filled
-    { variant: ['outlined', 'filled'], size: 'normal', class: { wrapper: 'px-[14px]' } },
-    { variant: ['outlined', 'filled'], size: 'small', class: { wrapper: 'px-[12px]' } },
+    // Wrapper horizontal padding for outlined & filled (Vue MD3: 16px normal, 12px small)
+    { variant: ['outlined', 'filled'], size: 'normal', class: { wrapper: 'px-4' } },
+    { variant: ['outlined', 'filled'], size: 'small', class: { wrapper: 'px-3' } },
 
     // Middle vertical padding
     {
       variant: 'standard',
       size: 'normal',
       hasLabel: true,
-      class: { middle: 'pt-[20px] pb-[6px]', affix: 'pt-[20px] pb-[6px]' },
+      class: { middle: 'pt-[22px] pb-[4px]', affix: 'pt-[22px] pb-[4px]' },
     },
     {
       variant: 'standard',
@@ -111,7 +118,7 @@ const fieldDecoratorTv = tv({
       variant: 'standard',
       size: 'small',
       hasLabel: true,
-      class: { middle: 'pt-[16px] pb-[4px]', affix: 'pt-[16px] pb-[4px]' },
+      class: { middle: 'pt-[18px] pb-[4px]', affix: 'pt-[18px] pb-[4px]' },
     },
     {
       variant: 'standard',
@@ -119,47 +126,47 @@ const fieldDecoratorTv = tv({
       hasLabel: false,
       class: { middle: 'py-[6px]', affix: 'py-[6px]' },
     },
-    { variant: 'outlined', size: 'normal', class: { middle: 'py-[14px]' } },
+    { variant: 'outlined', size: 'normal', class: { middle: 'py-[16px]' } },
     { variant: 'outlined', size: 'small', class: { middle: 'py-[8px]' } },
-    { variant: 'outlined', size: 'normal', multiline: true, class: { affix: 'pt-[14px]' } },
+    { variant: 'outlined', size: 'normal', multiline: true, class: { affix: 'pt-[16px]' } },
     { variant: 'outlined', size: 'small', multiline: true, class: { affix: 'pt-[8px]' } },
     {
       variant: 'filled',
       size: 'normal',
       hasLabel: true,
-      class: { middle: 'pt-[22px] pb-[6px]' },
+      class: { middle: 'pt-[26px] pb-[6px]' },
     },
     {
       variant: 'filled',
       size: 'normal',
       hasLabel: false,
-      class: { middle: 'py-[12px]' },
+      class: { middle: 'py-[16px]' },
     },
     {
       variant: 'filled',
       size: 'small',
       hasLabel: true,
-      class: { middle: 'pt-[18px] pb-[4px]' },
+      class: { middle: 'pt-[18px] pb-[2px]' },
     },
     {
       variant: 'filled',
       size: 'small',
       hasLabel: false,
-      class: { middle: 'py-[8px]' },
+      class: { middle: 'py-[10px]' },
     },
     {
       variant: 'filled',
       size: 'normal',
       multiline: true,
       hasLabel: true,
-      class: { affix: 'pt-[22px]' },
+      class: { affix: 'pt-[26px]' },
     },
     {
       variant: 'filled',
       size: 'normal',
       multiline: true,
       hasLabel: false,
-      class: { affix: 'pt-[12px]' },
+      class: { affix: 'pt-[16px]' },
     },
     {
       variant: 'filled',
@@ -173,7 +180,7 @@ const fieldDecoratorTv = tv({
       size: 'small',
       multiline: true,
       hasLabel: false,
-      class: { affix: 'pt-[8px]' },
+      class: { affix: 'pt-[10px]' },
     },
 
     // Floating label resting & floating GPU transforms
@@ -182,7 +189,7 @@ const fieldDecoratorTv = tv({
       size: 'normal',
       class: {
         label: [
-          '[transform:translate3d(var(--var-field-prefix-offset,0px),20px,0)_scale(1)]',
+          '[transform:translate3d(var(--var-field-prefix-offset,0px),22px,0)_scale(1)]',
           'data-[floating]:max-w-[133%] data-[floating]:[transform:translate3d(0px,2px,0)_scale(0.75)]',
         ],
       },
@@ -192,7 +199,7 @@ const fieldDecoratorTv = tv({
       size: 'small',
       class: {
         label: [
-          '[transform:translate3d(var(--var-field-prefix-offset,0px),16px,0)_scale(1)]',
+          '[transform:translate3d(var(--var-field-prefix-offset,0px),18px,0)_scale(1)]',
           'data-[floating]:max-w-[133%] data-[floating]:[transform:translate3d(0px,1px,0)_scale(0.75)]',
         ],
       },
@@ -202,8 +209,8 @@ const fieldDecoratorTv = tv({
       size: 'normal',
       class: {
         label: [
-          '[transform:translate3d(calc(14px+var(--var-field-prefix-offset,0px)),14px,0)_scale(1)]',
-          'data-[floating]:max-w-[calc(133%-28px)] data-[floating]:[transform:translate3d(14px,-9px,0)_scale(0.75)]',
+          '[transform:translate3d(calc(16px+var(--var-field-prefix-offset,0px)),16px,0)_scale(1)]',
+          'data-[floating]:max-w-[calc(133%-32px)] data-[floating]:[transform:translate3d(16px,-9px,0)_scale(0.75)]',
         ],
       },
     },
@@ -222,8 +229,8 @@ const fieldDecoratorTv = tv({
       size: 'normal',
       class: {
         label: [
-          '[transform:translate3d(calc(14px+var(--var-field-prefix-offset,0px)),14px,0)_scale(1)]',
-          'data-[floating]:max-w-[calc(133%-28px)] data-[floating]:[transform:translate3d(calc(14px+var(--var-field-prefix-offset,0px)),4px,0)_scale(0.75)]',
+          '[transform:translate3d(calc(16px+var(--var-field-prefix-offset,0px)),16px,0)_scale(1)]',
+          'data-[floating]:max-w-[calc(133%-32px)] data-[floating]:[transform:translate3d(calc(16px+var(--var-field-prefix-offset,0px)),4px,0)_scale(0.75)]',
         ],
       },
     },
@@ -232,8 +239,8 @@ const fieldDecoratorTv = tv({
       size: 'small',
       class: {
         label: [
-          '[transform:translate3d(calc(12px+var(--var-field-prefix-offset,0px)),11px,0)_scale(1)]',
-          'data-[floating]:max-w-[calc(133%-24px)] data-[floating]:[transform:translate3d(calc(12px+var(--var-field-prefix-offset,0px)),3px,0)_scale(0.75)]',
+          '[transform:translate3d(calc(12px+var(--var-field-prefix-offset,0px)),10px,0)_scale(1)]',
+          'data-[floating]:max-w-[calc(133%-24px)] data-[floating]:[transform:translate3d(calc(12px+var(--var-field-prefix-offset,0px)),2px,0)_scale(0.75)]',
         ],
       },
     },

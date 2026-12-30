@@ -8,55 +8,60 @@ const otpInputTv = tv({
     root: 'inline-flex flex-col gap-1.5',
     group: 'inline-flex items-center gap-2',
     input: [
-      'text-center font-medium text-on-surface outline-none transition-colors duration-150',
+      'text-center font-medium text-on-surface caret-primary outline-none',
+      'transition-[border-color,background-color,box-shadow,color] duration-200 ease-[var(--cubic-bezier)]',
       'selection:bg-primary-container selection:text-on-primary-container',
+      'data-[invalid]:caret-danger',
       'disabled:cursor-not-allowed disabled:text-text-disabled disabled:opacity-[var(--opacity-disabled)]',
       'read-only:cursor-default',
     ],
-    message: 'text-xs leading-4 text-on-surface-variant data-[invalid]:text-danger',
+    message: [
+      'text-xs leading-4 text-on-surface-variant data-[invalid]:text-danger',
+      'transition-[opacity,translate,color] duration-200 ease-[var(--cubic-bezier)] starting:opacity-0 starting:-translate-y-1',
+    ],
   },
   variants: {
     variant: {
       outlined: {
         input: [
-          'rounded-lg border border-outline bg-transparent',
+          'rounded-[4px] border border-outline bg-transparent',
           'hover:border-on-surface',
           'focus:border-primary focus:ring-1 focus:ring-primary',
           'data-[invalid]:border-danger data-[invalid]:focus:border-danger data-[invalid]:focus:ring-danger',
-          'disabled:border-disabled disabled:hover:border-disabled',
+          'disabled:border-text-disabled disabled:hover:border-text-disabled',
         ],
       },
       filled: {
         input: [
-          'rounded-t-lg border-b-2 border-outline bg-surface-container-highest',
-          'hover:bg-on-surface/[0.08] hover:border-on-surface',
-          'focus:border-primary',
+          'rounded-t-[4px] border-b border-outline bg-surface-container-high',
+          'hover:bg-surface-container-highest hover:border-on-surface',
+          'focus:border-b-2 focus:border-primary',
           'data-[invalid]:border-danger data-[invalid]:focus:border-danger',
-          'disabled:border-disabled disabled:hover:bg-surface-container-highest',
+          'disabled:border-text-disabled disabled:hover:bg-surface-container-high',
         ],
       },
       standard: {
         input: [
-          'rounded-none border-b-2 border-outline bg-transparent',
+          'rounded-none border-b border-outline bg-transparent',
           'hover:border-on-surface',
-          'focus:border-primary',
+          'focus:border-b-2 focus:border-primary',
           'data-[invalid]:border-danger data-[invalid]:focus:border-danger',
-          'disabled:border-disabled disabled:hover:border-disabled',
+          'disabled:border-text-disabled disabled:hover:border-text-disabled',
         ],
       },
     },
     size: {
       small: {
         group: 'gap-1.5',
-        input: 'h-9 w-8 text-base',
+        input: 'h-9 w-9 text-base',
       },
       normal: {
         group: 'gap-2',
-        input: 'h-12 w-10 text-lg',
+        input: 'h-12 w-12 text-[20px]',
       },
       large: {
         group: 'gap-2.5',
-        input: 'h-14 w-12 text-xl',
+        input: 'h-14 w-14 text-[22px]',
       },
     },
   },
