@@ -149,4 +149,37 @@ describe('Radio & RadioGroup', () => {
     expect(radio).toHaveClass('standalone-class')
     expect(radio).toHaveAttribute('aria-checked', 'true')
   })
+
+  it('supports RadioGroup options, ariaLabel, and rest forwarding on group and radio', () => {
+    const onValueChange = vi.fn()
+    const onFocus = vi.fn()
+    render(
+      <RadioGroup
+        ariaLabel="Size options"
+        data-testid="radio-group"
+        defaultValue="s"
+        onValueChange={onValueChange}
+        options={[
+          { label: 'Small', value: 's' },
+          { label: 'Medium', value: 'm' },
+          { label: 'Large', value: 'l', disabled: true },
+        ]}
+      >
+        <Radio value="xl" data-testid="extra-radio" onFocus={onFocus}>
+          XL
+        </Radio>
+      </RadioGroup>,
+    )
+
+    const group = screen.getByTestId('radio-group')
+    expect(group).toHaveAttribute('aria-label', 'Size options')
+    expect(screen.getByRole('radio', { name: 'Large' })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    expect(onValueChange).toHaveBeenCalledWith('m')
+
+    const extra = screen.getByTestId('extra-radio')
+    fireEvent.focus(extra)
+    expect(onFocus).toHaveBeenCalledTimes(1)
+  })
 })

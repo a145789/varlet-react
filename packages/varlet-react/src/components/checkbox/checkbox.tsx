@@ -1,6 +1,6 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
 import { useId } from 'react'
-import type { ReactNode, Ref } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { useCheckboxGroupStyleContext } from './checkbox-group'
@@ -28,7 +28,18 @@ export interface CheckboxClassNames {
   label?: string
 }
 
-export interface CheckboxProps {
+export interface CheckboxProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  | 'value'
+  | 'defaultValue'
+  | 'checked'
+  | 'defaultChecked'
+  | 'onChange'
+  | 'color'
+  | 'size'
+  | 'children'
+  | 'type'
+> {
   /**
    * Controlled checked state of the checkbox.
    */
@@ -152,6 +163,7 @@ export function Checkbox({
   classNames,
   children,
   ref,
+  ...rest
 }: CheckboxProps): ReactNode {
   const generatedId = useId()
   const groupContext = useCheckboxGroupStyleContext()
@@ -168,7 +180,7 @@ export function Checkbox({
     <BaseCheckbox.Root
       ref={ref as Ref<HTMLElement>}
       nativeButton
-      render={<button type="button" />}
+      render={<button type="button" {...rest} />}
       id={controlId}
       checked={checked}
       defaultChecked={defaultChecked}

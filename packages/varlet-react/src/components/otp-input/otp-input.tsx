@@ -1,7 +1,8 @@
 import { OTPField } from '@base-ui/react/otp-field'
-import type { ReactNode, Ref } from 'react'
+import type { ClipboardEvent, HTMLAttributes, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
+import { toSizeUnit } from '../../utils/style'
 import { useFormContext } from '../form/form-context'
 import { getOtpInputStyles } from './otp-input.styles'
 import type { OtpInputAlign, OtpInputSize, OtpInputVariant } from './otp-input.styles'
@@ -33,7 +34,10 @@ export interface OtpInputClassNames {
   message?: string
 }
 
-export interface OtpInputProps {
+export interface OtpInputProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'defaultValue' | 'onChange' | 'onPaste' | 'children'
+> {
   /**
    * Number of OTP character slots.
    * @default 6
@@ -61,10 +65,32 @@ export interface OtpInputProps {
    */
   onValueInvalid?: (value: string) => void
   /**
-   * Masks entered characters as password dots.
+   * Masks entered characters as password dots (or custom `maskSymbol` when provided).
    * @default false
    */
   mask?: boolean
+  /**
+   * Custom glyph visually rendered in filled slots when `mask` is `true`.
+   * @default '•'
+   */
+  maskSymbol?: string
+  /**
+   * Spacing between OTP slot inputs (number in `px` or CSS size unit string).
+   */
+  gutter?: number | string
+  /**
+   * Whether pasting into the OTP slots is allowed.
+   * @default true
+   */
+  allowPaste?: boolean
+  /**
+   * Transforms pasted clipboard text before type filtering and filling slots.
+   */
+  pasteTransform?: (value: string) => string
+  /**
+   * Callback fired on paste with the transformed & filtered value and clipboard event.
+   */
+  onPaste?: (value: string, event: ClipboardEvent<HTMLInputElement>) => void
   /**
    * Input mode & validation preset for slots.
    * - `'digit'` (alias `'number'`): numeric digits only (`inputMode="numeric"`)
@@ -147,6 +173,16 @@ export interface OtpInputProps {
   ref?: Ref<HTMLDivElement>
 }
 
+function filterByOtpType(raw: string, type: OtpInputType): string {
+  if (type === 'digit' || type === 'number') {
+    return raw.replace(/\D+/g, '')
+  }
+  if (type === 'alphanumeric') {
+    return raw.replace(/[^A-Za-z0-9]/g, '')
+  }
+  return raw.replace(/\s+/g, '')
+}
+
 export function OtpInput({
   length = 6,
   value,
@@ -155,6 +191,11 @@ export function OtpInput({
   onComplete,
   onValueInvalid,
   mask = false,
+  maskSymbol = '•',
+  gutter,
+  allowPaste = true,
+  pasteTransform,
+  onPaste,
   type = 'digit',
   align = 'center',
   variant = 'outlined',
@@ -172,6 +213,7 @@ export function OtpInput({
   className,
   classNames,
   ref,
+  ...rest
 }: OtpInputProps): ReactNode {
   const formContext = useFormContext()
   const [currentValue, setValue] = useControllableState<string>({
@@ -199,14 +241,60 @@ export function OtpInput({
   const slotIndexes = Array.from({ length: safeLength }, (_, index) => index)
   const styles = getOtpInputStyles({ variant, size, align })
   const invalidAttr = hasError ? '' : undefined
+  const gutterCss = toSizeUnit(gutter)
+  const resolvedMaskSymbol = Array.from(maskSymbol)[0] ?? '•'
+  const useCustomMaskOverlay = mask && resolvedMaskSymbol !== '•'
+  const valueChars = Array.from(currentValue)
+
+  function handleSlotPaste(event: ClipboardEvent<HTMLInputElement>): void {
+    if (!allowPaste) {
+      event.preventDefault()
+      return
+    }
+    if (isDisabled || isReadOnly) {
+      event.preventDefault()
+      return
+    }
+    if (!pasteTransform && !onPaste) {
+      return
+    }
+
+    const rawText =
+      event.clipboardData?.getData('text') || event.clipboardData?.getData('text/plain') || ''
+    if (!rawText) {
+      return
+    }
+
+    event.preventDefault()
+    const transformed = pasteTransform ? pasteTransform(rawText) : rawText
+    const filtered = filterByOtpType(transformed, type)
+
+    onPaste?.(filtered, event)
+
+    if (filtered !== transformed) {
+      onValueInvalid?.(rawText)
+    }
+
+    if (!filtered) {
+      return
+    }
+
+    const nextValue = filtered.slice(0, safeLength)
+    setValue(nextValue)
+    if (nextValue.length === safeLength) {
+      onComplete?.(nextValue)
+    }
+  }
 
   return (
     <div
+      {...rest}
       className={cn(styles.root, classNames?.root, className)}
       data-align={align}
       data-disabled={isDisabled ? '' : undefined}
       data-readonly={isReadOnly ? '' : undefined}
       data-invalid={invalidAttr}
+      data-mask-symbol={mask ? resolvedMaskSymbol : undefined}
     >
       <OTPField.Root
         ref={ref}
@@ -227,17 +315,44 @@ export function OtpInput({
         aria-label={ariaLabel}
         aria-invalid={hasError || undefined}
         data-invalid={invalidAttr}
+        style={gutterCss !== undefined ? { gap: gutterCss } : undefined}
         className={cn(styles.group, classNames?.group)}
       >
-        {slotIndexes.map((index) => (
-          <OTPField.Input
-            key={index}
-            autoFocus={autoFocus && index === 0}
-            aria-invalid={hasError || undefined}
-            data-invalid={invalidAttr}
-            className={cn(styles.input, classNames?.input)}
-          />
-        ))}
+        {slotIndexes.map((index) => {
+          if (!useCustomMaskOverlay) {
+            return (
+              <OTPField.Input
+                key={index}
+                autoFocus={autoFocus && index === 0}
+                aria-invalid={hasError || undefined}
+                data-invalid={invalidAttr}
+                onPaste={handleSlotPaste}
+                className={cn(styles.input, classNames?.input)}
+              />
+            )
+          }
+
+          return (
+            <span key={index} className="relative inline-flex">
+              <OTPField.Input
+                autoFocus={autoFocus && index === 0}
+                aria-invalid={hasError || undefined}
+                data-invalid={invalidAttr}
+                onPaste={handleSlotPaste}
+                className={cn(styles.input, 'text-transparent', classNames?.input)}
+              />
+              {valueChars[index] !== undefined && valueChars[index] !== '' && (
+                <span
+                  aria-hidden="true"
+                  data-mask-symbol={resolvedMaskSymbol}
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center text-on-surface"
+                >
+                  {resolvedMaskSymbol}
+                </span>
+              )}
+            </span>
+          )
+        })}
       </OTPField.Root>
 
       {(hasError || hasHint) && (

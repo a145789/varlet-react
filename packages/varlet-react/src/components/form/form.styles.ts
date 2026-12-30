@@ -14,7 +14,9 @@ const fieldTv = tv({
     requiredMark: 'text-danger',
     control: 'w-full',
     description: 'text-xs leading-4 text-on-surface-variant',
-    error: 'text-xs leading-4 text-danger',
+    details: 'flex w-full items-start justify-between gap-2',
+    error: 'min-w-0 flex-1 text-xs leading-4 text-danger',
+    extraMessage: 'shrink-0 text-right text-xs leading-4 text-on-surface-variant',
   },
 })
 
@@ -24,7 +26,9 @@ export interface FieldSlots {
   requiredMark: string
   control: string
   description: string
+  details: string
   error: string
+  extraMessage: string
 }
 
 /**
@@ -45,6 +49,8 @@ export function getFieldStyles(): FieldSlots {
     requiredMark: slots.requiredMark(),
     control: slots.control(),
     description: slots.description(),
+    details: slots.details(),
     error: slots.error(),
+    extraMessage: slots.extraMessage(),
   }
 }

@@ -1,9 +1,27 @@
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'
 import { createContext, useContext } from 'react'
-import type { ReactNode, Ref } from 'react'
+import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
+import { Checkbox } from './checkbox'
 import { getCheckboxGroupClasses } from './checkbox.styles'
 import type { CheckboxColor, CheckboxGroupDirection, CheckboxSize } from './checkbox.styles'
+
+export interface CheckboxGroupOption {
+  /**
+   * Visible label content rendered for the option.
+   */
+  label: ReactNode
+  /**
+   * Unique option value added to the group's checked array.
+   */
+  value: string
+  /**
+   * Disables this individual option.
+   * @default false
+   */
+  disabled?: boolean
+}
 
 export interface CheckboxGroupContextValue {
   color?: CheckboxColor
@@ -17,7 +35,10 @@ export function useCheckboxGroupStyleContext(): CheckboxGroupContextValue | null
   return useContext(CheckboxGroupContext)
 }
 
-export interface CheckboxGroupProps {
+export interface CheckboxGroupProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'defaultValue' | 'onChange' | 'color' | 'children'
+> {
   /**
    * Controlled array of checked checkbox values.
    */
@@ -34,6 +55,14 @@ export interface CheckboxGroupProps {
    * Values of all checkboxes in the group (used with parent checkboxes).
    */
   allValues?: string[]
+  /**
+   * Maximum number of checkboxes that can be checked simultaneously.
+   */
+  max?: number
+  /**
+   * Data-driven list of checkbox options rendered inside the group.
+   */
+  options?: readonly CheckboxGroupOption[]
   /**
    * Default semantic accent color cascaded to child checkboxes.
    */
@@ -71,6 +100,8 @@ export function CheckboxGroup({
   defaultValue,
   onValueChange,
   allValues,
+  max,
+  options,
   color,
   size,
   disabled = false,
@@ -78,18 +109,42 @@ export function CheckboxGroup({
   className,
   children,
   ref,
+  ...rest
 }: CheckboxGroupProps): ReactNode {
+  const [currentValue, setCurrentValue] = useControllableState<string[]>({
+    value,
+    defaultValue: defaultValue ?? [],
+    onChange: onValueChange,
+  })
+
+  function handleValueChange(nextValue: string[]): void {
+    if (
+      max !== undefined &&
+      Number.isFinite(max) &&
+      nextValue.length > max &&
+      nextValue.length > currentValue.length
+    ) {
+      return
+    }
+    setCurrentValue(nextValue)
+  }
+
   return (
     <CheckboxGroupContext value={{ color, size, disabled }}>
       <BaseCheckboxGroup
+        {...rest}
         ref={ref}
-        value={value}
-        defaultValue={defaultValue}
-        onValueChange={onValueChange ? (nextValue) => onValueChange(nextValue) : undefined}
+        value={currentValue}
+        onValueChange={handleValueChange}
         allValues={allValues}
         disabled={disabled}
         className={cn(getCheckboxGroupClasses(direction), className)}
       >
+        {options?.map((option) => (
+          <Checkbox key={option.value} value={option.value} disabled={option.disabled}>
+            {option.label}
+          </Checkbox>
+        ))}
         {children}
       </BaseCheckboxGroup>
     </CheckboxGroupContext>

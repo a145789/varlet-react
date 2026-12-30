@@ -124,4 +124,67 @@ describe('OtpInput', () => {
     expect(container.firstChild).toHaveAttribute('data-align', 'end')
     expect(container.querySelector('[role="group"]')).toHaveClass('justify-end')
   })
+
+  it('supports allowPaste=false, pasteTransform, onPaste, maskSymbol, gutter, and rest forwarding', () => {
+    const onValueChange = vi.fn()
+    const onPaste = vi.fn()
+    const onComplete = vi.fn()
+    const { rerender } = render(
+      <OtpInput
+        data-testid="otp-root"
+        length={4}
+        allowPaste={false}
+        gutter={12}
+        onValueChange={onValueChange}
+        onPaste={onPaste}
+        aria-label="OTP"
+      />,
+    )
+
+    const root = screen.getByTestId('otp-root')
+    const group = root.querySelector('[role="group"]') as HTMLElement
+    expect(group.style.gap).toBe('12px')
+
+    let inputs = screen.getAllByRole('textbox') as HTMLInputElement[]
+    fireEvent.paste(inputs[0], {
+      clipboardData: { getData: () => '1234' },
+    })
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(onPaste).not.toHaveBeenCalled()
+
+    rerender(
+      <OtpInput
+        data-testid="otp-root"
+        length={4}
+        allowPaste
+        pasteTransform={(raw) => raw.replaceAll('-', '')}
+        onValueChange={onValueChange}
+        onPaste={onPaste}
+        onComplete={onComplete}
+        aria-label="OTP"
+      />,
+    )
+    inputs = screen.getAllByRole('textbox') as HTMLInputElement[]
+    fireEvent.paste(inputs[0], {
+      clipboardData: { getData: () => '12-34' },
+    })
+    expect(onPaste).toHaveBeenCalledWith('1234', expect.anything())
+    expect(onValueChange).toHaveBeenCalledWith('1234')
+    expect(onComplete).toHaveBeenCalledWith('1234')
+
+    rerender(
+      <OtpInput
+        data-testid="otp-root"
+        length={4}
+        mask
+        maskSymbol="*"
+        value="12"
+        aria-label="OTP"
+      />,
+    )
+    const maskedOverlays = screen.getByTestId('otp-root').querySelectorAll('[data-mask-symbol="*"]')
+    expect(maskedOverlays).toHaveLength(2)
+    expect(maskedOverlays[0]).toHaveTextContent('*')
+    expect(document.querySelectorAll('input[type="password"]')).toHaveLength(4)
+  })
 })

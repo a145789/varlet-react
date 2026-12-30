@@ -7,6 +7,10 @@ export interface FieldRegistration {
    */
   validate: () => Promise<boolean>
   /**
+   * Returns the field root DOM element for scrolling to validation errors.
+   */
+  getElement: () => HTMLElement | null
+  /**
    * Resets the field value via `onReset` and clears its validation error.
    */
   reset: () => void

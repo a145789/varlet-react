@@ -149,4 +149,29 @@ describe('Slider', () => {
     expect(onValueChange).toHaveBeenCalledWith(41)
     expect(screen.getByText('41')).toHaveClass('left-full')
   })
+
+  it('fires onStart on pointer down when interactive and forwards rest props', () => {
+    const onStart = vi.fn()
+    const { rerender } = render(
+      <Slider data-testid="slider-root" defaultValue={30} onStart={onStart} aria-label="Start" />,
+    )
+
+    const root = screen.getByTestId('slider-root')
+    const control = root.firstElementChild as HTMLElement
+    fireEvent.pointerDown(control, { button: 0 })
+    expect(onStart).toHaveBeenCalledTimes(1)
+
+    onStart.mockClear()
+    rerender(
+      <Slider
+        data-testid="slider-root"
+        defaultValue={30}
+        disabled
+        onStart={onStart}
+        aria-label="Start"
+      />,
+    )
+    fireEvent.pointerDown(root.firstElementChild as HTMLElement, { button: 0 })
+    expect(onStart).not.toHaveBeenCalled()
+  })
 })

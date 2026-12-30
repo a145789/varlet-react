@@ -1,14 +1,17 @@
 import { NumberField as BaseNumberField } from '@base-ui/react/number-field'
-import { useState } from 'react'
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
-import { toSizeUnit } from '../../utils/style'
+import { formatElevation, toSizeUnit } from '../../utils/style'
 import { getCounterStyles } from './counter.styles'
 import type { CounterColor, CounterSize } from './counter.styles'
 
 export type { CounterColor, CounterSize }
+
+const LONG_PRESS_DELAY = 600
+const LONG_PRESS_INTERVAL = 100
 
 export interface CounterClassNames {
   /**
@@ -37,7 +40,10 @@ export interface CounterClassNames {
   message?: string
 }
 
-export interface CounterProps {
+export interface CounterProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'defaultValue' | 'onChange' | 'color'
+> {
   /**
    * Controlled numeric value of the counter.
    */
@@ -98,6 +104,39 @@ export interface CounterProps {
    * Return `false` (or a promise resolving to `false`) to cancel the change.
    */
   beforeChange?: (nextValue: number) => boolean | void | Promise<boolean | void>
+  /**
+   * Callback fired when the increment button is activated.
+   */
+  onIncrement?: (value: number) => void
+  /**
+   * Callback fired when the decrement button is activated.
+   */
+  onDecrement?: (value: number) => void
+  /**
+   * Elevation shadow level applied to the counter pill (`true` maps to level `2`).
+   * @default false
+   */
+  elevation?: boolean | number | string
+  /**
+   * Whether the increment (`+`) button is rendered.
+   * @default true
+   */
+  incrementButton?: boolean
+  /**
+   * Whether the decrement (`-`) button is rendered.
+   * @default true
+   */
+  decrementButton?: boolean
+  /**
+   * Whether holding the increment or decrement button repeats stepping continuously.
+   * @default true
+   */
+  press?: boolean
+  /**
+   * When `true`, direct text typing only commits on blur or pressing `Enter`.
+   * @default false
+   */
+  lazyChange?: boolean
   /**
    * Whether the entire counter ignores user interaction.
    * @default false
@@ -184,6 +223,13 @@ export function Counter({
   inputTextSize,
   errorMessage,
   beforeChange,
+  onIncrement,
+  onDecrement,
+  elevation = false,
+  incrementButton = true,
+  decrementButton = true,
+  press = true,
+  lazyChange = false,
   disabled = false,
   readOnly = false,
   disableDecrement = false,
@@ -194,6 +240,7 @@ export function Counter({
   className,
   classNames,
   ref,
+  ...rest
 }: CounterProps): ReactNode {
   const [currentValue, setCurrentValue] = useControllableState<number | null>({
     value,
@@ -201,6 +248,14 @@ export function Counter({
     onChange: onValueChange,
   })
   const [pending, setPending] = useState(false)
+  const delayTimerRef = useRef<number | null>(null)
+  const intervalTimerRef = useRef<number | null>(null)
+  const didRepeatRef = useRef(false)
+  const currentValueRef = useRef<number | null>(currentValue)
+
+  useEffect(() => {
+    currentValueRef.current = currentValue
+  }, [currentValue])
 
   const hasError =
     errorMessage !== undefined &&
@@ -209,6 +264,7 @@ export function Counter({
     errorMessage !== ''
   const isDisabled = disabled || pending
   const styles = getCounterStyles({ color, size, error: hasError })
+  const pillElevationClass = formatElevation(elevation, 2)
 
   const atMin = min !== undefined && currentValue !== null && currentValue <= min
   const atMax = max !== undefined && currentValue !== null && currentValue >= max
@@ -242,13 +298,27 @@ export function Counter({
         }
       : undefined
 
-  function handleValueChange(nextRaw: number | null): void {
+  function clampAndRound(raw: number): number {
+    let next = raw
+    if (max !== undefined && next > max) {
+      next = max
+    }
+    if (min !== undefined && next < min) {
+      next = min
+    }
+    return roundToDecimal(next, decimalLength)
+  }
+
+  function commitValue(nextRaw: number | null): void {
     if (readOnly || isDisabled) {
       return
     }
-    const nextValue = nextRaw === null ? null : roundToDecimal(nextRaw, decimalLength)
+    const nextValue = nextRaw === null ? null : clampAndRound(nextRaw)
 
     if (nextValue === null || !beforeChange) {
+      if (value === undefined) {
+        currentValueRef.current = nextValue
+      }
       setCurrentValue(nextValue)
       return
     }
@@ -263,6 +333,9 @@ export function Counter({
       Promise.resolve(result)
         .then((resolved) => {
           if (resolved !== false) {
+            if (value === undefined) {
+              currentValueRef.current = nextValue
+            }
             setCurrentValue(nextValue)
           }
         })
@@ -275,16 +348,144 @@ export function Counter({
       return
     }
 
+    if (value === undefined) {
+      currentValueRef.current = nextValue
+    }
     setCurrentValue(nextValue)
+  }
+
+  function stepBy(direction: 1 | -1): void {
+    if (readOnly || isDisabled) {
+      return
+    }
+    const base = currentValueRef.current ?? min ?? 0
+    if (
+      direction === 1 &&
+      (!incrementButton ||
+        disableIncrement ||
+        (max !== undefined && currentValueRef.current !== null && currentValueRef.current >= max))
+    ) {
+      return
+    }
+    if (
+      direction === -1 &&
+      (!decrementButton ||
+        disableDecrement ||
+        (min !== undefined && currentValueRef.current !== null && currentValueRef.current <= min))
+    ) {
+      return
+    }
+    const nextValue = clampAndRound(base + direction * step)
+    if (direction === 1) {
+      onIncrement?.(nextValue)
+    } else {
+      onDecrement?.(nextValue)
+    }
+    commitValue(nextValue)
+  }
+
+  const latestRef = useRef({
+    stepBy,
+    canPress: (direction: 1 | -1): boolean =>
+      !readOnly &&
+      !isDisabled &&
+      (direction === 1
+        ? incrementButton && !disableIncrement
+        : decrementButton && !disableDecrement),
+  })
+
+  useEffect(() => {
+    latestRef.current = {
+      stepBy,
+      canPress: (direction: 1 | -1): boolean =>
+        !readOnly &&
+        !isDisabled &&
+        (direction === 1
+          ? incrementButton && !disableIncrement
+          : decrementButton && !disableDecrement),
+    }
+  })
+
+  function clearPressTimers(): void {
+    if (delayTimerRef.current !== null) {
+      window.clearTimeout(delayTimerRef.current)
+      delayTimerRef.current = null
+    }
+    if (intervalTimerRef.current !== null) {
+      window.clearInterval(intervalTimerRef.current)
+      intervalTimerRef.current = null
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      clearPressTimers()
+    }
+  }, [])
+
+  function handlePointerDown(direction: 1 | -1): void {
+    didRepeatRef.current = false
+    if (!press || !latestRef.current.canPress(direction)) {
+      return
+    }
+    clearPressTimers()
+    delayTimerRef.current = window.setTimeout(() => {
+      didRepeatRef.current = true
+      latestRef.current.stepBy(direction)
+      intervalTimerRef.current = window.setInterval(() => {
+        latestRef.current.stepBy(direction)
+      }, LONG_PRESS_INTERVAL)
+    }, LONG_PRESS_DELAY)
+  }
+
+  function handleStepClick(direction: 1 | -1): void {
+    if (didRepeatRef.current) {
+      didRepeatRef.current = false
+      return
+    }
+    stepBy(direction)
+  }
+
+  function handleRootValueChange(
+    nextRaw: number | null,
+    eventDetails: { reason: string; cancel: () => void },
+  ): void {
+    if (readOnly || isDisabled) {
+      eventDetails.cancel()
+      return
+    }
+    if (
+      lazyChange &&
+      (eventDetails.reason === 'input-change' || eventDetails.reason === 'input-clear')
+    ) {
+      return
+    }
+    commitValue(nextRaw)
+  }
+
+  function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
+    if (!lazyChange || event.key !== 'Enter') {
+      return
+    }
+    const rawText = event.currentTarget.value.trim()
+    if (rawText === '') {
+      commitValue(null)
+      return
+    }
+    const parsed = Number(rawText)
+    if (Number.isFinite(parsed)) {
+      commitValue(parsed)
+    }
   }
 
   return (
     <BaseNumberField.Root
+      {...rest}
       ref={ref}
       id={id}
       name={name}
       value={currentValue}
-      onValueChange={handleValueChange}
+      onValueChange={handleRootValueChange}
       min={min}
       max={max}
       step={step}
@@ -297,32 +498,57 @@ export function Counter({
     >
       <BaseNumberField.Group
         data-invalid={hasError ? '' : undefined}
-        className={cn(styles.group, classNames?.pill)}
+        className={cn(styles.group, pillElevationClass, classNames?.pill)}
       >
-        <BaseNumberField.Decrement
-          ref={decRippleRef}
-          aria-label="Decrement"
-          disabled={isDisabled || disableDecrement}
-          style={buttonStyle}
-          className={cn(styles.button, classNames?.decrement)}
-        >
-          <MinusIcon className={styles.icon} />
-        </BaseNumberField.Decrement>
+        {decrementButton && (
+          <button
+            ref={decRippleRef}
+            type="button"
+            aria-label="Decrement"
+            disabled={decDisabled}
+            style={buttonStyle}
+            onClick={() => handleStepClick(-1)}
+            onPointerDown={(event) => {
+              if (event.button <= 0) {
+                handlePointerDown(-1)
+              }
+            }}
+            onPointerUp={clearPressTimers}
+            onPointerCancel={clearPressTimers}
+            onPointerLeave={clearPressTimers}
+            className={cn(styles.button, classNames?.decrement)}
+          >
+            <MinusIcon className={styles.icon} />
+          </button>
+        )}
         <BaseNumberField.Input
           readOnly={readOnly || !allowInput}
           aria-invalid={hasError || undefined}
           style={inputStyle}
+          onKeyDown={handleInputKeyDown}
           className={cn(styles.input, classNames?.input)}
         />
-        <BaseNumberField.Increment
-          ref={incRippleRef}
-          aria-label="Increment"
-          disabled={isDisabled || disableIncrement}
-          style={buttonStyle}
-          className={cn(styles.button, classNames?.increment)}
-        >
-          <PlusIcon className={styles.icon} />
-        </BaseNumberField.Increment>
+        {incrementButton && (
+          <button
+            ref={incRippleRef}
+            type="button"
+            aria-label="Increment"
+            disabled={incDisabled}
+            style={buttonStyle}
+            onClick={() => handleStepClick(1)}
+            onPointerDown={(event) => {
+              if (event.button <= 0) {
+                handlePointerDown(1)
+              }
+            }}
+            onPointerUp={clearPressTimers}
+            onPointerCancel={clearPressTimers}
+            onPointerLeave={clearPressTimers}
+            className={cn(styles.button, classNames?.increment)}
+          >
+            <PlusIcon className={styles.icon} />
+          </button>
+        )}
       </BaseNumberField.Group>
       {hasError && (
         <span role="alert" className={cn(styles.errorMessage, classNames?.message)}>

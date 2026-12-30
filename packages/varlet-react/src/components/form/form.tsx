@@ -1,7 +1,7 @@
 import { Field as BaseField } from '@base-ui/react/field'
 import { Form as BaseForm } from '@base-ui/react/form'
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
-import type { FormEvent, FormEventHandler, ReactNode, Ref } from 'react'
+import type { FormEvent, FormEventHandler, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { validateRules } from '../../utils/validation'
 import type { ValidationRule } from '../../utils/validation'
@@ -24,7 +24,10 @@ export interface FormHandle {
   resetValidation: () => void
 }
 
-export interface FormProps {
+export interface FormProps extends Omit<
+  HTMLAttributes<HTMLFormElement>,
+  'onSubmit' | 'onReset' | 'children'
+> {
   /**
    * Disables all descendant form controls that read `useFormContext()`.
    * @default false
@@ -36,9 +39,22 @@ export interface FormProps {
    */
   readOnly?: boolean
   /**
+   * Scrolls the first (`'start'`) or last (`'end'`) invalid field into view when validation or submit fails.
+   */
+  scrollToError?: 'start' | 'end'
+  /**
+   * Vertical scroll offset subtracted when scrolling to an invalid field (number in `px` or CSS unit string).
+   * @default 0
+   */
+  scrollToErrorOffsetY?: number | string
+  /**
    * Native form submit handler.
    */
   onSubmit?: FormEventHandler<HTMLFormElement>
+  /**
+   * Callback fired when the form is reset.
+   */
+  onReset?: () => void
   /**
    * Called after validating all registered `<Field>` items on form submit.
    * When provided, native form submission is prevented automatically.
@@ -79,9 +95,13 @@ export interface FieldClassNames {
    * Custom class name for the validation error message element.
    */
   error?: string
+  /**
+   * Custom class name for the secondary extra message element.
+   */
+  extraMessage?: string
 }
 
-export interface FieldProps {
+export interface FieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onReset' | 'children'> {
   /**
    * Field identifier passed to Base UI `Field.Root`.
    */
@@ -106,6 +126,10 @@ export interface FieldProps {
    * Externally controlled error message that takes precedence over internal validation errors.
    */
   errorMessage?: ReactNode
+  /**
+   * Secondary helper or extra message rendered alongside or below the error message.
+   */
+  extraMessage?: ReactNode
   /**
    * Disables the field and overrides the parent form's `disabled` state when `true`.
    * @default false
@@ -143,20 +167,129 @@ export interface FieldProps {
   ref?: Ref<HTMLDivElement>
 }
 
+function parseScrollOffsetY(offset: number | string | undefined): number {
+  if (offset === undefined) {
+    return 0
+  }
+  if (typeof offset === 'number') {
+    return Number.isFinite(offset) ? offset : 0
+  }
+  const trimmed = offset.trim()
+  if (trimmed === '') {
+    return 0
+  }
+  const parsed = Number.parseFloat(trimmed)
+  if (!Number.isFinite(parsed)) {
+    return 0
+  }
+  if (trimmed.endsWith('rem')) {
+    return parsed * 16
+  }
+  return parsed
+}
+
+function getParentScroller(element: HTMLElement): HTMLElement | Window {
+  let parent = element.parentElement
+  while (parent && parent !== document.body && parent !== document.documentElement) {
+    const style = window.getComputedStyle(parent)
+    const overflowY = style.overflowY
+    if (
+      (overflowY === 'auto' || overflowY === 'scroll') &&
+      parent.scrollHeight > parent.clientHeight
+    ) {
+      return parent
+    }
+    parent = parent.parentElement
+  }
+  return window
+}
+
+function scrollFieldIntoView(
+  element: HTMLElement,
+  direction: 'start' | 'end',
+  offsetY: number | string | undefined,
+): void {
+  const parsedOffset = parseScrollOffsetY(offsetY)
+  const scroller = getParentScroller(element)
+  const rect = element.getBoundingClientRect()
+
+  if (scroller === window) {
+    if (typeof window.scrollTo === 'function' && parsedOffset !== 0) {
+      const targetTop =
+        direction === 'end'
+          ? rect.bottom + window.scrollY - window.innerHeight - parsedOffset
+          : rect.top + window.scrollY - parsedOffset
+      window.scrollTo({ top: targetTop, behavior: 'smooth' })
+      return
+    }
+    if (typeof element.scrollIntoView === 'function') {
+      element.scrollIntoView({ block: direction, behavior: 'smooth' })
+      return
+    }
+    if (typeof window.scrollTo === 'function') {
+      const targetTop =
+        direction === 'end'
+          ? rect.bottom + window.scrollY - window.innerHeight - parsedOffset
+          : rect.top + window.scrollY - parsedOffset
+      window.scrollTo({ top: targetTop, behavior: 'smooth' })
+    }
+    return
+  }
+
+  const scrollerEl = scroller as HTMLElement
+  const scrollerRect = scrollerEl.getBoundingClientRect()
+  const targetTop =
+    direction === 'end'
+      ? rect.bottom - scrollerRect.bottom + scrollerEl.scrollTop - parsedOffset
+      : rect.top - scrollerRect.top + scrollerEl.scrollTop - parsedOffset
+
+  if (typeof scrollerEl.scrollTo === 'function') {
+    scrollerEl.scrollTo({ top: targetTop, behavior: 'smooth' })
+  } else if (typeof element.scrollIntoView === 'function') {
+    element.scrollIntoView({ block: direction, behavior: 'smooth' })
+  }
+}
+
 export function Form({
   disabled = false,
   readOnly = false,
+  scrollToError,
+  scrollToErrorOffsetY = 0,
   onSubmit,
+  onReset,
   onValidationSubmit,
   className,
   children,
   ref,
+  ...rest
 }: FormProps): ReactNode {
   const fieldsRef = useRef<Set<FieldRegistration>>(new Set())
 
   async function validate(): Promise<boolean> {
     const fields = Array.from(fieldsRef.current)
     const results = await Promise.all(fields.map((field) => field.validate()))
+
+    if (scrollToError) {
+      let targetIndex = -1
+      if (scrollToError === 'start') {
+        targetIndex = results.findIndex((valid) => !valid)
+      } else {
+        for (let i = results.length - 1; i >= 0; i -= 1) {
+          if (!results[i]) {
+            targetIndex = i
+            break
+          }
+        }
+      }
+
+      if (targetIndex > -1) {
+        const targetEl = fields[targetIndex].getElement()
+        if (targetEl) {
+          scrollFieldIntoView(targetEl, scrollToError, scrollToErrorOffsetY)
+        }
+      }
+    }
+
     return results.every(Boolean)
   }
 
@@ -198,6 +331,12 @@ export function Form({
     onSubmit?.(event)
   }
 
+  function handleReset(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault()
+    reset()
+    onReset?.()
+  }
+
   const contextValue: FormContextValue = {
     disabled,
     readOnly,
@@ -206,7 +345,12 @@ export function Form({
 
   return (
     <FormContext value={contextValue}>
-      <BaseForm className={cn(getFormStyles(), className)} onSubmit={handleSubmit}>
+      <BaseForm
+        {...rest}
+        className={cn(getFormStyles(), className)}
+        onSubmit={handleSubmit}
+        onReset={handleReset}
+      >
         {children}
       </BaseForm>
     </FormContext>
@@ -220,6 +364,7 @@ export function Field({
   value,
   rules,
   errorMessage,
+  extraMessage,
   disabled = false,
   readOnly = false,
   required = false,
@@ -228,9 +373,11 @@ export function Field({
   className,
   classNames,
   ref,
+  ...rest
 }: FieldProps): ReactNode {
   const formContext = useFormContext()
   const [validationError, setValidationError] = useState('')
+  const rootElRef = useRef<HTMLDivElement | null>(null)
   const latestRef = useRef<{
     value: unknown
     rules: ValidationRule | readonly ValidationRule[] | undefined
@@ -262,6 +409,7 @@ export function Field({
         setValidationError(outcome.valid ? '' : outcome.message)
         return outcome.valid
       },
+      getElement: () => rootElRef.current,
       reset: () => {
         setValidationError('')
         latestRef.current.onReset?.()
@@ -274,6 +422,15 @@ export function Field({
     return register(registration)
   }, [register])
 
+  function handleRef(node: HTMLDivElement | null): void {
+    rootElRef.current = node
+    if (typeof ref === 'function') {
+      ref(node)
+    } else if (ref) {
+      ref.current = node
+    }
+  }
+
   const isDisabled = disabled || Boolean(formContext?.disabled)
   const isReadOnly = readOnly || Boolean(formContext?.readOnly)
   const displayedError =
@@ -281,11 +438,17 @@ export function Field({
       ? errorMessage
       : validationError || undefined
   const isInvalid = displayedError !== undefined && displayedError !== ''
+  const hasExtraMessage =
+    extraMessage !== undefined &&
+    extraMessage !== null &&
+    extraMessage !== false &&
+    extraMessage !== ''
   const styles = getFieldStyles()
 
   return (
     <BaseField.Root
-      ref={ref}
+      {...rest}
+      ref={handleRef}
       name={name}
       disabled={isDisabled}
       invalid={isInvalid}
@@ -308,10 +471,19 @@ export function Field({
           {description}
         </BaseField.Description>
       )}
-      {isInvalid && (
-        <BaseField.Error match={isInvalid} className={cn(styles.error, classNames?.error)}>
-          {displayedError}
-        </BaseField.Error>
+      {(isInvalid || hasExtraMessage) && (
+        <div className={styles.details}>
+          {isInvalid && (
+            <BaseField.Error match={isInvalid} className={cn(styles.error, classNames?.error)}>
+              {displayedError}
+            </BaseField.Error>
+          )}
+          {hasExtraMessage && (
+            <span className={cn(styles.extraMessage, classNames?.extraMessage)}>
+              {extraMessage}
+            </span>
+          )}
+        </div>
       )}
     </BaseField.Root>
   )

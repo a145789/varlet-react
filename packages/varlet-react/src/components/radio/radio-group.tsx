@@ -1,7 +1,8 @@
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
 import { createContext, useContext } from 'react'
-import type { ReactNode, Ref } from 'react'
+import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
+import { Radio } from './radio'
 import { getRadioGroupClasses } from './radio.styles'
 import type { RadioColor, RadioGroupDirection, RadioSize } from './radio.styles'
 
@@ -18,7 +19,26 @@ export function useRadioGroupStyleContext(): RadioGroupContextValue | null {
   return useContext(RadioGroupContext)
 }
 
-export interface RadioGroupProps {
+export interface RadioGroupOption {
+  /**
+   * Visible label content rendered for the option.
+   */
+  label: ReactNode
+  /**
+   * Unique value representing this option inside the group.
+   */
+  value: string
+  /**
+   * Disables this individual option.
+   * @default false
+   */
+  disabled?: boolean
+}
+
+export interface RadioGroupProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'defaultValue' | 'onChange' | 'color' | 'children'
+> {
   /**
    * Controlled value of the currently selected radio item.
    */
@@ -31,6 +51,14 @@ export interface RadioGroupProps {
    * Event handler called when the selected radio value changes.
    */
   onValueChange?: (value: string | number) => void
+  /**
+   * Data-driven list of radio options rendered inside the group.
+   */
+  options?: readonly RadioGroupOption[]
+  /**
+   * Accessible label applied to the radio group element (`aria-label`).
+   */
+  ariaLabel?: string
   /**
    * Layout direction of the radio items.
    * @default 'horizontal'
@@ -78,6 +106,8 @@ export function RadioGroup({
   value,
   defaultValue,
   onValueChange,
+  options,
+  ariaLabel,
   direction = 'horizontal',
   color = 'primary',
   size = 'normal',
@@ -87,10 +117,13 @@ export function RadioGroup({
   className,
   children,
   ref,
+  'aria-label': nativeAriaLabel,
+  ...rest
 }: RadioGroupProps): ReactNode {
   return (
     <RadioGroupContext value={{ color, size, disabled, readOnly }}>
       <BaseRadioGroup<string | number>
+        {...rest}
         ref={ref}
         value={value}
         defaultValue={defaultValue}
@@ -98,8 +131,14 @@ export function RadioGroup({
         disabled={disabled}
         readOnly={readOnly}
         name={name}
+        aria-label={ariaLabel ?? nativeAriaLabel}
         className={cn(getRadioGroupClasses(direction), className)}
       >
+        {options?.map((option) => (
+          <Radio key={option.value} value={option.value} disabled={option.disabled}>
+            {option.label}
+          </Radio>
+        ))}
         {children}
       </BaseRadioGroup>
     </RadioGroupContext>

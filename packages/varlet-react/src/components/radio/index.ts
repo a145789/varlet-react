@@ -1,5 +1,5 @@
 export { Radio } from './radio'
 export type { RadioClassNames, RadioColor, RadioProps, RadioSize } from './radio'
 export { RadioGroup } from './radio-group'
-export type { RadioGroupProps } from './radio-group'
+export type { RadioGroupOption, RadioGroupProps } from './radio-group'
 export type { RadioGroupDirection } from './radio.styles'

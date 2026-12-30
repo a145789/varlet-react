@@ -169,4 +169,98 @@ describe('Counter', () => {
     expect(ref.current?.querySelector('.custom-increment')).toBeInTheDocument()
     expect(ref.current?.querySelector('.custom-message')).toBeInTheDocument()
   })
+
+  it('supports incrementButton, decrementButton, elevation, callbacks, and rest forwarding', () => {
+    const onIncrement = vi.fn()
+    const onDecrement = vi.fn()
+    const { rerender } = render(
+      <Counter
+        data-testid="counter-root"
+        defaultValue={5}
+        elevation={4}
+        onIncrement={onIncrement}
+        onDecrement={onDecrement}
+      />,
+    )
+
+    expect(screen.getByTestId('counter-root')).toBeInTheDocument()
+    const increment = screen.getByRole('button', { name: 'Increment' })
+    const decrement = screen.getByRole('button', { name: 'Decrement' })
+    expect(increment.parentElement).toHaveClass('var-elevation-4')
+
+    fireEvent.click(increment)
+    expect(onIncrement).toHaveBeenCalledWith(6)
+    fireEvent.click(decrement)
+    expect(onDecrement).toHaveBeenCalledWith(5)
+
+    rerender(<Counter defaultValue={5} incrementButton={false} decrementButton={false} />)
+    expect(screen.queryByRole('button', { name: 'Increment' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Decrement' })).not.toBeInTheDocument()
+  })
+
+  it('supports pointer long-press repeat with cleanup and press=false', () => {
+    vi.useFakeTimers()
+    try {
+      const onValueChange = vi.fn()
+      const { unmount } = render(<Counter defaultValue={1} onValueChange={onValueChange} />)
+
+      const increment = screen.getByRole('button', { name: 'Increment' })
+      fireEvent.pointerDown(increment, { button: 0 })
+
+      act(() => {
+        vi.advanceTimersByTime(600)
+      })
+      expect(onValueChange).toHaveBeenLastCalledWith(2)
+
+      act(() => {
+        vi.advanceTimersByTime(200)
+      })
+      expect(onValueChange).toHaveBeenLastCalledWith(4)
+
+      fireEvent.pointerUp(increment)
+      onValueChange.mockClear()
+      act(() => {
+        vi.advanceTimersByTime(500)
+      })
+      expect(onValueChange).not.toHaveBeenCalled()
+
+      // Cleanup on unmount
+      fireEvent.pointerDown(increment, { button: 0 })
+      unmount()
+      act(() => {
+        vi.advanceTimersByTime(1000)
+      })
+      expect(onValueChange).not.toHaveBeenCalled()
+
+      // press=false disables repeat
+      const onNoRepeat = vi.fn()
+      render(<Counter defaultValue={1} press={false} onValueChange={onNoRepeat} />)
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Increment' }), { button: 0 })
+      act(() => {
+        vi.advanceTimersByTime(1000)
+      })
+      expect(onNoRepeat).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('supports lazyChange committing typed values on Enter or blur', () => {
+    const onValueChange = vi.fn()
+    render(<Counter defaultValue={1} lazyChange onValueChange={onValueChange} />)
+
+    const input = screen.getByRole('textbox')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '12' } })
+    expect(onValueChange).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onValueChange).toHaveBeenCalledWith(12)
+
+    onValueChange.mockClear()
+    fireEvent.change(input, { target: { value: '25' } })
+    expect(onValueChange).not.toHaveBeenCalled()
+    fireEvent.blur(input)
+    expect(onValueChange).toHaveBeenCalledWith(25)
+  })
 })

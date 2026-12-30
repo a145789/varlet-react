@@ -1,6 +1,6 @@
 import { Slider as BaseSlider } from '@base-ui/react/slider'
 import { useState } from 'react'
-import type { ReactNode, Ref } from 'react'
+import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { getSliderStyles } from './slider.styles'
 import type { SliderColor, SliderDirection, SliderLabelVisible } from './slider.styles'
@@ -34,7 +34,10 @@ export interface SliderClassNames {
   label?: string
 }
 
-export interface SliderProps {
+export interface SliderProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'value' | 'defaultValue' | 'onChange' | 'color' | 'dir'
+> {
   /**
    * Controlled value of the slider. Pass a number array for a range slider.
    */
@@ -51,6 +54,10 @@ export interface SliderProps {
    * Event handler called when a slider value change is committed.
    */
   onValueCommitted?: (value: number | readonly number[]) => void
+  /**
+   * Event handler called when a pointer/drag gesture starts on the slider.
+   */
+  onStart?: () => void
   /**
    * Minimum allowed value.
    * @default 0
@@ -125,6 +132,7 @@ export function Slider({
   defaultValue,
   onValueChange,
   onValueCommitted,
+  onStart,
   min = 0,
   max = 100,
   step = 1,
@@ -139,6 +147,7 @@ export function Slider({
   className,
   classNames,
   ref,
+  ...rest
 }: SliderProps): ReactNode {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
@@ -148,6 +157,7 @@ export function Slider({
 
   return (
     <BaseSlider.Root
+      {...rest}
       ref={ref}
       value={value}
       defaultValue={defaultValue}
@@ -178,6 +188,11 @@ export function Slider({
       <BaseSlider.Control
         className={cn(styles.control, classNames?.control)}
         data-readonly={readOnly ? '' : undefined}
+        onPointerDown={(event) => {
+          if (!disabled && !readOnly && event.button <= 0) {
+            onStart?.()
+          }
+        }}
       >
         <BaseSlider.Track className={cn(styles.track, classNames?.track)}>
           <BaseSlider.Indicator className={cn(styles.indicator, classNames?.indicator)} />

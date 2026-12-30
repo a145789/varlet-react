@@ -196,4 +196,27 @@ describe('Switch', () => {
     const spinner = control.querySelector('svg') as SVGElement
     expect(spinner.style.color).toBe('#ff8800')
   })
+
+  it('supports lazyChange and rest attribute forwarding', () => {
+    const onCheckedChange = vi.fn()
+    const onFocus = vi.fn()
+    render(
+      <Switch
+        aria-label="Lazy"
+        data-testid="lazy-switch"
+        lazyChange
+        defaultChecked={false}
+        onCheckedChange={onCheckedChange}
+        onFocus={onFocus}
+      />,
+    )
+
+    const control = screen.getByTestId('lazy-switch')
+    fireEvent.focus(control)
+    expect(onFocus).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(control)
+    expect(onCheckedChange).toHaveBeenCalledWith(true)
+    expect(control).toHaveAttribute('aria-checked', 'false')
+  })
 })

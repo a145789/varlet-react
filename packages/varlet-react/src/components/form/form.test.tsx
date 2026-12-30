@@ -201,4 +201,72 @@ describe('Form & Field', () => {
     expect(errorEl).toBeInTheDocument()
     expect(errorEl).toHaveClass('custom-error')
   })
+
+  it('supports scrollToError, scrollToErrorOffsetY, onReset, extraMessage, and rest forwarding', async () => {
+    const formRef = createRef<FormHandle>()
+    const onReset = vi.fn()
+    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const scrollIntoViewMock = vi.fn()
+
+    function ScrollForm() {
+      const [first, setFirst] = useState('')
+      const [second, setSecond] = useState('')
+      return (
+        <Form
+          ref={formRef}
+          data-testid="my-form"
+          scrollToError="start"
+          scrollToErrorOffsetY={40}
+          onReset={onReset}
+        >
+          <Field
+            data-testid="field-first"
+            name="first"
+            label="First"
+            value={first}
+            extraMessage="0/10"
+            classNames={{ extraMessage: 'custom-extra' }}
+            rules={(val) => (val ? true : 'First required')}
+            onReset={() => setFirst('')}
+            ref={(el) => {
+              if (el) {
+                el.scrollIntoView = scrollIntoViewMock
+              }
+            }}
+          >
+            <Input value={first} onValueChange={setFirst} />
+          </Field>
+          <Field
+            data-testid="field-second"
+            name="second"
+            label="Second"
+            value={second}
+            rules={(val) => (val ? true : 'Second required')}
+            onReset={() => setSecond('')}
+          >
+            <Input value={second} onValueChange={setSecond} />
+          </Field>
+          <button type="reset">Reset</button>
+        </Form>
+      )
+    }
+
+    render(<ScrollForm />)
+    expect(screen.getByTestId('my-form')).toBeInTheDocument()
+    expect(screen.getByTestId('field-first')).toBeInTheDocument()
+    expect(screen.getByText('0/10')).toHaveClass('custom-extra')
+
+    await act(async () => {
+      await formRef.current?.validate()
+    })
+
+    expect(scrollToSpy).toHaveBeenCalledWith({
+      top: expect.any(Number),
+      behavior: 'smooth',
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(onReset).toHaveBeenCalledTimes(1)
+    scrollToSpy.mockRestore()
+  })
 })

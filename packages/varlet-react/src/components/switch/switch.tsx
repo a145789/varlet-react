@@ -1,6 +1,6 @@
 import { Switch as BaseSwitch } from '@base-ui/react/switch'
 import { useState } from 'react'
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
@@ -29,7 +29,18 @@ export interface SwitchClassNames {
   thumb?: string
 }
 
-export interface SwitchProps {
+export interface SwitchProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  | 'value'
+  | 'defaultValue'
+  | 'checked'
+  | 'defaultChecked'
+  | 'onChange'
+  | 'color'
+  | 'size'
+  | 'children'
+  | 'type'
+> {
   /**
    * Controlled checked state of the switch.
    */
@@ -89,6 +100,12 @@ export interface SwitchProps {
    * Return `false` (or a promise resolving to `false`) to cancel the change.
    */
   beforeChange?: (nextChecked: boolean) => boolean | void | Promise<boolean | void>
+  /**
+   * Defers internal state updates until confirmed via `beforeChange` or a controlled parent.
+   * When `true` without `beforeChange`, `onCheckedChange` is invoked without mutating internal state.
+   * @default false
+   */
+  lazyChange?: boolean
   /**
    * Displays an inline SVG spinner inside the thumb and prevents toggling.
    * @default false
@@ -172,6 +189,7 @@ export function Switch({
   loadingColor,
   errorMessage,
   beforeChange,
+  lazyChange = false,
   loading = false,
   disabled = false,
   readOnly = false,
@@ -184,6 +202,7 @@ export function Switch({
   className,
   classNames,
   ref,
+  ...rest
 }: SwitchProps): ReactNode {
   const [isChecked, setIsChecked] = useControllableState<boolean>({
     value: checked,
@@ -252,6 +271,10 @@ export function Switch({
       return
     }
     if (!beforeChange) {
+      if (lazyChange) {
+        onCheckedChange?.(nextChecked)
+        return
+      }
       setIsChecked(nextChecked)
       return
     }
@@ -285,7 +308,7 @@ export function Switch({
     <BaseSwitch.Root
       ref={ref as Ref<HTMLElement>}
       nativeButton
-      render={<button type="button" />}
+      render={<button type="button" {...rest} />}
       id={id}
       checked={isChecked}
       onCheckedChange={handleCheckedChange}

@@ -1,4 +1,11 @@
-import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react'
+import type {
+  CSSProperties,
+  HTMLAttributes,
+  KeyboardEvent,
+  MouseEvent,
+  ReactNode,
+  Ref,
+} from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
@@ -26,7 +33,10 @@ export interface RateClassNames {
   icon?: string
 }
 
-export interface RateProps {
+export interface RateProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'defaultValue' | 'onChange' | 'color' | 'children'
+> {
   /**
    * Total number of rating items.
    * @default 5
@@ -86,6 +96,11 @@ export interface RateProps {
    * Custom empty icon node. Defaults to an inline outline star SVG.
    */
   emptyIcon?: ReactNode
+  /**
+   * Custom half-filled icon node rendered when an item is in the half state.
+   * When omitted, the filled icon is clipped to the left half over the empty icon.
+   */
+  halfIcon?: ReactNode
   /**
    * Disables interaction. Also inherited from parent `<Form disabled>`.
    * @default false
@@ -161,6 +176,7 @@ interface RateItemProps {
   inactiveStyle?: CSSProperties
   filledNode: ReactNode
   emptyNode: ReactNode
+  halfNode?: ReactNode
   styles: RateSlots
   itemClassName?: string
   iconClassName?: string
@@ -180,6 +196,7 @@ function RateItem({
   inactiveStyle,
   filledNode,
   emptyNode,
+  halfNode,
   styles,
   itemClassName,
   iconClassName,
@@ -187,6 +204,7 @@ function RateItem({
 }: RateItemProps): ReactNode {
   const rippleRef = useRipple({ disabled: !isInteractive })
   const isActive = isFull || isHalf
+  const hasCustomHalfIcon = halfNode !== undefined && halfNode !== null && halfNode !== false
 
   return (
     <span
@@ -208,6 +226,10 @@ function RateItem({
         <span className={cn(styles.icon, colorClass, iconClassName)} style={activeStyle}>
           {filledNode}
         </span>
+      ) : isHalf && hasCustomHalfIcon ? (
+        <span className={cn(styles.icon, colorClass, iconClassName)} style={activeStyle}>
+          {halfNode}
+        </span>
       ) : (
         <span
           className={cn(
@@ -221,7 +243,7 @@ function RateItem({
         </span>
       )}
 
-      {isHalf && (
+      {isHalf && !hasCustomHalfIcon && (
         <span className={styles.halfOverlay} aria-hidden="true">
           <span
             className={cn(styles.halfInner, colorClass, iconClassName)}
@@ -249,12 +271,16 @@ export function Rate({
   gap = 4,
   icon,
   emptyIcon,
+  halfIcon,
   disabled = false,
   readOnly = false,
   'aria-label': ariaLabel = 'Rate',
   className,
   classNames,
   ref,
+  style,
+  onKeyDown,
+  ...rest
 }: RateProps): ReactNode {
   const formContext = useFormContext()
   const [currentValue, setValue] = useControllableState<number>({
@@ -309,7 +335,8 @@ export function Rate({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-    if (!isInteractive) {
+    onKeyDown?.(event)
+    if (event.defaultPrevented || !isInteractive) {
       return
     }
     if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
@@ -332,9 +359,10 @@ export function Rate({
 
   return (
     <div
+      {...rest}
       ref={ref}
       role="slider"
-      tabIndex={isDisabled ? -1 : 0}
+      tabIndex={isDisabled ? -1 : (rest.tabIndex ?? 0)}
       aria-label={ariaLabel}
       aria-valuemin={0}
       aria-valuemax={safeCount}
@@ -344,7 +372,7 @@ export function Rate({
       data-disabled={isDisabled ? '' : undefined}
       data-readonly={isReadOnly ? '' : undefined}
       onKeyDown={handleKeyDown}
-      style={{ gap: gapCss }}
+      style={{ gap: gapCss, ...style }}
       className={cn(styles.root, classNames?.root, className)}
     >
       {items.map((index) => {
@@ -366,6 +394,7 @@ export function Rate({
             inactiveStyle={inactiveStyle}
             filledNode={filledNode}
             emptyNode={emptyNode}
+            halfNode={halfIcon}
             styles={styles}
             itemClassName={classNames?.item}
             iconClassName={classNames?.icon}

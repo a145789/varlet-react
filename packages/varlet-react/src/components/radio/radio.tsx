@@ -1,6 +1,6 @@
 import { Radio as BaseRadio } from '@base-ui/react/radio'
 import { useId } from 'react'
-import type { ReactNode, Ref } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { useRadioGroupStyleContext } from './radio-group'
@@ -28,7 +28,10 @@ export interface RadioClassNames {
   label?: string
 }
 
-export interface RadioProps {
+export interface RadioProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'value' | 'defaultValue' | 'onChange' | 'color' | 'size' | 'children' | 'type'
+> {
   /**
    * Unique identifying value of the radio within a `<RadioGroup>`.
    */
@@ -97,6 +100,7 @@ export function Radio({
   classNames,
   children,
   ref,
+  ...rest
 }: RadioProps): ReactNode {
   const generatedId = useId()
   const groupContext = useRadioGroupStyleContext()
@@ -114,7 +118,7 @@ export function Radio({
     <BaseRadio.Root
       ref={ref as Ref<HTMLElement>}
       nativeButton
-      render={<button type="button" />}
+      render={<button type="button" {...rest} />}
       id={controlId}
       value={value}
       disabled={disabled}

@@ -127,4 +127,49 @@ describe('Checkbox', () => {
     expect(two).toBeDisabled()
     expect(one.parentElement).toHaveAttribute('data-disabled', '')
   })
+
+  it('supports CheckboxGroup options, max limit, and rest forwarding', () => {
+    const onValueChange = vi.fn()
+    const onFocus = vi.fn()
+    render(
+      <CheckboxGroup
+        data-testid="cb-group"
+        max={2}
+        defaultValue={['a']}
+        onValueChange={onValueChange}
+        options={[
+          { label: 'Alpha', value: 'a' },
+          { label: 'Beta', value: 'b' },
+          { label: 'Gamma', value: 'c' },
+          { label: 'Delta', value: 'd', disabled: true },
+        ]}
+      />,
+    )
+
+    expect(screen.getByTestId('cb-group')).toBeInTheDocument()
+    const beta = screen.getByRole('checkbox', { name: 'Beta' })
+    const gamma = screen.getByRole('checkbox', { name: 'Gamma' })
+    const delta = screen.getByRole('checkbox', { name: 'Delta' })
+    expect(delta).toBeDisabled()
+
+    fireEvent.click(beta)
+    expect(onValueChange).toHaveBeenLastCalledWith(['a', 'b'])
+    expect(beta).toHaveAttribute('aria-checked', 'true')
+
+    fireEvent.click(gamma)
+    expect(gamma).toHaveAttribute('aria-checked', 'false')
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(beta)
+    expect(onValueChange).toHaveBeenLastCalledWith(['a'])
+
+    render(
+      <Checkbox data-testid="solo-cb" onFocus={onFocus}>
+        Solo
+      </Checkbox>,
+    )
+    const solo = screen.getByTestId('solo-cb')
+    fireEvent.focus(solo)
+    expect(onFocus).toHaveBeenCalledTimes(1)
+  })
 })

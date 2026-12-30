@@ -85,4 +85,22 @@ describe('Rate', () => {
     expect(icons[0].parentElement?.style.color).toBe('#00aa00')
     expect(icons[2].parentElement?.style.color).toBe('#00aa00')
   })
+
+  it('renders custom halfIcon without clipped overlay and forwards rest props', () => {
+    const onFocus = vi.fn()
+    render(
+      <Rate
+        data-testid="rate-root"
+        defaultValue={1.5}
+        half
+        halfIcon={<span data-testid="custom-half">H</span>}
+        onFocus={onFocus}
+      />,
+    )
+
+    const root = screen.getByTestId('rate-root')
+    fireEvent.focus(root)
+    expect(onFocus).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('custom-half')).toHaveTextContent('H')
+  })
 })
