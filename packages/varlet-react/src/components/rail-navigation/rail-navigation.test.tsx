@@ -85,4 +85,40 @@ describe('RailNavigation', () => {
     expect(screen.queryByText('Alpha')).not.toBeInTheDocument()
     expect(screen.getByText('9')).toBeInTheDocument()
   })
+
+  it('defaults ripple to false and renders full-width ripple with MD3 info-container indicator when enabled', () => {
+    const { rerender } = render(
+      <VarletProvider>
+        <RailNavigation defaultValue="a">
+          <RailNavigationItem value="a" label="Alpha" icon={<span>A</span>} />
+          <RailNavigationItem value="b" label="Beta" icon={<span>B</span>} />
+        </RailNavigation>
+      </VarletProvider>,
+    )
+
+    const defaultAlpha = screen.getByRole('button', { name: /Alpha/ })
+    const defaultBeta = screen.getByRole('button', { name: /Beta/ })
+    expect(defaultAlpha).toHaveClass('rounded-none')
+    expect(defaultAlpha.querySelector('[data-active]')).toHaveClass('text-on-info-container')
+    expect(defaultAlpha.querySelector('span[aria-hidden="true"]')).toHaveClass('bg-info-container')
+    fireEvent.pointerDown(defaultBeta)
+    expect(defaultBeta.querySelector('.var-ripple-wave')).toBeNull()
+
+    rerender(
+      <VarletProvider>
+        <RailNavigation defaultValue="a" ripple>
+          <RailNavigationItem value="a" label="Alpha" icon={<span>A</span>} />
+          <RailNavigationItem value="b" label="Beta" icon={<span>B</span>} />
+        </RailNavigation>
+      </VarletProvider>,
+    )
+
+    const rippleAlpha = screen.getByRole('button', { name: /Alpha/ })
+    const rippleBeta = screen.getByRole('button', { name: /Beta/ })
+    expect(rippleBeta).toHaveClass('rounded-none')
+    expect(rippleAlpha.querySelector('span[aria-hidden="true"]')).toHaveClass('transition-none')
+    expect(rippleBeta.querySelector('[class*="group-active:before:opacity-[0.1]"]')).toBeNull()
+    fireEvent.pointerDown(rippleBeta)
+    expect(rippleBeta.querySelector('.var-ripple-wave')).toBeInTheDocument()
+  })
 })

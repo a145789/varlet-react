@@ -46,7 +46,7 @@ export interface RailNavigationProps extends Omit<
   showLabel?: boolean
   /**
    * Enables ripple feedback on navigation items.
-   * @default true
+   * @default false
    */
   ripple?: boolean
   /**
@@ -183,7 +183,7 @@ export function RailNavigation({
   onValueChange,
   expanded = false,
   showLabel = true,
-  ripple = true,
+  ripple = false,
   border = false,
   safeArea = false,
   start,
@@ -255,7 +255,11 @@ export function RailNavigationItem({
   const expanded = context?.expanded ?? false
   const showLabel = context?.showLabel ?? true
   const rippleDisabled = disabled || context?.ripple === false
-  const styles = getRailNavigationItemStyles({ expanded, active: isActive })
+  const styles = getRailNavigationItemStyles({
+    expanded,
+    active: isActive,
+    ripple: !rippleDisabled,
+  })
   const rippleRef = useRipple({ disabled: rippleDisabled })
 
   const displayedIcon = isActive && activeIcon !== undefined ? activeIcon : icon

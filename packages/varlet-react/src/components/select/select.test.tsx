@@ -417,4 +417,39 @@ describe('Select', () => {
       expect(screen.queryByRole('option', { name: 'Banana' })).not.toBeInTheDocument()
     })
   })
+
+  it('blurs and unfloats label when clicking outside without selecting an option', async () => {
+    const user = userEvent.setup()
+    render(
+      <div>
+        <Select label="Fruit" options={OPTIONS} />
+        <button type="button">Outside</button>
+      </div>,
+    )
+
+    const trigger = screen.getByRole('combobox')
+    const label = screen.getByText('Fruit')
+
+    await user.click(trigger)
+    await waitFor(() => {
+      expect(screen.getByRole('listbox')).toBeInTheDocument()
+      expect(label).toHaveAttribute('data-focused')
+      expect(label).toHaveAttribute('data-floating')
+    })
+
+    const fieldRoot = label.closest('div[data-focused]')
+    expect(fieldRoot).toHaveAttribute('data-focused')
+    expect(fieldRoot).toHaveAttribute('data-floating')
+
+    await user.click(screen.getByRole('button', { name: 'Outside' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+      expect(trigger).not.toHaveFocus()
+      expect(label).not.toHaveAttribute('data-focused')
+      expect(label).not.toHaveAttribute('data-floating')
+      expect(fieldRoot).not.toHaveAttribute('data-focused')
+      expect(fieldRoot).not.toHaveAttribute('data-floating')
+    })
+  })
 })

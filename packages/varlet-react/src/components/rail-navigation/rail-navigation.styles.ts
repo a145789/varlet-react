@@ -22,7 +22,7 @@ const railNavigationTv = tv({
       'transition-[background-color,color] duration-[250ms] ease-[var(--cubic-bezier)]',
     ],
     indicator: [
-      'pointer-events-none absolute inset-0 rounded-full bg-primary-container',
+      'pointer-events-none absolute inset-0 rounded-full bg-info-container',
       'origin-center transition-[scale,opacity,background-color] duration-[250ms] ease-[var(--cubic-bezier)]',
     ],
     label: 'text-xs font-medium leading-[1.5] whitespace-nowrap truncate',
@@ -39,7 +39,7 @@ const railNavigationTv = tv({
       },
       false: {
         root: 'w-[80px] px-0',
-        item: 'w-full min-h-[64px] flex-col justify-center py-1.5 px-1 rounded-2xl',
+        item: 'w-full min-h-[64px] flex-col justify-center py-1.5 px-1 rounded-none',
         iconContainer: [
           'w-14 h-8 text-[24px]',
           'before:pointer-events-none before:absolute before:inset-0 before:rounded-full before:bg-on-surface before:opacity-0 before:transition-opacity before:duration-150',
@@ -67,6 +67,12 @@ const railNavigationTv = tv({
         indicator: 'scale-x-0 opacity-0',
       },
     },
+    ripple: {
+      true: {
+        indicator: 'transition-none',
+      },
+      false: {},
+    },
   },
   compoundVariants: [
     {
@@ -74,15 +80,15 @@ const railNavigationTv = tv({
       active: true,
       class: {
         item: 'text-on-surface',
-        iconContainer: 'text-on-primary-container',
+        iconContainer: 'text-on-info-container',
       },
     },
     {
       expanded: true,
       active: true,
       class: {
-        item: 'bg-primary-container text-on-primary-container',
-        iconContainer: 'text-on-primary-container',
+        item: 'bg-info-container text-on-info-container',
+        iconContainer: 'text-on-info-container',
       },
     },
     {
@@ -90,7 +96,15 @@ const railNavigationTv = tv({
       active: false,
       class: {
         item: 'hover:text-on-surface',
-        iconContainer: 'group-hover:before:opacity-[0.06] group-active:before:opacity-[0.1]',
+        iconContainer: 'group-hover:before:opacity-[0.06]',
+      },
+    },
+    {
+      expanded: false,
+      active: false,
+      ripple: false,
+      class: {
+        iconContainer: 'group-active:before:opacity-[0.1]',
       },
     },
     {
@@ -106,6 +120,7 @@ const railNavigationTv = tv({
     border: false,
     safeArea: false,
     active: false,
+    ripple: false,
   },
 })
 
@@ -137,6 +152,7 @@ export function getRailNavigationRootStyles(
 export interface RailNavigationItemStyleOptions {
   expanded?: boolean
   active?: boolean
+  ripple?: boolean
 }
 
 export interface RailNavigationItemSlots {

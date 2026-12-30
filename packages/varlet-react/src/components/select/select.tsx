@@ -3,6 +3,7 @@ import type {
   SelectItemProps as BaseSelectItemProps,
   SelectPopupProps as BaseSelectPopupProps,
   SelectPositionerProps as BaseSelectPositionerProps,
+  SelectRootOpenChangeEventDetails,
   SelectTriggerProps as BaseSelectTriggerProps,
 } from '@base-ui/react/select'
 import { Fragment, useRef, useState } from 'react'
@@ -490,6 +491,7 @@ function SelectFlat({
   const locale = useLocale()
   const formContext = useFormContext()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const lastCloseReasonRef = useRef<string | undefined>(undefined)
   const fallbackDefault: string | string[] = multiple ? [] : ''
   const [rawValue, setRawValue] = useControllableState<string | string[]>({
     value,
@@ -630,6 +632,27 @@ function SelectFlat({
     return formatOptionLabel(String(currentVal), options)
   }
 
+  function handleOpenChange(
+    nextOpen: boolean,
+    eventDetails: SelectRootOpenChangeEventDetails,
+  ): void {
+    if (nextOpen) {
+      lastCloseReasonRef.current = undefined
+    } else {
+      lastCloseReasonRef.current = eventDetails.reason
+      if (eventDetails.reason === 'outside-press' || eventDetails.reason === 'focus-out') {
+        setIsFocused(false)
+        if (document.activeElement === triggerRef.current) {
+          triggerRef.current?.blur()
+        }
+      }
+    }
+    setIsOpen(nextOpen)
+    if (!nextOpen && filterable) {
+      setFilterQuery('')
+    }
+  }
+
   function renderSelectLabel(labelProps: FieldDecoratorLabelRenderProps): ReactNode {
     return <BaseSelect.Label {...labelProps} />
   }
@@ -643,6 +666,13 @@ function SelectFlat({
       >
         <BaseSelect.Popup
           data-menu-radius={menuRadius ?? (largeRadius ? 'large' : 'normal')}
+          finalFocus={() => {
+            const reason = lastCloseReasonRef.current
+            if (reason === 'outside-press' || reason === 'focus-out') {
+              return false
+            }
+            return true
+          }}
           className={cn(styles.popup, classNames?.popup)}
         >
           {filterable && (
@@ -760,12 +790,7 @@ function SelectFlat({
       items={rootItems}
       value={selectedMultiple}
       onValueChange={(nextValue) => setRawValue(nextValue)}
-      onOpenChange={(nextOpen) => {
-        setIsOpen(nextOpen)
-        if (!nextOpen && filterable) {
-          setFilterQuery('')
-        }
-      }}
+      onOpenChange={handleOpenChange}
       disabled={isDisabled}
       readOnly={isReadOnly}
       name={name}
@@ -778,12 +803,7 @@ function SelectFlat({
       items={rootItems}
       value={selectedSingle || null}
       onValueChange={(nextValue) => setRawValue(nextValue ?? '')}
-      onOpenChange={(nextOpen) => {
-        setIsOpen(nextOpen)
-        if (!nextOpen && filterable) {
-          setFilterQuery('')
-        }
-      }}
+      onOpenChange={handleOpenChange}
       disabled={isDisabled}
       readOnly={isReadOnly}
       name={name}
