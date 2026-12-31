@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useRef } from 'react'
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
-import { useTheme } from '../../provider/varlet-provider'
+import { useTheme } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { getWatermarkStyles } from './watermark.styles'
 

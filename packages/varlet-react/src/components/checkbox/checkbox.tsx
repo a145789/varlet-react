@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { useFormContext } from '../form/form-context'
-import { useCheckboxGroupStyleContext } from './checkbox-group'
+import { useCheckboxGroupStyleContext } from './checkbox-group-context'
 import { getCheckboxStyles } from './checkbox.styles'
 import type { CheckboxColor, CheckboxSize } from './checkbox.styles'
 

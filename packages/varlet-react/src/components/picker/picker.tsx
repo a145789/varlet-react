@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { HTMLAttributes, PointerEvent, ReactNode, Ref, WheelEvent } from 'react'
-import { useLocale } from '../../provider/varlet-provider'
+import { useLocale } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
 import { getPickerStyles } from './picker.styles'

@@ -1,5 +1,5 @@
 import { tv } from 'tailwind-variants'
-import type { ButtonVariant } from '../../provider/varlet-provider'
+import type { ButtonVariant } from '../../provider/varlet-context'
 
 export type ButtonGroupMode = 'normal' | 'text' | 'outline' | 'tonal' | 'icon-container'
 export type ButtonGroupDirection = 'row' | 'column'

@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { useFormContext } from '../form/form-context'
-import { useRadioGroupStyleContext } from './radio-group'
+import { useRadioGroupStyleContext } from './radio-group-context'
 import { getRadioStyles } from './radio.styles'
 import type { RadioColor, RadioSize } from './radio.styles'
 

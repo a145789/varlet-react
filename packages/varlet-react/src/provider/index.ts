@@ -1,4 +1,4 @@
-export { VarletProvider, useLocale, useTheme, useVarletContext } from './varlet-provider'
+export { useLocale, useTheme, useVarletContext } from './varlet-context'
 export type {
   ButtonColor,
   ButtonSize,
@@ -6,6 +6,7 @@ export type {
   ResolvedVarletTheme,
   VarletComponentDefaults,
   VarletContextValue,
-  VarletProviderProps,
   VarletTheme,
-} from './varlet-provider'
+} from './varlet-context'
+export { VarletProvider } from './varlet-provider'
+export type { VarletProviderProps } from './varlet-provider'

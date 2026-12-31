@@ -1,4 +1,4 @@
-import { useVarletContext } from '../provider/varlet-provider'
+import { useVarletContext } from '../provider/varlet-context'
 
 export interface UseRippleOptions {
   /**

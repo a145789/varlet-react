@@ -1,12 +1,15 @@
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'
-import { createContext, useContext } from 'react'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
 import { useFormContext } from '../form/form-context'
 import { Checkbox } from './checkbox'
+import { CheckboxGroupContext } from './checkbox-group-context'
 import { getCheckboxGroupClasses } from './checkbox.styles'
 import type { CheckboxColor, CheckboxGroupDirection, CheckboxSize } from './checkbox.styles'
+
+export { useCheckboxGroupStyleContext } from './checkbox-group-context'
+export type { CheckboxGroupContextValue } from './checkbox-group-context'
 
 export interface CheckboxGroupOption {
   /**
@@ -22,19 +25,6 @@ export interface CheckboxGroupOption {
    * @default false
    */
   disabled?: boolean
-}
-
-export interface CheckboxGroupContextValue {
-  color?: CheckboxColor
-  size?: CheckboxSize
-  disabled?: boolean
-  readOnly?: boolean
-}
-
-const CheckboxGroupContext = createContext<CheckboxGroupContextValue | null>(null)
-
-export function useCheckboxGroupStyleContext(): CheckboxGroupContextValue | null {
-  return useContext(CheckboxGroupContext)
 }
 
 export interface CheckboxGroupProps extends Omit<

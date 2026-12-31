@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useRef } from 'react'
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
-import { useLocale } from '../../provider/varlet-provider'
+import { useLocale } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { getListStyles } from './list.styles'
 

@@ -1,5 +1,5 @@
 import { tv } from 'tailwind-variants'
-import type { ButtonColor, ButtonSize, ButtonVariant } from '../../provider/varlet-provider'
+import type { ButtonColor, ButtonSize, ButtonVariant } from '../../provider/varlet-context'
 
 export type ButtonShape = 'pill' | 'round' | 'fab'
 

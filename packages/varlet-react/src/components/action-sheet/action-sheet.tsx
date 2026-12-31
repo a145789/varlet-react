@@ -1,7 +1,7 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
-import { useLocale } from '../../provider/varlet-provider'
+import { useLocale } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { Popup } from '../popup'
 import { getActionSheetStyles } from './action-sheet.styles'

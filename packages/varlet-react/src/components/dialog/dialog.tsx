@@ -9,7 +9,7 @@ import type {
 import { useRef } from 'react'
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
-import { useLocale } from '../../provider/varlet-provider'
+import { useLocale } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { toSizeUnit } from '../../utils/style'
 import { Button } from '../button/button'

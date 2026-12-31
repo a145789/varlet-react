@@ -1,24 +1,14 @@
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
-import { createContext, useContext } from 'react'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { useFormContext } from '../form/form-context'
 import { Radio } from './radio'
+import { RadioGroupContext } from './radio-group-context'
 import { getRadioGroupClasses } from './radio.styles'
 import type { RadioColor, RadioGroupDirection, RadioSize } from './radio.styles'
 
-export interface RadioGroupContextValue {
-  color?: RadioColor
-  size?: RadioSize
-  disabled?: boolean
-  readOnly?: boolean
-}
-
-const RadioGroupContext = createContext<RadioGroupContextValue | null>(null)
-
-export function useRadioGroupStyleContext(): RadioGroupContextValue | null {
-  return useContext(RadioGroupContext)
-}
+export { useRadioGroupStyleContext } from './radio-group-context'
+export type { RadioGroupContextValue } from './radio-group-context'
 
 export interface RadioGroupOption {
   /**

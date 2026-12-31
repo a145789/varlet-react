@@ -9,7 +9,7 @@ import type {
 } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
-import { useLocale } from '../../provider/varlet-provider'
+import { useLocale } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
 import { getPaginationStyles } from './pagination.styles'

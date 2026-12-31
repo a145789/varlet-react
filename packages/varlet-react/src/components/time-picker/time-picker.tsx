@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { HTMLAttributes, PointerEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
-import { useLocale } from '../../provider/varlet-provider'
+import { useLocale } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
 import { getTimePickerStyles } from './time-picker.styles'
