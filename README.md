@@ -19,22 +19,22 @@ A modern **React 19 Material Design 3** component library inspired by [Varlet UI
 ## Quick Start
 
 ```bash
-pnpm add varlet-react react react-dom
+pnpm add @clencat/varlet-react react react-dom
 ```
 
 Import styles in your app entry CSS (after `@import 'tailwindcss';`):
 
 ```css
 @import 'tailwindcss';
-@import 'varlet-react/styles.css';
+@import '@clencat/varlet-react/styles.css';
 /* Optional: only needed when using <Icon name="..." /> from @varlet/icons */
-@import 'varlet-react/icons.css';
+@import '@clencat/varlet-react/icons.css';
 ```
 
 Wrap your app with `<VarletProvider>`:
 
 ```tsx
-import { Button, VarletProvider, zhCN } from 'varlet-react'
+import { Button, VarletProvider, zhCN } from '@clencat/varlet-react'
 
 export function App() {
   return (

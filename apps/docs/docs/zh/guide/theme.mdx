@@ -7,7 +7,7 @@ Varlet React 仅提供 **Material Design 3 Light** 与 **Dark** 两套现代主�
 通过 `<VarletProvider theme="...">` 控制主题，支持 `'light'`、`'dark'` 与 `'system'`：
 
 ```tsx pure
-import { VarletProvider } from 'varlet-react'
+import { VarletProvider } from '@clencat/varlet-react'
 
 export function App() {
   return (
@@ -100,7 +100,7 @@ export function App() {
 `varlet-react` 导出了与 `theme.css` 1:1 同步的类型化令牌对象 `md3LightTokens`、`md3DarkTokens` 与类型 `VarletTokenName`，可直接搭配 `<StyleProvider />` 实现局部主题注入：
 
 ```tsx pure
-import { Button, StyleProvider, md3DarkTokens } from 'varlet-react'
+import { Button, StyleProvider, md3DarkTokens } from '@clencat/varlet-react'
 
 export function ScopedDark() {
   return (
@@ -111,7 +111,7 @@ export function ScopedDark() {
 }
 ```
 
-也可以在引入 `varlet-react/styles.css` 后直接覆盖 CSS 变量完成品牌换肤：
+也可以在引入 `@clencat/varlet-react/styles.css` 后直接覆盖 CSS 变量完成品牌换肤：
 
 ```css pure
 :root,

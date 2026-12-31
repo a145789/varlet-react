@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Select } from 'varlet-react'
-import type { SelectOption } from 'varlet-react'
+import { Select } from '@clencat/varlet-react'
+import type { SelectOption } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

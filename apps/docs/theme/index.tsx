@@ -4,7 +4,7 @@ import { Layout as OriginalLayout } from '@rspress/core/theme-original'
 import type { LayoutProps } from '@rspress/core/theme-original'
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { enUS, VarletProvider, zhCN } from 'varlet-react'
+import { enUS, VarletProvider, zhCN } from '@clencat/varlet-react'
 
 const THEME_STORAGE_KEY = 'rspress-plugin-preview-theme-appearance'
 

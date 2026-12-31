@@ -7,7 +7,7 @@ Varlet React 是基于 **React 19**、**@base-ui/react** 与 **Tailwind CSS v4**
 使用 pnpm（推荐）安装 `varlet-react` 及图标库：
 
 ```bash pure
-pnpm add varlet-react @varlet/icons
+pnpm add @clencat/varlet-react @varlet/icons
 ```
 
 ## 引入样式
@@ -16,12 +16,12 @@ pnpm add varlet-react @varlet/icons
 
 ```css pure
 @import 'tailwindcss';
-@import 'varlet-react/styles.css';
+@import '@clencat/varlet-react/styles.css';
 @import '@varlet/icons/dist/css/varlet-icons.css';
 ```
 
 :::tip
-`varlet-react/styles.css` 内置了 `@source "./";` 与 `@theme inline`，Tailwind CSS v4 会自动扫描组件源码并映射所有 MD3 色彩与字号令牌。组件内部关闭按钮、加载指示器等均使用内联 SVG，因此即使不引入 `@varlet/icons`，核心交互组件也能正常渲染。
+`@clencat/varlet-react/styles.css` 内置了 `@source "./";` 与 `@theme inline`，Tailwind CSS v4 会自动扫描组件源码并映射所有 MD3 色彩与字号令牌。组件内部关闭按钮、加载指示器等均使用内联 SVG，因此即使不引入 `@varlet/icons`，核心交互组件也能正常渲染。
 :::
 
 ## 配置 VarletProvider
@@ -29,7 +29,7 @@ pnpm add varlet-react @varlet/icons
 使用 `<VarletProvider>` 包裹应用根节点，以统一管理 MD3 主题（`light` / `dark` / `system`）、国际化文案（`zhCN` / `enUS`）、全局水波纹开关及组件默认属性：
 
 ```tsx pure
-import { Button, VarletProvider, zhCN } from 'varlet-react'
+import { Button, VarletProvider, zhCN } from '@clencat/varlet-react'
 
 export function App() {
   return (

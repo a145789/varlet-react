@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Paper } from 'varlet-react'
+import { Paper } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

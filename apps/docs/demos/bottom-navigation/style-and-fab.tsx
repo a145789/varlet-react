@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { BottomNavigation, Button, Icon, Space } from 'varlet-react'
+import { BottomNavigation, Button, Icon, Space } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const CUSTOM_ACTIVE_CLASS =

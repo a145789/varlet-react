@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Badge, Space } from 'varlet-react'
+import { Badge, Space } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

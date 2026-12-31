@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Icon, RailNavigation, RailNavigationItem, Tooltip, snackbar } from 'varlet-react'
-import type { RailNavigationValue } from 'varlet-react'
+import {
+  Button,
+  Icon,
+  RailNavigation,
+  RailNavigationItem,
+  Tooltip,
+  snackbar,
+} from '@clencat/varlet-react'
+import type { RailNavigationValue } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

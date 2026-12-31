@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
-import { Button, CountTo } from 'varlet-react'
-import type { CountToHandle } from 'varlet-react'
+import { Button, CountTo } from '@clencat/varlet-react'
+import type { CountToHandle } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {

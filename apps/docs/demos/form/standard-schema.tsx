@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Field, Form, Input, snackbar } from 'varlet-react'
-import type { FormHandle, StandardSchemaV1 } from 'varlet-react'
+import { Button, Field, Form, Input, snackbar } from '@clencat/varlet-react'
+import type { FormHandle, StandardSchemaV1 } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 function makeEmailSchema(reqMsg: string, invalidMsg: string): StandardSchemaV1<string> {

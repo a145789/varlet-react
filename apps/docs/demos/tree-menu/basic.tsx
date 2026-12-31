@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Icon, TreeMenu } from 'varlet-react'
-import type { TreeMenuItem, TreeMenuKey } from 'varlet-react'
+import { Icon, TreeMenu } from '@clencat/varlet-react'
+import type { TreeMenuItem, TreeMenuKey } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

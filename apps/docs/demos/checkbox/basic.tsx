@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Checkbox, Field, Form } from 'varlet-react'
-import type { FormHandle } from 'varlet-react'
+import { Button, Checkbox, Field, Form } from '@clencat/varlet-react'
+import type { FormHandle } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Button, Icon, Tooltip } from 'varlet-react'
+import { Button, Icon, Tooltip } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Icon, Select, Tooltip } from 'varlet-react'
-import type { TooltipAlign, TooltipSide } from 'varlet-react'
+import { Button, Icon, Select, Tooltip } from '@clencat/varlet-react'
+import type { TooltipAlign, TooltipSide } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {

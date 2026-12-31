@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Breadcrumb, Breadcrumbs } from 'varlet-react'
+import { Breadcrumb, Breadcrumbs } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

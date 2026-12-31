@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import 'varlet-react/styles.css';
+@import '@clencat/varlet-react/styles.css';
 @import '@varlet/icons/dist/css/varlet-icons.css';
 @source '../../../packages/varlet-react/src';
 @source '../demos';

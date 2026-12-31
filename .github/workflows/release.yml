@@ -1,0 +1,115 @@
+name: Release Package to npm
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Validate tag and package version
+        id: meta
+        shell: bash
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          TAG_VERSION="${TAG_NAME#v}"
+
+          if [[ ! "${TAG_VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '${TAG_NAME}' is not a valid semver tag (expected vX.Y.Z or vX.Y.Z-prerelease)."
+            exit 1
+          fi
+
+          PKG_VERSION="$(node -p "require('./packages/varlet-react/package.json').version")"
+          if [[ "${TAG_VERSION}" != "${PKG_VERSION}" ]]; then
+            echo "::error::Tag version '${TAG_VERSION}' does not match packages/varlet-react/package.json version '${PKG_VERSION}'."
+            exit 1
+          fi
+
+          if [[ "${TAG_VERSION}" == *-* ]]; then
+            PRERELEASE="true"
+            PRE_PART="${TAG_VERSION#*-}"
+            PRE_ID="${PRE_PART%%.*}"
+            if [[ "${PRE_ID}" =~ ^[A-Za-z][0-9A-Za-z-]*$ ]]; then
+              NPM_TAG="${PRE_ID}"
+            else
+              NPM_TAG="next"
+            fi
+          else
+            PRERELEASE="false"
+            NPM_TAG="latest"
+          fi
+
+          {
+            echo "tag_name=${TAG_NAME}"
+            echo "version=${TAG_VERSION}"
+            echo "npm_tag=${NPM_TAG}"
+            echo "prerelease=${PRERELEASE}"
+          } >> "${GITHUB_OUTPUT}"
+
+          echo "Release validated: ${TAG_NAME} (npm tag: ${NPM_TAG}, prerelease: ${PRERELEASE})"
+
+      - name: Install dependencies
+        env:
+          npm_config_registry: https://registry.npmjs.org
+        run: pnpm install --frozen-lockfile --registry=https://registry.npmjs.org
+
+      - name: Verify package
+        run: |
+          pnpm check:tokens
+          pnpm typecheck
+          pnpm build
+          pnpm test
+          vp check
+
+      - name: Publish to npm
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          npm_config_registry: https://registry.npmjs.org
+        run: |
+          if [[ -n "${NPM_TOKEN}" ]]; then
+            npm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}" --location=user
+          fi
+          pnpm --filter @clencat/varlet-react publish \
+            --access public \
+            --tag "${{ steps.meta.outputs.npm_tag }}" \
+            --no-git-checks \
+            --provenance \
+            --registry=https://registry.npmjs.org
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ARGS=(
+            "${{ steps.meta.outputs.tag_name }}"
+            --title "${{ steps.meta.outputs.tag_name }}"
+            --generate-notes
+          )
+          if [[ "${{ steps.meta.outputs.prerelease }}" == "true" ]]; then
+            ARGS+=(--prerelease)
+          fi
+          gh release create "${ARGS[@]}"

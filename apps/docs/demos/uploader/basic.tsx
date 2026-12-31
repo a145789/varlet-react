@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Uploader } from 'varlet-react'
-import type { UploaderFile } from 'varlet-react'
+import { Uploader } from '@clencat/varlet-react'
+import type { UploaderFile } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const SAMPLE_COVER =

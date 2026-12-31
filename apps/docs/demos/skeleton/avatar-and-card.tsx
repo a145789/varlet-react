@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Skeleton, Space } from 'varlet-react'
+import { Skeleton, Space } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Alert, Space } from 'varlet-react'
-import type { AlertColor } from 'varlet-react'
+import { Alert, Space } from '@clencat/varlet-react'
+import type { AlertColor } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {

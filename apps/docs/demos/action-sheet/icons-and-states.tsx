@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { ActionSheet, Button, Icon, Space, snackbar } from 'varlet-react'
-import type { ActionSheetAction } from 'varlet-react'
+import { ActionSheet, Button, Icon, Space, snackbar } from '@clencat/varlet-react'
+import type { ActionSheetAction } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {

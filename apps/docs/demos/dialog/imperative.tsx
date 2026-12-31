@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Button, Space, dialog, snackbar } from 'varlet-react'
-import type { DialogAction } from 'varlet-react'
+import { Button, Space, dialog, snackbar } from '@clencat/varlet-react'
+import type { DialogAction } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {

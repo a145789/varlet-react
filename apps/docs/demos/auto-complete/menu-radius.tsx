@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { AutoComplete } from 'varlet-react'
-import type { AutoCompleteOption } from 'varlet-react'
+import { AutoComplete } from '@clencat/varlet-react'
+import type { AutoCompleteOption } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const SUFFIXES = ['@qq.com', '@163.com', '@gmail.com']

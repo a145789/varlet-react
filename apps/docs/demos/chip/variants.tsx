@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Chip, Space } from 'varlet-react'
+import { Chip, Space } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const COLORS = ['default', 'primary', 'success', 'danger', 'warning', 'info'] as const

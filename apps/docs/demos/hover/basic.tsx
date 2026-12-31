@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Paper, cn, useHover, useRipple } from 'varlet-react'
+import { Paper, cn, useHover, useRipple } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

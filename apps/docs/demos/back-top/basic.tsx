@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { BackTop, Cell } from 'varlet-react'
+import { BackTop, Cell } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ITEMS = Array.from({ length: 60 }, (_, idx) => idx)

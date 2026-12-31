@@ -9,11 +9,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@clencat/varlet-react": "workspace:*",
     "@varlet/icons": "catalog:",
     "@varlet/touch-emulator": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:",
-    "varlet-react": "workspace:*"
+    "react-dom": "catalog:"
   },
   "devDependencies": {
     "@rspress/core": "catalog:",

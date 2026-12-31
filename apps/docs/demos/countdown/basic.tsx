@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Countdown, snackbar } from 'varlet-react'
-import type { CountdownHandle } from 'varlet-react'
+import { Button, Countdown, snackbar } from '@clencat/varlet-react'
+import type { CountdownHandle } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {

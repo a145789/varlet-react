@@ -1,7 +1,31 @@
 {
-  "name": "varlet-react",
+  "name": "@clencat/varlet-react",
   "version": "0.1.0",
   "description": "A React 19 Material Design 3 component library inspired by Varlet UI.",
+  "keywords": [
+    "base-ui",
+    "components",
+    "material-design-3",
+    "md3",
+    "mobile",
+    "react",
+    "react-19",
+    "tailwindcss",
+    "ui",
+    "varlet",
+    "varlet-react"
+  ],
+  "homepage": "https://a145789.github.io/varlet-react/",
+  "bugs": {
+    "url": "https://github.com/a145789/varlet-react/issues"
+  },
+  "license": "MIT",
+  "author": "clencat",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/a145789/varlet-react.git",
+    "directory": "packages/varlet-react"
+  },
   "files": [
     "dist"
   ],
@@ -16,6 +40,9 @@
     },
     "./styles.css": "./dist/styles.css",
     "./icons.css": "./dist/icons.css"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "vp pack && node scripts/build-styles.mjs",

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Icon, MenuOption, MenuSelect, Space } from 'varlet-react'
-import type { MenuSelectOptionItem, MenuSelectSize, MenuSelectValue } from 'varlet-react'
+import { Button, Icon, MenuOption, MenuSelect, Space } from '@clencat/varlet-react'
+import type { MenuSelectOptionItem, MenuSelectSize, MenuSelectValue } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const SIZES: readonly MenuSelectSize[] = ['mini', 'small', 'normal', 'large']

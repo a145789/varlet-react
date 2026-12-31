@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Pagination } from 'varlet-react'
+import { Pagination } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

@@ -18,8 +18,8 @@ import {
   Slider,
   Switch,
   snackbar,
-} from 'varlet-react'
-import type { FormHandle } from 'varlet-react'
+} from '@clencat/varlet-react'
+import type { FormHandle } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const EMAIL_SUFFIXES = ['@qq.com', '@163.com', '@gmail.com']

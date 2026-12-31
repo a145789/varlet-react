@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Button, Card, Space } from 'varlet-react'
+import { Button, Card, Space } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const COVER_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Field, Form, Input, Select } from 'varlet-react'
+import { Field, Form, Input, Select } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

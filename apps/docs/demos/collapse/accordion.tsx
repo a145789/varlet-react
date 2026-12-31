@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Collapse, Space } from 'varlet-react'
-import type { CollapseValue } from 'varlet-react'
+import { Button, Collapse, Space } from '@clencat/varlet-react'
+import type { CollapseValue } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {

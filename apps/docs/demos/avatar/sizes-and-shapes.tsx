@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Avatar, Space } from 'varlet-react'
+import { Avatar, Space } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const AVATAR_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useInView } from 'varlet-react'
+import { useInView } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

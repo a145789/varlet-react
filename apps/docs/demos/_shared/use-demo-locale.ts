@@ -1,4 +1,4 @@
-import { useLocale } from 'varlet-react'
+import { useLocale } from '@clencat/varlet-react'
 
 /**
  * Picks localized demo copy matching the active `<VarletProvider locale={...}>`.

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Ellipsis } from 'varlet-react'
+import { Ellipsis } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

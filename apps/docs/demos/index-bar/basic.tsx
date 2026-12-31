@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Cell, IndexAnchor, IndexBar } from 'varlet-react'
+import { Cell, IndexAnchor, IndexBar } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const LETTERS = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i))

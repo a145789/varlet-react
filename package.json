@@ -4,16 +4,17 @@
   "type": "module",
   "scripts": {
     "dev:docs": "pnpm --filter @varlet-react/docs dev",
-    "build": "pnpm --filter varlet-react build",
+    "build": "pnpm --filter @clencat/varlet-react build",
     "build:docs": "pnpm --filter @varlet-react/docs build",
     "typecheck": "tsc --noEmit && pnpm -r --if-present typecheck",
-    "test": "pnpm --filter varlet-react test",
+    "test": "pnpm --filter @clencat/varlet-react test",
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",
     "fmt": "vp fmt",
     "fmt:check": "vp fmt --check",
     "check": "vp check",
     "check:tokens": "node scripts/check-tokens.mjs",
+    "release": "node scripts/release.mjs",
     "prepare": "vp config --hooks-dir .vite-hooks"
   },
   "devDependencies": {

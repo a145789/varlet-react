@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { DataTable, Pagination } from 'varlet-react'
-import type { DataTableColumn } from 'varlet-react'
+import { DataTable, Pagination } from '@clencat/varlet-react'
+import type { DataTableColumn } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 interface Staff extends Record<string, unknown> {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { DataTable } from 'varlet-react'
-import type { DataTableColumn, DataTableSortState } from 'varlet-react'
+import { DataTable } from '@clencat/varlet-react'
+import type { DataTableColumn, DataTableSortState } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 interface ScoreRow extends Record<string, unknown> {

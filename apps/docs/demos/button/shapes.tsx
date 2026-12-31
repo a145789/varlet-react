@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Button, Icon, Space } from 'varlet-react'
+import { Button, Icon, Space } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ROUND_ITEMS = [

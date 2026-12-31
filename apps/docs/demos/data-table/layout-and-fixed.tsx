@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, DataTable, Space } from 'varlet-react'
-import type { DataTableColumn, DataTableTableLayout } from 'varlet-react'
+import { Button, DataTable, Space } from '@clencat/varlet-react'
+import type { DataTableColumn, DataTableTableLayout } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 interface StaffRow extends Record<string, unknown> {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { DateInput, Icon } from 'varlet-react'
-import type { DateInputValue } from 'varlet-react'
+import { DateInput, Icon } from '@clencat/varlet-react'
+import type { DateInputValue } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const allowedDates = (date: string): boolean => Number(date.split('-')[2]) % 2 === 1

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Counter } from 'varlet-react'
+import { Counter } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Image } from 'varlet-react'
+import { Image } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 function makeBanner(title: string, from: string, to: string): string {

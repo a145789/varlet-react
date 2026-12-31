@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Drag } from 'varlet-react'
-import type { DragHandle } from 'varlet-react'
+import { Button, Drag } from '@clencat/varlet-react'
+import type { DragHandle } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

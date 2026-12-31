@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { BottomNavigation, Icon, snackbar } from 'varlet-react'
-import type { BottomNavigationValue } from 'varlet-react'
+import { BottomNavigation, Icon, snackbar } from '@clencat/varlet-react'
+import type { BottomNavigationValue } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

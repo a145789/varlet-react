@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Col, Row } from 'varlet-react'
+import { Col, Row } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

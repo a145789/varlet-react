@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Alert, Select, Space } from 'varlet-react'
-import type { AlertColor } from 'varlet-react'
+import { Alert, Select, Space } from '@clencat/varlet-react'
+import type { AlertColor } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {

@@ -1,0 +1,52 @@
+# @clencat/varlet-react
+
+A modern **React 19 Material Design 3** component library inspired by [Varlet UI](https://github.com/varletjs/varlet), built with `@base-ui/react`, Tailwind CSS v4, and Oxc React Compiler.
+
+- **Docs**: [https://a145789.github.io/varlet-react/](https://a145789.github.io/varlet-react/)
+- **Repository**: [https://github.com/a145789/varlet-react](https://github.com/a145789/varlet-react)
+
+## Installation
+
+```bash
+pnpm add @clencat/varlet-react react react-dom
+```
+
+## Quick Start
+
+Import styles in your entry CSS after Tailwind CSS v4:
+
+```css
+@import 'tailwindcss';
+@import '@clencat/varlet-react/styles.css';
+/* Optional: only needed when using <Icon name="..." /> from @varlet/icons */
+@import '@clencat/varlet-react/icons.css';
+```
+
+Wrap your app with `<VarletProvider>`:
+
+```tsx
+import { Button, VarletProvider, zhCN } from '@clencat/varlet-react'
+
+export function App() {
+  return (
+    <VarletProvider theme="system" locale={zhCN}>
+      <Button variant="filled" color="primary">
+        Hello Varlet React
+      </Button>
+    </VarletProvider>
+  )
+}
+```
+
+## Highlights
+
+- **React 19 Native**: Direct `ref` props, `<Context value={...}>`, and ref cleanup callbacks.
+- **Unbundled Tree-Shakeable ESM**: Fine-grained multi-module output with `'use client';` RSC support and `sideEffects: ["**/*.css"]`.
+- **Oxc React Compiler**: Pre-compiled library output with zero Babel dependencies.
+- **Material Design 3 + Tailwind CSS v4**: Light & dark themes via CSS custom properties, `@theme inline`, and `tailwind-variants`.
+- **Base UI Primitives**: Accessible overlays, menus, tabs, forms, selects, sliders, and toggles powered by `@base-ui/react`.
+- **7 Built-in Locales**: `zhCN`, `enUS`, `zhTW`, `zhHK`, `jaJP`, `arEG`, `faIR`.
+
+## License
+
+MIT

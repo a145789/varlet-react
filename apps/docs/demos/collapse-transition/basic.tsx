@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { CollapseTransition, Divider, Switch } from 'varlet-react'
+import { CollapseTransition, Divider, Switch } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const zh = {

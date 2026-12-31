@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Fab, Icon, Radio, RadioGroup, Select, Slider, Switch } from 'varlet-react'
-import type { FabColor, FabDirection, FabPosition, FabTrigger } from 'varlet-react'
+import { Button, Fab, Icon, Radio, RadioGroup, Select, Slider, Switch } from '@clencat/varlet-react'
+import type { FabColor, FabDirection, FabPosition, FabTrigger } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

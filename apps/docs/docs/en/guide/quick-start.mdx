@@ -7,7 +7,7 @@ Varlet React is a Material Design 3 component library built with **React 19**, *
 Install `varlet-react` and the optional `@varlet/icons` font package:
 
 ```bash pure
-pnpm add varlet-react @varlet/icons
+pnpm add @clencat/varlet-react @varlet/icons
 ```
 
 ## Import Styles
@@ -16,12 +16,12 @@ Import Tailwind CSS v4, the Varlet React theme stylesheet, and `@varlet/icons` i
 
 ```css pure
 @import 'tailwindcss';
-@import 'varlet-react/styles.css';
+@import '@clencat/varlet-react/styles.css';
 @import '@varlet/icons/dist/css/varlet-icons.css';
 ```
 
 :::tip
-`varlet-react/styles.css` includes `@source "./";` and `@theme inline` so Tailwind CSS v4 automatically scans component classes and registers all MD3 design tokens. Internal icons (such as close buttons and spinners) use inline SVGs, so components continue working even without loading the icon font.
+`@clencat/varlet-react/styles.css` includes `@source "./";` and `@theme inline` so Tailwind CSS v4 automatically scans component classes and registers all MD3 design tokens. Internal icons (such as close buttons and spinners) use inline SVGs, so components continue working even without loading the icon font.
 :::
 
 ## Configure VarletProvider
@@ -29,7 +29,7 @@ Import Tailwind CSS v4, the Varlet React theme stylesheet, and `@varlet/icons` i
 Wrap your root application with `<VarletProvider>` to configure MD3 theme mode (`light` / `dark` / `system`), locale (`zhCN` / `enUS`), global ripple behavior, and component defaults:
 
 ```tsx pure
-import { Button, enUS, VarletProvider } from 'varlet-react'
+import { Button, enUS, VarletProvider } from '@clencat/varlet-react'
 
 export function App() {
   return (

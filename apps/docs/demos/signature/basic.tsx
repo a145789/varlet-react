@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Signature, Space } from 'varlet-react'
-import type { SignatureRef } from 'varlet-react'
+import { Button, Signature, Space } from '@clencat/varlet-react'
+import type { SignatureRef } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

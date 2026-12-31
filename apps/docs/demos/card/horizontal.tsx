@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Button, Card, Icon } from 'varlet-react'
+import { Button, Card, Icon } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const SIDE_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(

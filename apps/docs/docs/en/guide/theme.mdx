@@ -7,7 +7,7 @@ Varlet React supports **Material Design 3 Light** and **Dark** themes exclusivel
 Pass `theme` to `<VarletProvider>` using `'light'`, `'dark'`, or `'system'`:
 
 ```tsx pure
-import { VarletProvider } from 'varlet-react'
+import { VarletProvider } from '@clencat/varlet-react'
 
 export function App() {
   return (
@@ -100,7 +100,7 @@ Material elevation shadows are available as `var-elevation-0` through `var-eleva
 `varlet-react` exports `md3LightTokens`, `md3DarkTokens`, and `VarletTokenName` synced 1:1 with `theme.css` for typed overrides with `<StyleProvider />`:
 
 ```tsx pure
-import { Button, StyleProvider, md3DarkTokens } from 'varlet-react'
+import { Button, StyleProvider, md3DarkTokens } from '@clencat/varlet-react'
 
 export function ScopedDark() {
   return (
@@ -111,7 +111,7 @@ export function ScopedDark() {
 }
 ```
 
-Or override CSS variables globally after importing `varlet-react/styles.css`:
+Or override CSS variables globally after importing `@clencat/varlet-react/styles.css`:
 
 ```css pure
 :root,

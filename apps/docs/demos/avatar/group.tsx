@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Avatar, AvatarGroup } from 'varlet-react'
+import { Avatar, AvatarGroup } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 function makeAvatar(from: string, to: string): string {

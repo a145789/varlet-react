@@ -2,7 +2,7 @@ import '@varlet/touch-emulator'
 import './styles.css'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { enUS, VarletProvider, zhCN } from 'varlet-react'
+import { enUS, VarletProvider, zhCN } from '@clencat/varlet-react'
 
 const THEME_STORAGE_KEY = 'rspress-plugin-preview-theme-appearance'
 

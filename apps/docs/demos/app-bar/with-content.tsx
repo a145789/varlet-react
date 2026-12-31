@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { AppBar, Button, Icon, Tabs } from 'varlet-react'
+import { AppBar, Button, Icon, Tabs } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

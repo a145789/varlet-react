@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Slider } from 'varlet-react'
+import { Slider } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

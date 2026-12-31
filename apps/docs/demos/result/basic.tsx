@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Popup, Result, Space } from 'varlet-react'
-import type { ButtonColor, ResultType } from 'varlet-react'
+import { Button, Popup, Result, Space } from '@clencat/varlet-react'
+import type { ButtonColor, ResultType } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 interface ResultItemConfig {

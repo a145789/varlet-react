@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Counter, Field, Form } from 'varlet-react'
-import type { FormHandle, StandardSchemaV1 } from 'varlet-react'
+import { Button, Counter, Field, Form } from '@clencat/varlet-react'
+import type { FormHandle, StandardSchemaV1 } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 function makeMinSixSchema(msg: string): StandardSchemaV1<number> {

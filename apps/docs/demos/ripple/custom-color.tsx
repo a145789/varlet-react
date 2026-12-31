@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useRipple } from 'varlet-react'
+import { useRipple } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const ZH = {

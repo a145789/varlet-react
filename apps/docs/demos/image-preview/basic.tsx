@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, ImagePreview, Space, imagePreview, snackbar } from 'varlet-react'
+import { Button, ImagePreview, Space, imagePreview, snackbar } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const IMAGES = ['https://varletjs.org/varlet/cat.jpg', 'https://varletjs.org/varlet/cat2.jpg']

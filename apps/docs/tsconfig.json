@@ -5,7 +5,7 @@
     "isolatedDeclarations": false,
     "types": ["node"],
     "paths": {
-      "varlet-react": ["../../packages/varlet-react/src/index.ts"]
+      "@clencat/varlet-react": ["../../packages/varlet-react/src/index.ts"]
     }
   },
   "include": ["demos", "theme", "rspress.config.ts", "env.d.ts"],

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Image, Space } from 'varlet-react'
+import { Image, Space } from '@clencat/varlet-react'
 import { useDemoLocale } from '../_shared/use-demo-locale'
 
 const SAMPLE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
