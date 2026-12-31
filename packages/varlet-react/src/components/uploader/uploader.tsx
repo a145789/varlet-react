@@ -3,7 +3,7 @@ import type { ChangeEvent, DragEvent, HTMLAttributes, MouseEvent, ReactNode, Ref
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
-import { formatElevation } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
 import { useFormContext } from '../form/form-context'
 import { imagePreview } from '../image-preview'
 import { getUploaderStyles } from './uploader.styles'

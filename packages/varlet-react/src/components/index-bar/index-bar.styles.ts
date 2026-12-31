@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const indexBarTv = tv({
   slots: {
@@ -11,7 +11,7 @@ const indexBarTv = tv({
       'text-xs font-medium text-on-surface-variant',
     ],
     listItem: [
-      'flex items-center justify-center min-w-[20px] h-[18px] px-1 rounded-full',
+      'flex items-center justify-center min-w-5 h-[18px] px-1 rounded-full',
       'cursor-pointer transition-[background-color,color,scale,transform] duration-150',
       'hover:bg-on-surface/8',
     ],

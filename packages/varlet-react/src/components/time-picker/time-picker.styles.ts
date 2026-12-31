@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const timePickerTv = tv({
   slots: {
@@ -7,7 +7,7 @@ const timePickerTv = tv({
       'flex min-h-[105px] flex-col gap-5 bg-surface-container-high px-5 pt-5 pb-4 text-[var(--time-picker-title-color)]',
     hint: 'text-sm font-normal text-on-surface-variant',
     timeRow: 'flex items-center justify-end gap-2.5',
-    segments: 'flex items-center gap-1 text-[40px] font-normal tabular-nums leading-[48px]',
+    segments: 'flex items-center gap-1 text-[40px] font-normal tabular-nums leading-12',
     segmentButton: [
       'cursor-pointer rounded-shape-sm bg-surface-container-highest px-3 py-2 text-[var(--time-picker-title-color)]',
       'transition-[background-color,color] duration-300 ease-standard',
@@ -30,7 +30,7 @@ const timePickerTv = tv({
     ],
     centerDot:
       'pointer-events-none absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary',
-    hand: 'pointer-events-none absolute bottom-1/2 left-1/2 w-[2px] origin-bottom bg-primary will-change-transform',
+    hand: 'pointer-events-none absolute bottom-1/2 left-1/2 w-0.5 origin-bottom bg-primary will-change-transform',
     handThumb:
       'pointer-events-none absolute top-0 left-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 ring-2 ring-primary',
     dialButton: [

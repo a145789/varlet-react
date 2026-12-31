@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type TooltipColor = 'default' | 'primary' | 'info' | 'success' | 'warning' | 'danger'
 

@@ -39,6 +39,8 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./theme.css": "./dist/theme.css",
+    "./styles/*.css": "./dist/styles/*.css",
     "./icons.css": "./dist/icons.css"
   },
   "publishConfig": {

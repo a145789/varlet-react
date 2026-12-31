@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { HTMLAttributes, ReactNode, Ref, TransitionEvent } from 'react'
 import { cn } from '../../utils/cn'
-import { formatElevation } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
 import { getAlertStyles } from './alert.styles'
 import type { AlertColor, AlertVariant } from './alert.styles'
 

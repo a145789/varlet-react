@@ -114,7 +114,7 @@ describe('AppBar', () => {
     header = screen.getByRole('banner')
     expect(header).toHaveAttribute('data-size', 'large')
     expect(header).toHaveAttribute('data-title-position', 'right')
-    expect(header.firstElementChild).toHaveClass('h-[64px]')
+    expect(header.firstElementChild).toHaveClass('h-16')
     expect(screen.getByText('Large Bar')).toHaveClass('text-right')
   })
 

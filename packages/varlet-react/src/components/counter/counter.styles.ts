@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type CounterColor = 'primary' | 'info' | 'success' | 'warning' | 'danger'
 export type CounterSize = 'small' | 'normal' | 'large'

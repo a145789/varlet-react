@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type CheckboxColor = 'primary' | 'info' | 'success' | 'warning' | 'danger'
 export type CheckboxSize = 'small' | 'normal' | 'large'

@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const imagePreviewTv = tv({
   slots: {
@@ -12,7 +12,7 @@ const imagePreviewTv = tv({
     indicator:
       'pointer-events-none fixed bottom-6 left-1/2 z-10 -translate-x-1/2 rounded-full bg-media-control-bg px-3 py-1 text-xs font-medium text-media-indicator-text backdrop-blur-xs',
     close:
-      'fixed right-[14px] top-2 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-media-control-bg text-media-control-text transition-colors duration-150 hover:bg-media-control-hover-bg focus-visible:outline-2 focus-visible:outline-media-control-text',
+      'fixed right-3.5 top-2 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-media-control-bg text-media-control-text transition-colors duration-150 hover:bg-media-control-hover-bg focus-visible:outline-2 focus-visible:outline-media-control-text',
     navButton:
       'fixed top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-media-control-bg text-media-control-text transition-colors duration-150 hover:bg-media-control-hover-bg disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-media-control-text',
     prevButton: 'left-4',

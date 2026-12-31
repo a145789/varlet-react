@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type FabColor = 'default' | 'primary' | 'info' | 'success' | 'warning' | 'danger'
 export type FabPosition = 'left-top' | 'right-top' | 'left-bottom' | 'right-bottom'

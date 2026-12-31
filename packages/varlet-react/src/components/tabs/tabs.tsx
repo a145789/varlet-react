@@ -12,7 +12,7 @@ import type {
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
-import { formatElevation } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
 import { Sticky } from '../sticky'
 import { getTabsStyles } from './tabs.styles'
 import type {

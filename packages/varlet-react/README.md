@@ -22,6 +22,18 @@ Import styles in your entry CSS after Tailwind CSS v4:
 @import '@clencat/varlet-react/icons.css';
 ```
 
+### CSS Tree-Shaking (Optional)
+
+For strict per-component CSS tree-shaking, replace `@clencat/varlet-react/styles.css` with `@clencat/varlet-react/theme.css` plus only the component manifests you import:
+
+```css
+@import 'tailwindcss';
+@import '@clencat/varlet-react/theme.css';
+@import '@clencat/varlet-react/styles/provider.css'; /* if using <VarletProvider> */
+@import '@clencat/varlet-react/styles/button.css';
+@import '@clencat/varlet-react/styles/dialog.css';
+```
+
 Wrap your app with `<VarletProvider>`:
 
 ```tsx

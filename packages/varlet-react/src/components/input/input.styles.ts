@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 import type { FieldSize, FieldVariant } from '../field-decorator'
 
 export type InputVariant = FieldVariant
@@ -24,10 +24,10 @@ const inputTv = tv({
   variants: {
     size: {
       small: {
-        input: 'text-[14px] leading-[20px]',
+        input: 'text-md leading-5',
       },
       normal: {
-        input: 'text-[16px] leading-[24px]',
+        input: 'text-var-lg leading-6',
       },
     },
     textarea: {

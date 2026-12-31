@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const datePickerTv = tv({
   slots: {
@@ -10,7 +10,7 @@ const datePickerTv = tv({
       'inline-flex w-fit cursor-pointer items-center text-sm font-medium text-[var(--date-picker-title-color)] opacity-75 transition-[opacity,color] duration-200 ease-standard hover:opacity-100',
       'data-[active]:opacity-100',
     ],
-    dateText: 'min-h-12 text-[32px] font-medium leading-[44px] truncate',
+    dateText: 'min-h-12 text-[32px] font-medium leading-11 truncate',
     body: 'flex flex-col gap-2 px-3 pb-4 transition-[background-color] duration-200',
     header: 'flex items-center justify-between gap-2 px-1 py-1',
     headerArrow: [

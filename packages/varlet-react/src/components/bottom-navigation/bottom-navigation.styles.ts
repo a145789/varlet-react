@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const bottomNavigationTv = tv({
   slots: {
@@ -54,7 +54,7 @@ const bottomNavigationTv = tv({
         root: 'min-h-[66px]',
         item: 'pb-1.5',
         iconContainer: 'w-[58px] h-[30px]',
-        label: 'mt-[6px]',
+        label: 'mt-1.5',
       },
       false: {},
     },

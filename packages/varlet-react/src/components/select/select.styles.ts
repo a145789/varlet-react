@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 import type { FieldSize, FieldVariant } from '../field-decorator'
 
 export type SelectVariant = FieldVariant
@@ -22,7 +22,7 @@ const selectTv = tv({
     ],
     value: 'min-w-0 flex-1 truncate transition-opacity duration-150',
     chipsValue:
-      'flex min-w-0 flex-1 flex-wrap items-center gap-[5px] py-[2px] transition-opacity duration-150',
+      'flex min-w-0 flex-1 flex-wrap items-center gap-[5px] py-0.5 transition-opacity duration-150',
     chip: [
       'inline-flex h-6 max-w-full shrink-0 items-center gap-1 rounded-full px-2',
       'bg-[var(--select-chip-background-color)] text-sm font-medium leading-none text-on-surface whitespace-nowrap',
@@ -45,7 +45,7 @@ const selectTv = tv({
     ],
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'w-[var(--anchor-width)] max-h-[278px] overflow-y-auto bg-surface-container py-[6px] text-on-surface var-elevation-3 outline-none',
+      'w-[var(--anchor-width)] max-h-[278px] overflow-y-auto bg-surface-container py-1.5 text-on-surface var-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,transform] transform-gpu',
       'transition-[opacity,transform] duration-200 ease-standard',
@@ -61,7 +61,7 @@ const selectTv = tv({
       'min-w-0 flex-1 bg-transparent p-0 text-sm leading-5 text-on-surface outline-none placeholder:text-on-surface-variant/60',
     option: [
       'group/option relative flex min-h-[38px] w-full cursor-pointer select-none items-center justify-start gap-2.5 overflow-hidden px-3',
-      'text-[16px] leading-6 text-[var(--option-text-color)] outline-none transition-colors [-webkit-tap-highlight-color:transparent]',
+      'text-var-lg leading-6 text-[var(--option-text-color)] outline-none transition-colors [-webkit-tap-highlight-color:transparent]',
       'data-[highlighted]:bg-on-surface/8',
       'data-[selected]:bg-primary/20 data-[selected]:text-primary',
       'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]',
@@ -112,12 +112,12 @@ const selectTv = tv({
     },
     size: {
       small: {
-        trigger: 'min-h-8 py-1 text-[14px] leading-[20px]',
-        flatTrigger: 'min-h-[20px] text-[14px] leading-[20px]',
+        trigger: 'min-h-8 py-1 text-md leading-5',
+        flatTrigger: 'min-h-5 text-md leading-5',
       },
       normal: {
-        trigger: 'min-h-10 py-2 text-[16px] leading-[24px]',
-        flatTrigger: 'min-h-[24px] text-[16px] leading-[24px]',
+        trigger: 'min-h-10 py-2 text-var-lg leading-6',
+        flatTrigger: 'min-h-6 text-var-lg leading-6',
       },
     },
     popupRadius: {

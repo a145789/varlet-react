@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
-import { formatElevation, toSizeUnit } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
+import { toSizeUnit } from '../../utils/style'
 import { getBackTopStyles } from './back-top.styles'
 
 export type BackTopTarget = string | HTMLElement | Window | (() => HTMLElement | Window | null)

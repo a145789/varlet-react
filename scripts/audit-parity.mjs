@@ -172,6 +172,26 @@ function loadAnimationTokens() {
   )) {
     tokens.add(match[1])
   }
+  // Support Tailwind v4 `@utility var-* { ... }` blocks with nested selectors / @media rules
+  const utilityRe = /@utility\s+(var-[a-zA-Z0-9_-]+)\s*\{/g
+  let m = utilityRe.exec(css)
+  while (m !== null) {
+    let depth = 1
+    let idx = m.index + m[0].length
+    while (idx < css.length && depth > 0) {
+      if (css[idx] === '{') {
+        depth += 1
+      } else if (css[idx] === '}') {
+        depth -= 1
+      }
+      idx += 1
+    }
+    const body = css.slice(m.index + m[0].length, idx - 1)
+    if (/animation\s*:\s*var-/.test(body)) {
+      tokens.add(m[1])
+    }
+    m = utilityRe.exec(css)
+  }
   return tokens
 }
 

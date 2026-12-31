@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 import type { ButtonVariant } from '../../provider/varlet-context'
 
 export type ButtonGroupMode = 'normal' | 'text' | 'outline' | 'tonal' | 'icon-container'

@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type SpaceDirection = 'row' | 'column'
 export type SpacePresetSize = 'mini' | 'small' | 'normal' | 'large'

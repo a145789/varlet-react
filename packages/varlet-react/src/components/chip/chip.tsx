@@ -1,7 +1,7 @@
 import type { CSSProperties, HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
-import { formatElevation } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
 import { getChipClasses } from './chip.styles'
 import type { ChipColor, ChipSize, ChipVariant } from './chip.styles'
 

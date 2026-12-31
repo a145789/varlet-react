@@ -2,7 +2,7 @@ import { clsx } from 'clsx'
 import type { ClassValue } from 'clsx'
 import { extendTailwindMerge } from 'tailwind-merge'
 
-const customTwMerge = extendTailwindMerge({
+export const customTwMerge: (classList: string) => string = extendTailwindMerge<'var-elevation'>({
   extend: {
     theme: {
       text: ['md', 'var-xs', 'var-sm', 'var-md', 'var-lg'],
@@ -17,6 +17,13 @@ const customTwMerge = extendTailwindMerge({
         'shape-full',
       ],
       ease: ['standard', 'ripple'],
+    },
+    classGroups: {
+      'var-elevation': [
+        {
+          'var-elevation': [(v: string) => /^(?:[0-9]|1[0-9]|2[0-4])$/.test(v)],
+        },
+      ],
     },
   },
 })

@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const formTv = tv({
   base: 'flex w-full flex-col gap-4',

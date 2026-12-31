@@ -1,11 +1,11 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const actionSheetTv = tv({
   slots: {
     popup: 'overflow-hidden',
-    inner: 'py-[10px]',
+    inner: 'py-2.5',
     title: [
-      'px-4 py-[10px] text-md text-on-surface-variant',
+      'px-4 py-2.5 text-md text-on-surface-variant',
       'border-b border-outline-variant/60 text-left',
     ],
     list: 'flex flex-col',

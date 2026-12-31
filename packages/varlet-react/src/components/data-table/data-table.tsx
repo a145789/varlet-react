@@ -10,7 +10,8 @@ import type {
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useLocale } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
-import { formatElevation, toSizeUnit } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
+import { toSizeUnit } from '../../utils/style'
 import { Checkbox } from '../checkbox'
 import { Pagination } from '../pagination'
 import {

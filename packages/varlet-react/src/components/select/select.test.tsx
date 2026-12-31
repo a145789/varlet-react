@@ -254,10 +254,10 @@ describe('Select', () => {
 
     rerender(<Select variant="filled" label="Fill" options={OPTIONS} />)
     expect(container.querySelector('fieldset')).toBeNull()
-    expect(screen.getByRole('combobox')).toHaveClass('min-h-[24px]')
+    expect(screen.getByRole('combobox')).toHaveClass('min-h-6')
 
     rerender(<Select variant="outlined" size="small" label="Small" options={OPTIONS} />)
-    expect(screen.getByRole('combobox')).toHaveClass('min-h-[20px]')
+    expect(screen.getByRole('combobox')).toHaveClass('min-h-5')
   })
 
   it('supports filled variant on compound Select.Trigger', () => {

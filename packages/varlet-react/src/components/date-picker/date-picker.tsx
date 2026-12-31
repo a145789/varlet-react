@@ -4,7 +4,7 @@ import { useControllableState } from '../../hooks/use-controllable-state'
 import type { MonthKey, WeekKey } from '../../locale/types'
 import { useLocale } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
-import { formatElevation } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
 import { getDatePickerStyles } from './date-picker.styles'
 
 export type DatePickerType = 'date' | 'month' | 'year'

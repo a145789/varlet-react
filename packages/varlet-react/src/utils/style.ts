@@ -22,24 +22,3 @@ export function toSizeUnit(value: string | number | undefined): string | undefin
 
   return value
 }
-
-/**
- * Formats an elevation prop into its corresponding `var-elevation-<level>` CSS class name.
- * Returns `undefined` when elevation is disabled or omitted.
- */
-export function formatElevation(
-  elevation: boolean | number | string | undefined,
-  defaultLevel = 2,
-): string | undefined {
-  if (elevation === undefined || elevation === false) {
-    return undefined
-  }
-
-  const raw = elevation === true ? defaultLevel : Number(elevation)
-  if (!Number.isFinite(raw)) {
-    return undefined
-  }
-
-  const level = Math.min(24, Math.max(0, Math.round(raw)))
-  return `var-elevation-${level}`
-}

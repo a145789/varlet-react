@@ -4,7 +4,7 @@ import type { Context, HTMLAttributes, ReactElement, ReactNode, Ref } from 'reac
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
-import { formatElevation } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
 import { getMenuSelectStyles } from './menu-select.styles'
 import type { MenuSelectPlacement, MenuSelectRadius, MenuSelectSize } from './menu-select.styles'
 

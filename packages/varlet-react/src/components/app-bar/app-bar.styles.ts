@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type AppBarTitlePosition = 'left' | 'center' | 'right'
 export type AppBarSize = 'normal' | 'large'
@@ -20,7 +20,7 @@ const appBarTv = tv({
         toolbar: 'h-[54px]',
       },
       large: {
-        toolbar: 'h-[64px]',
+        toolbar: 'h-16',
       },
     },
     color: {

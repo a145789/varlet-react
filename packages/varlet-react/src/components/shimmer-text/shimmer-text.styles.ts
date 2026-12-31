@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const shimmerTextTv = tv({
   base: 'var-shimmer-text inline-block',

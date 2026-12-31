@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type SnackbarType = 'default' | 'info' | 'success' | 'warning' | 'danger' | 'loading'
 export type SnackbarPosition = 'top' | 'center' | 'bottom'
@@ -15,7 +15,7 @@ const snackbarTv = tv({
       'starting:opacity-0',
       'data-[ending-style]:opacity-0 data-[ending-style]:pointer-events-none',
     ],
-    content: 'flex min-w-0 flex-1 items-center gap-2 break-words px-4 py-[14px]',
+    content: 'flex min-w-0 flex-1 items-center gap-2 break-words px-4 py-3.5',
     icon: 'h-5 w-5 shrink-0',
     action: 'flex shrink-0 items-center gap-2',
     progress:

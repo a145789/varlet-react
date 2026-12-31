@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const railNavigationTv = tv({
   slots: {
@@ -38,8 +38,8 @@ const railNavigationTv = tv({
         label: 'text-sm flex-1',
       },
       false: {
-        root: 'w-[80px] px-0',
-        item: 'w-full min-h-[64px] flex-col justify-center py-1.5 px-1 rounded-none',
+        root: 'w-20 px-0',
+        item: 'w-full min-h-16 flex-col justify-center py-1.5 px-1 rounded-none',
         iconContainer: [
           'w-14 h-8 text-[24px]',
           'before:pointer-events-none before:absolute before:inset-0 before:rounded-full before:bg-[var(--rail-navigation-item-indicator-hover-background)] before:opacity-0 before:transition-[background-color,opacity] before:duration-150',

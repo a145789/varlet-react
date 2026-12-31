@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const treeMenuTv = tv({
   slots: {
@@ -6,7 +6,7 @@ const treeMenuTv = tv({
     groupLabel: 'px-4 pt-3 pb-1 text-xs font-medium text-on-surface-variant tracking-wide',
     divider: 'my-2 h-px w-full bg-[var(--tree-menu-divider-color)]',
     item: [
-      'relative overflow-hidden flex items-center w-full min-h-[40px] pr-3 py-2 rounded-none',
+      'relative overflow-hidden flex items-center w-full min-h-10 pr-3 py-2 rounded-none',
       'bg-transparent border-0 outline-none cursor-pointer text-left text-sm',
       'text-on-surface transition-[background-color,color] duration-250 ease-standard',
       'hover:bg-[var(--tree-menu-item-hover-background)] active:bg-[var(--tree-menu-item-pressed-background)] focus-visible:bg-on-surface/10',

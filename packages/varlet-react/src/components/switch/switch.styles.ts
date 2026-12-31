@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type SwitchVariant = 'classic' | 'md3'
 export type SwitchColor = 'primary' | 'info' | 'success' | 'warning' | 'danger'

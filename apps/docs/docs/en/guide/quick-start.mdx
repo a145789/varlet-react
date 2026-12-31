@@ -24,6 +24,18 @@ Import Tailwind CSS v4, the Varlet React theme stylesheet, and `@varlet/icons` i
 `@clencat/varlet-react/styles.css` includes `@source "./";` and `@theme inline` so Tailwind CSS v4 automatically scans component classes and registers all MD3 design tokens. Internal icons (such as close buttons and spinners) use inline SVGs, so components continue working even without loading the icon font.
 :::
 
+### CSS Tree-Shaking (Optional)
+
+For strict per-component CSS tree-shaking, replace `styles.css` with `theme.css` (no global `@source`) and import only the manifests for the components you use. All `var-elevation-*` shadows and `var-*` animations are defined via Tailwind v4 `@utility` / `@theme` and are automatically pruned when unused:
+
+```css pure
+@import 'tailwindcss';
+@import '@clencat/varlet-react/theme.css';
+@import '@clencat/varlet-react/styles/provider.css'; /* when using <VarletProvider> */
+@import '@clencat/varlet-react/styles/button.css';
+@import '@clencat/varlet-react/styles/dialog.css';
+```
+
 ## Configure VarletProvider
 
 Wrap your root application with `<VarletProvider>` to configure MD3 theme mode (`light` / `dark` / `system`), locale (`zhCN` / `enUS`), global ripple behavior, and component defaults:

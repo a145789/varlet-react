@@ -1,6 +1,7 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
-import { formatElevation, toSizeUnit } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
+import { toSizeUnit } from '../../utils/style'
 import { getTableStyles } from './table.styles'
 import type { TableSurface } from './table.styles'
 

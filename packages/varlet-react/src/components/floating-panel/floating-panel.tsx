@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { HTMLAttributes, PointerEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
-import { formatElevation } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
 import { getFloatingPanelStyles } from './floating-panel.styles'
 
 const OVERFLOW_RESISTANCE = 0.2

@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type AvatarPresetSize = 'mini' | 'small' | 'normal' | 'large'
 export type AvatarSize = AvatarPresetSize | number

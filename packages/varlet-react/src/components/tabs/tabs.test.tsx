@@ -232,7 +232,7 @@ describe('Tabs', () => {
     const tab = screen.getByRole('tab', { name: 'Alpha' })
     expect(root).toHaveAttribute('data-item-direction', 'horizontal')
     expect(tab).toHaveAttribute('data-item-direction', 'horizontal')
-    expect(tab).toHaveClass('flex-row', 'h-[44px]')
+    expect(tab).toHaveClass('flex-row', 'h-11')
 
     rerender(
       <Tabs.Root defaultValue="a" variant="secondary" itemDirection="vertical">

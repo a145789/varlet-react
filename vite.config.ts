@@ -24,6 +24,7 @@ const config: UserConfig = defineConfig({
   },
   staged: {
     '*.{ts,tsx,js,mjs,css}': 'vp check --fix',
+    'packages/varlet-react/src/**/*.{ts,tsx,css}': 'node scripts/check-tokens.mjs',
   },
 })
 

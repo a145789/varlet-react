@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type OtpInputVariant = 'standard' | 'outlined' | 'filled'
 export type OtpInputSize = 'small' | 'normal' | 'large'

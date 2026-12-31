@@ -21,6 +21,38 @@ const RUNTIME_VAR_ALLOWLIST = new Set([
 
 const ALLOWED_DURATIONS = new Set(['150', '200', '250', '300'])
 
+const CANONICAL_PX_TO_SCALE = new Map([
+  ['0', '0'],
+  ['1', 'px'],
+  ['2', '0.5'],
+  ['4', '1'],
+  ['6', '1.5'],
+  ['8', '2'],
+  ['10', '2.5'],
+  ['12', '3'],
+  ['14', '3.5'],
+  ['16', '4'],
+  ['20', '5'],
+  ['24', '6'],
+  ['28', '7'],
+  ['32', '8'],
+  ['36', '9'],
+  ['40', '10'],
+  ['44', '11'],
+  ['48', '12'],
+  ['56', '14'],
+  ['64', '16'],
+  ['80', '20'],
+  ['96', '24'],
+])
+
+const CANONICAL_TEXT_PX = new Map([
+  ['10', 'text-var-xs'],
+  ['12', 'text-var-sm'],
+  ['14', 'text-md'],
+  ['16', 'text-var-lg'],
+])
+
 function stripCommentsPreservingLines(source) {
   let result = ''
   let i = 0
@@ -243,6 +275,13 @@ const forbiddenShadowRe = /\bshadow-(?:sm|md|lg|xl|2xl)(?=$|[\s'"`,:;)}>\]])/g
 const forbiddenAnimRe = /\banimate-(?:pulse|bounce|spin)(?=$|[\s'"`,:;)}>\]])/g
 const forbiddenZArbRe = /\bz-\[\d+\]/g
 
+// Rule 7: No reducible arbitrary [Npx] spacing / sizing / inset / text / leading classes
+const reducibleSpacingRe =
+  /(?:^|[\s'"`,:;({[])(-?(?:m|mt|mr|mb|ml|mx|my|ms|me|p|pt|pr|pb|pl|px|py|ps|pe|gap|gap-x|gap-y|space-x|space-y|w|h|size|min-w|min-h|max-w|max-h|top|right|bottom|left|inset|inset-x|inset-y))-\[(\d+)px\](?=$|[\s'"`,:;)}\]])/g
+const reducibleTextPxRe = /(?:^|[\s'"`,:;({[])text-\[(10|12|14|16)px\](?=$|[\s'"`,:;)}\]])/g
+const reducibleLeadingPxRe =
+  /(?:^|[\s'"`,:;({[])leading-\[(12|16|20|24|28|32|36|40|44|48)px\](?=$|[\s'"`,:;)}\]])/g
+
 for (const f of componentTsFiles) {
   const clean = stripCommentsPreservingLines(fs.readFileSync(f, 'utf8'))
   const file = relPath(f)
@@ -321,6 +360,41 @@ for (const f of componentTsFiles) {
       file,
       getLineNumber(clean, m.index),
       `Arbitrary numeric z-index "${m[0]}" (use z-[var(--z-*)] or z-0/z-10/z-20)`,
+    )
+  }
+
+  for (const m of clean.matchAll(reducibleSpacingRe)) {
+    const prefix = m[1]
+    const px = m[2]
+    const canonical = CANONICAL_PX_TO_SCALE.get(px)
+    if (canonical !== undefined) {
+      addViolation(
+        'Rule 7',
+        file,
+        getLineNumber(clean, m.index),
+        `Reducible arbitrary class "${prefix}-[${px}px]" (use "${prefix}-${canonical}")`,
+      )
+    }
+  }
+  for (const m of clean.matchAll(reducibleTextPxRe)) {
+    const px = m[1]
+    const canonical = CANONICAL_TEXT_PX.get(px)
+    if (canonical) {
+      addViolation(
+        'Rule 7',
+        file,
+        getLineNumber(clean, m.index),
+        `Reducible font-size "text-[${px}px]" (use "${canonical}")`,
+      )
+    }
+  }
+  for (const m of clean.matchAll(reducibleLeadingPxRe)) {
+    const px = m[1]
+    addViolation(
+      'Rule 7',
+      file,
+      getLineNumber(clean, m.index),
+      `Reducible line-height "leading-[${px}px]" (use "leading-${Number(px) / 4}")`,
     )
   }
 }

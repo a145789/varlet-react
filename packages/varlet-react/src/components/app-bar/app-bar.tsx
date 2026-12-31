@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
-import { formatElevation } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
 import { getAppBarStyles } from './app-bar.styles'
 import type { AppBarPresetColor, AppBarSize, AppBarTitlePosition } from './app-bar.styles'
 

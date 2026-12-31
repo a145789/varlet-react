@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const dateInputTv = tv({
   slots: {
@@ -30,7 +30,7 @@ const dateInputTv = tv({
     datetimeRangeRow: 'flex flex-wrap items-center justify-center gap-1.5',
     timeGroup: 'inline-flex items-center gap-1',
     timeSelect: [
-      'h-8 min-w-[48px] cursor-pointer rounded-[6px] border border-outline bg-surface-container-lowest px-1.5 text-center text-xs font-medium text-on-surface outline-none',
+      'h-8 min-w-12 cursor-pointer rounded-[6px] border border-outline bg-surface-container-lowest px-1.5 text-center text-xs font-medium text-on-surface outline-none',
       '[-webkit-appearance:none] [&::picker-icon]:hidden',
       'transition-[border-color] duration-200 ease-standard',
       'hover:border-on-surface focus:border-primary focus:ring-1 focus:ring-primary',
@@ -42,10 +42,10 @@ const dateInputTv = tv({
   variants: {
     size: {
       small: {
-        trigger: 'min-h-[20px] text-[14px] leading-[20px]',
+        trigger: 'min-h-5 text-md leading-5',
       },
       normal: {
-        trigger: 'min-h-[24px] text-[16px] leading-[24px]',
+        trigger: 'min-h-6 text-var-lg leading-6',
       },
     },
   },

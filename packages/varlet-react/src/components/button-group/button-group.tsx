@@ -1,7 +1,7 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import type { ButtonColor, ButtonSize, ButtonVariant } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
-import { formatElevation } from '../../utils/style'
+import { formatElevation } from '../../utils/elevation'
 import { ButtonGroupContext } from './button-group-context'
 import type { ButtonGroupContextValue } from './button-group-context'
 import { getButtonGroupClasses } from './button-group.styles'

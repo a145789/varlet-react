@@ -35,10 +35,10 @@ pnpm build:docs   # when docs, demos, or public exports change
 
 ## Styling
 
-- Styles in `<name>.styles.ts` via `tv`; merge with `cn()`. Use only tokens from `src/styles/theme.css` — `pnpm check:tokens` rejects raw colors, palette classes, and off-scale radius/duration/ease/z/shadow.
+- Styles in `<name>.styles.ts` via `tv`; merge with `cn()`. Use only tokens from `src/styles/theme.css` — `pnpm check:tokens` rejects raw colors, palette classes, off-scale radius/duration/ease/z/shadow, and reducible `[Npx]` spacing/size/text/leading classes (use canonical Tailwind scale or `text-var-*`/`text-md`).
 - Theme tokens must be declared in BOTH the light and dark blocks of `theme.css` (nested `<VarletProvider theme="dark">` relies on it) and mirrored in `src/tokens/tokens.ts`.
 - Use `danger`, never `error` (except the form `errorMessage` prop).
-- Only `src/styles/{theme,elevation,animations}.css` are bundled. Keyframes go in `animations.css`; never add per-component `.css`.
+- Only `src/styles/{theme,elevation,animations}.css` are bundled. Keyframes/utilities use Tailwind v4 `@theme` + `@utility` for CSS tree-shaking (consumers can import `theme.css` + `styles/<slug>.css`); never add per-component `.css`.
 
 ## Pitfalls
 

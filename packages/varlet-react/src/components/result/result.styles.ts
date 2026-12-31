@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type ResultType = 'info' | 'success' | 'warning' | 'error' | 'question' | 'empty'
 
@@ -9,7 +9,7 @@ const resultTv = tv({
     title:
       'm-0 mt-[15px] text-[32px] leading-tight font-medium text-[var(--result-title-color)] [word-break:break-word]',
     description:
-      'm-0 mt-[10px] max-w-md text-sm leading-[1.6] text-on-surface-variant [word-break:break-word]',
+      'm-0 mt-2.5 max-w-md text-sm leading-[1.6] text-on-surface-variant [word-break:break-word]',
     footer: 'z-[var(--z-base)] mt-5 flex flex-wrap items-center justify-center gap-3',
   },
 })

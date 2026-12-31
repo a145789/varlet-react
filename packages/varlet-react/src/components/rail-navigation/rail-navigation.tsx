@@ -166,7 +166,7 @@ function renderTrailingBadge(badge: ReactNode | boolean | number | undefined): R
   }
   if (typeof badge === 'number' || typeof badge === 'string') {
     return (
-      <span className="inline-flex items-center justify-center rounded-full bg-danger px-1.5 min-w-[20px] h-5 text-[11px] font-medium text-on-danger shrink-0">
+      <span className="inline-flex items-center justify-center rounded-full bg-danger px-1.5 min-w-5 h-5 text-[11px] font-medium text-on-danger shrink-0">
         {badge}
       </span>
     )

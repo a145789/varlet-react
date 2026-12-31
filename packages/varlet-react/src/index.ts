@@ -31,7 +31,8 @@ export type { VarletComponentTokenName, VarletGlobalTokenName, VarletTokenName }
 
 // Utils
 export { cn } from './utils/cn'
-export { formatElevation, toSizeUnit } from './utils/style'
+export { formatElevation } from './utils/elevation'
+export { toSizeUnit } from './utils/style'
 export { validateRule, validateRules } from './utils/validation'
 export type {
   StandardSchemaIssue,

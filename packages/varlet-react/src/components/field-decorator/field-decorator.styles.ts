@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type FieldVariant = 'standard' | 'outlined' | 'filled'
 export type FieldSize = 'small' | 'normal'
@@ -33,20 +33,20 @@ const fieldDecoratorTv = tv({
       'invisible block max-w-0 overflow-hidden whitespace-nowrap p-0 transition-[max-width] duration-200 ease-standard',
       'data-[floating]:max-w-full',
     ],
-    legendText: 'inline-block px-[4px]',
+    legendText: 'inline-block px-1',
     line: [
       'pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[var(--field-decorator-blur-color)] transition-colors duration-200 ease-standard',
       'group-hover/field:bg-on-surface',
       'data-[invalid]:bg-danger data-[disabled]:bg-text-disabled data-[disabled]:group-hover/field:bg-text-disabled',
     ],
     focusLine: [
-      'pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-center [transform:scaleX(0)] bg-primary',
+      'pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-center [transform:scaleX(0)] bg-primary',
       'transition-[transform,background-color] duration-300 ease-standard will-change-transform',
       'data-[focused]:[transform:scaleX(1)]',
       'data-[invalid]:bg-danger',
     ],
     footer: [
-      'flex min-h-4 items-start justify-between gap-2 text-[12px] leading-[16px]',
+      'flex min-h-4 items-start justify-between gap-2 text-var-sm leading-4',
       'transition-[opacity,translate] duration-200 ease-standard',
       'starting:opacity-0 starting:-translate-y-1',
     ],
@@ -71,14 +71,14 @@ const fieldDecoratorTv = tv({
     },
     size: {
       small: {
-        label: 'text-[14px] leading-[20px]',
-        fieldset: 'px-[9px] data-[focused]:px-[8px]',
+        label: 'text-md leading-5',
+        fieldset: 'px-[9px] data-[focused]:px-2',
         legend: 'h-[15px] text-[10.5px] leading-[15px]',
       },
       normal: {
-        label: 'text-[16px] leading-[24px]',
-        fieldset: 'px-[11px] data-[focused]:px-[10px]',
-        legend: 'h-[18px] text-[12px] leading-[18px]',
+        label: 'text-var-lg leading-6',
+        fieldset: 'px-[11px] data-[focused]:px-2.5',
+        legend: 'h-[18px] text-var-sm leading-[18px]',
       },
     },
     multiline: {
@@ -111,53 +111,53 @@ const fieldDecoratorTv = tv({
       variant: 'standard',
       size: 'normal',
       hasLabel: true,
-      class: { middle: 'pt-[22px] pb-[4px]', affix: 'pt-[22px] pb-[4px]' },
+      class: { middle: 'pt-[22px] pb-1', affix: 'pt-[22px] pb-1' },
     },
     {
       variant: 'standard',
       size: 'normal',
       hasLabel: false,
-      class: { middle: 'py-[8px]', affix: 'py-[8px]' },
+      class: { middle: 'py-2', affix: 'py-2' },
     },
     {
       variant: 'standard',
       size: 'small',
       hasLabel: true,
-      class: { middle: 'pt-[18px] pb-[4px]', affix: 'pt-[18px] pb-[4px]' },
+      class: { middle: 'pt-[18px] pb-1', affix: 'pt-[18px] pb-1' },
     },
     {
       variant: 'standard',
       size: 'small',
       hasLabel: false,
-      class: { middle: 'py-[6px]', affix: 'py-[6px]' },
+      class: { middle: 'py-1.5', affix: 'py-1.5' },
     },
-    { variant: 'outlined', size: 'normal', class: { middle: 'py-[16px]' } },
-    { variant: 'outlined', size: 'small', class: { middle: 'py-[8px]' } },
-    { variant: 'outlined', size: 'normal', multiline: true, class: { affix: 'pt-[16px]' } },
-    { variant: 'outlined', size: 'small', multiline: true, class: { affix: 'pt-[8px]' } },
+    { variant: 'outlined', size: 'normal', class: { middle: 'py-4' } },
+    { variant: 'outlined', size: 'small', class: { middle: 'py-2' } },
+    { variant: 'outlined', size: 'normal', multiline: true, class: { affix: 'pt-4' } },
+    { variant: 'outlined', size: 'small', multiline: true, class: { affix: 'pt-2' } },
     {
       variant: 'filled',
       size: 'normal',
       hasLabel: true,
-      class: { middle: 'pt-[26px] pb-[6px]' },
+      class: { middle: 'pt-[26px] pb-1.5' },
     },
     {
       variant: 'filled',
       size: 'normal',
       hasLabel: false,
-      class: { middle: 'py-[16px]' },
+      class: { middle: 'py-4' },
     },
     {
       variant: 'filled',
       size: 'small',
       hasLabel: true,
-      class: { middle: 'pt-[18px] pb-[2px]' },
+      class: { middle: 'pt-[18px] pb-0.5' },
     },
     {
       variant: 'filled',
       size: 'small',
       hasLabel: false,
-      class: { middle: 'py-[10px]' },
+      class: { middle: 'py-2.5' },
     },
     {
       variant: 'filled',
@@ -171,7 +171,7 @@ const fieldDecoratorTv = tv({
       size: 'normal',
       multiline: true,
       hasLabel: false,
-      class: { affix: 'pt-[16px]' },
+      class: { affix: 'pt-4' },
     },
     {
       variant: 'filled',
@@ -185,7 +185,7 @@ const fieldDecoratorTv = tv({
       size: 'small',
       multiline: true,
       hasLabel: false,
-      class: { affix: 'pt-[10px]' },
+      class: { affix: 'pt-2.5' },
     },
 
     // Floating label resting & floating GPU transforms

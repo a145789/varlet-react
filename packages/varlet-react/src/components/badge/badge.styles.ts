@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type BadgeColor = 'default' | 'primary' | 'info' | 'success' | 'warning' | 'danger'
 export type BadgePosition = 'right-top' | 'right-bottom' | 'left-top' | 'left-bottom'

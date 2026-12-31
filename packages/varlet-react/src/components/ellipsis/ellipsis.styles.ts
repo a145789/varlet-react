@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 const ellipsisTv = tv({
   base: 'var-ellipsis max-w-full align-bottom overflow-hidden',

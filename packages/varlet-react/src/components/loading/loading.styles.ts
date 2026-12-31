@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type LoadingType = 'circle' | 'wave' | 'dots' | 'cube' | 'rect' | 'disappear'
 export type LoadingSize = 'mini' | 'small' | 'normal' | 'large'
@@ -40,25 +40,25 @@ const loadingTv = tv({
     size: {
       mini: {
         circle: 'h-[18px] w-[18px]',
-        wave: 'h-[12px] w-[22px]',
-        waveBar: 'w-[2px] ml-[2px]',
-        dots: 'h-[12px] w-[22px]',
-        dot: 'h-[6px] w-[6px]',
-        cube: 'h-[12px] w-[22px]',
-        cubeItem: 'h-[4px] w-[4px] ml-[2px]',
-        rect: 'h-[12px] w-[22px]',
+        wave: 'h-3 w-[22px]',
+        waveBar: 'w-0.5 ml-0.5',
+        dots: 'h-3 w-[22px]',
+        dot: 'h-1.5 w-1.5',
+        cube: 'h-3 w-[22px]',
+        cubeItem: 'h-1 w-1 ml-0.5',
+        rect: 'h-3 w-[22px]',
         rectItem: 'h-[70%] w-[3.2px]',
-        description: 'text-[10px]',
+        description: 'text-var-xs',
       },
       small: {
         circle: 'h-6 w-6',
-        wave: 'h-[14px] w-[36px]',
+        wave: 'h-3.5 w-9',
         waveBar: 'w-[3px] ml-[3px]',
-        dots: 'h-[14px] w-[36px]',
+        dots: 'h-3.5 w-9',
         dot: 'h-[9px] w-[9px]',
-        cube: 'h-[14px] w-[36px]',
-        cubeItem: 'h-[6px] w-[6px] ml-[3px]',
-        rect: 'h-[14px] w-[36px]',
+        cube: 'h-3.5 w-9',
+        cubeItem: 'h-1.5 w-1.5 ml-[3px]',
+        rect: 'h-3.5 w-9',
         rectItem: 'h-[80%] w-[4.8px]',
         description: 'text-xs',
       },
@@ -81,7 +81,7 @@ const loadingTv = tv({
         dots: 'h-[18px] w-16',
         dot: 'h-[15px] w-[15px]',
         cube: 'h-[18px] w-16',
-        cubeItem: 'h-[10px] w-[10px] ml-[5px]',
+        cubeItem: 'h-2.5 w-2.5 ml-[5px]',
         rect: 'h-[18px] w-16',
         rectItem: 'h-full w-2',
         description: 'text-base',

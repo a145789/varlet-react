@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type TabsOrientation = 'horizontal' | 'vertical'
 export type TabsDirection = 'horizontal' | 'vertical'
@@ -33,7 +33,7 @@ const tabsTv = tv({
       horizontal: {
         root: 'flex-col',
         list: 'flex-row items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-        tab: 'h-[44px]',
+        tab: 'h-11',
         indicator: 'left-0 w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)]',
       },
       vertical: {
@@ -57,7 +57,7 @@ const tabsTv = tv({
     },
     itemDirection: {
       horizontal: {
-        tab: 'flex-row gap-2 h-[44px]',
+        tab: 'flex-row gap-2 h-11',
       },
       vertical: {
         tab: 'flex-col gap-1 h-[66px]',
@@ -193,7 +193,7 @@ const tabsTv = tv({
       orientation: 'horizontal',
       variant: 'secondary',
       short: false,
-      class: { indicator: 'h-[2px]' },
+      class: { indicator: 'h-0.5' },
     },
     {
       orientation: 'vertical',
@@ -213,7 +213,7 @@ const tabsTv = tv({
       orientation: 'vertical',
       variant: 'secondary',
       short: false,
-      class: { indicator: 'w-[2px]' },
+      class: { indicator: 'w-0.5' },
     },
 
     // Short pill indicator matching Vue Varlet MD3 (3px thickness, 32px inner pill)

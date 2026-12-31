@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type CardVariant = 'elevated' | 'filled' | 'outlined'
 export type CardFit = 'fill' | 'contain' | 'cover' | 'none' | 'scale-down'

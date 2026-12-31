@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../utils/tv'
 
 export type RadioColor = 'primary' | 'info' | 'success' | 'warning' | 'danger'
 export type RadioSize = 'small' | 'normal' | 'large'
