@@ -45,7 +45,7 @@ const selectTv = tv({
     ],
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'min-w-[var(--anchor-width)] max-h-[278px] overflow-y-auto bg-surface-container py-[6px] text-on-surface var-elevation-3 outline-none',
+      'w-[var(--anchor-width)] max-h-[278px] overflow-y-auto bg-surface-container py-[6px] text-on-surface var-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,transform] transform-gpu',
       'transition-[opacity,transform] duration-200 ease-standard',

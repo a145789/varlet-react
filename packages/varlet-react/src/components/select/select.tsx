@@ -491,6 +491,8 @@ function SelectFlat({
   const locale = useLocale()
   const formContext = useFormContext()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const controlWrapperRef = useRef<HTMLDivElement | null>(null)
+  const suppressControlClickRef = useRef(false)
   const lastCloseReasonRef = useRef<string | undefined>(undefined)
   const fallbackDefault: string | string[] = multiple ? [] : ''
   const [rawValue, setRawValue] = useControllableState<string | string[]>({
@@ -538,6 +540,10 @@ function SelectFlat({
 
   function handleControlClick(event: MouseEvent<HTMLDivElement>): void {
     if (isDisabled || isReadOnly) {
+      return
+    }
+    if (suppressControlClickRef.current) {
+      suppressControlClickRef.current = false
       return
     }
     const target = event.target
@@ -637,9 +643,17 @@ function SelectFlat({
     eventDetails: SelectRootOpenChangeEventDetails,
   ): void {
     if (nextOpen) {
+      suppressControlClickRef.current = false
       lastCloseReasonRef.current = undefined
     } else {
       lastCloseReasonRef.current = eventDetails.reason
+      if (
+        eventDetails.reason === 'outside-press' &&
+        eventDetails.event?.target instanceof Node &&
+        controlWrapperRef.current?.contains(eventDetails.event.target)
+      ) {
+        suppressControlClickRef.current = true
+      }
       if (eventDetails.reason === 'outside-press' || eventDetails.reason === 'focus-out') {
         setIsFocused(false)
         if (document.activeElement === triggerRef.current) {
@@ -660,6 +674,8 @@ function SelectFlat({
   const popupContent = (
     <BaseSelect.Portal>
       <BaseSelect.Positioner
+        anchor={controlWrapperRef}
+        align="start"
         sideOffset={2}
         alignItemWithTrigger={false}
         className={styles.positioner}
@@ -716,15 +732,27 @@ function SelectFlat({
     </button>
   ) : undefined
 
+  const arrowIconNode = (
+    <BaseSelect.Icon
+      className={cn(
+        styles.icon,
+        isDisabled ? 'cursor-not-allowed' : !isReadOnly && 'cursor-pointer',
+      )}
+    >
+      <ChevronDownIcon />
+    </BaseSelect.Icon>
+  )
+
   const hasSuffix = suffix !== undefined && suffix !== null && suffix !== false
   const suffixNode =
-    clearButtonNode && hasSuffix ? (
+    clearButtonNode || hasSuffix ? (
       <span className={styles.suffixGroup}>
         {clearButtonNode}
-        {suffix}
+        {arrowIconNode}
+        {hasSuffix ? suffix : null}
       </span>
     ) : (
-      (clearButtonNode ?? (hasSuffix ? suffix : undefined))
+      arrowIconNode
     )
 
   const fieldDecoratorContent = (
@@ -743,6 +771,7 @@ function SelectFlat({
       hint={hint}
       errorMessage={errorMessage}
       onControlClick={handleControlClick}
+      wrapperRef={controlWrapperRef}
       className={className}
       classNames={{
         root: classNames?.root,
@@ -773,9 +802,6 @@ function SelectFlat({
         >
           <BaseSelect.Value placeholder={placeholder}>{renderValueContent}</BaseSelect.Value>
         </span>
-        <BaseSelect.Icon className={styles.icon}>
-          <ChevronDownIcon />
-        </BaseSelect.Icon>
       </BaseSelect.Trigger>
     </FieldDecorator>
   )

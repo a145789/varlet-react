@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { MouseEvent, ReactNode } from 'react'
+import type { MouseEvent, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
 import { getFieldDecoratorStyles } from './field-decorator.styles'
 import type { FieldSize, FieldVariant } from './field-decorator.styles'
@@ -41,12 +41,25 @@ export interface FieldDecoratorProps {
   errorMessage?: ReactNode
   countText?: string
   onControlClick?: (event: MouseEvent<HTMLDivElement>) => void
+  /**
+   * Native React 19 ref to the inner control wrapper element.
+   */
+  wrapperRef?: Ref<HTMLDivElement>
   className?: string
   classNames?: FieldDecoratorClassNames
   children: ReactNode
 }
 
 const PREFIX_GAP_PX = 8
+
+function assignRef<T>(target: Ref<T> | undefined, value: T | null): (() => void) | void {
+  if (typeof target === 'function') {
+    return target(value)
+  }
+  if (target != null) {
+    target.current = value
+  }
+}
 
 export function FieldDecorator({
   variant,
@@ -67,12 +80,26 @@ export function FieldDecorator({
   errorMessage,
   countText,
   onControlClick,
+  wrapperRef: externalWrapperRef,
   className,
   classNames,
   children,
 }: FieldDecoratorProps): ReactNode {
   const wrapperRef = useRef<HTMLDivElement | null>(null)
   const prefixRef = useRef<HTMLSpanElement | null>(null)
+
+  function setWrapperRef(node: HTMLDivElement | null): () => void {
+    wrapperRef.current = node
+    const cleanupExternal = assignRef(externalWrapperRef, node)
+    return () => {
+      wrapperRef.current = null
+      if (typeof cleanupExternal === 'function') {
+        cleanupExternal()
+      } else {
+        assignRef(externalWrapperRef, null)
+      }
+    }
+  }
 
   const hasLabel = label !== undefined && label !== null && label !== false && label !== ''
   const hasPrefix = prefix !== undefined && prefix !== null && prefix !== false
@@ -164,7 +191,7 @@ export function FieldDecorator({
       data-invalid={invalidAttr}
     >
       <div
-        ref={wrapperRef}
+        ref={setWrapperRef}
         className={cn(styles.wrapper, classNames?.wrapper)}
         onClick={onControlClick}
         data-floating={floatingAttr}

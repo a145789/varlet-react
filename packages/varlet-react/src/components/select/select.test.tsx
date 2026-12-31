@@ -456,4 +456,43 @@ describe('Select', () => {
       expect(fieldRoot).not.toHaveAttribute('data-floating')
     })
   })
+
+  it('vertically centers filled down-arrow in suffix slot, toggles cleanly, and matches popup width to wrapper', async () => {
+    const user = userEvent.setup()
+    render(
+      <Select
+        variant="filled"
+        label="City"
+        options={OPTIONS}
+        classNames={{ popup: 'filled-popup' }}
+      />,
+    )
+
+    const trigger = screen.getByRole('combobox')
+    const wrapper = trigger.parentElement?.parentElement as HTMLElement
+    const arrowIcon = wrapper.querySelector('svg')?.parentElement as HTMLElement
+
+    // Arrow lives in FieldDecorator's centered suffix slot, NOT inside trigger/middle with pt-[26px]
+    expect(trigger.querySelector('svg')).toBeNull()
+    expect(arrowIcon).not.toBeNull()
+    expect(trigger.parentElement).not.toContainElement(arrowIcon)
+    expect(arrowIcon.parentElement).not.toHaveClass('pt-[26px]')
+
+    await user.click(arrowIcon)
+    await waitFor(() => {
+      expect(screen.getByRole('listbox')).toBeInTheDocument()
+      expect(arrowIcon).toHaveAttribute('data-popup-open')
+    })
+
+    const popup = document.querySelector('.filled-popup') as HTMLElement
+    expect(popup).toHaveClass('w-[var(--anchor-width)]')
+    expect(popup).not.toHaveClass('min-w-[var(--anchor-width)]')
+
+    // Clicking the arrow again closes the popup cleanly without immediately re-opening
+    await user.click(arrowIcon)
+    await waitFor(() => {
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+      expect(arrowIcon).not.toHaveAttribute('data-popup-open')
+    })
+  })
 })

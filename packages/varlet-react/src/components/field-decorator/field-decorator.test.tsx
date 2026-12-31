@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { createRef } from 'react'
 import { describe, expect, it } from 'vite-plus/test'
 import { FieldDecorator } from './index'
 
@@ -76,5 +77,24 @@ describe('FieldDecorator', () => {
       </FieldDecorator>,
     )
     expect(container.querySelector('fieldset')).toHaveClass('-top-[9px]')
+  })
+
+  it('forwards wrapperRef to the inner control wrapper element', () => {
+    const wrapperRef = createRef<HTMLDivElement>()
+    render(
+      <FieldDecorator
+        variant="filled"
+        size="normal"
+        label="Field"
+        focused={false}
+        floating={false}
+        wrapperRef={wrapperRef}
+      >
+        <input aria-label="Field" />
+      </FieldDecorator>,
+    )
+
+    expect(wrapperRef.current).toBeInstanceOf(HTMLDivElement)
+    expect(wrapperRef.current).toHaveClass('relative', 'flex', 'w-full')
   })
 })
