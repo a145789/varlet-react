@@ -101,10 +101,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          node scripts/generate-release-notes.mjs "${{ steps.meta.outputs.tag_name }}" > release-notes.md
           ARGS=(
             "${{ steps.meta.outputs.tag_name }}"
             --title "${{ steps.meta.outputs.tag_name }}"
-            --generate-notes
+            --notes-file release-notes.md
           )
           if [[ "${{ steps.meta.outputs.prerelease }}" == "true" ]]; then
             ARGS+=(--prerelease)
