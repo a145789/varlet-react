@@ -315,4 +315,54 @@ describe('Uploader', () => {
     openSpy.mockRestore()
     closeSpy.mockRestore()
   })
+
+  it('avoids nested button when custom children button is passed and keeps progress above overlay', async () => {
+    const fileA = { id: 'a', name: 'a.txt', type: 'text/plain' }
+    const fileB = {
+      id: 'b',
+      name: 'b.txt',
+      type: 'text/plain',
+      state: 'loading' as const,
+      progress: 60,
+    }
+    let resolveRemoveA: ((ok: boolean) => void) | undefined
+    const onRemove = vi.fn()
+
+    render(
+      <Uploader
+        defaultFiles={[fileA, fileB]}
+        onBeforeRemove={(item) => {
+          if (item.id === 'a') {
+            return new Promise<boolean>((resolve) => {
+              resolveRemoveA = resolve
+            })
+          }
+          return true
+        }}
+        onRemove={onRemove}
+      >
+        <button type="button">Custom Upload</button>
+      </Uploader>,
+    )
+
+    // Custom trigger should not nest <button> inside <button>
+    const customBtn = screen.getByRole('button', { name: 'Custom Upload' })
+    expect(customBtn.closest('button')).toBe(customBtn)
+    expect(customBtn.parentElement?.tagName).not.toBe('BUTTON')
+
+    // Progress track should sit above state overlay
+    expect(screen.getByRole('progressbar')).toHaveClass('z-10')
+
+    // Async onBeforeRemove removes by identity even if order shifts
+    fireEvent.click(screen.getByRole('button', { name: 'Remove a.txt' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove b.txt' }))
+    expect(onRemove).toHaveBeenCalledTimes(1)
+    expect(onRemove.mock.calls[0][0].id).toBe('b')
+
+    resolveRemoveA?.(true)
+    await waitFor(() => {
+      expect(onRemove).toHaveBeenCalledTimes(2)
+    })
+    expect(onRemove.mock.calls[1][0].id).toBe('a')
+  })
 })

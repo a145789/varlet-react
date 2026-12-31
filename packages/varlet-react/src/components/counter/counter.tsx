@@ -5,6 +5,7 @@ import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { formatElevation, toSizeUnit } from '../../utils/style'
+import { useFormContext } from '../form/form-context'
 import { getCounterStyles } from './counter.styles'
 import type { CounterColor, CounterSize } from './counter.styles'
 
@@ -242,6 +243,7 @@ export function Counter({
   ref,
   ...rest
 }: CounterProps): ReactNode {
+  const formContext = useFormContext()
   const [currentValue, setCurrentValue] = useControllableState<number | null>({
     value,
     defaultValue: defaultValue ?? null,
@@ -250,7 +252,8 @@ export function Counter({
   const [pending, setPending] = useState(false)
   const delayTimerRef = useRef<number | null>(null)
   const intervalTimerRef = useRef<number | null>(null)
-  const didRepeatRef = useRef(false)
+  const activePressDirectionRef = useRef<1 | -1 | null>(null)
+  const didRepeatDirectionRef = useRef<1 | -1 | null>(null)
   const currentValueRef = useRef<number | null>(currentValue)
 
   useEffect(() => {
@@ -262,7 +265,8 @@ export function Counter({
     errorMessage !== null &&
     errorMessage !== false &&
     errorMessage !== ''
-  const isDisabled = disabled || pending
+  const isDisabled = disabled || Boolean(formContext?.disabled) || pending
+  const isReadOnly = readOnly || Boolean(formContext?.readOnly)
   const styles = getCounterStyles({ color, size, error: hasError })
   const pillElevationClass = formatElevation(elevation, 2)
 
@@ -271,8 +275,8 @@ export function Counter({
   const decDisabled = isDisabled || disableDecrement || atMin
   const incDisabled = isDisabled || disableIncrement || atMax
 
-  const decRippleRef = useRipple({ disabled: decDisabled || readOnly })
-  const incRippleRef = useRipple({ disabled: incDisabled || readOnly })
+  const decRippleRef = useRipple({ disabled: decDisabled || isReadOnly })
+  const incRippleRef = useRipple({ disabled: incDisabled || isReadOnly })
 
   const resolvedButtonSize = toSizeUnit(buttonSize)
   const resolvedInputWidth = toSizeUnit(inputWidth)
@@ -310,7 +314,7 @@ export function Counter({
   }
 
   function commitValue(nextRaw: number | null): void {
-    if (readOnly || isDisabled) {
+    if (isReadOnly || isDisabled) {
       return
     }
     const nextValue = nextRaw === null ? null : clampAndRound(nextRaw)
@@ -355,7 +359,7 @@ export function Counter({
   }
 
   function stepBy(direction: 1 | -1): void {
-    if (readOnly || isDisabled) {
+    if (isReadOnly || isDisabled) {
       return
     }
     const base = currentValueRef.current ?? min ?? 0
@@ -387,26 +391,47 @@ export function Counter({
   const latestRef = useRef({
     stepBy,
     canPress: (direction: 1 | -1): boolean =>
-      !readOnly &&
+      !isReadOnly &&
       !isDisabled &&
       (direction === 1
-        ? incrementButton && !disableIncrement
-        : decrementButton && !disableDecrement),
+        ? incrementButton &&
+          !disableIncrement &&
+          !(max !== undefined && currentValueRef.current !== null && currentValueRef.current >= max)
+        : decrementButton &&
+          !disableDecrement &&
+          !(
+            min !== undefined &&
+            currentValueRef.current !== null &&
+            currentValueRef.current <= min
+          )),
   })
 
   useEffect(() => {
     latestRef.current = {
       stepBy,
       canPress: (direction: 1 | -1): boolean =>
-        !readOnly &&
+        !isReadOnly &&
         !isDisabled &&
         (direction === 1
-          ? incrementButton && !disableIncrement
-          : decrementButton && !disableDecrement),
+          ? incrementButton &&
+            !disableIncrement &&
+            !(
+              max !== undefined &&
+              currentValueRef.current !== null &&
+              currentValueRef.current >= max
+            )
+          : decrementButton &&
+            !disableDecrement &&
+            !(
+              min !== undefined &&
+              currentValueRef.current !== null &&
+              currentValueRef.current <= min
+            )),
     }
   })
 
   function clearPressTimers(): void {
+    activePressDirectionRef.current = null
     if (delayTimerRef.current !== null) {
       window.clearTimeout(delayTimerRef.current)
       delayTimerRef.current = null
@@ -418,31 +443,67 @@ export function Counter({
   }
 
   useEffect(() => {
+    if (
+      (activePressDirectionRef.current === -1 && decDisabled) ||
+      (activePressDirectionRef.current === 1 && incDisabled) ||
+      isDisabled ||
+      isReadOnly ||
+      pending
+    ) {
+      clearPressTimers()
+    }
+  }, [decDisabled, incDisabled, isDisabled, isReadOnly, pending])
+
+  useEffect(() => {
+    const handleWindowPointerEnd = (): void => {
+      clearPressTimers()
+    }
+    window.addEventListener('pointerup', handleWindowPointerEnd)
+    window.addEventListener('pointercancel', handleWindowPointerEnd)
     return () => {
+      window.removeEventListener('pointerup', handleWindowPointerEnd)
+      window.removeEventListener('pointercancel', handleWindowPointerEnd)
       clearPressTimers()
     }
   }, [])
 
   function handlePointerDown(direction: 1 | -1): void {
-    didRepeatRef.current = false
+    didRepeatDirectionRef.current = null
     if (!press || !latestRef.current.canPress(direction)) {
       return
     }
     clearPressTimers()
+    activePressDirectionRef.current = direction
     delayTimerRef.current = window.setTimeout(() => {
-      didRepeatRef.current = true
+      if (!latestRef.current.canPress(direction)) {
+        clearPressTimers()
+        return
+      }
+      didRepeatDirectionRef.current = direction
       latestRef.current.stepBy(direction)
+      if (!latestRef.current.canPress(direction)) {
+        clearPressTimers()
+        return
+      }
       intervalTimerRef.current = window.setInterval(() => {
+        if (!latestRef.current.canPress(direction)) {
+          clearPressTimers()
+          return
+        }
         latestRef.current.stepBy(direction)
+        if (!latestRef.current.canPress(direction)) {
+          clearPressTimers()
+        }
       }, LONG_PRESS_INTERVAL)
     }, LONG_PRESS_DELAY)
   }
 
   function handleStepClick(direction: 1 | -1): void {
-    if (didRepeatRef.current) {
-      didRepeatRef.current = false
+    if (didRepeatDirectionRef.current === direction) {
+      didRepeatDirectionRef.current = null
       return
     }
+    didRepeatDirectionRef.current = null
     stepBy(direction)
   }
 
@@ -450,7 +511,7 @@ export function Counter({
     nextRaw: number | null,
     eventDetails: { reason: string; cancel: () => void },
   ): void {
-    if (readOnly || isDisabled) {
+    if (isReadOnly || isDisabled) {
       eventDetails.cancel()
       return
     }
@@ -490,8 +551,8 @@ export function Counter({
       max={max}
       step={step}
       format={numberFormat}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={isDisabled}
+      readOnly={isReadOnly}
       data-invalid={hasError ? '' : undefined}
       data-pending={pending ? '' : undefined}
       className={cn(styles.root, classNames?.root, className)}
@@ -522,7 +583,7 @@ export function Counter({
           </button>
         )}
         <BaseNumberField.Input
-          readOnly={readOnly || !allowInput}
+          readOnly={isReadOnly || !allowInput}
           aria-invalid={hasError || undefined}
           style={inputStyle}
           onKeyDown={handleInputKeyDown}

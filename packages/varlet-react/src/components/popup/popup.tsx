@@ -164,6 +164,14 @@ export function Popup({
   })
 
   const styles = getPopupStyles(position, safeArea, safeAreaTop, defaultStyle)
+  const backdropStyle: CSSProperties | undefined =
+    zIndex !== undefined || overlayStyle !== undefined
+      ? {
+          ...(zIndex !== undefined ? { zIndex } : undefined),
+          ...overlayStyle,
+        }
+      : undefined
+  const viewportStyle: CSSProperties | undefined = zIndex !== undefined ? { zIndex } : undefined
   const popupStyle: CSSProperties | undefined =
     zIndex !== undefined || style !== undefined
       ? {
@@ -218,7 +226,7 @@ export function Popup({
         {overlay && (
           <BaseDialog.Backdrop
             className={cn(styles.backdrop, classNames?.backdrop)}
-            style={overlayStyle}
+            style={backdropStyle}
             onClick={(event) => {
               if (event.target === event.currentTarget) {
                 onClickOverlay?.()
@@ -226,7 +234,7 @@ export function Popup({
             }}
           />
         )}
-        <BaseDialog.Viewport className={styles.viewport}>
+        <BaseDialog.Viewport className={styles.viewport} style={viewportStyle}>
           <BaseDialog.Popup
             {...rest}
             ref={ref}

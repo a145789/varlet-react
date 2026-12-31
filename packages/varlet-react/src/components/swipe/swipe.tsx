@@ -237,8 +237,18 @@ export function Swipe({
   const pointerIdRef = useRef<number | null>(null)
   const startCoordRef = useRef<number>(0)
   const currentOffsetRef = useRef<number>(0)
+  const activeIndexRef = useRef<number>(safeInitial)
+  const onChangeRef = useRef<SwipeProps['onChange']>(onChange)
 
   const clampedIndex = length > 0 ? Math.min(activeIndex, length - 1) : 0
+
+  useEffect(() => {
+    activeIndexRef.current = clampedIndex
+  }, [clampedIndex])
+
+  useEffect(() => {
+    onChangeRef.current = onChange
+  }, [onChange])
 
   function goTo(targetIndex: number, options?: SwipeToOptions): void {
     if (length === 0) {
@@ -273,19 +283,19 @@ export function Swipe({
       return
     }
     const timer = window.setInterval(() => {
-      setActiveIndex((prevIndex) => {
-        const nextIndex = loop ? (prevIndex + 1) % length : Math.min(prevIndex + 1, length - 1)
-        if (nextIndex !== prevIndex) {
-          onChange?.(nextIndex)
-        }
-        return nextIndex
-      })
+      const prevIndex = activeIndexRef.current
+      const nextIndex = loop ? (prevIndex + 1) % length : Math.min(prevIndex + 1, length - 1)
+      if (nextIndex !== prevIndex) {
+        activeIndexRef.current = nextIndex
+        setActiveIndex(nextIndex)
+        onChangeRef.current?.(nextIndex)
+      }
     }, autoplay)
 
     return () => {
       window.clearInterval(timer)
     }
-  }, [autoplay, length, loop, isDragging, onChange])
+  }, [autoplay, length, loop, isDragging])
 
   function getContainerSize(): number {
     const el = rootRef.current
@@ -434,33 +444,40 @@ export function Swipe({
 
         {indicator !== false && length > 1 && (
           <div className={cn(styles.indicators, classNames?.indicators)}>
-            {typeof indicator === 'function'
-              ? indicator({
+            {typeof indicator === 'function' ? (
+              <div
+                className="pointer-events-auto flex items-center"
+                onPointerDown={(event) => event.stopPropagation()}
+              >
+                {indicator({
                   index: clampedIndex,
                   length,
                   to: (target) => goTo(target),
-                })
-              : slides.map((_, idx) => {
-                  const isActive = idx === clampedIndex
-                  const dotStyle: CSSProperties | undefined =
-                    isActive && indicatorColor ? { backgroundColor: indicatorColor } : undefined
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      aria-label={`Go to slide ${idx + 1}`}
-                      aria-current={isActive ? 'true' : undefined}
-                      data-active={isActive ? '' : undefined}
-                      style={dotStyle}
-                      onPointerDown={(event) => event.stopPropagation()}
-                      onClick={() => goTo(idx)}
-                      className={cn(
-                        getSwipeIndicatorClass(vertical, isActive),
-                        classNames?.indicator,
-                      )}
-                    />
-                  )
                 })}
+              </div>
+            ) : (
+              slides.map((_, idx) => {
+                const isActive = idx === clampedIndex
+                const dotStyle: CSSProperties | undefined =
+                  isActive && indicatorColor ? { backgroundColor: indicatorColor } : undefined
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={`Go to slide ${idx + 1}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    data-active={isActive ? '' : undefined}
+                    style={dotStyle}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onClick={() => goTo(idx)}
+                    className={cn(
+                      getSwipeIndicatorClass(vertical, isActive),
+                      classNames?.indicator,
+                    )}
+                  />
+                )
+              })
+            )}
           </div>
         )}
       </div>

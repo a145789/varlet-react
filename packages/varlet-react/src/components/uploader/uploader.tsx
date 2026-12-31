@@ -615,12 +615,12 @@ export function Uploader({
     inputRef.current?.click()
   }
 
-  function handleTriggerClick(event: MouseEvent<HTMLButtonElement>): void {
+  function handleTriggerClick(event: MouseEvent<HTMLElement>): void {
     if (!isInteractive || reachedMaxLength) {
       return
     }
     if (onClickAction) {
-      onClickAction(handleOpenPicker, event)
+      onClickAction(handleOpenPicker, event as MouseEvent<HTMLButtonElement>)
       return
     }
     handleOpenPicker()
@@ -658,7 +658,10 @@ export function Uploader({
     if (isPromiseLike(result)) {
       void Promise.resolve(result).then((allowed) => {
         if (allowed !== false) {
-          performRemove(index)
+          const currentIndex = latestFilesRef.current.indexOf(target)
+          if (currentIndex !== -1) {
+            performRemove(currentIndex)
+          }
         }
       })
       return
@@ -682,7 +685,7 @@ export function Uploader({
     }
   }
 
-  function handleDragOver(event: DragEvent<HTMLButtonElement>): void {
+  function handleDragOver(event: DragEvent<HTMLElement>): void {
     if (!isInteractive) {
       return
     }
@@ -694,7 +697,7 @@ export function Uploader({
     setIsDragging(false)
   }
 
-  function handleDrop(event: DragEvent<HTMLButtonElement>): void {
+  function handleDrop(event: DragEvent<HTMLElement>): void {
     event.preventDefault()
     setIsDragging(false)
     if (!isInteractive) {
@@ -705,32 +708,47 @@ export function Uploader({
   }
 
   const triggerNode = showTrigger ? (
-    <button
-      ref={rippleRef}
-      type="button"
-      disabled={isDisabled || isReadOnly}
-      data-disabled={isDisabled || isReadOnly ? '' : undefined}
-      data-dragging={isDragging ? '' : undefined}
-      aria-label={typeof uploadText === 'string' ? uploadText : 'Upload file'}
-      onClick={handleTriggerClick}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-      className={cn(
-        dropzone ? styles.dropzone : styles.trigger,
-        !dropzone && elevationClass,
-        classNames?.trigger,
-      )}
-    >
-      {children ?? (
-        <>
-          <UploadIcon />
-          {uploadText !== undefined && uploadText !== null && (
-            <span className="truncate px-1 text-xs leading-tight">{uploadText}</span>
-          )}
-        </>
-      )}
-    </button>
+    children !== undefined && children !== null && !dropzone ? (
+      <div
+        aria-disabled={isDisabled || isReadOnly || undefined}
+        data-disabled={isDisabled || isReadOnly ? '' : undefined}
+        data-dragging={isDragging ? '' : undefined}
+        onClick={handleTriggerClick}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={cn('inline-flex', classNames?.trigger)}
+      >
+        {children}
+      </div>
+    ) : (
+      <button
+        ref={rippleRef}
+        type="button"
+        disabled={isDisabled || isReadOnly}
+        data-disabled={isDisabled || isReadOnly ? '' : undefined}
+        data-dragging={isDragging ? '' : undefined}
+        aria-label={typeof uploadText === 'string' ? uploadText : 'Upload file'}
+        onClick={handleTriggerClick}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={cn(
+          dropzone ? styles.dropzone : styles.trigger,
+          !dropzone && elevationClass,
+          classNames?.trigger,
+        )}
+      >
+        {children ?? (
+          <>
+            <UploadIcon />
+            {uploadText !== undefined && uploadText !== null && (
+              <span className="truncate px-1 text-xs leading-tight">{uploadText}</span>
+            )}
+          </>
+        )}
+      </button>
+    )
   ) : null
 
   return (

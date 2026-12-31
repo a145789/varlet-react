@@ -339,7 +339,11 @@ export function OtpInput({
                 aria-invalid={hasError || undefined}
                 data-invalid={invalidAttr}
                 onPaste={handleSlotPaste}
-                className={cn(styles.input, 'text-transparent', classNames?.input)}
+                className={cn(
+                  styles.input,
+                  'text-transparent selection:text-transparent',
+                  classNames?.input,
+                )}
               />
               {valueChars[index] !== undefined && valueChars[index] !== '' && (
                 <span

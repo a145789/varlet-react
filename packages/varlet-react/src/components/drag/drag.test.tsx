@@ -143,4 +143,30 @@ describe('Drag', () => {
     expect(screen.getByTestId('drag')).toHaveAttribute('data-direction', 'both')
     expect(screen.getByTestId('drag')).toHaveAttribute('data-attraction', 'both')
   })
+
+  it('does not pin top-0/left-0 when fixed and allows child button clicks without capturing on pointerdown', () => {
+    const onChildClick = vi.fn()
+    render(
+      <Drag data-testid="fixed-drag" fixed>
+        <button type="button" onClick={onChildClick}>
+          Tap me
+        </button>
+      </Drag>,
+    )
+
+    const dragEl = screen.getByTestId('fixed-drag')
+    expect(dragEl).toHaveClass('fixed')
+    expect(dragEl).not.toHaveClass('top-0')
+    expect(dragEl).not.toHaveClass('left-0')
+
+    const captureSpy = vi.fn()
+    Object.defineProperty(dragEl, 'setPointerCapture', { configurable: true, value: captureSpy })
+
+    const button = screen.getByRole('button', { name: 'Tap me' })
+    fireEvent.pointerDown(button, { pointerId: 1, clientX: 10, clientY: 10, button: 0 })
+    expect(captureSpy).not.toHaveBeenCalled()
+    fireEvent.pointerUp(button, { pointerId: 1, clientX: 10, clientY: 10, button: 0 })
+    fireEvent.click(button)
+    expect(onChildClick).toHaveBeenCalledTimes(1)
+  })
 })

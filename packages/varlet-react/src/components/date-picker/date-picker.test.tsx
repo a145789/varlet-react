@@ -305,4 +305,28 @@ describe('DatePicker', () => {
     const dayButton = screen.getByRole('button', { name: '2025-05-15' })
     expect(dayButton).toHaveClass('text-[var(--date-picker-main-color)]')
   })
+
+  it('keeps valid boundary months and years enabled when min, max, or day-level allowedDates are set', () => {
+    render(
+      <VarletProvider locale={enUS}>
+        <DatePicker
+          type="date"
+          min="2020-10-15"
+          max="2020-12-20"
+          allowedDates={(d) => parseInt(d.split('-')[2] ?? '0', 10) % 2 === 1}
+          fallbackViewDate="2020-10-15"
+        />
+      </VarletProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'October 2020' }))
+    expect(screen.getByRole('button', { name: 'OCT' })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: 'NOV' })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: 'DEC' })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: 'SEP' })).toBeDisabled()
+
+    fireEvent.click(screen.getAllByRole('button', { name: '2020' })[1])
+    expect(document.querySelector('[data-year="2020"]')).not.toBeDisabled()
+    expect(document.querySelector('[data-year="2019"]')).toBeDisabled()
+  })
 })

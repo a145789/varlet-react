@@ -249,4 +249,16 @@ describe('Switch', () => {
     expect(track).toHaveClass('border-[var(--switch-variant-track-border-color)]')
     expect(thumb).toHaveClass('bg-[var(--switch-variant-handle-background)]')
   })
+
+  it('uses contrasting thumb color on md3 switch in error state', () => {
+    render(<Switch aria-label="Error md3" variant="md3" errorMessage="Required" />)
+
+    const control = screen.getByRole('switch', { name: 'Error md3' })
+    const track = control.querySelector('span[aria-hidden="true"]') as HTMLElement
+    const ripple = control.querySelectorAll(':scope > span')[1] as HTMLElement
+    const thumb = ripple.firstElementChild as HTMLElement
+
+    expect(track).toHaveClass('bg-danger', 'data-[checked]:bg-danger')
+    expect(thumb).toHaveClass('bg-on-danger', 'text-danger', 'data-[checked]:bg-on-danger')
+  })
 })

@@ -87,7 +87,7 @@ export function LoadingBar({
   const resolvedTop = toSizeUnit(top) ?? '0px'
   const scale = clamped / 100
 
-  const resolvedOpacity = opacity ?? (isVisible ? 1 : 0)
+  const resolvedOpacity = isVisible ? (opacity ?? 1) : 0
   const rootStyle: CSSProperties = {
     height: resolvedHeight,
     top: resolvedTop,

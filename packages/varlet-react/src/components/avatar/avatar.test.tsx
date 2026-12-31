@@ -178,4 +178,27 @@ describe('AvatarGroup', () => {
     rerender(<Avatar>A</Avatar>)
     expect(avatar).not.toHaveClass('hover:scale-110')
   })
+
+  it('auto-scales overflowing text content to fit inside the avatar width', () => {
+    const { rerender } = render(<Avatar>VARLET</Avatar>)
+    const textEl = screen.getByText('VARLET')
+    const avatarEl = textEl.parentElement as HTMLElement
+
+    Object.defineProperty(avatarEl, 'clientWidth', { configurable: true, value: 48 })
+    Object.defineProperty(avatarEl, 'offsetWidth', { configurable: true, value: 48 })
+    Object.defineProperty(textEl, 'offsetWidth', { configurable: true, value: 96 })
+
+    rerender(<Avatar>VARLET UI</Avatar>)
+    expect(textEl.style.transform).toBe('scale(0.5)')
+
+    Object.defineProperty(textEl, 'offsetWidth', { configurable: true, value: 24 })
+    rerender(<Avatar>A</Avatar>)
+    expect(textEl.style.transform).toBe('')
+
+    Object.defineProperty(avatarEl, 'clientWidth', { configurable: true, value: 0 })
+    Object.defineProperty(avatarEl, 'offsetWidth', { configurable: true, value: 0 })
+    Object.defineProperty(textEl, 'offsetWidth', { configurable: true, value: 0 })
+    rerender(<Avatar>ZERO</Avatar>)
+    expect(textEl.style.transform).toBe('')
+  })
 })

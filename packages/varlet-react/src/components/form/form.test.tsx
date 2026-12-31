@@ -2,8 +2,14 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createRef, useState } from 'react'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import type { StandardSchemaV1 } from '../../utils/validation'
+import { Checkbox, CheckboxGroup } from '../checkbox'
+import { Counter } from '../counter'
 import { Input } from '../input'
+import { Radio, RadioGroup } from '../radio'
+import { SegmentedButton, SegmentedButtons } from '../segmented-buttons'
 import { Select } from '../select'
+import { Slider } from '../slider'
+import { Switch } from '../switch'
 import { Field, Form, useFormContext } from './index'
 import type { FormHandle } from './index'
 
@@ -268,5 +274,69 @@ describe('Form & Field', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
     expect(onReset).toHaveBeenCalledTimes(1)
     scrollToSpy.mockRestore()
+  })
+
+  it('propagates disabled and readOnly to RadioGroup, CheckboxGroup, Switch, Slider, Counter, and SegmentedButtons', () => {
+    const onSegChange = vi.fn()
+    const onSwitchChange = vi.fn()
+    const onCounterChange = vi.fn()
+    const onSliderChange = vi.fn()
+    const onCheckboxChange = vi.fn()
+
+    const { rerender } = render(
+      <Form disabled>
+        <RadioGroup aria-label="Radio group" defaultValue="a">
+          <Radio value="a">A</Radio>
+        </RadioGroup>
+        <CheckboxGroup defaultValue={['x']} onValueChange={onCheckboxChange}>
+          <Checkbox value="x">X</Checkbox>
+        </CheckboxGroup>
+        <Switch aria-label="Notify" onCheckedChange={onSwitchChange} />
+        <Slider aria-label="Volume" defaultValue={30} onValueChange={onSliderChange} />
+        <Counter defaultValue={2} onValueChange={onCounterChange} />
+        <SegmentedButtons aria-label="Segments" defaultValue="one" onValueChange={onSegChange}>
+          <SegmentedButton value="one">One</SegmentedButton>
+          <SegmentedButton value="two">Two</SegmentedButton>
+        </SegmentedButtons>
+      </Form>,
+    )
+
+    expect(screen.getByRole('radio', { name: 'A' })).toBeDisabled()
+    expect(screen.getByRole('checkbox', { name: 'X' })).toBeDisabled()
+    expect(screen.getByRole('switch', { name: 'Notify' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Increment' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Decrement' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'One' })).toBeDisabled()
+
+    rerender(
+      <Form readOnly>
+        <RadioGroup aria-label="Radio group" defaultValue="a">
+          <Radio value="a">A</Radio>
+        </RadioGroup>
+        <CheckboxGroup defaultValue={['x']} onValueChange={onCheckboxChange}>
+          <Checkbox value="x">X</Checkbox>
+        </CheckboxGroup>
+        <Switch aria-label="Notify" onCheckedChange={onSwitchChange} />
+        <Slider aria-label="Volume" defaultValue={30} onValueChange={onSliderChange} />
+        <Counter defaultValue={2} onValueChange={onCounterChange} />
+        <SegmentedButtons aria-label="Segments" defaultValue="one" onValueChange={onSegChange}>
+          <SegmentedButton value="one">One</SegmentedButton>
+          <SegmentedButton value="two">Two</SegmentedButton>
+        </SegmentedButtons>
+      </Form>,
+    )
+
+    expect(screen.getByRole('radio', { name: 'A' })).toHaveAttribute('data-readonly', '')
+    expect(screen.getByRole('checkbox', { name: 'X' })).toHaveAttribute('data-readonly', '')
+    expect(screen.getByRole('switch', { name: 'Notify' })).toHaveAttribute('data-readonly', '')
+    expect(screen.getByRole('textbox')).toHaveAttribute('readonly')
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Notify' }))
+    expect(onSwitchChange).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Increment' }))
+    expect(onCounterChange).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Two' }))
+    expect(onSegChange).not.toHaveBeenCalled()
+    expect(screen.getByRole('group', { name: 'Segments' })).toHaveAttribute('data-readonly')
   })
 })

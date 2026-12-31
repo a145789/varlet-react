@@ -83,6 +83,7 @@ const DEFAULT_CONTEXT_VALUE: VarletContextValue = {
 }
 
 const VarletContext = createContext<VarletContextValue>(DEFAULT_CONTEXT_VALUE)
+const VarletHostsMountedContext = createContext<boolean>(false)
 
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)'
 
@@ -122,6 +123,7 @@ export function VarletProvider({
   className,
   children,
 }: VarletProviderProps): ReactNode {
+  const hasAncestorHosts = useContext(VarletHostsMountedContext)
   const systemTheme = useSyncExternalStore(
     subscribeToSystemTheme,
     getSystemThemeSnapshot,
@@ -138,19 +140,25 @@ export function VarletProvider({
 
   return (
     <VarletContext value={contextValue}>
-      <div
-        data-theme={resolvedTheme}
-        className={cn(resolvedTheme === 'dark' ? 'dark' : undefined, className)}
-        style={{ display: 'contents' }}
-      >
-        {children}
-        <DialogHost />
-        <SnackbarHost />
-        <ActionSheetHost />
-        <ImagePreviewHost />
-        <LoadingBarHost />
-        <PickerHost />
-      </div>
+      <VarletHostsMountedContext value={true}>
+        <div
+          data-theme={resolvedTheme}
+          className={cn(resolvedTheme === 'dark' ? 'dark' : undefined, className)}
+          style={{ display: 'contents' }}
+        >
+          {children}
+          {!hasAncestorHosts && (
+            <>
+              <DialogHost />
+              <SnackbarHost />
+              <ActionSheetHost />
+              <ImagePreviewHost />
+              <LoadingBarHost />
+              <PickerHost />
+            </>
+          )}
+        </div>
+      </VarletHostsMountedContext>
     </VarletContext>
   )
 }

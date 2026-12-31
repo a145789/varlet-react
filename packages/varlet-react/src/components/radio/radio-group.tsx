@@ -2,6 +2,7 @@ import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
 import { createContext, useContext } from 'react'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
+import { useFormContext } from '../form/form-context'
 import { Radio } from './radio'
 import { getRadioGroupClasses } from './radio.styles'
 import type { RadioColor, RadioGroupDirection, RadioSize } from './radio.styles'
@@ -120,16 +121,20 @@ export function RadioGroup({
   'aria-label': nativeAriaLabel,
   ...rest
 }: RadioGroupProps): ReactNode {
+  const formContext = useFormContext()
+  const isDisabled = disabled || Boolean(formContext?.disabled)
+  const isReadOnly = readOnly || Boolean(formContext?.readOnly)
+
   return (
-    <RadioGroupContext value={{ color, size, disabled, readOnly }}>
+    <RadioGroupContext value={{ color, size, disabled: isDisabled, readOnly: isReadOnly }}>
       <BaseRadioGroup<string | number>
         {...rest}
         ref={ref}
         value={value}
         defaultValue={defaultValue}
         onValueChange={onValueChange ? (nextValue) => onValueChange(nextValue) : undefined}
-        disabled={disabled}
-        readOnly={readOnly}
+        disabled={isDisabled}
+        readOnly={isReadOnly}
         name={name}
         aria-label={ariaLabel ?? nativeAriaLabel}
         className={cn(getRadioGroupClasses(direction), className)}

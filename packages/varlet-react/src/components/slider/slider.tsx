@@ -2,6 +2,7 @@ import { Slider as BaseSlider } from '@base-ui/react/slider'
 import { useState } from 'react'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../utils/cn'
+import { useFormContext } from '../form/form-context'
 import { getSliderStyles } from './slider.styles'
 import type { SliderColor, SliderDirection, SliderLabelVisible } from './slider.styles'
 
@@ -149,6 +150,9 @@ export function Slider({
   ref,
   ...rest
 }: SliderProps): ReactNode {
+  const formContext = useFormContext()
+  const isDisabled = disabled || Boolean(formContext?.disabled)
+  const isReadOnly = readOnly || Boolean(formContext?.readOnly)
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
   const styles = getSliderStyles({ color, direction })
@@ -163,14 +167,14 @@ export function Slider({
       defaultValue={defaultValue}
       orientation={direction}
       onValueChange={(nextValue, eventDetails) => {
-        if (disabled || readOnly) {
+        if (isDisabled || isReadOnly) {
           eventDetails.cancel()
           return
         }
         onValueChange?.(nextValue)
       }}
       onValueCommitted={(nextValue) => {
-        if (disabled || readOnly) {
+        if (isDisabled || isReadOnly) {
           return
         }
         onValueCommitted?.(nextValue)
@@ -178,18 +182,18 @@ export function Slider({
       min={min}
       max={max}
       step={step}
-      disabled={disabled}
+      disabled={isDisabled}
       name={name}
-      aria-readonly={readOnly || undefined}
+      aria-readonly={isReadOnly || undefined}
       data-direction={direction}
-      data-readonly={readOnly ? '' : undefined}
+      data-readonly={isReadOnly ? '' : undefined}
       className={cn(styles.root, classNames?.root, className)}
     >
       <BaseSlider.Control
         className={cn(styles.control, classNames?.control)}
-        data-readonly={readOnly ? '' : undefined}
+        data-readonly={isReadOnly ? '' : undefined}
         onPointerDown={(event) => {
-          if (!disabled && !readOnly && event.button <= 0) {
+          if (!isDisabled && !isReadOnly && event.button <= 0) {
             onStart?.()
           }
         }}

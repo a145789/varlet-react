@@ -3,6 +3,7 @@ import { useId } from 'react'
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
+import { useFormContext } from '../form/form-context'
 import { useRadioGroupStyleContext } from './radio-group'
 import { getRadioStyles } from './radio.styles'
 import type { RadioColor, RadioSize } from './radio.styles'
@@ -104,10 +105,11 @@ export function Radio({
 }: RadioProps): ReactNode {
   const generatedId = useId()
   const groupContext = useRadioGroupStyleContext()
+  const formContext = useFormContext()
   const resolvedColor = color ?? groupContext?.color ?? 'primary'
   const resolvedSize = size ?? groupContext?.size ?? 'normal'
-  const isDisabled = disabled || Boolean(groupContext?.disabled)
-  const isReadOnly = readOnly || Boolean(groupContext?.readOnly)
+  const isDisabled = disabled || Boolean(groupContext?.disabled) || Boolean(formContext?.disabled)
+  const isReadOnly = readOnly || Boolean(groupContext?.readOnly) || Boolean(formContext?.readOnly)
   const rippleRef = useRipple({ disabled: isDisabled || isReadOnly })
   const styles = getRadioStyles({ color: resolvedColor, size: resolvedSize })
   const hasLabel = children !== undefined && children !== null && children !== false
@@ -121,8 +123,8 @@ export function Radio({
       render={<button type="button" {...rest} />}
       id={controlId}
       value={value}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={isDisabled}
+      readOnly={isReadOnly}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy ?? labelId}
       className={cn(styles.control, classNames?.control, !hasLabel && className)}

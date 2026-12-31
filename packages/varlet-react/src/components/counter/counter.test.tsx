@@ -280,4 +280,32 @@ describe('Counter', () => {
     fireEvent.blur(input)
     expect(onValueChange).toHaveBeenCalledWith(25)
   })
+
+  it('stops long-press repeat interval cleanly when reaching max boundary', () => {
+    vi.useFakeTimers()
+    try {
+      const onValueChange = vi.fn()
+      render(<Counter defaultValue={1} max={3} onValueChange={onValueChange} />)
+
+      const increment = screen.getByRole('button', { name: 'Increment' })
+      fireEvent.pointerDown(increment, { button: 0 })
+
+      act(() => {
+        vi.advanceTimersByTime(1500)
+      })
+      expect(onValueChange).toHaveBeenLastCalledWith(3)
+      expect(increment).toBeDisabled()
+
+      const callsAtMax = onValueChange.mock.calls.length
+      // Click decrement to move away from max — no zombie interval should push it back up
+      fireEvent.click(screen.getByRole('button', { name: 'Decrement' }))
+      expect(onValueChange).toHaveBeenLastCalledWith(2)
+      act(() => {
+        vi.advanceTimersByTime(500)
+      })
+      expect(onValueChange.mock.calls.length).toBe(callsAtMax + 1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

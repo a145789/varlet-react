@@ -197,6 +197,8 @@ export function Signature({
   const activePointerIdRef = useRef<number | null>(null)
   const lastPointRef = useRef<Point | null>(null)
   const strokeColorRef = useRef('')
+  const hasInitializedRef = useRef(false)
+  const lastBgRef = useRef<string | undefined>(undefined)
   const formContext = useFormContext()
 
   const isDisabled = disabled || Boolean(formContext?.disabled)
@@ -215,11 +217,12 @@ export function Signature({
     cssWidth: number,
     cssHeight: number,
   ): void {
-    if (!backgroundColor) {
+    const resolvedBg = resolveCanvasColor(backgroundColor)
+    if (!resolvedBg) {
       return
     }
     ctx.save()
-    ctx.fillStyle = backgroundColor
+    ctx.fillStyle = resolvedBg
     ctx.fillRect(0, 0, cssWidth, cssHeight)
     ctx.restore()
   }
@@ -243,7 +246,7 @@ export function Signature({
 
   function resolveStrokeColor(): string {
     if (strokeColor) {
-      return strokeColor
+      return resolveCanvasColor(strokeColor) || strokeColor
     }
     const canvas = canvasRef.current
     if (canvas && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
@@ -367,11 +370,12 @@ export function Signature({
       cssWidth: number,
       cssHeight: number,
     ): void {
-      if (!backgroundColor) {
+      const resolvedBg = resolveCanvasColor(backgroundColor)
+      if (!resolvedBg) {
         return
       }
       ctx.save()
-      ctx.fillStyle = backgroundColor
+      ctx.fillStyle = resolvedBg
       ctx.fillRect(0, 0, cssWidth, cssHeight)
       ctx.restore()
     }
@@ -393,8 +397,10 @@ export function Signature({
       const dpr = typeof window !== 'undefined' ? Math.max(1, window.devicePixelRatio || 1) : 1
       const nextWidth = Math.round(cssWidth * dpr)
       const nextHeight = Math.round(cssHeight * dpr)
+      const sizeChanged = canvas.width !== nextWidth || canvas.height !== nextHeight
+      const bgChanged = lastBgRef.current !== backgroundColor
 
-      if (canvas.width === nextWidth && canvas.height === nextHeight) {
+      if (hasInitializedRef.current && !sizeChanged && !bgChanged) {
         return
       }
 
@@ -407,14 +413,20 @@ export function Signature({
         snapshotCtx?.drawImage(canvas, 0, 0)
       }
 
-      canvas.width = nextWidth
-      canvas.height = nextHeight
+      if (sizeChanged) {
+        canvas.width = nextWidth
+        canvas.height = nextHeight
+      }
 
       if (typeof canvas.getContext !== 'function') {
+        hasInitializedRef.current = true
+        lastBgRef.current = backgroundColor
         return
       }
       const ctx = canvas.getContext('2d')
       if (!ctx) {
+        hasInitializedRef.current = true
+        lastBgRef.current = backgroundColor
         return
       }
 
@@ -422,13 +434,20 @@ export function Signature({
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       }
 
+      if (!sizeChanged && bgChanged && typeof ctx.clearRect === 'function') {
+        ctx.clearRect(0, 0, cssWidth, cssHeight)
+      }
+
       applyBackground(ctx, cssWidth, cssHeight)
       if (snapshot && typeof ctx.drawImage === 'function') {
         ctx.drawImage(snapshot, 0, 0, cssWidth, cssHeight)
       }
+
+      hasInitializedRef.current = true
+      lastBgRef.current = backgroundColor
     }
 
-    syncSize(false)
+    syncSize(hasInitializedRef.current)
     if (typeof ResizeObserver === 'undefined') {
       return
     }

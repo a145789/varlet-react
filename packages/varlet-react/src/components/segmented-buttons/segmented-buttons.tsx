@@ -170,6 +170,7 @@ export function SegmentedButtons({
 }: SegmentedButtonsProps): ReactNode {
   const formContext = useFormContext()
   const isDisabled = disabled || Boolean(formContext?.disabled)
+  const isReadOnly = Boolean(formContext?.readOnly)
   const fallbackDefault: string | string[] = multiple ? [] : ''
   const [currentValue, setValue] = useControllableState<string | string[]>({
     value,
@@ -180,6 +181,9 @@ export function SegmentedButtons({
   const groupValue = toGroupArray(currentValue)
 
   function handleGroupValueChange(nextValues: string[]): void {
+    if (isDisabled || isReadOnly) {
+      return
+    }
     if (multiple) {
       setValue(nextValues)
       return
@@ -199,6 +203,8 @@ export function SegmentedButtons({
         onValueChange={handleGroupValueChange}
         multiple={multiple}
         disabled={isDisabled}
+        aria-readonly={isReadOnly || undefined}
+        data-readonly={isReadOnly ? '' : undefined}
         orientation={direction}
         loopFocus={loopFocus}
         aria-label={ariaLabel}

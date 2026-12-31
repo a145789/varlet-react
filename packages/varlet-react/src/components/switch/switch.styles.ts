@@ -86,8 +86,6 @@ const switchTv = tv({
       true: {
         track: 'border-transparent bg-danger data-[checked]:bg-danger',
         ripple: 'text-danger',
-        thumb:
-          'border-transparent bg-danger text-on-danger data-[checked]:bg-danger data-[checked]:text-on-danger',
       },
       false: {},
     },
@@ -160,6 +158,24 @@ const switchTv = tv({
       loading: true,
       class: {
         thumb: '[transform:scale(1)]',
+      },
+    },
+
+    // Error state thumb contrast per variant
+    {
+      variant: 'classic',
+      error: true,
+      class: {
+        thumb:
+          'border-transparent bg-danger text-on-danger data-[checked]:bg-danger data-[checked]:text-on-danger',
+      },
+    },
+    {
+      variant: 'md3',
+      error: true,
+      class: {
+        thumb:
+          'border-transparent bg-on-danger text-danger data-[checked]:bg-on-danger data-[checked]:text-danger',
       },
     },
 

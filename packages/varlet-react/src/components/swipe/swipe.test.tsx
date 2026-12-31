@@ -169,4 +169,54 @@ describe('Swipe', () => {
     expect(prevBtn).toHaveClass('opacity-0', 'group-hover/swipe:opacity-100')
     expect(nextBtn).toHaveAttribute('data-navigation', 'hover')
   })
+
+  it('makes custom indicator interactive and does not reset autoplay when onChange identity changes', () => {
+    vi.useFakeTimers()
+    try {
+      const onChange1 = vi.fn()
+      const onChange2 = vi.fn()
+      const { rerender } = render(
+        <Swipe
+          autoplay={1000}
+          onChange={onChange1}
+          indicator={({ to, length }) => (
+            <div>
+              {Array.from({ length }, (_, idx) => (
+                <button key={idx} type="button" onClick={() => to(idx)}>
+                  {`Tab ${idx + 1}`}
+                </button>
+              ))}
+            </div>
+          )}
+        >
+          <SwipeItem>Slide 1</SwipeItem>
+          <SwipeItem>Slide 2</SwipeItem>
+          <SwipeItem>Slide 3</SwipeItem>
+        </Swipe>,
+      )
+
+      const customBtn = screen.getByRole('button', { name: 'Tab 3' })
+      expect(customBtn.closest('.pointer-events-auto')).not.toBeNull()
+      fireEvent.click(customBtn)
+      expect(onChange1).toHaveBeenLastCalledWith(2)
+
+      act(() => {
+        vi.advanceTimersByTime(500)
+      })
+      rerender(
+        <Swipe autoplay={1000} onChange={onChange2}>
+          <SwipeItem>Slide 1</SwipeItem>
+          <SwipeItem>Slide 2</SwipeItem>
+          <SwipeItem>Slide 3</SwipeItem>
+        </Swipe>,
+      )
+      act(() => {
+        vi.advanceTimersByTime(500)
+      })
+      expect(onChange2).toHaveBeenCalledTimes(1)
+      expect(onChange2).toHaveBeenCalledWith(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

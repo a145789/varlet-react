@@ -5,6 +5,7 @@ import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/style'
+import { useFormContext } from '../form/form-context'
 import { getSwitchStyles } from './switch.styles'
 import type { SwitchColor, SwitchSize, SwitchVariant } from './switch.styles'
 
@@ -204,6 +205,7 @@ export function Switch({
   ref,
   ...rest
 }: SwitchProps): ReactNode {
+  const formContext = useFormContext()
   const [isChecked, setIsChecked] = useControllableState<boolean>({
     value: checked,
     defaultValue: defaultChecked,
@@ -217,7 +219,8 @@ export function Switch({
     errorMessage !== false &&
     errorMessage !== ''
   const isLoading = loading || pending
-  const isDisabled = disabled || isLoading
+  const isDisabled = disabled || Boolean(formContext?.disabled) || isLoading
+  const isReadOnly = readOnly || Boolean(formContext?.readOnly)
   const resolvedInactiveColor = inactiveColor ?? closeColor
   const rippleColor = hasError
     ? 'var(--color-danger)'
@@ -225,7 +228,7 @@ export function Switch({
       ? activeColor
       : resolvedInactiveColor
   const rippleRef = useRipple({
-    disabled: isDisabled || readOnly,
+    disabled: isDisabled || isReadOnly,
     color: rippleColor,
   })
 
@@ -267,7 +270,7 @@ export function Switch({
   }
 
   function handleCheckedChange(nextChecked: boolean): void {
-    if (readOnly || isDisabled) {
+    if (isReadOnly || isDisabled) {
       return
     }
     if (!beforeChange) {
@@ -313,7 +316,7 @@ export function Switch({
       checked={isChecked}
       onCheckedChange={handleCheckedChange}
       disabled={isDisabled}
-      readOnly={readOnly}
+      readOnly={isReadOnly}
       required={required}
       name={name}
       value={value}

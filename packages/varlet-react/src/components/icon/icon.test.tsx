@@ -70,4 +70,26 @@ describe('Icon', () => {
     expect(icon).not.toHaveClass('var-icon-shrinking')
     expect(icon).toHaveClass('var-icon-close')
   })
+
+  it('keeps transition property enabled and clears shrinking when toggling back rapidly', () => {
+    vi.useFakeTimers()
+    try {
+      const { container, rerender } = render(<Icon name="check" transition={300} />)
+      const icon = container.querySelector('i')!
+      expect(icon).toHaveClass('transition-[transform,opacity]')
+
+      rerender(<Icon name="close" transition={300} />)
+      act(() => {
+        vi.advanceTimersByTime(10)
+      })
+      expect(icon).toHaveClass('var-icon-shrinking')
+
+      // Toggle back to original name before swapTimer completes
+      rerender(<Icon name="check" transition={300} />)
+      expect(icon).not.toHaveClass('var-icon-shrinking')
+      expect(icon).toHaveClass('var-icon-check')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

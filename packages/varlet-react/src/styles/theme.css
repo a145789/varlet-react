@@ -421,7 +421,7 @@
   --switch-variant-handle-background: var(--color-outline);
   --table-surface-low-background: #1c1b1d;
   --table-plain-row-hover-background: hsla(var(--hsl-text), 0.08);
-  --table-surface-low-row-hover-background: #1c1b1d;
+  --table-surface-low-row-hover-background: var(--color-surface-container-high);
   --table-thead-th-text-color: hsla(var(--hsl-text), 0.6);
   --table-tbody-td-text-color: #fff;
   --time-picker-title-color: var(--color-on-surface-ink);

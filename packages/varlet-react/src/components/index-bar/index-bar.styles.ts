@@ -12,7 +12,7 @@ const indexBarTv = tv({
     ],
     listItem: [
       'flex items-center justify-center min-w-[20px] h-[18px] px-1 rounded-full',
-      'cursor-pointer transition-[background-color,color,transform] duration-150',
+      'cursor-pointer transition-[background-color,color,scale,transform] duration-150',
       'hover:bg-on-surface/8',
     ],
     anchor: 'w-full',

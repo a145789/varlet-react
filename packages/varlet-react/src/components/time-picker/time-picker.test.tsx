@@ -95,4 +95,34 @@ describe('TimePicker', () => {
     rerender(<TimePicker data-testid="time-picker-root" elevation={4} />)
     expect(screen.getByTestId('time-picker-root')).toHaveClass('var-elevation-4')
   })
+
+  it('clamps minutes and seconds into [min, max] when selecting a boundary hour', () => {
+    const onValueChange = vi.fn()
+    const { rerender } = render(
+      <TimePicker
+        format="24hr"
+        useSeconds
+        min="02:28:38"
+        value="07:10:12"
+        onValueChange={onValueChange}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '2' }))
+    expect(onValueChange).toHaveBeenLastCalledWith('02:28:38')
+
+    rerender(
+      <TimePicker
+        format="24hr"
+        useSeconds
+        max="19:40:22"
+        value="12:50:30"
+        onValueChange={onValueChange}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select hour' }))
+    fireEvent.click(screen.getByRole('button', { name: '19' }))
+    expect(onValueChange).toHaveBeenLastCalledWith('19:40:22')
+  })
 })

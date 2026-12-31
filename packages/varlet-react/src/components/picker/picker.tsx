@@ -140,7 +140,11 @@ function getOptionValue(option: PickerColumnOption, fallbackIndex: number): Pick
   return fallbackIndex
 }
 
-function findNearestEnabledIndex(options: readonly PickerColumnOption[], target: number): number {
+function findNearestEnabledIndex(
+  options: readonly PickerColumnOption[],
+  target: number,
+  preferredDirection: -1 | 1 = 1,
+): number {
   if (options.length === 0) {
     return 0
   }
@@ -149,13 +153,13 @@ function findNearestEnabledIndex(options: readonly PickerColumnOption[], target:
     return clamped
   }
   for (let offset = 1; offset < options.length; offset += 1) {
-    const next = clamped + offset
-    if (next < options.length && !options[next]?.disabled) {
-      return next
+    const first = preferredDirection === -1 ? clamped - offset : clamped + offset
+    if (first >= 0 && first < options.length && !options[first]?.disabled) {
+      return first
     }
-    const prev = clamped - offset
-    if (prev >= 0 && !options[prev]?.disabled) {
-      return prev
+    const second = preferredDirection === -1 ? clamped + offset : clamped - offset
+    if (second >= 0 && second < options.length && !options[second]?.disabled) {
+      return second
     }
   }
   return clamped
@@ -263,6 +267,7 @@ function WheelColumn({
   const startYRef = useRef<number>(0)
   const startOffsetRef = useRef<number>(0)
   const movedRef = useRef<boolean>(false)
+  const capturedRef = useRef<boolean>(false)
   const activePointerRef = useRef<number | null>(null)
 
   const halfCount = (visibleOptionCount - 1) / 2
@@ -274,8 +279,8 @@ function WheelColumn({
     startYRef.current = event.clientY
     startOffsetRef.current = 0
     movedRef.current = false
+    capturedRef.current = false
     setIsDragging(true)
-    event.currentTarget.setPointerCapture?.(event.pointerId)
   }
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>): void {
@@ -285,6 +290,10 @@ function WheelColumn({
     const deltaY = event.clientY - startYRef.current
     if (Math.abs(deltaY) > 4) {
       movedRef.current = true
+      if (!capturedRef.current) {
+        capturedRef.current = true
+        event.currentTarget.setPointerCapture?.(event.pointerId)
+      }
     }
     const minOffset = (halfCount - (options.length - 1)) * optionHeight - baseOffset
     const maxOffset = halfCount * optionHeight - baseOffset
@@ -293,11 +302,16 @@ function WheelColumn({
     setDragOffset(clamped)
   }
 
-  function finishDrag(pointerId: number): void {
+  function finishDrag(pointerId: number, currentTarget?: HTMLDivElement): void {
     if (activePointerRef.current !== pointerId) {
       return
     }
+    const wasCaptured = capturedRef.current
     activePointerRef.current = null
+    capturedRef.current = false
+    if (wasCaptured) {
+      currentTarget?.releasePointerCapture?.(pointerId)
+    }
     setIsDragging(false)
     const offset = startOffsetRef.current
     startOffsetRef.current = 0
@@ -305,7 +319,8 @@ function WheelColumn({
 
     if (movedRef.current && options.length > 0) {
       const nextRaw = selectedIndex - offset / optionHeight
-      const nextIdx = findNearestEnabledIndex(options, nextRaw)
+      const direction: -1 | 1 = offset > 0 ? -1 : 1
+      const nextIdx = findNearestEnabledIndex(options, nextRaw, direction)
       if (nextIdx !== selectedIndex) {
         onSelectIndex(nextIdx)
       }
@@ -317,8 +332,8 @@ function WheelColumn({
       return
     }
     event.preventDefault()
-    const direction = event.deltaY > 0 ? 1 : -1
-    const nextIdx = findNearestEnabledIndex(options, selectedIndex + direction)
+    const direction: -1 | 1 = event.deltaY > 0 ? 1 : -1
+    const nextIdx = findNearestEnabledIndex(options, selectedIndex + direction, direction)
     if (nextIdx !== selectedIndex) {
       onSelectIndex(nextIdx)
     }
@@ -330,8 +345,8 @@ function WheelColumn({
       className={styles.column}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
-      onPointerUp={(e) => finishDrag(e.pointerId)}
-      onPointerCancel={(e) => finishDrag(e.pointerId)}
+      onPointerUp={(e) => finishDrag(e.pointerId, e.currentTarget)}
+      onPointerCancel={(e) => finishDrag(e.pointerId, e.currentTarget)}
       onWheel={handleWheel}
     >
       <div

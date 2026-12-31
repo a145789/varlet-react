@@ -3,6 +3,7 @@ import { useId } from 'react'
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
+import { useFormContext } from '../form/form-context'
 import { useCheckboxGroupStyleContext } from './checkbox-group'
 import { getCheckboxStyles } from './checkbox.styles'
 import type { CheckboxColor, CheckboxSize } from './checkbox.styles'
@@ -167,10 +168,12 @@ export function Checkbox({
 }: CheckboxProps): ReactNode {
   const generatedId = useId()
   const groupContext = useCheckboxGroupStyleContext()
+  const formContext = useFormContext()
   const resolvedColor = color ?? groupContext?.color ?? 'primary'
   const resolvedSize = size ?? groupContext?.size ?? 'normal'
-  const isDisabled = disabled || Boolean(groupContext?.disabled)
-  const rippleRef = useRipple({ disabled: isDisabled || readOnly })
+  const isDisabled = disabled || Boolean(groupContext?.disabled) || Boolean(formContext?.disabled)
+  const isReadOnly = readOnly || Boolean(groupContext?.readOnly) || Boolean(formContext?.readOnly)
+  const rippleRef = useRipple({ disabled: isDisabled || isReadOnly })
   const styles = getCheckboxStyles({ color: resolvedColor, size: resolvedSize })
   const hasLabel = children !== undefined && children !== null && children !== false
   const controlId = id ?? generatedId
@@ -188,8 +191,8 @@ export function Checkbox({
       indeterminate={indeterminate}
       value={value}
       name={name}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={isDisabled}
+      readOnly={isReadOnly}
       required={required}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy ?? labelId}
@@ -213,17 +216,19 @@ export function Checkbox({
     <div
       className={cn(styles.root, classNames?.root, className)}
       data-disabled={isDisabled ? '' : undefined}
+      data-readonly={isReadOnly ? '' : undefined}
     >
       {control}
       <label
         id={labelId}
         htmlFor={controlId}
         className={cn(
-          'cursor-pointer data-[disabled]:cursor-not-allowed',
+          'cursor-pointer data-[disabled]:cursor-not-allowed data-[readonly]:cursor-default',
           styles.label,
           classNames?.label,
         )}
         data-disabled={isDisabled ? '' : undefined}
+        data-readonly={isReadOnly ? '' : undefined}
       >
         {children}
       </label>

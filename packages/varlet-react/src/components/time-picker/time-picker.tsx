@@ -252,6 +252,25 @@ export function TimePicker({
     } else {
       next.second = candidate
     }
+    let nextSec = toSeconds(next)
+    if (min) {
+      const minT = parseTime(min)
+      const minSec = toSeconds(minT)
+      if (nextSec < minSec) {
+        next.hour = minT.hour
+        next.minute = minT.minute
+        next.second = minT.second
+        nextSec = minSec
+      }
+    }
+    if (max) {
+      const maxT = parseTime(max)
+      if (nextSec > toSeconds(maxT)) {
+        next.hour = maxT.hour
+        next.minute = maxT.minute
+        next.second = maxT.second
+      }
+    }
     setRawValue(formatTimeValue(next, useSeconds))
     if (advanceMode) {
       if (unitMode === 'hour') {

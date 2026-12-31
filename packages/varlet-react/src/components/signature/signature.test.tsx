@@ -164,4 +164,47 @@ describe('Signature', () => {
 
     vi.restoreAllMocks()
   })
+
+  it('resolves CSS var(...) strokeColor and repaints backgroundColor when prop changes without resizing', () => {
+    const ctx = {
+      lineCap: 'butt',
+      lineJoin: 'miter',
+      lineWidth: 1,
+      strokeStyle: '',
+      fillStyle: '',
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillRect: vi.fn(),
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      stroke: vi.fn(),
+      setTransform: vi.fn(),
+      drawImage: vi.fn(),
+    }
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      ctx as unknown as CanvasRenderingContext2D,
+    )
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      color: 'rgb(103, 80, 164)',
+      getPropertyValue: () => '',
+    } as unknown as CSSStyleDeclaration)
+
+    const { rerender } = render(
+      <Signature strokeColor="var(--color-primary)" backgroundColor="rgb(255, 255, 255)" />,
+    )
+    const canvas = screen.getByRole('img')
+
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 10, clientY: 20, button: 0 })
+    fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 10, clientY: 20 })
+    expect(ctx.strokeStyle).toBe('rgb(103, 80, 164)')
+
+    ctx.fillRect.mockClear()
+    rerender(<Signature strokeColor="var(--color-primary)" backgroundColor="rgb(240, 240, 240)" />)
+    expect(ctx.fillStyle).toBe('rgb(240, 240, 240)')
+    expect(ctx.fillRect).toHaveBeenCalled()
+
+    vi.restoreAllMocks()
+  })
 })

@@ -18,7 +18,7 @@ const collapseTv = tv({
     arrow: [
       'inline-flex shrink-0 items-center justify-center text-on-surface-variant',
       'transition-[rotate,transform] duration-250 ease-standard',
-      'group-data-[open]/trigger:-rotate-180 data-[panel-open]:-rotate-180',
+      'group-data-[panel-open]/trigger:-rotate-180',
     ],
     panel: [
       'h-[var(--accordion-panel-height)] overflow-hidden text-sm text-[var(--collapse-text-color)]',

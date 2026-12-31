@@ -72,12 +72,12 @@ const fieldDecoratorTv = tv({
     size: {
       small: {
         label: 'text-[14px] leading-[20px]',
-        fieldset: '-top-[7.5px] px-[9px] data-[focused]:px-[8px]',
+        fieldset: 'px-[9px] data-[focused]:px-[8px]',
         legend: 'h-[15px] text-[10.5px] leading-[15px]',
       },
       normal: {
         label: 'text-[16px] leading-[24px]',
-        fieldset: '-top-[9px] px-[11px] data-[focused]:px-[10px]',
+        fieldset: 'px-[11px] data-[focused]:px-[10px]',
         legend: 'h-[18px] text-[12px] leading-[18px]',
       },
     },
@@ -100,6 +100,11 @@ const fieldDecoratorTv = tv({
     // Wrapper horizontal padding for outlined & filled (Vue MD3: 16px normal, 12px small)
     { variant: ['outlined', 'filled'], size: 'normal', class: { wrapper: 'px-4' } },
     { variant: ['outlined', 'filled'], size: 'small', class: { wrapper: 'px-3' } },
+
+    // Outlined fieldset top offset only when legend/label is present
+    { variant: 'outlined', size: 'small', hasLabel: true, class: { fieldset: '-top-[7.5px]' } },
+    { variant: 'outlined', size: 'normal', hasLabel: true, class: { fieldset: '-top-[9px]' } },
+    { variant: 'outlined', hasLabel: false, class: { fieldset: 'top-0' } },
 
     // Middle vertical padding
     {

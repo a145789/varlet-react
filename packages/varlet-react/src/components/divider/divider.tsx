@@ -93,18 +93,27 @@ export function Divider({
 
   const insetUnit = inset === true ? DEFAULT_INSET : inset === false ? undefined : toSizeUnit(inset)
 
+  const isNegativeInset = insetUnit !== undefined && insetUnit.startsWith('-')
+  const absInsetUnit = isNegativeInset ? insetUnit.slice(1) : insetUnit
+
   const insetStyle: CSSProperties | undefined =
-    insetUnit !== undefined
+    absInsetUnit !== undefined
       ? orientation === 'horizontal'
-        ? { width: `calc(100% - ${insetUnit})`, marginInlineStart: insetUnit }
-        : { marginBlock: insetUnit }
+        ? isNegativeInset
+          ? {
+              width: `calc(100% - ${absInsetUnit})`,
+              marginInlineStart: 0,
+              marginInlineEnd: absInsetUnit,
+            }
+          : { width: `calc(100% - ${absInsetUnit})`, marginInlineStart: absInsetUnit }
+        : { marginBlock: absInsetUnit }
       : undefined
 
   const marginStyle: CSSProperties | undefined = margin !== undefined ? { margin } : undefined
 
   const mergedStyle: CSSProperties | undefined =
     insetStyle !== undefined || marginStyle !== undefined || style !== undefined
-      ? { ...insetStyle, ...marginStyle, ...(style as CSSProperties | undefined) }
+      ? { ...marginStyle, ...insetStyle, ...(style as CSSProperties | undefined) }
       : undefined
 
   if (withDescription) {

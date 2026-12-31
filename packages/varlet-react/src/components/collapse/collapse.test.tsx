@@ -292,5 +292,7 @@ describe('Collapse', () => {
     expect(screen.getByTestId('c-item')).toHaveAttribute('title', 'Item title')
     expect(screen.getByTestId('c-trigger')).toHaveAttribute('aria-describedby', 'desc')
     expect(screen.getByTestId('c-panel')).toHaveAttribute('role', 'region')
+    const arrowSpan = screen.getByTestId('c-trigger').querySelector('span[aria-hidden="true"]')
+    expect(arrowSpan).toHaveClass('group-data-[panel-open]/trigger:-rotate-180')
   })
 })

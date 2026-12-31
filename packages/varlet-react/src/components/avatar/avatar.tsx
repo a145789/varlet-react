@@ -1,4 +1,4 @@
-import { Children, createContext, useContext, useState } from 'react'
+import { Children, createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, HTMLAttributes, ReactEventHandler, ReactNode, Ref } from 'react'
 import { useInView } from '../../hooks/use-in-view'
 import { cn } from '../../utils/cn'
@@ -159,13 +159,45 @@ export function Avatar({
   const groupContext = useContext(AvatarGroupContext)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const { ref: inViewRef, isInView } = useInView({ once: true })
+  const avatarRef = useRef<HTMLDivElement | null>(null)
+  const textRef = useRef<HTMLSpanElement | null>(null)
 
   const resolvedSize: AvatarSize = size ?? groupContext?.size ?? 'normal'
   const shouldLoadImage = !lazy || isInView
   const showImage = Boolean(src) && failedSrc !== src && shouldLoadImage
   const hasBorder = bordered || borderColor !== undefined
 
+  useLayoutEffect(() => {
+    const avatarEl = avatarRef.current
+    const textEl = textRef.current
+    if (!avatarEl || !textEl) {
+      return
+    }
+
+    const updateScale = (): void => {
+      const avatarWidth = avatarEl.clientWidth || avatarEl.offsetWidth
+      const textWidth = textEl.offsetWidth
+      const nextScale =
+        avatarWidth > 0 && textWidth > 0 && textWidth > avatarWidth ? avatarWidth / textWidth : 1
+      textEl.style.transform = nextScale === 1 ? '' : `scale(${nextScale})`
+    }
+
+    updateScale()
+
+    if (typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    const observer = new ResizeObserver(updateScale)
+    observer.observe(avatarEl)
+    observer.observe(textEl)
+    return () => {
+      observer.disconnect()
+    }
+  }, [showImage, children, fallback, alt, resolvedSize, hasBorder])
+
   function setAvatarRef(node: HTMLDivElement | null): () => void {
+    avatarRef.current = node
     const cleanupInView = lazy ? inViewRef(node) : undefined
     let cleanupUserRef: (() => void) | void
 
@@ -176,6 +208,7 @@ export function Avatar({
     }
 
     return () => {
+      avatarRef.current = null
       cleanupInView?.()
       if (typeof cleanupUserRef === 'function') {
         cleanupUserRef()
@@ -216,15 +249,24 @@ export function Avatar({
 
   const fallbackContent =
     children !== undefined && children !== null ? (
-      <span className="inline-flex items-center justify-center px-1 whitespace-nowrap">
+      <span
+        ref={textRef}
+        className="inline-flex items-center justify-center px-1 whitespace-nowrap"
+      >
         {children}
       </span>
     ) : fallback !== undefined && fallback !== null ? (
-      <span className="inline-flex items-center justify-center px-1 whitespace-nowrap">
+      <span
+        ref={textRef}
+        className="inline-flex items-center justify-center px-1 whitespace-nowrap"
+      >
         {fallback}
       </span>
     ) : alt ? (
-      <span className="inline-flex items-center justify-center px-1 whitespace-nowrap">
+      <span
+        ref={textRef}
+        className="inline-flex items-center justify-center px-1 whitespace-nowrap"
+      >
         {alt.slice(0, 1).toUpperCase()}
       </span>
     ) : (

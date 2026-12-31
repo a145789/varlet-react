@@ -3,6 +3,7 @@ import { createContext, useContext } from 'react'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { cn } from '../../utils/cn'
+import { useFormContext } from '../form/form-context'
 import { Checkbox } from './checkbox'
 import { getCheckboxGroupClasses } from './checkbox.styles'
 import type { CheckboxColor, CheckboxGroupDirection, CheckboxSize } from './checkbox.styles'
@@ -27,6 +28,7 @@ export interface CheckboxGroupContextValue {
   color?: CheckboxColor
   size?: CheckboxSize
   disabled?: boolean
+  readOnly?: boolean
 }
 
 const CheckboxGroupContext = createContext<CheckboxGroupContextValue | null>(null)
@@ -111,6 +113,9 @@ export function CheckboxGroup({
   ref,
   ...rest
 }: CheckboxGroupProps): ReactNode {
+  const formContext = useFormContext()
+  const isDisabled = disabled || Boolean(formContext?.disabled)
+  const isReadOnly = Boolean(formContext?.readOnly)
   const [currentValue, setCurrentValue] = useControllableState<string[]>({
     value,
     defaultValue: defaultValue ?? [],
@@ -118,6 +123,9 @@ export function CheckboxGroup({
   })
 
   function handleValueChange(nextValue: string[]): void {
+    if (isDisabled || isReadOnly) {
+      return
+    }
     if (
       max !== undefined &&
       Number.isFinite(max) &&
@@ -130,14 +138,14 @@ export function CheckboxGroup({
   }
 
   return (
-    <CheckboxGroupContext value={{ color, size, disabled }}>
+    <CheckboxGroupContext value={{ color, size, disabled: isDisabled, readOnly: isReadOnly }}>
       <BaseCheckboxGroup
         {...rest}
         ref={ref}
         value={currentValue}
         onValueChange={handleValueChange}
         allValues={allValues}
-        disabled={disabled}
+        disabled={isDisabled}
         className={cn(getCheckboxGroupClasses(direction), className)}
       >
         {options?.map((option) => (

@@ -29,7 +29,7 @@ const uploaderTv = tv({
       'data-[state=success]:bg-success/90 data-[state=success]:text-on-success',
       'data-[state=error]:bg-danger/90 data-[state=error]:text-on-danger',
     ],
-    progressTrack: 'pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-on-surface/20',
+    progressTrack: 'pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1 bg-on-surface/20',
     progressBar:
       'h-full bg-primary transition-[width] duration-200 ease-standard data-[state=success]:bg-success data-[state=error]:bg-danger',
     trigger: [

@@ -154,4 +154,9 @@ describe('LoadingBar', () => {
     expect(resetBar.style.opacity).toBe('1')
     expect(resetBar.style.transitionDuration).toBe('')
   })
+
+  it('sets opacity to 0 when visible is false even if opacity prop is set', () => {
+    render(<LoadingBar visible={false} opacity={0.8} data-testid="hidden-lb" />)
+    expect(screen.getByTestId('hidden-lb').style.opacity).toBe('0')
+  })
 })

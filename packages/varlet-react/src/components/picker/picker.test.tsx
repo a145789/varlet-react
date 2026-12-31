@@ -175,4 +175,39 @@ describe('Picker', () => {
     expect(screen.getByRole('button', { name: 'Confirm' }).style.color).toBe('#ff0000')
     expect(screen.getByRole('button', { name: 'Cancel' }).style.color).toBe('#00ff00')
   })
+
+  it('skips disabled options when wheel-scrolling upward and avoids capturing on pointerdown', () => {
+    const onValueChange = vi.fn()
+    render(
+      <VarletProvider locale={enUS}>
+        <Picker
+          columns={[[{ text: 'Zero' }, { text: 'One', disabled: true }, { text: 'Two' }]]}
+          defaultValue={['Two']}
+          onValueChange={onValueChange}
+        />
+      </VarletProvider>,
+    )
+
+    const listbox = screen.getByRole('listbox')
+    const captureSpy = vi.fn()
+    Object.defineProperty(listbox, 'setPointerCapture', { configurable: true, value: captureSpy })
+
+    fireEvent.pointerDown(screen.getByRole('option', { name: 'Zero' }), {
+      pointerId: 1,
+      clientY: 20,
+    })
+    expect(captureSpy).not.toHaveBeenCalled()
+    fireEvent.pointerUp(screen.getByRole('option', { name: 'Zero' }), {
+      pointerId: 1,
+      clientY: 20,
+    })
+    fireEvent.click(screen.getByRole('option', { name: 'Zero' }))
+    expect(onValueChange).toHaveBeenLastCalledWith(['Zero'], [0], [{ text: 'Zero' }])
+
+    fireEvent.click(screen.getByRole('option', { name: 'Two' }))
+    expect(onValueChange).toHaveBeenLastCalledWith(['Two'], [2], [{ text: 'Two' }])
+
+    fireEvent.wheel(listbox, { deltaY: -100 })
+    expect(onValueChange).toHaveBeenLastCalledWith(['Zero'], [0], [{ text: 'Zero' }])
+  })
 })

@@ -222,6 +222,77 @@ function isDateAllowed(
   return true
 }
 
+function isMonthAllowed(
+  monthIso: string,
+  type: DatePickerType,
+  min: string | undefined,
+  max: string | undefined,
+  allowedDates: ((date: string) => boolean) | undefined,
+): boolean {
+  const monthMin = min ? min.slice(0, 7) : undefined
+  const monthMax = max ? max.slice(0, 7) : undefined
+  if (monthMin && monthIso < monthMin) {
+    return false
+  }
+  if (monthMax && monthIso > monthMax) {
+    return false
+  }
+  if (!allowedDates) {
+    return true
+  }
+  if (type === 'month') {
+    return allowedDates(monthIso)
+  }
+  if (type === 'date') {
+    const [yearStr, monthStr] = monthIso.split('-')
+    const year = Number(yearStr)
+    const month = Number(monthStr)
+    if (!Number.isFinite(year) || !Number.isFinite(month)) {
+      return true
+    }
+    const totalDays = getDaysInMonth(year, month)
+    for (let day = 1; day <= totalDays; day += 1) {
+      if (isDateAllowed(`${monthIso}-${pad2(day)}`, min, max, allowedDates)) {
+        return true
+      }
+    }
+    return false
+  }
+  return true
+}
+
+function isYearAllowed(
+  yearIso: string,
+  type: DatePickerType,
+  min: string | undefined,
+  max: string | undefined,
+  allowedDates: ((date: string) => boolean) | undefined,
+): boolean {
+  const yearMin = min ? min.slice(0, 4) : undefined
+  const yearMax = max ? max.slice(0, 4) : undefined
+  if (yearMin && yearIso < yearMin) {
+    return false
+  }
+  if (yearMax && yearIso > yearMax) {
+    return false
+  }
+  if (!allowedDates) {
+    return true
+  }
+  if (type === 'year') {
+    return allowedDates(yearIso)
+  }
+  if (type === 'month') {
+    for (const monthKey of MONTH_KEYS) {
+      if (isMonthAllowed(`${yearIso}-${monthKey}`, type, min, max, allowedDates)) {
+        return true
+      }
+    }
+    return false
+  }
+  return true
+}
+
 function ChevronLeftIcon(): ReactNode {
   return (
     <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -630,7 +701,7 @@ export function DatePicker({
             <div className={styles.monthGrid}>
               {MONTH_KEYS.map((monthKey) => {
                 const iso = `${previewYear}-${monthKey}`
-                const disabled = !isDateAllowed(iso, min, max, allowedDates)
+                const disabled = !isMonthAllowed(iso, type, min, max, allowedDates)
                 const selected = isSelected(iso)
                 const inRange = isInRange(iso)
                 const isCurrent = showCurrent && iso === currentMonthIso
@@ -660,7 +731,7 @@ export function DatePicker({
           <div className={styles.yearGrid}>
             {years.map((year) => {
               const iso = String(year)
-              const disabled = !isDateAllowed(iso, min, max, allowedDates)
+              const disabled = !isYearAllowed(iso, type, min, max, allowedDates)
               const selected = isSelected(iso)
               const inRange = isInRange(iso)
               const isCurrent = showCurrent && iso === currentYearIso

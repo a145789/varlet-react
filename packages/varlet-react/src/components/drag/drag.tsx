@@ -138,6 +138,7 @@ export function Drag({
     startX: number
     startY: number
     moved: boolean
+    captured: boolean
     range: DragRange
   }>({
     active: false,
@@ -147,6 +148,7 @@ export function Drag({
     startX: 0,
     startY: 0,
     moved: false,
+    captured: false,
     range: { minX: -Infinity, maxX: Infinity, minY: -Infinity, maxY: Infinity },
   })
 
@@ -194,6 +196,7 @@ export function Drag({
   const reset = (): void => {
     sessionRef.current.active = false
     sessionRef.current.moved = false
+    sessionRef.current.captured = false
     setAnimating(false)
     setPosition({ x: 0, y: 0 })
   }
@@ -205,7 +208,6 @@ export function Drag({
       return
     }
 
-    event.currentTarget.setPointerCapture?.(event.pointerId)
     setAnimating(false)
 
     const range = computeRange(position)
@@ -217,6 +219,7 @@ export function Drag({
       startX: position.x,
       startY: position.y,
       moved: false,
+      captured: false,
       range,
     }
 
@@ -233,6 +236,10 @@ export function Drag({
     const dy = event.clientY - session.startClientY
     if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
       session.moved = true
+      if (!session.captured) {
+        session.captured = true
+        event.currentTarget.setPointerCapture?.(event.pointerId)
+      }
     }
 
     const canX = direction === 'x' || direction === 'xy' || direction === 'both'
@@ -256,8 +263,12 @@ export function Drag({
       return
     }
 
+    const wasCaptured = session.captured
     session.active = false
-    event.currentTarget.releasePointerCapture?.(event.pointerId)
+    session.captured = false
+    if (wasCaptured) {
+      event.currentTarget.releasePointerCapture?.(event.pointerId)
+    }
 
     let finalPos = { ...position }
 

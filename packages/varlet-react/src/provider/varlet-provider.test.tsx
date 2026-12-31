@@ -3,8 +3,12 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { enUS, zhCN } from '../locale'
 import { VarletProvider, useLocale, useTheme, useVarletContext } from './varlet-provider'
 
+const dialogHostRenderSpy = vi.fn()
 vi.mock('../components/dialog/dialog-store', () => ({
-  DialogHost: () => null,
+  DialogHost: () => {
+    dialogHostRenderSpy()
+    return null
+  },
 }))
 
 function Consumer() {
@@ -105,5 +109,19 @@ describe('VarletProvider', () => {
     expect(consumer).toHaveAttribute('data-theme-value', 'light')
     expect(consumer).toHaveAttribute('data-locale', 'zh-CN')
     expect(consumer).toHaveAttribute('data-ripple', 'true')
+  })
+
+  it('mounts singleton imperative hosts only once across nested VarletProviders', () => {
+    dialogHostRenderSpy.mockClear()
+    render(
+      <VarletProvider theme="light">
+        <VarletProvider theme="dark">
+          <Consumer />
+        </VarletProvider>
+      </VarletProvider>,
+    )
+
+    expect(dialogHostRenderSpy).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('consumer')).toHaveAttribute('data-theme-value', 'dark')
   })
 })

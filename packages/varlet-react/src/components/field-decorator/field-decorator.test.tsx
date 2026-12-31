@@ -38,4 +38,43 @@ describe('FieldDecorator', () => {
       'bg-[var(--field-decorator-blur-color)]',
     )
   })
+
+  it('aligns outlined fieldset top edge with wrapper when no label is rendered', () => {
+    const { container, rerender } = render(
+      <FieldDecorator variant="outlined" size="small" focused={false} floating={false}>
+        <input aria-label="Small no label" />
+      </FieldDecorator>,
+    )
+
+    const fieldset = container.querySelector('fieldset')
+    expect(fieldset).toHaveClass('top-0')
+    expect(fieldset).not.toHaveClass('-top-[7.5px]')
+    expect(fieldset).not.toHaveClass('-top-[9px]')
+
+    rerender(
+      <FieldDecorator
+        variant="outlined"
+        size="small"
+        label="Small"
+        focused={false}
+        floating={false}
+      >
+        <input aria-label="Small" />
+      </FieldDecorator>,
+    )
+    expect(container.querySelector('fieldset')).toHaveClass('-top-[7.5px]')
+
+    rerender(
+      <FieldDecorator
+        variant="outlined"
+        size="normal"
+        label="Normal"
+        focused={false}
+        floating={false}
+      >
+        <input aria-label="Normal" />
+      </FieldDecorator>,
+    )
+    expect(container.querySelector('fieldset')).toHaveClass('-top-[9px]')
+  })
 })

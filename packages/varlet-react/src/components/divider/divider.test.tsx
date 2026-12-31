@@ -99,4 +99,21 @@ describe('Divider', () => {
     render(<Divider margin="8px 16px" />)
     expect(screen.getByRole('separator')).toHaveStyle({ margin: '8px 16px' })
   })
+
+  it('right-indents negative inset values and preserves inset when combined with margin', () => {
+    const { rerender } = render(<Divider inset="-36px" />)
+    const separator = screen.getByRole('separator')
+    expect(separator.style.width).toBe('calc(100% - 36px)')
+    expect(separator.style.marginInlineStart).toBe('0')
+    expect(separator.style.marginInlineEnd).toBe('36px')
+
+    rerender(<Divider inset={-24} />)
+    expect(separator.style.width).toBe('calc(100% - 24px)')
+    expect(separator.style.marginInlineStart).toBe('0')
+    expect(separator.style.marginInlineEnd).toBe('24px')
+
+    rerender(<Divider inset={24} margin="8px 0" />)
+    expect(separator.style.marginInlineStart).toBe('24px')
+    expect(separator.style.width).toBe('calc(100% - 24px)')
+  })
 })

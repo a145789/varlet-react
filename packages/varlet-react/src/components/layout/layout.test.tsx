@@ -131,4 +131,17 @@ describe('Layout (Row / Col)', () => {
     fireEvent.mouseEnter(col)
     expect(onColMouseEnter).toHaveBeenCalledTimes(1)
   })
+
+  it('uses valid Tailwind v4 ml-[100%] for offset={24}', () => {
+    const colRef = createRef<HTMLDivElement>()
+    render(
+      <Row>
+        <Col ref={colRef} offset={24} sm={{ offset: 24 }}>
+          Full Offset
+        </Col>
+      </Row>,
+    )
+    expect(colRef.current).toHaveClass('ml-[100%]', 'sm:ml-[100%]')
+    expect(colRef.current).not.toHaveClass('ml-full')
+  })
 })

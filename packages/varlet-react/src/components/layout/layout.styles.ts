@@ -168,7 +168,7 @@ export const COL_OFFSET_BASE: Record<number, string> = {
   21: 'ml-[87.5%]',
   22: 'ml-[91.666667%]',
   23: 'ml-[95.833333%]',
-  24: 'ml-full',
+  24: 'ml-[100%]',
 }
 
 export const COL_SPAN_SM: Record<number, string> = {
@@ -224,7 +224,7 @@ export const COL_OFFSET_SM: Record<number, string> = {
   21: 'sm:ml-[87.5%]',
   22: 'sm:ml-[91.666667%]',
   23: 'sm:ml-[95.833333%]',
-  24: 'sm:ml-full',
+  24: 'sm:ml-[100%]',
 }
 
 export const COL_SPAN_MD: Record<number, string> = {
@@ -280,7 +280,7 @@ export const COL_OFFSET_MD: Record<number, string> = {
   21: 'md:ml-[87.5%]',
   22: 'md:ml-[91.666667%]',
   23: 'md:ml-[95.833333%]',
-  24: 'md:ml-full',
+  24: 'md:ml-[100%]',
 }
 
 export const COL_SPAN_LG: Record<number, string> = {
@@ -336,7 +336,7 @@ export const COL_OFFSET_LG: Record<number, string> = {
   21: 'lg:ml-[87.5%]',
   22: 'lg:ml-[91.666667%]',
   23: 'lg:ml-[95.833333%]',
-  24: 'lg:ml-full',
+  24: 'lg:ml-[100%]',
 }
 
 export const COL_SPAN_XL: Record<number, string> = {
@@ -392,5 +392,5 @@ export const COL_OFFSET_XL: Record<number, string> = {
   21: 'xl:ml-[87.5%]',
   22: 'xl:ml-[91.666667%]',
   23: 'xl:ml-[95.833333%]',
-  24: 'xl:ml-full',
+  24: 'xl:ml-[100%]',
 }

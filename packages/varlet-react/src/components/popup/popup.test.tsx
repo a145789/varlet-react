@@ -131,6 +131,8 @@ describe('Popup', () => {
     expect(dialog).toHaveClass('pt-[env(safe-area-inset-top)]')
     const backdrop = document.querySelector('.bg-scrim') as HTMLElement
     expect(backdrop.style.backgroundColor).toBe('rgb(1, 2, 3)')
+    expect(backdrop.style.zIndex).toBe('1200')
+    expect(dialog.parentElement?.style.zIndex).toBe('1200')
   })
 
   it('omits default surface styles when defaultStyle is false', () => {

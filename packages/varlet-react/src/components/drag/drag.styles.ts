@@ -7,7 +7,7 @@ const dragTv = tv({
   ],
   variants: {
     fixed: {
-      true: 'fixed top-0 left-0 z-[var(--z-overlay)]',
+      true: 'fixed z-[var(--z-overlay)]',
       false: 'relative',
     },
     disabled: {
