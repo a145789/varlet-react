@@ -4,16 +4,12 @@ const indexBarTv = tv({
   slots: {
     root: 'relative w-full',
     list: [
-      'fixed right-2 top-1/2 -translate-y-1/2',
-      'flex flex-col items-center justify-center gap-0.5',
-      'py-1.5 px-1 rounded-full',
-      'select-none touch-none list-none m-0',
-      'text-xs font-medium text-on-surface-variant',
+      'fixed right-0 top-1/2 left-auto bottom-auto transform-[translate(0,-50%)]', // vue: --index-bar-list-right@right --index-bar-list-top@top --index-bar-list-left@left --index-bar-list-bottom@bottom --index-bar-list-transform@transform
+      'list-none p-0 m-0',
     ],
     listItem: [
-      'flex items-center justify-center min-w-5 h-[18px] px-1 rounded-full',
-      'cursor-pointer transition-[background-color,color,scale,transform] duration-150',
-      'hover:bg-on-surface/8',
+      'flex items-center justify-center h-3.5 px-2.5 py-0', // vue: --index-bar-list-item-height --index-bar-list-item-padding
+      'cursor-pointer text-2xs leading-[inherit] text-primary', // vue: --index-bar-list-item-font-size --index-bar-list-item-color@color
     ],
     anchor: 'w-full',
     anchorHeader: [
@@ -34,7 +30,7 @@ const indexBarTv = tv({
     },
     active: {
       true: {
-        listItem: 'bg-primary text-on-primary scale-105',
+        listItem: 'text-danger', // vue: --index-bar-list-item-active-color@color
         anchorHeader: 'text-primary bg-surface-container',
       },
       false: {},

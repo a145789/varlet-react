@@ -24,10 +24,40 @@ describe('IndexBar', () => {
     const rail = screen.getByLabelText('Index bar')
     const items = rail.querySelectorAll('[data-index-item]')
     expect(items).toHaveLength(3)
+    expect(rail).toHaveClass(
+      'fixed',
+      'right-0',
+      'top-1/2',
+      'left-auto',
+      'bottom-auto',
+      'transform-[translate(0,-50%)]',
+      'list-none',
+      'p-0',
+      'm-0',
+    )
     expect(items[0]).toHaveTextContent('A')
     expect(items[1]).toHaveTextContent('B')
     expect(items[2]).toHaveTextContent('C')
     expect(items[0]).toHaveAttribute('data-active', '')
+    expect(items[0]).toHaveClass(
+      'h-3.5',
+      'px-2.5',
+      'py-0',
+      'text-2xs',
+      'leading-[inherit]',
+      'cursor-pointer',
+      'text-danger',
+    )
+    expect(items[0]).not.toHaveClass('text-primary')
+    expect(items[1]).toHaveClass(
+      'h-3.5',
+      'px-2.5',
+      'py-0',
+      'text-2xs',
+      'leading-[inherit]',
+      'cursor-pointer',
+      'text-primary',
+    )
   })
 
   it('calls onClick and onChange when clicking or scrubbing the index rail', () => {
@@ -72,6 +102,7 @@ describe('IndexBar', () => {
     expect(onClick).toHaveBeenCalledWith('B')
     expect(onChange).toHaveBeenCalledWith('B')
     expect(items[1]).toHaveAttribute('data-active', '')
+    expect(items[1]).toHaveClass('text-danger')
 
     fireEvent.pointerMove(rail, { clientY: 10, pointerId: 1 })
     expect(onChange).toHaveBeenCalledWith('A')
