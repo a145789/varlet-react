@@ -281,6 +281,26 @@ function loadDeviationIds() {
   )
 }
 
+function loadMirroredTokenNames() {
+  const names = new Set()
+  const specsVueRoot = path.join(repoRoot, 'specs/vue')
+  if (!fs.existsSync(specsVueRoot)) {
+    return names
+  }
+  for (const entry of fs.readdirSync(specsVueRoot, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.json')) {
+      continue
+    }
+    const spec = JSON.parse(fs.readFileSync(path.join(specsVueRoot, entry.name), 'utf8'))
+    for (const tokens of [spec.lessRootTokens, spec.md3LightTokens, spec.md3DarkTokens]) {
+      for (const name of Object.keys(tokens ?? {})) {
+        names.add(name)
+      }
+    }
+  }
+  return names
+}
+
 function getTrailingDeviationId(rawLine) {
   const match = rawLine.match(/\/\/\s*deviation:\s*(\S+)\s*$/)
   return match ? match[1] : null
@@ -642,11 +662,13 @@ for (const key of darkVars.keys()) {
 }
 
 // Tier 2 dead-token check: component tokens (not --color-*, --hsl-*, or invariant tokens) must be referenced
+const mirroredTokenNames = loadMirroredTokenNames()
 for (const key of lightVars.keys()) {
   if (key.startsWith('--color-') || key.startsWith('--hsl-') || key === '--color-scheme') {
     continue
   }
-  if (!referencedVars.has(key)) {
+  // Tokens mirrored from Vue specs are public customization API; check-vue-parity warns when unused.
+  if (!referencedVars.has(key) && !mirroredTokenNames.has(key)) {
     addViolation(
       'Rule 6',
       relPath(themeCssPath),

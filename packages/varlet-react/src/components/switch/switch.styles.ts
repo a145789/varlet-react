@@ -21,6 +21,8 @@ const switchTv = tv({
     ripple: [
       'absolute top-1/2 flex shrink-0 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full outline-none',
       'transition-[transform] duration-300 ease-standard will-change-transform',
+      'before:pointer-events-none before:absolute before:inset-0 before:rounded-full before:bg-current before:opacity-0 before:transition-opacity before:duration-150',
+      'hover:before:opacity-[var(--opacity-hover)]',
     ],
     thumb: [
       'pointer-events-none flex shrink-0 items-center justify-center rounded-full outline-none',

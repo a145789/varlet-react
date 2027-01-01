@@ -145,7 +145,7 @@ describe('Collapse', () => {
     expect(screen.getByText('Kept Mounted Body')).toBeInTheDocument()
   })
 
-  it('applies default elevation level 1 and divider', () => {
+  it('applies default elevation level 2 and divider', () => {
     const rootRef = createRef<HTMLDivElement>()
     render(
       <Collapse.Root ref={rootRef}>
@@ -156,7 +156,7 @@ describe('Collapse', () => {
       </Collapse.Root>,
     )
 
-    expect(rootRef.current).toHaveClass('var-elevation-1', 'divide-y', 'rounded-none')
+    expect(rootRef.current).toHaveClass('var-elevation-2', 'divide-y', 'rounded-none')
     expect(rootRef.current).not.toHaveClass('rounded-xl')
     expect(rootRef.current).toHaveClass('text-[var(--collapse-text-color)]')
     const trigger = screen.getByRole('button', { name: 'Title' })

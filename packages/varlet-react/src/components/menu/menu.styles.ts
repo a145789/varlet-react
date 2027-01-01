@@ -6,7 +6,7 @@ const menuTv = tv({
   slots: {
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'min-w-[160px] bg-surface-container py-1 text-on-surface var-elevation-2 outline-none',
+      'min-w-[160px] bg-surface-container py-1 text-on-surface var-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale,transform] duration-200 ease-standard',

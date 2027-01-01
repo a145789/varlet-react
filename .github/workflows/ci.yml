@@ -40,6 +40,9 @@ jobs:
       - name: Check design tokens
         run: vp run check:tokens
 
+      - name: Check Vue parity
+        run: vp run check:parity
+
   commits:
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -119,7 +119,7 @@ export interface MenuSelectProps extends Omit<
    */
   radius?: MenuSelectRadius
   /**
-   * Popup elevation shadow level (`true` maps to level `2`).
+   * Popup elevation shadow level (`true` maps to level `3`).
    * @default true
    */
   elevation?: boolean | number | string
@@ -410,7 +410,7 @@ export function MenuSelect({
   const resolvedCloseOnSelect = closeOnSelect ?? !multiple
   const { side, align } = resolvePlacement(placement)
   const styles = getMenuSelectStyles(scrollable, size, radius)
-  const elevationClass = formatElevation(elevation, 2)
+  const elevationClass = formatElevation(elevation, 3)
 
   function selectOption(optionValue: MenuSelectValue): void {
     onSelect?.(optionValue)

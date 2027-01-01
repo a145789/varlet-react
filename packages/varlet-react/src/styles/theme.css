@@ -160,71 +160,88 @@
   --color-on-danger-container: hsla(var(--hsl-on-danger-container), 1);
 
   /* Tier 2: Component-Scoped Tokens (Vue Varlet MD3 Parity) */
-  --action-sheet-action-item-color: var(--color-on-surface-ink);
+  /* oxfmt-ignore */
+  --action-sheet-action-item-color: #1D1B20;
   --app-bar-color: var(--color-primary);
   --app-bar-text-color: #fff;
   --avatar-text-color: #fff;
   --badge-default-color: #e0e0e0;
-  --badge-default-text-color: var(--color-on-surface-ink);
+  --badge-default-text-color: #1d1b20;
   --bottom-navigation-item-active-background-color: var(--color-info-container);
   --button-default-color: var(--color-surface-container-low);
   --button-default-filled-color: var(--color-surface-container-high);
   --card-surface-low-background: var(--color-surface-container-low);
-  --card-title-color: var(--color-on-surface-ink);
-  --chip-default-text-color: #1d192b;
-  --collapse-text-color: var(--color-on-surface-ink);
+  /* oxfmt-ignore */
+  --card-title-color: #1D1B20;
+  /* oxfmt-ignore */
+  --chip-default-text-color: #1D192B;
+  /* oxfmt-ignore */
+  --collapse-text-color: #1D1B20;
   --counter-font-color: #fff;
   --counter-button-text-color: #fff;
   --data-table-surface-low-background: var(--color-surface-container-low);
-  --data-table-header-cell-text-color: hsla(var(--hsl-text), 0.6);
+  --data-table-header-cell-text-color: rgba(0, 0, 0, 0.6);
   --data-table-body-cell-text-color: #555;
-  --data-table-plain-row-hover-background: hsla(var(--hsl-text), 0.04);
-  --data-table-sort-trigger-color: hsla(var(--hsl-text), 0.42);
+  --data-table-plain-row-hover-background: hsla(var(--hsl-on-surface), 0.04);
+  --data-table-sort-trigger-color: hsla(var(--hsl-on-surface), 0.42);
   --data-table-sort-trigger-hover-background: hsla(var(--hsl-primary), 0.08);
   --data-table-fixed-shadow-color: rgba(0, 0, 0, 0.04);
-  --date-picker-title-color: var(--color-on-surface-ink);
-  --date-picker-main-color: var(--color-on-surface-ink);
-  --day-picker-head-item-color: var(--color-on-surface-ink);
-  --dialog-title-color: var(--color-on-surface-ink);
+  /* oxfmt-ignore */
+  --date-picker-title-color: #1D1B20;
+  /* oxfmt-ignore */
+  --date-picker-main-color: #1D1B20;
+  /* oxfmt-ignore */
+  --day-picker-head-item-color: #1D1B20;
+  /* oxfmt-ignore */
+  --dialog-title-color: #1D1B20;
   --divider-text-color: #888;
-  --field-decorator-text-color: var(--color-on-surface-ink);
-  --field-decorator-blur-color: var(--color-outline);
-  --floating-panel-toolbar-background: var(--color-outline);
-  --link-default-color: var(--color-text);
-  --menu-option-text-color: var(--color-on-surface-ink);
-  --option-text-color: var(--color-on-surface-ink);
-  --overlay-background-color: var(--color-scrim);
+  /* oxfmt-ignore */
+  --field-decorator-text-color: #1D1B20;
+  /* oxfmt-ignore */
+  --field-decorator-blur-color: #79747E;
+  /* oxfmt-ignore */
+  --floating-panel-toolbar-background: #79747E;
+  --link-default-color: #000;
+  /* oxfmt-ignore */
+  --menu-option-text-color: #1D1B20;
+  /* oxfmt-ignore */
+  --option-text-color: #1D1B20;
+  --overlay-background-color: rgba(0, 0, 0, 0.6);
   --pagination-text-color: #555;
   --paper-surface-low-background: var(--color-surface-container-low);
   --picker-title-text-color: #555;
   --picker-option-text-color: #555;
   --progress-label-color: #555;
-  --rail-navigation-item-indicator-hover-background: var(--color-state-hover);
-  --rail-navigation-item-indicator-pressed-background: var(--color-state-pressed);
-  --result-title-color: var(--color-on-surface-ink);
+  --rail-navigation-item-indicator-hover-background: rgba(0, 0, 0, 0.06);
+  --rail-navigation-item-indicator-pressed-background: rgba(0, 0, 0, 0.1);
+  /* oxfmt-ignore */
+  --result-title-color: #1D1B20;
   --result-info-color: var(--color-info);
   --result-success-color: var(--color-success);
   --result-warning-color: var(--color-warning);
   --result-error-color: var(--color-danger);
-  --result-info-border-color: hsla(var(--hsl-info), 0.3);
-  --result-success-border-color: hsla(var(--hsl-success), 0.3);
-  --result-error-border-color: hsla(var(--hsl-danger), 0.3);
-  --result-warning-border-color: hsla(var(--hsl-warning), 0.3);
+  --result-info-border-color: rgba(98, 91, 113, 0.3);
+  --result-success-border-color: rgba(83, 101, 37, 0.3);
+  --result-error-border-color: rgba(179, 38, 30, 0.3);
+  --result-warning-border-color: rgba(125, 82, 96, 0.3);
   --result-question-color: #607d8b;
   --result-question-border-color: rgba(96, 125, 139, 0.3);
   --result-empty-color: #9e9e9e;
   --result-empty-border-color: rgba(158, 158, 158, 0.3);
-  --segmented-buttons-border-color: var(--color-outline);
+  /* oxfmt-ignore */
+  --segmented-buttons-border-color: #79747E;
   --select-chip-background-color: rgb(218, 212, 219);
   --shimmer-text-highlight-color: #fff;
-  --signature-stroke-color: var(--color-on-surface-ink);
-  --skeleton-card-background-color: hsla(var(--hsl-text), 0.12);
-  --skeleton-avatar-background-color: hsla(var(--hsl-text), 0.12);
-  --skeleton-title-background-color: hsla(var(--hsl-text), 0.12);
-  --snackbar-color: var(--color-inverse-on-surface);
-  --step-content-color: hsla(var(--hsl-text), 0.38);
-  --step-content-active-color: var(--color-text);
-  --step-line-background: var(--color-text);
+  /* oxfmt-ignore */
+  --signature-stroke-color: #1D1B20;
+  --skeleton-card-background-color: rgba(0, 0, 0, 0.12);
+  --skeleton-avatar-background-color: rgba(0, 0, 0, 0.12);
+  --skeleton-title-background-color: rgba(0, 0, 0, 0.12);
+  /* oxfmt-ignore */
+  --snackbar-color: #F5EFF7;
+  --step-content-color: rgba(0, 0, 0, 0.38);
+  --step-content-active-color: #000;
+  --step-line-background: #000;
   --switch-classic-track-border: color-mix(in oklab, var(--color-outline-variant) 60%, transparent);
   --switch-classic-handle-border: color-mix(
     in oklab,
@@ -233,23 +250,27 @@
   );
   --switch-track-background: var(--color-surface-container-low);
   --switch-handle-background: var(--color-surface-container-low);
-  --switch-variant-track-border-color: var(--color-outline);
-  --switch-variant-handle-background: var(--color-outline);
+  /* oxfmt-ignore */
+  --switch-variant-track-border-color: #79747E;
+  /* oxfmt-ignore */
+  --switch-variant-handle-background: #79747E;
   --table-surface-low-background: var(--color-surface-container-low);
-  --table-plain-row-hover-background: hsla(var(--hsl-text), 0.04);
+  --table-plain-row-hover-background: hsla(var(--hsl-on-surface), 0.04);
   --table-surface-low-row-hover-background: var(--color-surface-container-highest);
-  --table-thead-th-text-color: hsla(var(--hsl-text), 0.6);
+  --table-thead-th-text-color: rgba(0, 0, 0, 0.6);
   --table-tbody-td-text-color: #555;
-  --time-picker-title-color: var(--color-on-surface-ink);
-  --time-picker-clock-item-text-color: var(--color-on-surface-ink);
+  /* oxfmt-ignore */
+  --time-picker-title-color: #1D1B20;
+  /* oxfmt-ignore */
+  --time-picker-clock-item-text-color: #1D1B20;
   --time-picker-clock-item-disable-color: rgba(0, 0, 0, 0.26);
   --time-picker-clock-item-disable-background: #bdbdbd;
   --tooltip-default-text-color: #fff;
-  --tree-menu-divider-color: hsla(var(--hsl-text), 0.12);
-  --tree-menu-item-hover-background: var(--color-state-hover);
-  --tree-menu-item-pressed-background: var(--color-state-pressed);
+  --tree-menu-divider-color: rgba(0, 0, 0, 0.12);
+  --tree-menu-item-hover-background: rgba(0, 0, 0, 0.06);
+  --tree-menu-item-pressed-background: rgba(0, 0, 0, 0.1);
   --uploader-standard-background: var(--color-surface-container-low);
-  --watermark-content-color: hsla(var(--hsl-text), 0.22);
+  --watermark-content-color: #808080;
 }
 
 /* ==========================================================================
@@ -348,92 +369,111 @@
   --color-on-danger-container: hsla(var(--hsl-on-danger-container), 1);
 
   /* Tier 2: Component-Scoped Tokens (Vue Varlet MD3 Parity) */
-  --action-sheet-action-item-color: var(--color-on-surface-ink);
-  --app-bar-color: #211f26;
+  --action-sheet-action-item-color: var(--color-inverse-surface);
+  /* oxfmt-ignore */
+  --app-bar-color: #211F26;
   --app-bar-text-color: var(--color-inverse-surface);
   --avatar-text-color: #000;
-  --badge-default-color: #3b383e;
+  /* oxfmt-ignore */
+  --badge-default-color: #3B383E;
   --badge-default-text-color: #fff;
-  --bottom-navigation-item-active-background-color: #4a4458;
-  --button-default-color: #3b383e;
-  --button-default-filled-color: #3b383e;
+  /* oxfmt-ignore */
+  --bottom-navigation-item-active-background-color: #4A4458;
+  /* oxfmt-ignore */
+  --button-default-color: #3B383E;
+  /* oxfmt-ignore */
+  --button-default-filled-color: #3B383E;
   --card-surface-low-background: #1c1b1d;
-  --card-title-color: var(--color-on-surface-ink);
+  --card-title-color: var(--color-inverse-surface);
   --chip-default-text-color: var(--color-on-surface-variant);
-  --collapse-text-color: var(--color-on-surface-ink);
-  --counter-font-color: #3b383e;
-  --counter-button-text-color: #3b383e;
+  --collapse-text-color: var(--color-inverse-surface);
+  /* oxfmt-ignore */
+  --counter-font-color: #3B383E;
+  /* oxfmt-ignore */
+  --counter-button-text-color: #3B383E;
   --data-table-surface-low-background: #1c1b1d;
-  --data-table-header-cell-text-color: hsla(var(--hsl-text), 0.6);
+  --data-table-header-cell-text-color: rgba(255, 255, 255, 0.6);
   --data-table-body-cell-text-color: #fff;
-  --data-table-plain-row-hover-background: hsla(var(--hsl-text), 0.08);
-  --data-table-sort-trigger-color: hsla(var(--hsl-text), 0.5);
+  --data-table-plain-row-hover-background: hsla(var(--hsl-on-surface), 0.08);
+  --data-table-sort-trigger-color: hsla(var(--hsl-on-surface), 0.5);
   --data-table-sort-trigger-hover-background: hsla(var(--hsl-primary), 0.12);
   --data-table-fixed-shadow-color: rgba(0, 0, 0, 0.14);
-  --date-picker-title-color: var(--color-on-surface-ink);
-  --date-picker-main-color: var(--color-on-surface-ink);
-  --day-picker-head-item-color: var(--color-on-surface-ink);
-  --dialog-title-color: var(--color-on-surface-ink);
+  --date-picker-title-color: var(--color-inverse-surface);
+  --date-picker-main-color: var(--color-inverse-surface);
+  --day-picker-head-item-color: var(--color-inverse-surface);
+  --dialog-title-color: var(--color-inverse-surface);
   --divider-text-color: #aaa;
-  --field-decorator-text-color: var(--color-on-surface-ink);
+  --field-decorator-text-color: var(--color-inverse-surface);
   --field-decorator-blur-color: var(--color-on-surface-variant);
-  --floating-panel-toolbar-background: var(--color-outline);
-  --link-default-color: var(--color-text);
-  --menu-option-text-color: var(--color-on-surface-ink);
-  --option-text-color: var(--color-on-surface-ink);
-  --overlay-background-color: var(--color-scrim);
+  /* oxfmt-ignore */
+  --floating-panel-toolbar-background: #938F99;
+  --link-default-color: #fff;
+  --menu-option-text-color: var(--color-inverse-surface);
+  --option-text-color: var(--color-inverse-surface);
+  --overlay-background-color: rgba(0, 0, 0, 0.6);
   --pagination-text-color: #fff;
   --paper-surface-low-background: #1c1b1d;
   --picker-title-text-color: #fff;
   --picker-option-text-color: #fff;
   --progress-label-color: #fff;
-  --rail-navigation-item-indicator-hover-background: var(--color-state-hover);
-  --rail-navigation-item-indicator-pressed-background: var(--color-state-pressed);
-  --result-title-color: var(--color-on-surface-ink);
+  --rail-navigation-item-indicator-hover-background: rgba(255, 255, 255, 0.08);
+  --rail-navigation-item-indicator-pressed-background: rgba(255, 255, 255, 0.12);
+  --result-title-color: var(--color-inverse-surface);
   --result-info-color: var(--color-info);
   --result-success-color: var(--color-success);
   --result-warning-color: var(--color-warning);
   --result-error-color: var(--color-danger);
-  --result-info-border-color: hsla(var(--hsl-info), 0.3);
-  --result-success-border-color: hsla(var(--hsl-success), 0.3);
-  --result-error-border-color: hsla(var(--hsl-danger), 0.3);
-  --result-warning-border-color: hsla(var(--hsl-warning), 0.3);
+  --result-info-border-color: rgba(204, 194, 220, 0.3);
+  --result-success-border-color: rgba(186, 207, 131, 0.3);
+  --result-error-border-color: rgba(242, 184, 181, 0.3);
+  --result-warning-border-color: rgba(239, 184, 200, 0.3);
   --result-question-color: #7f8e96;
-  --result-question-border-color: rgba(151, 194, 216, 0.3);
+  /* oxfmt-ignore */
+  --result-question-border-color: rgba(151,194,216,0.3);
   --result-empty-color: #adadad;
-  --result-empty-border-color: rgba(232, 229, 229, 0.3);
-  --segmented-buttons-border-color: var(--color-outline);
+  /* oxfmt-ignore */
+  --result-empty-border-color: rgba(232,229,229,0.3);
+  /* oxfmt-ignore */
+  --segmented-buttons-border-color: #938F99;
   --select-chip-background-color: var(--color-surface-container-highest);
   --shimmer-text-highlight-color: #000;
-  --signature-stroke-color: var(--color-on-surface-ink);
-  --skeleton-card-background-color: hsla(var(--hsl-text), 0.12);
-  --skeleton-avatar-background-color: hsla(var(--hsl-text), 0.12);
-  --skeleton-title-background-color: hsla(var(--hsl-text), 0.12);
-  --snackbar-color: var(--color-inverse-on-surface);
-  --step-content-color: hsla(var(--hsl-text), 0.38);
-  --step-content-active-color: var(--color-text);
-  --step-line-background: var(--color-text);
+  --signature-stroke-color: var(--color-inverse-surface);
+  /* oxfmt-ignore */
+  --skeleton-card-background-color: hsla(0,0%,100%,.12);
+  /* oxfmt-ignore */
+  --skeleton-avatar-background-color: hsla(0,0%,100%,.12);
+  /* oxfmt-ignore */
+  --skeleton-title-background-color: hsla(0,0%,100%,.12);
+  /* oxfmt-ignore */
+  --snackbar-color: #322F35;
+  /* oxfmt-ignore */
+  --step-content-color: rgba(255, 255, 255, .38);
+  --step-content-active-color: #fff;
+  --step-line-background: #fff;
   --switch-classic-track-border: transparent;
   --switch-classic-handle-border: transparent;
   --switch-track-background: #727272;
   --switch-handle-background: #727272;
-  --switch-variant-track-border-color: var(--color-outline);
-  --switch-variant-handle-background: var(--color-outline);
+  /* oxfmt-ignore */
+  --switch-variant-track-border-color: #938F99;
+  /* oxfmt-ignore */
+  --switch-variant-handle-background: #938F99;
   --table-surface-low-background: #1c1b1d;
-  --table-plain-row-hover-background: hsla(var(--hsl-text), 0.08);
-  --table-surface-low-row-hover-background: var(--color-surface-container-high);
-  --table-thead-th-text-color: hsla(var(--hsl-text), 0.6);
+  --table-plain-row-hover-background: hsla(var(--hsl-on-surface), 0.08);
+  --table-surface-low-row-hover-background: #1c1b1d;
+  --table-thead-th-text-color: rgba(255, 255, 255, 0.6);
   --table-tbody-td-text-color: #fff;
-  --time-picker-title-color: var(--color-on-surface-ink);
-  --time-picker-clock-item-text-color: var(--color-on-surface-ink);
+  --time-picker-title-color: var(--color-inverse-surface);
+  --time-picker-clock-item-text-color: var(--color-inverse-surface);
   --time-picker-clock-item-disable-color: #888;
   --time-picker-clock-item-disable-background: #ccc;
-  --tooltip-default-text-color: var(--color-inverse-on-surface);
-  --tree-menu-divider-color: hsla(var(--hsl-text), 0.12);
-  --tree-menu-item-hover-background: var(--color-state-hover);
-  --tree-menu-item-pressed-background: var(--color-state-pressed);
+  /* oxfmt-ignore */
+  --tooltip-default-text-color: #322F35;
+  --tree-menu-divider-color: rgba(255, 255, 255, 0.12);
+  --tree-menu-item-hover-background: rgba(255, 255, 255, 0.08);
+  --tree-menu-item-pressed-background: rgba(255, 255, 255, 0.12);
   --uploader-standard-background: var(--color-surface-container-highest);
-  --watermark-content-color: hsla(var(--hsl-text), 0.25);
+  --watermark-content-color: #ffffff;
 }
 
 /* ==========================================================================

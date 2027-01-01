@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vite-plus/test'
 import { AppBar } from './index'
 
 describe('AppBar', () => {
-  it('renders with default primary color, left title, and elevation level 2', () => {
+  it('renders with default primary color, left title, and elevation level 3', () => {
     render(<AppBar title="Home" />)
 
     const header = screen.getByRole('banner')
     expect(header).toHaveClass(
       'bg-[var(--app-bar-color)]',
       'text-[var(--app-bar-text-color)]',
-      'var-elevation-2',
+      'var-elevation-3',
     )
     expect(header).toHaveAttribute('data-title-position', 'left')
     expect(screen.getByText('Home')).toHaveClass('text-left')
@@ -21,7 +21,7 @@ describe('AppBar', () => {
     const { rerender } = render(<AppBar title="Surface" color="surface" elevation={false} />)
     let header = screen.getByRole('banner')
     expect(header).toHaveClass('bg-surface', 'text-on-surface')
-    expect(header).not.toHaveClass('var-elevation-2')
+    expect(header).not.toHaveClass('var-elevation-3')
 
     rerender(<AppBar title="Default" color="default" elevation={4} />)
     header = screen.getByRole('banner')

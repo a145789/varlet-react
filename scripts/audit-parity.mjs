@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { detectReactFeatureFlags, listReactSourceFiles } from './lib/react-parity.mjs'
 import { vueDirAliases } from './lib/vue-dir-aliases.mjs'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
@@ -47,25 +48,6 @@ function getLineNumber(text, index) {
     }
   }
   return line
-}
-
-function listReactSourceFiles(compDir) {
-  const results = []
-  const entries = fs.readdirSync(compDir, { withFileTypes: true })
-  for (const entry of entries) {
-    const full = path.join(compDir, entry.name)
-    if (entry.isDirectory()) {
-      results.push(...listReactSourceFiles(full))
-    } else if (
-      entry.isFile() &&
-      !entry.name.includes('.test.') &&
-      !entry.name.includes('.spec.') &&
-      (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx') || entry.name.endsWith('.css'))
-    ) {
-      results.push(full)
-    }
-  }
-  return results.sort()
 }
 
 function listVueSourceFiles(slug) {
@@ -183,26 +165,24 @@ function loadAnimationTokens() {
 function analyzeReactComponent(slug, animationTokens) {
   const compDir = path.join(reactComponentsRoot, slug)
   const files = listReactSourceFiles(compDir)
+  const featureFlags = detectReactFeatureFlags(files)
 
   const placeholderAnims = []
   const tailwindShadows = []
   const abruptUnmounts = []
 
-  let hasRipple = false
+  let hasRipple = featureFlags.hasRipple
   let hasStartingStyle = false
   let hasEndingStyle = false
   let hasCubicBezier = false
   let hasVarKeyframe = false
-  let hasVarElevation = false
+  let hasVarElevation = featureFlags.hasVarElevation
   let isOverlayOrAnimated = false
 
   for (const filePath of files) {
     const content = fs.readFileSync(filePath, 'utf8')
     const relPath = path.relative(repoRoot, filePath).replace(/\\/g, '/')
 
-    if (/\buseRipple\b|<Ripple\b/.test(content)) {
-      hasRipple = true
-    }
     if (content.includes('data-[starting-style]') || /\bstarting:/.test(content)) {
       hasStartingStyle = true
     }
@@ -223,10 +203,6 @@ function analyzeReactComponent(slug, animationTokens) {
         break
       }
     }
-    if (/\bvar-elevation-\d+\b|\bformatElevation\b/.test(content)) {
-      hasVarElevation = true
-    }
-
     if (
       /data-\[open\]|data-open/.test(content) ||
       /@base-ui\/react\/(dialog|alert-dialog|menu|popover|tooltip|select|combobox|accordion|collapsible|toast)/.test(

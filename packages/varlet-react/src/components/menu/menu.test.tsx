@@ -52,7 +52,7 @@ describe('Menu', () => {
       'bg-surface-container',
       'text-on-surface',
       'rounded-shape-xs',
-      'var-elevation-2',
+      'var-elevation-3',
       'py-1',
       'min-w-[160px]',
       'outline-none',

@@ -88,7 +88,7 @@ export interface AppBarProps extends Omit<
    */
   placeholder?: boolean
   /**
-   * Elevation shadow level. `true` maps to level `2`.
+   * Elevation shadow level. `true` maps to level `3`.
    * @default true
    */
   elevation?: boolean | number
@@ -177,7 +177,7 @@ export function AppBar({
     safeAreaTop,
     border,
   })
-  const elevationClass = formatElevation(elevation, 2)
+  const elevationClass = formatElevation(elevation, 3)
 
   const hasImage = image !== undefined && image !== ''
   const backgroundImage = hasImage

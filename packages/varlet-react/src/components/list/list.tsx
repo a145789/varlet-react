@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useRef } from 'react'
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
+import { useRipple } from '../../hooks/use-ripple'
 import { useLocale } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { getListStyles } from './list.styles'
@@ -201,6 +202,8 @@ export function List({
     },
   }))
 
+  const errorRippleRef = useRipple({ disabled: !error || loading || finished })
+
   const setRootRef = (node: HTMLDivElement | null): (() => void) => {
     rootRef.current = node
     let cleanupUserRef: (() => void) | void
@@ -250,6 +253,7 @@ export function List({
       {!loading && !finished && error && (
         <button
           type="button"
+          ref={errorRippleRef}
           className={styles.errorButton}
           data-list-error=""
           onClick={() => onErrorRetry?.()}
