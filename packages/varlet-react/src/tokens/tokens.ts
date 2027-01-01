@@ -45,6 +45,7 @@ export type VarletGlobalTokenName =
   | '--color-primary'
   | '--color-primary-container'
   | '--color-scrim'
+  | '--color-segmented-buttons-border'
   | '--color-select-chip-background'
   | '--color-state-hover'
   | '--color-state-pressed'
@@ -159,7 +160,6 @@ export type VarletComponentTokenName =
   | '--result-title-color'
   | '--result-warning-border-color'
   | '--result-warning-color'
-  | '--segmented-buttons-border-color'
   | '--shimmer-text-highlight-color'
   | '--signature-stroke-color'
   | '--skeleton-avatar-background-color'
@@ -251,6 +251,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-primary': '#6751a4',
   '--color-primary-container': '#e9dbff',
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
+  '--color-segmented-buttons-border': '#79747e',
   '--color-select-chip-background': '#dad4db',
   '--color-state-hover': 'rgba(0, 0, 0, 0.06)',
   '--color-state-pressed': 'rgba(0, 0, 0, 0.1)',
@@ -317,7 +318,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--result-title-color': '#1D1B20',
   '--result-warning-border-color': 'rgba(125, 82, 96, 0.3)',
   '--result-warning-color': 'var(--color-warning)',
-  '--segmented-buttons-border-color': '#79747E',
   '--shadow-elevation-0':
     '0 0 0 0 var(--shadow-key-umbra-opacity), 0 0 0 0 var(--shadow-key-penumbra-opacity), 0 0 0 0 var(--shadow-key-ambient-opacity)',
   '--shadow-elevation-1':
@@ -470,6 +470,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-primary': '#d1bdff',
   '--color-primary-container': '#5a4393',
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
+  '--color-segmented-buttons-border': '#938f99',
   '--color-select-chip-background': '#37353b',
   '--color-state-hover': 'rgba(255, 255, 255, 0.08)',
   '--color-state-pressed': 'rgba(255, 255, 255, 0.12)',
@@ -536,7 +537,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--result-title-color': 'var(--color-inverse-surface)',
   '--result-warning-border-color': 'rgba(239, 184, 200, 0.3)',
   '--result-warning-color': 'var(--color-warning)',
-  '--segmented-buttons-border-color': '#938F99',
   '--shadow-elevation-0':
     '0 0 0 0 var(--shadow-key-umbra-opacity), 0 0 0 0 var(--shadow-key-penumbra-opacity), 0 0 0 0 var(--shadow-key-ambient-opacity)',
   '--shadow-elevation-1':

@@ -24,6 +24,7 @@
   --color-inverse-on-surface: #f4eef6;
   --color-outline: #c9c4cf;
   --color-outline-variant: #c9c4cf;
+  --color-segmented-buttons-border: #79747e;
   --color-disabled: #e0e0e0;
   --color-text-disabled: #ababab;
   --color-state-hover: rgba(0, 0, 0, 0.06);
@@ -220,6 +221,7 @@
     --color-inverse-on-surface: #333036;
     --color-outline: #49454f;
     --color-outline-variant: #49454f;
+    --color-segmented-buttons-border: #938f99;
     --color-disabled: #404040;
     --color-text-disabled: #757575;
     --color-state-hover: rgba(255, 255, 255, 0.08);
@@ -285,6 +287,7 @@
     --color-inverse-on-surface: #f4eef6;
     --color-outline: #c9c4cf;
     --color-outline-variant: #c9c4cf;
+    --color-segmented-buttons-border: #79747e;
     --color-disabled: #e0e0e0;
     --color-text-disabled: #ababab;
     --color-state-hover: rgba(0, 0, 0, 0.06);
@@ -389,8 +392,6 @@
     --result-question-border-color: rgba(96, 125, 139, 0.3);
     --result-empty-color: #9e9e9e;
     --result-empty-border-color: rgba(158, 158, 158, 0.3);
-    /* oxfmt-ignore */
-    --segmented-buttons-border-color: #79747E;
     --shimmer-text-highlight-color: #fff;
     /* oxfmt-ignore */
     --signature-stroke-color: #1D1B20;
@@ -492,8 +493,6 @@
     --result-empty-color: #adadad;
     /* oxfmt-ignore */
     --result-empty-border-color: rgba(232,229,229,0.3);
-    /* oxfmt-ignore */
-    --segmented-buttons-border-color: #938F99;
     --shimmer-text-highlight-color: #000;
     --signature-stroke-color: var(--color-inverse-surface);
     /* oxfmt-ignore */

@@ -26,11 +26,13 @@ const segmentedGroupTv = tv({
 const segmentedButtonTv = tv({
   slots: {
     button: [
-      'group relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 overflow-hidden border border-[var(--segmented-buttons-border-color)] bg-transparent font-medium text-on-surface outline-none',
+      'group relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 overflow-hidden bg-transparent outline-none',
+      'border border-segmented-buttons-border', // vue: --segmented-buttons-border-width@border-width --segmented-buttons-border-color
+      'text-on-surface-variant', // vue: --segmented-button-text-color
       'transition-[background-color,color,border-color] duration-200 ease-standard',
-      'hover:bg-on-surface/[var(--opacity-hover)]',
-      'focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary',
-      'data-[disabled]:pointer-events-none data-[disabled]:opacity-[var(--opacity-disabled)]',
+      'var-state-layer',
+      'data-[disabled]:cursor-not-allowed data-[disabled]:text-text-disabled', // vue: --segmented-button-disabled-color@color
+      'data-[disabled]:data-[pressed]:bg-info-container', // vue: --segmented-button-disabled-background@background-color
     ],
     checkIcon: [
       'inline-flex h-4 w-0 shrink-0 overflow-hidden opacity-0 scale-0 -mr-1.5',
@@ -43,47 +45,41 @@ const segmentedButtonTv = tv({
   variants: {
     direction: {
       horizontal: {
-        button: 'first:rounded-l-full last:rounded-r-full [&:not(:first-child)]:-ml-px',
+        button: 'first:rounded-full last:rounded-full [&:not(:first-child)]:-ml-px', // vue: --segmented-buttons-border-radius
       },
       vertical: {
-        button: 'first:rounded-t-shape-lg last:rounded-b-shape-lg [&:not(:first-child)]:-mt-px',
+        button: 'first:rounded-t-full last:rounded-b-full [&:not(:first-child)]:-mt-px',
       },
     },
     size: {
       small: {
-        button: 'min-h-8 px-3 py-1 text-xs leading-4',
+        button: 'h-7 px-3 text-xs leading-[inherit]', // vue: --segmented-button-small-height --segmented-button-small-padding --segmented-button-small-font-size
       },
       normal: {
-        button: 'min-h-10 px-4 py-2 text-sm leading-5',
+        button: 'h-9 px-4 text-sm leading-[inherit]', // vue: --segmented-button-normal-height --segmented-button-normal-padding --segmented-button-normal-font-size
       },
       large: {
-        button: 'min-h-12 px-5 py-2.5 text-base leading-6',
+        button: 'h-11 px-5.5 text-base leading-[inherit]', // vue: --segmented-button-large-height --segmented-button-large-padding --segmented-button-large-font-size
       },
     },
     color: {
       default: {
-        button:
-          'data-[pressed]:bg-surface-container-highest data-[pressed]:text-on-surface data-[pressed]:hover:bg-surface-container-highest/90',
+        button: 'data-[pressed]:bg-surface-container-highest data-[pressed]:text-on-surface',
       },
       primary: {
-        button:
-          'data-[pressed]:bg-primary-container data-[pressed]:text-on-primary-container data-[pressed]:hover:bg-primary-container/90',
+        button: 'data-[pressed]:bg-primary-container data-[pressed]:text-on-primary-container',
       },
       info: {
-        button:
-          'data-[pressed]:bg-info-container data-[pressed]:text-on-info-container data-[pressed]:hover:bg-info-container/90',
+        button: 'data-[pressed]:bg-info-container data-[pressed]:text-on-info-container', // vue: --segmented-button-checked-background@background-color --segmented-button-checked-text-color
       },
       success: {
-        button:
-          'data-[pressed]:bg-success-container data-[pressed]:text-on-success-container data-[pressed]:hover:bg-success-container/90',
+        button: 'data-[pressed]:bg-success-container data-[pressed]:text-on-success-container',
       },
       warning: {
-        button:
-          'data-[pressed]:bg-warning-container data-[pressed]:text-on-warning-container data-[pressed]:hover:bg-warning-container/90',
+        button: 'data-[pressed]:bg-warning-container data-[pressed]:text-on-warning-container',
       },
       danger: {
-        button:
-          'data-[pressed]:bg-danger-container data-[pressed]:text-on-danger-container data-[pressed]:hover:bg-danger-container/90',
+        button: 'data-[pressed]:bg-danger-container data-[pressed]:text-on-danger-container',
       },
     },
   },

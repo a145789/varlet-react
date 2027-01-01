@@ -26,5 +26,47 @@
     "kind": "value",
     "key": "--data-table-sort-trigger-color",
     "reason": "Vue uses hsla(var(--hsl-on-surface), 0.42) in light and 0.5 in dark, but neither the Vue source nor specs/vue/_globals.json defines --hsl-on-surface, so the parity checker cannot resolve the expected value. React keeps the equivalent computed colors: rgba(0, 0, 0, 0.42) light and rgba(255, 255, 255, 0.5) dark."
+  },
+  {
+    "id": "segmented-buttons-mini-height",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-button-mini-height",
+    "reason": "React SegmentedButtonsSize only exposes 'small' | 'normal' | 'large' (public prop API); Vue's 20px 'mini' size preset is not ported."
+  },
+  {
+    "id": "segmented-buttons-mini-padding",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-button-mini-padding",
+    "reason": "React SegmentedButtonsSize only exposes 'small' | 'normal' | 'large' (public prop API); Vue's 'mini' 0 8px padding preset is not ported."
+  },
+  {
+    "id": "segmented-buttons-mini-font-size",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-button-mini-font-size",
+    "reason": "React SegmentedButtonsSize only exposes 'small' | 'normal' | 'large' (public prop API); Vue's 10px 'mini' font size preset is not ported."
+  },
+  {
+    "id": "segmented-buttons-error-border-color",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-buttons-error-border-color",
+    "reason": "React SegmentedButtons has no errorMessage/validation error state (no hasError styling); Vue's group error border color is not ported. The semantic color='danger' palette is a separate extension."
+  },
+  {
+    "id": "segmented-buttons-error-color",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-buttons-error-color",
+    "reason": "React SegmentedButtons has no errorMessage/validation error state (no hasError styling); Vue's error text color is not ported. The semantic color='danger' palette is a separate extension."
+  },
+  {
+    "id": "segmented-buttons-error-checked-background",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-buttons-error-checked-background",
+    "reason": "React SegmentedButtons has no errorMessage/validation error state (no hasError styling); Vue's danger/12 checked background for error groups is not ported. The semantic color='danger' palette is a separate extension."
   }
 ]
