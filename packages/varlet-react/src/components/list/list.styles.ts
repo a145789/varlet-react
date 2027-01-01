@@ -4,14 +4,13 @@ const listTv = tv({
   slots: {
     root: 'w-full',
     status: [
-      'flex min-h-[50px] w-full items-center justify-center gap-2.5 px-4 py-3',
-      'text-sm text-on-surface-variant select-none',
+      'flex h-12.5 w-full items-center justify-center gap-2.5 px-4', // vue: --list-loading-height --list-finished-height
+      'text-sm leading-[inherit] text-list-status select-none', // vue: --list-loading-color@color --list-finished-color@color --list-loading-font-size --list-finished-font-size
     ],
     errorButton: [
-      'flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-1.5 px-4 py-3',
-      'text-sm text-on-surface-variant transition-[color,background-color] duration-200 ease-standard',
-      'hover:bg-on-surface/[0.06] hover:text-primary',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40',
+      'flex h-12.5 w-full cursor-pointer items-center justify-center gap-1.5 px-4', // vue: --list-error-height
+      'text-sm leading-[inherit] text-list-status transition-[color,background-color] duration-200 ease-standard', // vue: --list-error-color@color --list-error-font-size
+      'hover:text-primary',
     ],
     spinner: 'h-4 w-4 shrink-0 [animation:var-spin_1.4s_linear_infinite] text-primary',
     detector: 'h-px w-full pointer-events-none',

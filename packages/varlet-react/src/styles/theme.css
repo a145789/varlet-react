@@ -70,6 +70,8 @@
   --color-uploader-surface: #f6f0f9;
   --color-uploader-close-background: rgba(0, 0, 0, 0.3);
   --color-uploader-close-icon: #ffffff;
+  /* List roles (Vue list.less and theme list.ts) */
+  --color-list-status: #888888;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -269,6 +271,7 @@
     --color-uploader-surface: #37353b;
     --color-uploader-close-background: rgba(0, 0, 0, 0.3);
     --color-uploader-close-icon: #ffffff;
+    --color-list-status: #888888;
   }
 
   [data-theme='light'] {
@@ -338,6 +341,7 @@
     --color-uploader-surface: #f6f0f9;
     --color-uploader-close-background: rgba(0, 0, 0, 0.3);
     --color-uploader-close-icon: #ffffff;
+    --color-list-status: #888888;
   }
 }
 
