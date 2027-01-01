@@ -26,6 +26,7 @@ export type VarletGlobalTokenName =
   | '--color-disabled'
   | '--color-field-blur'
   | '--color-field-text'
+  | '--color-floating-panel-toolbar'
   | '--color-form-extra-message'
   | '--color-info'
   | '--color-info-container'
@@ -116,6 +117,7 @@ export type VarletGlobalTokenName =
   | '--color-warning-container'
   | '--ease-material-standard'
   | '--ease-ripple'
+  | '--ease-snappy'
   | '--ease-standard'
   | '--gradient-skeleton-shimmer'
   | '--opacity-disabled'
@@ -175,7 +177,6 @@ export type VarletComponentTokenName =
   | '--counter-button-text-color'
   | '--counter-font-color'
   | '--divider-text-color'
-  | '--floating-panel-toolbar-background'
   | '--overlay-background-color'
   | '--picker-option-text-color'
   | '--picker-title-text-color'
@@ -218,6 +219,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-disabled': '#e0e0e0',
   '--color-field-blur': '#79747e',
   '--color-field-text': '#1d1b20',
+  '--color-floating-panel-toolbar': '#79747e',
   '--color-form-extra-message': '#888888',
   '--color-info': '#625b71',
   '--color-info-container': '#e8ddf8',
@@ -311,8 +313,8 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--divider-text-color': '#888',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
+  '--ease-snappy': 'cubic-bezier(0.18, 0.89, 0.32, 1.28)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
-  '--floating-panel-toolbar-background': '#79747E',
   '--gradient-skeleton-shimmer':
     'linear-gradient(90deg, hsla(0, 0%, 100%, 0), hsla(0, 0%, 100%, 0.3), hsla(0, 0%, 100%, 0))',
   '--opacity-disabled': '0.6',
@@ -429,6 +431,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-disabled': '#404040',
   '--color-field-blur': '#c9c4cf',
   '--color-field-text': '#e7e1ea',
+  '--color-floating-panel-toolbar': '#938f99',
   '--color-form-extra-message': '#888888',
   '--color-info': '#cbc1dc',
   '--color-info-container': '#564f64',
@@ -522,8 +525,8 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--divider-text-color': '#aaa',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
+  '--ease-snappy': 'cubic-bezier(0.18, 0.89, 0.32, 1.28)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
-  '--floating-panel-toolbar-background': '#938F99',
   '--gradient-skeleton-shimmer':
     'linear-gradient(90deg, hsla(0,0%,100%,0), hsla(0,0%,100%,.05), hsla(0,0%,100%,0))',
   '--opacity-disabled': '0.6',

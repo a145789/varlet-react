@@ -22,10 +22,21 @@ describe('FloatingPanel', () => {
     const panel = ref.current as HTMLDivElement
     expect(panel).toHaveAttribute('data-anchor', '100')
     expect(panel).toHaveClass('shadow-elevation-3')
+    expect(panel).toHaveClass(
+      'bg-surface-container-low',
+      'rounded-none',
+      'z-999',
+      'ease-snappy',
+      '[border-top:none]',
+    )
     expect(panel.style.height).toBe('400px')
     expect(panel.style.transform).toBe('translate3d(0, calc(100% - 100px), 0)')
+    expect(panel.firstElementChild).toHaveClass('h-9')
     expect(panel.querySelector('[aria-hidden="true"]')).toHaveClass(
-      'bg-[var(--floating-panel-toolbar-background)]',
+      'w-8',
+      'h-1',
+      'rounded-[10px]',
+      'bg-floating-panel-toolbar',
     )
 
     fireEvent.pointerDown(panel, { pointerId: 1, clientY: 500, button: 0 })

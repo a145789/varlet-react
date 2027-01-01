@@ -241,7 +241,7 @@ export function FloatingPanel({
         transform: `translate3d(0, calc(100% - ${visibleHeight}px), 0)`,
         transition: dragging
           ? 'none'
-          : `transform ${duration}ms cubic-bezier(0.18, 0.89, 0.32, 1.28), background-color 250ms`,
+          : `transform ${duration}ms var(--ease-snappy), background-color 250ms`,
       }}
       className={cn(styles.root, elevationClass, className)}
       onPointerDown={handlePointerDown}

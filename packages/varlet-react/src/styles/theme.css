@@ -141,6 +141,8 @@
   /* Steps roles (Vue themes/md3 step.ts and step.less) */
   --color-step-content: rgba(0, 0, 0, 0.38);
   --color-step-tag: #9e9e9e;
+  /* Floating panel roles (Vue themes/md3 floatingPanel.ts and floatingPanel.less) */
+  --color-floating-panel-toolbar: #79747e;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -255,6 +257,7 @@
   --ease-standard: cubic-bezier(0.25, 0.8, 0.5, 1);
   --ease-ripple: cubic-bezier(0.68, 0.01, 0.62, 0.6);
   --ease-material-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-snappy: cubic-bezier(0.18, 0.89, 0.32, 1.28);
 
   /* Non-namespace system tokens */
   --z-base: 1;
@@ -390,6 +393,7 @@
     --gradient-skeleton-shimmer: linear-gradient(90deg, hsla(0,0%,100%,0), hsla(0,0%,100%,.05), hsla(0,0%,100%,0));
     --color-step-content: rgba(255, 255, 255, 0.38);
     --color-step-tag: #9e9e9e;
+    --color-floating-panel-toolbar: #938f99;
   }
 
   [data-theme='light'] {
@@ -512,6 +516,7 @@
     );
     --color-step-content: rgba(0, 0, 0, 0.38);
     --color-step-tag: #9e9e9e;
+    --color-floating-panel-toolbar: #79747e;
   }
 }
 
@@ -527,8 +532,6 @@
     --counter-font-color: #fff;
     --counter-button-text-color: #fff;
     --divider-text-color: #888;
-    /* oxfmt-ignore */
-    --floating-panel-toolbar-background: #79747E;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
     --picker-title-text-color: #555;
     --picker-option-text-color: #555;
@@ -553,8 +556,6 @@
     /* oxfmt-ignore */
     --counter-button-text-color: #3B383E;
     --divider-text-color: #aaa;
-    /* oxfmt-ignore */
-    --floating-panel-toolbar-background: #938F99;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
     --picker-title-text-color: #fff;
     --picker-option-text-color: #fff;
