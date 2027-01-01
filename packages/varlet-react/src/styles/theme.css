@@ -16,6 +16,11 @@
   --color-select-chip-background: #dad4db;
   --color-option-text: #1d1b20;
   --color-chip-default-text: #1d192b;
+  /* Switch roles (Vue md3 switch theme) */
+  --color-switch-track-background: #f6f0f9;
+  --color-switch-handle-background: #f6f0f9;
+  --color-switch-variant-track-border-color: #79747e;
+  --color-switch-variant-handle-background: #79747e;
   /* Neutral container roles for Vue's default (non-colored) surfaces */
   --color-surface-neutral: #f6f0f9;
   --color-surface-neutral-high: #ece6f0;
@@ -225,6 +230,10 @@
     --color-select-chip-background: #37353b;
     --color-option-text: #e7e1ea;
     --color-chip-default-text: #c9c4cf;
+    --color-switch-track-background: #727272;
+    --color-switch-handle-background: #727272;
+    --color-switch-variant-track-border-color: #938f99;
+    --color-switch-variant-handle-background: #938f99;
     --color-surface-neutral: #3b383e;
     --color-surface-neutral-high: #3b383e;
     --color-surface-neutral-highest: #37353b;
@@ -299,6 +308,10 @@
     --color-select-chip-background: #dad4db;
     --color-option-text: #1d1b20;
     --color-chip-default-text: #1d192b;
+    --color-switch-track-background: #f6f0f9;
+    --color-switch-handle-background: #f6f0f9;
+    --color-switch-variant-track-border-color: #79747e;
+    --color-switch-variant-handle-background: #79747e;
     --color-surface-neutral: #f6f0f9;
     --color-surface-neutral-high: #ece6f0;
     --color-surface-neutral-highest: #ece6f0;
@@ -419,22 +432,6 @@
     --step-content-color: rgba(0, 0, 0, 0.38);
     --step-content-active-color: #000;
     --step-line-background: #000;
-    --switch-classic-track-border: color-mix(
-      in oklab,
-      var(--color-outline-variant) 60%,
-      transparent
-    );
-    --switch-classic-handle-border: color-mix(
-      in oklab,
-      var(--color-outline-variant) 40%,
-      transparent
-    );
-    --switch-track-background: var(--color-surface-container-low);
-    --switch-handle-background: var(--color-surface-container-low);
-    /* oxfmt-ignore */
-    --switch-variant-track-border-color: #79747E;
-    /* oxfmt-ignore */
-    --switch-variant-handle-background: #79747E;
     --table-surface-low-background: var(--color-surface-container-low);
     --table-plain-row-hover-background: rgba(0, 0, 0, 0.04);
     --table-surface-low-row-hover-background: var(--color-surface-container-highest);
@@ -510,14 +507,6 @@
     --step-content-color: rgba(255, 255, 255, .38);
     --step-content-active-color: #fff;
     --step-line-background: #fff;
-    --switch-classic-track-border: transparent;
-    --switch-classic-handle-border: transparent;
-    --switch-track-background: #727272;
-    --switch-handle-background: #727272;
-    /* oxfmt-ignore */
-    --switch-variant-track-border-color: #938F99;
-    /* oxfmt-ignore */
-    --switch-variant-handle-background: #938F99;
     --table-surface-low-background: #1c1b1d;
     --table-plain-row-hover-background: rgba(255, 255, 255, 0.08);
     --table-surface-low-row-hover-background: #1c1b1d;

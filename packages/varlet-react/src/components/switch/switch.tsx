@@ -161,10 +161,10 @@ export interface SwitchProps extends Omit<
   ref?: Ref<HTMLButtonElement>
 }
 
-function SwitchSpinner({ color }: { color?: string }): ReactNode {
+function SwitchSpinner({ color, className }: { color?: string; className?: string }): ReactNode {
   return (
     <svg
-      className="h-[75%] w-[75%] shrink-0 animate-[var-spin_0.75s_linear_infinite]"
+      className={cn('shrink-0 animate-[var-spin_0.75s_linear_infinite]', className)}
       viewBox="0 0 24 24"
       fill="none"
       style={color !== undefined ? { color } : undefined}
@@ -350,7 +350,7 @@ export function Switch({
           style={thumbStyle}
           className={cn(styles.thumb, thumbElevationClass, classNames?.thumb)}
         >
-          {isLoading && <SwitchSpinner color={loadingColor} />}
+          {isLoading && <SwitchSpinner color={loadingColor} className={styles.loading} />}
         </BaseSwitch.Thumb>
       </span>
     </BaseSwitch.Root>

@@ -62,6 +62,10 @@ export type VarletGlobalTokenName =
   | '--color-surface-neutral'
   | '--color-surface-neutral-high'
   | '--color-surface-neutral-highest'
+  | '--color-switch-handle-background'
+  | '--color-switch-track-background'
+  | '--color-switch-variant-handle-background'
+  | '--color-switch-variant-track-border-color'
   | '--color-text'
   | '--color-text-disabled'
   | '--color-time-picker-disable-background'
@@ -171,12 +175,6 @@ export type VarletComponentTokenName =
   | '--step-content-active-color'
   | '--step-content-color'
   | '--step-line-background'
-  | '--switch-classic-handle-border'
-  | '--switch-classic-track-border'
-  | '--switch-handle-background'
-  | '--switch-track-background'
-  | '--switch-variant-handle-background'
-  | '--switch-variant-track-border-color'
   | '--table-plain-row-hover-background'
   | '--table-surface-low-background'
   | '--table-surface-low-row-hover-background'
@@ -264,6 +262,10 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-neutral': '#f6f0f9',
   '--color-surface-neutral-high': '#ece6f0',
   '--color-surface-neutral-highest': '#ece6f0',
+  '--color-switch-handle-background': '#f6f0f9',
+  '--color-switch-track-background': '#f6f0f9',
+  '--color-switch-variant-handle-background': '#79747e',
+  '--color-switch-variant-track-border-color': '#79747e',
   '--color-text': '#000000',
   '--color-text-disabled': '#ababab',
   '--color-time-picker-disable-background': '#bdbdbd',
@@ -379,14 +381,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--step-content-active-color': '#000',
   '--step-content-color': 'rgba(0, 0, 0, 0.38)',
   '--step-line-background': '#000',
-  '--switch-classic-handle-border':
-    'color-mix(in oklab, var(--color-outline-variant) 40%, transparent)',
-  '--switch-classic-track-border':
-    'color-mix(in oklab, var(--color-outline-variant) 60%, transparent)',
-  '--switch-handle-background': 'var(--color-surface-container-low)',
-  '--switch-track-background': 'var(--color-surface-container-low)',
-  '--switch-variant-handle-background': '#79747E',
-  '--switch-variant-track-border-color': '#79747E',
   '--table-plain-row-hover-background': 'rgba(0, 0, 0, 0.04)',
   '--table-surface-low-background': 'var(--color-surface-container-low)',
   '--table-surface-low-row-hover-background': 'var(--color-surface-container-highest)',
@@ -480,6 +474,10 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-neutral': '#3b383e',
   '--color-surface-neutral-high': '#3b383e',
   '--color-surface-neutral-highest': '#37353b',
+  '--color-switch-handle-background': '#727272',
+  '--color-switch-track-background': '#727272',
+  '--color-switch-variant-handle-background': '#938f99',
+  '--color-switch-variant-track-border-color': '#938f99',
   '--color-text': '#ffffff',
   '--color-text-disabled': '#757575',
   '--color-time-picker-disable-background': '#cccccc',
@@ -595,12 +593,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--step-content-active-color': '#fff',
   '--step-content-color': 'rgba(255, 255, 255, .38)',
   '--step-line-background': '#fff',
-  '--switch-classic-handle-border': 'transparent',
-  '--switch-classic-track-border': 'transparent',
-  '--switch-handle-background': '#727272',
-  '--switch-track-background': '#727272',
-  '--switch-variant-handle-background': '#938F99',
-  '--switch-variant-track-border-color': '#938F99',
   '--table-plain-row-hover-background': 'rgba(255, 255, 255, 0.08)',
   '--table-surface-low-background': '#1c1b1d',
   '--table-surface-low-row-hover-background': '#1c1b1d',
