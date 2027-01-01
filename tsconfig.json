@@ -1,4 +1,8 @@
 {
-  "extends": "./tsconfig.base.json",
-  "include": ["vite.config.ts"]
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.node.json" },
+    { "path": "./packages/varlet-react" },
+    { "path": "./apps/docs" }
+  ]
 }

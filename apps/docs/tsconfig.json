@@ -1,13 +1,15 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "declaration": false,
+    "composite": true,
     "isolatedDeclarations": false,
+    "tsBuildInfoFile": "../../.cache/docs.tsbuildinfo",
     "types": ["node"],
     "paths": {
       "@clencat/varlet-react": ["../../packages/varlet-react/src/index.ts"]
     }
   },
   "include": ["demos", "theme", "rspress.config.ts", "env.d.ts"],
-  "exclude": ["doc_build", ".rspress"]
+  "exclude": ["doc_build", ".rspress"],
+  "references": [{ "path": "../../packages/varlet-react" }]
 }

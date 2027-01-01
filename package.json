@@ -6,7 +6,7 @@
     "dev:docs": "vp run @varlet-react/docs#dev",
     "build": "vp run @clencat/varlet-react#build",
     "build:docs": "vp run @varlet-react/docs#build",
-    "typecheck": "tsc --noEmit && vp run -r --if-present typecheck",
+    "typecheck": "tsc -b",
     "test": "vp run @clencat/varlet-react#test",
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",

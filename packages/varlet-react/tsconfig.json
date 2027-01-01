@@ -1,5 +1,13 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "outDir": "../../.cache/types/varlet-react",
+    "rootDir": ".",
+    "tsBuildInfoFile": "../../.cache/varlet-react.tsbuildinfo"
+  },
   "include": ["src", "vite.config.ts"],
   "exclude": ["dist"]
 }
