@@ -320,5 +320,26 @@
     "kind": "token-unported",
     "key": "--checkbox-error-color",
     "reason": "React Checkbox has no errorMessage/validation error state; the semantic danger color is exposed through color='danger' instead, so Vue's error color token is not ported."
+  },
+  {
+    "id": "radio-action-padding",
+    "slug": "radio",
+    "kind": "token-unported",
+    "key": "--radio-action-padding",
+    "reason": "React Radio has no padding box around an inner icon: the 36px action/hover area (24px Vue icon glyph + 2x6px padding) is reproduced by the absolutely centered size-9 ::before/ripple layers around the 18px control, so the 6px action padding is not applied as CSS padding."
+  },
+  {
+    "id": "radio-icon-size",
+    "slug": "radio",
+    "kind": "token-unported",
+    "key": "--radio-icon-size",
+    "reason": "React Radio draws its own 18px ring and inner dot instead of Vue's font-size-scaled 24px icon glyph; React has no iconSize prop, only small/normal/large presets, so the 24px icon-size token is not ported."
+  },
+  {
+    "id": "radio-error-color",
+    "slug": "radio",
+    "kind": "token-unported",
+    "key": "--radio-error-color",
+    "reason": "React Radio has no errorMessage/validation error state; the semantic danger color is exposed through color='danger' instead, so Vue's error color token is not ported."
   }
 ]
