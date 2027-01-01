@@ -92,12 +92,17 @@ jobs:
           if [[ -n "${NPM_TOKEN}" ]]; then
             vp pm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}" --location=global
           fi
+          # The repo .npmrc points at npmmirror for installs, and vp pm publish reads it
+          # instead of npm_config_registry. Forward --registry through to pnpm so the
+          # actual publish always targets npmjs, where the auth token above is configured.
           vp pm publish \
             --filter @clencat/varlet-react \
             --access public \
             --tag "${{ steps.meta.outputs.npm_tag }}" \
             --no-git-checks \
-            --provenance
+            --provenance \
+            -- \
+            --registry=https://registry.npmjs.org
 
       - name: Create GitHub Release
         env:
