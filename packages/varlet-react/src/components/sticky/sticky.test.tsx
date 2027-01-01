@@ -87,6 +87,7 @@ describe('Sticky', () => {
     )
 
     expect(rootRef.current).not.toHaveClass('sticky')
+    expect(rootRef.current).toHaveClass('relative')
     expect(rootRef.current).not.toHaveAttribute('data-sticky-fixed')
   })
 

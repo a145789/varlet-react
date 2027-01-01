@@ -2,7 +2,7 @@ import { tv } from '../../utils/tv'
 
 const stickyTv = tv({
   slots: {
-    root: 'w-full',
+    root: 'w-full relative',
     wrapper: 'w-full',
   },
   variants: {
