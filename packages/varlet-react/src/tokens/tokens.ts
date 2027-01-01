@@ -5,6 +5,14 @@ export type VarletGlobalTokenName =
   | '--color-body'
   | '--color-danger'
   | '--color-danger-container'
+  | '--color-data-table-background'
+  | '--color-data-table-body-text'
+  | '--color-data-table-fixed-shadow'
+  | '--color-data-table-header-text'
+  | '--color-data-table-plain-row-hover'
+  | '--color-data-table-sort-trigger'
+  | '--color-data-table-sort-trigger-hover'
+  | '--color-data-table-surface-low'
   | '--color-disabled'
   | '--color-info'
   | '--color-info-container'
@@ -120,13 +128,6 @@ export type VarletComponentTokenName =
   | '--collapse-text-color'
   | '--counter-button-text-color'
   | '--counter-font-color'
-  | '--data-table-body-cell-text-color'
-  | '--data-table-fixed-shadow-color'
-  | '--data-table-header-cell-text-color'
-  | '--data-table-plain-row-hover-background'
-  | '--data-table-sort-trigger-color'
-  | '--data-table-sort-trigger-hover-background'
-  | '--data-table-surface-low-background'
   | '--date-picker-main-color'
   | '--date-picker-title-color'
   | '--day-picker-head-item-color'
@@ -210,6 +211,14 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-body': '#fef5ff',
   '--color-danger': '#b3261e',
   '--color-danger-container': '#f9dedc',
+  '--color-data-table-background': '#f6f0f9',
+  '--color-data-table-body-text': '#555555',
+  '--color-data-table-fixed-shadow': 'rgba(0, 0, 0, 0.04)',
+  '--color-data-table-header-text': 'rgba(0, 0, 0, 0.6)',
+  '--color-data-table-plain-row-hover': 'rgba(0, 0, 0, 0.04)',
+  '--color-data-table-sort-trigger': 'rgba(0, 0, 0, 0.42)',
+  '--color-data-table-sort-trigger-hover': 'rgba(103, 81, 164, 0.08)',
+  '--color-data-table-surface-low': '#f6f0f9',
   '--color-disabled': '#e0e0e0',
   '--color-info': '#625b71',
   '--color-info-container': '#e8ddf8',
@@ -262,13 +271,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-warning-container': '#ffd6e2',
   '--counter-button-text-color': '#fff',
   '--counter-font-color': '#fff',
-  '--data-table-body-cell-text-color': '#555',
-  '--data-table-fixed-shadow-color': 'rgba(0, 0, 0, 0.04)',
-  '--data-table-header-cell-text-color': 'rgba(0, 0, 0, 0.6)',
-  '--data-table-plain-row-hover-background': 'rgba(0, 0, 0, 0.04)',
-  '--data-table-sort-trigger-color': 'rgba(0, 0, 0, 0.42)',
-  '--data-table-sort-trigger-hover-background': 'rgba(103, 81, 164, 0.08)',
-  '--data-table-surface-low-background': 'var(--color-surface-container-low)',
   '--date-picker-main-color': '#1D1B20',
   '--date-picker-title-color': '#1D1B20',
   '--day-picker-head-item-color': '#1D1B20',
@@ -428,6 +430,14 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-body': '#131217',
   '--color-danger': '#f2b8b5',
   '--color-danger-container': '#9f3b38',
+  '--color-data-table-background': '#37353b',
+  '--color-data-table-body-text': '#ffffff',
+  '--color-data-table-fixed-shadow': 'rgba(0, 0, 0, 0.14)',
+  '--color-data-table-header-text': 'rgba(255, 255, 255, 0.6)',
+  '--color-data-table-plain-row-hover': 'rgba(255, 255, 255, 0.08)',
+  '--color-data-table-sort-trigger': 'rgba(255, 255, 255, 0.5)',
+  '--color-data-table-sort-trigger-hover': 'rgba(209, 189, 255, 0.12)',
+  '--color-data-table-surface-low': '#1c1b1d',
   '--color-disabled': '#404040',
   '--color-info': '#cbc1dc',
   '--color-info-container': '#564f64',
@@ -480,13 +490,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-warning-container': '#6f4954',
   '--counter-button-text-color': '#3B383E',
   '--counter-font-color': '#3B383E',
-  '--data-table-body-cell-text-color': '#fff',
-  '--data-table-fixed-shadow-color': 'rgba(0, 0, 0, 0.14)',
-  '--data-table-header-cell-text-color': 'rgba(255, 255, 255, 0.6)',
-  '--data-table-plain-row-hover-background': 'rgba(255, 255, 255, 0.08)',
-  '--data-table-sort-trigger-color': 'rgba(255, 255, 255, 0.5)',
-  '--data-table-sort-trigger-hover-background': 'rgba(209, 189, 255, 0.12)',
-  '--data-table-surface-low-background': '#1c1b1d',
   '--date-picker-main-color': 'var(--color-inverse-surface)',
   '--date-picker-title-color': 'var(--color-inverse-surface)',
   '--day-picker-head-item-color': 'var(--color-inverse-surface)',

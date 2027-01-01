@@ -33,7 +33,13 @@ import {
   parsePx,
   syncAncestorSelection,
 } from './data-table.helpers'
-import { ALIGN_CLASS, getDataTableStyles, HEADER_JUSTIFY_CLASS } from './data-table.styles'
+import {
+  ALIGN_CLASS,
+  FIXED_SHADOW_LEFT,
+  FIXED_SHADOW_RIGHT,
+  getDataTableStyles,
+  HEADER_JUSTIFY_CLASS,
+} from './data-table.styles'
 import type {
   DataTableAlign,
   DataTableSize,
@@ -656,7 +662,8 @@ function SortIcon({
         <svg
           className={cn(
             'h-2.5 w-2.5 -mb-0.5',
-            order === 'asc' ? 'text-primary' : 'text-[var(--data-table-sort-trigger-color)]',
+            order === 'asc' && 'text-primary', // vue: --data-table-sort-trigger-active-color@color
+            order !== 'asc' && 'text-data-table-sort-trigger', // vue: --data-table-sort-trigger-color@color
           )}
           viewBox="0 0 12 8"
           fill="currentColor"
@@ -666,7 +673,8 @@ function SortIcon({
         <svg
           className={cn(
             'h-2.5 w-2.5 -mt-0.5',
-            order === 'desc' ? 'text-primary' : 'text-[var(--data-table-sort-trigger-color)]',
+            order === 'desc' && 'text-primary', // vue: --data-table-sort-trigger-active-color@color
+            order !== 'desc' && 'text-data-table-sort-trigger', // vue: --data-table-sort-trigger-color@color
           )}
           viewBox="0 0 12 8"
           fill="currentColor"
@@ -1199,15 +1207,15 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
     scrollX !== undefined ? { minWidth: toSizeUnit(scrollX) } : undefined
 
   const stickyHeaderBg = plain
-    ? 'bg-surface'
+    ? 'bg-transparent'
     : surface === 'low'
-      ? 'bg-[var(--data-table-surface-low-background)]'
-      : 'bg-surface-container'
+      ? 'bg-data-table-surface-low' // vue: --data-table-surface-low-background@background-color
+      : 'bg-data-table-background' // vue: --data-table-header-cell-background@background-color
   const stickyBodyBg = plain
-    ? 'bg-surface'
+    ? 'bg-transparent'
     : surface === 'low'
-      ? 'bg-[var(--data-table-surface-low-background)]'
-      : 'bg-surface-container-low'
+      ? 'bg-data-table-surface-low' // vue: --data-table-surface-low-background@background-color
+      : 'bg-data-table-background' // vue: --data-table-background@background-color
   const customPaginationNode =
     !isBuiltInPagination && pagination !== undefined && pagination !== null && pagination !== false
       ? pagination
@@ -1339,10 +1347,8 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
                         isExpand && styles.expandCell,
                         (leftOffset !== undefined || rightOffset !== undefined) &&
                           cn('sticky z-20', stickyHeaderBg),
-                        isLastLeft &&
-                          'shadow-[2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
-                        isFirstRight &&
-                          'shadow-[-2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
+                        isLastLeft && FIXED_SHADOW_RIGHT,
+                        isFirstRight && FIXED_SHADOW_LEFT,
                       )}
                     >
                       {isSelection ? (
@@ -1583,10 +1589,8 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
                               isExpand && styles.expandCell,
                               (leftOffset !== undefined || rightOffset !== undefined) &&
                                 cn('sticky z-10', stickyBodyBg),
-                              isLastLeft &&
-                                'shadow-[2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
-                              isFirstRight &&
-                                'shadow-[-2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
+                              isLastLeft && FIXED_SHADOW_RIGHT,
+                              isFirstRight && FIXED_SHADOW_LEFT,
                               resolvedCellProps?.className,
                               classNames?.cell,
                             )}

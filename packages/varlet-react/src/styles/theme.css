@@ -56,6 +56,15 @@
   --color-media-control-text: #ffffff;
   --color-media-control-muted: rgba(255, 255, 255, 0.5);
   --color-media-indicator-text: #dddddd;
+  /* Data table roles (Vue dataTable.less and theme dataTable.ts) */
+  --color-data-table-background: #f6f0f9;
+  --color-data-table-surface-low: #f6f0f9;
+  --color-data-table-body-text: #555555;
+  --color-data-table-header-text: rgba(0, 0, 0, 0.6);
+  --color-data-table-sort-trigger: rgba(0, 0, 0, 0.42);
+  --color-data-table-sort-trigger-hover: rgba(103, 81, 164, 0.08);
+  --color-data-table-plain-row-hover: rgba(0, 0, 0, 0.04);
+  --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.04);
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -243,6 +252,14 @@
     --color-media-control-text: #ffffff;
     --color-media-control-muted: rgba(255, 255, 255, 0.5);
     --color-media-indicator-text: #dddddd;
+    --color-data-table-background: #37353b;
+    --color-data-table-surface-low: #1c1b1d;
+    --color-data-table-body-text: #ffffff;
+    --color-data-table-header-text: rgba(255, 255, 255, 0.6);
+    --color-data-table-sort-trigger: rgba(255, 255, 255, 0.5);
+    --color-data-table-sort-trigger-hover: rgba(209, 189, 255, 0.12);
+    --color-data-table-plain-row-hover: rgba(255, 255, 255, 0.08);
+    --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.14);
   }
 
   [data-theme='light'] {
@@ -300,6 +317,14 @@
     --color-media-control-text: #ffffff;
     --color-media-control-muted: rgba(255, 255, 255, 0.5);
     --color-media-indicator-text: #dddddd;
+    --color-data-table-background: #f6f0f9;
+    --color-data-table-surface-low: #f6f0f9;
+    --color-data-table-body-text: #555555;
+    --color-data-table-header-text: rgba(0, 0, 0, 0.6);
+    --color-data-table-sort-trigger: rgba(0, 0, 0, 0.42);
+    --color-data-table-sort-trigger-hover: rgba(103, 81, 164, 0.08);
+    --color-data-table-plain-row-hover: rgba(0, 0, 0, 0.04);
+    --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.04);
   }
 }
 
@@ -324,13 +349,6 @@
     --collapse-text-color: #1D1B20;
     --counter-font-color: #fff;
     --counter-button-text-color: #fff;
-    --data-table-surface-low-background: var(--color-surface-container-low);
-    --data-table-header-cell-text-color: rgba(0, 0, 0, 0.6);
-    --data-table-body-cell-text-color: #555;
-    --data-table-plain-row-hover-background: rgba(0, 0, 0, 0.04);
-    --data-table-sort-trigger-color: rgba(0, 0, 0, 0.42);
-    --data-table-sort-trigger-hover-background: rgba(103, 81, 164, 0.08);
-    --data-table-fixed-shadow-color: rgba(0, 0, 0, 0.04);
     /* oxfmt-ignore */
     --date-picker-title-color: #1D1B20;
     /* oxfmt-ignore */
@@ -440,13 +458,6 @@
     --counter-font-color: #3B383E;
     /* oxfmt-ignore */
     --counter-button-text-color: #3B383E;
-    --data-table-surface-low-background: #1c1b1d;
-    --data-table-header-cell-text-color: rgba(255, 255, 255, 0.6);
-    --data-table-body-cell-text-color: #fff;
-    --data-table-plain-row-hover-background: rgba(255, 255, 255, 0.08);
-    --data-table-sort-trigger-color: rgba(255, 255, 255, 0.5);
-    --data-table-sort-trigger-hover-background: rgba(209, 189, 255, 0.12);
-    --data-table-fixed-shadow-color: rgba(0, 0, 0, 0.14);
     --date-picker-title-color: var(--color-inverse-surface);
     --date-picker-main-color: var(--color-inverse-surface);
     --day-picker-head-item-color: var(--color-inverse-surface);
