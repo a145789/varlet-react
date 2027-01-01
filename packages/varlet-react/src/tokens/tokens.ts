@@ -136,7 +136,6 @@ export type VarletComponentTokenName =
   | '--collapse-text-color'
   | '--counter-button-text-color'
   | '--counter-font-color'
-  | '--dialog-title-color'
   | '--divider-text-color'
   | '--field-decorator-blur-color'
   | '--field-decorator-text-color'
@@ -277,7 +276,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-warning-container': '#ffd6e2',
   '--counter-button-text-color': '#fff',
   '--counter-font-color': '#fff',
-  '--dialog-title-color': '#1D1B20',
   '--divider-text-color': '#888',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
@@ -494,7 +492,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-warning-container': '#6f4954',
   '--counter-button-text-color': '#3B383E',
   '--counter-font-color': '#3B383E',
-  '--dialog-title-color': 'var(--color-inverse-surface)',
   '--divider-text-color': '#aaa',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',

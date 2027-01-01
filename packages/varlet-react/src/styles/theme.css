@@ -376,8 +376,6 @@
     --collapse-text-color: #1D1B20;
     --counter-font-color: #fff;
     --counter-button-text-color: #fff;
-    /* oxfmt-ignore */
-    --dialog-title-color: #1D1B20;
     --divider-text-color: #888;
     /* oxfmt-ignore */
     --field-decorator-text-color: #1D1B20;
@@ -469,7 +467,6 @@
     --counter-font-color: #3B383E;
     /* oxfmt-ignore */
     --counter-button-text-color: #3B383E;
-    --dialog-title-color: var(--color-inverse-surface);
     --divider-text-color: #aaa;
     --field-decorator-text-color: var(--color-inverse-surface);
     --field-decorator-blur-color: var(--color-on-surface-variant);
