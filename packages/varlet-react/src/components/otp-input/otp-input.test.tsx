@@ -12,6 +12,7 @@ describe('OtpInput', () => {
     expect(allInputs).toHaveLength(4)
     for (const input of allInputs) {
       expect(input).toHaveAttribute('type', 'password')
+      expect(input).toHaveClass('h-12', 'w-12', 'max-w-12', 'leading-[inherit]')
     }
   })
 
@@ -114,7 +115,7 @@ describe('OtpInput', () => {
   it('supports align start, center, and end classes', () => {
     const { container, rerender } = render(<OtpInput length={4} align="start" />)
     expect(container.firstChild).toHaveAttribute('data-align', 'start')
-    expect(container.querySelector('[role="group"]')).toHaveClass('justify-start')
+    expect(container.querySelector('[role="group"]')).toHaveClass('justify-start', 'gap-2')
 
     rerender(<OtpInput length={4} align="center" />)
     expect(container.firstChild).toHaveAttribute('data-align', 'center')

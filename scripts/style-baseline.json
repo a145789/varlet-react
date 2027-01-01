@@ -44,9 +44,6 @@
   "packages/varlet-react/src/components/link/link.styles.ts": {
     "ring": 3
   },
-  "packages/varlet-react/src/components/otp-input/otp-input.styles.ts": {
-    "ring": 3
-  },
   "packages/varlet-react/src/components/pagination/pagination.styles.ts": {
     "hover-bg-opacity": 2
   },
