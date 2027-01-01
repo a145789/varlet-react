@@ -418,5 +418,19 @@
     "kind": "token-unported",
     "key": "--pull-refresh-icon-size",
     "reason": "React PullRefresh draws inline SVG arrow, spinner, and success icons sized with Tailwind utilities (w-4 h-4, w-[18px] h-[18px]) instead of Vue's font-size-scaled VarIcon glyph, so the 25px icon-size token is not ported."
+  },
+  {
+    "id": "shimmer-text-angle",
+    "slug": "shimmer-text",
+    "kind": "utility",
+    "key": "--shimmer-text-angle",
+    "reason": "Vue applies --shimmer-text-angle (100deg) inside the linear-gradient() of the background-image shorthand, and React keeps the same gradient in the var-shimmer-text utility; the annotation model compares one CSS property at a time and cannot express a gradient angle, so this is registered as a utility deviation."
+  },
+  {
+    "id": "shimmer-text-highlight-color",
+    "slug": "shimmer-text",
+    "kind": "utility",
+    "key": "--shimmer-text-highlight-color",
+    "reason": "Vue uses --shimmer-text-highlight-color (#fff light / #000 dark) as the 50% stop of the shimmer linear-gradient(); React maps that stop to the theme-aware global color --color-shimmer-text-highlight inside the var-shimmer-text background-image, and the annotation model cannot assert a gradient stop color as a single property, so this is registered as a utility deviation."
   }
 ]

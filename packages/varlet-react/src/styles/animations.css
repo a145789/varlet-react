@@ -409,7 +409,7 @@
     linear-gradient(
       var(--shimmer-text-angle, 100deg),
       transparent 35%,
-      var(--shimmer-text-highlight-color, #fff) 50%,
+      var(--shimmer-text-highlight-color, var(--color-shimmer-text-highlight)) 50%,
       transparent 65%
     ),
     linear-gradient(
@@ -426,7 +426,10 @@
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: var-shimmer-text var(--shimmer-text-duration, 1.4s) linear infinite;
+  animation-name: var-shimmer-text;
+  animation-duration: var(--shimmer-text-duration, 1.4s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 
   &[data-disabled] {
     background-image: none;

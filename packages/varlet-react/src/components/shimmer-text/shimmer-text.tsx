@@ -24,7 +24,7 @@ export interface ShimmerTextProps extends Omit<
   color?: ShimmerTextColor | (string & {})
   /**
    * Highlight sheen color swept across the text.
-   * Defaults to the `--shimmer-text-highlight-color` theme token (`#fff` in light mode, `#000` in dark mode).
+   * Defaults to the `--color-shimmer-text-highlight` theme color (`#fff` in light mode, `#000` in dark mode).
    */
   shimmerColor?: string
   /**

@@ -1,7 +1,7 @@
 import { tv } from '../../utils/tv'
 
 const shimmerTextTv = tv({
-  base: 'var-shimmer-text inline-block',
+  base: 'var-shimmer-text inline-block', // vue: --shimmer-text-color@color --shimmer-text-duration@animation-duration
   variants: {
     disabled: {
       true: 'text-[var(--shimmer-base)]',

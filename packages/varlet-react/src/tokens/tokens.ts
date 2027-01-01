@@ -87,6 +87,7 @@ export type VarletGlobalTokenName =
   | '--color-scrim'
   | '--color-segmented-buttons-border'
   | '--color-select-chip-background'
+  | '--color-shimmer-text-highlight'
   | '--color-signature-background'
   | '--color-skeleton-background'
   | '--color-snackbar-text'
@@ -185,7 +186,6 @@ export type VarletGlobalTokenName =
 
 export type VarletComponentTokenName =
   | '--overlay-background-color'
-  | '--shimmer-text-highlight-color'
   | '--watermark-content-color'
 
 export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
@@ -279,6 +279,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
   '--color-segmented-buttons-border': '#79747e',
   '--color-select-chip-background': '#dad4db',
+  '--color-shimmer-text-highlight': '#fff',
   '--color-signature-background': '#f6f0f9',
   '--color-skeleton-background': 'rgba(0, 0, 0, 0.12)',
   '--color-snackbar-text': '#f5eff7',
@@ -395,7 +396,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--shadow-key-ambient-opacity': 'rgb(0 0 0 / 0.12)',
   '--shadow-key-penumbra-opacity': 'rgb(0 0 0 / 0.14)',
   '--shadow-key-umbra-opacity': 'rgb(0 0 0 / 0.2)',
-  '--shimmer-text-highlight-color': '#fff',
   '--text-2xs': '10px',
   '--watermark-content-color': '#808080',
   '--z-base': '1',
@@ -495,6 +495,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
   '--color-segmented-buttons-border': '#938f99',
   '--color-select-chip-background': '#37353b',
+  '--color-shimmer-text-highlight': '#000',
   '--color-signature-background': '#37353b',
   '--color-skeleton-background': 'rgba(255, 255, 255, 0.12)',
   '--color-snackbar-text': '#322f35',
@@ -611,7 +612,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--shadow-key-ambient-opacity': 'rgb(0 0 0 / 0.12)',
   '--shadow-key-penumbra-opacity': 'rgb(0 0 0 / 0.14)',
   '--shadow-key-umbra-opacity': 'rgb(0 0 0 / 0.2)',
-  '--shimmer-text-highlight-color': '#000',
   '--text-2xs': '10px',
   '--watermark-content-color': '#ffffff',
   '--z-base': '1',

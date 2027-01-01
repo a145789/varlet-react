@@ -166,6 +166,8 @@
   --color-signature-background: #f6f0f9;
   /* Divider roles (Vue themes/md3 divider.ts and divider.less) */
   --color-divider-text: #888888;
+  /* Shimmer text roles (Vue themes/md3 shimmerText.ts) */
+  --color-shimmer-text-highlight: #fff;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -432,6 +434,7 @@
     --color-progress-label: #ffffff;
     --color-signature-background: #37353b;
     --color-divider-text: #aaaaaa;
+    --color-shimmer-text-highlight: #000;
   }
 
   [data-theme='light'] {
@@ -571,6 +574,7 @@
     --color-progress-label: #555555;
     --color-signature-background: #f6f0f9;
     --color-divider-text: #888888;
+    --color-shimmer-text-highlight: #fff;
   }
 }
 
@@ -579,7 +583,6 @@
   :root,
   [data-theme='light'] {
     --overlay-background-color: rgba(0, 0, 0, 0.6);
-    --shimmer-text-highlight-color: #fff;
     --watermark-content-color: #808080;
   }
 
@@ -587,9 +590,9 @@
   [data-theme='dark'],
   .dark {
     --overlay-background-color: rgba(0, 0, 0, 0.6);
-    --shimmer-text-highlight-color: #000;
     /* oxfmt-ignore */
     --watermark-content-color: #ffffff;
   }
 }
+
 
