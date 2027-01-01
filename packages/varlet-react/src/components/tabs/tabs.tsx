@@ -1,5 +1,5 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs'
-import { createContext, useContext, useImperativeHandle, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import type {
   ButtonHTMLAttributes,
   CSSProperties,
@@ -13,26 +13,23 @@ import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/elevation'
+import { toSizeUnit } from '../../utils/style'
 import { Sticky } from '../sticky'
 import { getTabsStyles } from './tabs.styles'
 import type {
-  TabsColor,
   TabsDirection,
   TabsIndicatorPosition,
   TabsIndicatorVariant,
   TabsOrientation,
   TabsScrollable,
-  TabsVariant,
 } from './tabs.styles'
 
 export type {
-  TabsColor,
   TabsDirection,
   TabsIndicatorPosition,
   TabsIndicatorVariant,
   TabsOrientation,
   TabsScrollable,
-  TabsVariant,
 }
 export type TabsValue = string | number
 
@@ -58,15 +55,27 @@ interface RegisteredTabEntry {
 
 interface TabsStyleContextValue {
   orientation: TabsOrientation
-  itemDirection?: TabsDirection
-  variant: TabsVariant
-  color: TabsColor
+  itemDirection: TabsDirection
   indicatorPosition: TabsIndicatorPosition
   indicatorVariant: TabsIndicatorVariant
   scrollable: TabsScrollable
   canSwipe: boolean
   animated: boolean
   loop: boolean
+  activeValue: TabsValue | undefined
+  color: string | undefined
+  activeColor: string | undefined
+  inactiveColor: string | undefined
+  disabledColor: string | undefined
+  indicatorColor: string | undefined
+  indicatorSize: number | string | undefined
+  elevationClass: string | undefined
+  fixedBottom: boolean
+  safeArea: boolean
+  sticky: boolean
+  stickyCssMode: boolean
+  stickyZIndex: number | string
+  offsetTop: number | string
   onTabClick?: (value: TabsValue, event: MouseEvent<HTMLElement>) => void
   registerList: (element: HTMLDivElement | null) => void
   registerIndicator: (element: HTMLSpanElement | null) => void
@@ -81,14 +90,27 @@ interface TabsStyleContextValue {
 
 const TabsStyleContext = createContext<TabsStyleContextValue>({
   orientation: 'horizontal',
-  variant: 'primary',
-  color: 'primary',
+  itemDirection: 'horizontal',
   indicatorPosition: 'normal',
   indicatorVariant: 'full',
   scrollable: 'auto',
-  canSwipe: false,
+  canSwipe: true,
   animated: true,
   loop: false,
+  activeValue: undefined,
+  color: undefined,
+  activeColor: undefined,
+  inactiveColor: undefined,
+  disabledColor: undefined,
+  indicatorColor: undefined,
+  indicatorSize: undefined,
+  elevationClass: undefined,
+  fixedBottom: false,
+  safeArea: false,
+  sticky: false,
+  stickyCssMode: false,
+  stickyZIndex: 10,
+  offsetTop: 0,
   registerList: () => {},
   registerIndicator: () => {},
   registerTab: () => () => {},
@@ -121,6 +143,31 @@ function mergeRefs<T>(
   }
 }
 
+function scrollTabToCenter(
+  listEl: HTMLDivElement,
+  activeTab: HTMLElement,
+  orientation: TabsOrientation,
+): void {
+  if (typeof listEl.scrollTo !== 'function') {
+    return
+  }
+
+  if (orientation === 'horizontal') {
+    if (listEl.scrollWidth <= listEl.clientWidth) {
+      return
+    }
+    const left = activeTab.offsetLeft + activeTab.offsetWidth / 2 - listEl.clientWidth / 2
+    listEl.scrollTo({ left, behavior: 'smooth' })
+    return
+  }
+
+  if (listEl.scrollHeight <= listEl.clientHeight) {
+    return
+  }
+  const top = activeTab.offsetTop + activeTab.offsetHeight / 2 - listEl.clientHeight / 2
+  listEl.scrollTo({ top, behavior: 'smooth' })
+}
+
 export interface TabsRootProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'defaultValue' | 'color' | 'onChange' | 'className'
@@ -143,39 +190,53 @@ export interface TabsRootProps extends Omit<
    */
   onTabClick?: (value: TabsValue, event: MouseEvent<HTMLElement>) => void
   /**
-   * Layout orientation of the tab list and indicator (maps to Vue `layoutDirection`).
+   * Layout orientation of the tab strip (`'vertical'` stacks tabs from top to bottom).
    * @default 'horizontal'
    */
   orientation?: TabsOrientation
   /**
-   * Layout direction of icon and label inside each tab item.
-   * When omitted, follows the MD3 `variant` default (`'vertical'` for `'primary'`, `'horizontal'` for `'secondary'`).
+   * Layout direction of the icon and label inside each tab item.
+   * @default 'horizontal'
    */
   itemDirection?: TabsDirection
   /**
-   * Material Design 3 tab bar style variant.
-   * @default 'primary'
+   * Custom CSS background color for the tab strip. Defaults to the theme `body` color.
    */
-  variant?: TabsVariant
+  color?: string
   /**
-   * Semantic accent color for the indicator and active primary tab text.
-   * @default 'primary'
+   * Custom CSS color for the active tab label. Defaults to the theme primary color.
    */
-  color?: TabsColor
+  activeColor?: string
   /**
-   * Placement edge of the active indicator bar relative to the tab list.
-   * `'normal'` places it at bottom (horizontal) or right (vertical); `'reverse'` flips to top or left.
+   * Custom CSS color for inactive tab labels. Defaults to the theme on-surface-variant color.
+   */
+  inactiveColor?: string
+  /**
+   * Custom CSS color for disabled tab labels. Defaults to the theme text-disabled color.
+   */
+  disabledColor?: string
+  /**
+   * Custom CSS background color for the active indicator. Falls back to `activeColor`.
+   */
+  indicatorColor?: string
+  /**
+   * Custom thickness for the active indicator (numbers default to `px`).
+   */
+  indicatorSize?: number | string
+  /**
+   * Placement edge of the active indicator relative to the tab strip.
+   * `'normal'` places it at bottom (horizontal) or left (vertical); `'reverse'` flips to top or right.
    * @default 'normal'
    */
   indicatorPosition?: TabsIndicatorPosition
   /**
-   * Visual width/length mode of the active indicator bar.
+   * Visual width/length mode of the active indicator.
    * Can be overridden per `<Tabs.Indicator short={...} />`.
    * @default 'full'
    */
   indicatorVariant?: TabsIndicatorVariant
   /**
-   * Pins the tab bar using `<Sticky>` when scrolling past it.
+   * Pins the tab strip using `<Sticky>` when scrolling past it.
    * @default false
    */
   sticky?: boolean
@@ -190,12 +251,12 @@ export interface TabsRootProps extends Omit<
    */
   stickyZIndex?: number | string
   /**
-   * Distance from the top edge forwarded to `<Sticky>` when `sticky` is enabled (numbers default to `px`).
+   * Distance from the top edge forwarded to `<Sticky>` when `sticky` is enabled.
    * @default 0
    */
   offsetTop?: number | string
   /**
-   * Fixes the tab container to the bottom edge of the viewport.
+   * Fixes the tab strip to the bottom edge of the viewport.
    * @default false
    */
   fixedBottom?: boolean
@@ -210,13 +271,13 @@ export interface TabsRootProps extends Omit<
    */
   elevation?: boolean | number | string
   /**
-   * Controls tab list scrolling behavior (`'auto'` or `'always'`).
+   * Controls tab strip scrolling behavior (`'auto'` or `'always'`).
    * @default 'auto'
    */
   scrollable?: TabsScrollable
   /**
    * Enables horizontal pointer drag gestures on `<Tabs.Panel>` to switch tabs.
-   * @default false
+   * @default true
    */
   canSwipe?: boolean
   /**
@@ -234,7 +295,7 @@ export interface TabsRootProps extends Omit<
    */
   actionsRef?: Ref<TabsHandle>
   /**
-   * Custom class name merged via `tailwind-merge`.
+   * Custom class name for the root wrapper.
    */
   className?: string
   /**
@@ -259,7 +320,7 @@ export interface TabsListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
    */
   loopFocus?: boolean
   /**
-   * Custom class name merged via `tailwind-merge`.
+   * Custom class name merged with the tab strip styles.
    */
   className?: string
   /**
@@ -267,7 +328,7 @@ export interface TabsListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
    */
   children?: ReactNode
   /**
-   * Native React 19 ref to the rendered list element.
+   * Native React 19 ref to the rendered tab list element.
    */
   ref?: Ref<HTMLDivElement>
 }
@@ -286,11 +347,16 @@ export interface TabsTabProps extends Omit<
    */
   disabled?: boolean
   /**
-   * Optional icon element rendered before/above the label depending on variant or `itemDirection`.
+   * Optional icon element rendered with the label.
    */
   icon?: ReactNode
   /**
-   * Custom class name merged via `tailwind-merge`.
+   * Enables the ripple effect on press.
+   * @default true
+   */
+  ripple?: boolean
+  /**
+   * Custom class name merged onto the tab button.
    */
   className?: string
   /**
@@ -305,12 +371,12 @@ export interface TabsTabProps extends Omit<
 
 export interface TabsIndicatorProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'className'> {
   /**
-   * Renders a compact MD3 pill indicator (`3px` thick, `32px` centered bar).
+   * Renders a compact short indicator (`3px` thick, `32px` centered bar).
    * When omitted, inherits `indicatorVariant === 'short'` from `<Tabs.Root>`.
    */
   short?: boolean
   /**
-   * Custom class name merged via `tailwind-merge`.
+   * Custom class name merged onto the indicator element.
    */
   className?: string
   /**
@@ -345,7 +411,7 @@ export interface TabsPanelProps extends Omit<
    */
   loop?: boolean
   /**
-   * Custom class name merged via `tailwind-merge`.
+   * Custom class name merged onto the panel element.
    */
   className?: string
   /**
@@ -364,9 +430,13 @@ function TabsRoot({
   onValueChange,
   onTabClick,
   orientation = 'horizontal',
-  itemDirection,
-  variant = 'primary',
-  color = 'primary',
+  itemDirection = 'horizontal',
+  color,
+  activeColor,
+  inactiveColor,
+  disabledColor,
+  indicatorColor,
+  indicatorSize,
   indicatorPosition = 'normal',
   indicatorVariant = 'full',
   sticky = false,
@@ -377,7 +447,7 @@ function TabsRoot({
   safeArea = false,
   elevation = false,
   scrollable = 'auto',
-  canSwipe = false,
+  canSwipe = true,
   animated = true,
   loop = false,
   actionsRef,
@@ -391,7 +461,7 @@ function TabsRoot({
   const indicatorRef = useRef<HTMLSpanElement | null>(null)
   const tabRegistryRef = useRef<Map<HTMLButtonElement, RegisteredTabEntry>>(new Map())
 
-  // Lock whether BaseTabs.Root runs controlled on initial render to prevent uncontrolled-to-controlled warnings.
+  // Lock whether Base UI runs controlled on initial render to prevent uncontrolled-to-controlled warnings.
   const [useManagedValue] = useState(() => valueProp !== undefined || defaultValue !== undefined)
   const [managedValue, setManagedValue] = useControllableState<TabsValue | undefined>({
     value: valueProp,
@@ -402,6 +472,8 @@ function TabsRoot({
       }
     },
   })
+  const [observedValue, setObservedValue] = useState<TabsValue | undefined>(undefined)
+  const activeValue = useManagedValue ? managedValue : observedValue
 
   function getOrderedTabs(): RegisteredTabEntry[] {
     const rootEl = rootRef.current
@@ -480,13 +552,16 @@ function TabsRoot({
       const top = activeTab.offsetTop
       const width = activeTab.offsetWidth
       const height = activeTab.offsetHeight
-      const right = Math.max(0, listEl.scrollWidth - left - width)
-      const bottom = Math.max(0, listEl.scrollHeight - top - height)
-
       indicatorEl.style.setProperty('--active-tab-left', `${left}px`)
-      indicatorEl.style.setProperty('--active-tab-right', `${right}px`)
+      indicatorEl.style.setProperty(
+        '--active-tab-right',
+        `${Math.max(0, listEl.scrollWidth - left - width)}px`,
+      )
       indicatorEl.style.setProperty('--active-tab-top', `${top}px`)
-      indicatorEl.style.setProperty('--active-tab-bottom', `${bottom}px`)
+      indicatorEl.style.setProperty(
+        '--active-tab-bottom',
+        `${Math.max(0, listEl.scrollHeight - top - height)}px`,
+      )
       indicatorEl.style.setProperty('--active-tab-width', `${width}px`)
       indicatorEl.style.setProperty('--active-tab-height', `${height}px`)
       if (width > 0 && height > 0) {
@@ -494,15 +569,7 @@ function TabsRoot({
       }
     }
 
-    if (typeof listEl.scrollTo === 'function') {
-      if (orientation === 'horizontal' && listEl.scrollWidth > listEl.clientWidth) {
-        const left = activeTab.offsetLeft + activeTab.offsetWidth / 2 - listEl.clientWidth / 2
-        listEl.scrollTo({ left, behavior: 'smooth' })
-      } else if (orientation === 'vertical' && listEl.scrollHeight > listEl.clientHeight) {
-        const top = activeTab.offsetTop + activeTab.offsetHeight / 2 - listEl.clientHeight / 2
-        listEl.scrollTo({ top, behavior: 'smooth' })
-      }
-    }
+    scrollTabToCenter(listEl, activeTab, orientation)
   }
 
   function resizeSticky(): void {
@@ -516,16 +583,24 @@ function TabsRoot({
     resizeSticky,
   }))
 
-  const resolvedItemDirection = itemDirection ?? (variant === 'primary' ? 'vertical' : 'horizontal')
+  useEffect(() => {
+    const listEl = listRef.current
+    if (!listEl) {
+      return
+    }
+    const activeTab = listEl.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+    if (activeTab) {
+      scrollTabToCenter(listEl, activeTab, orientation)
+    }
+  }, [activeValue, orientation])
+
   const styles = getTabsStyles({
     orientation,
     itemDirection,
-    variant,
-    color,
     indicatorPosition,
+    scrollable,
     fixedBottom,
     safeArea,
-    scrollable,
   })
   const elevationClass = formatElevation(elevation, 4)
 
@@ -536,12 +611,16 @@ function TabsRoot({
     }
   }, ref)
 
-  const handleBaseValueChange = (nextValue: TabsValue): void => {
+  const handleBaseValueChange = (nextValue: TabsValue | null): void => {
+    if (nextValue === null) {
+      return
+    }
     if (useManagedValue) {
       setManagedValue(nextValue)
-    } else {
-      onValueChange?.(nextValue)
+      return
     }
+    setObservedValue(nextValue)
+    onValueChange?.(nextValue)
   }
 
   const rootElement = (
@@ -553,13 +632,13 @@ function TabsRoot({
       onValueChange={handleBaseValueChange}
       orientation={orientation}
       data-tabs-root=""
-      data-item-direction={resolvedItemDirection}
+      data-item-direction={itemDirection}
       data-indicator-position={indicatorPosition}
       data-indicator-variant={indicatorVariant}
       data-scrollable={scrollable}
       data-fixed-bottom={fixedBottom ? '' : undefined}
       data-safe-area={safeArea ? '' : undefined}
-      className={cn(styles.root, elevationClass, className)}
+      className={cn(styles.root, className)}
     >
       {children}
     </BaseTabs.Root>
@@ -570,14 +649,26 @@ function TabsRoot({
       value={{
         orientation,
         itemDirection,
-        variant,
-        color,
         indicatorPosition,
         indicatorVariant,
         scrollable,
         canSwipe,
         animated,
         loop,
+        activeValue,
+        color,
+        activeColor,
+        inactiveColor,
+        disabledColor,
+        indicatorColor,
+        indicatorSize,
+        elevationClass,
+        fixedBottom,
+        safeArea,
+        sticky,
+        stickyCssMode,
+        stickyZIndex,
+        offsetTop,
         onTabClick,
         registerList: (element) => {
           listRef.current = element
@@ -598,13 +689,7 @@ function TabsRoot({
         selectBySwipe,
       }}
     >
-      {sticky ? (
-        <Sticky cssMode={stickyCssMode} zIndex={stickyZIndex} offsetTop={offsetTop}>
-          {rootElement}
-        </Sticky>
-      ) : (
-        rootElement
-      )}
+      {rootElement}
     </TabsStyleContext>
   )
 }
@@ -613,12 +698,20 @@ function TabsList({
   activateOnFocus = false,
   loopFocus = true,
   className,
+  style,
   children,
   ref,
   ...rest
 }: TabsListProps): ReactNode {
   const styleContext = useContext(TabsStyleContext)
-  const styles = getTabsStyles(styleContext)
+  const styles = getTabsStyles({
+    orientation: styleContext.orientation,
+    itemDirection: styleContext.itemDirection,
+    indicatorPosition: styleContext.indicatorPosition,
+    scrollable: styleContext.scrollable,
+    fixedBottom: styleContext.fixedBottom,
+    safeArea: styleContext.safeArea,
+  })
 
   const setListRef = mergeRefs<HTMLDivElement>((node) => {
     styleContext.registerList(node)
@@ -627,17 +720,40 @@ function TabsList({
     }
   }, ref)
 
-  return (
+  const mergedStyle: CSSProperties | undefined =
+    styleContext.color !== undefined || style !== undefined
+      ? {
+          ...(styleContext.color !== undefined ? { background: styleContext.color } : undefined),
+          ...style,
+        }
+      : undefined
+
+  const listElement = (
     <BaseTabs.List
       {...rest}
       ref={setListRef}
       activateOnFocus={activateOnFocus}
       loopFocus={loopFocus}
+      style={mergedStyle}
       data-scrollable={styleContext.scrollable}
-      className={cn(styles.list, className)}
+      className={cn(styles.list, styleContext.elevationClass, className)}
     >
       {children}
     </BaseTabs.List>
+  )
+
+  if (!styleContext.sticky) {
+    return listElement
+  }
+
+  return (
+    <Sticky
+      cssMode={styleContext.stickyCssMode}
+      zIndex={styleContext.stickyZIndex}
+      offsetTop={styleContext.offsetTop}
+    >
+      {listElement}
+    </Sticky>
   )
 }
 
@@ -645,17 +761,31 @@ function TabsTab({
   value,
   disabled = false,
   icon,
+  ripple = true,
   className,
+  style,
   children,
   onClick,
   ref,
   ...rest
 }: TabsTabProps): ReactNode {
   const styleContext = useContext(TabsStyleContext)
-  const styles = getTabsStyles(styleContext)
-  const rippleRef = useRipple({ disabled })
-  const resolvedItemDirection =
-    styleContext.itemDirection ?? (styleContext.variant === 'primary' ? 'vertical' : 'horizontal')
+  const styles = getTabsStyles({ itemDirection: styleContext.itemDirection })
+  const rippleRef = useRipple({ disabled: disabled || !ripple })
+
+  const isActive = styleContext.activeValue === value
+  const color = disabled
+    ? styleContext.disabledColor
+    : isActive
+      ? styleContext.activeColor
+      : styleContext.inactiveColor
+  const mergedStyle: CSSProperties | undefined =
+    color !== undefined || style !== undefined
+      ? {
+          ...style,
+          ...(color !== undefined ? { color } : undefined),
+        }
+      : undefined
 
   const setTabRef = mergeRefs<HTMLButtonElement>((node) => {
     const cleanupRipple = rippleRef(node)
@@ -672,7 +802,8 @@ function TabsTab({
       ref={setTabRef}
       value={value}
       disabled={disabled}
-      data-item-direction={resolvedItemDirection}
+      style={mergedStyle}
+      data-item-direction={styleContext.itemDirection}
       className={cn(styles.tab, className)}
       onClick={(event) => {
         onClick?.(event)
@@ -691,10 +822,14 @@ function TabsTab({
   )
 }
 
-function TabsIndicator({ short, className, ref, ...rest }: TabsIndicatorProps): ReactNode {
+function TabsIndicator({ short, className, style, ref, ...rest }: TabsIndicatorProps): ReactNode {
   const styleContext = useContext(TabsStyleContext)
   const isShort = short ?? styleContext.indicatorVariant === 'short'
-  const styles = getTabsStyles({ ...styleContext, short: isShort })
+  const styles = getTabsStyles({
+    orientation: styleContext.orientation,
+    indicatorPosition: styleContext.indicatorPosition,
+    short: isShort,
+  })
 
   const setIndicatorRef = mergeRefs<HTMLSpanElement>((node) => {
     styleContext.registerIndicator(node)
@@ -703,16 +838,33 @@ function TabsIndicator({ short, className, ref, ...rest }: TabsIndicatorProps): 
     }
   }, ref)
 
+  const sizeValue = toSizeUnit(styleContext.indicatorSize)
+  const mergedStyle: CSSProperties | undefined =
+    sizeValue !== undefined || style !== undefined
+      ? {
+          ...style,
+          ...(sizeValue !== undefined
+            ? styleContext.orientation === 'horizontal'
+              ? { height: sizeValue }
+              : { width: sizeValue }
+            : undefined),
+        }
+      : undefined
+  const innerBackground = styleContext.indicatorColor || styleContext.activeColor
+  const innerStyle: CSSProperties | undefined =
+    innerBackground !== undefined ? { background: innerBackground } : undefined
+
   return (
     <BaseTabs.Indicator
       {...rest}
       ref={setIndicatorRef}
+      style={mergedStyle}
       data-short={isShort ? '' : undefined}
       data-indicator-position={styleContext.indicatorPosition}
       data-indicator-variant={isShort ? 'short' : 'full'}
       className={cn(styles.indicator, className)}
     >
-      {isShort && <span className={styles.indicatorInner} aria-hidden="true" />}
+      <span className={styles.indicatorInner} style={innerStyle} aria-hidden="true" />
     </BaseTabs.Indicator>
   )
 }
@@ -747,7 +899,7 @@ function TabsPanel({
   const deltaXRef = useRef(0)
   const directionLockRef = useRef<'none' | 'horizontal' | 'vertical'>('none')
 
-  const styles = getTabsStyles({ ...styleContext, animated: effectiveAnimated && !isDragging })
+  const styles = getTabsStyles({ animated: effectiveAnimated && !isDragging })
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>): void {
     onPointerDown?.(event)

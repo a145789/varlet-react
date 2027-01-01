@@ -1,6 +1,5 @@
 export { Tabs } from './tabs'
 export type {
-  TabsColor,
   TabsComponent,
   TabsDirection,
   TabsHandle,
@@ -14,5 +13,4 @@ export type {
   TabsScrollable,
   TabsTabProps,
   TabsValue,
-  TabsVariant,
 } from './tabs'

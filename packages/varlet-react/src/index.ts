@@ -109,7 +109,6 @@ export type {
 
 export { Tabs } from './components/tabs'
 export type {
-  TabsColor,
   TabsComponent,
   TabsDirection,
   TabsHandle,
@@ -121,7 +120,6 @@ export type {
   TabsScrollable,
   TabsTabProps,
   TabsValue,
-  TabsVariant,
 } from './components/tabs'
 
 export { Divider } from './components/divider'
