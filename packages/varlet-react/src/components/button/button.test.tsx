@@ -12,12 +12,13 @@ describe('Button', () => {
 
     expect(button).toBeInTheDocument()
     expect(button).toHaveClass(
-      'bg-(--button-default-filled-color)',
-      'text-(--button-default-text-color)',
-      'h-(--button-normal-height)',
-      'p-(--button-normal-padding)',
-      'text-(length:--button-normal-font-size)',
-      'rounded-(--button-border-radius)',
+      'bg-surface-neutral-high',
+      'text-primary',
+      'h-9',
+      'px-4',
+      'text-sm',
+      'leading-[inherit]',
+      'rounded-full',
       'var-state-layer',
     )
   })
@@ -29,63 +30,42 @@ describe('Button', () => {
       </Button>,
     )
     const button = screen.getByRole('button', { name: 'Primary' })
-    expect(button).toHaveClass(
-      'bg-(--button-primary-color)',
-      'text-(--button-primary-text-color)',
-      'h-(--button-large-height)',
-      'p-(--button-large-padding)',
-      'w-full',
-    )
+    expect(button).toHaveClass('bg-primary', 'text-on-primary', 'h-11', 'px-5.5', 'w-full')
 
     rerender(
       <Button variant="tonal" color="danger" size="small">
         Danger
       </Button>,
     )
-    expect(button).toHaveClass(
-      'bg-(--button-danger-icon-container-color)',
-      'text-(--button-danger-icon-color)',
-      'h-(--button-small-height)',
-    )
+    expect(button).toHaveClass('bg-danger-container', 'text-on-danger-container', 'h-7')
 
     rerender(
       <Button variant="outlined" color="success" size="mini">
         Success
       </Button>,
     )
-    expect(button).toHaveClass(
-      'border-current',
-      'text-(--button-success-color)',
-      'h-(--button-mini-height)',
-    )
+    expect(button).toHaveClass('border-current', 'text-success', 'h-5')
 
     rerender(
       <Button variant="text" color="info">
         Info
       </Button>,
     )
-    expect(button).toHaveClass('bg-transparent', 'text-(--button-info-color)')
+    expect(button).toHaveClass('bg-transparent', 'text-info')
 
     rerender(
       <Button variant="elevated" color="default">
         Default Elevated
       </Button>,
     )
-    expect(button).toHaveClass(
-      'bg-(--button-default-color)',
-      'text-(--button-default-text-color)',
-      'shadow-elevation-2',
-    )
+    expect(button).toHaveClass('bg-surface-neutral', 'text-primary', 'shadow-elevation-2')
 
     rerender(
       <Button variant="tonal" color="default">
         Default Tonal
       </Button>,
     )
-    expect(button).toHaveClass(
-      'bg-(--button-default-icon-container-color)',
-      'text-(--button-default-icon-color)',
-    )
+    expect(button).toHaveClass('bg-surface-neutral-highest', 'text-on-surface-neutral')
 
     rerender(
       <Button variant="elevated" color="warning" shape="fab">
@@ -93,11 +73,11 @@ describe('Button', () => {
       </Button>,
     )
     expect(button).toHaveClass(
-      'bg-(--button-warning-color)',
-      'text-(--button-warning-text-color)',
+      'bg-warning',
+      'text-on-warning',
       'shadow-elevation-2',
-      'rounded-(--button-fab-border-radius)',
-      'size-(--button-fab-size)',
+      'rounded-shape-lg',
+      'size-14',
     )
 
     rerender(
@@ -105,8 +85,8 @@ describe('Button', () => {
         R
       </Button>,
     )
-    expect(button).toHaveClass('h-auto', 'rounded-full', 'p-(--button-round-padding)')
-    expect(button).not.toHaveClass('h-(--button-normal-height)')
+    expect(button).toHaveClass('h-auto', 'rounded-full', 'p-1.5')
+    expect(button).not.toHaveClass('h-9')
   })
 
   it('renders colored elevated buttons across semantic palette with elevation 2', () => {
@@ -123,11 +103,7 @@ describe('Button', () => {
 
     for (const color of colors) {
       const btn = screen.getByRole('button', { name: color })
-      expect(btn).toHaveClass(
-        `bg-(--button-${color}-color)`,
-        `text-(--button-${color}-text-color)`,
-        'shadow-elevation-2',
-      )
+      expect(btn).toHaveClass(`bg-${color}`, `text-on-${color}`, 'shadow-elevation-2')
     }
   })
 
@@ -145,8 +121,8 @@ describe('Button', () => {
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('data-loading', '')
     expect(button).toHaveAttribute('aria-busy', 'true')
-    expect(button).toHaveClass('bg-(--button-primary-color)', 'text-(--button-primary-text-color)')
-    expect(button).not.toHaveClass('bg-(--button-disabled-color)')
+    expect(button).toHaveClass('bg-primary', 'text-on-primary')
+    expect(button).not.toHaveClass('bg-disabled')
 
     fireEvent.click(button)
     expect(onClick).not.toHaveBeenCalled()
@@ -195,19 +171,11 @@ describe('Button', () => {
     )
 
     const inherited = screen.getByRole('button', { name: 'Inherited' })
-    expect(inherited).toHaveClass(
-      'bg-(--button-primary-icon-container-color)',
-      'text-(--button-primary-icon-color)',
-      'h-(--button-large-height)',
-    )
+    expect(inherited).toHaveClass('bg-primary-container', 'text-on-primary-container', 'h-11')
 
     const overridden = screen.getByRole('button', { name: 'Overridden' })
-    expect(overridden).toHaveClass(
-      'bg-(--button-danger-icon-container-color)',
-      'text-(--button-danger-icon-color)',
-      'h-(--button-small-height)',
-    )
-    expect(overridden).not.toHaveClass('bg-(--button-primary-icon-container-color)')
+    expect(overridden).toHaveClass('bg-danger-container', 'text-on-danger-container', 'h-7')
+    expect(overridden).not.toHaveClass('bg-primary-container')
   })
 
   it('supports autoLoading when onClick returns a Promise', async () => {
@@ -250,10 +218,7 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: 'Disabled' })
 
     expect(button).toBeDisabled()
-    expect(button).toHaveClass(
-      'bg-(--button-disabled-color)',
-      'text-(--button-disabled-text-color)',
-    )
+    expect(button).toHaveClass('bg-disabled', 'text-text-disabled')
     fireEvent.click(button)
     expect(onClick).not.toHaveBeenCalled()
   })
@@ -287,7 +252,15 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: 'Override' })
 
     expect(button).toHaveClass('bg-danger', 'px-8')
-    expect(button).not.toHaveClass('bg-(--button-primary-color)')
+    expect(button).not.toHaveClass('bg-primary')
+  })
+
+  it('lets a plain className background replace the default neutral background', () => {
+    render(<Button className="bg-danger">Default Override</Button>)
+    const button = screen.getByRole('button', { name: 'Default Override' })
+
+    expect(button).toHaveClass('bg-danger')
+    expect(button).not.toHaveClass('bg-surface-neutral-high')
   })
 
   it('reads defaults from VarletProvider', () => {
@@ -298,11 +271,7 @@ describe('Button', () => {
     )
     const button = screen.getByRole('button', { name: 'Provider Default' })
 
-    expect(button).toHaveClass(
-      'bg-(--button-primary-icon-container-color)',
-      'text-(--button-primary-icon-color)',
-      'h-(--button-large-height)',
-    )
+    expect(button).toHaveClass('bg-primary-container', 'text-on-primary-container', 'h-11')
   })
 
   it('supports loadingSize, loadingColor, loadingRadius, and focusable props', () => {
@@ -333,10 +302,10 @@ describe('Button', () => {
     expect(button).toHaveClass(
       'aspect-square',
       'p-0',
-      'w-(--button-large-height)',
-      'h-(--button-large-height)',
-      'bg-(--button-primary-icon-container-color)',
-      'text-(--button-primary-icon-color)',
+      'w-11',
+      'h-11',
+      'bg-primary-container',
+      'text-on-primary-container',
     )
 
     rerender(
@@ -345,12 +314,7 @@ describe('Button', () => {
       </Button>,
     )
     const dangerBtn = screen.getByRole('button', { name: 'Delete' })
-    expect(dangerBtn).toHaveClass(
-      'w-(--button-small-height)',
-      'h-(--button-small-height)',
-      'bg-(--button-danger-icon-container-color)',
-      'text-(--button-danger-icon-color)',
-    )
+    expect(dangerBtn).toHaveClass('w-7', 'h-7', 'bg-danger-container', 'text-on-danger-container')
 
     rerender(
       <Button iconContainer color="default" aria-label="Default">
@@ -359,10 +323,10 @@ describe('Button', () => {
     )
     const defaultBtn = screen.getByRole('button', { name: 'Default' })
     expect(defaultBtn).toHaveClass(
-      'w-(--button-normal-height)',
-      'h-(--button-normal-height)',
-      'bg-(--button-default-icon-container-color)',
-      'text-(--button-default-icon-color)',
+      'w-9',
+      'h-9',
+      'bg-surface-neutral-highest',
+      'text-on-surface-neutral',
     )
   })
 })

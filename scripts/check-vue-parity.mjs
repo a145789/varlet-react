@@ -1,7 +1,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { detectReactFeatureFlags, listReactSourceFiles } from './lib/react-parity.mjs'
-import { build as buildTwValues, resolveValue, valuesEqual } from './lib/tw-resolve.mjs'
+import {
+  build as buildTwValues,
+  normalizeValue,
+  resolveValue,
+  valuesEqual,
+} from './lib/tw-resolve.mjs'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const reactComponentsRoot = path.join(repoRoot, 'packages/varlet-react/src/components')
@@ -313,6 +318,10 @@ function expectedLonghands(properties, resolvedValue) {
 function mergeActual(classes, twValues, side) {
   const merged = {}
   for (const cls of classes) {
+    // Utilities behind the dark: variant only apply under [data-theme='dark'] / .dark.
+    if (side === 'light' && /(?:^|:)dark:/.test(cls)) {
+      continue
+    }
     const entry = twValues.get(cls)
     if (!entry) {
       continue
@@ -334,6 +343,37 @@ function literalsEqual(a, b) {
     return true
   }
   return valuesEqual(a, b)
+}
+
+function parsePx(value) {
+  if (typeof value !== 'string') {
+    return null
+  }
+  const match = value.trim().match(/^(-?\d*\.?\d+)px$/)
+  return match ? Number(match[1]) : null
+}
+
+function isInfiniteRadius(value) {
+  return typeof value === 'string' && /infinity/i.test(value)
+}
+
+// rounded-full resolves to calc(infinity * 1px). A pill radius is equivalent to any
+// Vue radius that is at least as tall as the element it is applied to.
+function valueMatches(property, expected, actual, context) {
+  if (literalsEqual(expected, actual)) {
+    return true
+  }
+  if (
+    property === 'border-radius' &&
+    isInfiniteRadius(actual) &&
+    context.maxElementHeight !== null
+  ) {
+    const expectedPx = parsePx(normalizeValue(expected))
+    if (expectedPx !== null && expectedPx >= context.maxElementHeight) {
+      return true
+    }
+  }
+  return false
 }
 
 function isColorProperty(property, ...values) {
@@ -548,6 +588,16 @@ for (const { slug, componentDir, reactFiles, spec, records } of slugContexts) {
   const specTokenNames = snapshotTokenNames(spec)
   const vueVars = buildVueVarMaps(spec, globals ?? {})
   const annotatedTokens = new Set()
+  // Largest concrete height implemented anywhere in the migrated component. Used to
+  // decide whether a pill radius (rounded-full) is equivalent to the Vue radius value.
+  let maxElementHeight = null
+  for (const record of records) {
+    const height = parsePx(mergeActual(record.classes, twValues, 'light').height)
+    if (height !== null && (maxElementHeight === null || height > maxElementHeight)) {
+      maxElementHeight = height
+    }
+  }
+  const compareContext = { maxElementHeight }
 
   for (const record of records) {
     const actualLight = mergeActual(record.classes, twValues, 'light')
@@ -640,7 +690,7 @@ for (const { slug, componentDir, reactFiles, spec, records } of slugContexts) {
           )
           continue
         }
-        if (!literalsEqual(expected, actual)) {
+        if (!valueMatches(prop, expected, actual, compareContext)) {
           addViolation(
             'value',
             record.file,
@@ -681,7 +731,7 @@ for (const { slug, componentDir, reactFiles, spec, records } of slugContexts) {
             )
             continue
           }
-          if (!literalsEqual(expected, actual)) {
+          if (!valueMatches(prop, expected, actual, compareContext)) {
             addViolation(
               'value',
               record.file,

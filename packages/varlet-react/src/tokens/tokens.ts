@@ -27,6 +27,7 @@ export type VarletGlobalTokenName =
   | '--color-on-success-container'
   | '--color-on-surface'
   | '--color-on-surface-ink'
+  | '--color-on-surface-neutral'
   | '--color-on-surface-variant'
   | '--color-on-warning'
   | '--color-on-warning-container'
@@ -45,6 +46,9 @@ export type VarletGlobalTokenName =
   | '--color-surface-container-highest'
   | '--color-surface-container-low'
   | '--color-surface-container-lowest'
+  | '--color-surface-neutral'
+  | '--color-surface-neutral-high'
+  | '--color-surface-neutral-highest'
   | '--color-text'
   | '--color-text-disabled'
   | '--color-warning'
@@ -107,49 +111,6 @@ export type VarletComponentTokenName =
   | '--badge-default-color'
   | '--badge-default-text-color'
   | '--bottom-navigation-item-active-background-color'
-  | '--button-border-radius'
-  | '--button-danger-color'
-  | '--button-danger-icon-color'
-  | '--button-danger-icon-container-color'
-  | '--button-danger-text-color'
-  | '--button-default-color'
-  | '--button-default-filled-color'
-  | '--button-default-icon-color'
-  | '--button-default-icon-container-color'
-  | '--button-default-text-color'
-  | '--button-disabled-color'
-  | '--button-disabled-text-color'
-  | '--button-fab-border-radius'
-  | '--button-fab-size'
-  | '--button-info-color'
-  | '--button-info-icon-color'
-  | '--button-info-icon-container-color'
-  | '--button-info-text-color'
-  | '--button-large-font-size'
-  | '--button-large-height'
-  | '--button-large-padding'
-  | '--button-mini-font-size'
-  | '--button-mini-height'
-  | '--button-mini-padding'
-  | '--button-normal-font-size'
-  | '--button-normal-height'
-  | '--button-normal-padding'
-  | '--button-primary-color'
-  | '--button-primary-icon-color'
-  | '--button-primary-icon-container-color'
-  | '--button-primary-text-color'
-  | '--button-round-padding'
-  | '--button-small-font-size'
-  | '--button-small-height'
-  | '--button-small-padding'
-  | '--button-success-color'
-  | '--button-success-icon-color'
-  | '--button-success-icon-container-color'
-  | '--button-success-text-color'
-  | '--button-warning-color'
-  | '--button-warning-icon-color'
-  | '--button-warning-icon-container-color'
-  | '--button-warning-text-color'
   | '--card-surface-low-background'
   | '--card-title-color'
   | '--chip-default-text-color'
@@ -241,49 +202,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--badge-default-color': '#e0e0e0',
   '--badge-default-text-color': '#1d1b20',
   '--bottom-navigation-item-active-background-color': 'var(--color-info-container)',
-  '--button-border-radius': '100px',
-  '--button-danger-color': 'var(--color-danger)',
-  '--button-danger-icon-color': 'var(--color-on-danger-container)',
-  '--button-danger-icon-container-color': 'var(--color-danger-container)',
-  '--button-danger-text-color': 'var(--color-on-danger)',
-  '--button-default-color': 'var(--color-surface-container-low)',
-  '--button-default-filled-color': 'var(--color-surface-container-high)',
-  '--button-default-icon-color': 'var(--color-on-info-container)',
-  '--button-default-icon-container-color': 'var(--color-surface-container-high)',
-  '--button-default-text-color': 'var(--color-primary)',
-  '--button-disabled-color': 'var(--color-disabled)',
-  '--button-disabled-text-color': 'var(--color-text-disabled)',
-  '--button-fab-border-radius': '16px',
-  '--button-fab-size': '56px',
-  '--button-info-color': 'var(--color-info)',
-  '--button-info-icon-color': 'var(--color-on-info-container)',
-  '--button-info-icon-container-color': 'var(--color-info-container)',
-  '--button-info-text-color': 'var(--color-on-info)',
-  '--button-large-font-size': '16px',
-  '--button-large-height': '44px',
-  '--button-large-padding': '0 22px',
-  '--button-mini-font-size': '10px',
-  '--button-mini-height': '20px',
-  '--button-mini-padding': '0 8px',
-  '--button-normal-font-size': '14px',
-  '--button-normal-height': '36px',
-  '--button-normal-padding': '0 16px',
-  '--button-primary-color': 'var(--color-primary)',
-  '--button-primary-icon-color': 'var(--color-on-primary-container)',
-  '--button-primary-icon-container-color': 'var(--color-primary-container)',
-  '--button-primary-text-color': 'var(--color-on-primary)',
-  '--button-round-padding': '6px',
-  '--button-small-font-size': '12px',
-  '--button-small-height': '28px',
-  '--button-small-padding': '0 12px',
-  '--button-success-color': 'var(--color-success)',
-  '--button-success-icon-color': 'var(--color-on-success-container)',
-  '--button-success-icon-container-color': 'var(--color-success-container)',
-  '--button-success-text-color': 'var(--color-on-success)',
-  '--button-warning-color': 'var(--color-warning)',
-  '--button-warning-icon-color': 'var(--color-on-warning-container)',
-  '--button-warning-icon-container-color': 'var(--color-warning-container)',
-  '--button-warning-text-color': 'var(--color-on-warning)',
   '--card-surface-low-background': 'var(--color-surface-container-low)',
   '--card-title-color': '#1D1B20',
   '--chip-default-text-color': '#1D192B',
@@ -313,6 +231,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-on-success-container': '#151f00',
   '--color-on-surface': '#000000',
   '--color-on-surface-ink': '#1c1a1e',
+  '--color-on-surface-neutral': '#1c192a',
   '--color-on-surface-variant': '#49454f',
   '--color-on-warning': '#ffffff',
   '--color-on-warning-container': '#31111d',
@@ -331,6 +250,9 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-container-highest': '#e7e1ea',
   '--color-surface-container-low': '#f6f0f9',
   '--color-surface-container-lowest': '#ffffff',
+  '--color-surface-neutral': '#f6f0f9',
+  '--color-surface-neutral-high': '#ece6f0',
+  '--color-surface-neutral-highest': '#ece6f0',
   '--color-text': '#000000',
   '--color-text-disabled': '#ababab',
   '--color-warning': '#7f5361',
@@ -497,49 +419,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--badge-default-color': '#3B383E',
   '--badge-default-text-color': '#fff',
   '--bottom-navigation-item-active-background-color': '#4A4458',
-  '--button-border-radius': '100px',
-  '--button-danger-color': 'var(--color-danger)',
-  '--button-danger-icon-color': 'var(--color-on-danger-container)',
-  '--button-danger-icon-container-color': 'var(--color-danger-container)',
-  '--button-danger-text-color': 'var(--color-on-danger)',
-  '--button-default-color': '#3B383E',
-  '--button-default-filled-color': '#3B383E',
-  '--button-default-icon-color': 'var(--color-on-surface-variant)',
-  '--button-default-icon-container-color': 'var(--color-surface-container-highest)',
-  '--button-default-text-color': 'var(--color-primary)',
-  '--button-disabled-color': 'var(--color-disabled)',
-  '--button-disabled-text-color': 'var(--color-text-disabled)',
-  '--button-fab-border-radius': '16px',
-  '--button-fab-size': '56px',
-  '--button-info-color': 'var(--color-info)',
-  '--button-info-icon-color': 'var(--color-on-info-container)',
-  '--button-info-icon-container-color': 'var(--color-info-container)',
-  '--button-info-text-color': 'var(--color-on-info)',
-  '--button-large-font-size': '16px',
-  '--button-large-height': '44px',
-  '--button-large-padding': '0 22px',
-  '--button-mini-font-size': '10px',
-  '--button-mini-height': '20px',
-  '--button-mini-padding': '0 8px',
-  '--button-normal-font-size': '14px',
-  '--button-normal-height': '36px',
-  '--button-normal-padding': '0 16px',
-  '--button-primary-color': 'var(--color-primary)',
-  '--button-primary-icon-color': 'var(--color-on-primary-container)',
-  '--button-primary-icon-container-color': 'var(--color-primary-container)',
-  '--button-primary-text-color': 'var(--color-on-primary)',
-  '--button-round-padding': '6px',
-  '--button-small-font-size': '12px',
-  '--button-small-height': '28px',
-  '--button-small-padding': '0 12px',
-  '--button-success-color': 'var(--color-success)',
-  '--button-success-icon-color': 'var(--color-on-success-container)',
-  '--button-success-icon-container-color': 'var(--color-success-container)',
-  '--button-success-text-color': 'var(--color-on-success)',
-  '--button-warning-color': 'var(--color-warning)',
-  '--button-warning-icon-color': 'var(--color-on-warning-container)',
-  '--button-warning-icon-container-color': 'var(--color-warning-container)',
-  '--button-warning-text-color': 'var(--color-on-warning)',
   '--card-surface-low-background': '#1c1b1d',
   '--card-title-color': 'var(--color-inverse-surface)',
   '--chip-default-text-color': 'var(--color-on-surface-variant)',
@@ -569,6 +448,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-on-success-container': '#d6ec9c',
   '--color-on-surface': '#ffffff',
   '--color-on-surface-ink': '#e7e1ea',
+  '--color-on-surface-neutral': '#c9c4cf',
   '--color-on-surface-variant': '#c9c4cf',
   '--color-on-warning': '#4b2633',
   '--color-on-warning-container': '#ffd6e2',
@@ -587,6 +467,9 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-container-highest': '#37353b',
   '--color-surface-container-low': '#1e1c21',
   '--color-surface-container-lowest': '#0e0d12',
+  '--color-surface-neutral': '#3b383e',
+  '--color-surface-neutral-high': '#3b383e',
+  '--color-surface-neutral-highest': '#37353b',
   '--color-text': '#ffffff',
   '--color-text-disabled': '#757575',
   '--color-warning': '#efb8c8',

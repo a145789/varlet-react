@@ -15,7 +15,7 @@ describe('Design tokens generated from theme.css', () => {
     expect(md3LightTokens['--text-2xs']).toBe('10px')
     expect(md3LightTokens['--radius-shape-md']).toBe('12px')
     expect(md3LightTokens['--shadow-elevation-2']).toContain('var(--shadow-key-umbra-opacity)')
-    expect(md3LightTokens['--button-normal-height']).toBe('36px')
+    expect(md3LightTokens['--badge-default-color']).toBe('#e0e0e0')
     expect(md3DarkTokens['--color-primary']).toBe('#d1bdff')
   })
 
