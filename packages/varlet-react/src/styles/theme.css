@@ -158,6 +158,10 @@
     linear-gradient(180deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4)),
     linear-gradient(0deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4));
   --border-picker-picked: 1px solid hsla(270, 11%, 79%, 1);
+  /* Progress roles (Vue themes/md3 progress.ts and progress.less) */
+  --color-progress-default: #f5f5f5;
+  --color-progress-track: #d8d8d8;
+  --color-progress-label: #555555;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -419,6 +423,9 @@
     /* oxfmt-ignore */
     --gradient-picker-mask: linear-gradient(180deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4)), linear-gradient(0deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4));
     --border-picker-picked: 1px solid hsla(264, 7%, 29%, 1);
+    --color-progress-default: #f5f5f5;
+    --color-progress-track: #d8d8d8;
+    --color-progress-label: #ffffff;
   }
 
   [data-theme='light'] {
@@ -553,6 +560,9 @@
       linear-gradient(180deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4)),
       linear-gradient(0deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4));
     --border-picker-picked: 1px solid hsla(270, 11%, 79%, 1);
+    --color-progress-default: #f5f5f5;
+    --color-progress-track: #d8d8d8;
+    --color-progress-label: #555555;
   }
 }
 
@@ -562,7 +572,6 @@
   [data-theme='light'] {
     --divider-text-color: #888;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
-    --progress-label-color: #555;
     --shimmer-text-highlight-color: #fff;
     /* oxfmt-ignore */
     --signature-stroke-color: #1D1B20;
@@ -574,13 +583,13 @@
   .dark {
     --divider-text-color: #aaa;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
-    --progress-label-color: #fff;
     --shimmer-text-highlight-color: #000;
     --signature-stroke-color: var(--color-inverse-surface);
     /* oxfmt-ignore */
     --watermark-content-color: #ffffff;
   }
 }
+
 
 
 

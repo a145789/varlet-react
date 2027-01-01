@@ -71,6 +71,9 @@ export type VarletGlobalTokenName =
   | '--color-picker-text'
   | '--color-primary'
   | '--color-primary-container'
+  | '--color-progress-default'
+  | '--color-progress-label'
+  | '--color-progress-track'
   | '--color-result-background'
   | '--color-result-empty'
   | '--color-result-empty-border'
@@ -181,7 +184,6 @@ export type VarletGlobalTokenName =
 export type VarletComponentTokenName =
   | '--divider-text-color'
   | '--overlay-background-color'
-  | '--progress-label-color'
   | '--shimmer-text-highlight-color'
   | '--signature-stroke-color'
   | '--watermark-content-color'
@@ -261,6 +263,9 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-picker-text': '#555555',
   '--color-primary': '#6751a4',
   '--color-primary-container': '#e9dbff',
+  '--color-progress-default': '#f5f5f5',
+  '--color-progress-label': '#555555',
+  '--color-progress-track': '#d8d8d8',
   '--color-result-background': '#fef5ff',
   '--color-result-empty': '#9e9e9e',
   '--color-result-empty-border': 'rgba(158, 158, 158, 0.3)',
@@ -327,7 +332,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
   '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
-  '--progress-label-color': '#555',
   '--radius-shape-2xl': '24px',
   '--radius-shape-full': '9999px',
   '--radius-shape-lg': '16px',
@@ -475,6 +479,9 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-picker-text': '#ffffff',
   '--color-primary': '#d1bdff',
   '--color-primary-container': '#5a4393',
+  '--color-progress-default': '#f5f5f5',
+  '--color-progress-label': '#ffffff',
+  '--color-progress-track': '#d8d8d8',
   '--color-result-background': '#37353b',
   '--color-result-empty': '#adadad',
   '--color-result-empty-border': 'rgba(232, 229, 229, 0.3)',
@@ -541,7 +548,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
   '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
-  '--progress-label-color': '#fff',
   '--radius-shape-2xl': '24px',
   '--radius-shape-full': '9999px',
   '--radius-shape-lg': '16px',

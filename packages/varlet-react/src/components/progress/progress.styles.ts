@@ -12,44 +12,45 @@ export type ProgressGradient = Record<string, string>
 export type ProgressColor = ProgressSemanticColor | ProgressGradient | (string & {})
 
 export const PROGRESS_BG_COLOR_CLASSES: Record<ProgressSemanticColor, string> = {
-  default: 'bg-on-surface-variant',
-  primary: 'bg-primary',
-  info: 'bg-info',
-  success: 'bg-success',
-  warning: 'bg-warning',
-  danger: 'bg-danger',
+  default: 'bg-progress-default', // vue: --progress-default-color
+  primary: 'bg-primary', // vue: --progress-primary-color --progress-background@background-color
+  info: 'bg-info', // vue: --progress-info-color
+  success: 'bg-success', // vue: --progress-success-color
+  warning: 'bg-warning', // vue: --progress-warning-color
+  danger: 'bg-danger', // vue: --progress-danger-color
 }
 
 export const PROGRESS_STROKE_COLOR_CLASSES: Record<ProgressSemanticColor, string> = {
-  default: 'stroke-on-surface-variant',
-  primary: 'stroke-primary',
-  info: 'stroke-info',
-  success: 'stroke-success',
-  warning: 'stroke-warning',
-  danger: 'stroke-danger',
+  default: 'stroke-progress-default', // vue: --progress-default-color@stroke
+  primary: 'stroke-primary', // vue: --progress-primary-color@stroke --progress-background@stroke
+  info: 'stroke-info', // vue: --progress-info-color@stroke
+  success: 'stroke-success', // vue: --progress-success-color@stroke
+  warning: 'stroke-warning', // vue: --progress-warning-color@stroke
+  danger: 'stroke-danger', // vue: --progress-danger-color@stroke
 }
 
 const progressTv = tv({
   slots: {
-    root: 'relative text-sm',
+    root: 'relative text-xs leading-[inherit]', // vue: --progress-font-size
     track: '',
     indicator: '',
-    label: 'text-[var(--progress-label-color)] leading-none tabular-nums',
+    label: 'text-progress-label leading-none tabular-nums', // vue: --progress-label-color@color
     svg: '',
   },
   variants: {
     mode: {
       linear: {
         root: 'flex w-full items-center gap-2',
-        track: 'relative flex-1 overflow-hidden rounded-none bg-surface-container-highest',
+        track: 'relative flex-1 overflow-hidden rounded-none bg-progress-track', // vue: --progress-linear-border-radius --progress-track-color
         indicator:
-          'h-full rounded-none transition-[width,background-color] duration-200 ease-standard',
+          'h-full rounded-none bg-primary transition-[width,background-color] duration-200 ease-standard', // vue: --progress-background@background-color --progress-linear-border-radius
         label: 'shrink-0 text-xs',
       },
       circle: {
         root: 'relative inline-flex items-center justify-center shrink-0',
-        track: 'stroke-surface-container-highest',
-        indicator: 'transition-[stroke-dashoffset,stroke] duration-200 ease-standard',
+        track: 'stroke-progress-track', // vue: --progress-track-color@stroke
+        indicator:
+          'stroke-primary transition-[stroke-dashoffset,stroke] duration-200 ease-standard', // vue: --progress-background@stroke
         label: 'absolute inset-0 flex items-center justify-center text-xs',
         svg: 'block -rotate-90',
       },
@@ -65,7 +66,7 @@ const progressTv = tv({
       indeterminate: true,
       class: {
         indicator:
-          'absolute inset-y-0 left-0 right-auto w-auto h-full rounded-none transition-none',
+          'absolute inset-y-0 left-0 right-auto w-auto h-full rounded-none transition-none', // vue: --progress-linear-border-radius
       },
     },
     {
