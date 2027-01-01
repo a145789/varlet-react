@@ -52,7 +52,7 @@ Background: [docs/agents/style-parity-plan.md](docs/agents/style-parity-plan.md)
 
 1. Read `specs/vue/<slug>.json` (+ Vue `.less` for structure/transitions).
 2. Copy values into Tailwind classes with `// vue:` annotations; never estimate.
-3. Run `check:tokens` and `check:parity`. Never raise `scripts/style-baseline.json`.
+3. Run `check:tokens` and `check:parity`.
 
 ## Pitfalls
 

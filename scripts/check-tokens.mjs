@@ -7,9 +7,7 @@ const srcRoot = path.join(repoRoot, 'packages/varlet-react/src')
 const componentsRoot = path.join(srcRoot, 'components')
 const themeCssPath = path.join(srcRoot, 'styles/theme.css')
 const tokensTsPath = path.join(srcRoot, 'tokens/tokens.ts')
-const baselinePath = path.join(repoRoot, 'scripts/style-baseline.json')
 const deviationsPath = path.join(repoRoot, 'specs/deviations.json')
-const updateBaseline = process.argv.includes('--update-baseline')
 
 const RUNTIME_VAR_ALLOWLIST = new Set([
   '--accordion-panel-height',
@@ -128,29 +126,6 @@ const RULE8_PATTERNS = [
       `Hover background "${match}" uses opacity ${captures[1]}, not Vue's --opacity-hover (0.12); use var-state-layer or /[var(--opacity-hover)]`,
   },
 ]
-
-// --allow-rule=<pattern-id> is repeatable and only valid together with --update-baseline: it
-// permits a Rule 8 baseline increase for that pattern id in this run (Phase B5 re-baselines
-// text-size once and may sweep the new legacy-elevation rule once).
-const RULE8_PATTERN_IDS = new Set(RULE8_PATTERNS.map((pattern) => pattern.id))
-const allowedIncreasePatternIds = new Set()
-for (const arg of process.argv.slice(2)) {
-  if (!arg.startsWith('--allow-rule')) {
-    continue
-  }
-  const ruleId = arg.startsWith('--allow-rule=') ? arg.slice('--allow-rule='.length) : null
-  if (ruleId === null || !RULE8_PATTERN_IDS.has(ruleId)) {
-    console.error(
-      `Invalid "${arg}"; expected --allow-rule=<pattern-id> with one of: ${[...RULE8_PATTERN_IDS].join(', ')}`,
-    )
-    process.exit(1)
-  }
-  allowedIncreasePatternIds.add(ruleId)
-}
-if (allowedIncreasePatternIds.size > 0 && !updateBaseline) {
-  console.error('--allow-rule is only valid together with --update-baseline')
-  process.exit(1)
-}
 
 function stripCommentsPreservingLines(source) {
   let result = ''
@@ -288,64 +263,9 @@ function loadDeviationIds() {
   )
 }
 
-const migratedSlugsPath = path.join(repoRoot, 'specs/parity-migrated.json')
-
-// Slugs whose component directories are already on the Tailwind/annotation model.
-function loadMigratedSlugs() {
-  if (!fs.existsSync(migratedSlugsPath)) {
-    return new Set()
-  }
-  let data
-  try {
-    data = JSON.parse(fs.readFileSync(migratedSlugsPath, 'utf8'))
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    console.error(`Unable to parse ${relPath(migratedSlugsPath)}: ${detail}`)
-    process.exit(1)
-  }
-  if (!Array.isArray(data)) {
-    console.error(`${relPath(migratedSlugsPath)} must contain an array of component slugs`)
-    process.exit(1)
-  }
-  return new Set(data.filter((slug) => typeof slug === 'string' && slug.length > 0))
-}
-
 function getTrailingDeviationId(rawLine) {
   const match = rawLine.match(/\/\/\s*deviation:\s*(\S+)\s*$/)
   return match ? match[1] : null
-}
-
-function loadBaseline() {
-  if (!fs.existsSync(baselinePath)) {
-    return { exists: false, data: {} }
-  }
-  let data
-  try {
-    data = JSON.parse(fs.readFileSync(baselinePath, 'utf8'))
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    console.error(`Unable to parse ${relPath(baselinePath)}: ${detail}`)
-    process.exit(1)
-  }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    console.error(`${relPath(baselinePath)} must contain a file-to-pattern-count object`)
-    process.exit(1)
-  }
-  for (const [file, patternCounts] of Object.entries(data)) {
-    if (!patternCounts || typeof patternCounts !== 'object' || Array.isArray(patternCounts)) {
-      console.error(`${relPath(baselinePath)} entry for ${file} must be an object`)
-      process.exit(1)
-    }
-    for (const [patternId, count] of Object.entries(patternCounts)) {
-      if (!Number.isInteger(count) || count < 0) {
-        console.error(
-          `${relPath(baselinePath)} count for ${file} ${patternId} must be non-negative`,
-        )
-        process.exit(1)
-      }
-    }
-  }
-  return { exists: true, data }
 }
 
 function printViolations() {
@@ -364,9 +284,6 @@ const themeVars = new Set([
   ...themeModel.lightColors.keys(),
   ...themeModel.darkColors.keys(),
 ])
-// Legacy component tokens defined in the A5 legacy section of theme.css (empty after Phase E).
-const legacyVars = new Set([...themeModel.legacyLight.keys(), ...themeModel.legacyDark.keys()])
-const allDefinedThemeVars = new Set([...themeVars, ...legacyVars])
 const themeColors = new Set(
   [...themeModel.baseVars.keys()]
     .filter((key) => key.startsWith('--color-'))
@@ -408,9 +325,6 @@ for (const f of allSrcFiles) {
     allLocalVars.add(m[1])
   }
 }
-
-// Track all var(--*) references across src (excluding theme.css & tokens.ts) for Rule 6 dead-token check
-const referencedVars = new Set()
 
 // Rule 1: No raw color literals in *.styles.ts
 const rawColorRe = /#[0-9a-fA-F]{3,8}\b|\brgba?\([^)]+\)|\bhsla?\([^)]+\)/g
@@ -565,9 +479,8 @@ for (const f of componentTsFiles) {
 }
 
 // Rule 8: forbidden taste-driven or colliding utilities in components/**/*.{ts,tsx}.
-// Hits are counted per file/pattern for the baseline ratchet; valid same-line deviations are exempt.
+// Hits are errors; valid same-line deviations are exempt.
 const registeredDeviationIds = loadDeviationIds()
-const rule8HitsByFile = new Map()
 
 for (const f of componentTsFiles) {
   const rawSource = fs.readFileSync(f, 'utf8')
@@ -585,17 +498,12 @@ for (const f of componentTsFiles) {
       if (deviationId && registeredDeviationIds.has(deviationId)) {
         continue
       }
-      let patternCounts = rule8HitsByFile.get(file)
-      if (!patternCounts) {
-        patternCounts = new Map()
-        rule8HitsByFile.set(file, patternCounts)
-      }
-      let hits = patternCounts.get(pattern.id)
-      if (!hits) {
-        hits = []
-        patternCounts.set(pattern.id, hits)
-      }
-      hits.push({ line, message: pattern.describe(match[0], match) })
+      addViolation(
+        'Rule 8',
+        file,
+        line,
+        `${pattern.describe(match[0], match)} [pattern: ${pattern.id}]`,
+      )
     }
   }
 }
@@ -603,15 +511,7 @@ for (const f of componentTsFiles) {
 // Rule 4: Every CSS custom property reference must resolve to a @theme variable (or a light/dark
 // color override), RUNTIME_VAR_ALLOWLIST, or a variable set locally through inline style.
 // Matches both var(--x) and Tailwind v4's (--x) / (<type>:--x) shorthand.
-//
-// Transitional rule (Phase B5 → Phase E): while theme.css still carries the A5 legacy
-// component-token section, files inside a component directory whose slug is NOT listed in
-// specs/parity-migrated.json (the component is still on the legacy model) may reference the
-// legacy tokens defined there. Migrated components, and files outside components/ (utils,
-// styles/animations.css, …), get no exception: a `--<component>-*` name is an error there even
-// though it exists in theme.css. Once Phase E deletes the legacy section, legacyVars is empty and
-// the exception disappears automatically. theme.css itself stays exempt as the definition site.
-const migratedSlugs = loadMigratedSlugs()
+// theme.css itself stays exempt as the definition site.
 const cssVarReferenceRe =
   /var\(\s*(--[a-z0-9-]+)|(?<![A-Za-z0-9_])\((?:(?:[a-z-]+):)?(--[a-z0-9-]+)\)/g
 for (const f of allSrcFiles) {
@@ -626,24 +526,14 @@ for (const f of allSrcFiles) {
   const localVars = f.endsWith('animations.css')
     ? allLocalVars
     : (localVarsByDir.get(dirKey) ?? new Set())
-  const legacyExceptionApplies =
-    legacyVars.size > 0 && isComponentFile && !migratedSlugs.has(dirKey)
-
-  for (const m of clean.matchAll(/\bgetPropertyValue\(\s*['"](--[a-z0-9-]+)['"]/g)) {
-    referencedVars.add(m[1])
-  }
 
   for (const m of clean.matchAll(cssVarReferenceRe)) {
     const varName = m[1] ?? m[2]
-    if (f !== themeCssPath) {
-      referencedVars.add(varName)
-    }
     if (
       f === themeCssPath ||
       themeVars.has(varName) ||
       localVars.has(varName) ||
-      RUNTIME_VAR_ALLOWLIST.has(varName) ||
-      (legacyExceptionApplies && legacyVars.has(varName))
+      RUNTIME_VAR_ALLOWLIST.has(varName)
     ) {
       continue
     }
@@ -688,29 +578,6 @@ if (themeCss.includes('--hsl-')) {
   addViolation('Rule 6', relPath(themeCssPath), 1, 'Forbidden HSL channel token remains')
 }
 
-// Legacy component tokens must still be referenced in src until Phase E; there is no exemption
-// for tokens that are only mirrored from the Vue specs (a dead legacy token is a violation).
-for (const key of themeModel.legacyLight.keys()) {
-  if (!referencedVars.has(key)) {
-    addViolation(
-      'Rule 6',
-      relPath(themeCssPath),
-      1,
-      `Dead legacy component token (unreferenced in src): ${key}`,
-    )
-  }
-}
-for (const key of themeModel.legacyDark.keys()) {
-  if (!themeModel.legacyLight.has(key)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Light legacy block missing key: ${key}`)
-  }
-}
-for (const key of themeModel.legacyLight.keys()) {
-  if (!themeModel.legacyDark.has(key)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Dark legacy block missing key: ${key}`)
-  }
-}
-
 // Sync check with generated tokens.ts
 const tokensSource = fs.readFileSync(tokensTsPath, 'utf8')
 const tsLight = parseTokensTsObject(tokensSource, 'md3LightTokens')
@@ -753,95 +620,11 @@ for (const k of tsDark.keys()) {
   }
 }
 
-const baseline = loadBaseline()
-const currentBaseline = {}
-for (const file of [...rule8HitsByFile.keys()].sort()) {
-  const patternCounts = {}
-  for (const patternId of [...rule8HitsByFile.get(file).keys()].sort()) {
-    const hits = rule8HitsByFile.get(file).get(patternId)
-    if (hits.length > 0) {
-      patternCounts[patternId] = hits.length
-    }
-  }
-  if (Object.keys(patternCounts).length > 0) {
-    currentBaseline[file] = patternCounts
-  }
-}
-
-const rule8Increases = []
-const rule8Decreases = []
-const baselineFiles = [
-  ...new Set([...Object.keys(baseline.data), ...rule8HitsByFile.keys()]),
-].sort()
-for (const file of baselineFiles) {
-  const previousCounts = baseline.data[file] ?? {}
-  const currentCounts = rule8HitsByFile.get(file) ?? new Map()
-  const patternIds = [...new Set([...Object.keys(previousCounts), ...currentCounts.keys()])].sort()
-  for (const patternId of patternIds) {
-    const allowed = previousCounts[patternId] ?? 0
-    const hits = currentCounts.get(patternId) ?? []
-    if (hits.length > allowed) {
-      rule8Increases.push({ file, patternId, allowed, count: hits.length, hits })
-    } else if (hits.length < allowed) {
-      rule8Decreases.push({ file, patternId, allowed, count: hits.length })
-    }
-  }
-}
-
-// --update-baseline may create a missing baseline; once present, counts may only decrease, except
-// for pattern ids explicitly named by --allow-rule (repeatable, only with --update-baseline).
-if (updateBaseline) {
-  const refusedIncreases = rule8Increases.filter(
-    (item) => !allowedIncreasePatternIds.has(item.patternId),
-  )
-  if (baseline.exists && refusedIncreases.length > 0) {
-    console.error(
-      allowedIncreasePatternIds.size > 0
-        ? `Rule 8 baseline cannot be increased for pattern id(s) not allowed by --allow-rule (${refusedIncreases.length} increase(s)):\n`
-        : `Rule 8 baseline cannot be increased (${refusedIncreases.length} increase(s)):\n`,
-    )
-    for (const item of refusedIncreases) {
-      console.error(`  ${item.file}: ${item.patternId} ${item.allowed} -> ${item.count}`)
-    }
-    process.exit(1)
-  }
-  if (violations.length > 0) {
-    printViolations()
-    process.exit(1)
-  }
-  fs.writeFileSync(baselinePath, `${JSON.stringify(currentBaseline, null, 2)}\n`)
-  const fileCount = Object.keys(currentBaseline).length
-  const pairCount = Object.values(currentBaseline).reduce(
-    (sum, patternCounts) => sum + Object.keys(patternCounts).length,
-    0,
-  )
-  console.log(`Style baseline updated: ${fileCount} file(s), ${pairCount} pattern pair(s).`)
-  process.exit(0)
-}
-
-for (const increase of rule8Increases) {
-  for (const hit of increase.hits.slice(increase.allowed)) {
-    addViolation(
-      'Rule 8',
-      increase.file,
-      hit.line,
-      `${hit.message} [pattern: ${increase.patternId}; ${increase.count} > baseline ${increase.allowed}]`,
-    )
-  }
-}
-
-const hasBaselineHint = rule8Decreases.length > 0
 if (violations.length > 0) {
   printViolations()
-  if (hasBaselineHint) {
-    console.log('baseline can be tightened, run with --update-baseline')
-  }
   process.exit(1)
 }
 
 console.log(
-  `Token check passed: ${allDefinedThemeVars.size} tokens, ${componentTsFiles.length} component files, 0 violations.`,
+  `Token check passed: ${themeVars.size} tokens, ${componentTsFiles.length} component files, 0 violations.`,
 )
-if (hasBaselineHint) {
-  console.log('baseline can be tightened, run with --update-baseline')
-}
