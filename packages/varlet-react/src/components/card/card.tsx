@@ -223,7 +223,7 @@ function CloseIcon(): ReactNode {
 function CardHeader({ className, ref, children, ...rest }: CardHeaderProps): ReactNode {
   const styles = getCardStyles()
   return (
-    <div {...rest} ref={ref} className={cn(styles.header, className)}>
+    <div {...rest} ref={ref} className={cn(styles.header, styles.headerBlock, className)}>
       {children}
     </div>
   )

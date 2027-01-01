@@ -7,26 +7,26 @@ export type AvatarFit = 'fill' | 'contain' | 'cover' | 'none' | 'scale-down'
 const avatarTv = tv({
   base: [
     'relative inline-flex items-center justify-center overflow-hidden shrink-0 select-none',
-    'bg-primary text-[var(--avatar-text-color)] font-medium leading-none',
-    'transition-[background-color,color,border-color,scale,transform] duration-200 ease-standard',
+    'bg-primary text-avatar-text', // vue: --avatar-background-color@background-color --avatar-text-color@color
+    'transition-[background-color] duration-250',
   ],
   variants: {
     size: {
-      mini: 'w-7 h-7 text-xs',
-      small: 'w-9 h-9 text-sm',
-      normal: 'w-12 h-12 text-base',
-      large: 'w-16 h-16 text-xl',
+      mini: 'size-7', // vue: --avatar-mini-size
+      small: 'size-9', // vue: --avatar-small-size
+      normal: 'size-12', // vue: --avatar-normal-size
+      large: 'size-16', // vue: --avatar-large-size
     },
     round: {
       true: 'rounded-full',
-      false: 'rounded-shape-xs',
+      false: 'rounded-shape-xs', // vue: --avatar-border-radius
     },
     bordered: {
-      true: 'border-2 border-surface',
+      true: '[border:2px_solid_var(--color-avatar-border)]', // vue: --avatar-border@border
       false: '',
     },
     hoverable: {
-      true: 'hover:scale-110 cursor-pointer',
+      true: 'transition-[transform] duration-200 hover:[transform:scale(1.1)] cursor-pointer', // vue: --avatar-hover-transform@transform
       false: '',
     },
   },

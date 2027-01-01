@@ -94,10 +94,8 @@ describe('Picker', () => {
     })
 
     expect(screen.getByText('Choose letter')).toBeInTheDocument()
-    expect(screen.getByText('Choose letter')).toHaveClass('text-[var(--picker-title-text-color)]')
-    expect(screen.getByRole('option', { name: 'C' })).toHaveClass(
-      'text-[var(--picker-option-text-color)]',
-    )
+    expect(screen.getByText('Choose letter')).toHaveClass('text-picker-text')
+    expect(screen.getByRole('option', { name: 'C' })).toHaveClass('text-picker-text')
     fireEvent.click(screen.getByRole('option', { name: 'C' }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
 

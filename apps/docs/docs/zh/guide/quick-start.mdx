@@ -21,12 +21,12 @@ pnpm add @clencat/varlet-react @varlet/icons
 ```
 
 :::tip
-`@clencat/varlet-react/styles.css` 内置了 `@source "./";` 与 `@theme inline`，Tailwind CSS v4 会自动扫描组件源码并映射所有 MD3 色彩与字号令牌。组件内部关闭按钮、加载指示器等均使用内联 SVG，因此即使不引入 `@varlet/icons`，核心交互组件也能正常渲染。
+`@clencat/varlet-react/styles.css` 内置了 `@source "./";` 与原生 `@theme`，Tailwind CSS v4 会自动扫描组件源码，并按需生成 `theme.css` 中声明的 MD3 颜色、圆角、阴影、缓动与字号工具类。组件内部关闭按钮、加载指示器等均使用内联 SVG，因此即使不引入 `@varlet/icons`，核心交互组件也能正常渲染。
 :::
 
 ### 按需 CSS Tree-Shaking（可选）
 
-如果希望只打包实际使用的组件样式，可将 `styles.css` 替换为无全局 `@source` 的 `theme.css`，并按需引入对应的组件清单（所有 `var-elevation-*` 阴影与 `var-*` 动画均为 `@utility` / `@theme` 定义，会自动按需裁剪）：
+如果希望只打包实际使用的组件样式，可将 `styles.css` 替换为无全局 `@source` 的 `theme.css`，并按需引入对应的组件清单（所有 `shadow-elevation-*` 阴影与动画工具类均由 `@theme` / `@utility` 声明，会自动按需裁剪）：
 
 ```css pure
 @import 'tailwindcss';

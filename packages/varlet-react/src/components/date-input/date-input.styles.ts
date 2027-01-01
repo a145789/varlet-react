@@ -17,7 +17,7 @@ const dateInputTv = tv({
     calendarIcon: 'h-4 w-4 text-on-surface-variant',
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'overflow-hidden rounded-shape-picker bg-surface-container-high var-elevation-3 outline-none',
+      'w-80 overflow-hidden rounded-shape-picker bg-surface-container-high shadow-elevation-3 outline-none', // vue: --date-input-picker-width
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale] duration-200 ease-standard',
@@ -30,22 +30,22 @@ const dateInputTv = tv({
     datetimeRangeRow: 'flex flex-wrap items-center justify-center gap-1.5',
     timeGroup: 'inline-flex items-center gap-1',
     timeSelect: [
-      'h-8 min-w-12 cursor-pointer rounded-[6px] border border-outline bg-surface-container-lowest px-1.5 text-center text-xs font-medium text-on-surface outline-none',
+      'h-7.5 min-w-9 cursor-pointer rounded-shape-xs border border-outline bg-transparent px-2 text-center text-sm leading-[inherit] font-normal text-inherit tabular-nums outline-none', // vue: --date-input-time-select-border-color@border-color
       '[-webkit-appearance:none] [&::picker-icon]:hidden',
       'transition-[border-color] duration-200 ease-standard',
-      'hover:border-on-surface focus:border-primary focus:ring-1 focus:ring-primary',
+      'enabled:hover:border-primary focus:border-primary focus:text-primary', // vue: --date-input-time-select-active-color@border-color --date-input-time-select-active-color@color
       'disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]',
     ],
-    timeSeparator: 'text-xs font-semibold text-on-surface-variant',
-    rangeArrow: 'text-xs text-on-surface-variant',
+    timeSeparator: 'text-sm leading-[inherit] text-on-surface-variant', // vue: --date-input-time-select-separator-color@color
+    rangeArrow: 'text-xs leading-[inherit] text-on-surface-variant', // vue: --date-input-time-select-separator-color@color
   },
   variants: {
     size: {
       small: {
-        trigger: 'min-h-5 text-md leading-5',
+        trigger: 'min-h-5 text-sm leading-5',
       },
       normal: {
-        trigger: 'min-h-6 text-var-lg leading-6',
+        trigger: 'min-h-6 text-base leading-6',
       },
     },
   },

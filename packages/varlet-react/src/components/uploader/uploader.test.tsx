@@ -87,7 +87,7 @@ describe('Uploader', () => {
   it('supports standard, outlined, and filled variants', () => {
     const { container, rerender } = render(<Uploader variant="standard" uploadText="Std" />)
     expect(container.firstChild).toHaveAttribute('data-variant', 'standard')
-    expect(screen.getByRole('button', { name: 'Std' })).toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Std' })).toHaveClass('shadow-elevation-2')
 
     rerender(<Uploader variant="outlined" uploadText="Out" />)
     expect(container.firstChild).toHaveAttribute('data-variant', 'outlined')
@@ -101,7 +101,7 @@ describe('Uploader', () => {
     expect(screen.getByRole('button', { name: 'Fill' })).toHaveClass('bg-surface-container-highest')
   })
 
-  it('uses the uploader background token instead of dark arbitrary variants', () => {
+  it('uses theme-aware uploader surface classes instead of component variables', () => {
     const { rerender } = render(
       <Uploader
         uploadText="Upload"
@@ -110,26 +110,25 @@ describe('Uploader', () => {
     )
 
     const trigger = screen.getByRole('button', { name: 'Upload' })
-    expect(trigger).toHaveClass('bg-[var(--uploader-standard-background)]')
-    expect(trigger).toHaveClass('data-[disabled]:hover:bg-[var(--uploader-standard-background)]')
+    expect(trigger).toHaveClass('bg-uploader-surface')
+    expect(trigger).toHaveClass('data-[disabled]:bg-disabled')
     expect(trigger.className).not.toContain('data-theme=')
-    expect(trigger).not.toHaveClass('bg-surface-container-low')
-    expect(trigger).not.toHaveClass('bg-surface-container-highest')
+    expect(trigger.className).not.toContain('--uploader-')
 
     const item = screen.getByText('doc.pdf').closest('.group') as HTMLElement
     expect(item).not.toBeNull()
-    expect(item).toHaveClass('bg-[var(--uploader-standard-background)]')
+    expect(item).toHaveClass('bg-uploader-surface')
     expect(item.className).not.toContain('data-theme=')
 
     rerender(<Uploader dropzone uploadText="Drop files" />)
     const dropzone = screen.getByRole('button', { name: 'Drop files' })
-    expect(dropzone).toHaveClass('bg-[var(--uploader-standard-background)]')
-    expect(dropzone).toHaveClass('data-[disabled]:hover:bg-[var(--uploader-standard-background)]')
+    expect(dropzone).toHaveClass('bg-uploader-surface')
+    expect(dropzone).toHaveClass('data-[disabled]:bg-disabled')
     expect(dropzone.className).not.toContain('data-theme=')
 
     rerender(<Uploader dropzone disabled uploadText="Drop files" />)
     expect(screen.getByRole('button', { name: 'Drop files' })).toHaveClass(
-      'data-[disabled]:hover:bg-[var(--uploader-standard-background)]',
+      'data-[disabled]:bg-disabled',
     )
   })
 
@@ -236,7 +235,7 @@ describe('Uploader', () => {
     const root = screen.getByTestId('uploader-root')
     expect(rootRef.current).toBe(root)
     expect(root).toHaveAttribute('aria-label', 'Document uploader')
-    expect(screen.getByRole('button', { name: 'Pick' })).toHaveClass('var-elevation-6')
+    expect(screen.getByRole('button', { name: 'Pick' })).toHaveClass('shadow-elevation-6')
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '45')
     expect(screen.getByAltText('pic.png')).toHaveStyle({ objectFit: 'contain' })
 
@@ -260,7 +259,7 @@ describe('Uploader', () => {
       />,
     )
     expect(screen.queryByAltText('pic.png')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pick' })).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Pick' })).not.toHaveClass('shadow-elevation-2')
   })
 
   it('supports onPreview, preventDefaultPreview, and actionsRef.closePreview()', () => {

@@ -212,7 +212,7 @@ function RateItem({
       data-readonly={isReadOnly ? '' : undefined}
       data-state={isFull ? 'full' : isHalf ? 'half' : 'empty'}
       onClick={(event) => onItemClick(index, event)}
-      style={{ width: sizeCss, height: sizeCss }}
+      style={sizeCss === '24px' ? undefined : { width: sizeCss, height: sizeCss }}
       className={cn(styles.item, itemClassName)}
     >
       <span
@@ -234,7 +234,7 @@ function RateItem({
         <span
           className={cn(
             styles.icon,
-            inactiveStyle ? undefined : 'text-on-surface-variant',
+            inactiveStyle ? undefined : 'text-on-surface-variant', // vue: --rate-color@color
             iconClassName,
           )}
           style={inactiveStyle}

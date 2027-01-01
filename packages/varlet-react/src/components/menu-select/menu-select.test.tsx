@@ -23,7 +23,9 @@ describe('MenuSelect', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Pick' }))
     expect(screen.getByRole('menuitem', { name: 'Sleep' })).toHaveClass(
-      'text-[var(--menu-option-text-color)]',
+      'text-option-text',
+      'h-9.5',
+      'px-3',
     )
     fireEvent.click(screen.getByRole('menuitem', { name: 'Sleep' }))
 
@@ -56,7 +58,14 @@ describe('MenuSelect', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'B' }))
 
     expect(screen.getByRole('button', { name: 'a,b' })).toBeInTheDocument()
-    expect(screen.getByRole('menuitem', { name: 'A' })).toHaveAttribute('data-selected', '')
+    const selectedA = screen.getByRole('menuitem', { name: 'A' })
+    expect(selectedA).toHaveAttribute('data-selected', '')
+    expect(selectedA).toHaveClass('data-[selected]:text-primary')
+    expect(selectedA.querySelector('[data-option-cover]')).toHaveClass(
+      'bg-primary',
+      'opacity-0',
+      'group-data-[selected]/option:opacity-20',
+    )
     expect(screen.getByRole('menuitem', { name: 'C' })).toHaveAttribute('data-disabled', '')
   })
 
@@ -90,7 +99,7 @@ describe('MenuSelect', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     let popup = screen.getByRole('menu')
-    expect(popup).toHaveClass('rounded-shape-xs', 'var-elevation-2')
+    expect(popup).toHaveClass('rounded-shape-xs', 'shadow-elevation-3')
 
     rerender(
       <MenuSelect
@@ -102,7 +111,7 @@ describe('MenuSelect', () => {
       />,
     )
     popup = screen.getByRole('menu')
-    expect(popup).toHaveClass('rounded-shape-sm', 'var-elevation-4')
+    expect(popup).toHaveClass('rounded-shape-lg', 'shadow-elevation-4')
 
     rerender(
       <MenuSelect
@@ -112,7 +121,38 @@ describe('MenuSelect', () => {
         options={[{ label: 'A', value: 'a' }]}
       />,
     )
-    expect(screen.getByRole('menu')).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('menu')).not.toHaveClass('shadow-elevation-3')
+  })
+
+  it('applies option size presets and arrow padding', () => {
+    const { rerender } = render(
+      <MenuSelect
+        open
+        size="mini"
+        trigger={<button type="button">Open</button>}
+        options={[{ label: 'A', value: 'a' }]}
+      />,
+    )
+    expect(screen.getByRole('menuitem', { name: 'A' })).toHaveClass(
+      'h-6',
+      'text-2xs',
+      'leading-[inherit]',
+    )
+
+    rerender(
+      <MenuSelect
+        open
+        size="large"
+        trigger={<button type="button">Open</button>}
+        options={[{ label: 'More', value: 'more', children: [{ label: 'Sub', value: 'sub' }] }]}
+      />,
+    )
+    expect(screen.getByRole('menuitem', { name: /More/ })).toHaveClass(
+      'h-11.5',
+      'text-base',
+      'leading-[inherit]',
+      'pr-0',
+    )
   })
 
   it('supports nested submenu options via children and forwards HTMLAttributes', async () => {

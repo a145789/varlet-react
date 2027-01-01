@@ -1,50 +1,26 @@
-import fs from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
 import { cn } from '../utils/cn'
 import { md3DarkTokens, md3LightTokens } from './index'
 
-function parseCssBlockVars(css: string, selectorHeader: string): Record<string, string> {
-  const escaped = selectorHeader.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([\\s\\S]*?)\\n\\}`))
-  if (!match) {
-    throw new Error(`CSS block not found: ${selectorHeader}`)
-  }
-
-  const body = match[1].replace(/\/\*[\s\S]*?\*\//g, '')
-  const vars: Record<string, string> = {}
-  const declRe = /(--[a-z0-9-]+)\s*:\s*([^;]+);/g
-  let declMatch = declRe.exec(body)
-  while (declMatch !== null) {
-    vars[declMatch[1]] = declMatch[2]
-      .replace(/\s+/g, ' ')
-      .replace(/\(\s+/g, '(')
-      .replace(/\s+\)/g, ')')
-      .trim()
-    declMatch = declRe.exec(body)
-  }
-  return vars
-}
-
-describe('Design tokens & theme.css parity', () => {
-  const themeCssPath = path.resolve(import.meta.dirname, '../styles/theme.css')
-  const themeCss = fs.readFileSync(themeCssPath, 'utf8')
-  const invariantVars = parseCssBlockVars(themeCss, ':root')
-  const lightVars = parseCssBlockVars(themeCss, ":root,\n[data-theme='light']")
-  const darkVars = parseCssBlockVars(themeCss, "[data-theme='dark'],\n.dark")
-
-  it('keeps md3LightTokens 1:1 synced with theme.css', () => {
-    const expected = { ...invariantVars, ...lightVars }
-    expect(md3LightTokens).toEqual(expected)
+describe('Design tokens generated from theme.css', () => {
+  it('keeps md3LightTokens and md3DarkTokens in sync with theme.css', () => {
+    const generator = path.resolve(import.meta.dirname, '../../../../scripts/generate-tokens.mjs')
+    execFileSync(process.execPath, [generator, '--check'], { stdio: 'pipe' })
   })
 
-  it('keeps md3DarkTokens 1:1 synced with theme.css', () => {
-    const expected = { ...invariantVars, ...darkVars }
-    expect(md3DarkTokens).toEqual(expected)
+  it('exposes the Tailwind-native token names and generated component color roles', () => {
+    expect(md3LightTokens['--color-primary']).toBe('#6751a4')
+    expect(md3LightTokens['--text-2xs']).toBe('10px')
+    expect(md3LightTokens['--radius-shape-md']).toBe('12px')
+    expect(md3LightTokens['--shadow-elevation-2']).toContain('var(--shadow-key-umbra-opacity)')
+    expect(md3LightTokens['--color-badge-default']).toBe('#e0e0e0')
+    expect(md3DarkTokens['--color-primary']).toBe('#d1bdff')
   })
 
   it('defines matching keys across light and dark themes', () => {
-    expect(Object.keys(lightVars).sort()).toEqual(Object.keys(darkVars).sort())
+    expect(Object.keys(md3LightTokens).sort()).toEqual(Object.keys(md3DarkTokens).sort())
   })
 })
 
@@ -55,10 +31,10 @@ describe('cn() extended tailwind-merge resolution', () => {
     expect(cn('rounded-none', 'rounded-shape-xl')).toBe('rounded-shape-xl')
   })
 
-  it('keeps text-md and text color utilities distinct', () => {
-    expect(cn('text-md', 'text-primary')).toBe('text-md text-primary')
-    expect(cn('text-var-xs', 'text-on-surface-variant')).toBe('text-var-xs text-on-surface-variant')
-    expect(cn('text-md', 'text-sm')).toBe('text-sm')
+  it('keeps Tailwind font-size and text color utilities distinct', () => {
+    expect(cn('text-2xs', 'text-primary')).toBe('text-2xs text-primary')
+    expect(cn('text-2xs', 'text-on-surface-variant')).toBe('text-2xs text-on-surface-variant')
+    expect(cn('text-2xs', 'text-sm')).toBe('text-sm')
   })
 
   it('resolves ease-standard and ease-ripple conflicts properly', () => {

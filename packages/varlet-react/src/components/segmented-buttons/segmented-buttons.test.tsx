@@ -21,7 +21,19 @@ describe('SegmentedButtons', () => {
     const group = dayBtn.parentElement
 
     expect(group).toHaveClass('w-fit', 'max-w-full')
-    expect(dayBtn).toHaveClass('border-[var(--segmented-buttons-border-color)]')
+    expect(dayBtn).toHaveClass(
+      'border',
+      'border-segmented-buttons-border',
+      'text-on-surface-variant',
+      'h-9',
+      'px-4',
+      'text-sm',
+      'leading-[inherit]',
+      'first:rounded-full',
+      'last:rounded-full',
+      'var-state-layer',
+    )
+    expect(dayBtn).not.toHaveClass('hover:bg-on-surface/[var(--opacity-hover)]')
     expect(dayBtn).toHaveAttribute('aria-pressed', 'true')
     expect(weekBtn).toHaveAttribute('aria-pressed', 'false')
 
@@ -72,8 +84,34 @@ describe('SegmentedButtons', () => {
 
     const buttonA = screen.getByRole('button', { name: 'A' })
     expect(buttonA).toBeDisabled()
+    expect(buttonA).toHaveClass(
+      'first:rounded-t-full',
+      'last:rounded-b-full',
+      '[&:not(:first-child)]:-mt-px',
+      'data-[disabled]:cursor-not-allowed',
+      'data-[disabled]:text-text-disabled',
+      'data-[disabled]:data-[pressed]:bg-info-container',
+    )
+    expect(buttonA).not.toHaveClass('data-[disabled]:pointer-events-none')
     fireEvent.click(buttonA)
     expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('applies the Vue checked tokens to the info semantic color', () => {
+    render(
+      <VarletProvider>
+        <SegmentedButtons color="info" defaultValue="day" aria-label="Info">
+          <SegmentedButton value="day">Day</SegmentedButton>
+        </SegmentedButtons>
+      </VarletProvider>,
+    )
+
+    const dayBtn = screen.getByRole('button', { name: 'Day' })
+    expect(dayBtn).toHaveClass(
+      'data-[pressed]:bg-info-container',
+      'data-[pressed]:text-on-info-container',
+    )
+    expect(dayBtn).not.toHaveClass('data-[pressed]:hover:bg-info-container/90')
   })
 
   it('forwards HTML attributes and event handlers to SegmentedButtons and SegmentedButton', () => {

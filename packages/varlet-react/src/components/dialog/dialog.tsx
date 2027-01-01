@@ -499,6 +499,7 @@ function DialogFlat({
                     variant="text"
                     color="primary"
                     {...cancelButtonProps}
+                    className={cn(styles.cancelButton, cancelButtonProps?.className)}
                     onClick={(event) => {
                       cancelButtonProps?.onClick?.(event)
                       if (!event.defaultPrevented) {
@@ -514,6 +515,7 @@ function DialogFlat({
                     variant="text"
                     color="primary"
                     {...confirmButtonProps}
+                    className={cn(styles.confirmButton, confirmButtonProps?.className)}
                     onClick={(event) => {
                       confirmButtonProps?.onClick?.(event)
                       if (!event.defaultPrevented) {

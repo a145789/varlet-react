@@ -23,7 +23,7 @@ const autoCompleteTv = tv({
     suffixGroup: 'inline-flex items-center gap-1.5',
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'min-w-[var(--anchor-width)] max-h-64 overflow-y-auto bg-surface-container-high py-1.5 text-on-surface var-elevation-3 outline-none',
+      'min-w-[var(--anchor-width)] max-h-64 overflow-y-auto bg-surface-container-high py-1.5 text-on-surface shadow-elevation-3 outline-none', // vue: --auto-complete-options-padding
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,transform] transform-gpu',
       'transition-[opacity,transform] duration-200 ease-standard',
@@ -42,10 +42,10 @@ const autoCompleteTv = tv({
   variants: {
     size: {
       small: {
-        input: 'text-md leading-5',
+        input: 'text-sm leading-5',
       },
       normal: {
-        input: 'text-var-lg leading-6',
+        input: 'text-base leading-6',
       },
     },
     menuRadius: {

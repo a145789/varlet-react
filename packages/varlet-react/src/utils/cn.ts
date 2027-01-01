@@ -2,10 +2,10 @@ import { clsx } from 'clsx'
 import type { ClassValue } from 'clsx'
 import { extendTailwindMerge } from 'tailwind-merge'
 
-export const customTwMerge: (classList: string) => string = extendTailwindMerge<'var-elevation'>({
+export const customTwMerge: (classList: string) => string = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['md', 'var-xs', 'var-sm', 'var-md', 'var-lg'],
+      text: ['2xs'],
       radius: [
         'shape-none',
         'shape-xs',
@@ -16,21 +16,42 @@ export const customTwMerge: (classList: string) => string = extendTailwindMerge<
         'shape-xl',
         'shape-full',
       ],
-      ease: ['standard', 'ripple'],
-    },
-    classGroups: {
-      'var-elevation': [
-        {
-          'var-elevation': [(v: string) => /^(?:[0-9]|1[0-9]|2[0-4])$/.test(v)],
-        },
+      shadow: [
+        'elevation-0',
+        'elevation-1',
+        'elevation-2',
+        'elevation-3',
+        'elevation-4',
+        'elevation-5',
+        'elevation-6',
+        'elevation-7',
+        'elevation-8',
+        'elevation-9',
+        'elevation-10',
+        'elevation-11',
+        'elevation-12',
+        'elevation-13',
+        'elevation-14',
+        'elevation-15',
+        'elevation-16',
+        'elevation-17',
+        'elevation-18',
+        'elevation-19',
+        'elevation-20',
+        'elevation-21',
+        'elevation-22',
+        'elevation-23',
+        'elevation-24',
       ],
+      ease: ['standard', 'ripple'],
     },
   },
 })
 
 /**
  * Merges class names using `clsx` and resolves Tailwind CSS conflicts via `tailwind-merge`
- * (extended with Varlet MD3 `shape-*`, `text-md`/`text-var-*`, and `ease-standard`/`ease-ripple` scales).
+ * (extended with Varlet MD3 `shape-*`, `shadow-elevation-*`, `text-2xs`, and
+ * `ease-standard`/`ease-ripple` scales).
  */
 export function cn(...inputs: ClassValue[]): string {
   return customTwMerge(clsx(inputs))

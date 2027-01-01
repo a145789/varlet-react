@@ -255,12 +255,6 @@ export function Signature({
       if (computedColor) {
         return computedColor
       }
-      const cssVariableColor = resolveCanvasColor(
-        computed.getPropertyValue('--signature-stroke-color'),
-      )
-      if (cssVariableColor) {
-        return cssVariableColor
-      }
     }
     return 'CanvasText'
   }

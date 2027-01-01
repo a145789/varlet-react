@@ -1,0 +1,47 @@
+{
+  "slug": "rate",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/rate.ts"],
+    "md3Dark": ["themes/md3-dark/rate.ts"],
+    "less": ["rate/rate.less"]
+  },
+  "lessRootTokens": {
+    "--rate-action-padding": "4px",
+    "--rate-color": "var(--color-text)",
+    "--rate-disabled-color": "var(--color-text-disabled)",
+    "--rate-error-color": "var(--color-danger)",
+    "--rate-primary-color": "var(--color-primary)",
+    "--rate-size": "24px"
+  },
+  "md3LightTokens": {
+    "--rate-action-padding": "4px",
+    "--rate-color": "var(--color-on-surface-variant)",
+    "--rate-disabled-color": "var(--color-text-disabled)",
+    "--rate-error-color": "var(--color-danger)",
+    "--rate-primary-color": "var(--color-primary)",
+    "--rate-size": "24px"
+  },
+  "md3DarkTokens": {
+    "--rate-action-padding": "4px",
+    "--rate-color": "var(--color-on-surface-variant)",
+    "--rate-disabled-color": "var(--color-text-disabled)",
+    "--rate-error-color": "var(--color-danger)",
+    "--rate-primary-color": "var(--color-primary)",
+    "--rate-size": "24px"
+  },
+  "transitions": [
+    {
+      "selector": ".var-rate &__content",
+      "property": "color",
+      "duration": "0.25s",
+      "timing": "-"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": true,
+    "hoverOverlay": true,
+    "elevation": []
+  }
+}

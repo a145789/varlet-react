@@ -1,4 +1,10 @@
 @theme {
+  --animate-var-loading-circle: var-loading-circle 1.8s linear infinite;
+  --animate-var-loading-circular: var-loading-circular 1.5s ease-in-out infinite;
+  --animate-var-loading-wave: var-loading-wave 1.2s ease-in-out infinite;
+  --animate-var-loading-rect: var-loading-rect 2s ease-in-out infinite;
+  --animate-var-loading-disappear: var-loading-disappear 0.5s ease-in-out infinite alternate;
+
   @keyframes var-spin {
     from {
       transform: rotate(0deg);
@@ -285,50 +291,10 @@
   }
 }
 
-/* Loading helpers (tree-shakeable @utility) */
-@utility var-loading-circle {
-  animation: var-loading-circle 1.8s linear infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none !important;
-  }
-}
-
-@utility var-loading-circular {
-  animation: var-loading-circular 1.5s ease-in-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none !important;
-  }
-}
-
-@utility var-loading-wave-item {
-  animation: var-loading-wave 1.2s ease-in-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none !important;
-  }
-}
-
+/* Loading helpers with extra properties (tree-shakeable @utility) */
 @utility var-loading-cube-item {
   transform-origin: right bottom;
   animation: var-loading-cube 1.5s ease infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none !important;
-  }
-}
-
-@utility var-loading-rect-item {
-  animation: var-loading-rect 2s ease-in-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none !important;
-  }
-}
-
-@utility var-loading-disappear-item {
-  animation: var-loading-disappear 0.5s ease-in-out infinite alternate;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none !important;
@@ -385,22 +351,7 @@
     pointer-events: none;
     will-change: transform;
     animation: var-skeleton-shimmer 1s infinite;
-    background: linear-gradient(
-      90deg,
-      hsla(0, 0%, 100%, 0),
-      hsla(0, 0%, 100%, 0.3),
-      hsla(0, 0%, 100%, 0)
-    );
     transition: background-color 0.25s;
-  }
-
-  &:where([data-theme='dark'], .dark, [data-theme='dark'] *, .dark *)::after {
-    background: linear-gradient(
-      90deg,
-      hsla(0, 0%, 100%, 0),
-      hsla(0, 0%, 100%, 0.05),
-      hsla(0, 0%, 100%, 0)
-    );
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -413,7 +364,7 @@
 /* Result helpers (tree-shakeable @utility) */
 @utility var-result-circle-pop {
   transform-origin: center center;
-  animation: var-result-circle-pop 420ms var(--cubic-bezier, cubic-bezier(0.25, 0.8, 0.5, 1)) both;
+  animation: var-result-circle-pop 420ms var(--ease-standard, cubic-bezier(0.25, 0.8, 0.5, 1)) both;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none !important;
@@ -458,7 +409,7 @@
     linear-gradient(
       var(--shimmer-text-angle, 100deg),
       transparent 35%,
-      var(--shimmer-text-highlight-color, #fff) 50%,
+      var(--shimmer-text-highlight-color, var(--color-shimmer-text-highlight)) 50%,
       transparent 65%
     ),
     linear-gradient(
@@ -475,7 +426,12 @@
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  /* Keep the animation shorthand so Tailwind emits @keyframes var-shimmer-text. */
   animation: var-shimmer-text var(--shimmer-text-duration, 1.4s) linear infinite;
+  animation-name: var-shimmer-text;
+  animation-duration: var(--shimmer-text-duration, 1.4s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 
   &[data-disabled] {
     background-image: none;
@@ -510,7 +466,7 @@
     opacity: 0;
     pointer-events: none;
     will-change: opacity;
-    transition: opacity var(--duration-fast) var(--cubic-bezier, cubic-bezier(0.25, 0.8, 0.5, 1));
+    transition: opacity 150ms var(--ease-standard, cubic-bezier(0.25, 0.8, 0.5, 1));
   }
 
   @media (hover: hover) {
@@ -537,8 +493,8 @@
   background-color: var(--var-ripple-color, currentColor);
   opacity: 0;
   transition:
-    transform 220ms var(--ripple-cubic-bezier),
-    opacity var(--duration-fast) linear;
+    transform 220ms var(--ease-ripple, cubic-bezier(0.68, 0.01, 0.62, 0.6)),
+    opacity 150ms linear;
 }
 
 @utility var-icon-shrinking {

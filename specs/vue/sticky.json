@@ -1,0 +1,19 @@
+{
+  "slug": "sticky",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": [],
+    "md3Dark": [],
+    "less": ["sticky/sticky.less"]
+  },
+  "lessRootTokens": {},
+  "md3LightTokens": {},
+  "md3DarkTokens": {},
+  "transitions": [],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

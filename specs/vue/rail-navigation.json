@@ -1,0 +1,119 @@
+{
+  "slug": "rail-navigation",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/railNavigation.ts", "themes/md3-light/railNavigationItem.ts"],
+    "md3Dark": ["themes/md3-dark/railNavigation.ts", "themes/md3-dark/railNavigationItem.ts"],
+    "less": ["rail-navigation-item/railNavigationItem.less", "rail-navigation/railNavigation.less"]
+  },
+  "lessRootTokens": {
+    "--rail-navigation-background": "var(--color-surface-container-high)",
+    "--rail-navigation-border-color": "var(--color-outline)",
+    "--rail-navigation-end-padding": "4px 0",
+    "--rail-navigation-item-active-text-color": "var(--color-primary)",
+    "--rail-navigation-item-disabled-opacity": "var(--opacity-disabled)",
+    "--rail-navigation-item-gap": "4px",
+    "--rail-navigation-item-height": "64px",
+    "--rail-navigation-item-icon-size": "24px",
+    "--rail-navigation-item-inactive-text-color": "var(--color-on-surface-variant)",
+    "--rail-navigation-item-indicator-active-background": "transparent",
+    "--rail-navigation-item-indicator-height": "32px",
+    "--rail-navigation-item-indicator-hover-background": "transparent",
+    "--rail-navigation-item-indicator-pressed-background": "transparent",
+    "--rail-navigation-item-indicator-width": "56px",
+    "--rail-navigation-item-label-font-size": "var(--font-size-sm)",
+    "--rail-navigation-item-label-line-height": "1.5",
+    "--rail-navigation-item-padding": "6px 4px",
+    "--rail-navigation-padding": "12px 0",
+    "--rail-navigation-start-padding": "4px 0",
+    "--rail-navigation-width": "80px"
+  },
+  "md3LightTokens": {
+    "--rail-navigation-background": "var(--color-surface-container)",
+    "--rail-navigation-border-color": "var(--color-outline)",
+    "--rail-navigation-end-padding": "4px 0",
+    "--rail-navigation-item-active-text-color": "var(--color-on-info-container)",
+    "--rail-navigation-item-disabled-opacity": "var(--opacity-disabled)",
+    "--rail-navigation-item-gap": "4px",
+    "--rail-navigation-item-height": "64px",
+    "--rail-navigation-item-icon-size": "24px",
+    "--rail-navigation-item-inactive-text-color": "var(--color-on-surface-variant)",
+    "--rail-navigation-item-indicator-active-background": "var(--color-info-container)",
+    "--rail-navigation-item-indicator-height": "32px",
+    "--rail-navigation-item-indicator-hover-background": "rgba(0, 0, 0, 0.06)",
+    "--rail-navigation-item-indicator-pressed-background": "rgba(0, 0, 0, 0.1)",
+    "--rail-navigation-item-indicator-width": "56px",
+    "--rail-navigation-item-label-font-size": "var(--font-size-sm)",
+    "--rail-navigation-item-label-line-height": "1.5",
+    "--rail-navigation-item-padding": "6px 4px",
+    "--rail-navigation-padding": "12px 0",
+    "--rail-navigation-start-padding": "4px 0",
+    "--rail-navigation-width": "80px"
+  },
+  "md3DarkTokens": {
+    "--rail-navigation-background": "var(--color-surface-container)",
+    "--rail-navigation-border-color": "var(--color-outline)",
+    "--rail-navigation-end-padding": "4px 0",
+    "--rail-navigation-item-active-text-color": "var(--color-on-info-container)",
+    "--rail-navigation-item-disabled-opacity": "var(--opacity-disabled)",
+    "--rail-navigation-item-gap": "4px",
+    "--rail-navigation-item-height": "64px",
+    "--rail-navigation-item-icon-size": "24px",
+    "--rail-navigation-item-inactive-text-color": "var(--color-on-surface-variant)",
+    "--rail-navigation-item-indicator-active-background": "var(--color-info-container)",
+    "--rail-navigation-item-indicator-height": "32px",
+    "--rail-navigation-item-indicator-hover-background": "rgba(255, 255, 255, 0.08)",
+    "--rail-navigation-item-indicator-pressed-background": "rgba(255, 255, 255, 0.12)",
+    "--rail-navigation-item-indicator-width": "56px",
+    "--rail-navigation-item-label-font-size": "var(--font-size-sm)",
+    "--rail-navigation-item-label-line-height": "1.5",
+    "--rail-navigation-item-padding": "6px 4px",
+    "--rail-navigation-padding": "12px 0",
+    "--rail-navigation-start-padding": "4px 0",
+    "--rail-navigation-width": "80px"
+  },
+  "transitions": [
+    {
+      "selector": ".var-rail-navigation",
+      "property": "background-color",
+      "duration": "250ms",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-rail-navigation-item",
+      "property": "color",
+      "duration": "250ms",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-rail-navigation-item",
+      "property": "opacity",
+      "duration": "250ms",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-rail-navigation-item &__indicator &::before",
+      "property": "opacity",
+      "duration": "150ms",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-rail-navigation-item &--active &__indicator::after",
+      "property": "transform var(--rail-navigation-item-transition-duration-override, 250ms)",
+      "duration": "-",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-rail-navigation-item &--active &__indicator::after",
+      "property": "background-color var(--rail-navigation-item-transition-duration-override, 250ms)",
+      "duration": "-",
+      "timing": "-"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": true,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

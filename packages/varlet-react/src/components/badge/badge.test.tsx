@@ -17,10 +17,8 @@ describe('Badge', () => {
     render(<Badge color="default" value={7} />)
     const content = screen.getByText('7')
 
-    expect(content).toHaveClass(
-      'bg-[var(--badge-default-color)]',
-      'text-[var(--badge-default-text-color)]',
-    )
+    expect(content).toHaveClass('bg-badge-default', 'text-badge-default-text')
+    expect(content).toHaveClass('px-1.5', 'py-0.5', 'text-xs')
     expect(content.parentElement).toHaveClass('w-fit')
   })
 
@@ -43,7 +41,7 @@ describe('Badge', () => {
     const dot = container.querySelector('[data-dot]')
 
     expect(dot).toBeInTheDocument()
-    expect(dot).toHaveClass('w-2', 'h-2', 'bg-success', 'text-on-success')
+    expect(dot).toHaveClass('w-2', 'h-2', 'box-content', 'p-0', 'bg-success', 'text-on-success')
     expect(dot?.textContent).toBe('')
   })
 
@@ -119,8 +117,10 @@ describe('Badge', () => {
     const { rerender } = render(<Badge icon={<span data-testid="badge-icon">★</span>} />)
     expect(screen.getByTestId('badge-icon')).toBeInTheDocument()
     expect(screen.getByTestId('badge-icon').parentElement?.parentElement).toHaveClass(
-      'p-1',
-      'min-w-0',
+      'px-1',
+      'py-0.5',
+      'rounded-full',
+      'text-xs',
     )
 
     rerender(<Badge icon={<span data-testid="badge-icon">★</span>} value={3} />)

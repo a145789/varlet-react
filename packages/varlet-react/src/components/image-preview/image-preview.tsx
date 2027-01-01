@@ -181,7 +181,12 @@ function normalizeIndex(target: number, length: number, loop: boolean): number {
 
 function CloseIcon(): ReactNode {
   return (
-    <svg className="h-[22px] w-[22px]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <svg
+      className="size-5.5" // vue: --image-preview-close-icon-size
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
       <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   )

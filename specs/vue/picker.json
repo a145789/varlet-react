@@ -1,0 +1,74 @@
+{
+  "slug": "picker",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/picker.ts"],
+    "md3Dark": ["themes/md3-dark/picker.ts"],
+    "less": ["picker/picker.less"]
+  },
+  "lessRootTokens": {
+    "--picker-background": "#fff",
+    "--picker-cancel-button-text-color": "#888",
+    "--picker-confirm-button-text-color": "var(--color-primary)",
+    "--picker-mask-background-image": "linear-gradient(180deg, hsla(0, 0%, 100%, 0.9), hsla(0, 0%, 100%, 0.4)), linear-gradient(0deg, hsla(0, 0%, 100%, 0.9), hsla(0, 0%, 100%, 0.4))",
+    "--picker-option-font-size": "var(--font-size-lg)",
+    "--picker-option-text-color": "#555",
+    "--picker-picked-border": "1px solid var(--color-outline)",
+    "--picker-title-font-size": "var(--font-size-lg)",
+    "--picker-title-text-color": "#555",
+    "--picker-toolbar-height": "44px",
+    "--picker-toolbar-padding": "0 4px"
+  },
+  "md3LightTokens": {
+    "--picker-background": "var(--color-body)",
+    "--picker-cancel-button-text-color": "var(--color-primary)",
+    "--picker-confirm-button-text-color": "var(--color-primary)",
+    "--picker-mask-background-image": "linear-gradient(180deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4)), linear-gradient(0deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4))",
+    "--picker-option-font-size": "var(--font-size-lg)",
+    "--picker-option-text-color": "#555",
+    "--picker-picked-border": "1px solid var(--color-outline)",
+    "--picker-title-font-size": "var(--font-size-lg)",
+    "--picker-title-text-color": "#555",
+    "--picker-toolbar-height": "44px",
+    "--picker-toolbar-padding": "0 4px"
+  },
+  "md3DarkTokens": {
+    "--picker-background": "var(--color-body)",
+    "--picker-cancel-button-text-color": "var(--color-primary)",
+    "--picker-confirm-button-text-color": "var(--color-primary)",
+    "--picker-mask-background-image": "linear-gradient(180deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4)), linear-gradient(0deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4))",
+    "--picker-option-font-size": "var(--font-size-lg)",
+    "--picker-option-text-color": "#fff",
+    "--picker-picked-border": "1px solid var(--color-outline)",
+    "--picker-title-font-size": "var(--font-size-lg)",
+    "--picker-title-text-color": "#fff",
+    "--picker-toolbar-height": "44px",
+    "--picker-toolbar-padding": "0 4px"
+  },
+  "transitions": [
+    {
+      "selector": ".var-picker",
+      "property": "background-color",
+      "duration": "0.25s",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-picker &__scroller",
+      "property": "-",
+      "duration": "-",
+      "timing": "cubic-bezier(0.23, 1, 0.68, 1)"
+    },
+    {
+      "selector": ".var-picker &__picked",
+      "property": "border",
+      "duration": "0.25s",
+      "timing": "-"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

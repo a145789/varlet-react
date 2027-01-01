@@ -3,30 +3,28 @@ import { tv } from '../../utils/tv'
 const bottomNavigationTv = tv({
   slots: {
     root: [
-      'relative flex w-full min-h-[50px] items-stretch',
-      'bg-surface-container text-on-surface-variant',
+      'relative z-[var(--z-base)] flex w-full min-h-[50px] items-stretch', // vue: --bottom-navigation-height@min-height --bottom-navigation-z-index@z-index
+      'bg-surface-container text-on-surface-variant', // vue: --bottom-navigation-background-color
       'transition-[background-color,border-color] duration-250 ease-standard',
       'select-none',
     ],
     placeholder: 'w-full shrink-0',
     fab: [
       'absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-10',
-      'inline-flex items-center justify-center rounded-shape-md',
+      'inline-flex size-[50px] items-center justify-center overflow-hidden rounded-shape-md', // vue: --bottom-navigation-height --bottom-navigation-height@width --bottom-navigation-fab-border-radius
     ],
     item: [
       'relative flex flex-1 flex-col items-center justify-center overflow-hidden px-1 py-1.5',
-      'bg-transparent border-0 outline-none cursor-pointer',
-      'text-on-surface-variant transition-[color,background-color] duration-250 ease-standard',
-      'hover:text-on-surface',
+      'bg-transparent border-0 outline-none cursor-pointer leading-none', // vue: --bottom-navigation-item-line-height
+      'text-on-surface-variant transition-[color,background-color] duration-250 ease-standard', // vue: --bottom-navigation-item-inactive-color@color
       'disabled:text-text-disabled disabled:opacity-[var(--opacity-disabled)] disabled:cursor-not-allowed',
-      'focus-visible:bg-on-surface/[0.08]',
     ],
     iconContainer: [
-      'relative inline-flex items-center justify-center rounded-full',
-      'text-[22px] transition-[background-color,color,scale,opacity] duration-250 ease-standard',
+      'relative inline-flex items-center justify-center rounded-full', // vue: --bottom-navigation-item-variant-icon-container-border-radius
+      'text-[22px] transition-[background-color,color,scale,opacity] duration-250 ease-standard', // vue: --bottom-navigation-item-icon-size@font-size
     ],
     label: [
-      'mt-[5px] text-xs font-medium leading-none whitespace-nowrap truncate max-w-full',
+      'mt-[5px] text-xs leading-none whitespace-nowrap truncate max-w-full', // vue: --bottom-navigation-item-font-size --bottom-navigation-item-icon-margin-bottom@margin-top
       'transition-[font-size,scale,transform] duration-200 ease-standard',
     ],
   },
@@ -39,7 +37,7 @@ const bottomNavigationTv = tv({
     },
     border: {
       true: {
-        root: 'border-t border-outline-variant',
+        root: 'border-t border-outline', // vue: --bottom-navigation-border-color
       },
       false: {},
     },
@@ -51,10 +49,10 @@ const bottomNavigationTv = tv({
     },
     variant: {
       true: {
-        root: 'min-h-[66px]',
+        root: 'min-h-[66px]', // vue: --bottom-navigation-variant-height@min-height
         item: 'pb-1.5',
-        iconContainer: 'w-[58px] h-[30px]',
-        label: 'mt-1.5',
+        iconContainer: 'w-[58px] h-[30px] max-w-[58px]', // vue: --bottom-navigation-item-variant-icon-container-height --bottom-navigation-item-variant-icon-container-max-width
+        label: 'mt-1.5', // vue: --bottom-navigation-item-variant-icon-margin-bottom@margin-top
       },
       false: {},
     },
@@ -68,7 +66,7 @@ const bottomNavigationTv = tv({
     },
     active: {
       true: {
-        item: 'text-primary bg-[var(--bottom-navigation-item-active-background-color)]',
+        item: 'text-primary bg-bottom-navigation-item-active-background', // vue: --bottom-navigation-item-active-color@color --bottom-navigation-item-active-background-color
       },
       false: {
         iconContainer: 'bg-transparent',
@@ -81,7 +79,7 @@ const bottomNavigationTv = tv({
       active: true,
       class: {
         item: 'text-on-surface',
-        iconContainer: 'bg-info-container text-on-info-container',
+        iconContainer: 'bg-info-container text-on-info-container', // vue: --bottom-navigation-item-variant-active-background-color --bottom-navigation-item-variant-active-color@color
       },
     },
     {

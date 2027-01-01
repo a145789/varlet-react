@@ -24,7 +24,7 @@ export interface MenuPositionerProps extends BaseMenuPositionerProps {
 
 export interface MenuPopupProps extends BaseMenuPopupProps {
   /**
-   * Corner radius preset for the menu popup (`'normal'` = `4px`, `'large'` = `12px`).
+   * Corner radius preset for the menu popup (`'normal'` = `4px`, `'large'` = `16px`).
    * @default 'normal'
    */
   radius?: MenuRadius

@@ -1,0 +1,98 @@
+{
+  "slug": "tooltip",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/tooltip.ts"],
+    "md3Dark": ["themes/md3-dark/tooltip.ts"],
+    "less": ["tooltip/tooltip.less"]
+  },
+  "lessRootTokens": {
+    "--tooltip-border-radius": "4px",
+    "--tooltip-danger-color": "var(--color-danger)",
+    "--tooltip-danger-text-color": "var(--color-on-danger)",
+    "--tooltip-default-color": "#616161",
+    "--tooltip-default-text-color": "#fff",
+    "--tooltip-font-size": "14px",
+    "--tooltip-info-color": "var(--color-info)",
+    "--tooltip-info-text-color": "var(--color-on-info)",
+    "--tooltip-offset": "10px",
+    "--tooltip-opacity": "0.9",
+    "--tooltip-padding": "8px 16px",
+    "--tooltip-primary-color": "var(--color-primary)",
+    "--tooltip-primary-text-color": "var(--color-on-primary)",
+    "--tooltip-success-color": "var(--color-success)",
+    "--tooltip-success-text-color": "var(--color-on-success)",
+    "--tooltip-warning-color": "var(--color-warning)",
+    "--tooltip-warning-text-color": "var(--color-on-warning)"
+  },
+  "md3LightTokens": {
+    "--tooltip-border-radius": "4px",
+    "--tooltip-danger-color": "var(--color-danger)",
+    "--tooltip-danger-text-color": "var(--color-on-danger)",
+    "--tooltip-default-color": "var(--color-inverse-surface)",
+    "--tooltip-default-text-color": "#fff",
+    "--tooltip-font-size": "14px",
+    "--tooltip-info-color": "var(--color-info)",
+    "--tooltip-info-text-color": "var(--color-on-info)",
+    "--tooltip-offset": "10px",
+    "--tooltip-opacity": "1",
+    "--tooltip-padding": "8px 16px",
+    "--tooltip-primary-color": "var(--color-primary)",
+    "--tooltip-primary-text-color": "var(--color-on-primary)",
+    "--tooltip-success-color": "var(--color-success)",
+    "--tooltip-success-text-color": "var(--color-on-success)",
+    "--tooltip-warning-color": "var(--color-warning)",
+    "--tooltip-warning-text-color": "var(--color-on-warning)"
+  },
+  "md3DarkTokens": {
+    "--tooltip-border-radius": "4px",
+    "--tooltip-danger-color": "var(--color-danger)",
+    "--tooltip-danger-text-color": "var(--color-on-danger)",
+    "--tooltip-default-color": "var(--color-inverse-surface)",
+    "--tooltip-default-text-color": "#322F35",
+    "--tooltip-font-size": "14px",
+    "--tooltip-info-color": "var(--color-info)",
+    "--tooltip-info-text-color": "var(--color-on-info)",
+    "--tooltip-offset": "10px",
+    "--tooltip-opacity": "1",
+    "--tooltip-padding": "8px 16px",
+    "--tooltip-primary-color": "var(--color-primary)",
+    "--tooltip-primary-text-color": "var(--color-on-primary)",
+    "--tooltip-success-color": "var(--color-success)",
+    "--tooltip-success-text-color": "var(--color-on-success)",
+    "--tooltip-warning-color": "var(--color-warning)",
+    "--tooltip-warning-text-color": "var(--color-on-warning)"
+  },
+  "transitions": [
+    {
+      "selector": ".var-tooltip &-enter-active, &-leave-active",
+      "property": "opacity, transform",
+      "duration": "-",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-tooltip &-enter-active, &-leave-active",
+      "property": "-",
+      "duration": "0.2s",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-tooltip &__content-container",
+      "property": "opacity",
+      "duration": "0.25s",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-tooltip &__content-container",
+      "property": "background-color",
+      "duration": "0.25s",
+      "timing": "-"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

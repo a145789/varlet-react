@@ -9,6 +9,8 @@
 ```tsx file="../../../demos/style-provider/basic.tsx"
 ```
 
+`styleVars` 的键就是 `theme.css` 中声明的 CSS 自定义属性名（如 `--color-primary`）；`md3LightTokens` / `md3DarkTokens` 由 `theme.css` 生成，可直接作为局部主题的变量表传入。
+
 ## 自定义标签与局部容器
 
 通过 `tag` 与 `displayContents={false}` 将其渲染为语义化容器元素；不带 `--` 前缀的键名会自动补全 `--`：

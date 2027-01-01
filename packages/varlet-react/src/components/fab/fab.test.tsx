@@ -18,7 +18,13 @@ describe('Fab', () => {
       'fixed',
       'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]',
     )
-    expect(button).toHaveClass('bg-primary', 'text-on-primary', 'var-elevation-3')
+    expect(button).toHaveClass(
+      'size-14',
+      'rounded-shape-lg',
+      'bg-primary',
+      'text-on-primary',
+      'shadow-elevation-3',
+    )
     expect(button).not.toHaveAttribute('aria-expanded')
 
     fireEvent.click(button)
@@ -40,6 +46,14 @@ describe('Fab', () => {
     )
 
     const trigger = screen.getByRole('button')
+    const actions = trigger.parentElement?.lastElementChild as HTMLElement
+    expect(actions).toHaveClass(
+      'py-2.5',
+      '[&>button]:size-10',
+      '[&>button]:rounded-shape-md',
+      '[&>*]:m-1.5',
+    )
+    expect(actions).not.toHaveClass('gap-3')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByTestId('inactive')).toBeInTheDocument()
     expect(screen.queryByTestId('active')).not.toBeInTheDocument()
@@ -98,15 +112,20 @@ describe('Fab', () => {
 
     expect(rootRef.current).toHaveClass(
       'fixed',
-      'top-4',
+      'top-17.5',
       'left-4',
       'custom-root',
       'custom-root-extra',
     )
     const trigger = rootRef.current?.firstElementChild
-    expect(trigger).toHaveClass('bg-danger', 'text-on-danger', 'var-elevation-5', 'custom-trigger')
+    expect(trigger).toHaveClass(
+      'bg-danger',
+      'text-on-danger',
+      'shadow-elevation-5',
+      'custom-trigger',
+    )
     const actions = rootRef.current?.lastElementChild
-    expect(actions).toHaveClass('flex-row', 'left-full', 'custom-actions')
+    expect(actions).toHaveClass('flex-row', 'left-full', 'px-2.5', 'py-0', 'custom-actions')
   })
 
   it('preserves cross-axis centering transforms per direction when expanded', () => {
@@ -142,7 +161,7 @@ describe('Fab', () => {
     const trigger = screen.getByRole('button')
     expect(trigger).toBeDisabled()
     expect(trigger).toHaveAttribute('data-disabled', '')
-    expect(trigger).not.toHaveClass('var-elevation-3')
+    expect(trigger).not.toHaveClass('shadow-elevation-3')
 
     fireEvent.click(trigger)
     expect(onClick).not.toHaveBeenCalled()

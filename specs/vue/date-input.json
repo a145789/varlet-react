@@ -1,0 +1,41 @@
+{
+  "slug": "date-input",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/dateInput.ts"],
+    "md3Dark": ["themes/md3-dark/dateInput.ts"],
+    "less": ["date-input/date-input.less"]
+  },
+  "lessRootTokens": {
+    "--date-input-picker-width": "320px",
+    "--date-input-time-select-active-color": "var(--color-primary)",
+    "--date-input-time-select-border-color": "var(--color-outline)",
+    "--date-input-time-select-separator-color": "var(--color-on-surface-variant)"
+  },
+  "md3LightTokens": {
+    "--date-input-picker-width": "320px",
+    "--date-input-time-select-active-color": "var(--color-primary)",
+    "--date-input-time-select-border-color": "var(--color-outline)",
+    "--date-input-time-select-separator-color": "var(--color-on-surface-variant)"
+  },
+  "md3DarkTokens": {
+    "--date-input-picker-width": "320px",
+    "--date-input-time-select-active-color": "var(--color-primary)",
+    "--date-input-time-select-border-color": "var(--color-outline)",
+    "--date-input-time-select-separator-color": "var(--color-on-surface-variant)"
+  },
+  "transitions": [
+    {
+      "selector": ".var-date-input-time-select &__box",
+      "property": "border-color",
+      "duration": "0.2s",
+      "timing": "var(--cubic-bezier)"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

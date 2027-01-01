@@ -217,7 +217,7 @@ export function Paper({
         <span
           aria-hidden="true"
           data-slot="active-overlay"
-          className="pointer-events-none absolute inset-0 opacity-20 transition-opacity duration-200"
+          className="pointer-events-none absolute inset-0 bg-primary opacity-20 transition-opacity duration-200" // vue: --paper-active-color --paper-active-opacity
           style={{ backgroundColor: activeColor ?? 'var(--color-primary)' }}
         />
       )}

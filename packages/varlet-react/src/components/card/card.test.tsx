@@ -10,8 +10,8 @@ describe('Card', () => {
 
     expect(el).toHaveAttribute('data-variant', 'elevated')
     expect(el).toHaveAttribute('data-layout', 'column')
-    expect(el).toHaveClass('bg-[var(--card-surface-low-background)]', 'var-elevation-1', 'flex-col')
-    expect(screen.getByText('Title')).toHaveClass('text-[var(--card-title-color)]')
+    expect(el).toHaveClass('bg-card-background', 'shadow-elevation-1', 'flex-col')
+    expect(screen.getByText('Title')).toHaveClass('text-card-title')
     expect(screen.getByText('Description')).toBeInTheDocument()
   })
 
@@ -19,7 +19,7 @@ describe('Card', () => {
     const { container, rerender } = render(<Card variant="filled" />)
     let el = container.firstElementChild as HTMLDivElement
     expect(el).toHaveClass('bg-surface-container-highest')
-    expect(el).not.toHaveClass('var-elevation-1')
+    expect(el).not.toHaveClass('shadow-elevation-1')
 
     rerender(<Card variant="outlined" />)
     el = container.firstElementChild as HTMLDivElement
@@ -27,11 +27,11 @@ describe('Card', () => {
 
     rerender(<Card variant="elevated" elevation={4} />)
     el = container.firstElementChild as HTMLDivElement
-    expect(el).toHaveClass('var-elevation-4')
+    expect(el).toHaveClass('shadow-elevation-4')
 
     rerender(<Card variant="elevated" elevation={false} />)
     el = container.firstElementChild as HTMLDivElement
-    expect(el).not.toHaveClass('var-elevation-1')
+    expect(el).not.toHaveClass('shadow-elevation-1')
   })
 
   it('renders cover image with alt, fit, width, height, and row layout', () => {
@@ -187,7 +187,7 @@ describe('Card', () => {
 
     expect(root).toHaveAttribute('data-floating', '')
     expect(dialog).toHaveClass('custom-floating-overlay')
-    expect(dialog).toHaveClass('bg-[var(--card-surface-low-background)]')
+    expect(dialog).toHaveClass('bg-card-background')
     expect(dialog.style.transitionDuration).toBe('400ms')
     expect(content).toHaveClass('custom-floating-content')
     expect(content).toHaveTextContent('Expanded details')

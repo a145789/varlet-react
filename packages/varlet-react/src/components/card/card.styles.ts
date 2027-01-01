@@ -7,19 +7,31 @@ export type CardLayout = 'column' | 'row'
 const cardTv = tv({
   slots: {
     root: [
-      'relative flex w-full overflow-hidden rounded-shape-md text-on-surface',
+      'relative flex w-full overflow-hidden rounded-shape-md text-on-surface', // vue: --card-border-radius
       'transition-[background-color,color,border-color,box-shadow] duration-250 ease-standard',
     ],
     image: 'block shrink-0 transition-[width,height] duration-250',
-    container: 'flex min-w-0 flex-1 flex-col',
-    header: 'flex flex-col gap-1 px-4 pt-4 last:pb-4',
-    title: 'break-words text-base font-medium leading-[22px] text-[var(--card-title-color)]',
-    subtitle: 'break-words text-sm leading-[22px] text-on-surface-variant',
-    body: 'px-4 pt-4 last:pb-4 text-sm leading-[22px] text-on-surface-variant',
-    description:
-      'break-words px-4 pt-8 first:pt-4 last:pb-4 text-sm leading-[22px] text-on-surface-variant',
-    footer: 'flex items-center justify-end gap-2 px-4 pt-4 pb-4',
-    extra: 'flex items-center justify-end gap-2 px-4 pt-8 pb-4',
+    container: 'flex min-w-0 flex-1 flex-col pb-4', // vue: --card-padding
+    header: 'flex flex-col',
+    headerBlock: 'gap-1 px-4 pt-4 last:pb-4',
+    title: 'break-words px-4 mt-4 text-base font-medium leading-[inherit] text-card-title', // vue: --card-title-color@color --card-title-font-size --card-title-margin --card-title-padding
+    subtitle: 'break-words px-4 mt-1 text-sm leading-[inherit] text-on-surface-variant', // vue: --card-subtitle-color@color --card-subtitle-font-size --card-subtitle-margin --card-subtitle-padding
+    body: [
+      'px-4 mt-4 text-sm leading-[inherit] text-on-surface-variant', // vue: --card-content-color@color --card-content-font-size --card-content-margin --card-content-padding
+      'last:pb-4',
+    ],
+    description: 'break-all px-4 mt-8 text-sm leading-[inherit] text-on-surface-variant', // vue: --card-description-color@color --card-description-font-size --card-description-margin --card-description-padding
+    footer: [
+      'flex items-center justify-end gap-2',
+      'px-4', // vue: --card-footer-padding
+      'mt-8', // vue: --card-footer-margin
+      'pb-4',
+    ],
+    extra: [
+      'flex items-center justify-end gap-2',
+      'px-4', // vue: --card-footer-padding
+      'mt-8', // vue: --card-footer-margin
+    ],
     hoverOverlay:
       'pointer-events-none absolute inset-0 bg-on-surface opacity-0 transition-opacity duration-200',
     floatingOverlay: [
@@ -27,42 +39,44 @@ const cardTv = tv({
       'transition-[opacity,background-color,color] ease-standard',
       'starting:opacity-0',
     ],
-    floatingContent: 'px-4 pb-20 pt-2 text-sm leading-[22px] text-on-surface-variant',
+    floatingContent: 'px-4 pb-20 pt-2 text-sm leading-[inherit] text-on-surface-variant',
     closeButton: [
-      'fixed right-4 bottom-4 z-[var(--z-popover)] inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full',
-      'bg-primary-container text-on-primary-container var-elevation-6 outline-none',
-      'transition-[opacity,transform,scale] duration-200 hover:brightness-110 active:scale-95',
-      'focus-visible:ring-2 focus-visible:ring-primary/40',
+      'fixed right-4 bottom-4 z-[var(--z-popover)] inline-flex cursor-pointer items-center justify-center', // vue: --card-floating-buttons-bottom@bottom --card-floating-buttons-right@right
+      'size-14 rounded-shape-md', // vue: --card-close-button-border-radius --card-close-button-size
+      'bg-primary-container text-card-floating-buttons', // vue: --card-close-button-primary-color --card-floating-buttons-color@color
+      'text-on-primary-container', // vue: --card-close-button-text-color
+      'shadow-elevation-6 outline-none transition-[opacity,transform,scale] duration-200 active:scale-95',
+      '[&>svg]:size-6', // vue: --card-close-button-icon-size
     ],
   },
   variants: {
     variant: {
       elevated: {
-        root: 'bg-[var(--card-surface-low-background)]',
-        floatingOverlay: 'bg-[var(--card-surface-low-background)]',
+        root: 'bg-card-background', // vue: --card-background@background-color
+        floatingOverlay: 'bg-card-background', // vue: --card-background@background-color
       },
       filled: {
-        root: 'bg-surface-container-highest',
-        floatingOverlay: 'bg-surface-container-highest',
+        root: 'bg-surface-container-highest', // vue: --card-filled-background@background-color
+        floatingOverlay: 'bg-surface-container-highest', // vue: --card-filled-background@background-color
       },
       outlined: {
-        root: 'border border-outline bg-transparent',
-        floatingOverlay: 'bg-[var(--card-surface-low-background)]',
+        root: 'border border-outline bg-transparent', // vue: --card-outline-color@border-color --card-outlined-background@background-color
+        floatingOverlay: 'bg-transparent', // vue: --card-outlined-background@background-color
       },
     },
     layout: {
       column: {
-        root: 'flex-col',
-        image: 'h-[188px] w-full',
+        root: 'flex-col leading-[22px]', // vue: --card-line-height
+        image: 'h-47 w-full', // vue: --card-image-height --card-image-width
       },
       row: {
-        root: 'min-h-[140px] flex-row',
-        image: 'h-auto w-[140px] self-stretch',
-        title: 'truncate leading-normal',
-        subtitle: 'line-clamp-2 leading-normal',
-        body: 'leading-normal',
-        description: 'pt-4 leading-normal',
-        extra: 'pt-4',
+        root: 'min-h-35 flex-row leading-[1.5]', // vue: --card-row-height@min-height --card-row-line-height
+        image: 'h-auto w-35 self-stretch', // vue: --card-row-image-width
+        title: 'truncate max-w-full mt-4', // vue: --card-title-row-margin
+        subtitle: 'line-clamp-2 mt-1', // vue: --card-subtitle-row-margin
+        body: 'mt-4 max-w-full', // vue: --card-content-row-margin
+        footer: 'absolute right-3.25 bottom-2.25 p-0', // vue: --card-footer-bottom@bottom --card-footer-right@right
+        extra: 'absolute right-3.25 bottom-2.25 p-0', // vue: --card-footer-bottom@bottom --card-footer-right@right
       },
     },
     fit: {
@@ -78,7 +92,6 @@ const cardTv = tv({
           'cursor-pointer outline-none',
           'before:pointer-events-none before:absolute before:inset-0 before:bg-on-surface before:opacity-0',
           'before:transition-opacity before:duration-200 hover:before:opacity-[0.06] active:before:opacity-[0.1]',
-          'focus-visible:ring-2 focus-visible:ring-primary/40',
         ],
       },
       false: {},
@@ -104,6 +117,7 @@ export interface CardSlots {
   image: string
   container: string
   header: string
+  headerBlock: string
   title: string
   subtitle: string
   body: string
@@ -131,6 +145,7 @@ export function getCardStyles(options: CardStyleOptions = {}): CardSlots {
     image: slots.image(),
     container: slots.container(),
     header: slots.header(),
+    headerBlock: slots.headerBlock(),
     title: slots.title(),
     subtitle: slots.subtitle(),
     body: slots.body(),

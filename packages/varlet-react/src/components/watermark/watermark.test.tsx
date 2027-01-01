@@ -57,7 +57,7 @@ describe('Watermark', () => {
     expect(fillText).toHaveBeenNthCalledWith(2, 'React', 0, expect.any(Number))
 
     const layer = container.querySelector('[data-watermark-layer]') as HTMLDivElement
-    expect(layer).toHaveClass('absolute', 'pointer-events-none')
+    expect(layer).toHaveClass('absolute', 'pointer-events-none', 'text-watermark-content')
     expect(layer).toHaveStyle({
       zIndex: '30',
       opacity: '0.4',
@@ -76,7 +76,7 @@ describe('Watermark', () => {
 
     expect(ctx.fillStyle).toBe('rgba(255, 255, 255, 0.25)')
     const layer = container.querySelector('[data-watermark-layer]') as HTMLDivElement
-    expect(layer).toHaveClass('fixed')
+    expect(layer).toHaveClass('fixed', 'text-watermark-content')
     expect(layer).toHaveAttribute('data-watermark-theme', 'dark')
   })
 

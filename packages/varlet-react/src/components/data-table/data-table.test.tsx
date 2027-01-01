@@ -63,7 +63,7 @@ describe('DataTable', () => {
     expect(onSortChange).toHaveBeenLastCalledWith(null)
   })
 
-  it('uses zero radius and mapped MD3 tokens for surfaces, cells, sorting, and fixed columns', () => {
+  it('uses Vue radius and mapped theme tokens for surfaces, cells, sorting, and fixed columns', () => {
     const fixedColumns: DataTableColumn<UserRow>[] = [
       { key: 'name', title: 'Name', fixed: 'left', sortable: true, width: 120 },
       { key: 'age', title: 'Age', fixed: 'right', width: 80 },
@@ -73,38 +73,34 @@ describe('DataTable', () => {
     )
 
     const root = container.firstChild as HTMLElement
-    expect(root).toHaveClass('rounded-none', 'bg-[var(--data-table-surface-low-background)]')
-    expect(root).not.toHaveClass('rounded-xl')
+    expect(root).toHaveClass('rounded-xs', 'bg-data-table-surface-low')
+    expect(root).not.toHaveClass('rounded-none')
 
     const thead = container.querySelector('thead') as HTMLElement
-    expect(thead).toHaveClass('bg-[var(--data-table-surface-low-background)]')
+    expect(thead).toHaveClass('bg-data-table-surface-low')
 
     const headerCells = screen.getAllByRole('columnheader')
     for (const headerCell of headerCells) {
-      expect(headerCell).toHaveClass('text-[var(--data-table-header-cell-text-color)]')
+      expect(headerCell).toHaveClass('text-data-table-header-text')
     }
-    expect(headerCells[0]).toHaveClass(
-      'shadow-[2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
-    )
-    expect(headerCells[1]).toHaveClass(
-      'shadow-[-2px_0_6px_-2px_var(--data-table-fixed-shadow-color)]',
-    )
+    expect(headerCells[0]).toHaveClass('after:bg-data-table-fixed-shadow')
+    expect(headerCells[1]).toHaveClass('before:bg-data-table-fixed-shadow')
 
     const sortButton = screen.getByRole('button', { name: 'Name' })
     expect(sortButton).toHaveClass(
-      'text-[var(--data-table-sort-trigger-color)]',
-      'hover:bg-[var(--data-table-sort-trigger-hover-background)]',
-      'focus-visible:bg-[var(--data-table-sort-trigger-hover-background)]',
+      'text-data-table-sort-trigger',
+      'hover:bg-data-table-sort-trigger-hover',
+      'focus-visible:bg-data-table-sort-trigger-hover',
     )
 
     for (const cell of screen.getAllByRole('cell')) {
-      expect(cell).toHaveClass('text-[var(--data-table-body-cell-text-color)]')
+      expect(cell).toHaveClass('text-data-table-body-text')
     }
 
     rerender(<DataTable columns={fixedColumns} data={DATA} plain />)
     expect(container.firstChild).toHaveClass('rounded-none', 'bg-transparent')
     const firstBodyRow = screen.getAllByRole('row')[1] as HTMLElement
-    expect(firstBodyRow).toHaveClass('hover:bg-[var(--data-table-plain-row-hover-background)]')
+    expect(firstBodyRow).toHaveClass('hover:bg-data-table-plain-row-hover')
   })
 
   it('supports selectable checkboxes including select-all', () => {

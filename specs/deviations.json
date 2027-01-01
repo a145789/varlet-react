@@ -1,0 +1,436 @@
+[
+  {
+    "id": "card-surface-low-background",
+    "slug": "card",
+    "kind": "token-unported",
+    "key": "--card-surface-low-background",
+    "reason": "React Card has no Vue `surface=\"low\"` prop; the elevated variant uses the default card background and the surface-low preset is not ported."
+  },
+  {
+    "id": "select-option-selected-background",
+    "slug": "select",
+    "kind": "value",
+    "key": "--option-selected-background",
+    "reason": "Vue resolves var(--option-selected-background) to var(--field-decorator-focus-color) (var(--color-primary)), but _globals.json does not include the field-decorator token so the parity checker cannot resolve it. React keeps the existing bg-primary/20 selected highlight instead of an opaque primary fill."
+  },
+  {
+    "id": "select-standard-menu-margin",
+    "slug": "select",
+    "kind": "token-unported",
+    "key": "--select-standard-menu-margin",
+    "reason": "React popup is positioned by Base UI Positioner sideOffset; Vue standard-menu-margin calc(field-decorator-placeholder-size * 0.75 + 12px) not ported."
+  },
+  {
+    "id": "data-table-plain-row-hover-background",
+    "slug": "data-table",
+    "kind": "value",
+    "key": "--data-table-plain-row-hover-background",
+    "reason": "Vue uses hsla(var(--hsl-on-surface), 0.04) in light and 0.08 in dark, but neither the Vue source nor specs/vue/_globals.json defines --hsl-on-surface, so the parity checker cannot resolve the expected value. React keeps the equivalent computed colors: rgba(0, 0, 0, 0.04) light and rgba(255, 255, 255, 0.08) dark."
+  },
+  {
+    "id": "data-table-sort-trigger-color",
+    "slug": "data-table",
+    "kind": "value",
+    "key": "--data-table-sort-trigger-color",
+    "reason": "Vue uses hsla(var(--hsl-on-surface), 0.42) in light and 0.5 in dark, but neither the Vue source nor specs/vue/_globals.json defines --hsl-on-surface, so the parity checker cannot resolve the expected value. React keeps the equivalent computed colors: rgba(0, 0, 0, 0.42) light and rgba(255, 255, 255, 0.5) dark."
+  },
+  {
+    "id": "segmented-buttons-mini-height",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-button-mini-height",
+    "reason": "React SegmentedButtonsSize only exposes 'small' | 'normal' | 'large' (public prop API); Vue's 20px 'mini' size preset is not ported."
+  },
+  {
+    "id": "segmented-buttons-mini-padding",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-button-mini-padding",
+    "reason": "React SegmentedButtonsSize only exposes 'small' | 'normal' | 'large' (public prop API); Vue's 'mini' 0 8px padding preset is not ported."
+  },
+  {
+    "id": "segmented-buttons-mini-font-size",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-button-mini-font-size",
+    "reason": "React SegmentedButtonsSize only exposes 'small' | 'normal' | 'large' (public prop API); Vue's 10px 'mini' font size preset is not ported."
+  },
+  {
+    "id": "segmented-buttons-error-border-color",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-buttons-error-border-color",
+    "reason": "React SegmentedButtons has no errorMessage/validation error state (no hasError styling); Vue's group error border color is not ported. The semantic color='danger' palette is a separate extension."
+  },
+  {
+    "id": "segmented-buttons-error-color",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-buttons-error-color",
+    "reason": "React SegmentedButtons has no errorMessage/validation error state (no hasError styling); Vue's error text color is not ported. The semantic color='danger' palette is a separate extension."
+  },
+  {
+    "id": "segmented-buttons-error-checked-background",
+    "slug": "segmented-buttons",
+    "kind": "token-unported",
+    "key": "--segmented-buttons-error-checked-background",
+    "reason": "React SegmentedButtons has no errorMessage/validation error state (no hasError styling); Vue's danger/12 checked background for error groups is not ported. The semantic color='danger' palette is a separate extension."
+  },
+  {
+    "id": "uploader-loading-background",
+    "slug": "uploader",
+    "kind": "token-unported",
+    "key": "--uploader-loading-background",
+    "reason": "React Uploader represents the loading state with a status overlay and spinner; it does not implement Vue's gradient loading sweep overlay or its keyframe animation."
+  },
+  {
+    "id": "uploader-preview-video-height",
+    "slug": "uploader",
+    "kind": "token-unported",
+    "key": "--uploader-preview-video-height",
+    "reason": "React Uploader opens image previews through imagePreview but has no in-component video preview popup, so Vue's preview video element is not ported."
+  },
+  {
+    "id": "uploader-preview-video-width",
+    "slug": "uploader",
+    "kind": "token-unported",
+    "key": "--uploader-preview-video-width",
+    "reason": "React Uploader opens image previews through imagePreview but has no in-component video preview popup, so Vue's preview video element is not ported."
+  },
+  {
+    "id": "time-picker-clock-bottom",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-bottom",
+    "reason": "React renders Clock as an in-flow 220px circle centered by the body flex container (CLOCK_RADIUS=110); Vue positions an absolute clock layer 27px from each edge of the 256px clock container, so this offset token is not ported."
+  },
+  {
+    "id": "time-picker-clock-left",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-left",
+    "reason": "React renders Clock as an in-flow 220px circle centered by the body flex container (CLOCK_RADIUS=110); Vue positions an absolute clock layer 27px from each edge of the 256px clock container, so this offset token is not ported."
+  },
+  {
+    "id": "time-picker-clock-right",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-right",
+    "reason": "React renders Clock as an in-flow 220px circle centered by the body flex container (CLOCK_RADIUS=110); Vue positions an absolute clock layer 27px from each edge of the 256px clock container, so this offset token is not ported."
+  },
+  {
+    "id": "time-picker-clock-top",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-top",
+    "reason": "React renders Clock as an in-flow 220px circle centered by the body flex container (CLOCK_RADIUS=110); Vue positions an absolute clock layer 27px from each edge of the 256px clock container, so this offset token is not ported."
+  },
+  {
+    "id": "time-picker-clock-container-width",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-container-width",
+    "reason": "React draws the clock face directly at 220x220 (CLOCK_RADIUS=110) with no separate 256x256 relative clock-container element; Vue's container width is not ported."
+  },
+  {
+    "id": "time-picker-clock-container-height",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-container-height",
+    "reason": "React draws the clock face directly at 220x220 (CLOCK_RADIUS=110) with no separate 256x256 relative clock-container element; Vue's container height is not ported."
+  },
+  {
+    "id": "time-picker-inner-bottom",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-inner-bottom",
+    "reason": "React positions the 24hr inner-ring items directly by polar coordinates (INNER_RADIUS=56) instead of rendering Vue's absolute clock-inner wrapper inset 36px; this inset token is not ported."
+  },
+  {
+    "id": "time-picker-inner-left",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-inner-left",
+    "reason": "React positions the 24hr inner-ring items directly by polar coordinates (INNER_RADIUS=56) instead of rendering Vue's absolute clock-inner wrapper inset 36px; this inset token is not ported."
+  },
+  {
+    "id": "time-picker-inner-right",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-inner-right",
+    "reason": "React positions the 24hr inner-ring items directly by polar coordinates (INNER_RADIUS=56) instead of rendering Vue's absolute clock-inner wrapper inset 36px; this inset token is not ported."
+  },
+  {
+    "id": "time-picker-inner-top",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-inner-top",
+    "reason": "React positions the 24hr inner-ring items directly by polar coordinates (INNER_RADIUS=56) instead of rendering Vue's absolute clock-inner wrapper inset 36px; this inset token is not ported."
+  },
+  {
+    "id": "date-picker-adjacent-item-color",
+    "slug": "date-picker",
+    "kind": "token-unported",
+    "key": "--day-picker-adjacent-item-color",
+    "reason": "React DatePicker renders leading empty cells and no trailing cells for out-of-month days, so Vue's adjacent-month day buttons (and their 72% on-surface-variant text color) are not ported."
+  },
+  {
+    "id": "chip-text-large-margin",
+    "slug": "chip",
+    "kind": "token-unported",
+    "key": "--chip-text-large-margin",
+    "reason": "React Chip renders label children directly without Vue's inner text wrapper span, so the label margin (0 5px) is not ported; spacing uses root gap classes instead."
+  },
+  {
+    "id": "chip-text-normal-margin",
+    "slug": "chip",
+    "kind": "token-unported",
+    "key": "--chip-text-normal-margin",
+    "reason": "React Chip renders label children directly without Vue's inner text wrapper span, so the label margin (0 5px) is not ported; spacing uses root gap classes instead."
+  },
+  {
+    "id": "chip-text-small-margin",
+    "slug": "chip",
+    "kind": "token-unported",
+    "key": "--chip-text-small-margin",
+    "reason": "React Chip renders label children directly without Vue's inner text wrapper span, so the label margin (0 3px) is not ported; spacing uses root gap classes instead."
+  },
+  {
+    "id": "chip-text-mini-margin",
+    "slug": "chip",
+    "kind": "token-unported",
+    "key": "--chip-text-mini-margin",
+    "reason": "React Chip renders label children directly without Vue's inner text wrapper span, so the label margin (0 2px) is not ported; spacing uses root gap classes instead."
+  },
+  {
+    "id": "collapse-border-top",
+    "slug": "collapse",
+    "kind": "utility",
+    "key": "--collapse-border-top",
+    "reason": "React implements Vue's border-top: thin solid var(--color-outline) divider shorthand with the root's divide-y divide-outline-variant utilities (outline-variant and outline share the same theme values); the annotation model checks a single CSS property and cannot compare the border shorthand/color serialization, so this is registered as a utility deviation."
+  },
+  {
+    "id": "table-plain-row-hover-background",
+    "slug": "table",
+    "kind": "value",
+    "key": "--table-plain-row-hover-background",
+    "reason": "Vue uses hsla(var(--hsl-on-surface), 0.04) in light and 0.08 in dark, but neither the Vue source nor specs/vue/_globals.json defines --hsl-on-surface, so the parity checker cannot resolve the expected value. React keeps the equivalent computed colors: rgba(0, 0, 0, 0.04) light and rgba(255, 255, 255, 0.08) dark."
+  },
+  {
+    "id": "tree-menu-item-indent",
+    "slug": "tree-menu",
+    "kind": "value",
+    "key": "--tree-menu-item-indent",
+    "reason": "React applies indentation with an inline paddingLeft = 12 + level * indent on the item button (indent prop default 20); Vue applies item padding 0 16px plus an inner item-content margin-left: calc(var(--tree-menu-item-indent) * level) where the MD3 default token is 24px. The runtime inline value cannot be represented by a class annotation, so the existing React behavior is kept."
+  },
+  {
+    "id": "tree-menu-item-indicator-active-transition-duration",
+    "slug": "tree-menu",
+    "kind": "token-unported",
+    "key": "--tree-menu-item-indicator-active-transition-duration",
+    "reason": "React TreeMenu has no separate item-indicator element: hover and active backgrounds are applied directly on the item button, so Vue's indicator 300ms transform/background-color transition is not ported."
+  },
+  {
+    "id": "bottom-navigation-fab-offset",
+    "slug": "bottom-navigation",
+    "kind": "token-unported",
+    "key": "--bottom-navigation-fab-offset",
+    "reason": "React BottomNavigation exposes only a centered `fab` slot (left-1/2 -translate-x-1/2) and has no fab position/right-placement API or automatic adjacent-item margin adjustment, so Vue's 4px fab-right offset token is not ported."
+  },
+  {
+    "id": "field-decorator-outlined-normal-placeholder-space",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-outlined-normal-placeholder-space",
+    "reason": "React hardcodes the outlined fieldset cutout padding as literal px (px-[11px] unfocused, px-2.5 focused) instead of computing it from the placeholder-space token; the token has no standalone CSS declaration in the React implementation."
+  },
+  {
+    "id": "field-decorator-outlined-small-placeholder-space",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-outlined-small-placeholder-space",
+    "reason": "React hardcodes the small outlined fieldset cutout padding as literal px (px-[9px] unfocused, px-2 focused) instead of computing it from the placeholder-space token; the token has no standalone CSS declaration in the React implementation."
+  },
+  {
+    "id": "field-decorator-filled-normal-placeholder-space",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-filled-normal-placeholder-space",
+    "reason": "Vue defines this token in the filled size block but never references it in fieldDecorator.less or FieldDecorator.vue (only the outlined placeholder-space feeds the legend width calc and fieldset padding); React has no equivalent."
+  },
+  {
+    "id": "field-decorator-filled-small-placeholder-space",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-filled-small-placeholder-space",
+    "reason": "Vue defines this token in the filled size block but never references it in fieldDecorator.less or FieldDecorator.vue (only the outlined placeholder-space feeds the legend width calc and fieldset padding); React has no equivalent."
+  },
+  {
+    "id": "field-decorator-filled-normal-hint-center-margin-top",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-filled-normal-hint-center-margin-top",
+    "reason": "React FieldDecorator has no hintCenter prop and positions the resting label at a fixed top margin instead of Vue's hint-center translate calc(... middle-offset-height / 2 - 50%); the filled normal hint-center margin-top is not ported."
+  },
+  {
+    "id": "field-decorator-filled-small-hint-center-margin-top",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-filled-small-hint-center-margin-top",
+    "reason": "React FieldDecorator has no hintCenter prop and positions the resting label at a fixed top margin instead of Vue's hint-center translate calc(... middle-offset-height / 2 - 50%); the filled small hint-center margin-top is not ported."
+  },
+  {
+    "id": "tooltip-offset",
+    "slug": "tooltip",
+    "kind": "value",
+    "key": "--tooltip-offset",
+    "reason": "React implements the same 10px offset as Vue through Base UI Positioner's sideOffset=10 prop; the parity checker only resolves Tailwind class strings and cannot verify a prop-driven offset, so this is registered as a value deviation."
+  },
+  {
+    "id": "skeleton-content-padding",
+    "slug": "skeleton",
+    "kind": "token-unported",
+    "key": "--skeleton-content-padding",
+    "reason": "React Skeleton renders the card and article directly under the root without Vue's __content wrapper, so Vue's 16px content padding is not ported."
+  },
+  {
+    "id": "steps-line-gap",
+    "slug": "steps",
+    "kind": "value",
+    "key": "--step-line-gap",
+    "reason": "Vue positions the connecting line with (tag-size + gap) / 2, which leaves a gap/2 = 4px clearance between the tag and the line; React's flex line reproduces the same 4px clearance with mx-1/my-1 (4px) margins, so the class value 4px does not directly equal the token's 8px but the visible gap is equivalent."
+  },
+  {
+    "id": "checkbox-action-padding",
+    "slug": "checkbox",
+    "kind": "token-unported",
+    "key": "--checkbox-action-padding",
+    "reason": "React Checkbox has no padding box around an inner icon: the 36px action/hover area (24px Vue icon glyph + 2x6px padding) is reproduced by the absolutely centered size-9 ::before/ripple layers around the 18px box, so the 6px action padding is not applied as CSS padding."
+  },
+  {
+    "id": "checkbox-icon-size",
+    "slug": "checkbox",
+    "kind": "token-unported",
+    "key": "--checkbox-icon-size",
+    "reason": "React Checkbox draws its own 18px box and inline check SVG instead of Vue's font-size-scaled 24px icon glyph; React has no iconSize prop, only small/normal/large box presets, so the 24px icon-size token is not ported."
+  },
+  {
+    "id": "checkbox-error-color",
+    "slug": "checkbox",
+    "kind": "token-unported",
+    "key": "--checkbox-error-color",
+    "reason": "React Checkbox has no errorMessage/validation error state; the semantic danger color is exposed through color='danger' instead, so Vue's error color token is not ported."
+  },
+  {
+    "id": "radio-action-padding",
+    "slug": "radio",
+    "kind": "token-unported",
+    "key": "--radio-action-padding",
+    "reason": "React Radio has no padding box around an inner icon: the 36px action/hover area (24px Vue icon glyph + 2x6px padding) is reproduced by the absolutely centered size-9 ::before/ripple layers around the 18px control, so the 6px action padding is not applied as CSS padding."
+  },
+  {
+    "id": "radio-icon-size",
+    "slug": "radio",
+    "kind": "token-unported",
+    "key": "--radio-icon-size",
+    "reason": "React Radio draws its own 18px ring and inner dot instead of Vue's font-size-scaled 24px icon glyph; React has no iconSize prop, only small/normal/large presets, so the 24px icon-size token is not ported."
+  },
+  {
+    "id": "radio-error-color",
+    "slug": "radio",
+    "kind": "token-unported",
+    "key": "--radio-error-color",
+    "reason": "React Radio has no errorMessage/validation error state; the semantic danger color is exposed through color='danger' instead, so Vue's error color token is not ported."
+  },
+  {
+    "id": "rate-action-padding",
+    "slug": "rate",
+    "kind": "token-unported",
+    "key": "--rate-action-padding",
+    "reason": "React Rate has no padding box around the icon: the 4px action padding that expands Vue's 24px icon to a 32px action area is reproduced by the -inset-1 (4px) hover ::before and ripple layers around the 24px item, so it is not applied as CSS padding."
+  },
+  {
+    "id": "rate-error-color",
+    "slug": "rate",
+    "kind": "token-unported",
+    "key": "--rate-error-color",
+    "reason": "React Rate has no errorMessage/validation error state, so Vue's error icon color token is not ported."
+  },
+  {
+    "id": "image-preview-extra-top",
+    "slug": "image-preview",
+    "kind": "token-unported",
+    "key": "--image-preview-extra-top",
+    "reason": "React ImagePreview has no Vue #extra slot (classNames exposes root/overlay/track/image/indicator/close only), so there is no extra overlay element to position."
+  },
+  {
+    "id": "image-preview-extra-left",
+    "slug": "image-preview",
+    "kind": "token-unported",
+    "key": "--image-preview-extra-left",
+    "reason": "React ImagePreview has no Vue #extra slot (classNames exposes root/overlay/track/image/indicator/close only), so there is no extra overlay element to position."
+  },
+  {
+    "id": "image-preview-swipe-indicators-padding",
+    "slug": "image-preview",
+    "kind": "token-unported",
+    "key": "--image-preview-swipe-indicators-padding",
+    "reason": "React renders the indicator as a bottom pill badge (px-3 py-1) instead of Vue Swipe's full-width top indicators bar, so Vue's 16px 0 indicators padding is not ported; the text color is still implemented."
+  },
+  {
+    "id": "slider-error-color",
+    "slug": "slider",
+    "kind": "token-unported",
+    "key": "--slider-error-color",
+    "reason": "React Slider has no validation error state (no errorMessage/rules integration or error styles); Vue's danger-colored track background, fill, thumb block, ripple, and label for the error state are not ported."
+  },
+  {
+    "id": "counter-disabled-color",
+    "slug": "counter",
+    "kind": "token-unported",
+    "key": "--counter-disabled-color",
+    "reason": "Vue defines --counter-disabled-color (var(--color-disabled)) in counter.less and the MD3 themes but never references it; Vue's disabled controller only applies --counter-disabled-opacity and cursor: not-allowed. React matches that opacity-only disabled state and does not paint a disabled background."
+  },
+  {
+    "id": "divider-inset",
+    "slug": "divider",
+    "kind": "value",
+    "key": "--divider-inset",
+    "reason": "React applies the 72px preset inset (inset=true) as inline style width: calc(100% - 72px) and marginInlineStart: 72px, matching Vue's --divider-inset behavior; the annotation model only resolves tailwind classes and cannot cover runtime inline styles."
+  },
+  {
+    "id": "pull-refresh-background",
+    "slug": "pull-refresh",
+    "kind": "token-unported",
+    "key": "--pull-refresh-background",
+    "reason": "React PullRefresh renders a full-width text header bar (absolute left-0 right-0) with inline SVG icons instead of Vue's 40px circular control; there is no control surface element to paint with the light/dark background token."
+  },
+  {
+    "id": "pull-refresh-size",
+    "slug": "pull-refresh",
+    "kind": "token-unported",
+    "key": "--pull-refresh-size",
+    "reason": "React PullRefresh has no 40px circular control element; the header height comes from the headHeight prop (default 56px) inline style on the text header bar, so Vue's 40px control width/height token is not ported."
+  },
+  {
+    "id": "pull-refresh-icon-size",
+    "slug": "pull-refresh",
+    "kind": "token-unported",
+    "key": "--pull-refresh-icon-size",
+    "reason": "React PullRefresh draws inline SVG arrow, spinner, and success icons sized with Tailwind utilities (w-4 h-4, w-[18px] h-[18px]) instead of Vue's font-size-scaled VarIcon glyph, so the 25px icon-size token is not ported."
+  },
+  {
+    "id": "shimmer-text-angle",
+    "slug": "shimmer-text",
+    "kind": "utility",
+    "key": "--shimmer-text-angle",
+    "reason": "Vue applies --shimmer-text-angle (100deg) inside the linear-gradient() of the background-image shorthand, and React keeps the same gradient in the var-shimmer-text utility; the annotation model compares one CSS property at a time and cannot express a gradient angle, so this is registered as a utility deviation."
+  },
+  {
+    "id": "shimmer-text-highlight-color",
+    "slug": "shimmer-text",
+    "kind": "utility",
+    "key": "--shimmer-text-highlight-color",
+    "reason": "Vue uses --shimmer-text-highlight-color (#fff light / #000 dark) as the 50% stop of the shimmer linear-gradient(); React maps that stop to the theme-aware global color --color-shimmer-text-highlight inside the var-shimmer-text background-image, and the annotation model cannot assert a gradient stop color as a single property, so this is registered as a utility deviation."
+  }
+]

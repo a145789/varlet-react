@@ -6,7 +6,7 @@ const tooltipTv = tv({
   slots: {
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'relative max-w-[260px] rounded-shape-xs px-4 py-2 text-md font-normal leading-5 var-elevation-2',
+      'relative inline-block max-w-[260px] rounded-shape-xs px-4 py-2 text-center text-sm leading-[inherit] opacity-100', // vue: --tooltip-border-radius --tooltip-padding --tooltip-font-size --tooltip-opacity
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale,transform] duration-200 ease-standard',
@@ -27,28 +27,28 @@ const tooltipTv = tv({
   variants: {
     color: {
       default: {
-        popup: 'bg-inverse-surface text-[var(--tooltip-default-text-color)]',
-        arrow: 'bg-inverse-surface',
+        popup: 'bg-inverse-surface text-tooltip-default-text', // vue: --tooltip-default-color --tooltip-default-text-color
+        arrow: 'bg-inverse-surface', // vue: --tooltip-default-color
       },
       primary: {
-        popup: 'bg-primary text-on-primary',
-        arrow: 'bg-primary',
+        popup: 'bg-primary text-on-primary', // vue: --tooltip-primary-color --tooltip-primary-text-color
+        arrow: 'bg-primary', // vue: --tooltip-primary-color
       },
       info: {
-        popup: 'bg-info text-on-info',
-        arrow: 'bg-info',
+        popup: 'bg-info text-on-info', // vue: --tooltip-info-color --tooltip-info-text-color
+        arrow: 'bg-info', // vue: --tooltip-info-color
       },
       success: {
-        popup: 'bg-success text-on-success',
-        arrow: 'bg-success',
+        popup: 'bg-success text-on-success', // vue: --tooltip-success-color --tooltip-success-text-color
+        arrow: 'bg-success', // vue: --tooltip-success-color
       },
       warning: {
-        popup: 'bg-warning text-on-warning',
-        arrow: 'bg-warning',
+        popup: 'bg-warning text-on-warning', // vue: --tooltip-warning-color --tooltip-warning-text-color
+        arrow: 'bg-warning', // vue: --tooltip-warning-color
       },
       danger: {
-        popup: 'bg-danger text-on-danger',
-        arrow: 'bg-danger',
+        popup: 'bg-danger text-on-danger', // vue: --tooltip-danger-color --tooltip-danger-text-color
+        arrow: 'bg-danger', // vue: --tooltip-danger-color
       },
     },
   },

@@ -1,11 +1,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { buildTokenMaps, loadThemeModel } from './lib/theme-model.mjs'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const srcRoot = path.join(repoRoot, 'packages/varlet-react/src')
 const componentsRoot = path.join(srcRoot, 'components')
 const themeCssPath = path.join(srcRoot, 'styles/theme.css')
 const tokensTsPath = path.join(srcRoot, 'tokens/tokens.ts')
+const deviationsPath = path.join(repoRoot, 'specs/deviations.json')
 
 const RUNTIME_VAR_ALLOWLIST = new Set([
   '--accordion-panel-height',
@@ -47,11 +49,83 @@ const CANONICAL_PX_TO_SCALE = new Map([
 ])
 
 const CANONICAL_TEXT_PX = new Map([
-  ['10', 'text-var-xs'],
-  ['12', 'text-var-sm'],
-  ['14', 'text-md'],
-  ['16', 'text-var-lg'],
+  ['10', 'text-2xs'],
+  ['12', 'text-xs'],
+  ['14', 'text-sm'],
+  ['16', 'text-base'],
 ])
+
+function isAllowedHoverOpacity(rawOpacity) {
+  if (rawOpacity.startsWith('[') && rawOpacity.endsWith(']')) {
+    const value = rawOpacity.slice(1, -1).trim()
+    if (/^var\(\s*--opacity-hover\s*\)$/.test(value)) {
+      return true
+    }
+    if (/^\d*\.?\d+%$/.test(value)) {
+      return Number(value.slice(0, -1)) === 12
+    }
+    return /^\d*\.?\d+$/.test(value) && Number(value) === 0.12
+  }
+  if (rawOpacity.startsWith('(') && rawOpacity.endsWith(')')) {
+    return rawOpacity.slice(1, -1).trim() === '--opacity-hover'
+  }
+  return /^\d+(?:\.\d+)?$/.test(rawOpacity) && Number(rawOpacity) === 12
+}
+
+const RULE8_PATTERNS = [
+  {
+    id: 'text-size',
+    regex: /(?<![A-Za-z0-9_-])text-(?:var-(?:xs|sm|md|lg)|md|\(length:[^)]*\))(?![A-Za-z0-9_-])/g,
+    describe: (match) =>
+      `Retired or arbitrary font size "${match}"; use Tailwind default sizes (text-2xs/xs/sm/base/...) by pixel value`,
+  },
+  {
+    id: 'legacy-elevation',
+    regex: /(?<![A-Za-z0-9_-])var-elevation(?:--?\d+)?(?![A-Za-z0-9_-])/g,
+    describe: (match) => `Forbidden legacy elevation utility "${match}"; use shadow-elevation-{n}`,
+  },
+  {
+    id: 'filter-adjust',
+    regex:
+      /(?<![A-Za-z0-9_-])-?(?:brightness|contrast|saturate|hue-rotate)-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()]+)/g,
+    isAllowed: (match, source) =>
+      /^contrast-(?:more|less)$/.test(match[0]) && source[match.index + match[0].length] === ':',
+    describe: (match) =>
+      `Forbidden filter utility "${match}"; use var-state-layer or a Vue state token instead`,
+  },
+  {
+    id: 'ring',
+    regex:
+      /(?<![A-Za-z0-9_-])ring(?:-offset)?(?:-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()]+))?(?![A-Za-z0-9_-])/g,
+    describe: (match) =>
+      `Forbidden ring utility "${match}" (Vue has no focus rings); remove it or register a deviation`,
+  },
+  {
+    id: 'tracking',
+    regex: /(?<![A-Za-z0-9_-])-?tracking-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()]+)/g,
+    describe: (match) =>
+      `Forbidden tracking utility "${match}" (Varlet does not set letter-spacing); remove it`,
+  },
+  {
+    id: 'filter-effects',
+    regex:
+      /(?<![A-Za-z0-9_-])-?(?:backdrop|blur|drop-shadow)-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()]+)/g,
+    describe: (match) => `Forbidden effect utility "${match}" (not used by Varlet); remove it`,
+  },
+  {
+    id: 'shadow-arbitrary',
+    regex: /(?<![A-Za-z0-9_-])shadow-\[[^\]]*\](?![A-Za-z0-9_-])/g,
+    describe: (match) => `Forbidden arbitrary shadow "${match}"; use shadow-elevation-{n}`,
+  },
+  {
+    id: 'hover-bg-opacity',
+    regex:
+      /\bhover:bg-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()/]+)\/(\[[^\]]*\]|\([^)]*\)|\d+(?:\.\d+)?)/g,
+    isAllowed: (match) => isAllowedHoverOpacity(match[1]),
+    describe: (match, captures) =>
+      `Hover background "${match}" uses opacity ${captures[1]}, not Vue's --opacity-hover (0.12); use var-state-layer or /[var(--opacity-hover)]`,
+  },
+]
 
 function stripCommentsPreservingLines(source) {
   let result = ''
@@ -136,28 +210,6 @@ function walkFiles(dir, predicate) {
   return results.sort()
 }
 
-function parseCssBlockVars(css, selectorHeader) {
-  const escaped = selectorHeader.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([\\s\\S]*?)\\n\\}`))
-  if (!match) {
-    throw new Error(`CSS block not found in theme.css: ${selectorHeader}`)
-  }
-  const body = match[1].replace(/\/\*[\s\S]*?\*\//g, '')
-  const vars = new Map()
-  const declRe = /(--[a-z0-9-]+)\s*:\s*([^;]+);/g
-  let m = declRe.exec(body)
-  while (m !== null) {
-    const normalized = m[2]
-      .replace(/\s+/g, ' ')
-      .replace(/\(\s+/g, '(')
-      .replace(/\s+\)/g, ')')
-      .trim()
-    vars.set(m[1], normalized)
-    m = declRe.exec(body)
-  }
-  return vars
-}
-
 function parseTokensTsObject(source, constName) {
   const re = new RegExp(`export const ${constName}[^=]*=\\s*\\{([\\s\\S]*?)\\n\\}`)
   const match = source.match(re)
@@ -190,23 +242,53 @@ function addViolation(rule, file, line, message) {
   violations.push({ rule, file, line, message })
 }
 
-const themeCss = fs.readFileSync(themeCssPath, 'utf8')
-const invariantVars = parseCssBlockVars(themeCss, ':root')
-const lightVars = parseCssBlockVars(themeCss, ":root,\n[data-theme='light']")
-const darkVars = parseCssBlockVars(themeCss, "[data-theme='dark'],\n.dark")
-const themeInlineVars = parseCssBlockVars(themeCss, '@theme inline')
+function loadDeviationIds() {
+  if (!fs.existsSync(deviationsPath)) {
+    return new Set()
+  }
+  let entries
+  try {
+    entries = JSON.parse(fs.readFileSync(deviationsPath, 'utf8'))
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    console.error(`Unable to parse ${relPath(deviationsPath)}: ${detail}`)
+    process.exit(1)
+  }
+  if (!Array.isArray(entries)) {
+    console.error(`${relPath(deviationsPath)} must contain an array of deviation entries`)
+    process.exit(1)
+  }
+  return new Set(
+    entries.map((entry) => entry?.id).filter((id) => typeof id === 'string' && id.length > 0),
+  )
+}
 
-const allDefinedThemeVars = new Set([
-  ...invariantVars.keys(),
-  ...lightVars.keys(),
-  ...darkVars.keys(),
-])
-const themeInlineColors = new Set()
-for (const key of themeInlineVars.keys()) {
-  if (key.startsWith('--color-')) {
-    themeInlineColors.add(key.slice('--color-'.length))
+function getTrailingDeviationId(rawLine) {
+  const match = rawLine.match(/\/\/\s*deviation:\s*(\S+)\s*$/)
+  return match ? match[1] : null
+}
+
+function printViolations() {
+  console.error(`Token check failed with ${violations.length} violation(s):\n`)
+  for (const v of violations) {
+    console.error(`  [${v.rule}] ${v.file}:${v.line} — ${v.message}`)
   }
 }
+
+const themeCss = fs.readFileSync(themeCssPath, 'utf8')
+const themeModel = loadThemeModel(themeCssPath)
+const { light: expectedLightTokens, dark: expectedDarkTokens } = buildTokenMaps(themeModel)
+// Rule 4 targets: @theme declarations plus the light/dark color override blocks.
+const themeVars = new Set([
+  ...themeModel.baseVars.keys(),
+  ...themeModel.lightColors.keys(),
+  ...themeModel.darkColors.keys(),
+])
+const themeColors = new Set(
+  [...themeModel.baseVars.keys()]
+    .filter((key) => key.startsWith('--color-'))
+    .map((key) => key.slice('--color-'.length)),
+)
 
 const allSrcFiles = walkFiles(
   srcRoot,
@@ -244,9 +326,6 @@ for (const f of allSrcFiles) {
   }
 }
 
-// Track all var(--*) references across src (excluding theme.css & tokens.ts) for Rule 6 dead-token check
-const referencedVars = new Set()
-
 // Rule 1: No raw color literals in *.styles.ts
 const rawColorRe = /#[0-9a-fA-F]{3,8}\b|\brgba?\([^)]+\)|\bhsla?\([^)]+\)/g
 for (const f of componentStyleFiles) {
@@ -271,7 +350,7 @@ const forbiddenDurationNumRe = /\bduration-(\d+)(?=$|[\s'"`,:;)}>\]])/g
 const forbiddenRoundedArbRe = /\brounded(?:-[tblr]{1,2})?-\[(?:4|8|12|16|20|28)px\]/g
 const forbiddenRoundedTwRe =
   /\brounded(?:-[tblr]{1,2})?-(?:sm|md|lg|xl|2xl|3xl)(?=$|[\s'"`,:;)}>\]])/g
-const forbiddenShadowRe = /\bshadow-(?:sm|md|lg|xl|2xl)(?=$|[\s'"`,:;)}>\]])/g
+const forbiddenShadowRe = /(?<![A-Za-z0-9_-])shadow-(?:sm|md|lg|xl|2xl)(?=$|[\s'"`,:;)}>\]])/g
 const forbiddenAnimRe = /\banimate-(?:pulse|bounce|spin)(?=$|[\s'"`,:;)}>\]])/g
 const forbiddenZArbRe = /\bz-\[\d+\]/g
 
@@ -296,12 +375,12 @@ for (const f of componentTsFiles) {
     if (token === 'outline' && /^(?:outline|border)$/.test(m[0])) {
       continue
     }
-    if (!themeInlineColors.has(token)) {
+    if (!themeColors.has(token)) {
       addViolation(
         'Rule 3',
         file,
         getLineNumber(clean, m.index),
-        `Undefined @theme inline color token "${token}" (${m[0]})`,
+        `Undefined @theme color token "${token}" (${m[0]})`,
       )
     }
   }
@@ -343,7 +422,7 @@ for (const f of componentTsFiles) {
       'Rule 5',
       file,
       getLineNumber(clean, m.index),
-      `Tailwind shadow "${m[0]}" (use var-elevation-{0..24})`,
+      `Tailwind shadow "${m[0]}" (use shadow-elevation-{0..24})`,
     )
   }
   for (const m of clean.matchAll(forbiddenAnimRe)) {
@@ -399,7 +478,42 @@ for (const f of componentTsFiles) {
   }
 }
 
-// Rule 4: Every var(--*) used in src must be defined in theme.css, locally, or allowlisted
+// Rule 8: forbidden taste-driven or colliding utilities in components/**/*.{ts,tsx}.
+// Hits are errors; valid same-line deviations are exempt.
+const registeredDeviationIds = loadDeviationIds()
+
+for (const f of componentTsFiles) {
+  const rawSource = fs.readFileSync(f, 'utf8')
+  const clean = stripCommentsPreservingLines(rawSource)
+  const rawLines = rawSource.split(/\r?\n/)
+  const file = relPath(f)
+
+  for (const pattern of RULE8_PATTERNS) {
+    for (const match of clean.matchAll(pattern.regex)) {
+      if (pattern.isAllowed?.(match, clean)) {
+        continue
+      }
+      const line = getLineNumber(clean, match.index)
+      const deviationId = getTrailingDeviationId(rawLines[line - 1] ?? '')
+      if (deviationId && registeredDeviationIds.has(deviationId)) {
+        continue
+      }
+      addViolation(
+        'Rule 8',
+        file,
+        line,
+        `${pattern.describe(match[0], match)} [pattern: ${pattern.id}]`,
+      )
+    }
+  }
+}
+
+// Rule 4: Every CSS custom property reference must resolve to a @theme variable (or a light/dark
+// color override), RUNTIME_VAR_ALLOWLIST, or a variable set locally through inline style.
+// Matches both var(--x) and Tailwind v4's (--x) / (<type>:--x) shorthand.
+// theme.css itself stays exempt as the definition site.
+const cssVarReferenceRe =
+  /var\(\s*(--[a-z0-9-]+)|(?<![A-Za-z0-9_])\((?:(?:[a-z-]+):)?(--[a-z0-9-]+)\)/g
 for (const f of allSrcFiles) {
   if (f === tokensTsPath) {
     continue
@@ -407,23 +521,17 @@ for (const f of allSrcFiles) {
   const clean = stripCommentsPreservingLines(fs.readFileSync(f, 'utf8'))
   const file = relPath(f)
   const relToComp = path.relative(componentsRoot, f)
-  const dirKey = relToComp.startsWith('..') ? path.dirname(f) : relToComp.split(path.sep)[0]
+  const isComponentFile = !relToComp.startsWith('..')
+  const dirKey = isComponentFile ? relToComp.split(path.sep)[0] : path.dirname(f)
   const localVars = f.endsWith('animations.css')
     ? allLocalVars
     : (localVarsByDir.get(dirKey) ?? new Set())
 
-  for (const m of clean.matchAll(/\bgetPropertyValue\(\s*['"](--[a-z0-9-]+)['"]/g)) {
-    referencedVars.add(m[1])
-  }
-
-  for (const m of clean.matchAll(/var\((--[a-z0-9-]+)/g)) {
-    const varName = m[1]
-    if (f !== themeCssPath) {
-      referencedVars.add(varName)
-    }
+  for (const m of clean.matchAll(cssVarReferenceRe)) {
+    const varName = m[1] ?? m[2]
     if (
       f === themeCssPath ||
-      allDefinedThemeVars.has(varName) ||
+      themeVars.has(varName) ||
       localVars.has(varName) ||
       RUNTIME_VAR_ALLOWLIST.has(varName)
     ) {
@@ -434,59 +542,48 @@ for (const f of allSrcFiles) {
 }
 
 // Rule 6: theme.css structural integrity & tokens.ts sync
-const lightHslKeys = [...lightVars.keys()].filter((k) => k.startsWith('--hsl-')).sort()
-const darkHslKeys = [...darkVars.keys()].filter((k) => k.startsWith('--hsl-')).sort()
-for (const hslKey of lightHslKeys) {
-  const colorKey = hslKey.replace('--hsl-', '--color-')
-  if (!lightVars.has(colorKey)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Light ${hslKey} missing ${colorKey}`)
+const baseColorKeys = [...themeModel.baseVars.keys()]
+  .filter((key) => key.startsWith('--color-'))
+  .sort()
+for (const key of baseColorKeys) {
+  if (!themeModel.darkColors.has(key)) {
+    addViolation('Rule 6', relPath(themeCssPath), 1, `Dark theme block missing color: ${key}`)
   }
-  if (!darkVars.has(hslKey)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Dark missing ${hslKey}`)
-  }
-}
-for (const hslKey of darkHslKeys) {
-  const colorKey = hslKey.replace('--hsl-', '--color-')
-  if (!darkVars.has(colorKey)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Dark ${hslKey} missing ${colorKey}`)
-  }
-  if (!lightVars.has(hslKey)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Light missing ${hslKey}`)
-  }
-}
-
-for (const key of lightVars.keys()) {
-  if (!darkVars.has(key)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Dark theme block missing key: ${key}`)
-  }
-}
-for (const key of darkVars.keys()) {
-  if (!lightVars.has(key)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Light theme block missing key: ${key}`)
-  }
-}
-
-// Tier 2 dead-token check: component tokens (not --color-*, --hsl-*, or invariant tokens) must be referenced
-for (const key of lightVars.keys()) {
-  if (key.startsWith('--color-') || key.startsWith('--hsl-') || key === '--color-scheme') {
-    continue
-  }
-  if (!referencedVars.has(key)) {
+  const lightValue = themeModel.lightColors.get(key)
+  if (lightValue === undefined) {
+    addViolation('Rule 6', relPath(themeCssPath), 1, `Light theme block missing color: ${key}`)
+  } else if (lightValue !== themeModel.baseVars.get(key)) {
     addViolation(
       'Rule 6',
       relPath(themeCssPath),
       1,
-      `Dead Tier 2 component token (unreferenced in src): ${key}`,
+      `Light theme value differs from @theme for ${key}: "${themeModel.baseVars.get(key)}" vs "${lightValue}"`,
     )
   }
 }
+for (const [blockName, block] of [
+  ['Dark', themeModel.darkColors],
+  ['Light', themeModel.lightColors],
+]) {
+  for (const key of block.keys()) {
+    if (!themeModel.baseVars.has(key)) {
+      addViolation('Rule 6', relPath(themeCssPath), 1, `${blockName} block has extra color: ${key}`)
+    }
+  }
+}
+if (themeCss.includes('@theme inline')) {
+  addViolation('Rule 6', relPath(themeCssPath), 1, 'Forbidden @theme inline block')
+}
+if (themeCss.includes('--hsl-')) {
+  addViolation('Rule 6', relPath(themeCssPath), 1, 'Forbidden HSL channel token remains')
+}
 
-// Sync check with tokens.ts
+// Sync check with generated tokens.ts
 const tokensSource = fs.readFileSync(tokensTsPath, 'utf8')
 const tsLight = parseTokensTsObject(tokensSource, 'md3LightTokens')
 const tsDark = parseTokensTsObject(tokensSource, 'md3DarkTokens')
-const expectedLight = new Map([...invariantVars, ...lightVars])
-const expectedDark = new Map([...invariantVars, ...darkVars])
+const expectedLight = expectedLightTokens
+const expectedDark = expectedDarkTokens
 
 for (const [k, v] of expectedLight) {
   if (!tsLight.has(k)) {
@@ -524,13 +621,10 @@ for (const k of tsDark.keys()) {
 }
 
 if (violations.length > 0) {
-  console.error(`Token check failed with ${violations.length} violation(s):\n`)
-  for (const v of violations) {
-    console.error(`  [${v.rule}] ${v.file}:${v.line} — ${v.message}`)
-  }
+  printViolations()
   process.exit(1)
 }
 
 console.log(
-  `Token check passed: ${allDefinedThemeVars.size} tokens, ${componentTsFiles.length} component files, 0 violations.`,
+  `Token check passed: ${themeVars.size} tokens, ${componentTsFiles.length} component files, 0 violations.`,
 )

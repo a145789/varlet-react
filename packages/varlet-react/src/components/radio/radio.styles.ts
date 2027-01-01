@@ -13,7 +13,7 @@ const radioTv = tv({
     ],
     control: [
       'group/control relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full',
-      'border-2 border-on-surface-variant bg-transparent',
+      'border-2 border-on-surface-variant bg-transparent', // vue: --radio-unchecked-color@border-color
       'transition-[border-color,opacity] duration-200 ease-standard',
       'outline-none',
       "before:pointer-events-none before:absolute before:left-1/2 before:top-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-on-surface before:opacity-0 before:scale-75 before:content-['']",
@@ -32,14 +32,17 @@ const radioTv = tv({
       'data-[starting-style]:scale-0 data-[starting-style]:opacity-0',
       'data-[ending-style]:scale-0 data-[ending-style]:opacity-0',
     ],
-    label: 'text-on-surface-variant leading-snug',
+    label: [
+      'text-on-surface-variant leading-snug', // vue: --radio-text-color
+      'data-[disabled]:text-text-disabled', // vue: --radio-disabled-color@color
+    ],
   },
   variants: {
     color: {
       primary: {
         control: 'data-[checked]:border-primary data-[checked]:before:bg-primary',
         ripple: 'group-data-[checked]/control:text-primary',
-        indicator: 'bg-primary',
+        indicator: 'bg-primary', // vue: --radio-checked-color
       },
       info: {
         control: 'data-[checked]:border-info data-[checked]:before:bg-info',
@@ -73,7 +76,7 @@ const radioTv = tv({
         control: 'h-[18px] w-[18px] before:h-9 before:w-9',
         ripple: 'h-9 w-9',
         indicator: 'h-2.5 w-2.5',
-        label: 'text-md',
+        label: 'text-sm',
       },
       large: {
         control: 'h-6 w-6 before:h-10 before:w-10',

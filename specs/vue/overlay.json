@@ -1,0 +1,32 @@
+{
+  "slug": "overlay",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/overlay.ts"],
+    "md3Dark": ["themes/md3-dark/overlay.ts"],
+    "less": ["overlay/overlay.less"]
+  },
+  "lessRootTokens": {
+    "--overlay-background-color": "rgba(0, 0, 0, 0.6)"
+  },
+  "md3LightTokens": {
+    "--overlay-background-color": "rgba(0, 0, 0, 0.6)"
+  },
+  "md3DarkTokens": {
+    "--overlay-background-color": "rgba(0, 0, 0, 0.6)"
+  },
+  "transitions": [
+    {
+      "selector": ".var-overlay &--fade-enter-active, &--fade-leave-active",
+      "property": "opacity",
+      "duration": "0.25s",
+      "timing": "-"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

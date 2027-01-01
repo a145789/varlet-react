@@ -27,6 +27,7 @@ describe('Overlay', () => {
     const backdrop = screen.getByTestId('backdrop')
     expect(backdrop.parentElement).toBe(document.body)
     expect(backdrop).toHaveAttribute('data-open', '')
+    expect(backdrop).toHaveClass('bg-scrim')
     expect(backdrop).toHaveStyle({ zIndex: '1500' })
     expect(screen.getByText('Visible')).toBeInTheDocument()
   })

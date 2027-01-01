@@ -1,0 +1,46 @@
+{
+  "slug": "space",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/space.ts"],
+    "md3Dark": ["themes/md3-dark/space.ts"],
+    "less": ["space/space.less"]
+  },
+  "lessRootTokens": {
+    "--space-size-large-x": "20px",
+    "--space-size-large-y": "12px",
+    "--space-size-mini-x": "4px",
+    "--space-size-mini-y": "4px",
+    "--space-size-normal-x": "12px",
+    "--space-size-normal-y": "8px",
+    "--space-size-small-x": "6px",
+    "--space-size-small-y": "6px"
+  },
+  "md3LightTokens": {
+    "--space-size-large-x": "20px",
+    "--space-size-large-y": "12px",
+    "--space-size-mini-x": "4px",
+    "--space-size-mini-y": "4px",
+    "--space-size-normal-x": "12px",
+    "--space-size-normal-y": "8px",
+    "--space-size-small-x": "6px",
+    "--space-size-small-y": "6px"
+  },
+  "md3DarkTokens": {
+    "--space-size-large-x": "20px",
+    "--space-size-large-y": "12px",
+    "--space-size-mini-x": "4px",
+    "--space-size-mini-y": "4px",
+    "--space-size-normal-x": "12px",
+    "--space-size-normal-y": "8px",
+    "--space-size-small-x": "6px",
+    "--space-size-small-y": "6px"
+  },
+  "transitions": [],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

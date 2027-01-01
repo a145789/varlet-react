@@ -62,7 +62,7 @@ describe('RailNavigation', () => {
     )
 
     expect(railRef.current).toHaveAttribute('data-expanded', '')
-    expect(railRef.current).toHaveClass('border-r', 'border-outline-variant')
+    expect(railRef.current).toHaveClass('border-r', 'border-outline')
     expect(itemRef.current).toBe(screen.getByRole('button', { name: /Inbox/ }))
     expect(screen.getByText('StartSlot')).toBeInTheDocument()
     expect(screen.getByText('EndSlot')).toBeInTheDocument()
@@ -71,8 +71,8 @@ describe('RailNavigation', () => {
       screen.getByRole('button', { name: /Alerts/ }).querySelector('[data-dot]'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Alerts/ })).toHaveClass(
-      'hover:bg-[var(--rail-navigation-item-indicator-hover-background)]',
-      'active:bg-[var(--rail-navigation-item-indicator-pressed-background)]',
+      'hover:bg-state-hover',
+      'active:bg-state-pressed',
     )
   })
 
@@ -107,9 +107,9 @@ describe('RailNavigation', () => {
     expect(defaultAlpha.querySelector('span[aria-hidden="true"]')).toHaveClass('bg-info-container')
     const defaultBetaIndicator = defaultBeta.querySelector('span[aria-hidden="true"]')
     expect(defaultBetaIndicator?.parentElement).toHaveClass(
-      'before:bg-[var(--rail-navigation-item-indicator-hover-background)]',
+      'before:bg-state-hover',
       'group-hover:before:opacity-100',
-      'group-active:before:bg-[var(--rail-navigation-item-indicator-pressed-background)]',
+      'group-active:before:bg-state-pressed',
       'group-active:before:opacity-100',
     )
     fireEvent.pointerDown(defaultBeta)
@@ -129,7 +129,7 @@ describe('RailNavigation', () => {
     expect(rippleBeta).toHaveClass('rounded-none')
     expect(rippleAlpha.querySelector('span[aria-hidden="true"]')).toHaveClass('transition-none')
     expect(rippleBeta.querySelector('span[aria-hidden="true"]')?.parentElement).not.toHaveClass(
-      'group-active:before:bg-[var(--rail-navigation-item-indicator-pressed-background)]',
+      'group-active:before:bg-state-pressed',
     )
     fireEvent.pointerDown(rippleBeta)
     expect(rippleBeta.querySelector('.var-ripple-wave')).toBeInTheDocument()

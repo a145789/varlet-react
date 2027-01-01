@@ -46,8 +46,8 @@ describe('TimePicker', () => {
     const disabledHour = screen.getByRole('button', { name: '7' })
     expect(disabledHour).toBeDisabled()
     expect(disabledHour).toHaveClass(
-      'data-[disabled]:bg-[var(--time-picker-clock-item-disable-background)]',
-      'data-[disabled]:text-[var(--time-picker-clock-item-disable-color)]',
+      'data-[disabled]:bg-time-picker-disable-background',
+      'data-[disabled]:text-time-picker-disable-color',
     )
     expect(screen.getByRole('button', { name: '18' })).toBeDisabled()
     expect(screen.getByRole('button', { name: '9' })).toBeDisabled()
@@ -58,13 +58,13 @@ describe('TimePicker', () => {
     render(<TimePicker hint="Select time" />)
     const hint = screen.getByText('Select time')
     expect(hint).toBeInTheDocument()
-    expect(hint.parentElement).toHaveClass('text-[var(--time-picker-title-color)]')
+    expect(hint.parentElement).toHaveClass('text-time-picker-text')
     expect(screen.getByRole('button', { name: 'Select hour' })).toHaveClass(
-      'text-[var(--time-picker-title-color)]',
+      'rounded-shape-sm',
+      'bg-surface-container-highest',
+      'data-[active]:bg-primary-container',
     )
-    expect(screen.getByRole('button', { name: '3' })).toHaveClass(
-      'text-[var(--time-picker-clock-item-text-color)]',
-    )
+    expect(screen.getByRole('button', { name: '3' })).toHaveClass('text-time-picker-text')
   })
 
   it('forwards native HTML attributes to root element', () => {
@@ -83,17 +83,17 @@ describe('TimePicker', () => {
     expect(root).toHaveAttribute('id', 'tp-root')
     expect(root).toHaveAttribute('aria-label', 'Pick meeting time')
     expect(root).toHaveAttribute('tabindex', '0')
-    expect(root).not.toHaveClass('var-elevation-2')
+    expect(root).not.toHaveClass('shadow-elevation-2')
     fireEvent.click(root)
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
   it('maps elevation true to level 2 and supports explicit levels', () => {
     const { rerender } = render(<TimePicker data-testid="time-picker-root" elevation />)
-    expect(screen.getByTestId('time-picker-root')).toHaveClass('var-elevation-2')
+    expect(screen.getByTestId('time-picker-root')).toHaveClass('shadow-elevation-2')
 
     rerender(<TimePicker data-testid="time-picker-root" elevation={4} />)
-    expect(screen.getByTestId('time-picker-root')).toHaveClass('var-elevation-4')
+    expect(screen.getByTestId('time-picker-root')).toHaveClass('shadow-elevation-4')
   })
 
   it('clamps minutes and seconds into [min, max] when selecting a boundary hour', () => {

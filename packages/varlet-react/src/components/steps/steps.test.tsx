@@ -19,16 +19,11 @@ describe('Steps', () => {
     expect(items[1]).toHaveAttribute('aria-current', 'step')
     expect(items[2]).toHaveAttribute('data-status', 'wait')
     expect(screen.getByText('In progress')).toBeInTheDocument()
-    expect(screen.getByText('Step 1')).toHaveClass('text-[var(--step-content-active-color)]')
-    expect(screen.getByText('Step 2')).toHaveClass(
-      'text-[var(--step-content-active-color)]',
-      'font-medium',
-    )
-    expect(screen.getByText('Step 3')).toHaveClass('text-[var(--step-content-color)]')
-    expect(screen.getByText('In progress')).toHaveClass('text-[var(--step-content-color)]')
-    expect(items[0].querySelector('[aria-hidden="true"]')).toHaveClass(
-      'bg-[var(--step-line-background)]',
-    )
+    expect(screen.getByText('Step 1')).toHaveClass('text-on-surface')
+    expect(screen.getByText('Step 2')).toHaveClass('text-on-surface')
+    expect(screen.getByText('Step 3')).toHaveClass('text-step-content')
+    expect(screen.getByText('In progress')).toHaveClass('text-step-content')
+    expect(items[0].querySelector('[aria-hidden="true"]')).toHaveClass('bg-on-surface')
   })
 
   it('supports explicit error status and vertical direction', () => {

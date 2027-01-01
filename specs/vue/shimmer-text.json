@@ -1,0 +1,39 @@
+{
+  "slug": "shimmer-text",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/shimmerText.ts"],
+    "md3Dark": ["themes/md3-dark/shimmerText.ts"],
+    "less": ["shimmer-text/shimmerText.less"]
+  },
+  "lessRootTokens": {
+    "--shimmer-text-angle": "100deg",
+    "--shimmer-text-color": "var(--color-on-surface-variant)",
+    "--shimmer-text-duration": "1.4s",
+    "--shimmer-text-highlight-color": "#fff"
+  },
+  "md3LightTokens": {
+    "--shimmer-text-angle": "100deg",
+    "--shimmer-text-color": "var(--color-on-surface-variant)",
+    "--shimmer-text-duration": "1.4s",
+    "--shimmer-text-highlight-color": "#fff"
+  },
+  "md3DarkTokens": {
+    "--shimmer-text-angle": "100deg",
+    "--shimmer-text-color": "var(--color-on-surface-variant)",
+    "--shimmer-text-duration": "1.4s",
+    "--shimmer-text-highlight-color": "#000"
+  },
+  "transitions": [],
+  "keyframes": [
+    {
+      "name": "var-shimmer-text",
+      "body": "@keyframes var-shimmer-text {\n  from {\n    background-position:\n      120% 0,\n      0 0;\n  }\n\n  to {\n    background-position:\n      -20% 0,\n      0 0;\n  }\n}"
+    }
+  ],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

@@ -40,7 +40,7 @@ describe('Select', () => {
     })
 
     const bananaOption = screen.getByRole('option', { name: 'Banana' })
-    expect(bananaOption).toHaveClass('text-[var(--option-text-color)]')
+    expect(bananaOption).toHaveClass('text-option-text')
     expect(bananaOption.querySelector('svg')).not.toBeInTheDocument()
     await user.click(bananaOption)
 
@@ -108,9 +108,7 @@ describe('Select', () => {
     const trigger = screen.getByRole('combobox')
     expect(trigger.querySelector('button')).toBeNull()
     expect(trigger.querySelectorAll('.custom-chip')).toHaveLength(2)
-    expect(trigger.querySelectorAll('.custom-chip')[0]).toHaveClass(
-      'bg-[var(--select-chip-background-color)]',
-    )
+    expect(trigger.querySelectorAll('.custom-chip')[0]).toHaveClass('bg-select-chip-background')
 
     const removeApple = screen.getByRole('button', { name: 'Remove Apple' })
     await user.click(removeApple)
@@ -136,7 +134,7 @@ describe('Select', () => {
     await user.click(screen.getByRole('combobox'))
     await waitFor(() => {
       const popup = document.querySelector('.custom-popup')
-      expect(popup).toHaveClass('rounded-shape-lg', 'max-h-[278px]', 'var-elevation-3')
+      expect(popup).toHaveClass('rounded-shape-lg', 'max-h-69.5', 'shadow-elevation-3')
     })
   })
 
@@ -260,6 +258,23 @@ describe('Select', () => {
     expect(screen.getByRole('combobox')).toHaveClass('min-h-5')
   })
 
+  it('keeps the floating label on the FieldDecorator size scale so small labels stay vertically centered', () => {
+    const { rerender } = render(
+      <Select variant="standard" size="small" label="Small label" options={OPTIONS} />,
+    )
+    const smallLabel = screen.getByText('Small label')
+    // FieldDecorator centers the small label over a 20px row via translateY(18px) + leading-5.
+    // A text-base/leading-[inherit] override turns the line box into 24px and shifts the text down.
+    expect(smallLabel).toHaveClass('inline-flex', 'items-center', 'text-sm', 'leading-5')
+    expect(smallLabel).not.toHaveClass('text-base')
+    expect(smallLabel).not.toHaveClass('leading-[inherit]')
+
+    rerender(<Select variant="standard" size="normal" label="Normal label" options={OPTIONS} />)
+    const normalLabel = screen.getByText('Normal label')
+    expect(normalLabel).toHaveClass('text-base', 'leading-6')
+    expect(normalLabel).not.toHaveClass('leading-[inherit]')
+  })
+
   it('supports filled variant on compound Select.Trigger', () => {
     render(
       <Select.Root defaultValue="a">
@@ -299,7 +314,7 @@ describe('Select', () => {
     await waitFor(() => {
       const popup = document.querySelector('.radius-popup')
       expect(popup).toHaveAttribute('data-menu-radius', 'large')
-      expect(popup).toHaveClass('rounded-shape-md')
+      expect(popup).toHaveClass('rounded-shape-lg')
     })
 
     rerender(

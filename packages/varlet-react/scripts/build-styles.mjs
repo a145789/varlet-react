@@ -92,7 +92,7 @@ function writeSourceFile(outName, entryFiles) {
 
 fs.mkdirSync(distDir, { recursive: true })
 
-const styleFiles = ['theme.css', 'elevation.css', 'animations.css']
+const styleFiles = ['theme.css', 'animations.css']
 const concatenatedStyles = styleFiles
   .map((file) => fs.readFileSync(path.join(stylesDir, file), 'utf8').trim())
   .join('\n\n')

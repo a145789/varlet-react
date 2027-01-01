@@ -359,7 +359,7 @@ export function DatePicker({
   const [previewMonth, setPreviewMonth] = useState<number>(anchor.month)
   const [activeView, setActiveView] = useState<DatePickerType>(type)
 
-  const styles = getDatePickerStyles()
+  const styles = getDatePickerStyles({ range, showTitle })
   const elevationClass = formatElevation(elevation, 2)
   const todayIso = getTodayIso()
   const currentYearIso = todayIso.slice(0, 4)
@@ -584,9 +584,7 @@ export function DatePicker({
               {previewYear}
             </button>
           </div>
-          <div className={cn(styles.dateText, range && 'text-[20px] leading-7')}>
-            {renderTitleText()}
-          </div>
+          <div className={styles.dateText}>{renderTitleText()}</div>
         </div>
       )}
 

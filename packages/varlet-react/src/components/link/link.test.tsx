@@ -45,9 +45,7 @@ describe('Link', () => {
       </Link>,
     )
 
-    expect(screen.getByRole('link', { name: 'Default' })).toHaveClass(
-      'text-[var(--link-default-color)]',
-    )
+    expect(screen.getByRole('link', { name: 'Default' })).toHaveClass('text-text')
   })
 
   it('sets safe target and rel attributes when external is true', () => {

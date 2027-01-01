@@ -323,7 +323,9 @@ export function Fab({
             'inline-flex items-center justify-center leading-none',
             'transition-[opacity,scale,rotate,transform] duration-250 ease-standard',
             'starting:opacity-0 starting:scale-[0.4] starting:rotate-45',
-            showActiveIcon ? 'text-[22px]' : 'text-[26px]',
+            showActiveIcon
+              ? 'text-[22px]' // vue: --fab-trigger-active-icon-size@font-size
+              : 'text-[26px]', // vue: --fab-trigger-inactive-icon-size@font-size
           )}
         >
           {showActiveIcon ? (activeIcon ?? <CloseIcon />) : (inactiveIcon ?? <PlusIcon />)}

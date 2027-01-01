@@ -1,0 +1,74 @@
+{
+  "slug": "collapse",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/collapse.ts"],
+    "md3Dark": ["themes/md3-dark/collapse.ts"],
+    "less": ["collapse-item/collapseItem.less"]
+  },
+  "lessRootTokens": {
+    "--collapse-background": "var(--color-surface-container-highest)",
+    "--collapse-border-top": "thin solid var(--color-outline)",
+    "--collapse-content-font-size": "var(--font-size-md)",
+    "--collapse-content-padding": "0 12px 10px",
+    "--collapse-disable-color": "#bdbdbd",
+    "--collapse-header-font-size": "var(--font-size-lg)",
+    "--collapse-header-padding": "10px 12px",
+    "--collapse-item-margin-top": "16px",
+    "--collapse-text-color": "#232222"
+  },
+  "md3LightTokens": {
+    "--collapse-background": "var(--color-surface-container-low)",
+    "--collapse-border-top": "thin solid var(--color-outline)",
+    "--collapse-content-font-size": "var(--font-size-md)",
+    "--collapse-content-padding": "0 12px 10px",
+    "--collapse-disable-color": "#bdbdbd",
+    "--collapse-header-font-size": "var(--font-size-lg)",
+    "--collapse-header-padding": "10px 12px",
+    "--collapse-item-margin-top": "16px",
+    "--collapse-text-color": "#1D1B20"
+  },
+  "md3DarkTokens": {
+    "--collapse-background": "var(--color-surface-container-highest)",
+    "--collapse-border-top": "thin solid var(--color-outline)",
+    "--collapse-content-font-size": "var(--font-size-md)",
+    "--collapse-content-padding": "0 12px 10px",
+    "--collapse-disable-color": "#bdbdbd",
+    "--collapse-header-font-size": "var(--font-size-lg)",
+    "--collapse-header-padding": "10px 12px",
+    "--collapse-item-margin-top": "16px",
+    "--collapse-text-color": "var(--color-inverse-surface)"
+  },
+  "transitions": [
+    {
+      "selector": ".var-collapse-item",
+      "property": "margin-top",
+      "duration": "0.25s",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-collapse-item",
+      "property": "background-color",
+      "duration": "0.25s",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-collapse-item &__header &-title",
+      "property": "color",
+      "duration": "0.25s",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-collapse-item &__content",
+      "property": "all",
+      "duration": "0.25s",
+      "timing": "-"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": ["var-elevation--2"]
+  }
+}

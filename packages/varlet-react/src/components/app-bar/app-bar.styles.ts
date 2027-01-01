@@ -6,21 +6,21 @@ export type AppBarPresetColor = 'default' | 'primary' | 'surface'
 
 const appBarTv = tv({
   slots: {
-    root: 'relative w-full transition-[background-color,color,box-shadow] duration-250 ease-standard',
-    toolbar: 'relative flex items-center px-1.5 gap-1.5',
+    root: 'relative w-full text-base leading-[inherit] transition-[background-color,color,box-shadow] duration-250 ease-standard', // vue: --app-bar-font-size
+    toolbar: 'relative flex items-center px-1.5 gap-1.5', // vue: --app-bar-left-gap@padding-left --app-bar-right-gap@padding-right
     left: 'flex items-center shrink-0 h-full z-10',
     right: 'flex items-center shrink-0 h-full z-10',
-    title: 'text-base font-normal leading-6 whitespace-nowrap overflow-hidden text-ellipsis',
+    title: 'text-base leading-[inherit] whitespace-nowrap overflow-hidden text-ellipsis', // vue: --app-bar-title-font-size
     content: 'w-full',
     placeholder: 'w-full shrink-0',
   },
   variants: {
     size: {
       normal: {
-        toolbar: 'h-[54px]',
+        toolbar: 'h-13.5', // vue: --app-bar-height
       },
       large: {
-        toolbar: 'h-16',
+        toolbar: 'h-16', // vue: --app-bar-large-height
       },
     },
     color: {
@@ -28,30 +28,33 @@ const appBarTv = tv({
         root: 'bg-surface-container text-on-surface',
       },
       primary: {
-        root: 'bg-[var(--app-bar-color)] text-[var(--app-bar-text-color)]',
+        root: 'bg-app-bar-background text-app-bar-text', // vue: --app-bar-color --app-bar-text-color@color
       },
       surface: {
-        root: 'bg-surface text-on-surface',
+        root: 'bg-surface-container text-inverse-surface', // vue: --app-bar-surface-color --app-bar-surface-text-color@color
       },
       custom: {},
     },
     titlePosition: {
       left: {
-        title: 'flex-1 min-w-0 px-3 text-left',
+        title: 'flex-1 min-w-0 px-3 text-left', // vue: --app-bar-title-padding
         right: 'ml-auto',
       },
       center: {
-        title: ['absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-8rem)]', 'px-3 text-center'],
+        title: [
+          'absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-8rem)]',
+          'px-3 text-center', // vue: --app-bar-title-padding
+        ],
         right: 'ml-auto',
       },
       right: {
-        title: 'flex-1 min-w-0 px-3 text-right',
+        title: 'flex-1 min-w-0 px-3 text-right', // vue: --app-bar-title-padding
         right: 'ml-auto',
       },
     },
     round: {
       true: {
-        root: 'rounded-shape-xs',
+        root: 'rounded-shape-xs', // vue: --app-bar-border-radius
       },
       false: {},
     },
@@ -75,7 +78,7 @@ const appBarTv = tv({
     },
     border: {
       true: {
-        root: 'border-b border-outline-variant',
+        root: '[border-bottom:thin_solid_var(--color-app-bar-border)]', // vue: --app-bar-border-bottom@border-bottom --app-bar-surface-border-bottom@border-bottom
       },
       false: {},
     },

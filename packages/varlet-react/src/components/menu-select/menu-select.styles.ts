@@ -17,7 +17,7 @@ const menuSelectTv = tv({
   slots: {
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'min-w-[140px] bg-surface-container py-0 text-on-surface outline-none',
+      'min-w-[140px] bg-surface-container p-0 text-on-surface outline-none', // vue: --menu-select-menu-background-color@background-color --menu-select-menu-padding
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale,transform] duration-200 ease-standard',
@@ -26,44 +26,47 @@ const menuSelectTv = tv({
       'data-[instant]:transition-none',
     ],
     option: [
-      'relative overflow-hidden flex w-full cursor-pointer select-none items-center justify-between gap-2.5 text-[var(--menu-option-text-color)] outline-none transition-colors',
-      'data-[highlighted]:bg-on-surface/8',
-      'data-[popup-open]:bg-on-surface/8',
-      'data-[child-selected]:text-primary data-[child-selected]:font-medium',
-      'data-[selected]:bg-primary-container/50 data-[selected]:font-medium data-[selected]:text-primary',
-      'data-[disabled]:pointer-events-none data-[disabled]:opacity-[var(--opacity-disabled)]',
+      'group/option relative flex w-full min-w-0 cursor-pointer select-none items-center justify-between gap-2.5 overflow-hidden px-3 text-option-text outline-none [-webkit-tap-highlight-color:transparent]', // vue: --menu-option-text-color@color --menu-option-padding
+      'transition-colors',
+      'data-[highlighted]:bg-current/12 data-[popup-open]:bg-current/12',
+      'data-[child-selected]:text-primary', // vue: --menu-option-selected-background@color
+      'data-[selected]:text-primary', // vue: --menu-option-selected-background@color
+      'data-[disabled]:cursor-not-allowed data-[disabled]:text-text-disabled', // vue: --menu-option-disabled-color@color
     ],
+    cover:
+      'pointer-events-none absolute inset-0 bg-primary opacity-0 group-data-[selected]/option:opacity-20', // vue: --menu-option-selected-background@background-color
     optionContent: 'flex min-w-0 flex-1 items-center gap-2',
     optionIcon: 'inline-flex shrink-0 items-center justify-center text-on-surface-variant',
     checkIcon: 'h-4 w-4 shrink-0 text-primary',
-    submenuArrow: 'h-4 w-4 shrink-0 text-on-surface-variant',
+    arrow: 'py-0 pr-1.5 pl-2', // vue: --menu-option-arrow-padding
+    submenuArrow: 'size-4.5 shrink-0 text-on-surface-variant', // vue: --menu-option-arrow-icon-size
   },
   variants: {
     scrollable: {
       true: {
-        popup: 'max-h-[278px] overflow-y-auto',
+        popup: 'max-h-[278px] overflow-y-auto', // vue: --menu-select-menu-max-height@max-height
       },
     },
     radius: {
       normal: {
-        popup: 'rounded-shape-xs',
+        popup: 'rounded-shape-xs', // vue: --menu-select-menu-border-radius
       },
       large: {
-        popup: 'rounded-shape-sm',
+        popup: 'rounded-shape-lg', // vue: --menu-select-menu-large-border-radius
       },
     },
     size: {
       mini: {
-        option: 'min-h-6 px-3 text-var-xs leading-4',
+        option: 'h-6 text-2xs leading-[inherit]', // vue: --menu-option-mini-height --menu-option-mini-font-size
       },
       small: {
-        option: 'min-h-[30px] px-3 text-xs leading-5',
+        option: 'h-7.5 text-xs leading-[inherit]', // vue: --menu-option-small-height --menu-option-small-font-size
       },
       normal: {
-        option: 'min-h-[38px] px-3 text-md leading-5',
+        option: 'h-9.5 text-sm leading-[inherit]', // vue: --menu-option-normal-height --menu-option-normal-font-size
       },
       large: {
-        option: 'min-h-[46px] px-3 text-base leading-6',
+        option: 'h-11.5 text-base leading-[inherit]', // vue: --menu-option-large-height --menu-option-large-font-size
       },
     },
   },
@@ -78,9 +81,11 @@ export interface MenuSelectSlots {
   positioner: string
   popup: string
   option: string
+  cover: string
   optionContent: string
   optionIcon: string
   checkIcon: string
+  arrow: string
   submenuArrow: string
 }
 
@@ -97,9 +102,11 @@ export function getMenuSelectStyles(
     positioner: slots.positioner(),
     popup: slots.popup(),
     option: slots.option(),
+    cover: slots.cover(),
     optionContent: slots.optionContent(),
     optionIcon: slots.optionIcon(),
     checkIcon: slots.checkIcon(),
+    arrow: slots.arrow(),
     submenuArrow: slots.submenuArrow(),
   }
 }

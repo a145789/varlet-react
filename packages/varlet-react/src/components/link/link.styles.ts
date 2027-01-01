@@ -5,27 +5,25 @@ export type LinkUnderline = 'always' | 'hover' | 'none'
 
 const linkTv = tv({
   base: [
-    'inline-flex w-fit items-center justify-center gap-1 whitespace-nowrap font-inherit text-md',
-    'cursor-pointer outline-none transition-opacity duration-150',
-    'hover:opacity-80 focus-visible:opacity-80',
-    'focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 rounded-shape-xs',
+    'relative inline-flex w-fit cursor-pointer items-center justify-center gap-1 whitespace-nowrap font-inherit text-sm leading-[inherit] outline-none transition-opacity duration-150 [-webkit-tap-highlight-color:transparent]', // vue: --link-font-size
+    'focus:opacity-80', // vue: --link-focus-opacity
   ],
   variants: {
     color: {
-      default: 'text-[var(--link-default-color)]',
-      primary: 'text-primary',
-      info: 'text-info',
-      success: 'text-success',
-      warning: 'text-warning',
-      danger: 'text-danger',
+      default: 'text-text', // vue: --link-default-color@color
+      primary: 'text-primary', // vue: --link-primary-color@color
+      info: 'text-info', // vue: --link-info-color@color
+      success: 'text-success', // vue: --link-success-color@color
+      warning: 'text-warning', // vue: --link-warning-color@color
+      danger: 'text-danger', // vue: --link-danger-color@color
     },
     underline: {
-      always: 'underline underline-offset-2',
-      hover: 'no-underline hover:underline underline-offset-2',
+      always: 'underline',
+      hover: 'no-underline hover:underline',
       none: 'no-underline',
     },
     disabled: {
-      true: 'pointer-events-none cursor-not-allowed text-text-disabled no-underline hover:opacity-100 hover:no-underline',
+      true: 'pointer-events-none cursor-not-allowed text-text-disabled no-underline hover:opacity-100 hover:no-underline', // vue: --link-disabled-color@color
       false: '',
     },
   },

@@ -5,47 +5,47 @@ export type BadgePosition = 'right-top' | 'right-bottom' | 'left-top' | 'left-bo
 
 const badgeTv = tv({
   slots: {
-    root: 'relative inline-flex w-fit items-center align-middle',
+    root: 'relative inline-flex w-fit items-center align-middle transition-[background-color] duration-250',
     content: [
-      'inline-flex items-center justify-center shrink-0',
-      'rounded-full font-medium leading-none text-center whitespace-nowrap',
-      'transition-[background-color,color,opacity,scale,translate,transform] duration-150 ease-standard',
-      'starting:opacity-0 starting:scale-75',
+      'inline-flex shrink-0 items-center justify-center text-center whitespace-nowrap',
+      'px-1.5 py-0.5', // vue: --badge-content-padding
+      '[border:none]', // vue: --badge-content-border@border
+      'rounded-full', // vue: --badge-content-border-radius
+      'text-xs leading-none', // vue: --badge-content-font-size
+      'transition-[opacity] duration-150 ease-standard starting:opacity-0',
     ],
-    icon: 'inline-flex items-center justify-center text-xs leading-none [&>*]:h-[1em] [&>*]:w-[1em]',
+    icon: 'inline-flex items-center justify-center text-xs leading-none [&>*]:h-[1em] [&>*]:w-[1em]', // vue: --badge-icon-size@font-size
   },
   variants: {
     color: {
       default: {
-        content: 'bg-[var(--badge-default-color)] text-[var(--badge-default-text-color)]',
+        content: 'bg-badge-default text-badge-default-text', // vue: --badge-default-color --badge-default-text-color
       },
       primary: {
-        content: 'bg-primary text-on-primary',
+        content: 'bg-primary text-on-primary', // vue: --badge-primary-color --badge-primary-text-color
       },
       info: {
-        content: 'bg-info text-on-info',
+        content: 'bg-info text-on-info', // vue: --badge-info-color --badge-info-text-color
       },
       success: {
-        content: 'bg-success text-on-success',
+        content: 'bg-success text-on-success', // vue: --badge-success-color --badge-success-text-color
       },
       warning: {
-        content: 'bg-warning text-on-warning',
+        content: 'bg-warning text-on-warning', // vue: --badge-warning-color --badge-warning-text-color
       },
       danger: {
-        content: 'bg-danger text-on-danger',
+        content: 'bg-danger text-on-danger', // vue: --badge-danger-color --badge-danger-text-color
       },
     },
     dot: {
       true: {
-        content: 'w-2 h-2 p-0 min-w-0',
+        content: 'box-content h-2 w-2 p-0', // vue: --badge-dot-width --badge-dot-height
       },
-      false: {
-        content: 'min-w-4 px-1.5 py-0.5 text-xs',
-      },
+      false: {},
     },
     icon: {
       true: {
-        content: 'p-1 min-w-0',
+        content: 'px-1 py-0.5',
       },
       false: {},
     },

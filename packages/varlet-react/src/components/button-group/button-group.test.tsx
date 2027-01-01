@@ -30,11 +30,11 @@ describe('ButtonGroup', () => {
     expect(ref.current).toBe(group)
     expect(group).toHaveAttribute('data-mode', 'normal')
     expect(group).toHaveAttribute('data-direction', 'row')
-    expect(group).toHaveClass('flex-row', 'rounded-full', 'var-elevation-2')
+    expect(group).toHaveClass('flex-row', 'rounded-full', 'shadow-elevation-2')
 
     const one = screen.getByRole('button', { name: 'One' })
     expect(one).toHaveClass('bg-primary', 'text-on-primary', 'h-7')
-    expect(one).not.toHaveClass('var-elevation-2')
+    expect(one).not.toHaveClass('shadow-elevation-2')
   })
 
   it('supports text, outline, tonal, and icon-container modes with vertical direction', () => {
@@ -47,7 +47,7 @@ describe('ButtonGroup', () => {
 
     const group = screen.getByRole('group')
     expect(group).toHaveClass('flex-col', 'w-full', '[&>*]:bg-transparent')
-    expect(group).not.toHaveClass('var-elevation-2')
+    expect(group).not.toHaveClass('shadow-elevation-2')
     expect(screen.getByRole('button', { name: 'A' })).toHaveClass('text-danger')
 
     rerender(
@@ -58,7 +58,7 @@ describe('ButtonGroup', () => {
     )
     expect(group).toHaveAttribute('data-mode', 'outline')
     expect(group).toHaveClass('[&>*:not(:first-child)]:border-l-0')
-    expect(screen.getByRole('button', { name: 'O1' })).toHaveClass('border-primary', 'text-primary')
+    expect(screen.getByRole('button', { name: 'O1' })).toHaveClass('border-current', 'text-primary')
 
     rerender(
       <ButtonGroup mode="tonal">
@@ -127,7 +127,7 @@ describe('ButtonGroup', () => {
     )
     const group = screen.getByRole('group')
 
-    expect(group).toHaveClass('var-elevation-2')
+    expect(group).toHaveClass('shadow-elevation-2')
     expect(screen.getByTestId('ctx')).toHaveTextContent('normal:row:elevated:primary')
 
     rerender(
@@ -135,7 +135,7 @@ describe('ButtonGroup', () => {
         <ContextReader />
       </ButtonGroup>,
     )
-    expect(group).not.toHaveClass('var-elevation-2')
+    expect(group).not.toHaveClass('shadow-elevation-2')
     expect(screen.getByTestId('ctx')).toHaveTextContent('normal:row:filled:primary')
   })
 

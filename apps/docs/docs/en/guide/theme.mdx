@@ -1,6 +1,8 @@
 # Theme & Design Tokens
 
-Varlet React supports **Material Design 3 Light** and **Dark** themes exclusively (with zero MD2 legacy tokens), organized into a 3-tier **Design Token** architecture (theme-invariant globals, light/dark semantic & component tokens, and Tailwind CSS v4 `@theme inline` bridges).
+Varlet React supports **Material Design 3 Light** and **Dark** themes exclusively (with zero MD2 legacy tokens). Every design token is declared natively in Tailwind CSS v4 `@theme` inside `theme.css`: colors, radii, shadows, easings, and the type token generate real Tailwind utilities, emitted only when used and tree-shaken automatically.
+
+MD3 Light literal values live in `@theme`; dark overrides live under `[data-theme='dark'], .dark` and light overrides under `[data-theme='light']` (so a light theme can be nested inside a dark context). Switching themes at runtime only swaps these CSS variables — no utility classes need to be regenerated.
 
 ## Switching Light & Dark Mode
 
@@ -52,29 +54,31 @@ Each semantic color includes matching `on-*`, `*-container`, and `on-*-container
 
 ## Shape Scale
 
-Component radii use `--shape-*` (`rounded-shape-*`) so Tailwind v4's built-in `--radius-*` utilities are never overridden:
+Component radii use `--radius-shape-*` tokens. They live in Tailwind's `--radius-*` namespace and generate `rounded-shape-*` utilities, so Tailwind's default `rounded-*` scale stays untouched:
 
 | Token | Value | Tailwind Utility | Typical Usage |
 | --- | --- | --- | --- |
-| `--shape-none` | `0px` | `rounded-shape-none` | Square containers, tables |
-| `--shape-xs` | `4px` | `rounded-shape-xs` | Input, Chip, Snackbar, Tooltip |
-| `--shape-sm` | `8px` | `rounded-shape-sm` | Uploader, time segment buttons |
-| `--shape-md` | `12px` | `rounded-shape-md` | Card, Code, Signature, BackTop |
-| `--shape-lg` | `16px` | `rounded-shape-lg` | FAB, large floating menus |
-| `--shape-picker` | `20px` | `rounded-shape-picker` | DatePicker, TimePicker |
-| `--shape-xl` | `28px` | `rounded-shape-xl` | Dialog, Popup |
-| `--shape-full` | `9999px` | `rounded-shape-full` | Button, Switch, Avatar |
+| `--radius-shape-none` | `0px` | `rounded-shape-none` | Square containers, tables |
+| `--radius-shape-xs` | `4px` | `rounded-shape-xs` | Input, Chip, Snackbar, Tooltip |
+| `--radius-shape-sm` | `8px` | `rounded-shape-sm` | Uploader, time segment buttons |
+| `--radius-shape-md` | `12px` | `rounded-shape-md` | Card, Code, Signature, BackTop |
+| `--radius-shape-lg` | `16px` | `rounded-shape-lg` | FAB, large floating menus |
+| `--radius-shape-picker` | `20px` | `rounded-shape-picker` | DatePicker, TimePicker |
+| `--radius-shape-xl` | `28px` | `rounded-shape-xl` | Dialog, Popup |
+| `--radius-shape-full` | `9999px` | `rounded-shape-full` | Button, Switch, Avatar |
 
 ## Motion Scale
 
 | Role | Token / Utility | Value | Usage |
 | --- | --- | --- | --- |
-| Standard easing | `--cubic-bezier` / `ease-standard` | `cubic-bezier(0.25, 0.8, 0.5, 1)` | Default Vue Varlet easing |
-| Ripple easing | `--ripple-cubic-bezier` / `ease-ripple` | `cubic-bezier(0.68, 0.01, 0.62, 0.6)` | Ripple expansion curve |
-| Fast | `--duration-fast` / `duration-150` | `150ms` | State layers, micro interactions |
-| Normal | `--duration-normal` / `duration-200` | `200ms` | Buttons, inputs, standard controls |
-| Standard | `--duration-standard` / `duration-250` | `250ms` | Dialogs, popups, card transitions |
-| Slow | `--duration-slow` / `duration-300` | `300ms` | Drawers, snackbars, reveals |
+| Standard easing | `--ease-standard` / `ease-standard` | `cubic-bezier(0.25, 0.8, 0.5, 1)` | Default Vue Varlet easing |
+| Ripple easing | `--ease-ripple` / `ease-ripple` | `cubic-bezier(0.68, 0.01, 0.62, 0.6)` | Ripple expansion curve |
+| Fast | `duration-150` | `150ms` | State layers, micro interactions |
+| Normal | `duration-200` | `200ms` | Buttons, inputs, standard controls |
+| Standard | `duration-250` | `250ms` | Dialogs, popups, card transitions |
+| Slow | `duration-300` | `300ms` | Drawers, snackbars, reveals |
+
+Easing curves are declared in `@theme` as `--ease-standard` and `--ease-ripple`; durations use Tailwind's built-in `duration-*` utilities directly — there is no parallel duration token scale.
 
 ## Z-Index Scale & Elevation
 
@@ -87,17 +91,32 @@ Component radii use `--shape-*` (`rounded-shape-*`) so Tailwind v4's built-in `-
 | `--z-popover` | `60` | `z-[var(--z-popover)]` | Select, Menu, Tooltip, AutoComplete |
 | `--z-toast` | `70` | `z-[var(--z-toast)]` | Snackbar, LoadingBar |
 
-Material elevation shadows are available as `var-elevation-0` through `var-elevation-24` (or via `formatElevation()`).
+`--z-*`, `--opacity-*`, and `--shadow-key-*` do not belong to a Tailwind utility namespace, so they stay in `@theme` as system tokens and components consume them through `var(...)` (for example `z-[var(--z-nav)]`).
+
+Elevation shadows are declared in `@theme` as `--shadow-elevation-0` through `--shadow-elevation-24`, generating the `shadow-elevation-N` utilities (`N` from `0` to `24`, e.g. `shadow-elevation-2`). The component `elevation` prop still converts levels through `formatElevation()`, which now returns the same class names — `formatElevation(2)` returns `shadow-elevation-2`.
 
 ## Typography & Icon Sizes
 
-- `--font-size-{xs,sm,md,lg}`: `10px` / `12px` / `14px` / `16px` (available as `text-var-{xs,sm,md,lg}` and `text-md`).
-- `--icon-size-{xs,sm,md,lg}`: `16px` / `18px` / `20px` / `22px`.
-- Standard Tailwind text utilities (`text-xs`, `text-sm`, `text-base`, `text-lg`) remain untouched.
+### Font Sizes & Line Height
+
+`theme.css` adds only one extra font-size token that Tailwind lacks, `--text-2xs: 10px` (utility `text-2xs`); every other size uses Tailwind's defaults:
+
+| Pixel value | Tailwind Utility |
+| --- | --- |
+| `10px` | `text-2xs` |
+| `12px` | `text-xs` |
+| `14px` | `text-sm` |
+| `16px` | `text-base` |
+
+Tailwind's `text-*` utilities also set `line-height`, while Vue Varlet usually inherits it. Every element that uses a `text-*` utility therefore pairs it with a `leading-*` matching Vue's configured line-height, or with `leading-[inherit]` when Vue defines none.
+
+### Icon Sizes
+
+Icon sizes use Tailwind's spacing scale: `size-4` (`16px`), `size-4.5` (`18px`), `size-5` (`20px`), `size-5.5` (`22px`).
 
 ## Typed Tokens & Scoped Overrides
 
-`varlet-react` exports `md3LightTokens`, `md3DarkTokens`, and `VarletTokenName` synced 1:1 with `theme.css` for typed overrides with `<StyleProvider />`:
+`varlet-react` still exports `md3LightTokens`, `md3DarkTokens`, and the `VarletTokenName` type for scoped theme injection with `<StyleProvider />`. They are now generated from `theme.css` by a build script and synced automatically at build time, so the key set tracks the new token names (`--color-*`, `--radius-shape-*`, `--shadow-elevation-*`, `--ease-*`, `--text-2xs`, `--z-*`, `--opacity-*`, `--shadow-key-*`):
 
 ```tsx pure
 import { Button, StyleProvider, md3DarkTokens } from '@clencat/varlet-react'
@@ -111,24 +130,24 @@ export function ScopedDark() {
 }
 ```
 
-Or override CSS variables globally after importing `@clencat/varlet-react/styles.css`:
+Or override CSS variables globally after importing `@clencat/varlet-react/styles.css`. `@theme` holds the MD3 Light literal values and dark values are overridden under `[data-theme='dark'], .dark`, so declare one block per theme using literal colors directly:
 
 ```css pure
 :root,
 [data-theme='light'] {
-  --hsl-primary: 210, 90%, 45%;
-  --color-primary: hsla(var(--hsl-primary), 1);
-  --hsl-primary-container: 210, 95%, 92%;
-  --color-primary-container: hsla(var(--hsl-primary-container), 1);
+  --color-primary: #0b73da;
+  --color-primary-container: #d7ebfe;
+  --color-on-primary-container: #002b52;
 }
 
 [data-theme='dark'],
 .dark {
-  --hsl-primary: 210, 95%, 78%;
-  --color-primary: hsla(var(--hsl-primary), 1);
-  --hsl-primary-container: 210, 60%, 30%;
-  --color-primary-container: hsla(var(--hsl-primary-container), 1);
+  --color-primary: #92c7fc;
+  --color-primary-container: #1f4d7a;
+  --color-on-primary-container: #d7ebfe;
 }
 ```
+
+Use Tailwind's `/N` opacity modifiers for translucent colors (e.g. `bg-primary/50`); they resolve through `color-mix()` with no extra channel variables. The `[data-theme='light']` block re-declares the light literals so a light region can be nested inside a dark container; place overrides after the stylesheet import.
 
 > Run `vp run check:tokens` to validate that all component styles adhere strictly to the canonical token contract.

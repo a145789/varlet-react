@@ -10,7 +10,7 @@ describe('Alert', () => {
 
     expect(alert).toHaveAttribute('data-variant', 'tonal')
     expect(alert).toHaveAttribute('data-color', 'info')
-    expect(alert).toHaveClass('bg-info-container', 'text-on-info-container')
+    expect(alert).toHaveClass('bg-info/12', 'text-info')
     expect(alert.querySelector('svg')).toBeInTheDocument()
     expect(screen.getByText('Heads up')).toBeInTheDocument()
     expect(screen.getByText('System update available.')).toBeInTheDocument()
@@ -91,7 +91,7 @@ describe('Alert', () => {
     )
     const alert = screen.getByRole('status')
 
-    expect(alert).toHaveClass('var-elevation-3', 'custom-root', 'px-6')
+    expect(alert).toHaveClass('shadow-elevation-3', 'custom-root', 'px-6')
     expect(alert).not.toHaveClass('px-4')
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     expect(screen.getByText('Extra details')).toBeInTheDocument()

@@ -92,7 +92,10 @@ describe('Switch', () => {
     expect(control).toBeDisabled()
     expect(control).toHaveAttribute('aria-busy', 'true')
     expect(control).toHaveAttribute('data-loading', '')
-    expect(control.querySelector('svg')).toBeInTheDocument()
+    const spinner = control.querySelector('svg')
+    expect(spinner).toBeInTheDocument()
+    expect(spinner).toHaveClass('size-4')
+    expect(spinner).not.toHaveClass('h-[75%]')
 
     fireEvent.click(control)
     expect(onCheckedChange).not.toHaveBeenCalled()
@@ -187,10 +190,10 @@ describe('Switch', () => {
     const track = control.querySelector('span[aria-hidden="true"]') as HTMLElement
     expect(track.style.backgroundColor).toBe('#112233')
     const ripple = control.querySelectorAll(':scope > span')[1] as HTMLElement
-    expect(ripple.firstElementChild).toHaveClass('var-elevation-2')
+    expect(ripple.firstElementChild).toHaveClass('shadow-elevation-2')
 
     rerender(<Switch aria-label="Sw" closeColor="#112233" buttonElevation={false} />)
-    expect(ripple.firstElementChild).not.toHaveClass('var-elevation-2')
+    expect(ripple.firstElementChild).not.toHaveClass('shadow-elevation-2')
 
     rerender(<Switch aria-label="Sw" loading loadingColor="#ff8800" />)
     const spinner = control.querySelector('svg') as SVGElement
@@ -234,8 +237,21 @@ describe('Switch', () => {
       expect(el.className).not.toContain('#727272')
       expect(el).toHaveClass('data-[checked]:bg-primary')
     }
-    expect(track).toHaveClass('bg-[var(--switch-track-background)]')
-    expect(thumb).toHaveClass('bg-[var(--switch-handle-background)]')
+    expect(track).toHaveClass(
+      'bg-switch-track-background',
+      'opacity-[var(--opacity-disabled)]',
+      'h-[14.4px]',
+      'w-[38px]',
+      'rounded-[calc(20px*2/3)]',
+    )
+    expect(ripple).toHaveClass('size-10', '-left-2.5', 'data-[checked]:left-2.5')
+    expect(thumb).toHaveClass(
+      'bg-switch-handle-background',
+      'text-primary',
+      'size-5',
+      'data-[checked]:bg-primary',
+      'data-[checked]:text-on-primary',
+    )
   })
 
   it('uses mapped MD3 variant tokens for the md3 track border and thumb', () => {
@@ -246,8 +262,22 @@ describe('Switch', () => {
     const ripple = control.querySelectorAll(':scope > span')[1] as HTMLElement
     const thumb = ripple.firstElementChild as HTMLElement
 
-    expect(track).toHaveClass('border-[var(--switch-variant-track-border-color)]')
-    expect(thumb).toHaveClass('bg-[var(--switch-variant-handle-background)]')
+    expect(track).toHaveClass(
+      'border-switch-variant-track-border-color',
+      'bg-surface-container-highest',
+      'border-2',
+      'rounded-full',
+      'h-full',
+      'w-full',
+    )
+    expect(ripple).toHaveClass('size-10', '-left-1', 'data-[checked]:left-4')
+    expect(thumb).toHaveClass(
+      'bg-switch-variant-handle-background',
+      'text-on-primary',
+      'size-6',
+      'data-[checked]:bg-on-primary',
+      'data-[checked]:text-primary',
+    )
   })
 
   it('uses contrasting thumb color on md3 switch in error state', () => {

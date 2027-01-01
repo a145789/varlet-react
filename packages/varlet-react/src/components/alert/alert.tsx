@@ -148,7 +148,7 @@ function renderDefaultIcon(color: AlertColor): ReactNode {
 
 function CloseIcon(): ReactNode {
   return (
-    <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className="h-5.5 w-5.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   )
@@ -239,7 +239,13 @@ export function Alert({
       <div className={cn(styles.content, classNames?.content)}>
         {hasTitle && <div className={cn(styles.title, classNames?.title)}>{title}</div>}
         {(hasMessage || hasChildren) && (
-          <div className={cn(styles.message, hasTitle && 'mt-1', classNames?.message)}>
+          <div
+            className={cn(
+              styles.message,
+              hasTitle && 'mt-1', // vue: --alert-message-margin-top@margin-top
+              classNames?.message,
+            )}
+          >
             {hasMessage && message}
             {hasChildren && children}
           </div>

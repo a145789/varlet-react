@@ -13,7 +13,7 @@ describe('Icon', () => {
     const icon = container.querySelector('i')
 
     expect(icon).toBeInTheDocument()
-    expect(icon).toHaveClass('var-icon', 'var-icon--set', 'var-icon-check')
+    expect(icon).toHaveClass('var-icon', 'var-icon--set', 'var-icon-check', 'text-xl')
     expect(icon).toHaveAttribute('aria-hidden', 'true')
   })
 
@@ -24,6 +24,7 @@ describe('Icon', () => {
     const img = screen.getByRole('img', { name: 'Logo' })
     expect(img.tagName).toBe('IMG')
     expect(img).toHaveAttribute('src', url)
+    expect(img).toHaveClass('size-5')
     expect(img).toHaveStyle({ width: '24px', height: '24px', fontSize: '24px' })
   })
 

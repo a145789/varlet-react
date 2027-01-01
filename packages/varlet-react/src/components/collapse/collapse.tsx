@@ -81,7 +81,7 @@ export interface CollapseRootProps extends Omit<
    */
   disabled?: boolean
   /**
-   * Shadow elevation level (`true` maps to level `1`).
+   * Shadow elevation level (`true` maps to level `2`).
    * @default true
    */
   elevation?: boolean | number
@@ -218,7 +218,7 @@ function CollapseRoot({
   ...rest
 }: CollapseRootProps): ReactNode {
   const styles = getCollapseStyles({ divider, offset })
-  const elevationClass = formatElevation(elevation, 1)
+  const elevationClass = formatElevation(elevation, 2)
   const itemsRef = useRef<Map<CollapseValue, CollapseItemEntry>>(new Map())
 
   const [currentValue, setCurrentValue] = useControllableState<readonly CollapseValue[]>({

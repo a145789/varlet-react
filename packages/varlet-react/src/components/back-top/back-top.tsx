@@ -16,12 +16,12 @@ export interface BackTopProps extends Omit<HTMLAttributes<HTMLDivElement>, 'clas
   visibilityHeight?: number
   /**
    * Distance from the right edge of the viewport or container.
-   * @default 24
+   * @default 40
    */
   right?: number | string
   /**
    * Distance from the bottom edge of the viewport or container.
-   * @default 24
+   * @default 40
    */
   bottom?: number | string
   /**
@@ -129,8 +129,8 @@ function setScrollTop(scroller: HTMLElement | Window, top: number): void {
  */
 export function BackTop({
   visibilityHeight = 200,
-  right = 24,
-  bottom = 24,
+  right,
+  bottom,
   duration = 300,
   elevation = true,
   size,
@@ -248,8 +248,8 @@ export function BackTop({
       data-active={visible ? '' : undefined}
       style={{
         ...style,
-        right: toSizeUnit(right),
-        bottom: toSizeUnit(bottom),
+        ...(right !== undefined ? { right: toSizeUnit(right) } : {}),
+        ...(bottom !== undefined ? { bottom: toSizeUnit(bottom) } : {}),
       }}
       className={cn(styles.root, className)}
       onClick={handleClick}

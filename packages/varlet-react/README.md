@@ -55,7 +55,8 @@ export function App() {
 - **React 19 Native**: Direct `ref` props, `<Context value={...}>`, and ref cleanup callbacks.
 - **Unbundled Tree-Shakeable ESM**: Fine-grained multi-module output with `'use client';` RSC support and `sideEffects: ["**/*.css"]`.
 - **Oxc React Compiler**: Pre-compiled library output with zero Babel dependencies.
-- **Material Design 3 + Tailwind CSS v4**: Light & dark themes via CSS custom properties, `@theme inline`, and `tailwind-variants`.
+- **Material Design 3 + Tailwind CSS v4**: Light & dark themes via CSS custom properties, native `@theme` tokens, and `tailwind-variants`.
+- **Typed Tokens**: `md3LightTokens`, `md3DarkTokens`, and `VarletTokenName` are generated from `theme.css` at build time, so scoped `<StyleProvider />` overrides stay in sync with the `@theme` tokens.
 - **Base UI Primitives**: Accessible overlays, menus, tabs, forms, selects, sliders, and toggles powered by `@base-ui/react`.
 - **7 Built-in Locales**: `zhCN`, `enUS`, `zhTW`, `zhHK`, `jaJP`, `arEG`, `faIR`.
 

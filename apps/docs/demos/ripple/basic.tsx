@@ -23,7 +23,7 @@ export default function RippleBasicDemo(): ReactNode {
         ref={rippleRef}
         role="button"
         tabIndex={0}
-        className="var-elevation-2 flex h-[100px] cursor-pointer select-none items-center justify-center bg-surface-container-highest text-sm text-on-surface transition-colors duration-250 [-webkit-tap-highlight-color:transparent]"
+        className="shadow-elevation-2 flex h-[100px] cursor-pointer select-none items-center justify-center bg-surface-container-highest text-sm text-on-surface transition-colors duration-250 [-webkit-tap-highlight-color:transparent]"
       >
         {t.click}
       </div>

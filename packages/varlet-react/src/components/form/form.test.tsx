@@ -206,6 +206,8 @@ describe('Form & Field', () => {
     const errorEl = screen.getByText('Too short')
     expect(errorEl).toBeInTheDocument()
     expect(errorEl).toHaveClass('custom-error')
+    expect(errorEl).toHaveClass('mr-1', 'text-danger')
+    expect(errorEl.parentElement).toHaveClass('mt-1.5', 'text-xs', 'leading-[inherit]')
   })
 
   it('supports scrollToError, scrollToErrorOffsetY, onReset, extraMessage, and rest forwarding', async () => {
@@ -261,6 +263,7 @@ describe('Form & Field', () => {
     expect(screen.getByTestId('my-form')).toBeInTheDocument()
     expect(screen.getByTestId('field-first')).toBeInTheDocument()
     expect(screen.getByText('0/10')).toHaveClass('custom-extra')
+    expect(screen.getByText('0/10')).toHaveClass('ml-auto', 'text-right', 'text-form-extra-message')
 
     await act(async () => {
       await formRef.current?.validate()

@@ -26,7 +26,7 @@ describe('Table', () => {
     )
 
     expect(rootRef.current).toBeInstanceOf(HTMLDivElement)
-    expect(rootRef.current).toHaveClass('var-elevation-1')
+    expect(rootRef.current).toHaveClass('shadow-elevation-1', 'rounded-xs')
     expect(screen.getByRole('table')).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Name' })).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: 'Ada' })).toBeInTheDocument()
@@ -48,19 +48,25 @@ describe('Table', () => {
 
     expect(rootRef.current).toHaveAttribute('data-table-border', '')
     expect(rootRef.current).toHaveClass(
-      'border',
-      'rounded-none',
-      'bg-[var(--table-surface-low-background)]',
+      '[border:thin_solid_var(--color-table-border)]',
+      'rounded-xs',
+      'shadow-elevation-1',
     )
-    expect(rootRef.current).not.toHaveClass('rounded-xl')
     const scroller = rootRef.current!.firstElementChild as HTMLDivElement
     expect(scroller).toHaveStyle({ maxHeight: '240px' })
     expect(scroller).toHaveClass(
-      '[&_thead]:bg-[var(--table-surface-low-background)]',
-      '[&_thead]:text-[var(--table-thead-th-text-color)]',
-      '[&_tfoot]:bg-[var(--table-surface-low-background)]',
-      '[&_td]:text-[var(--table-tbody-td-text-color)]',
-      '[&_tbody_tr:hover]:bg-[var(--table-surface-low-row-hover-background)]',
+      '[&_thead_tr]:bg-table-surface-low',
+      '[&_tbody_tr]:bg-table-surface-low',
+      '[&_tfoot]:bg-table-surface-low',
+      '[&_th]:text-table-header-text',
+      '[&_td]:text-table-body-text',
+      '[&_tbody_tr:hover]:bg-table-surface-low-row-hover',
+      '[&_th]:px-4',
+      '[&_th]:py-2',
+      '[&_td]:px-4',
+      '[&_td]:py-2',
+      '[&_th]:h-11.5',
+      '[&_td]:h-11.5',
     )
 
     rerender(
@@ -74,10 +80,27 @@ describe('Table', () => {
         </table>
       </Table>,
     )
-    expect(rootRef.current).not.toHaveClass('var-elevation-4')
-    expect(rootRef.current).toHaveClass('bg-transparent')
+    expect(rootRef.current).not.toHaveClass('shadow-elevation-4')
+    expect(rootRef.current).toHaveClass('rounded-none')
+    expect(rootRef.current).not.toHaveClass('rounded-xs')
     expect(rootRef.current!.firstElementChild).toHaveClass(
-      '[&_tbody_tr:hover]:bg-[var(--table-plain-row-hover-background)]',
+      '[&_tbody_tr]:bg-transparent',
+      '[&_tbody_tr:hover]:bg-table-plain-row-hover',
+    )
+    rerender(
+      <Table ref={rootRef} plain border>
+        <table>
+          <tbody>
+            <tr>
+              <td>Plain bordered</td>
+            </tr>
+          </tbody>
+        </table>
+      </Table>,
+    )
+    expect(rootRef.current).toHaveClass(
+      '[border:thin_solid_var(--color-table-border)]',
+      'rounded-xs',
     )
   })
 

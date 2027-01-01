@@ -10,19 +10,19 @@ describe('Loading', () => {
     const status = screen.getByRole('status')
     expect(status).toHaveAttribute('aria-live', 'polite')
     expect(status).toHaveClass('text-primary', 'w-fit')
-    const circleWrap = status.querySelector('.var-loading-circle')
+    const circleWrap = status.querySelector('.animate-var-loading-circle')
     expect(circleWrap).toBeInTheDocument()
     const svg = status.querySelector('svg')
     expect(svg).toBeInTheDocument()
     expect(svg).toHaveAttribute('viewBox', '25 25 50 50')
-    expect(svg?.querySelector('circle')).toHaveClass('var-loading-circular')
+    expect(svg?.querySelector('circle')).toHaveClass('animate-var-loading-circular')
   })
 
   it('renders wave indicator with staggered negative-delay bars', () => {
     render(<Loading type="wave" />)
 
     const status = screen.getByRole('status')
-    const bars = status.querySelectorAll('.var-loading-wave-item')
+    const bars = status.querySelectorAll('.animate-var-loading-wave')
     expect(bars).toHaveLength(5)
     expect((bars[0] as HTMLElement).style.animationDelay).toBe('-1.2s')
     expect((bars[1] as HTMLElement).style.animationDelay).toBe('-1.1s')
@@ -33,7 +33,7 @@ describe('Loading', () => {
     const { rerender } = render(<Loading type="dots" />)
 
     let status = screen.getByRole('status')
-    let dots = status.querySelectorAll('.var-loading-disappear-item')
+    let dots = status.querySelectorAll('.animate-var-loading-disappear')
     expect(dots).toHaveLength(3)
     expect((dots[0] as HTMLElement).style.animationDelay).toBe('-0.4s')
     expect((dots[1] as HTMLElement).style.animationDelay).toBe('-0.2s')
@@ -41,7 +41,7 @@ describe('Loading', () => {
 
     rerender(<Loading type="disappear" />)
     status = screen.getByRole('status')
-    dots = status.querySelectorAll('.var-loading-disappear-item')
+    dots = status.querySelectorAll('.animate-var-loading-disappear')
     expect(dots).toHaveLength(3)
   })
 
@@ -50,30 +50,30 @@ describe('Loading', () => {
     expect(screen.getByRole('status').querySelectorAll('.var-loading-cube-item')).toHaveLength(4)
 
     rerender(<Loading type="rect" />)
-    expect(screen.getByRole('status').querySelectorAll('.var-loading-rect-item')).toHaveLength(8)
+    expect(screen.getByRole('status').querySelectorAll('.animate-var-loading-rect')).toHaveLength(8)
   })
 
   it('supports Vue MD3 circle size presets', () => {
     const { rerender } = render(<Loading size="mini" />)
-    expect(screen.getByRole('status').querySelector('.var-loading-circle')).toHaveClass(
-      'h-[18px]',
-      'w-[18px]',
+    expect(screen.getByRole('status').querySelector('.animate-var-loading-circle')).toHaveClass(
+      'h-4.5',
+      'w-4.5',
     )
 
     rerender(<Loading size="small" />)
-    expect(screen.getByRole('status').querySelector('.var-loading-circle')).toHaveClass(
+    expect(screen.getByRole('status').querySelector('.animate-var-loading-circle')).toHaveClass(
       'h-6',
       'w-6',
     )
 
     rerender(<Loading size="normal" />)
-    expect(screen.getByRole('status').querySelector('.var-loading-circle')).toHaveClass(
-      'h-[30px]',
-      'w-[30px]',
+    expect(screen.getByRole('status').querySelector('.animate-var-loading-circle')).toHaveClass(
+      'h-7.5',
+      'w-7.5',
     )
 
     rerender(<Loading size="large" />)
-    expect(screen.getByRole('status').querySelector('.var-loading-circle')).toHaveClass(
+    expect(screen.getByRole('status').querySelector('.animate-var-loading-circle')).toHaveClass(
       'h-9',
       'w-9',
     )

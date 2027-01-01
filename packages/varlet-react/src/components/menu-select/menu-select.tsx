@@ -119,7 +119,7 @@ export interface MenuSelectProps extends Omit<
    */
   radius?: MenuSelectRadius
   /**
-   * Popup elevation shadow level (`true` maps to level `2`).
+   * Popup elevation shadow level (`true` maps to level `3`).
    * @default true
    */
   elevation?: boolean | number | string
@@ -356,6 +356,7 @@ export function MenuOption({
       }}
       className={cn(styles.option, ctx?.optionClassName, className)}
     >
+      <span aria-hidden="true" data-option-cover="" className={styles.cover} />
       <span className={styles.optionContent}>
         {icon !== undefined && icon !== null && (
           <span className={styles.optionIcon} aria-hidden="true">
@@ -410,7 +411,7 @@ export function MenuSelect({
   const resolvedCloseOnSelect = closeOnSelect ?? !multiple
   const { side, align } = resolvePlacement(placement)
   const styles = getMenuSelectStyles(scrollable, size, radius)
-  const elevationClass = formatElevation(elevation, 2)
+  const elevationClass = formatElevation(elevation, 3)
 
   function selectOption(optionValue: MenuSelectValue): void {
     onSelect?.(optionValue)
@@ -451,7 +452,7 @@ export function MenuSelect({
             disabled={option.disabled}
             data-has-children=""
             data-child-selected={childSelected ? '' : undefined}
-            className={cn(styles.option, classNames?.option)}
+            className={cn(styles.option, 'pr-0', classNames?.option)}
           >
             <span className={styles.optionContent}>
               {option.icon !== undefined && option.icon !== null && (
@@ -461,7 +462,9 @@ export function MenuSelect({
               )}
               <span className="min-w-0 flex-1 truncate">{option.label}</span>
             </span>
-            <ChevronRightIcon className={styles.submenuArrow} />
+            <span className={styles.arrow}>
+              <ChevronRightIcon className={styles.submenuArrow} />
+            </span>
           </BaseMenu.SubmenuTrigger>
           <BaseMenu.Portal>
             <BaseMenu.Positioner

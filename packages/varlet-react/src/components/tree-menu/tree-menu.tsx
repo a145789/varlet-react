@@ -98,7 +98,7 @@ function ChevronDownIcon(): ReactNode {
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="w-4 h-4"
+      className="size-5"
       aria-hidden="true"
     >
       <path d="M6 9l6 6 6-6" />
@@ -165,25 +165,27 @@ function TreeBranch({
 
   if (item.type === 'group') {
     return (
-      <div role="group" className="flex flex-col gap-0.5">
+      <div role="group" className="flex flex-col">
         {item.label !== undefined && item.label !== null && (
           <div className={styles.groupLabel}>{item.label}</div>
         )}
-        {item.children?.map((child) => (
-          <TreeBranch
-            key={String(child.key)}
-            item={child}
-            siblings={item.children ?? []}
-            level={level}
-            indent={indent}
-            menuDisabled={menuDisabled}
-            ripple={ripple}
-            activeKey={activeKey}
-            expandedSet={expandedSet}
-            onSelect={onSelect}
-            onToggle={onToggle}
-          />
-        ))}
+        <div className="flex flex-col gap-px">
+          {item.children?.map((child) => (
+            <TreeBranch
+              key={String(child.key)}
+              item={child}
+              siblings={item.children ?? []}
+              level={level}
+              indent={indent}
+              menuDisabled={menuDisabled}
+              ripple={ripple}
+              activeKey={activeKey}
+              expandedSet={expandedSet}
+              onSelect={onSelect}
+              onToggle={onToggle}
+            />
+          ))}
+        </div>
       </div>
     )
   }

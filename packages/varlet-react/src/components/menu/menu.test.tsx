@@ -52,7 +52,7 @@ describe('Menu', () => {
       'bg-surface-container',
       'text-on-surface',
       'rounded-shape-xs',
-      'var-elevation-2',
+      'shadow-elevation-3',
       'py-1',
       'min-w-[160px]',
       'outline-none',
@@ -148,7 +148,7 @@ describe('Menu', () => {
 
     popup = screen.getByRole('menu')
     expect(popup).toHaveAttribute('data-radius', 'large')
-    expect(popup).toHaveClass('rounded-shape-md')
+    expect(popup).toHaveClass('rounded-shape-lg')
     expect(popup).not.toHaveClass('rounded-shape-xs')
   })
 })

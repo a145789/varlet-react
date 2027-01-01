@@ -1,0 +1,25 @@
+{
+  "slug": "watermark",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/watermark.ts"],
+    "md3Dark": ["themes/md3-dark/watermark.ts"],
+    "less": ["watermark/watermark.less"]
+  },
+  "lessRootTokens": {
+    "--watermark-content-color": "#808080"
+  },
+  "md3LightTokens": {
+    "--watermark-content-color": "#808080"
+  },
+  "md3DarkTokens": {
+    "--watermark-content-color": "#ffffff"
+  },
+  "transitions": [],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

@@ -21,7 +21,15 @@ describe('Snackbar', () => {
     expect(node).toHaveTextContent('Saved successfully')
     expect(node).toHaveAttribute('data-type', 'default')
     expect(node).toHaveAttribute('data-position', 'bottom')
-    expect(node).toHaveClass('bg-inverse-surface', 'text-[var(--snackbar-color)]')
+    expect(node).toHaveClass(
+      'bg-inverse-surface',
+      'text-snackbar-text',
+      'w-64',
+      'mx-6',
+      'my-1.5',
+      'rounded-shape-xs',
+      'border-current',
+    )
   })
 
   it('uses alert role for danger type and renders inline SVG icons for semantic types', () => {
@@ -108,7 +116,7 @@ describe('Snackbar', () => {
     expect(node).toHaveAttribute('data-vertical', '')
     expect(node).toHaveClass('custom-snackbar', 'flex-col')
     expect(node.querySelector('.custom-content')).toBeInTheDocument()
-    expect(node.querySelector('.custom-action')).toBeInTheDocument()
+    expect(node.querySelector('.custom-action')).toHaveClass('self-end', 'mr-2', 'mb-2')
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(onUndo).toHaveBeenCalledTimes(1)
@@ -202,13 +210,13 @@ describe('Snackbar', () => {
 
   it('applies elevation prop with default level 4', () => {
     const { rerender } = render(<Snackbar open content="Elevated" />)
-    expect(screen.getByRole('status')).toHaveClass('var-elevation-4')
+    expect(screen.getByRole('status')).toHaveClass('shadow-elevation-4')
 
     rerender(<Snackbar open content="Elevated" elevation={2} />)
-    expect(screen.getByRole('status')).toHaveClass('var-elevation-2')
+    expect(screen.getByRole('status')).toHaveClass('shadow-elevation-2')
 
     rerender(<Snackbar open content="Elevated" elevation={false} />)
-    expect(screen.getByRole('status')).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('status')).not.toHaveClass('shadow-elevation-2')
   })
 
   it('passes elevation through SnackbarOptions and SnackbarHost', () => {
@@ -217,18 +225,20 @@ describe('Snackbar', () => {
     act(() => {
       snackbar.open({ content: 'No shadow', elevation: false, duration: 0 })
     })
-    expect(screen.getByRole('status')).not.toHaveClass('var-elevation-4')
+    expect(screen.getByRole('status')).not.toHaveClass('shadow-elevation-4')
 
     act(() => {
       snackbar.open({ content: 'High shadow', elevation: 8, duration: 0 })
     })
-    expect(screen.getByRole('status')).toHaveClass('var-elevation-8')
+    expect(screen.getByRole('status')).toHaveClass('shadow-elevation-8')
   })
 
   it('renders countdown progress bar only when progress is true and duration > 0', () => {
     const { rerender } = render(<Snackbar open content="Countdown" progress duration={2000} />)
     const progressEl = document.querySelector('[data-snackbar-progress]')
     expect(progressEl).toBeInTheDocument()
+    expect(progressEl).toHaveClass('h-1')
+    expect(progressEl?.firstElementChild).toHaveClass('bg-current', 'opacity-40')
     expect(progressEl?.firstElementChild).toHaveAttribute('data-duration', '2000')
 
     rerender(<Snackbar open content="No countdown" progress duration={0} />)
@@ -328,7 +338,7 @@ describe('Snackbar', () => {
     })
     const first = screen.getByRole('status')
     expect(first).toHaveAttribute('data-position', 'top')
-    expect(first).toHaveClass('var-elevation-6')
+    expect(first).toHaveClass('shadow-elevation-6')
 
     snackbar.resetDefaultOptions()
 
@@ -337,6 +347,6 @@ describe('Snackbar', () => {
     })
     const second = screen.getByRole('status')
     expect(second).toHaveAttribute('data-position', 'bottom')
-    expect(second).toHaveClass('var-elevation-4')
+    expect(second).toHaveClass('shadow-elevation-4')
   })
 })
