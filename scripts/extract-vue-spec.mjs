@@ -10,6 +10,9 @@ const vueUiRoot = 'd:/work_space/fork/varlet/packages/varlet-ui/src'
 const vueRepoRoot = path.resolve(vueUiRoot, '../../..')
 const md3LightDir = path.join(vueUiRoot, 'themes/md3-light')
 const md3DarkDir = path.join(vueUiRoot, 'themes/md3-dark')
+const md3LightIndexPath = path.join(md3LightDir, 'index.ts')
+const md3DarkIndexPath = path.join(md3DarkDir, 'index.ts')
+const commonLessPath = path.join(vueUiRoot, 'styles/common.less')
 const JSON_PRINT_WIDTH = 100
 
 function kebabToCamel(value) {
@@ -510,6 +513,21 @@ function findSourceFiles(dirName) {
     .sort()
 }
 
+function relVuePath(filePath) {
+  return path.relative(vueUiRoot, filePath).replace(/\\/g, '/')
+}
+
+function parseLessFile(lessPath) {
+  const relLess = relVuePath(lessPath)
+  const cleanCss = stripComments(fs.readFileSync(lessPath, 'utf8'))
+  return {
+    relLess,
+    lessRootTokens: extractLessRootTokens(cleanCss),
+    transitions: extractTransitions(cleanCss).map((tr) => ({ ...tr, file: relLess })),
+    keyframes: extractKeyframes(cleanCss).map((kf) => ({ ...kf, file: relLess })),
+  }
+}
+
 function detectFlags(files) {
   let hasRipple = false
   const rippleFiles = new Set()
@@ -615,16 +633,15 @@ function collectSpecForSlug(slug) {
   const allKeyframes = []
   const lessRootTokens = new Map()
   for (const lessPath of uniqueLessFiles) {
-    const cleanCss = stripComments(fs.readFileSync(lessPath, 'utf8'))
-    const relLess = path.relative(vueUiRoot, lessPath).replace(/\\/g, '/')
-    for (const [token, value] of extractLessRootTokens(cleanCss)) {
+    const parsed = parseLessFile(lessPath)
+    for (const [token, value] of parsed.lessRootTokens) {
       lessRootTokens.set(token, value)
     }
-    for (const tr of extractTransitions(cleanCss)) {
-      allTransitions.push({ ...tr, file: relLess })
+    for (const tr of parsed.transitions) {
+      allTransitions.push(tr)
     }
-    for (const kf of extractKeyframes(cleanCss)) {
-      allKeyframes.push({ ...kf, file: relLess })
+    for (const kf of parsed.keyframes) {
+      allKeyframes.push(kf)
     }
   }
 
@@ -795,6 +812,35 @@ function formatJsonSpec(spec, vueCommit) {
   }
 }
 
+function collectGlobalsSpec() {
+  const lightSource = readTextIfExists(md3LightIndexPath)
+  const darkSource = readTextIfExists(md3DarkIndexPath)
+  const commonLess = fs.existsSync(commonLessPath) ? parseLessFile(commonLessPath) : null
+
+  return {
+    md3LightSources: lightSource === null ? [] : [relVuePath(md3LightIndexPath)],
+    md3DarkSources: darkSource === null ? [] : [relVuePath(md3DarkIndexPath)],
+    lessSources: commonLess === null ? [] : [commonLess.relLess],
+    lessRootTokens: commonLess === null ? new Map() : commonLess.lessRootTokens,
+    md3LightTokens: parseThemeTokens(lightSource),
+    md3DarkTokens: parseThemeTokens(darkSource),
+  }
+}
+
+function formatGlobalsSpec(globals, vueCommit) {
+  return {
+    vueCommit,
+    sources: {
+      md3Light: toSortedUnique(globals.md3LightSources),
+      md3Dark: toSortedUnique(globals.md3DarkSources),
+      less: toSortedUnique(globals.lessSources),
+    },
+    lessRootTokens: toSortedRecord(globals.lessRootTokens),
+    md3LightTokens: toSortedRecord(globals.md3LightTokens),
+    md3DarkTokens: toSortedRecord(globals.md3DarkTokens),
+  }
+}
+
 function stringifyJson(value, indentLevel = 0, linePrefixLength = indentLevel, suffixLength = 0) {
   if (Array.isArray(value)) {
     const pad = ' '.repeat(indentLevel)
@@ -874,14 +920,15 @@ const jsonMode = args.includes('--json')
 const writeMode = args.includes('--write')
 const allMode = args.includes('--all')
 const requestedSlugs = args.filter((arg) => !arg.startsWith('--'))
-let slugs = requestedSlugs
+const requestedGlobals = requestedSlugs.includes('_globals')
+let slugs = requestedSlugs.filter((slug) => slug !== '_globals')
 
 if (allMode) {
   const allSlugs = listReactComponentSlugs().filter(hasVueCounterpart)
-  slugs = [...new Set([...allSlugs, ...requestedSlugs])]
+  slugs = [...new Set([...allSlugs, ...slugs])]
 }
 
-if (slugs.length === 0) {
+if (slugs.length === 0 && !(writeMode && requestedGlobals)) {
   console.error(
     'Usage: node scripts/extract-vue-spec.mjs <component-slug> [...] [--json] [--write] [--all]',
   )
@@ -897,6 +944,7 @@ const specs = slugs.map((slug) => collectSpecForSlug(slug))
 const needsJson = jsonMode || writeMode
 const vueCommit = needsJson ? getVueCommit() : null
 const jsonSpecs = needsJson ? specs.map((spec) => formatJsonSpec(spec, vueCommit)) : null
+const globalsSpec = writeMode ? formatGlobalsSpec(collectGlobalsSpec(), vueCommit) : null
 
 if (writeMode) {
   fs.mkdirSync(specsVueRoot, { recursive: true })
@@ -904,13 +952,14 @@ if (writeMode) {
     const filePath = path.join(specsVueRoot, `${specs[index].slug}.json`)
     fs.writeFileSync(filePath, `${stringifyJson(jsonSpecs[index])}\n`)
   }
+  fs.writeFileSync(path.join(specsVueRoot, '_globals.json'), `${stringifyJson(globalsSpec)}\n`)
 }
 
 if (jsonMode) {
   console.log(stringifyJson(jsonSpecs.length === 1 ? jsonSpecs[0] : jsonSpecs))
 } else if (writeMode) {
   console.log(
-    `Wrote ${specs.length} Vue spec snapshot${specs.length === 1 ? '' : 's'} to specs/vue`,
+    `Wrote ${specs.length} Vue spec snapshot${specs.length === 1 ? '' : 's'} and _globals.json to specs/vue`,
   )
 } else {
   console.log(specs.map((spec) => formatMarkdown(spec)).join('\n\n---\n\n'))

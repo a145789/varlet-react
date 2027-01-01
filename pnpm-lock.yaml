@@ -192,6 +192,9 @@ catalogs:
     '@rspress/plugin-preview':
       specifier: 2.2.1
       version: 2.2.1
+    '@tailwindcss/node':
+      specifier: 4.3.5
+      version: 4.3.5
     '@tailwindcss/postcss':
       specifier: 4.3.5
       version: 4.3.5
@@ -263,6 +266,9 @@ importers:
 
   .:
     devDependencies:
+      '@tailwindcss/node':
+        specifier: 'catalog:'
+        version: 4.3.5
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12

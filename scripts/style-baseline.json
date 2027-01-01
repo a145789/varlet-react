@@ -10,6 +10,9 @@
     "hover-bg-opacity": 1,
     "ring": 2
   },
+  "packages/varlet-react/src/components/button/button.styles.ts": {
+    "text-size": 4
+  },
   "packages/varlet-react/src/components/card/card.styles.ts": {
     "filter-adjust": 1,
     "ring": 4

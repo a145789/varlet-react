@@ -1,27 +1,22 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { detectReactFeatureFlags, listReactSourceFiles } from './lib/react-parity.mjs'
-import { buildTokenMaps, loadThemeModel } from './lib/theme-model.mjs'
+import { build as buildTwValues, resolveValue, valuesEqual } from './lib/tw-resolve.mjs'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
-const srcRoot = path.join(repoRoot, 'packages/varlet-react/src')
-const reactComponentsRoot = path.join(srcRoot, 'components')
+const reactComponentsRoot = path.join(repoRoot, 'packages/varlet-react/src/components')
 const specsVueRoot = path.join(repoRoot, 'specs/vue')
-const themeCssPath = path.join(srcRoot, 'styles/theme.css')
-const tokensTsPath = path.join(srcRoot, 'tokens/tokens.ts')
+const globalsPath = path.join(specsVueRoot, '_globals.json')
 const deviationsPath = path.join(repoRoot, 'specs/deviations.json')
 const migratedPath = path.join(repoRoot, 'specs/parity-migrated.json')
 
 const ALLOWED_DEVIATION_KINDS = new Set([
-  'token-value',
-  'token-missing',
+  'token-unported',
+  'value',
   'flag',
   'utility',
   'transition',
 ])
-
-const CSS_VAR_REFERENCE_RE =
-  /var\(\s*(--[a-z0-9-]+)|(?<![A-Za-z0-9_])\((?:(?:[a-z-]+):)?(--[a-z0-9-]+)\)/g
 
 const TRANSITION_DEFAULT_PROPERTIES = [
   'color',
@@ -58,137 +53,54 @@ const TRANSITION_PROPERTY_GROUPS = {
   none: [],
 }
 
+// Token suffix → CSS property (checked in order, so longer suffixes win).
+const PROPERTY_SUFFIX_MAP = [
+  ['-min-height', ['min-height']],
+  ['-max-width', ['max-width']],
+  ['-line-height', ['line-height']],
+  ['-font-size', ['font-size']],
+  ['-font-weight', ['font-weight']],
+  ['-border-radius', ['border-radius']],
+  ['-border-color', ['border-color']],
+  ['-text-color', ['color']],
+  ['-icon-color', ['color']],
+  ['-padding', ['padding']],
+  ['-margin', ['margin']],
+  ['-height', ['height']],
+  ['-width', ['width']],
+  ['-gap', ['gap']],
+  ['-size', ['width', 'height']],
+  ['-opacity', ['opacity']],
+  ['-color', ['background-color']],
+]
+
 function relPath(filePath) {
   return path.relative(repoRoot, filePath).replace(/\\/g, '/')
 }
 
-function normalizeWhitespace(value) {
-  return value.replace(/\s+/g, ' ').trim()
-}
-
-function normalizeLegacyVueValue(value, side) {
-  const fontSizes = { xs: '10px', sm: '12px', md: '14px', lg: '16px' }
-  const rgb = side === 'light' ? '103, 81, 164' : '209, 189, 255'
-  const surfaceRgb = side === 'light' ? '0, 0, 0' : '255, 255, 255'
-  return normalizeWhitespace(value)
-    .replace(/var\(--font-size-(xs|sm|md|lg)\)/g, (_match, size) => fontSizes[size])
-    .replace(
-      /hsla\(var\(--hsl-primary\),\s*([\d.]+)\)/g,
-      (_match, alpha) => `rgba(${rgb}, ${alpha})`,
-    )
-    .replace(
-      /hsla\(var\(--hsl-on-surface\),\s*([\d.]+)\)/g,
-      (_match, alpha) => `rgba(${surfaceRgb}, ${alpha})`,
-    )
-}
-
-function parseTokensTsObject(source, constName) {
-  const re = new RegExp(`export const ${constName}[^=]*=\\s*\\{([\\s\\S]*?)\\n\\}`)
-  const match = source.match(re)
-  if (!match) {
-    throw new Error(`Exported object not found in tokens.ts: ${constName}`)
+function parseJsonFile(filePath, label) {
+  let text
+  try {
+    text = fs.readFileSync(filePath, 'utf8')
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    console.error(`Unable to read ${label} (${relPath(filePath)}): ${detail}`)
+    process.exit(1)
   }
-  const map = new Map()
-  const body = match[1]
-  if (body.includes('...INVARIANT_TOKENS')) {
-    const invariantMatch = source.match(/const INVARIANT_TOKENS\s*=\s*\{([\s\S]*?)\n\}\s*as const/)
-    if (!invariantMatch) {
-      throw new Error('INVARIANT_TOKENS block not found in tokens.ts')
-    }
-    for (const pair of invariantMatch[1].matchAll(/'(--[a-z0-9-]+)'\s*:\s*'([^']*)'/g)) {
-      map.set(pair[1], pair[2])
-    }
+  try {
+    return JSON.parse(text)
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    console.error(`Unable to parse ${label} (${relPath(filePath)}): ${detail}`)
+    process.exit(1)
   }
-  for (const pair of body.matchAll(/'(--[a-z0-9-]+)'\s*:\s*'([^']*)'/g)) {
-    map.set(pair[1], pair[2])
-  }
-  return map
-}
-
-function walkFiles(dir, predicate) {
-  const results = []
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) {
-      results.push(...walkFiles(full, predicate))
-    } else if (entry.isFile() && predicate(full)) {
-      results.push(full)
-    }
-  }
-  return results.sort()
-}
-
-function stripCommentsPreservingLines(source) {
-  let result = ''
-  let i = 0
-  let inString = null
-
-  while (i < source.length) {
-    const ch = source[i]
-    const next = source[i + 1]
-
-    if (inString) {
-      result += ch
-      if (ch === '\\' && next !== undefined) {
-        result += next
-        i += 2
-        continue
-      }
-      if (ch === inString) {
-        inString = null
-      }
-      i += 1
-      continue
-    }
-
-    if (ch === '"' || ch === "'" || ch === '`') {
-      inString = ch
-      result += ch
-      i += 1
-      continue
-    }
-
-    if (ch === '/' && next === '*') {
-      const end = source.indexOf('*/', i + 2)
-      if (end === -1) {
-        break
-      }
-      result += source.slice(i, end + 2).replace(/[^\n]/g, ' ')
-      i = end + 2
-      continue
-    }
-
-    if (ch === '/' && next === '/') {
-      const prev = i > 0 ? source[i - 1] : ''
-      if (prev !== ':') {
-        const end = source.indexOf('\n', i + 2)
-        if (end === -1) {
-          break
-        }
-        i = end
-        continue
-      }
-    }
-
-    result += ch
-    i += 1
-  }
-
-  return result
 }
 
 function loadDeviations() {
   if (!fs.existsSync(deviationsPath)) {
     return []
   }
-  let entries
-  try {
-    entries = JSON.parse(fs.readFileSync(deviationsPath, 'utf8'))
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    console.error(`Unable to parse ${relPath(deviationsPath)}: ${detail}`)
-    process.exit(1)
-  }
+  const entries = parseJsonFile(deviationsPath, 'deviation registry')
   if (!Array.isArray(entries)) {
     console.error(`${relPath(deviationsPath)} must contain an array of deviation entries`)
     process.exit(1)
@@ -207,7 +119,9 @@ function loadDeviations() {
       typeof entry.reason === 'string' &&
       entry.reason.trim().length > 0
     if (!valid) {
-      console.error(`${relPath(deviationsPath)} entry ${index} is invalid`)
+      console.error(
+        `${relPath(deviationsPath)} entry ${index} is invalid; expected { id, slug, kind (${[...ALLOWED_DEVIATION_KINDS].join(' | ')}), key, reason }`,
+      )
       process.exit(1)
     }
   }
@@ -218,14 +132,7 @@ function loadMigratedSlugs() {
   if (!fs.existsSync(migratedPath)) {
     return new Set()
   }
-  let entries
-  try {
-    entries = JSON.parse(fs.readFileSync(migratedPath, 'utf8'))
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    console.error(`Unable to parse ${relPath(migratedPath)}: ${detail}`)
-    process.exit(1)
-  }
+  const entries = parseJsonFile(migratedPath, 'parity migration list')
   if (!Array.isArray(entries) || entries.some((slug) => typeof slug !== 'string')) {
     console.error(`${relPath(migratedPath)} must contain an array of component slugs`)
     process.exit(1)
@@ -233,28 +140,221 @@ function loadMigratedSlugs() {
   return new Set(entries)
 }
 
-function collectReferencedVars() {
-  const referenced = new Set()
-  const files = walkFiles(
-    srcRoot,
-    (file) =>
-      !file.includes('.test.') &&
-      !file.includes('.spec.') &&
-      /\.(tsx?|css)$/.test(file) &&
-      file !== themeCssPath &&
-      file !== tokensTsPath,
-  )
-  for (const file of files) {
-    const clean = stripCommentsPreservingLines(fs.readFileSync(file, 'utf8'))
-    for (const match of clean.matchAll(/\bgetPropertyValue\(\s*['"](--[a-z0-9-]+)['"]/g)) {
-      referenced.add(match[1])
+function loadGlobals() {
+  if (!fs.existsSync(globalsPath)) {
+    return null
+  }
+  return parseJsonFile(globalsPath, 'Vue globals snapshot')
+}
+
+function buildVueVarMaps(spec, globals) {
+  const globalsLight = {
+    ...globals?.lessRootTokens,
+    ...globals?.md3LightTokens,
+  }
+  const globalsDark = { ...globalsLight, ...globals?.md3DarkTokens }
+  const componentLight = {
+    ...spec.lessRootTokens,
+    ...spec.md3LightTokens,
+  }
+  const componentDark = { ...componentLight, ...spec.md3DarkTokens }
+  return {
+    light: { ...globalsLight, ...componentLight },
+    dark: { ...globalsDark, ...componentDark },
+  }
+}
+
+function extractStringLiterals(code) {
+  const literals = []
+  let i = 0
+  while (i < code.length) {
+    const ch = code[i]
+    if (ch !== "'" && ch !== '"' && ch !== '`') {
+      i += 1
+      continue
     }
-    for (const match of clean.matchAll(CSS_VAR_REFERENCE_RE)) {
-      referenced.add(match[1] ?? match[2])
+    let j = i + 1
+    let value = ''
+    while (j < code.length) {
+      if (code[j] === '\\' && j + 1 < code.length) {
+        value += code[j + 1]
+        j += 2
+        continue
+      }
+      if (code[j] === ch) {
+        break
+      }
+      value += code[j]
+      j += 1
+    }
+    literals.push(value)
+    i = j + 1
+  }
+  return literals
+}
+
+const VUE_COMMENT_RE = /\/\/\s*vue:\s*(.*)$/
+
+function parseAnnotatedLine(rawLine) {
+  const match = rawLine.match(VUE_COMMENT_RE)
+  if (!match) {
+    return null
+  }
+  const commentStart = match.index
+  const annotations = match[1]
+    .trim()
+    .split(/\s+/)
+    .filter((entry) => entry.length > 0)
+  if (annotations.length === 0) {
+    return null
+  }
+  const classes = []
+  for (const literal of extractStringLiterals(rawLine.slice(0, commentStart))) {
+    if (literal.includes('${')) {
+      continue
+    }
+    for (const cls of literal.split(/\s+/)) {
+      if (cls.length > 0 && !cls.includes('${')) {
+        classes.push(cls)
+      }
     }
   }
-  return referenced
+  return { annotations, classes }
 }
+
+function parseAnnotationToken(raw) {
+  const atIndex = raw.indexOf('@')
+  const token = atIndex === -1 ? raw : raw.slice(0, atIndex)
+  const property = atIndex === -1 ? null : raw.slice(atIndex + 1)
+  return { raw, token, property }
+}
+
+function propertiesForToken(token, explicitProperty) {
+  if (explicitProperty) {
+    return [explicitProperty]
+  }
+  for (const [suffix, properties] of PROPERTY_SUFFIX_MAP) {
+    if (token.endsWith(suffix)) {
+      return properties
+    }
+  }
+  return null
+}
+
+function splitValueTokens(value) {
+  const parts = []
+  let current = ''
+  let depth = 0
+  for (const ch of value.trim()) {
+    if (ch === '(') {
+      depth += 1
+    } else if (ch === ')') {
+      depth = Math.max(0, depth - 1)
+    }
+    if (/\s/.test(ch) && depth === 0) {
+      if (current.length > 0) {
+        parts.push(current)
+        current = ''
+      }
+    } else {
+      current += ch
+    }
+  }
+  if (current.length > 0) {
+    parts.push(current)
+  }
+  return parts
+}
+
+function expandFourSides(base, value) {
+  const parts = splitValueTokens(value)
+  if (parts.length === 1) {
+    const [all] = parts
+    return {
+      [`${base}-top`]: all,
+      [`${base}-right`]: all,
+      [`${base}-bottom`]: all,
+      [`${base}-left`]: all,
+    }
+  }
+  let top
+  let right
+  let bottom
+  let left
+  if (parts.length === 2) {
+    ;[top, right] = parts
+    bottom = top
+    left = right
+  } else if (parts.length === 3) {
+    ;[top, right, bottom] = parts
+    left = right
+  } else {
+    ;[top, right, bottom, left] = parts
+  }
+  return {
+    [`${base}-top`]: top,
+    [`${base}-right`]: right,
+    [`${base}-bottom`]: bottom,
+    [`${base}-left`]: left,
+  }
+}
+
+function expectedLonghands(properties, resolvedValue) {
+  if (properties.length === 1 && (properties[0] === 'padding' || properties[0] === 'margin')) {
+    return expandFourSides(properties[0], resolvedValue)
+  }
+  const result = {}
+  for (const property of properties) {
+    result[property] = resolvedValue
+  }
+  return result
+}
+
+function mergeActual(classes, twValues, side) {
+  const merged = {}
+  for (const cls of classes) {
+    const entry = twValues.get(cls)
+    if (!entry) {
+      continue
+    }
+    Object.assign(merged, entry[side] ?? {})
+  }
+  return merged
+}
+
+function isZeroLike(value) {
+  return /^\s*-?0(?:\.0+)?(?:[a-z%]+)?\s*$/i.test(value)
+}
+
+function literalsEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') {
+    return false
+  }
+  if (isZeroLike(a) && isZeroLike(b)) {
+    return true
+  }
+  return valuesEqual(a, b)
+}
+
+function isColorProperty(property, ...values) {
+  if (
+    property === 'color' ||
+    property === 'fill' ||
+    property === 'stroke' ||
+    property.endsWith('-color')
+  ) {
+    return true
+  }
+  return values.some(
+    (value) =>
+      typeof value === 'string' &&
+      /(?:#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\bcolor-mix\(|\boklch\(|\blab\(|\btransparent\b)/i.test(
+        value,
+      ),
+  )
+}
+
+// --- transitions helpers (unchanged from the token-value parity model) ---
 
 function normalizeDuration(rawValue) {
   const value = rawValue.trim().replace(/_/g, ' ')
@@ -329,16 +429,35 @@ function extractReactTransitions(files) {
   return { properties, durations }
 }
 
+// --- check state ---
+
 const violations = []
 const warnings = []
 const deviations = loadDeviations()
 const migratedSlugs = loadMigratedSlugs()
+const globals = loadGlobals()
+
+if (migratedSlugs.size > 0 && globals === null) {
+  console.error(
+    `Missing Vue globals snapshot ${relPath(globalsPath)}; run "node scripts/extract-vue-spec.mjs --all --write"`,
+  )
+  process.exit(1)
+}
 
 function isSuppressed(kind, slug, keys) {
   const candidates = Array.isArray(keys) ? keys : [keys]
   return deviations.some(
     (entry) =>
       entry.kind === kind &&
+      (entry.slug === slug || entry.slug === '*') &&
+      (entry.key === '*' || candidates.includes(entry.key)),
+  )
+}
+
+function hasDeviationEntry(slug, keys) {
+  const candidates = Array.isArray(keys) ? keys : [keys]
+  return deviations.some(
+    (entry) =>
       (entry.slug === slug || entry.slug === '*') &&
       (entry.key === '*' || candidates.includes(entry.key)),
   )
@@ -365,90 +484,235 @@ function snapshotTokenNames(spec) {
   return names
 }
 
-const themeModel = loadThemeModel(themeCssPath)
-const { light: themeLightTokens, dark: themeDarkTokens } = buildTokenMaps(themeModel)
-const themeLightBlock = { values: themeLightTokens, lines: new Map() }
-const themeDarkBlock = { values: themeDarkTokens, lines: new Map() }
-const tokensSource = fs.readFileSync(tokensTsPath, 'utf8')
-const tsLight = parseTokensTsObject(tokensSource, 'md3LightTokens')
-const tsDark = parseTokensTsObject(tokensSource, 'md3DarkTokens')
-const relTheme = relPath(themeCssPath)
-const relTokens = relPath(tokensTsPath)
+const candidates = new Set()
+const slugContexts = []
 
-const snapshotFiles = fs.existsSync(specsVueRoot)
-  ? fs
-      .readdirSync(specsVueRoot, { withFileTypes: true })
-      .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
-      .map((entry) => entry.name)
-      .sort()
-  : []
-
-const mirroredTokenNames = new Set()
-let checkedComponents = 0
-
-for (const fileName of snapshotFiles) {
-  const slug = fileName.slice(0, -'.json'.length)
+for (const slug of [...migratedSlugs].sort()) {
   const componentDir = path.join(reactComponentsRoot, slug)
+  const specPath = path.join(specsVueRoot, `${slug}.json`)
   if (!fs.existsSync(componentDir) || !fs.statSync(componentDir).isDirectory()) {
+    addViolation(
+      'missing-component',
+      relPath(componentDir),
+      1,
+      slug,
+      [],
+      `${slug}: parity-migrated.json lists this slug but the component directory does not exist`,
+    )
     continue
   }
-
-  const spec = JSON.parse(fs.readFileSync(path.join(specsVueRoot, fileName), 'utf8'))
-  checkedComponents += 1
-  const reactFiles = listReactSourceFiles(componentDir)
-  const reactFlags = detectReactFeatureFlags(reactFiles)
-  const resolvedLight = { ...spec.lessRootTokens, ...spec.md3LightTokens }
-  const resolvedDark = { ...resolvedLight, ...spec.md3DarkTokens }
-  for (const token of snapshotTokenNames(spec)) {
-    mirroredTokenNames.add(token)
+  if (!fs.existsSync(specPath)) {
+    addViolation(
+      'missing-spec',
+      relPath(specPath),
+      1,
+      slug,
+      [],
+      `${slug}: parity-migrated.json lists this slug but specs/vue/${slug}.json does not exist`,
+    )
+    continue
   }
-
-  for (const [side, resolved, themeBlock] of [
-    ['light', resolvedLight, themeLightBlock],
-    ['dark', resolvedDark, themeDarkBlock],
-  ]) {
-    for (const [token, vueValue] of Object.entries(resolved)) {
-      if (!themeBlock.values.has(token)) {
+  const spec = parseJsonFile(specPath, `Vue spec for ${slug}`)
+  const reactFiles = listReactSourceFiles(componentDir).filter(
+    (file) => file.endsWith('.styles.ts') || file.endsWith('.tsx'),
+  )
+  const records = []
+  for (const file of reactFiles) {
+    const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/)
+    for (let index = 0; index < lines.length; index += 1) {
+      const parsed = parseAnnotatedLine(lines[index])
+      if (!parsed) {
         continue
       }
-      const expected = normalizeLegacyVueValue(vueValue, side)
-      const actual = normalizeWhitespace(themeBlock.values.get(token))
-      if (expected !== actual) {
-        addViolation(
-          'token-value',
-          relTheme,
-          themeBlock.lines.get(token) ?? 1,
-          slug,
-          token,
-          `${slug} (${side}) ${token}: Vue "${expected}", React "${actual}"`,
-        )
+      records.push({
+        file: relPath(file),
+        line: index + 1,
+        annotations: parsed.annotations,
+        classes: parsed.classes,
+      })
+      for (const cls of parsed.classes) {
+        candidates.add(cls)
       }
     }
   }
+  slugContexts.push({ slug, componentDir, reactFiles, spec, records })
+}
 
-  if (migratedSlugs.has(slug)) {
-    const resolvedTokens = new Set([...Object.keys(resolvedLight), ...Object.keys(resolvedDark)])
-    for (const token of resolvedTokens) {
-      for (const [label, hasToken, file] of [
-        ['light theme.css', themeLightBlock.values.has(token), relTheme],
-        ['dark theme.css', themeDarkBlock.values.has(token), relTheme],
-        ['md3LightTokens', tsLight.has(token), relTokens],
-        ['md3DarkTokens', tsDark.has(token), relTokens],
-      ]) {
-        if (!hasToken) {
+// One batched Tailwind build for every candidate collected from annotated lines.
+const twValues = candidates.size > 0 ? await buildTwValues([...candidates]) : new Map()
+
+let checkedComponents = 0
+
+for (const { slug, componentDir, reactFiles, spec, records } of slugContexts) {
+  checkedComponents += 1
+  const specTokenNames = snapshotTokenNames(spec)
+  const vueVars = buildVueVarMaps(spec, globals ?? {})
+  const annotatedTokens = new Set()
+
+  for (const record of records) {
+    const actualLight = mergeActual(record.classes, twValues, 'light')
+    const actualDark = mergeActual(record.classes, twValues, 'dark')
+
+    for (const raw of record.annotations) {
+      const { token, property } = parseAnnotationToken(raw)
+      const tokenValid = /^--[a-z0-9-]+$/.test(token)
+      const propertyValid = property === null || /^[a-z][a-z0-9-]*$/.test(property)
+      if (!tokenValid || !propertyValid) {
+        addViolation(
+          'annotation',
+          record.file,
+          record.line,
+          slug,
+          [],
+          `${slug}: malformed // vue: annotation "${raw}" (expected --token or --token@property)`,
+        )
+        continue
+      }
+      if (!specTokenNames.has(token)) {
+        addViolation(
+          'unknown-token',
+          record.file,
+          record.line,
+          slug,
+          [],
+          `${slug}: annotation token ${token} is not in specs/vue/${slug}.json`,
+        )
+        continue
+      }
+      annotatedTokens.add(token)
+
+      const properties = propertiesForToken(token, property)
+      if (!properties) {
+        addViolation(
+          'annotation',
+          record.file,
+          record.line,
+          slug,
+          [],
+          `${slug}: ${token} has no suffix property mapping; annotate it with an explicit @property (for example ${token}@background-color)`,
+        )
+        continue
+      }
+
+      const vueRawLight = vueVars.light[token] ?? vueVars.dark[token]
+      const vueRawDark = vueVars.dark[token] ?? vueRawLight
+      if (vueRawLight === undefined) {
+        addViolation(
+          'unknown-token',
+          record.file,
+          record.line,
+          slug,
+          [],
+          `${slug}: annotation token ${token} cannot be resolved from specs/vue/${slug}.json or _globals.json`,
+        )
+        continue
+      }
+
+      const resolvedLight = resolveValue(vueRawLight, vueVars.light)
+      const expectedLight = expectedLonghands(properties, resolvedLight)
+      const lightColorCheck = Object.keys(expectedLight).some((prop) =>
+        isColorProperty(prop, expectedLight[prop], actualLight[prop]),
+      )
+
+      for (const [prop, expected] of Object.entries(expectedLight)) {
+        const actual = actualLight[prop]
+        if (actual === undefined) {
+          if (prop.startsWith('padding-') || prop.startsWith('margin-')) {
+            if (!literalsEqual(expected, '0px')) {
+              addViolation(
+                'value',
+                record.file,
+                record.line,
+                slug,
+                [token],
+                `${slug} (light) ${token} → ${prop}: Vue "${expected}", React class does not set ${prop} (0px)`,
+              )
+            }
+            continue
+          }
           addViolation(
-            'token-missing',
-            file,
-            1,
+            'value',
+            record.file,
+            record.line,
             slug,
-            token,
-            `${slug} ${token} from specs/vue/${fileName} is missing in ${label}`,
+            [token],
+            `${slug} (light) ${token} → ${prop}: Vue "${expected}", React classes on this line do not set ${prop}`,
           )
+          continue
+        }
+        if (!literalsEqual(expected, actual)) {
+          addViolation(
+            'value',
+            record.file,
+            record.line,
+            slug,
+            [token],
+            `${slug} (light) ${token} → ${prop}: Vue "${expected}", React "${actual}"`,
+          )
+        }
+      }
+
+      if (lightColorCheck) {
+        const resolvedDark = resolveValue(vueRawDark, vueVars.dark)
+        const expectedDark = expectedLonghands(properties, resolvedDark)
+        for (const [prop, expected] of Object.entries(expectedDark)) {
+          const actual = actualDark[prop]
+          if (actual === undefined) {
+            if (prop.startsWith('padding-') || prop.startsWith('margin-')) {
+              if (!literalsEqual(expected, '0px')) {
+                addViolation(
+                  'value',
+                  record.file,
+                  record.line,
+                  slug,
+                  [token],
+                  `${slug} (dark) ${token} → ${prop}: Vue "${expected}", React class does not set ${prop} (0px)`,
+                )
+              }
+              continue
+            }
+            addViolation(
+              'value',
+              record.file,
+              record.line,
+              slug,
+              [token],
+              `${slug} (dark) ${token} → ${prop}: Vue "${expected}", React classes on this line do not set ${prop}`,
+            )
+            continue
+          }
+          if (!literalsEqual(expected, actual)) {
+            addViolation(
+              'value',
+              record.file,
+              record.line,
+              slug,
+              [token],
+              `${slug} (dark) ${token} → ${prop}: Vue "${expected}", React "${actual}"`,
+            )
+          }
         }
       }
     }
   }
 
+  // Coverage: every resolved Vue token of the slug must be annotated or carry a deviation entry.
+  for (const token of [...specTokenNames].sort()) {
+    if (annotatedTokens.has(token) || hasDeviationEntry(slug, [token])) {
+      continue
+    }
+    addViolation(
+      'coverage',
+      `specs/vue/${slug}.json`,
+      1,
+      slug,
+      [token],
+      `${slug}: Vue token ${token} is not annotated in any // vue: comment and has no deviation entry`,
+    )
+  }
+
+  // Flags (error) — same logic as the previous parity model.
+  const reactFlags = detectReactFeatureFlags(reactFiles)
   if (spec.flags?.ripple && !reactFlags.hasRipple) {
     addViolation(
       'flag',
@@ -488,6 +752,7 @@ for (const fileName of snapshotFiles) {
     }
   }
 
+  // Transitions (warning) — same logic as the previous parity model.
   const vueTransitions = extractVueTransitions(spec)
   const reactTransitions = extractReactTransitions(reactFiles)
   const missingInReactProperties = [...vueTransitions.properties]
@@ -517,20 +782,7 @@ for (const fileName of snapshotFiles) {
     transitionParts.push(`React-only durations: ${missingInVueDurations.join(', ')}`)
   }
   if (transitionParts.length > 0) {
-    addWarning(`specs/vue/${fileName}`, `${slug}: ${transitionParts.join('; ')}`)
-  }
-}
-
-const referencedVars = collectReferencedVars()
-for (const token of [...themeLightBlock.values.keys()].sort()) {
-  if (token.startsWith('--color-') || token.startsWith('--hsl-') || token === '--color-scheme') {
-    continue
-  }
-  if (mirroredTokenNames.has(token) && !referencedVars.has(token)) {
-    addWarning(
-      relTheme,
-      `Mirrored Tier 2 token is unreferenced in src (customizing it has no effect): ${token}`,
-    )
+    addWarning(`specs/vue/${slug}.json`, `${slug}: ${transitionParts.join('; ')}`)
   }
 }
 
@@ -549,5 +801,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `Vue parity check passed: ${checkedComponents} components, 0 violations, ${warnings.length} warning(s).`,
+  `Vue parity check passed: ${checkedComponents} migrated component(s), 0 violations, ${warnings.length} warning(s).`,
 )
