@@ -86,6 +86,7 @@ export type VarletGlobalTokenName =
   | '--color-scrim'
   | '--color-segmented-buttons-border'
   | '--color-select-chip-background'
+  | '--color-signature-background'
   | '--color-skeleton-background'
   | '--color-snackbar-text'
   | '--color-state-hover'
@@ -185,7 +186,6 @@ export type VarletComponentTokenName =
   | '--divider-text-color'
   | '--overlay-background-color'
   | '--shimmer-text-highlight-color'
-  | '--signature-stroke-color'
   | '--watermark-content-color'
 
 export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
@@ -278,6 +278,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
   '--color-segmented-buttons-border': '#79747e',
   '--color-select-chip-background': '#dad4db',
+  '--color-signature-background': '#f6f0f9',
   '--color-skeleton-background': 'rgba(0, 0, 0, 0.12)',
   '--color-snackbar-text': '#f5eff7',
   '--color-state-hover': 'rgba(0, 0, 0, 0.06)',
@@ -395,7 +396,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--shadow-key-penumbra-opacity': 'rgb(0 0 0 / 0.14)',
   '--shadow-key-umbra-opacity': 'rgb(0 0 0 / 0.2)',
   '--shimmer-text-highlight-color': '#fff',
-  '--signature-stroke-color': '#1D1B20',
   '--text-2xs': '10px',
   '--watermark-content-color': '#808080',
   '--z-base': '1',
@@ -494,6 +494,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
   '--color-segmented-buttons-border': '#938f99',
   '--color-select-chip-background': '#37353b',
+  '--color-signature-background': '#37353b',
   '--color-skeleton-background': 'rgba(255, 255, 255, 0.12)',
   '--color-snackbar-text': '#322f35',
   '--color-state-hover': 'rgba(255, 255, 255, 0.08)',
@@ -611,7 +612,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--shadow-key-penumbra-opacity': 'rgb(0 0 0 / 0.14)',
   '--shadow-key-umbra-opacity': 'rgb(0 0 0 / 0.2)',
   '--shimmer-text-highlight-color': '#000',
-  '--signature-stroke-color': 'var(--color-inverse-surface)',
   '--text-2xs': '10px',
   '--watermark-content-color': '#ffffff',
   '--z-base': '1',

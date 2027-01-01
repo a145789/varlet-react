@@ -44,7 +44,12 @@ describe('Signature', () => {
     )
 
     const canvas = screen.getByRole('img', { name: 'Signature pad' })
-    expect(canvas).toHaveClass('text-[var(--signature-stroke-color)]')
+    expect(canvas.parentElement).toHaveClass(
+      'bg-signature-background',
+      'text-option-text',
+      'rounded-shape-md',
+      'h-50',
+    )
     fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 10, clientY: 20, button: 0 })
     fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 40, clientY: 50 })
     fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 40, clientY: 50 })
@@ -126,7 +131,7 @@ describe('Signature', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it('resolves the default stroke color from computed color and CSS variables', () => {
+  it('resolves the default stroke color from computed color and falls back to CanvasText', () => {
     const ctx = createMockContext()
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx)
 
@@ -145,20 +150,11 @@ describe('Signature', () => {
 
     computedStyleSpy.mockReturnValue({
       color: '',
-      getPropertyValue: (name: string) => (name === '--signature-stroke-color' ? '#123456' : ''),
-    } as unknown as CSSStyleDeclaration)
-
-    fireEvent.pointerDown(canvas, { pointerId: 2, clientX: 20, clientY: 30, button: 0 })
-    fireEvent.pointerUp(canvas, { pointerId: 2, clientX: 20, clientY: 30 })
-    expect(ctx.strokeStyle).toBe('#123456')
-
-    computedStyleSpy.mockReturnValue({
-      color: '',
       getPropertyValue: () => '',
     } as unknown as CSSStyleDeclaration)
 
-    fireEvent.pointerDown(canvas, { pointerId: 3, clientX: 30, clientY: 40, button: 0 })
-    fireEvent.pointerUp(canvas, { pointerId: 3, clientX: 30, clientY: 40 })
+    fireEvent.pointerDown(canvas, { pointerId: 2, clientX: 30, clientY: 40, button: 0 })
+    fireEvent.pointerUp(canvas, { pointerId: 2, clientX: 30, clientY: 40 })
     expect(ctx.strokeStyle).toBe('CanvasText')
     expect(ctx.strokeStyle).not.toBe('#1d1b20')
 

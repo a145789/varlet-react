@@ -3,11 +3,11 @@ import { tv } from '../../utils/tv'
 const signatureTv = tv({
   slots: {
     root: [
-      'relative block w-full overflow-hidden rounded-shape-md border border-outline bg-surface-container-low text-on-surface transition-colors',
+      'relative block h-50 w-full overflow-hidden rounded-shape-md bg-signature-background text-option-text transition-colors', // vue: --signature-background-color --signature-height --signature-border-radius --signature-stroke-color@color
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     canvas: [
-      'block h-full w-full cursor-crosshair touch-none select-none text-[var(--signature-stroke-color)]',
+      'block h-full w-full cursor-crosshair touch-none select-none',
       'data-[disabled]:cursor-not-allowed',
     ],
   },
