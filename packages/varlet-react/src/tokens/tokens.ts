@@ -184,9 +184,7 @@ export type VarletGlobalTokenName =
   | '--z-sticky'
   | '--z-toast'
 
-export type VarletComponentTokenName =
-  | '--overlay-background-color'
-  | '--watermark-content-color'
+export type VarletComponentTokenName = '--overlay-background-color' | '--watermark-content-color'
 
 export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
 
