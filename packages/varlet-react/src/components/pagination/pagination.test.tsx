@@ -25,9 +25,7 @@ describe('Pagination', () => {
     expect(onCurrentChange).toHaveBeenCalledWith(3)
     expect(onChange).toHaveBeenCalledWith(3, 10)
     expect(screen.getByRole('button', { name: 'Page 3' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('button', { name: 'Page 2' })).toHaveClass(
-      'text-[var(--pagination-text-color)]',
-    )
+    expect(screen.getByRole('button', { name: 'Page 2' })).toHaveClass('text-pagination-text')
   })
 
   it('supports size changer, quick jumper, and localized text', () => {
@@ -136,7 +134,7 @@ describe('Pagination', () => {
 
     rerender(<Pagination total={50} defaultCurrent={2} simple />)
     expect(screen.getByRole('button', { name: 'Previous page' })).toHaveClass(
-      'rounded-full',
+      'rounded-[50%]',
       'bg-transparent',
       'shadow-none',
     )
@@ -144,7 +142,7 @@ describe('Pagination', () => {
       'shadow-elevation-2',
     )
     expect(screen.getByRole('button', { name: 'Next page' })).toHaveClass(
-      'rounded-full',
+      'rounded-[50%]',
       'bg-transparent',
       'shadow-none',
     )
@@ -181,14 +179,14 @@ describe('Pagination', () => {
       jumperInput.compareDocumentPosition(totalEl) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
     expect(jumperInput).toHaveClass('rounded-none', 'border-0', 'border-b', 'border-outline', 'w-8')
-    expect(jumperInput).toHaveClass('text-[var(--pagination-text-color)]')
+    expect(jumperInput).toHaveClass('text-pagination-text')
     expect(sizeSelect).toHaveClass(
       'appearance-none',
       'border-0',
       'bg-transparent',
-      'text-[var(--pagination-text-color)]',
+      'text-pagination-text',
     )
-    expect(totalEl).toHaveClass('text-[var(--pagination-text-color)]')
+    expect(totalEl).toHaveClass('text-pagination-text')
 
     rerender(
       <VarletProvider locale={zhCN}>
@@ -198,14 +196,14 @@ describe('Pagination', () => {
 
     const simpleInput = screen.getByRole('textbox', { name: 'Current page' })
     expect(simpleInput).toHaveClass('rounded-none', 'border-0', 'border-b', 'border-outline', 'w-8')
-    expect(simpleInput).toHaveClass('text-[var(--pagination-text-color)]')
+    expect(simpleInput).toHaveClass('text-pagination-text')
   })
 
   it('defaults to simple mode with size changer enabled and keeps w-full overrides', () => {
     const { container, rerender } = render(<Pagination total={20} />)
     const nav = screen.getByRole('navigation', { name: 'Pagination' })
 
-    expect(nav).toHaveClass('w-fit', 'text-[var(--pagination-text-color)]')
+    expect(nav).toHaveClass('w-fit', 'text-pagination-text')
     expect(screen.getByRole('textbox', { name: 'Current page' })).toBeInTheDocument()
     expect(screen.getByText('/ 2')).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Items per page' })).toBeInTheDocument()

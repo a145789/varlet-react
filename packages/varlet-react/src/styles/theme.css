@@ -93,6 +93,9 @@
   --color-table-header-text: rgba(0, 0, 0, 0.6);
   --color-table-body-text: #555555;
   --color-table-border: hsla(270, 11%, 79%, 1);
+  /* Pagination roles (Vue pagination.less and theme pagination.ts) */
+  --color-pagination-text: #555555;
+  --color-pagination-hover-bg: rgba(85, 85, 85, 0.15);
   /* Uploader roles (Vue uploader.less and theme uploader.ts) */
   --color-uploader-surface: #f6f0f9;
   --color-uploader-close-background: rgba(0, 0, 0, 0.3);
@@ -320,6 +323,8 @@
     --color-table-header-text: rgba(255, 255, 255, 0.6);
     --color-table-body-text: #ffffff;
     --color-table-border: hsla(264, 7%, 29%, 1);
+    --color-pagination-text: #ffffff;
+    --color-pagination-hover-bg: rgba(85, 85, 85, 0.15);
     --color-uploader-surface: #37353b;
     --color-uploader-close-background: rgba(0, 0, 0, 0.3);
     --color-uploader-close-icon: #ffffff;
@@ -414,6 +419,8 @@
     --color-table-header-text: rgba(0, 0, 0, 0.6);
     --color-table-body-text: #555555;
     --color-table-border: hsla(270, 11%, 79%, 1);
+    --color-pagination-text: #555555;
+    --color-pagination-hover-bg: rgba(85, 85, 85, 0.15);
     --color-uploader-surface: #f6f0f9;
     --color-uploader-close-background: rgba(0, 0, 0, 0.3);
     --color-uploader-close-icon: #ffffff;
@@ -446,7 +453,6 @@
     /* oxfmt-ignore */
     --menu-option-text-color: #1D1B20;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
-    --pagination-text-color: #555;
     --paper-surface-low-background: var(--color-surface-container-low);
     --picker-title-text-color: #555;
     --picker-option-text-color: #555;
@@ -506,7 +512,6 @@
     --floating-panel-toolbar-background: #938F99;
     --menu-option-text-color: var(--color-inverse-surface);
     --overlay-background-color: rgba(0, 0, 0, 0.6);
-    --pagination-text-color: #fff;
     --paper-surface-low-background: #1c1b1d;
     --picker-title-text-color: #fff;
     --picker-option-text-color: #fff;

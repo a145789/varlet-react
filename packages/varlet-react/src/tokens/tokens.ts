@@ -52,6 +52,8 @@ export type VarletGlobalTokenName =
   | '--color-option-text'
   | '--color-outline'
   | '--color-outline-variant'
+  | '--color-pagination-hover-bg'
+  | '--color-pagination-text'
   | '--color-primary'
   | '--color-primary-container'
   | '--color-scrim'
@@ -157,7 +159,6 @@ export type VarletComponentTokenName =
   | '--floating-panel-toolbar-background'
   | '--menu-option-text-color'
   | '--overlay-background-color'
-  | '--pagination-text-color'
   | '--paper-surface-low-background'
   | '--picker-option-text-color'
   | '--picker-title-text-color'
@@ -253,6 +254,8 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-option-text': '#1d1b20',
   '--color-outline': '#c9c4cf',
   '--color-outline-variant': '#c9c4cf',
+  '--color-pagination-hover-bg': 'rgba(85, 85, 85, 0.15)',
+  '--color-pagination-text': '#555555',
   '--color-primary': '#6751a4',
   '--color-primary-container': '#e9dbff',
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
@@ -308,7 +311,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
   '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
-  '--pagination-text-color': '#555',
   '--paper-surface-low-background': 'var(--color-surface-container-low)',
   '--picker-option-text-color': '#555',
   '--picker-title-text-color': '#555',
@@ -471,6 +473,8 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-option-text': '#e7e1ea',
   '--color-outline': '#49454f',
   '--color-outline-variant': '#49454f',
+  '--color-pagination-hover-bg': 'rgba(85, 85, 85, 0.15)',
+  '--color-pagination-text': '#ffffff',
   '--color-primary': '#d1bdff',
   '--color-primary-container': '#5a4393',
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
@@ -526,7 +530,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
   '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
-  '--pagination-text-color': '#fff',
   '--paper-surface-low-background': '#1c1b1d',
   '--picker-option-text-color': '#fff',
   '--picker-title-text-color': '#fff',
