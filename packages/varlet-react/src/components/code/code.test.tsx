@@ -49,6 +49,7 @@ describe('Code', () => {
 
     const codeEl = container.querySelector('code')!
     expect(codeEl.className).toContain('whitespace-pre-wrap')
+    expect(codeEl.parentElement).toHaveClass('text-sm', 'leading-[1.7]')
     expect(codeEl.parentElement!.parentElement).toHaveStyle({ maxHeight: '120px' })
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })

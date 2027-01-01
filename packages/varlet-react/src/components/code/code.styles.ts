@@ -6,12 +6,12 @@ const codeTv = tv({
     header:
       'flex items-center justify-between gap-2 border-b border-outline/40 bg-surface-container-high px-3 py-1.5',
     language:
-      'inline-flex items-center rounded-shape-xs bg-primary-container px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide text-on-primary-container',
+      'inline-flex items-center rounded-shape-xs bg-primary-container px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-on-primary-container',
     headerRight: 'ml-auto flex items-center gap-1.5',
     copyButton:
-      'inline-flex cursor-pointer items-center gap-1 rounded-shape-xs border-0 bg-transparent px-2 py-1 text-xs font-medium text-on-surface-variant transition-colors duration-150 hover:bg-on-surface/8 hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary',
+      'inline-flex cursor-pointer items-center gap-1 rounded-shape-xs border-0 bg-transparent px-2 py-1 text-xs font-medium text-on-surface-variant transition-colors duration-150 hover:bg-on-surface/12 hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary',
     body: 'overflow-auto',
-    pre: 'm-0 flex font-mono text-[13px] leading-relaxed',
+    pre: 'm-0 flex font-mono text-sm leading-[1.7]', // vue: --code-font-size --code-line-height
     lineNumbers:
       'shrink-0 select-none border-r border-outline/30 bg-surface-container-low px-3 py-3 text-right text-on-surface-variant/70',
     lineNumber: 'block',

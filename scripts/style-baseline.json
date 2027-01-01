@@ -1,8 +1,4 @@
 {
-  "packages/varlet-react/src/components/code/code.styles.ts": {
-    "hover-bg-opacity": 1,
-    "tracking": 1
-  },
   "packages/varlet-react/src/components/date-input/date-input.styles.ts": {
     "ring": 2
   }
