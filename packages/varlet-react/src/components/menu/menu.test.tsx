@@ -148,7 +148,7 @@ describe('Menu', () => {
 
     popup = screen.getByRole('menu')
     expect(popup).toHaveAttribute('data-radius', 'large')
-    expect(popup).toHaveClass('rounded-shape-md')
+    expect(popup).toHaveClass('rounded-shape-lg')
     expect(popup).not.toHaveClass('rounded-shape-xs')
   })
 })

@@ -6,7 +6,7 @@ const menuTv = tv({
   slots: {
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'min-w-[160px] bg-surface-container py-1 text-on-surface shadow-elevation-3 outline-none',
+      'min-w-[160px] bg-surface-container py-1 text-on-surface shadow-elevation-3 outline-none', // vue: --menu-background-color
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale,transform] duration-200 ease-standard',
@@ -31,10 +31,10 @@ const menuTv = tv({
   variants: {
     radius: {
       normal: {
-        popup: 'rounded-shape-xs',
+        popup: 'rounded-shape-xs', // vue: --menu-border-radius
       },
       large: {
-        popup: 'rounded-shape-md',
+        popup: 'rounded-shape-lg', // vue: --menu-large-border-radius
       },
     },
     danger: {

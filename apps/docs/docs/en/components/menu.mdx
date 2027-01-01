@@ -25,7 +25,7 @@ Organize related actions using `Menu.Group` and `Menu.GroupLabel`:
 
 ## Radius, Offset & States
 
-Use `radius` on `Menu.Popup` to toggle between normal (`4px`) and large (`12px`) corner rounding, alongside `sideOffset`, `disabled`, and controlled `open`/`onOpenChange`:
+Use `radius` on `Menu.Popup` to toggle between normal (`4px`) and large (`16px`) corner rounding, alongside `sideOffset`, `disabled`, and controlled `open`/`onOpenChange`:
 
 ```tsx file="../../../demos/menu/radius.tsx"
 ```
@@ -40,7 +40,7 @@ Use `radius` on `Menu.Popup` to toggle between normal (`4px`) and large (`12px`)
 | `Menu.Trigger` | Trigger element (pass `render={<Button />}` to compose) |
 | `Menu.Portal` | Renders menu popup in a portal |
 | `Menu.Positioner` | Positioning wrapper (default `sideOffset={6}`) |
-| `Menu.Popup` | MD3 elevated surface (`surface-container` + `shadow-elevation-2`) |
+| `Menu.Popup` | MD3 elevated surface (`surface-container` + `shadow-elevation-3`) |
 | `Menu.Item` | Selectable menu item |
 | `Menu.Separator` | Horizontal divider between items or groups |
 | `Menu.Group` | Groups related menu items |
@@ -50,7 +50,7 @@ Use `radius` on `Menu.Popup` to toggle between normal (`4px`) and large (`12px`)
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| `radius` | Corner radius preset (`'normal'` = `4px`, `'large'` = `12px`) | `'normal' \| 'large'` | `'normal'` |
+| `radius` | Corner radius preset (`'normal'` = `4px`, `'large'` = `16px`) | `'normal' \| 'large'` | `'normal'` |
 | `className` | Custom class name | `string` | - |
 
 ### Menu.Item Props
