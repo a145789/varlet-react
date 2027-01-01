@@ -9,6 +9,8 @@ Toggle `styleVars` dynamically to override theme tokens within a subtree:
 ```tsx file="../../../demos/style-provider/basic.tsx"
 ```
 
+`styleVars` keys are the CSS custom property names declared in `theme.css` (for example `--color-primary`); `md3LightTokens` / `md3DarkTokens` are generated from `theme.css` and can be passed directly as scoped theme maps.
+
 ## Custom Tag & Scoped Container
 
 Pass `tag` and `displayContents={false}` to render a semantic container element. Keys without a leading `--` are automatically prefixed with `--`:

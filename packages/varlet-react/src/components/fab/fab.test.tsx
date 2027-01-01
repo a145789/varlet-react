@@ -18,7 +18,7 @@ describe('Fab', () => {
       'fixed',
       'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]',
     )
-    expect(button).toHaveClass('bg-primary', 'text-on-primary', 'var-elevation-3')
+    expect(button).toHaveClass('bg-primary', 'text-on-primary', 'shadow-elevation-3')
     expect(button).not.toHaveAttribute('aria-expanded')
 
     fireEvent.click(button)
@@ -104,7 +104,12 @@ describe('Fab', () => {
       'custom-root-extra',
     )
     const trigger = rootRef.current?.firstElementChild
-    expect(trigger).toHaveClass('bg-danger', 'text-on-danger', 'var-elevation-5', 'custom-trigger')
+    expect(trigger).toHaveClass(
+      'bg-danger',
+      'text-on-danger',
+      'shadow-elevation-5',
+      'custom-trigger',
+    )
     const actions = rootRef.current?.lastElementChild
     expect(actions).toHaveClass('flex-row', 'left-full', 'custom-actions')
   })
@@ -142,7 +147,7 @@ describe('Fab', () => {
     const trigger = screen.getByRole('button')
     expect(trigger).toBeDisabled()
     expect(trigger).toHaveAttribute('data-disabled', '')
-    expect(trigger).not.toHaveClass('var-elevation-3')
+    expect(trigger).not.toHaveClass('shadow-elevation-3')
 
     fireEvent.click(trigger)
     expect(onClick).not.toHaveBeenCalled()

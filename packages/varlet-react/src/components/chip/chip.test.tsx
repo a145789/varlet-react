@@ -131,7 +131,7 @@ describe('Chip', () => {
       </Chip>,
     )
     const chip = screen.getByText('Styled')
-    expect(chip).toHaveClass('var-elevation-1')
+    expect(chip).toHaveClass('shadow-elevation-1')
     expect(chip.style.color).toBe('#ff0000')
 
     rerender(
@@ -139,7 +139,7 @@ describe('Chip', () => {
         Styled
       </Chip>,
     )
-    expect(chip).not.toHaveClass('var-elevation-1')
+    expect(chip).not.toHaveClass('shadow-elevation-1')
     expect(chip.style.color).toBe('#00ff00')
   })
 })

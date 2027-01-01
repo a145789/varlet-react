@@ -6,7 +6,7 @@ const menuTv = tv({
   slots: {
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'min-w-[160px] bg-surface-container py-1 text-on-surface var-elevation-3 outline-none',
+      'min-w-[160px] bg-surface-container py-1 text-on-surface shadow-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale,transform] duration-200 ease-standard',
@@ -15,7 +15,7 @@ const menuTv = tv({
       'data-[instant]:transition-none',
     ],
     item: [
-      'flex w-full min-h-[38px] cursor-pointer select-none items-center gap-2.5 px-3 py-1.5 text-md leading-5 text-on-surface outline-none',
+      'flex w-full min-h-[38px] cursor-pointer select-none items-center gap-2.5 px-3 py-1.5 text-sm leading-5 text-on-surface outline-none',
       'transition-colors',
       'data-[highlighted]:bg-on-surface/8',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-[var(--opacity-disabled)]',

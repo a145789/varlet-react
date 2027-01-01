@@ -96,7 +96,7 @@ describe('Pagination', () => {
     expect(disabledBtn.querySelector('.var-ripple-wave')).not.toBeInTheDocument()
   })
 
-  it('applies per-item var-elevation-2 in normal mode and removes it when disabled or simple', () => {
+  it('applies per-item shadow-elevation-2 in normal mode and removes it when disabled or simple', () => {
     const { rerender } = render(<Pagination simple={false} total={50} defaultCurrent={2} />)
     const nav = screen.getByRole('navigation', { name: 'Pagination' })
     const prev = screen.getByRole('button', { name: 'Previous page' })
@@ -104,14 +104,16 @@ describe('Pagination', () => {
     const page2 = screen.getByRole('button', { name: 'Page 2' })
     const next = screen.getByRole('button', { name: 'Next page' })
 
-    expect(nav).not.toHaveClass('var-elevation-2')
-    expect(prev).toHaveClass('var-elevation-2', 'rounded-shape-xs', 'bg-surface-container')
-    expect(page1).toHaveClass('var-elevation-2', 'rounded-shape-xs', 'bg-surface-container')
-    expect(page2).toHaveClass('var-elevation-2', 'bg-primary', 'text-on-primary')
-    expect(next).toHaveClass('var-elevation-2', 'rounded-shape-xs', 'bg-surface-container')
+    expect(nav).not.toHaveClass('shadow-elevation-2')
+    expect(prev).toHaveClass('shadow-elevation-2', 'rounded-shape-xs', 'bg-surface-container')
+    expect(page1).toHaveClass('shadow-elevation-2', 'rounded-shape-xs', 'bg-surface-container')
+    expect(page2).toHaveClass('shadow-elevation-2', 'bg-primary', 'text-on-primary')
+    expect(next).toHaveClass('shadow-elevation-2', 'rounded-shape-xs', 'bg-surface-container')
 
     rerender(<Pagination key="page-1" simple={false} total={50} defaultCurrent={1} />)
-    expect(screen.getByRole('button', { name: 'Previous page' })).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Previous page' })).not.toHaveClass(
+      'shadow-elevation-2',
+    )
     expect(screen.getByRole('button', { name: 'Previous page' })).toHaveClass(
       'bg-transparent',
       'text-text-disabled',
@@ -119,13 +121,13 @@ describe('Pagination', () => {
     )
 
     rerender(<Pagination simple={false} total={50} defaultCurrent={2} disabled />)
-    expect(screen.getByRole('button', { name: 'Page 1' })).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Page 1' })).not.toHaveClass('shadow-elevation-2')
     expect(screen.getByRole('button', { name: 'Page 1' })).toHaveClass(
       'bg-transparent',
       'text-text-disabled',
       'shadow-none',
     )
-    expect(screen.getByRole('button', { name: 'Page 2' })).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Page 2' })).not.toHaveClass('shadow-elevation-2')
     expect(screen.getByRole('button', { name: 'Page 2' })).toHaveClass(
       'bg-disabled',
       'text-text-disabled',
@@ -138,13 +140,15 @@ describe('Pagination', () => {
       'bg-transparent',
       'shadow-none',
     )
-    expect(screen.getByRole('button', { name: 'Previous page' })).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Previous page' })).not.toHaveClass(
+      'shadow-elevation-2',
+    )
     expect(screen.getByRole('button', { name: 'Next page' })).toHaveClass(
       'rounded-full',
       'bg-transparent',
       'shadow-none',
     )
-    expect(screen.getByRole('button', { name: 'Next page' })).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Next page' })).not.toHaveClass('shadow-elevation-2')
   })
 
   it('renders total after pager and uses underline inputs for simple mode and quick jumper', () => {

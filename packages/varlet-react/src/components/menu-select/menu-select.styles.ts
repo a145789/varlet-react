@@ -54,13 +54,13 @@ const menuSelectTv = tv({
     },
     size: {
       mini: {
-        option: 'min-h-6 px-3 text-var-xs leading-4',
+        option: 'min-h-6 px-3 text-2xs leading-4',
       },
       small: {
         option: 'min-h-[30px] px-3 text-xs leading-5',
       },
       normal: {
-        option: 'min-h-[38px] px-3 text-md leading-5',
+        option: 'min-h-[38px] px-3 text-sm leading-5',
       },
       large: {
         option: 'min-h-[46px] px-3 text-base leading-6',

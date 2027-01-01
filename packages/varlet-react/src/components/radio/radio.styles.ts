@@ -73,7 +73,7 @@ const radioTv = tv({
         control: 'h-[18px] w-[18px] before:h-9 before:w-9',
         ripple: 'h-9 w-9',
         indicator: 'h-2.5 w-2.5',
-        label: 'text-md',
+        label: 'text-sm',
       },
       large: {
         control: 'h-6 w-6 before:h-10 before:w-10',

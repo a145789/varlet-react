@@ -12,42 +12,44 @@ describe('formatElevation', () => {
   })
 
   it('uses defaultLevel when true and clamps numeric levels to 0..24', () => {
-    expect(formatElevation(true)).toBe('var-elevation-2')
-    expect(formatElevation(true, 4)).toBe('var-elevation-4')
-    expect(formatElevation(-3)).toBe('var-elevation-0')
-    expect(formatElevation(30)).toBe('var-elevation-24')
-    expect(formatElevation('3.6')).toBe('var-elevation-4')
+    expect(formatElevation(true)).toBe('shadow-elevation-2')
+    expect(formatElevation(true, 4)).toBe('shadow-elevation-4')
+    expect(formatElevation(-3)).toBe('shadow-elevation-0')
+    expect(formatElevation(30)).toBe('shadow-elevation-24')
+    expect(formatElevation('3.6')).toBe('shadow-elevation-4')
   })
 })
 
-describe('cn var-elevation merging', () => {
-  it('resolves conflicting var-elevation classes to the latest value', () => {
-    expect(cn('var-elevation-2', 'var-elevation-4')).toBe('var-elevation-4')
-    expect(cn('var-elevation-0', 'var-elevation-24')).toBe('var-elevation-24')
-    expect(cn('hover:var-elevation-1', 'hover:var-elevation-3')).toBe('hover:var-elevation-3')
+describe('cn shadow-elevation merging', () => {
+  it('resolves conflicting shadow-elevation classes to the latest value', () => {
+    expect(cn('shadow-elevation-2', 'shadow-elevation-4')).toBe('shadow-elevation-4')
+    expect(cn('shadow-elevation-0', 'shadow-elevation-24')).toBe('shadow-elevation-24')
+    expect(cn('hover:shadow-elevation-1', 'hover:shadow-elevation-3')).toBe(
+      'hover:shadow-elevation-3',
+    )
   })
 })
 
 describe('tv with Varlet tailwind-merge config', () => {
-  it('preserves color classes alongside text-var-* / text-md and merges var-elevation-*', () => {
+  it('preserves color classes alongside font-size classes and merges shadow-elevation-*', () => {
     const sample = tv({
-      base: 'text-[var(--field-decorator-blur-color)] var-elevation-2',
+      base: 'text-[var(--field-decorator-blur-color)] shadow-elevation-2',
       variants: {
         size: {
-          small: 'text-md text-on-surface-variant',
-          normal: 'text-var-lg',
+          small: 'text-sm text-on-surface-variant',
+          normal: 'text-base',
         },
         raised: {
-          true: 'var-elevation-4',
+          true: 'shadow-elevation-4',
         },
       },
     })
 
     expect(sample({ size: 'normal' })).toBe(
-      'text-[var(--field-decorator-blur-color)] var-elevation-2 text-var-lg',
+      'text-[var(--field-decorator-blur-color)] shadow-elevation-2 text-base',
     )
     expect(sample({ size: 'small', raised: true })).toBe(
-      'text-md text-on-surface-variant var-elevation-4',
+      'text-sm text-on-surface-variant shadow-elevation-4',
     )
   })
 })

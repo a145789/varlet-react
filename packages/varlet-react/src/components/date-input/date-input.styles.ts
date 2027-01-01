@@ -17,7 +17,7 @@ const dateInputTv = tv({
     calendarIcon: 'h-4 w-4 text-on-surface-variant',
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'overflow-hidden rounded-shape-picker bg-surface-container-high var-elevation-3 outline-none',
+      'overflow-hidden rounded-shape-picker bg-surface-container-high shadow-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale] duration-200 ease-standard',
@@ -42,10 +42,10 @@ const dateInputTv = tv({
   variants: {
     size: {
       small: {
-        trigger: 'min-h-5 text-md leading-5',
+        trigger: 'min-h-5 text-sm leading-5',
       },
       normal: {
-        trigger: 'min-h-6 text-var-lg leading-6',
+        trigger: 'min-h-6 text-base leading-6',
       },
     },
   },

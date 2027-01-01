@@ -30,7 +30,7 @@ describe('ButtonGroup', () => {
     expect(ref.current).toBe(group)
     expect(group).toHaveAttribute('data-mode', 'normal')
     expect(group).toHaveAttribute('data-direction', 'row')
-    expect(group).toHaveClass('flex-row', 'rounded-full', 'var-elevation-2')
+    expect(group).toHaveClass('flex-row', 'rounded-full', 'shadow-elevation-2')
 
     const one = screen.getByRole('button', { name: 'One' })
     expect(one).toHaveClass(
@@ -38,7 +38,7 @@ describe('ButtonGroup', () => {
       'text-(--button-primary-text-color)',
       'h-(--button-small-height)',
     )
-    expect(one).not.toHaveClass('var-elevation-2')
+    expect(one).not.toHaveClass('shadow-elevation-2')
   })
 
   it('supports text, outline, tonal, and icon-container modes with vertical direction', () => {
@@ -51,7 +51,7 @@ describe('ButtonGroup', () => {
 
     const group = screen.getByRole('group')
     expect(group).toHaveClass('flex-col', 'w-full', '[&>*]:bg-transparent')
-    expect(group).not.toHaveClass('var-elevation-2')
+    expect(group).not.toHaveClass('shadow-elevation-2')
     expect(screen.getByRole('button', { name: 'A' })).toHaveClass('text-(--button-danger-color)')
 
     rerender(
@@ -142,7 +142,7 @@ describe('ButtonGroup', () => {
     )
     const group = screen.getByRole('group')
 
-    expect(group).toHaveClass('var-elevation-2')
+    expect(group).toHaveClass('shadow-elevation-2')
     expect(screen.getByTestId('ctx')).toHaveTextContent('normal:row:elevated:primary')
 
     rerender(
@@ -150,7 +150,7 @@ describe('ButtonGroup', () => {
         <ContextReader />
       </ButtonGroup>,
     )
-    expect(group).not.toHaveClass('var-elevation-2')
+    expect(group).not.toHaveClass('shadow-elevation-2')
     expect(screen.getByTestId('ctx')).toHaveTextContent('normal:row:filled:primary')
   })
 

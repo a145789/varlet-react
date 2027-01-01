@@ -13,7 +13,7 @@ const dialogTv = tv({
       'fixed inset-0 z-[var(--z-overlay)] flex items-center justify-center p-4 pointer-events-none',
     popup: [
       'pointer-events-auto relative w-[312px] max-w-[calc(100vw-32px)] rounded-shape-xl',
-      'bg-surface-container-high text-on-surface var-elevation-3 outline-none',
+      'bg-surface-container-high text-on-surface shadow-elevation-3 outline-none',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale,transform] duration-250 ease-standard',
       'data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.3]',
@@ -25,7 +25,7 @@ const dialogTv = tv({
       'outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
     ],
     title: 'px-6 pt-6 text-[20px] font-normal leading-7 text-[var(--dialog-title-color)]',
-    message: 'px-6 pt-4 pb-6 text-md leading-6 text-on-surface-variant',
+    message: 'px-6 pt-4 pb-6 text-sm leading-6 text-on-surface-variant',
     actions: 'flex items-center justify-end gap-2 px-6 pb-6',
   },
   variants: {

@@ -135,7 +135,7 @@ describe('Collapse', () => {
     )
 
     expect(rootRef.current).toBeInstanceOf(HTMLDivElement)
-    expect(rootRef.current).toHaveClass('var-elevation-3')
+    expect(rootRef.current).toHaveClass('shadow-elevation-3')
     expect(rootRef.current).not.toHaveClass('divide-y')
     expect(itemRef.current).toBeInstanceOf(HTMLDivElement)
     expect(triggerRef.current).toBeInstanceOf(HTMLButtonElement)
@@ -156,7 +156,7 @@ describe('Collapse', () => {
       </Collapse.Root>,
     )
 
-    expect(rootRef.current).toHaveClass('var-elevation-2', 'divide-y', 'rounded-none')
+    expect(rootRef.current).toHaveClass('shadow-elevation-2', 'divide-y', 'rounded-none')
     expect(rootRef.current).not.toHaveClass('rounded-xl')
     expect(rootRef.current).toHaveClass('text-[var(--collapse-text-color)]')
     const trigger = screen.getByRole('button', { name: 'Title' })

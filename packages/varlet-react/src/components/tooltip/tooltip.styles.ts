@@ -6,7 +6,7 @@ const tooltipTv = tv({
   slots: {
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'relative max-w-[260px] rounded-shape-xs px-4 py-2 text-md font-normal leading-5 var-elevation-2',
+      'relative max-w-[260px] rounded-shape-xs px-4 py-2 text-sm font-normal leading-5 shadow-elevation-2',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale,transform] duration-200 ease-standard',

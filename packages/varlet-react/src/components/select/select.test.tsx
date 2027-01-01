@@ -136,7 +136,7 @@ describe('Select', () => {
     await user.click(screen.getByRole('combobox'))
     await waitFor(() => {
       const popup = document.querySelector('.custom-popup')
-      expect(popup).toHaveClass('rounded-shape-lg', 'max-h-[278px]', 'var-elevation-3')
+      expect(popup).toHaveClass('rounded-shape-lg', 'max-h-[278px]', 'shadow-elevation-3')
     })
   })
 

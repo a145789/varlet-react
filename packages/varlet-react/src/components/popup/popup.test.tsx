@@ -32,7 +32,7 @@ describe('Popup', () => {
     expect(dialog).toHaveClass(
       'bg-surface-container-high',
       'text-on-surface',
-      'var-elevation-3',
+      'shadow-elevation-3',
       'rounded-shape-xl',
       'custom-popup',
       'slot-popup',
@@ -145,7 +145,7 @@ describe('Popup', () => {
     const popup = screen.getByTestId('plain-popup')
     expect(popup).not.toHaveClass(
       'bg-surface-container-high',
-      'var-elevation-3',
+      'shadow-elevation-3',
       'rounded-shape-xl',
     )
     expect(popup).toHaveClass('pointer-events-auto')

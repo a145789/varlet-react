@@ -30,7 +30,7 @@ const cardTv = tv({
     floatingContent: 'px-4 pb-20 pt-2 text-sm leading-[22px] text-on-surface-variant',
     closeButton: [
       'fixed right-4 bottom-4 z-[var(--z-popover)] inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full',
-      'bg-primary-container text-on-primary-container var-elevation-6 outline-none',
+      'bg-primary-container text-on-primary-container shadow-elevation-6 outline-none',
       'transition-[opacity,transform,scale] duration-200 hover:brightness-110 active:scale-95',
       'focus-visible:ring-2 focus-visible:ring-primary/40',
     ],

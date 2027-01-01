@@ -7,7 +7,8 @@
 
 /* Varlet MD3 Light palette mapped into Rspress v2 theme variables */
 :root,
-html:not(.rp-dark) {
+html:not(.rp-dark),
+[data-theme='light'] {
   --rp-c-brand: #6750a4;
   --rp-c-brand-light: #7f67be;
   --rp-c-brand-lighter: #eaddff;

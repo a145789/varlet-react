@@ -18,7 +18,7 @@ const dataTableTv = tv({
     sortButton:
       'inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-inherit text-[var(--data-table-sort-trigger-color)] hover:bg-[var(--data-table-sort-trigger-hover-background)] focus-visible:bg-[var(--data-table-sort-trigger-hover-background)] focus-visible:outline-2 focus-visible:outline-primary',
     sortIcons: 'inline-flex flex-col items-center leading-none',
-    sortPriority: 'ml-0.5 text-var-xs font-semibold leading-none text-primary',
+    sortPriority: 'ml-0.5 text-2xs font-semibold leading-none text-primary',
     resizeHandle:
       'absolute top-0 right-0 z-20 flex h-full w-2.5 cursor-col-resize touch-none select-none items-center justify-center after:h-4 after:w-0.5 after:rounded-full after:bg-on-surface-variant/35 after:transition-colors hover:after:bg-primary active:after:bg-primary',
     body: 'divide-y divide-outline/40',

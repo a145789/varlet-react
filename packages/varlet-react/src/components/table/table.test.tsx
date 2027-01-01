@@ -26,7 +26,7 @@ describe('Table', () => {
     )
 
     expect(rootRef.current).toBeInstanceOf(HTMLDivElement)
-    expect(rootRef.current).toHaveClass('var-elevation-1')
+    expect(rootRef.current).toHaveClass('shadow-elevation-1')
     expect(screen.getByRole('table')).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Name' })).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: 'Ada' })).toBeInTheDocument()
@@ -74,7 +74,7 @@ describe('Table', () => {
         </table>
       </Table>,
     )
-    expect(rootRef.current).not.toHaveClass('var-elevation-4')
+    expect(rootRef.current).not.toHaveClass('shadow-elevation-4')
     expect(rootRef.current).toHaveClass('bg-transparent')
     expect(rootRef.current!.firstElementChild).toHaveClass(
       '[&_tbody_tr:hover]:bg-[var(--table-plain-row-hover-background)]',

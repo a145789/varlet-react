@@ -16,14 +16,14 @@ const uploaderTv = tv({
     thumbnail: 'h-full w-full cursor-pointer object-cover',
     filePlaceholder:
       'flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 p-1.5 text-center text-on-surface-variant',
-    fileName: 'w-full truncate text-var-sm leading-tight',
+    fileName: 'w-full truncate text-xs leading-tight',
     removeButton: [
       'absolute right-1 top-1 z-10 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-on-surface/70 text-surface',
       'transition-[background-color,scale] duration-200 ease-standard',
       'hover:bg-on-surface active:scale-90 focus-visible:outline-2 focus-visible:outline-primary',
     ],
     stateOverlay: [
-      'pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 px-1 py-0.5 text-var-xs font-medium leading-tight',
+      'pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 px-1 py-0.5 text-2xs font-medium leading-tight',
       'transition-[opacity,background-color] duration-200 ease-standard starting:opacity-0',
       'data-[state=loading]:bg-on-surface/65 data-[state=loading]:text-surface',
       'data-[state=success]:bg-success/90 data-[state=success]:text-on-success',

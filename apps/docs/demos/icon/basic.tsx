@@ -93,7 +93,7 @@ export default function IconBasicDemo(): ReactNode {
             key={name}
             type="button"
             onClick={() => void handleCopy(name)}
-            className="var-elevation-2 flex cursor-pointer flex-col items-center gap-1.5 rounded-[10px] bg-surface-container-low px-2 py-3 text-on-surface transition-colors hover:bg-surface-container-high active:scale-[0.98]"
+            className="shadow-elevation-2 flex cursor-pointer flex-col items-center gap-1.5 rounded-[10px] bg-surface-container-low px-2 py-3 text-on-surface transition-colors hover:bg-surface-container-high active:scale-[0.98]"
           >
             <Icon name={name} size={22} />
             <span className="w-full truncate text-center text-xs text-on-surface-variant">

@@ -46,7 +46,7 @@ const fieldDecoratorTv = tv({
       'data-[invalid]:bg-danger',
     ],
     footer: [
-      'flex min-h-4 items-start justify-between gap-2 text-var-sm leading-4',
+      'flex min-h-4 items-start justify-between gap-2 text-xs leading-4',
       'transition-[opacity,translate] duration-200 ease-standard',
       'starting:opacity-0 starting:-translate-y-1',
     ],
@@ -71,14 +71,14 @@ const fieldDecoratorTv = tv({
     },
     size: {
       small: {
-        label: 'text-md leading-5',
+        label: 'text-sm leading-5',
         fieldset: 'px-[9px] data-[focused]:px-2',
         legend: 'h-[15px] text-[10.5px] leading-[15px]',
       },
       normal: {
-        label: 'text-var-lg leading-6',
+        label: 'text-base leading-6',
         fieldset: 'px-[11px] data-[focused]:px-2.5',
-        legend: 'h-[18px] text-var-sm leading-[18px]',
+        legend: 'h-[18px] text-xs leading-[18px]',
       },
     },
     multiline: {

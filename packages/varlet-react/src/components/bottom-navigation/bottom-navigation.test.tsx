@@ -253,7 +253,7 @@ describe('BottomNavigation', () => {
       'border-t',
       'border-outline-variant',
       'pb-[env(safe-area-inset-bottom)]',
-      'var-elevation-3',
+      'shadow-elevation-3',
       'custom-nav',
     )
     expect(nav).toHaveStyle({ zIndex: 45 })

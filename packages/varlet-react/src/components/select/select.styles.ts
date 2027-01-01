@@ -45,7 +45,7 @@ const selectTv = tv({
     ],
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'w-[var(--anchor-width)] max-h-[278px] overflow-y-auto bg-surface-container py-1.5 text-on-surface var-elevation-3 outline-none',
+      'w-[var(--anchor-width)] max-h-[278px] overflow-y-auto bg-surface-container py-1.5 text-on-surface shadow-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,transform] transform-gpu',
       'transition-[opacity,transform] duration-200 ease-standard',
@@ -61,7 +61,7 @@ const selectTv = tv({
       'min-w-0 flex-1 bg-transparent p-0 text-sm leading-5 text-on-surface outline-none placeholder:text-on-surface-variant/60',
     option: [
       'group/option relative flex min-h-[38px] w-full cursor-pointer select-none items-center justify-start gap-2.5 overflow-hidden px-3',
-      'text-var-lg leading-6 text-[var(--option-text-color)] outline-none transition-colors [-webkit-tap-highlight-color:transparent]',
+      'text-base leading-6 text-[var(--option-text-color)] outline-none transition-colors [-webkit-tap-highlight-color:transparent]',
       'data-[highlighted]:bg-on-surface/8',
       'data-[selected]:bg-primary/20 data-[selected]:text-primary',
       'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]',
@@ -112,12 +112,12 @@ const selectTv = tv({
     },
     size: {
       small: {
-        trigger: 'min-h-8 py-1 text-md leading-5',
-        flatTrigger: 'min-h-5 text-md leading-5',
+        trigger: 'min-h-8 py-1 text-sm leading-5',
+        flatTrigger: 'min-h-5 text-sm leading-5',
       },
       normal: {
-        trigger: 'min-h-10 py-2 text-var-lg leading-6',
-        flatTrigger: 'min-h-6 text-var-lg leading-6',
+        trigger: 'min-h-10 py-2 text-base leading-6',
+        flatTrigger: 'min-h-6 text-base leading-6',
       },
     },
     popupRadius: {

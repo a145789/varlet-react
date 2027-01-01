@@ -83,17 +83,17 @@ describe('TimePicker', () => {
     expect(root).toHaveAttribute('id', 'tp-root')
     expect(root).toHaveAttribute('aria-label', 'Pick meeting time')
     expect(root).toHaveAttribute('tabindex', '0')
-    expect(root).not.toHaveClass('var-elevation-2')
+    expect(root).not.toHaveClass('shadow-elevation-2')
     fireEvent.click(root)
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
   it('maps elevation true to level 2 and supports explicit levels', () => {
     const { rerender } = render(<TimePicker data-testid="time-picker-root" elevation />)
-    expect(screen.getByTestId('time-picker-root')).toHaveClass('var-elevation-2')
+    expect(screen.getByTestId('time-picker-root')).toHaveClass('shadow-elevation-2')
 
     rerender(<TimePicker data-testid="time-picker-root" elevation={4} />)
-    expect(screen.getByTestId('time-picker-root')).toHaveClass('var-elevation-4')
+    expect(screen.getByTestId('time-picker-root')).toHaveClass('shadow-elevation-4')
   })
 
   it('clamps minutes and seconds into [min, max] when selecting a boundary hour', () => {

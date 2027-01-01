@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { detectReactFeatureFlags, listReactSourceFiles } from './lib/react-parity.mjs'
+import { buildTokenMaps, loadThemeModel } from './lib/theme-model.mjs'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const srcRoot = path.join(repoRoot, 'packages/varlet-react/src')
@@ -65,32 +66,20 @@ function normalizeWhitespace(value) {
   return value.replace(/\s+/g, ' ').trim()
 }
 
-function getLineNumber(text, index) {
-  let line = 1
-  for (let i = 0; i < index; i += 1) {
-    if (text[i] === '\n') {
-      line += 1
-    }
-  }
-  return line
-}
-
-function parseCssBlockVars(css, selectorHeader) {
-  const normalizedCss = css.replace(/\r\n/g, '\n')
-  const escaped = selectorHeader.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = normalizedCss.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([\\s\\S]*?)\\n\\}`))
-  if (!match) {
-    throw new Error(`CSS block not found in theme.css: ${selectorHeader}`)
-  }
-  const body = match[1].replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '))
-  const values = new Map()
-  const lines = new Map()
-  const bodyStart = match.index + match[0].indexOf('{') + 1
-  for (const declaration of body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
-    values.set(declaration[1], normalizeWhitespace(declaration[2]))
-    lines.set(declaration[1], getLineNumber(normalizedCss, bodyStart + declaration.index))
-  }
-  return { values, lines }
+function normalizeLegacyVueValue(value, side) {
+  const fontSizes = { xs: '10px', sm: '12px', md: '14px', lg: '16px' }
+  const rgb = side === 'light' ? '103, 81, 164' : '209, 189, 255'
+  const surfaceRgb = side === 'light' ? '0, 0, 0' : '255, 255, 255'
+  return normalizeWhitespace(value)
+    .replace(/var\(--font-size-(xs|sm|md|lg)\)/g, (_match, size) => fontSizes[size])
+    .replace(
+      /hsla\(var\(--hsl-primary\),\s*([\d.]+)\)/g,
+      (_match, alpha) => `rgba(${rgb}, ${alpha})`,
+    )
+    .replace(
+      /hsla\(var\(--hsl-on-surface\),\s*([\d.]+)\)/g,
+      (_match, alpha) => `rgba(${surfaceRgb}, ${alpha})`,
+    )
 }
 
 function parseTokensTsObject(source, constName) {
@@ -376,9 +365,10 @@ function snapshotTokenNames(spec) {
   return names
 }
 
-const themeCss = fs.readFileSync(themeCssPath, 'utf8')
-const themeLightBlock = parseCssBlockVars(themeCss, ":root,\n[data-theme='light']")
-const themeDarkBlock = parseCssBlockVars(themeCss, "[data-theme='dark'],\n.dark")
+const themeModel = loadThemeModel(themeCssPath)
+const { light: themeLightTokens, dark: themeDarkTokens } = buildTokenMaps(themeModel)
+const themeLightBlock = { values: themeLightTokens, lines: new Map() }
+const themeDarkBlock = { values: themeDarkTokens, lines: new Map() }
 const tokensSource = fs.readFileSync(tokensTsPath, 'utf8')
 const tsLight = parseTokensTsObject(tokensSource, 'md3LightTokens')
 const tsDark = parseTokensTsObject(tokensSource, 'md3DarkTokens')
@@ -421,7 +411,7 @@ for (const fileName of snapshotFiles) {
       if (!themeBlock.values.has(token)) {
         continue
       }
-      const expected = normalizeWhitespace(vueValue)
+      const expected = normalizeLegacyVueValue(vueValue, side)
       const actual = normalizeWhitespace(themeBlock.values.get(token))
       if (expected !== actual) {
         addViolation(
@@ -486,14 +476,14 @@ for (const fileName of snapshotFiles) {
     }
     const level = match[1]
     if (!reactFlags.elevationLevels.includes(level)) {
-      const reactClass = `var-elevation-${level}`
+      const reactClass = `shadow-elevation-${level}`
       addViolation(
         'flag',
         relPath(componentDir),
         1,
         slug,
         [`elevation:${level}`, 'elevation', elevation, reactClass],
-        `${slug}: Vue elevation ${elevation} requires ${reactClass}, but React uses ${reactFlags.elevationLevels.length > 0 ? reactFlags.elevationLevels.map((item) => `var-elevation-${item}`).join(', ') : 'none'}`,
+        `${slug}: Vue elevation ${elevation} requires ${reactClass}, but React uses ${reactFlags.elevationLevels.length > 0 ? reactFlags.elevationLevels.map((item) => `shadow-elevation-${item}`).join(', ') : 'none'}`,
       )
     }
   }

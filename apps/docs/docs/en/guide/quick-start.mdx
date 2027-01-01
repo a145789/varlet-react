@@ -21,12 +21,12 @@ Import Tailwind CSS v4, the Varlet React theme stylesheet, and `@varlet/icons` i
 ```
 
 :::tip
-`@clencat/varlet-react/styles.css` includes `@source "./";` and `@theme inline` so Tailwind CSS v4 automatically scans component classes and registers all MD3 design tokens. Internal icons (such as close buttons and spinners) use inline SVGs, so components continue working even without loading the icon font.
+`@clencat/varlet-react/styles.css` includes `@source "./";` and native `@theme` declarations, so Tailwind CSS v4 automatically scans component classes and generates the MD3 color, radius, shadow, easing, and typography utilities declared in `theme.css` on demand. Internal icons (such as close buttons and spinners) use inline SVGs, so components continue working even without loading the icon font.
 :::
 
 ### CSS Tree-Shaking (Optional)
 
-For strict per-component CSS tree-shaking, replace `styles.css` with `theme.css` (no global `@source`) and import only the manifests for the components you use. All `var-elevation-*` shadows and `var-*` animations are defined via Tailwind v4 `@utility` / `@theme` and are automatically pruned when unused:
+For strict per-component CSS tree-shaking, replace `styles.css` with `theme.css` (no global `@source`) and import only the manifests for the components you use. All `shadow-elevation-*` shadows and animation utilities are declared via `@theme` / `@utility` and are automatically pruned when unused:
 
 ```css pure
 @import 'tailwindcss';

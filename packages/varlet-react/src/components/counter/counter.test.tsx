@@ -190,7 +190,7 @@ describe('Counter', () => {
     expect(screen.getByTestId('counter-root')).toBeInTheDocument()
     const increment = screen.getByRole('button', { name: 'Increment' })
     const decrement = screen.getByRole('button', { name: 'Decrement' })
-    expect(increment.parentElement).toHaveClass('var-elevation-4')
+    expect(increment.parentElement).toHaveClass('shadow-elevation-4')
 
     fireEvent.click(increment)
     expect(onIncrement).toHaveBeenCalledWith(6)
@@ -205,10 +205,10 @@ describe('Counter', () => {
   it('defaults to elevation level 2, allows disabling elevation, and keeps w-full overrides', () => {
     const { container, rerender } = render(<Counter defaultValue={0} />)
 
-    expect(screen.getByRole('textbox').parentElement).toHaveClass('var-elevation-2')
+    expect(screen.getByRole('textbox').parentElement).toHaveClass('shadow-elevation-2')
 
     rerender(<Counter defaultValue={0} elevation={false} />)
-    expect(screen.getByRole('textbox').parentElement).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('textbox').parentElement).not.toHaveClass('shadow-elevation-2')
 
     rerender(<Counter defaultValue={0} className="w-full" />)
     expect(container.firstChild).toHaveClass('w-full')

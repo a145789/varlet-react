@@ -32,8 +32,8 @@ describe('PullRefresh', () => {
     expect(onRefresh).toHaveBeenCalledTimes(1)
     expect(root).toHaveAttribute('data-status', 'loading')
     expect(screen.getByText('Refreshing...')).toBeInTheDocument()
-    expect(root.querySelector('.var-loading-circle')).toBeInTheDocument()
-    expect(root.querySelector('.var-loading-circular')).toBeInTheDocument()
+    expect(root.querySelector('.animate-var-loading-circle')).toBeInTheDocument()
+    expect(root.querySelector('.animate-var-loading-circular')).toBeInTheDocument()
     expect(root.querySelector('.animate-spin')).not.toBeInTheDocument()
   })
 

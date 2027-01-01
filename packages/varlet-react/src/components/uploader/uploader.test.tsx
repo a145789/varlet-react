@@ -87,7 +87,7 @@ describe('Uploader', () => {
   it('supports standard, outlined, and filled variants', () => {
     const { container, rerender } = render(<Uploader variant="standard" uploadText="Std" />)
     expect(container.firstChild).toHaveAttribute('data-variant', 'standard')
-    expect(screen.getByRole('button', { name: 'Std' })).toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Std' })).toHaveClass('shadow-elevation-2')
 
     rerender(<Uploader variant="outlined" uploadText="Out" />)
     expect(container.firstChild).toHaveAttribute('data-variant', 'outlined')
@@ -236,7 +236,7 @@ describe('Uploader', () => {
     const root = screen.getByTestId('uploader-root')
     expect(rootRef.current).toBe(root)
     expect(root).toHaveAttribute('aria-label', 'Document uploader')
-    expect(screen.getByRole('button', { name: 'Pick' })).toHaveClass('var-elevation-6')
+    expect(screen.getByRole('button', { name: 'Pick' })).toHaveClass('shadow-elevation-6')
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '45')
     expect(screen.getByAltText('pic.png')).toHaveStyle({ objectFit: 'contain' })
 
@@ -260,7 +260,7 @@ describe('Uploader', () => {
       />,
     )
     expect(screen.queryByAltText('pic.png')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pick' })).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('button', { name: 'Pick' })).not.toHaveClass('shadow-elevation-2')
   })
 
   it('supports onPreview, preventDefaultPreview, and actionsRef.closePreview()', () => {

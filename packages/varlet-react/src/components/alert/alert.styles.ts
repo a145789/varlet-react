@@ -6,7 +6,7 @@ export type AlertColor = 'default' | 'primary' | 'info' | 'success' | 'warning' 
 const alertTv = tv({
   slots: {
     root: [
-      'relative flex w-full items-start gap-3 rounded-shape-xs px-4 py-4 text-md leading-normal',
+      'relative flex w-full items-start gap-3 rounded-shape-xs px-4 py-4 text-sm leading-normal',
       'will-change-[opacity,scale,transform]',
       'transition-[background-color,color,border-color,box-shadow,opacity,scale,transform] duration-200 ease-standard',
       'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.97] data-[ending-style]:pointer-events-none',
@@ -14,7 +14,7 @@ const alertTv = tv({
     icon: 'mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center',
     content: 'min-w-0 flex-1 break-words',
     title: 'text-base font-medium leading-6',
-    message: 'text-md leading-normal',
+    message: 'text-sm leading-normal',
     action: 'flex shrink-0 items-center gap-2 self-center',
     closeButton: [
       'mt-px inline-flex h-[22px] w-[22px] shrink-0 cursor-pointer items-center justify-center rounded-full',

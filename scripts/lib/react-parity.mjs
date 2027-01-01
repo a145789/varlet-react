@@ -156,10 +156,10 @@ export function detectReactFeatureFlags(files) {
     if (hasHoverStateLayer(content)) {
       hasHoverOverlay = true
     }
-    if (/\bvar-elevation-\d+\b|\bformatElevation\b/.test(content)) {
+    if (/\bshadow-elevation-\d+\b|\bformatElevation\b/.test(content)) {
       hasVarElevation = true
     }
-    for (const match of content.matchAll(/(?<![\w:-])var-elevation-(\d+)(?!\d)/g)) {
+    for (const match of content.matchAll(/(?<![\w:-])shadow-elevation-(\d+)(?!\d)/g)) {
       elevationLevels.add(match[1])
     }
     collectFormatElevationLevels(content, elevationLevels)

@@ -22,7 +22,7 @@ describe('Paper', () => {
 
     const el = screen.getByTestId('paper')
     expect(ref.current).toBe(el)
-    expect(el).toHaveClass('var-elevation-4', 'inline-flex', 'bg-surface-container-highest')
+    expect(el).toHaveClass('shadow-elevation-4', 'inline-flex', 'bg-surface-container-highest')
     expect(el.style.width).toBe('120px')
     expect(el.style.height).toBe('80px')
     expect(el.style.borderRadius).toBe('12px')
@@ -47,7 +47,7 @@ describe('Paper', () => {
 
     const el = screen.getByTestId('paper')
     expect(el).toHaveClass('border-outline', 'rounded-full')
-    expect(el).not.toHaveClass('var-elevation-3')
+    expect(el).not.toHaveClass('shadow-elevation-3')
     expect(el.querySelector('[data-slot="active-overlay"]')).toBeInTheDocument()
 
     const hoverOverlay = el.querySelector('[data-slot="hover-overlay"]')
@@ -64,7 +64,7 @@ describe('Paper', () => {
         Low
       </Paper>,
     )
-    expect(el).toHaveClass('bg-[var(--paper-surface-low-background)]', 'var-elevation-2')
+    expect(el).toHaveClass('bg-[var(--paper-surface-low-background)]', 'shadow-elevation-2')
     expect(el).not.toHaveClass('bg-surface-container-low')
   })
 

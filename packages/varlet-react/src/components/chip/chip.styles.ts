@@ -36,7 +36,7 @@ const chipTv = tv({
     },
     size: {
       mini: {
-        root: 'h-4 px-1 text-var-xs gap-0.5',
+        root: 'h-4 px-1 text-2xs gap-0.5',
       },
       small: {
         root: 'h-6 px-1.5 text-xs gap-1',

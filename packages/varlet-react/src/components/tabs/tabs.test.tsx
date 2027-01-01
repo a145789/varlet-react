@@ -300,7 +300,7 @@ describe('Tabs', () => {
       'bottom-0',
       'z-[var(--z-nav)]',
       'pb-[env(safe-area-inset-bottom)]',
-      'var-elevation-4',
+      'shadow-elevation-4',
     )
     expect(list).toHaveAttribute('data-scrollable', 'always')
     expect(list).toHaveClass('overflow-x-scroll')
@@ -320,7 +320,7 @@ describe('Tabs', () => {
       </Tabs.Root>,
     )
 
-    expect(screen.getByTestId('root')).toHaveClass('var-elevation-8')
+    expect(screen.getByTestId('root')).toHaveClass('shadow-elevation-8')
     expect(screen.getByTestId('list')).toHaveClass('overflow-y-scroll')
   })
 

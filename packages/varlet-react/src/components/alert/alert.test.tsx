@@ -91,7 +91,7 @@ describe('Alert', () => {
     )
     const alert = screen.getByRole('status')
 
-    expect(alert).toHaveClass('var-elevation-3', 'custom-root', 'px-6')
+    expect(alert).toHaveClass('shadow-elevation-3', 'custom-root', 'px-6')
     expect(alert).not.toHaveClass('px-4')
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     expect(screen.getByText('Extra details')).toBeInTheDocument()

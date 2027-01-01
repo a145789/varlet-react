@@ -74,7 +74,7 @@ describe('Button', () => {
     expect(button).toHaveClass(
       'bg-(--button-default-color)',
       'text-(--button-default-text-color)',
-      'var-elevation-2',
+      'shadow-elevation-2',
     )
 
     rerender(
@@ -95,7 +95,7 @@ describe('Button', () => {
     expect(button).toHaveClass(
       'bg-(--button-warning-color)',
       'text-(--button-warning-text-color)',
-      'var-elevation-2',
+      'shadow-elevation-2',
       'rounded-(--button-fab-border-radius)',
       'size-(--button-fab-size)',
     )
@@ -126,7 +126,7 @@ describe('Button', () => {
       expect(btn).toHaveClass(
         `bg-(--button-${color}-color)`,
         `text-(--button-${color}-text-color)`,
-        'var-elevation-2',
+        'shadow-elevation-2',
       )
     }
   })

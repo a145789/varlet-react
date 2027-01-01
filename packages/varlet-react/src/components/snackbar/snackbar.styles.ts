@@ -9,7 +9,7 @@ const snackbarTv = tv({
     forbidClick: 'fixed inset-0 z-[var(--z-toast)] pointer-events-auto bg-transparent',
     root: [
       'pointer-events-auto relative overflow-hidden flex min-w-[256px] max-w-[min(560px,calc(100vw-48px))] rounded-shape-xs',
-      'text-md leading-5',
+      'text-sm leading-5',
       'will-change-[opacity,scale,translate,transform] transform-gpu',
       'transition-[opacity,scale,translate,transform] duration-300 ease-standard',
       'starting:opacity-0',

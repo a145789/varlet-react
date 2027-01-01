@@ -11,7 +11,7 @@ describe('AppBar', () => {
     expect(header).toHaveClass(
       'bg-[var(--app-bar-color)]',
       'text-[var(--app-bar-text-color)]',
-      'var-elevation-3',
+      'shadow-elevation-3',
     )
     expect(header).toHaveAttribute('data-title-position', 'left')
     expect(screen.getByText('Home')).toHaveClass('text-left')
@@ -21,11 +21,11 @@ describe('AppBar', () => {
     const { rerender } = render(<AppBar title="Surface" color="surface" elevation={false} />)
     let header = screen.getByRole('banner')
     expect(header).toHaveClass('bg-surface', 'text-on-surface')
-    expect(header).not.toHaveClass('var-elevation-3')
+    expect(header).not.toHaveClass('shadow-elevation-3')
 
     rerender(<AppBar title="Default" color="default" elevation={4} />)
     header = screen.getByRole('banner')
-    expect(header).toHaveClass('bg-surface-container', 'text-on-surface', 'var-elevation-4')
+    expect(header).toHaveClass('bg-surface-container', 'text-on-surface', 'shadow-elevation-4')
 
     rerender(<AppBar title="Custom" color="rgb(10, 20, 30)" textColor="rgb(240, 240, 240)" />)
     header = screen.getByRole('banner')

@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { buildTokenMaps, loadThemeModel } from './lib/theme-model.mjs'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const srcRoot = path.join(repoRoot, 'packages/varlet-react/src')
@@ -50,10 +51,10 @@ const CANONICAL_PX_TO_SCALE = new Map([
 ])
 
 const CANONICAL_TEXT_PX = new Map([
-  ['10', 'text-var-xs'],
-  ['12', 'text-var-sm'],
-  ['14', 'text-md'],
-  ['16', 'text-var-lg'],
+  ['10', 'text-2xs'],
+  ['12', 'text-xs'],
+  ['14', 'text-sm'],
+  ['16', 'text-base'],
 ])
 
 function isAllowedHoverOpacity(rawOpacity) {
@@ -76,9 +77,9 @@ function isAllowedHoverOpacity(rawOpacity) {
 const RULE8_PATTERNS = [
   {
     id: 'text-size',
-    regex: /(?<![A-Za-z0-9_-])text-(?:xs|sm|base|lg|xl|[2-9]xl)(?![A-Za-z0-9_-])/g,
+    regex: /(?<![A-Za-z0-9_-])text-(?:var-(?:xs|sm|md|lg)|md)(?![A-Za-z0-9_-])/g,
     describe: (match) =>
-      `Forbidden font size "${match}"; use text-var-xs/sm/md/lg, text-md, or text-(length:--<comp>-*-font-size)`,
+      `Retired font size "${match}"; use Tailwind text-2xs/xs/sm/base by pixel value`,
   },
   {
     id: 'filter-adjust',
@@ -111,7 +112,7 @@ const RULE8_PATTERNS = [
   {
     id: 'shadow-arbitrary',
     regex: /(?<![A-Za-z0-9_-])shadow-\[[^\]]*\](?![A-Za-z0-9_-])/g,
-    describe: (match) => `Forbidden arbitrary shadow "${match}"; use var-elevation-{n}`,
+    describe: (match) => `Forbidden arbitrary shadow "${match}"; use shadow-elevation-{n}`,
   },
   {
     id: 'hover-bg-opacity',
@@ -204,28 +205,6 @@ function walkFiles(dir, predicate) {
     }
   }
   return results.sort()
-}
-
-function parseCssBlockVars(css, selectorHeader) {
-  const escaped = selectorHeader.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([\\s\\S]*?)\\n\\}`))
-  if (!match) {
-    throw new Error(`CSS block not found in theme.css: ${selectorHeader}`)
-  }
-  const body = match[1].replace(/\/\*[\s\S]*?\*\//g, '')
-  const vars = new Map()
-  const declRe = /(--[a-z0-9-]+)\s*:\s*([^;]+);/g
-  let m = declRe.exec(body)
-  while (m !== null) {
-    const normalized = m[2]
-      .replace(/\s+/g, ' ')
-      .replace(/\(\s+/g, '(')
-      .replace(/\s+\)/g, ')')
-      .trim()
-    vars.set(m[1], normalized)
-    m = declRe.exec(body)
-  }
-  return vars
 }
 
 function parseTokensTsObject(source, constName) {
@@ -347,22 +326,20 @@ function printViolations() {
 }
 
 const themeCss = fs.readFileSync(themeCssPath, 'utf8')
-const invariantVars = parseCssBlockVars(themeCss, ':root')
-const lightVars = parseCssBlockVars(themeCss, ":root,\n[data-theme='light']")
-const darkVars = parseCssBlockVars(themeCss, "[data-theme='dark'],\n.dark")
-const themeInlineVars = parseCssBlockVars(themeCss, '@theme inline')
-
+const themeModel = loadThemeModel(themeCssPath)
+const { light: expectedLightTokens, dark: expectedDarkTokens } = buildTokenMaps(themeModel)
 const allDefinedThemeVars = new Set([
-  ...invariantVars.keys(),
-  ...lightVars.keys(),
-  ...darkVars.keys(),
+  ...themeModel.baseVars.keys(),
+  ...themeModel.lightColors.keys(),
+  ...themeModel.darkColors.keys(),
+  ...themeModel.legacyLight.keys(),
+  ...themeModel.legacyDark.keys(),
 ])
-const themeInlineColors = new Set()
-for (const key of themeInlineVars.keys()) {
-  if (key.startsWith('--color-')) {
-    themeInlineColors.add(key.slice('--color-'.length))
-  }
-}
+const themeColors = new Set(
+  [...themeModel.baseVars.keys()]
+    .filter((key) => key.startsWith('--color-'))
+    .map((key) => key.slice('--color-'.length)),
+)
 
 const allSrcFiles = walkFiles(
   srcRoot,
@@ -452,12 +429,12 @@ for (const f of componentTsFiles) {
     if (token === 'outline' && /^(?:outline|border)$/.test(m[0])) {
       continue
     }
-    if (!themeInlineColors.has(token)) {
+    if (!themeColors.has(token)) {
       addViolation(
         'Rule 3',
         file,
         getLineNumber(clean, m.index),
-        `Undefined @theme inline color token "${token}" (${m[0]})`,
+        `Undefined @theme color token "${token}" (${m[0]})`,
       )
     }
   }
@@ -499,7 +476,7 @@ for (const f of componentTsFiles) {
       'Rule 5',
       file,
       getLineNumber(clean, m.index),
-      `Tailwind shadow "${m[0]}" (use var-elevation-{0..24})`,
+      `Tailwind shadow "${m[0]}" (use shadow-elevation-{0..24})`,
     )
   }
   for (const m of clean.matchAll(forbiddenAnimRe)) {
@@ -629,61 +606,71 @@ for (const f of allSrcFiles) {
 }
 
 // Rule 6: theme.css structural integrity & tokens.ts sync
-const lightHslKeys = [...lightVars.keys()].filter((k) => k.startsWith('--hsl-')).sort()
-const darkHslKeys = [...darkVars.keys()].filter((k) => k.startsWith('--hsl-')).sort()
-for (const hslKey of lightHslKeys) {
-  const colorKey = hslKey.replace('--hsl-', '--color-')
-  if (!lightVars.has(colorKey)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Light ${hslKey} missing ${colorKey}`)
+const baseColorKeys = [...themeModel.baseVars.keys()]
+  .filter((key) => key.startsWith('--color-'))
+  .sort()
+for (const key of baseColorKeys) {
+  if (!themeModel.darkColors.has(key)) {
+    addViolation('Rule 6', relPath(themeCssPath), 1, `Dark theme block missing color: ${key}`)
   }
-  if (!darkVars.has(hslKey)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Dark missing ${hslKey}`)
+  const lightValue = themeModel.lightColors.get(key)
+  if (lightValue === undefined) {
+    addViolation('Rule 6', relPath(themeCssPath), 1, `Light theme block missing color: ${key}`)
+  } else if (lightValue !== themeModel.baseVars.get(key)) {
+    addViolation(
+      'Rule 6',
+      relPath(themeCssPath),
+      1,
+      `Light theme value differs from @theme for ${key}: "${themeModel.baseVars.get(key)}" vs "${lightValue}"`,
+    )
   }
 }
-for (const hslKey of darkHslKeys) {
-  const colorKey = hslKey.replace('--hsl-', '--color-')
-  if (!darkVars.has(colorKey)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Dark ${hslKey} missing ${colorKey}`)
+for (const [blockName, block] of [
+  ['Dark', themeModel.darkColors],
+  ['Light', themeModel.lightColors],
+]) {
+  for (const key of block.keys()) {
+    if (!themeModel.baseVars.has(key)) {
+      addViolation('Rule 6', relPath(themeCssPath), 1, `${blockName} block has extra color: ${key}`)
+    }
   }
-  if (!lightVars.has(hslKey)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Light missing ${hslKey}`)
-  }
+}
+if (themeCss.includes('@theme inline')) {
+  addViolation('Rule 6', relPath(themeCssPath), 1, 'Forbidden @theme inline block')
+}
+if (themeCss.includes('--hsl-')) {
+  addViolation('Rule 6', relPath(themeCssPath), 1, 'Forbidden HSL channel token remains')
 }
 
-for (const key of lightVars.keys()) {
-  if (!darkVars.has(key)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Dark theme block missing key: ${key}`)
-  }
-}
-for (const key of darkVars.keys()) {
-  if (!lightVars.has(key)) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Light theme block missing key: ${key}`)
-  }
-}
-
-// Tier 2 dead-token check: component tokens (not --color-*, --hsl-*, or invariant tokens) must be referenced
+// Legacy component tokens must still be referenced or mirrored from Vue until Phase E.
 const mirroredTokenNames = loadMirroredTokenNames()
-for (const key of lightVars.keys()) {
-  if (key.startsWith('--color-') || key.startsWith('--hsl-') || key === '--color-scheme') {
-    continue
-  }
-  // Tokens mirrored from Vue specs are public customization API; check-vue-parity warns when unused.
+for (const key of themeModel.legacyLight.keys()) {
   if (!referencedVars.has(key) && !mirroredTokenNames.has(key)) {
     addViolation(
       'Rule 6',
       relPath(themeCssPath),
       1,
-      `Dead Tier 2 component token (unreferenced in src): ${key}`,
+      `Dead legacy component token (unreferenced in src): ${key}`,
     )
   }
 }
+for (const key of themeModel.legacyDark.keys()) {
+  if (!themeModel.legacyLight.has(key)) {
+    addViolation('Rule 6', relPath(themeCssPath), 1, `Light legacy block missing key: ${key}`)
+  }
+}
+for (const key of themeModel.legacyLight.keys()) {
+  if (!themeModel.legacyDark.has(key)) {
+    addViolation('Rule 6', relPath(themeCssPath), 1, `Dark legacy block missing key: ${key}`)
+  }
+}
 
-// Sync check with tokens.ts
+// Sync check with generated tokens.ts
 const tokensSource = fs.readFileSync(tokensTsPath, 'utf8')
 const tsLight = parseTokensTsObject(tokensSource, 'md3LightTokens')
 const tsDark = parseTokensTsObject(tokensSource, 'md3DarkTokens')
-const expectedLight = new Map([...invariantVars, ...lightVars])
-const expectedDark = new Map([...invariantVars, ...darkVars])
+const expectedLight = expectedLightTokens
+const expectedDark = expectedDarkTokens
 
 for (const [k, v] of expectedLight) {
   if (!tsLight.has(k)) {

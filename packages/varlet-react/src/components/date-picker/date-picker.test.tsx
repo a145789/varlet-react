@@ -271,21 +271,21 @@ describe('DatePicker', () => {
     )
 
     const root = screen.getByTestId('dp-elevation')
-    expect(root).not.toHaveClass('var-elevation-2')
+    expect(root).not.toHaveClass('shadow-elevation-2')
 
     rerender(
       <VarletProvider locale={enUS}>
         <DatePicker data-testid="dp-elevation" elevation />
       </VarletProvider>,
     )
-    expect(screen.getByTestId('dp-elevation')).toHaveClass('var-elevation-2')
+    expect(screen.getByTestId('dp-elevation')).toHaveClass('shadow-elevation-2')
 
     rerender(
       <VarletProvider locale={enUS}>
         <DatePicker data-testid="dp-elevation" elevation={6} />
       </VarletProvider>,
     )
-    expect(screen.getByTestId('dp-elevation')).toHaveClass('var-elevation-6')
+    expect(screen.getByTestId('dp-elevation')).toHaveClass('shadow-elevation-6')
   })
 
   it('applies mapped date-picker color tokens to title, weekdays, and day cells', () => {

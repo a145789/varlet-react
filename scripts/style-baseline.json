@@ -4,191 +4,103 @@
   },
   "packages/varlet-react/src/components/alert/alert.styles.ts": {
     "hover-bg-opacity": 1,
-    "ring": 2,
-    "text-size": 1
-  },
-  "packages/varlet-react/src/components/app-bar/app-bar.styles.ts": {
-    "text-size": 1
-  },
-  "packages/varlet-react/src/components/auto-complete/auto-complete.styles.ts": {
-    "text-size": 2
-  },
-  "packages/varlet-react/src/components/avatar/avatar.styles.ts": {
-    "text-size": 4
+    "ring": 2
   },
   "packages/varlet-react/src/components/back-top/back-top.styles.ts": {
     "hover-bg-opacity": 1,
     "ring": 2
   },
-  "packages/varlet-react/src/components/badge/badge.styles.ts": {
-    "text-size": 2
-  },
-  "packages/varlet-react/src/components/bottom-navigation/bottom-navigation.styles.ts": {
-    "text-size": 1
-  },
-  "packages/varlet-react/src/components/breadcrumbs/breadcrumbs.styles.ts": {
-    "text-size": 2
-  },
   "packages/varlet-react/src/components/card/card.styles.ts": {
     "filter-adjust": 1,
-    "ring": 4,
-    "text-size": 5
+    "ring": 4
   },
   "packages/varlet-react/src/components/cell/cell.styles.ts": {
     "hover-bg-opacity": 1,
-    "ring": 3,
-    "text-size": 2
-  },
-  "packages/varlet-react/src/components/checkbox/checkbox.styles.ts": {
-    "text-size": 2
+    "ring": 3
   },
   "packages/varlet-react/src/components/chip/chip.styles.ts": {
     "filter-adjust": 2,
-    "ring": 2,
-    "text-size": 3
+    "ring": 2
   },
   "packages/varlet-react/src/components/code/code.styles.ts": {
     "hover-bg-opacity": 1,
-    "text-size": 1,
     "tracking": 1
   },
   "packages/varlet-react/src/components/collapse/collapse.styles.ts": {
     "hover-bg-opacity": 1,
-    "ring": 3,
-    "text-size": 2
+    "ring": 3
   },
   "packages/varlet-react/src/components/counter/counter.styles.ts": {
-    "ring": 2,
-    "text-size": 4
+    "ring": 2
   },
   "packages/varlet-react/src/components/data-table/data-table.styles.ts": {
     "filter-effects": 1,
-    "hover-bg-opacity": 3,
-    "text-size": 13
+    "hover-bg-opacity": 3
   },
   "packages/varlet-react/src/components/data-table/data-table.tsx": {
     "shadow-arbitrary": 4
   },
   "packages/varlet-react/src/components/date-input/date-input.styles.ts": {
-    "ring": 2,
-    "text-size": 3
+    "ring": 2
   },
   "packages/varlet-react/src/components/date-picker/date-picker.styles.ts": {
-    "hover-bg-opacity": 3,
-    "text-size": 7
+    "hover-bg-opacity": 3
   },
   "packages/varlet-react/src/components/dialog/dialog.styles.ts": {
     "hover-bg-opacity": 1,
     "ring": 2
   },
-  "packages/varlet-react/src/components/divider/divider.styles.ts": {
-    "text-size": 1
-  },
   "packages/varlet-react/src/components/fab/fab.styles.ts": {
     "filter-adjust": 6,
     "ring": 3
   },
-  "packages/varlet-react/src/components/form/form.styles.ts": {
-    "text-size": 4
-  },
   "packages/varlet-react/src/components/image-preview/image-preview.styles.ts": {
-    "filter-effects": 1,
-    "text-size": 1
+    "filter-effects": 1
   },
   "packages/varlet-react/src/components/index-bar/index-bar.styles.ts": {
-    "hover-bg-opacity": 1,
-    "text-size": 2
+    "hover-bg-opacity": 1
   },
   "packages/varlet-react/src/components/link/link.styles.ts": {
     "ring": 3
   },
   "packages/varlet-react/src/components/list/list.styles.ts": {
     "hover-bg-opacity": 1,
-    "ring": 3,
-    "text-size": 2
-  },
-  "packages/varlet-react/src/components/loading/loading.styles.ts": {
-    "text-size": 3
-  },
-  "packages/varlet-react/src/components/menu-select/menu-select.styles.ts": {
-    "text-size": 2
-  },
-  "packages/varlet-react/src/components/menu/menu.styles.ts": {
-    "text-size": 1
+    "ring": 3
   },
   "packages/varlet-react/src/components/otp-input/otp-input.styles.ts": {
-    "ring": 3,
-    "text-size": 2
+    "ring": 3
   },
   "packages/varlet-react/src/components/pagination/pagination.styles.ts": {
-    "hover-bg-opacity": 2,
-    "text-size": 9
-  },
-  "packages/varlet-react/src/components/picker/picker.styles.ts": {
-    "text-size": 4
-  },
-  "packages/varlet-react/src/components/progress/progress.styles.ts": {
-    "text-size": 3
-  },
-  "packages/varlet-react/src/components/pull-refresh/pull-refresh.styles.ts": {
-    "text-size": 1
-  },
-  "packages/varlet-react/src/components/radio/radio.styles.ts": {
-    "text-size": 2
-  },
-  "packages/varlet-react/src/components/rail-navigation/rail-navigation.styles.ts": {
-    "text-size": 2
-  },
-  "packages/varlet-react/src/components/result/result.styles.ts": {
-    "text-size": 1
+    "hover-bg-opacity": 2
   },
   "packages/varlet-react/src/components/segmented-buttons/segmented-buttons.styles.ts": {
-    "hover-bg-opacity": 6,
-    "text-size": 3
+    "hover-bg-opacity": 6
   },
   "packages/varlet-react/src/components/select/select.styles.ts": {
     "hover-bg-opacity": 2,
-    "ring": 8,
-    "text-size": 3
-  },
-  "packages/varlet-react/src/components/slider/slider.styles.ts": {
-    "text-size": 1
-  },
-  "packages/varlet-react/src/components/steps/steps.styles.ts": {
-    "text-size": 3
+    "ring": 8
   },
   "packages/varlet-react/src/components/swipe/swipe.styles.ts": {
     "filter-effects": 1,
     "ring": 2
   },
   "packages/varlet-react/src/components/switch/switch.styles.ts": {
-    "ring": 3,
-    "text-size": 1
-  },
-  "packages/varlet-react/src/components/table/table.styles.ts": {
-    "text-size": 1
+    "ring": 3
   },
   "packages/varlet-react/src/components/tabs/tabs.styles.ts": {
     "hover-bg-opacity": 1,
-    "ring": 5,
-    "text-size": 1
+    "ring": 5
   },
   "packages/varlet-react/src/components/time-picker/time-picker.styles.ts": {
     "hover-bg-opacity": 1,
     "ring": 2,
-    "text-size": 4,
     "tracking": 1
   },
   "packages/varlet-react/src/components/tree-menu/tree-menu.styles.ts": {
     "hover-bg-opacity": 1,
-    "text-size": 2,
     "tracking": 1
   },
   "packages/varlet-react/src/components/uploader/uploader.styles.ts": {
-    "hover-bg-opacity": 4,
-    "text-size": 1
-  },
-  "packages/varlet-react/src/components/uploader/uploader.tsx": {
-    "text-size": 1
+    "hover-bg-opacity": 4
   }
 }

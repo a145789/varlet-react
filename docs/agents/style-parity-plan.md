@@ -1,240 +1,289 @@
-# Style Parity Hardening Plan
+# Style Parity Plan v2 — Tailwind-native tokens
 
-> Audience: an LLM coding agent working in this repo. Execute phases **in order**, one phase per PR/commit series. Each phase has acceptance criteria — do not start the next phase until they pass.
+> Audience: an LLM coding agent working in this repo. Execute phases **in order**. Each phase has acceptance criteria; do not start the next phase until they pass. Stop at the marked checkpoints and report to the user.
 >
 > Vue reference (read-only): `d:\work_space\fork\varlet\packages\varlet-ui\src`.
 
-## Why
+## Context (read first)
 
-LLMs drift from Vue Varlet in two ways that the current `check:tokens` blacklist cannot catch:
+This plan replaces v1. v1 Phases 1–5 are already merged (`3671cc3` … `2745a29`):
 
-1. **Name collisions.** Tailwind `text-xs/sm/lg` = 12/14/18px, Varlet `--font-size-xs/sm/md/lg` = 10/12/14/16px. An agent reading Vue's `--font-size-sm` writes `text-sm` and is off by 2px. Example: `button.styles.ts` uses `text-xs`/`text-sm`/`text-lg` for mini/small/large — all wrong. ~118 occurrences exist.
-2. **Taste additions.** `focus-visible:ring-*`, `hover:brightness-95`, uniform `duration-200`, etc. Vue has none of these for Button (it uses `v-hover`/hover overlay and `transition: box-shadow .2s, background-color .25s`). These are legal Tailwind, so no rule fires.
+- `specs/vue/*.json` snapshots, `scripts/lib/`, `extract-vue-spec.mjs --json --write --all`: **kept**.
+- `check-tokens.mjs` Rule 8 (forbidden utilities) and `scripts/style-baseline.json`: **kept, but rules change** (Phase B).
+- `specs/deviations.json`: **kept**. `specs/parity-migrated.json`: **kept**, but its meaning changes (Phase B).
+- `check-vue-parity.mjs`: token-value and token-presence rules are **replaced** by the annotation check (Phase B). The flag and transition checks stay.
+- The Button commit `2745a29` mirrored `--button-*` component CSS variables into `theme.css` and `tokens.ts`. **This direction is abandoned** and gets reverted in Phase D.
 
-Root cause: Vue values are **translated** into Tailwind classes, so the link to the source is lost and nothing can be checked mechanically.
+### Product direction
 
-**Strategy:** turn style work from *judgement* into *copying*.
+The library is *derived from* Vue Varlet, not a port of its CSS architecture.
 
-- Mirror Vue component tokens 1:1 (same names, same values) and consume them via CSS vars.
-- Snapshot the Vue spec into the repo so CI can diff against it.
-- Ban the utility families that LLMs use to "improve" things, with a ratcheting baseline.
-- Any intentional divergence must be registered, otherwise it is a bug.
+- **Keep:** visuals, motion and interaction identical to Vue Varlet MD3 (Light and Dark).
+- **Drop:** Vue's customization architecture: per-component CSS variables (`--button-*`, `--snackbar-color`, …), `--hsl-*` channels, the `StyleProvider`-style variable bags, and the `--font-size-*` / `--shape-*` / `--duration-*` parallel scales.
+- **Follow Tailwind v4 best practice:**
+  - Design tokens live in `@theme`, in Tailwind namespaces, and generate utilities. Tailwind emits them only when they are used, which gives tree-shaking for free.
+  - Theming means overriding `@theme` variables, globally or under `[data-theme]`.
+  - Per-instance customization means `className` / `classNames`, merged with tailwind-merge. There are **no** component-level CSS variables.
+
+### How parity stays verifiable without component variables
+
+Vue values live only in `specs/vue/*.json`, which is dev-time data and never shipped. Components use plain Tailwind utilities. Each style line carries a trailing annotation naming the Vue tokens it implements:
+
+```ts
+normal: 'h-9 px-4 text-sm leading-[inherit]', // vue: --button-normal-height --button-normal-padding --button-normal-font-size
+```
+
+`check-vue-parity` compiles those classes with Tailwind, resolves them to concrete CSS values, and compares them with the Vue values. The agent's job is to **look up and copy**, never to choose.
 
 ## Global rules for the executor
 
-- Vue is the source of truth. If Vue has no style for something, React adds none. Do not "improve", "modernize" or "add accessibility polish" unless it is registered in `specs/deviations.json` (Phase 3).
-- For MD3 values, precedence is: `themes/md3-light/<camelSlug>.ts` (and `md3-dark`) > the `:root` block in `<slug>/<slug>.less`. The `:root` block in the less file holds **MD2** defaults (e.g. `--button-border-radius: 4px`); MD3 overrides it (e.g. `100px`). Never copy MD2 values.
-- Keep scripts flat, dependency-free Node ESM (`.mjs`), matching the style of the existing `scripts/*.mjs`.
-- After every phase run the full verification from `AGENTS.md`, plus any new scripts added so far.
-- Commits: Conventional Commits with scope, e.g. `chore(scripts): ...`, `fix(button): ...`.
+- Vue is the source of truth for every visual value. If Vue has no style for something, add none: no focus rings, brightness hovers, letter-spacing or extra transitions, unless the user has approved an entry in `specs/deviations.json`.
+- MD3 value precedence: `themes/md3-light|md3-dark/<camelSlug>.ts` > the `:root` block of `<slug>.less`. The `:root` block holds MD2 defaults; never copy them when an MD3 value exists.
+- Never use `@theme inline` for a themable token. It bakes the value into utilities and breaks `[data-theme]` overrides.
+- Scripts stay flat, dependency-light Node ESM, in the style of the existing `scripts/*.mjs`.
+- After every phase, run the full verification from `AGENTS.md`, plus `vp run build:docs`.
+- Commits: Conventional Commits with scope.
 
 ---
 
-## Phase 1 — Commit a Vue spec snapshot into the repo
+## Phase A — Move the design system into `@theme`
 
-**Goal:** CI and agents can read Vue's spec without the fork checkout.
+**Goal:** `theme.css` becomes a Tailwind-native theme. Components keep working unchanged, apart from mechanical renames.
 
-Steps:
+### A1. Target structure of `src/styles/theme.css`
 
-1. Move the duplicated `vueDirAliases` map (currently copied in `extract-vue-spec.mjs` and `audit-parity.mjs`) into `scripts/lib/vue-dir-aliases.mjs`, and import it from both scripts.
-2. Extend `scripts/extract-vue-spec.mjs`:
-   - Keep the current markdown output as the default.
-   - Add `--json` to print JSON instead of markdown.
-   - Add `--write` to write `specs/vue/<slug>.json` for each slug.
-   - Add `--all` to process every directory under `packages/varlet-react/src/components/`, mapped through the aliases.
-3. JSON shape (one file per React slug):
+```css
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *));
 
-   ```json
-   {
-     "slug": "button",
-     "vueCommit": "<git rev-parse HEAD of the fork>",
-     "sources": { "md3Light": ["themes/md3-light/button.ts"], "md3Dark": [], "less": ["button/button.less"] },
-     "lessRootTokens": { "--button-border-radius": "4px" },
-     "md3LightTokens": { "--button-border-radius": "100px" },
-     "md3DarkTokens": { "--button-default-color": "#3b383e" },
-     "transitions": [{ "selector": ".var-button", "property": "box-shadow", "duration": "0.2s", "timing": "ease" }],
-     "keyframes": [{ "name": "...", "body": "..." }],
-     "flags": { "ripple": true, "hoverOverlay": true, "elevation": ["var-elevation--2"] }
-   }
-   ```
+@theme {
+  /* MD3 color roles — literal MD3 Light values (copy from Vue themes/md3-light/index.ts) */
+  --color-primary: #6750a4;
+  /* … every role currently used: surface*, on-*, *-container, outline*, inverse-*, info/success/warning/danger … */
 
-   - `md3DarkTokens` holds the full dark map as parsed, not a diff.
-   - Resolved tokens = `{ ...lessRootTokens, ...md3LightTokens }` for light and `{ ...resolvedLight, ...md3DarkTokens }` for dark. Compute these in the consumers, not in the snapshot.
-   - Sort keys so diffs stay stable.
-4. Run `node scripts/extract-vue-spec.mjs --all --write` and commit `specs/vue/*.json`.
-5. Add `specs/vue/README.md` (short): the files are generated, never edit them by hand, regenerate with the command above after pulling the Vue fork.
+  /* Type: only the size Tailwind lacks; all other sizes use Tailwind defaults */
+  --text-2xs: 10px;
+  --text-2xs--line-height: <copy Vue if defined, else omit and see A3>;
 
-Acceptance:
+  /* Shape (MD3), non-colliding names */
+  --radius-shape-xs: 4px;   /* … sm 8, md 12, lg 16, picker 20, xl 28 */
 
-- `specs/vue/` has one JSON per component that has a Vue counterpart.
-- Re-running the command produces no diff.
-- The markdown output of `extract-vue-spec.mjs <slug>` is unchanged.
+  /* Elevation (MD3), replaces @utility var-elevation-* */
+  --shadow-elevation-0: …;  /* … 1..24, values copied from current elevation.css */
 
-Commit: `chore(scripts): snapshot vue spec into specs/vue`
+  /* Motion */
+  --ease-standard: cubic-bezier(0.25, 0.8, 0.5, 1);
+  --ease-ripple: cubic-bezier(0.68, 0.01, 0.62, 0.6);
 
----
+  /* Non-namespace system tokens (still pruned when unused) */
+  --z-sticky: 10; /* … nav, overlay, popover, toast */
+  --opacity-hover: 0.12; --opacity-focus: 0.2; --opacity-pressed: 0.1; --opacity-disabled: 0.6;
+  --shadow-key-umbra-opacity: rgb(0 0 0 / 0.2); /* … penumbra, ambient */
+}
 
-## Phase 2 — Harden `check-tokens.mjs`: forbidden utilities and baseline ratchet
-
-**Goal:** stop new taste-driven or colliding utilities without failing on existing debt.
-
-### 2a. Teach the script Tailwind v4 CSS-var shorthand
-
-Phase 5 will write `h-(--button-normal-height)` instead of `h-[var(--button-normal-height)]`. Today, Rule 4 (undefined var) and the dead-token check only match `var(--x)`. Extend both to also match the `(--x)` and `(<type>:--x)` shorthand, e.g. `/\((?:[a-z-]+:)?(--[a-z0-9-]+)\)/g`.
-
-### 2b. New Rule 8 — forbidden utilities in `components/**/*.{ts,tsx}`
-
-| Pattern | Why | Use instead |
-| --- | --- | --- |
-| `text-(xs\|sm\|base\|lg\|xl\|2xl\|3xl…)` | Tailwind sizes collide with Varlet names | `text-var-xs/sm/md/lg`, `text-md`, or `text-(length:--<comp>-*-font-size)` |
-| `brightness-*`, `contrast-*`, `saturate-*`, `hue-rotate-*` | Not used by Varlet | Hover overlay / state token, matching Vue |
-| `ring-*`, `ring-offset-*` (any variant prefix) | Vue has no focus rings | Nothing, or a registered deviation |
-| `tracking-*` | Varlet does not set letter-spacing | Nothing |
-| `backdrop-*`, `blur-*`, `drop-shadow-*` | Not in Varlet | Nothing |
-| `shadow-[...]` | Bypasses elevation scale | `var-elevation-{n}` |
-
-Before adding the hover rule, inspect how Vue implements hover (`v-hover` / `var-hover-overlay` in `packages/varlet-ui/src/hover*`) and how React implements it today (search for `hover:bg-` and any hover-overlay utility in `src/styles/`). Pick **one** canonical React mechanism that matches Vue, document it in `AGENTS.md`, then add a rule flagging `hover:bg-*/N` when `N` is not the opacity Vue uses.
-
-Match the pattern with any variant prefix (`hover:`, `focus-visible:`, `data-[x]:` …).
-
-### 2c. Deviation escape hatch
-
-A Rule 8 hit is allowed when the **same source line** carries a trailing comment `// deviation: <id>` and `<id>` exists in `specs/deviations.json` (created in Phase 3; until then treat a missing file as empty). Read the raw line, because the script strips comments before matching.
-
-### 2d. Baseline ratchet (Rule 8 only)
-
-- File: `scripts/style-baseline.json`, shape `{ "<relPath>": { "<pattern-id>": count } }`.
-- `node scripts/check-tokens.mjs` fails when any `(file, pattern)` count is higher than the baseline, or when a pair is missing from the baseline.
-- When counts drop, print a hint: `baseline can be tightened, run with --update-baseline`.
-- `--update-baseline` rewrites the file but **must refuse to increase** any count (exit 1 and list them). New debt cannot be baselined.
-- Generate the initial baseline once and commit it.
-
-Acceptance:
-
-- `vp run check:tokens` passes on the current tree.
-- A scratch edit adding `text-sm` or `hover:brightness-95` to any component fails with a Rule 8 message naming the replacement. Revert the edit afterwards.
-- `--update-baseline` refuses to raise a count.
-
-Commit: `chore(scripts): forbid taste utilities with baseline ratchet`
-
----
-
-## Phase 3 — Parity check against the snapshot, plus a deviation registry
-
-**Goal:** a CI-enforced diff between the React tokens/behaviour and `specs/vue`.
-
-### 3a. `specs/deviations.json`
-
-```json
-[
-  {
-    "id": "focus-ring",
-    "slug": "*",
-    "kind": "utility",
-    "key": "focus-visible:ring",
-    "reason": "Keyboard accessibility; Vue has no visible focus state."
+@layer base {
+  [data-theme='dark'], .dark {
+    color-scheme: dark;
+    --color-primary: …;   /* MD3 Dark values for every --color-* above */
   }
-]
+  [data-theme='light'] {
+    color-scheme: light;
+    --color-primary: #6750a4; /* exact copy of the @theme light values, for light-inside-dark nesting */
+  }
+}
 ```
 
-- `kind` ∈ `token-value | token-missing | flag | utility | transition`.
-- `reason` is required and must not be empty.
-- Registering a deviation is a **product decision**. Agents may propose entries in a PR description but must not add them without explicit user approval.
+### A2. Removals and renames (mechanical, whole repo)
 
-### 3b. `scripts/check-vue-parity.mjs`
+| Remove | Replace with |
+| --- | --- |
+| `--hsl-*` and every `hsla(var(--hsl-x), …)` | Literal color values. Opacity via Tailwind `/N` (color-mix). |
+| `@theme inline { --color-x: var(--color-x) }` self-referencing bridge | Values directly in `@theme` (A1). |
+| `--font-size-*`, `text-var-*`, `text-md` | Tailwind defaults by pixel value: 10 → `text-2xs`, 12 → `text-xs`, 14 → `text-sm`, 16 → `text-base`, 20 → `text-xl`, … |
+| `--shape-*` | `--radius-shape-*` (class names `rounded-shape-*` stay the same). |
+| `--duration-*` | Bare Tailwind durations (`duration-150/200/250/300`). |
+| `--cubic-bezier`, `--ripple-cubic-bezier` | `ease-standard`, `ease-ripple`. |
+| `--icon-size-*` | Spacing scale: 16 → `size-4`, 18 → `size-4.5`, 20 → `size-5`, 22 → `size-5.5`. |
+| `@utility var-elevation-N` (`elevation.css`) | `shadow-elevation-N`. Delete `elevation.css` and update `index.css` and the build manifests. |
+| Keyframe utilities that only set `animation` | `--animate-<name>` plus `@keyframes` inside `@theme` in `animations.css` → `animate-<name>`. Keep `@utility` only for multi-property behaviours (`var-state-layer`, `var-ripple-wave`, …). |
 
-For every `specs/vue/<slug>.json` whose React component exists:
+Watch out for the font-size swap: do **not** rename `text-sm` → `text-sm`. Today's `text-sm` in components is an unchecked Tailwind 14px that may be wrong. Leave existing `text-xs/sm/lg` as they are in Phase A; they are fixed per component in Phases D/E. Only migrate the `text-var-*` / `text-md` usages now.
 
-1. **Token values (error).** For each resolved Vue token `--<comp>-*` (light and dark), if React's `theme.css` defines the same name in the matching block, the normalized values must be equal. Normalize whitespace only. `var(--color-x)` is compared literally.
-2. **Token presence (error, gated).** Only for slugs listed in `specs/parity-migrated.json` (an array of slugs, starts empty): every resolved Vue token must exist in `theme.css` (both blocks) and in `tokens.ts`.
-3. **Flags (error).**
-   - Vue `ripple` → the React component source uses the project's ripple implementation.
-   - Vue `hoverOverlay` → it uses the canonical hover mechanism chosen in Phase 2b.
-   - Vue elevation levels → the matching `var-elevation-*` classes are used.
-   - Reuse the detection logic from `audit-parity.mjs`; move shared helpers into `scripts/lib/`.
-4. **Transitions (warning only).** Report properties and durations present in Vue but missing in React, and vice versa.
+### A3. Line-height rule (decide once, here)
 
-Every failure can be suppressed by a matching entry in `deviations.json`. Output format matches `check-tokens.mjs` (`[Rule] file — message`, then exit 1).
+Tailwind `text-*` also sets `line-height`, while Vue usually inherits it.
 
-### 3c. Dead-token exemption
+- Where Vue sets a line-height, use the matching `leading-*`.
+- Where Vue does not, add `leading-[inherit]` on elements that render text.
 
-In `check-tokens.mjs` Rule 6, a Tier 2 token that is not referenced in `src` is **not** an error when its name appears in any `specs/vue/*.json`. Those tokens are public customization API mirrored from Vue. `check-vue-parity` should instead print a **warning** listing mirrored-but-unreferenced tokens, because an unreferenced token means customizing it does nothing.
+Document this in `AGENTS.md` (Phase C).
 
-### 3d. Wiring
+### A4. `tokens.ts`
 
-- `package.json`: `"check:parity": "node scripts/check-vue-parity.mjs"`.
-- `.github/workflows/ci.yml`, lint job: add a `Check Vue parity` step after `Check design tokens`. Push workflow changes over SSH, as `AGENTS.md` says.
+- If `src/tokens/tokens.ts` is not exported from `src/index.ts` and not imported at runtime, delete it and its checks.
+- If it is public API, replace the hand-maintained file with one generated from `theme.css` by a build script, and note the change for release notes.
+- Report which case applied.
 
-Acceptance:
+### A5. Legacy component tokens
 
-- `vp run check:parity` passes on the current tree: `parity-migrated.json` is empty, and existing value mismatches are either fixed or reported to the user as a list for triage. Do not silently register them.
-- A scratch edit changing `--button-default-color` in `theme.css` fails. Revert it afterwards.
+Leave existing component tokens (`--button-*`, `--snackbar-*`, …) in a clearly marked `/* LEGACY component tokens — removed in Phases D/E */` section (light and dark blocks), so nothing breaks yet.
 
-Commit: `chore(scripts): add vue parity check and deviation registry`
+### A6. Tree-shaking check
 
----
-
-## Phase 4 — Update `AGENTS.md`
-
-Keep it terse. Add or modify only the following.
-
-- **Verify** block: `vp run check:tokens && vp run check:parity && vp run typecheck && ...`
-- **Styling**, add:
-  - "Component dimensions, spacing, radius, font size and colors come from `--<comp>-*` tokens mirrored 1:1 from Vue (`specs/vue/<slug>.json`). Consume them with `h-(--button-normal-height)`. For font size, use `text-(length:--x)`: a bare `text-(--x)` is treated as a color."
-  - "Tailwind `text-xs/sm/lg` are not Varlet `xs/sm/lg` (Varlet: 10/12/14/16px). They are banned."
-  - "If Vue has no style for it, add none. No focus rings, brightness hovers, letter-spacing or extra transitions. Divergence requires an approved entry in `specs/deviations.json`."
-- **Style change workflow** (new, 4 lines):
-  1. Read `specs/vue/<slug>.json` and the Vue `.less` before editing styles.
-  2. Copy values; never estimate.
-  3. Run `check:tokens` and `check:parity`.
-  4. Never raise `scripts/style-baseline.json`.
-- **New component** step 3: add "port all Vue tokens, add the slug to `specs/parity-migrated.json`".
-- Link this file once: "Background: `docs/agents/style-parity-plan.md`".
-
-Acceptance: `AGENTS.md` grows by at most ~20 lines; no duplicated rules.
-
-Commit: `docs(agents): document token mirroring and parity workflow`
-
----
-
-## Phase 5 — Pilot migration: Button
-
-**Goal:** prove the pattern on one component end to end.
-
-1. Port every resolved token from `specs/vue/button.json` into `theme.css`, in both the light and dark blocks, under a `/* button */` comment, and mirror it in `tokens.ts`. Keep the existing 2 button tokens, fixing their values if they differ.
-2. Rewrite `button.styles.ts` to consume the tokens:
-   - sizes: `h-(--button-mini-height) p-(--button-mini-padding) text-(length:--button-mini-font-size)`. Padding tokens are shorthands like `0 8px`, so use `p-(...)`, not `px-(...)`.
-   - radius: `rounded-(--button-border-radius)`; fab: `rounded-(--button-fab-border-radius) size-(--button-fab-size)`.
-   - colors: `bg-(--button-primary-color) text-(--button-primary-text-color)`, etc., instead of `bg-primary`.
-   - disabled: `--button-disabled-color` / `--button-disabled-text-color`.
-3. Remove `hover:brightness-95` and `focus-visible:ring-*`. Replace hover with the canonical mechanism from Phase 2b, matching Vue.
-4. Transitions: match Vue (`box-shadow 200ms`, `background-color 250ms`, `border-radius 200ms`). Use the allowed duration scale. If Tailwind cannot express per-property durations cleanly, use `transition-[box-shadow,background-color,border-radius]` with `duration-250` and record the difference as a deviation proposal to the user.
-5. Add `button` to `specs/parity-migrated.json`.
-6. Run `--update-baseline`; Button counts must drop.
-7. Tests: keep existing tests green, and update class-name assertions when they referenced removed classes.
+Build the docs, then confirm with a one-off scratch script (not committed) that an `@theme` variable not used by any component or demo is absent from the emitted CSS. If Tailwind does not prune a category (for example non-namespace vars like `--z-*`), report it; do not work around it.
 
 Acceptance:
 
-- `check:tokens`, `check:parity`, typecheck, build, test and `vp check` all pass, and `build:docs` passes.
-- The Button docs page looks correct in light and dark. Ask the user to confirm visually; do not run screenshot tooling.
-- The diff of `button.styles.ts` contains no raw px values that exist as Vue tokens.
+- No `--hsl-`, `--font-size-`, `--shape-`, `--duration-`, `text-var-`, `var-elevation-` or `@theme inline` remains in `packages/` or `apps/`.
+- Docs render correctly in light, dark, and nested providers. Ask the user to spot-check; no screenshot tooling.
+- All verification passes.
 
-Commit: `fix(button): mirror vue tokens and remove non-vue styles`
-
-Stop after Phase 5 and report to the user: the diff size, anything that was awkward in Tailwind, and the proposed deviations. Proceed to Phase 6 only after the user approves the pattern.
+Commits: `refactor(styles): move design tokens into tailwind @theme`, plus smaller follow-up commits if useful.
 
 ---
 
-## Phase 6 — Roll out to remaining components
+## Phase B — Rewrite the checks for the new model
 
-- Order: components with the most Rule 8 hits in `style-baseline.json` first (run `node scripts/check-tokens.mjs --report` if you add such a flag; otherwise sort the JSON).
-- One component per commit: `fix(<slug>): mirror vue tokens and remove non-vue styles`.
-- Per component: repeat Phase 5 steps 1–7.
-- Batch size: at most ~5 components per session. Run the full verification after each component, not only at the end.
-- Done when `style-baseline.json` is `{}` and `parity-migrated.json` lists every slug that has a Vue counterpart. Delete the baseline mechanism at that point, so Rule 8 becomes a plain error.
+### B1. Vue globals snapshot
+
+Extend `extract-vue-spec.mjs --write` to also emit `specs/vue/_globals.json`: the MD3 Light and Dark global variables (`--color-*`, `--font-size-*`, …) from Vue `themes/md3-light|md3-dark/index.ts` and the base styles. Component values like `var(--font-size-md)` can then be resolved to literals.
+
+### B2. `scripts/lib/tw-resolve.mjs`
+
+- Use Tailwind's compile API (`compile` from `@tailwindcss/node`; add it as a root devDependency pinned to the repo's Tailwind version) with an entry of `@import "tailwindcss"; @import "<theme.css>"; @import "<animations.css>";`.
+- `build(candidates)` for every candidate collected in one run. Batch the build; never compile per class.
+- Parse the output into `candidate → { property: value }`, including expanded logical properties (`padding-inline` → left and right, …).
+- Resolve values to literals against the `@theme` values (light) and the dark override block (dark):
+  - recursive `var()` with fallbacks;
+  - simple `calc(var(--spacing) * N)`;
+  - `rem` → px at 16px.
+
+### B3. New `check-vue-parity.mjs` model (replaces the token-value and token-presence rules)
+
+For every slug in `specs/parity-migrated.json` (the slugs already converted to the annotation model):
+
+1. **Annotation syntax.** A trailing `// vue: --token-a --token-b@property` comment on a line of a `*.styles.ts` (or `.tsx`) file. It applies to all class string literals on that line.
+2. **Property mapping by token suffix.** An explicit `@property` overrides it.
+
+   | Suffix | Property |
+   | --- | --- |
+   | `-height`, `-width`, `-min-height`, `-max-width`, `-gap` | same name |
+   | `-size` (not `-font-size`) | `width` + `height` |
+   | `-font-size`, `-font-weight`, `-line-height`, `-opacity` | same name |
+   | `-padding`, `-margin` | expand the shorthand to 4 sides; sides not set by the classes count as `0` |
+   | `-border-radius` | `border-radius` |
+   | `-border-color` | `border-color` |
+   | `-text-color`, `-icon-color` | `color` |
+   | other `-color` | `background-color` |
+   | anything else | error: require an explicit `@property` |
+
+3. **Value check (error).** Resolve the Vue value (component spec, then `_globals.json`) and the React class value to literals, then compare. Do this for light, and additionally for dark when either side is a color.
+4. **Coverage (error).** Every resolved Vue token of the slug is annotated at least once, or has a deviation entry.
+5. **Flags (error)** and **transitions (warning)**: keep the existing logic.
+6. **Unknown token (error).** An annotation naming a token that is not in the slug's spec.
+
+Remove from `check-vue-parity.mjs`: React `theme.css` token-value comparison, token-presence checks and the mirrored-but-unreferenced warning. Remove from `check-tokens.mjs`: the Rule 6 dead-token exemption for snapshot tokens.
+
+### B4. `specs/deviations.json` kinds
+
+- Kinds: `token-unported | value | flag | utility | transition`.
+- `token-unported` (the React component does not implement that feature) may be added by agents, with a concrete `reason`.
+- Every other kind requires explicit user approval.
+
+### B5. `check-tokens.mjs` updates
+
+- **Rule 4:** `var(--x)` / `(--x)` in components may reference only `@theme` variables, the runtime allowlist, or variables set locally through inline `style`. Any `--<component>-*` name is an error, except in the A5 legacy section during the migration; once Phase E is done, that section must not exist.
+- **Rule 8 changes:**
+  - `text-size` now forbids `text-var-*`, `text-md` and `text-(length:…)`; Tailwind default sizes are allowed.
+  - Add `legacy-elevation`, which forbids `var-elevation-*`.
+  - Keep the existing rules: `filter-adjust`, `ring`, `tracking`, `filter-effects`, `shadow-arbitrary`, `hover-bg-opacity`.
+- **Theme structure rules (error):**
+  - Every `--color-*` in `@theme` has a dark override and an identical `[data-theme='light']` entry.
+  - No `@theme inline`.
+  - No `--hsl-*`.
+- **Baseline:** pattern ids whose meaning changed (`text-size`) or that are new may be (re)baselined **once**, in this phase's commit, via `--update-baseline --allow-rule=<id>`. Increases for every other id stay refused.
+
+Acceptance:
+
+- All checks pass on the tree. Button is still on the legacy model, so temporarily remove `button` from `parity-migrated.json`; Phase D re-adds it.
+- Scratch edits, each reverted afterwards:
+  - an annotated `h-10` where Vue says 36px fails;
+  - a missing annotation fails coverage;
+  - `bg-(--button-primary-color)` fails Rule 4 (outside legacy);
+  - `text-var-sm` fails Rule 8.
+
+Commit: `chore(scripts): verify vue parity via annotated tailwind classes`
+
+---
+
+## Phase C — Update `AGENTS.md`
+
+Replace the component-token bullet, the `text-(length:--x)` note and the "Style change workflow" added by v1 with the text below. Keep everything else. Net growth ≤ 10 lines.
+
+```md
+## Styling
+
+- Tokens live in `src/styles/theme.css` `@theme` (Tailwind namespaces: `--color-*`, `--radius-shape-*`, `--shadow-elevation-*`, `--ease-*`, `--text-2xs`) with dark overrides under `[data-theme='dark']`. Never use `@theme inline` for themable tokens. No per-component CSS variables; consumers customize via `@theme` overrides and `className`/`classNames`.
+- Sizes/spacing/type use Tailwind's default scale by pixel value (Vue 14px → `text-sm`, 36px → `h-9`; 10px → `text-2xs`). Pair `text-*` with `leading-*` from Vue, or `leading-[inherit]` when Vue sets none.
+- Every style line implementing a Vue token ends with `// vue: --token …` (see `specs/vue/<slug>.json`); `check:parity` resolves the classes and compares values.
+- If Vue has no style for it, add none (no focus rings, brightness hovers, letter-spacing, extra transitions). Divergence requires an approved entry in `specs/deviations.json`.
+
+## Style change workflow
+
+1. Read `specs/vue/<slug>.json` (+ Vue `.less` for structure/transitions).
+2. Copy values into Tailwind classes with `// vue:` annotations; never estimate.
+3. Run `check:tokens` and `check:parity`. Never raise `scripts/style-baseline.json`.
+```
+
+Also update the **New component** step 3 to: "port all Vue tokens as annotated classes, add the slug to `specs/parity-migrated.json`", and point the Background link to this file.
+
+Commit: `docs(agents): switch to tailwind-native token model`
+
+---
+
+## Phase D — Pilot: revert and redo Button
+
+1. Delete every `--button-*` token from `theme.css` (light and dark) and `tokens.ts` (if it still exists).
+2. Rewrite `button.styles.ts` with Tailwind utilities copied from `specs/vue/button.json`, every line annotated:
+   - sizes: `h-5 px-2 text-2xs`, `h-7 px-3 text-xs`, `h-9 px-4 text-sm`, `h-11 px-5.5 text-base`, plus the A3 line-height rule;
+   - radius: `rounded-full` for MD3's `100px` (annotate `--button-border-radius`; the resolver must treat ≥ the element height as equivalent, otherwise register a `value` deviation proposal); fab: `rounded-shape-lg size-14`;
+   - colors: semantic utilities matching the Vue values, e.g. `bg-surface-container-low text-primary` for default, `bg-primary text-on-primary` for primary;
+   - keep `var-state-layer`, the transition and the other non-token styles from the current file, since they already match Vue.
+3. Add `button` back to `specs/parity-migrated.json`. Fill `token-unported` deviations only for features the React Button truly lacks.
+4. Update tests that asserted `--button-*` classes.
+5. `--update-baseline` (counts may only drop).
+
+Acceptance:
+
+- All verification passes.
+- `grep -- "--button-" packages/varlet-react/src` finds nothing except `// vue:` annotations.
+- Button looks identical to before in light and dark. Ask the user to confirm.
+
+Commit: `refactor(button): replace component css vars with annotated tailwind classes`
+
+**⏸ Checkpoint.** Report to the user:
+
+- the diff size;
+- resolver edge cases hit (radius, padding shorthands, line-height);
+- proposed deviations.
+
+Continue only after approval.
+
+---
+
+## Phase E — Roll out
+
+- Order: components with the most baseline entries first, then components still holding legacy tokens.
+- One component per commit: `refactor(<slug>): annotate vue parity with tailwind classes`. Per component, repeat Phase D steps 1–5, including deleting its legacy tokens.
+- Each commit also fixes that component's `text-xs/sm/lg` usages to the Vue-correct size.
+- Batch at most ~5 components per session, and run the full verification after each one.
+- Done when:
+  - the A5 legacy section is gone;
+  - `style-baseline.json` is `{}`;
+  - `parity-migrated.json` lists every slug with a Vue counterpart.
+- Then delete the baseline mechanism, so Rule 8 becomes a plain error, and remove the legacy exception from Rule 4.
 
 ## Out of scope
 
-- Rendered, computed-style or screenshot comparison against the Vue docs (deferred).
+- Rendered, computed-style or screenshot comparison against the Vue docs.
 - MD2 theme.
-- Changing public component APIs. Token mirroring must not change props.
+- Public component prop changes.

@@ -187,10 +187,10 @@ describe('Switch', () => {
     const track = control.querySelector('span[aria-hidden="true"]') as HTMLElement
     expect(track.style.backgroundColor).toBe('#112233')
     const ripple = control.querySelectorAll(':scope > span')[1] as HTMLElement
-    expect(ripple.firstElementChild).toHaveClass('var-elevation-2')
+    expect(ripple.firstElementChild).toHaveClass('shadow-elevation-2')
 
     rerender(<Switch aria-label="Sw" closeColor="#112233" buttonElevation={false} />)
-    expect(ripple.firstElementChild).not.toHaveClass('var-elevation-2')
+    expect(ripple.firstElementChild).not.toHaveClass('shadow-elevation-2')
 
     rerender(<Switch aria-label="Sw" loading loadingColor="#ff8800" />)
     const spinner = control.querySelector('svg') as SVGElement

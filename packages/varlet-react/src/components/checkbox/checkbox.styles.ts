@@ -85,7 +85,7 @@ const checkboxTv = tv({
       normal: {
         control: 'h-[18px] w-[18px] rounded-shape-xs before:h-9 before:w-9',
         ripple: 'h-9 w-9',
-        label: 'text-md',
+        label: 'text-sm',
       },
       large: {
         control: 'h-6 w-6 rounded-[5px] before:h-10 before:w-10',

@@ -24,10 +24,10 @@ const inputTv = tv({
   variants: {
     size: {
       small: {
-        input: 'text-md leading-5',
+        input: 'text-sm leading-5',
       },
       normal: {
-        input: 'text-var-lg leading-6',
+        input: 'text-base leading-6',
       },
     },
     textarea: {

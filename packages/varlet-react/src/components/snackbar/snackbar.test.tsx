@@ -202,13 +202,13 @@ describe('Snackbar', () => {
 
   it('applies elevation prop with default level 4', () => {
     const { rerender } = render(<Snackbar open content="Elevated" />)
-    expect(screen.getByRole('status')).toHaveClass('var-elevation-4')
+    expect(screen.getByRole('status')).toHaveClass('shadow-elevation-4')
 
     rerender(<Snackbar open content="Elevated" elevation={2} />)
-    expect(screen.getByRole('status')).toHaveClass('var-elevation-2')
+    expect(screen.getByRole('status')).toHaveClass('shadow-elevation-2')
 
     rerender(<Snackbar open content="Elevated" elevation={false} />)
-    expect(screen.getByRole('status')).not.toHaveClass('var-elevation-2')
+    expect(screen.getByRole('status')).not.toHaveClass('shadow-elevation-2')
   })
 
   it('passes elevation through SnackbarOptions and SnackbarHost', () => {
@@ -217,12 +217,12 @@ describe('Snackbar', () => {
     act(() => {
       snackbar.open({ content: 'No shadow', elevation: false, duration: 0 })
     })
-    expect(screen.getByRole('status')).not.toHaveClass('var-elevation-4')
+    expect(screen.getByRole('status')).not.toHaveClass('shadow-elevation-4')
 
     act(() => {
       snackbar.open({ content: 'High shadow', elevation: 8, duration: 0 })
     })
-    expect(screen.getByRole('status')).toHaveClass('var-elevation-8')
+    expect(screen.getByRole('status')).toHaveClass('shadow-elevation-8')
   })
 
   it('renders countdown progress bar only when progress is true and duration > 0', () => {
@@ -328,7 +328,7 @@ describe('Snackbar', () => {
     })
     const first = screen.getByRole('status')
     expect(first).toHaveAttribute('data-position', 'top')
-    expect(first).toHaveClass('var-elevation-6')
+    expect(first).toHaveClass('shadow-elevation-6')
 
     snackbar.resetDefaultOptions()
 
@@ -337,6 +337,6 @@ describe('Snackbar', () => {
     })
     const second = screen.getByRole('status')
     expect(second).toHaveAttribute('data-position', 'bottom')
-    expect(second).toHaveClass('var-elevation-4')
+    expect(second).toHaveClass('shadow-elevation-4')
   })
 })

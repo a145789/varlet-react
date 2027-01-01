@@ -19,7 +19,7 @@ const popupTv = tv({
   variants: {
     defaultStyle: {
       true: {
-        popup: 'bg-surface-container-high text-on-surface var-elevation-3',
+        popup: 'bg-surface-container-high text-on-surface shadow-elevation-3',
       },
       false: {},
     },

@@ -90,7 +90,7 @@ describe('MenuSelect', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     let popup = screen.getByRole('menu')
-    expect(popup).toHaveClass('rounded-shape-xs', 'var-elevation-3')
+    expect(popup).toHaveClass('rounded-shape-xs', 'shadow-elevation-3')
 
     rerender(
       <MenuSelect
@@ -102,7 +102,7 @@ describe('MenuSelect', () => {
       />,
     )
     popup = screen.getByRole('menu')
-    expect(popup).toHaveClass('rounded-shape-sm', 'var-elevation-4')
+    expect(popup).toHaveClass('rounded-shape-sm', 'shadow-elevation-4')
 
     rerender(
       <MenuSelect
@@ -112,7 +112,7 @@ describe('MenuSelect', () => {
         options={[{ label: 'A', value: 'a' }]}
       />,
     )
-    expect(screen.getByRole('menu')).not.toHaveClass('var-elevation-3')
+    expect(screen.getByRole('menu')).not.toHaveClass('shadow-elevation-3')
   })
 
   it('supports nested submenu options via children and forwards HTMLAttributes', async () => {
