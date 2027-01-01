@@ -341,5 +341,19 @@
     "kind": "token-unported",
     "key": "--radio-error-color",
     "reason": "React Radio has no errorMessage/validation error state; the semantic danger color is exposed through color='danger' instead, so Vue's error color token is not ported."
+  },
+  {
+    "id": "rate-action-padding",
+    "slug": "rate",
+    "kind": "token-unported",
+    "key": "--rate-action-padding",
+    "reason": "React Rate has no padding box around the icon: the 4px action padding that expands Vue's 24px icon to a 32px action area is reproduced by the -inset-1 (4px) hover ::before and ripple layers around the 24px item, so it is not applied as CSS padding."
+  },
+  {
+    "id": "rate-error-color",
+    "slug": "rate",
+    "kind": "token-unported",
+    "key": "--rate-error-color",
+    "reason": "React Rate has no errorMessage/validation error state, so Vue's error icon color token is not ported."
   }
 ]
