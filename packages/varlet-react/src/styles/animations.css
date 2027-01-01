@@ -249,20 +249,82 @@
     }
   }
 
-  @keyframes var-result-icon-pop {
+  /* Non-success icon motions run for 1200ms; the ring itself stays static. */
+  @keyframes var-result-icon-pulse {
     0% {
-      opacity: 0;
-      transform: scale(0.7);
+      transform: scale(1);
     }
 
-    60% {
-      opacity: 1;
-      transform: scale(1.04);
+    25% {
+      transform: scale(1.1);
+    }
+
+    50% {
+      transform: scale(1);
+    }
+
+    75% {
+      transform: scale(1.06);
     }
 
     100% {
-      opacity: 1;
       transform: scale(1);
+    }
+  }
+
+  @keyframes var-result-icon-shake {
+    0% {
+      transform: rotate(0deg);
+    }
+
+    10% {
+      transform: rotate(-9deg);
+    }
+
+    24% {
+      transform: rotate(9deg);
+    }
+
+    38% {
+      transform: rotate(-7deg);
+    }
+
+    52% {
+      transform: rotate(7deg);
+    }
+
+    66% {
+      transform: rotate(-5deg);
+    }
+
+    80% {
+      transform: rotate(5deg);
+    }
+
+    92% {
+      transform: rotate(-2deg);
+    }
+
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes var-result-icon-tilt {
+    0% {
+      transform: rotate(0deg);
+    }
+
+    30% {
+      transform: rotate(12deg);
+    }
+
+    58% {
+      transform: rotate(12deg);
+    }
+
+    100% {
+      transform: rotate(0deg);
     }
   }
 
@@ -395,9 +457,27 @@
   }
 }
 
-@utility var-result-icon-pop {
+@utility var-result-icon-pulse {
   transform-origin: center;
-  animation: var-result-icon-pop 420ms var(--ease-standard) 180ms both;
+  animation: var-result-icon-pulse 1200ms ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+  }
+}
+
+@utility var-result-icon-shake {
+  transform-origin: center;
+  animation: var-result-icon-shake 1200ms ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+  }
+}
+
+@utility var-result-icon-tilt {
+  transform-origin: center;
+  animation: var-result-icon-tilt 1200ms ease-in-out;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none !important;

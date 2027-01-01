@@ -85,14 +85,13 @@ export function getResultStyles(): ResultSlots {
 
 export interface ResultColorMap {
   frame: string
-  tint: string
+  tint?: string
   fg: string
 }
 
 export const RESULT_COLOR_MAP: Record<ResultType, ResultColorMap> = {
   info: {
-    frame: 'border-info', // vue: --result-info-color@border-color
-    tint: 'border-result-info-border', // vue: --result-info-border-color@border-color
+    frame: 'border-result-info-border', // vue: --result-info-border-color@border-color
     fg: 'fill-info', // vue: --result-info-color@fill
   },
   success: {
@@ -101,23 +100,19 @@ export const RESULT_COLOR_MAP: Record<ResultType, ResultColorMap> = {
     fg: 'bg-success', // vue: --result-success-color@background-color
   },
   warning: {
-    frame: 'border-warning', // vue: --result-warning-color@border-color
-    tint: 'border-result-warning-border', // vue: --result-warning-border-color@border-color
+    frame: 'border-result-warning-border', // vue: --result-warning-border-color@border-color
     fg: 'fill-warning', // vue: --result-warning-color@fill
   },
   error: {
-    frame: 'border-danger', // vue: --result-error-color@border-color
-    tint: 'border-danger/30', // vue: --result-error-border-color@border-color
+    frame: 'border-danger/30', // vue: --result-error-border-color@border-color
     fg: 'fill-danger', // vue: --result-error-color@fill
   },
   question: {
-    frame: 'border-result-question', // vue: --result-question-color@border-color
-    tint: 'border-result-question-border', // vue: --result-question-border-color@border-color
+    frame: 'border-result-question-border', // vue: --result-question-border-color@border-color
     fg: 'fill-result-question', // vue: --result-question-color@fill
   },
   empty: {
-    frame: 'border-result-empty', // vue: --result-empty-color@border-color
-    tint: 'border-result-empty-border', // vue: --result-empty-border-color@border-color
+    frame: 'border-result-empty-border', // vue: --result-empty-border-color@border-color
     fg: 'fill-result-empty', // vue: --result-empty-color@fill
   },
 }

@@ -25,6 +25,20 @@ const ICON_VIEW_BOX: Record<Exclude<ResultType, 'success'>, string> = {
   empty: '-4 -4 32 32',
 }
 
+const ICON_ANIMATION_CLASS: Record<Exclude<ResultType, 'success'>, string> = {
+  info: 'var-result-icon-pulse',
+  warning: 'var-result-icon-shake',
+  error: 'var-result-icon-pulse',
+  question: 'var-result-icon-tilt',
+  empty: 'var-result-icon-pulse',
+}
+
+const ICON_ANIMATION_CLASSES = [
+  'var-result-icon-pulse',
+  'var-result-icon-shake',
+  'var-result-icon-tilt',
+]
+
 function part(frame: HTMLElement, name: string): HTMLElement {
   const element = frame.querySelector<HTMLElement>(`[data-result-part="${name}"]`)
   if (!element) {
@@ -39,6 +53,26 @@ function parts(frame: HTMLElement): string[] {
 
 function utilityBlock(css: string, name: string): string {
   const start = css.indexOf(`@utility ${name} {`)
+  if (start === -1) {
+    return ''
+  }
+  let depth = 0
+  for (let index = css.indexOf('{', start); index < css.length; index += 1) {
+    if (css[index] === '{') {
+      depth += 1
+    }
+    if (css[index] === '}') {
+      depth -= 1
+      if (depth === 0) {
+        return css.slice(start, index + 1)
+      }
+    }
+  }
+  return ''
+}
+
+function keyframeBlock(css: string, name: string): string {
+  const start = css.indexOf(`@keyframes ${name} {`)
   if (start === -1) {
     return ''
   }
@@ -98,7 +132,9 @@ describe('Result', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(container.querySelector('[data-result-part]')).not.toBeInTheDocument()
     expect(container.querySelector('.var-result-sweep')).not.toBeInTheDocument()
-    expect(container.querySelector('.var-result-icon-pop')).not.toBeInTheDocument()
+    expect(container.querySelector('.var-result-icon-pulse')).not.toBeInTheDocument()
+    expect(container.querySelector('.var-result-icon-shake')).not.toBeInTheDocument()
+    expect(container.querySelector('.var-result-icon-tilt')).not.toBeInTheDocument()
     expect(screen.getByTestId('custom-image').parentElement).not.toHaveAttribute('style')
   })
 
@@ -154,7 +190,7 @@ describe('Result', () => {
     expect(part(frame, 'line-tip')).toHaveStyle({ animationDuration: '0ms' })
     expect(part(frame, 'line-long')).toHaveStyle({ animationDuration: '0ms' })
     expect(part(frame, 'cover-right')).toHaveStyle({ animationDuration: '0ms' })
-    expect(frame.querySelector('.var-result-icon-pop')).toBeNull()
+    expect(frame.querySelector('.var-result-icon-pulse')).toBeNull()
 
     rerender(<Result type="success" animation />)
     frame = screen.getByRole('img', { name: 'success' })
@@ -163,27 +199,30 @@ describe('Result', () => {
     expect(part(frame, 'cover-right')).toHaveStyle({ animationDuration: '4250ms' })
   })
 
-  it.each(ICON_TYPES)('reuses the ring sweep and adds an icon entrance for "%s"', (type) => {
+  it.each(ICON_TYPES)('keeps the "%s" ring static and animates only its icon', (type) => {
     render(<Result type={type} animation />)
     const frame = screen.getByRole('img', { name: type })
 
-    expect(parts(frame)).toEqual(['cover-left', 'circle', 'line-fix', 'icon', 'cover-right'])
+    expect(parts(frame)).toEqual(['icon'])
+    expect(frame).toHaveClass(RESULT_COLOR_MAP[type].frame)
+    expect(frame.querySelector('[data-result-part="circle"]')).toBeNull()
+    expect(frame.querySelector('[data-result-part="cover-left"]')).toBeNull()
+    expect(frame.querySelector('[data-result-part="cover-right"]')).toBeNull()
+    expect(frame.querySelector('[data-result-part="line-fix"]')).toBeNull()
+    expect(frame.querySelector('[data-result-part="line-tip"]')).toBeNull()
+    expect(frame.querySelector('[data-result-part="line-long"]')).toBeNull()
 
     const icon = part(frame, 'icon')
     expect(icon.tagName.toLowerCase()).toBe('svg')
     expect(icon).toHaveAttribute('viewBox', ICON_VIEW_BOX[type])
     expect(icon).toHaveAttribute('aria-hidden', 'true')
-    expect(icon).toHaveClass('var-result-icon-pop')
+    expect(icon).toHaveClass(ICON_ANIMATION_CLASS[type])
+    for (const animationClass of ICON_ANIMATION_CLASSES) {
+      if (animationClass !== ICON_ANIMATION_CLASS[type]) {
+        expect(icon).not.toHaveClass(animationClass)
+      }
+    }
     expect(icon.querySelector('path')).toHaveClass(RESULT_COLOR_MAP[type].fg)
-    expect(frame).toHaveClass(RESULT_COLOR_MAP[type].frame)
-    expect(part(frame, 'circle')).toHaveClass(RESULT_COLOR_MAP[type].tint)
-
-    const sweep = part(frame, 'cover-right')
-    expect(sweep).toHaveClass('var-result-sweep')
-    expect(sweep).toHaveStyle({ animationDuration: '4250ms' })
-    expect(frame.querySelector('[data-result-part="line-tip"]')).toBeNull()
-    expect(frame.querySelector('[data-result-part="line-long"]')).toBeNull()
-    expect(part(frame, 'line-fix')).toHaveClass('bg-result-background')
   })
 
   it.each(ALL_TYPES)(
@@ -191,22 +230,63 @@ describe('Result', () => {
     (type) => {
       render(<Result type={type} animation={false} />)
       const frame = screen.getByRole('img', { name: type })
-      const sweep = part(frame, 'cover-right')
-
-      expect(sweep).toHaveClass('var-result-sweep')
-      expect(sweep).toHaveStyle({ animationDuration: '0ms' })
-      expect(part(frame, 'circle')).toBeInTheDocument()
 
       if (type === 'success') {
+        const sweep = part(frame, 'cover-right')
+        expect(sweep).toHaveClass('var-result-sweep')
+        expect(sweep).toHaveStyle({ animationDuration: '0ms' })
+        expect(part(frame, 'circle')).toBeInTheDocument()
         expect(part(frame, 'line-tip')).toHaveStyle({ animationDuration: '0ms' })
         expect(part(frame, 'line-long')).toHaveStyle({ animationDuration: '0ms' })
-        expect(frame.querySelector('.var-result-icon-pop')).toBeNull()
+        expect(frame.querySelector('.var-result-icon-pulse')).toBeNull()
       } else {
-        expect(part(frame, 'icon')).toBeInTheDocument()
-        expect(part(frame, 'icon')).not.toHaveClass('var-result-icon-pop')
+        expect(parts(frame)).toEqual(['icon'])
+        const icon = part(frame, 'icon')
+        for (const animationClass of ICON_ANIMATION_CLASSES) {
+          expect(icon).not.toHaveClass(animationClass)
+        }
       }
     },
   )
+
+  it('animates by default and turns every built-in animation off with animation={false}', () => {
+    const { rerender } = render(<Result type="warning" />)
+    let frame = screen.getByRole('img', { name: 'warning' })
+    expect(part(frame, 'icon')).toHaveClass('var-result-icon-shake')
+
+    rerender(<Result type="warning" animation={false} />)
+    frame = screen.getByRole('img', { name: 'warning' })
+    expect(part(frame, 'icon')).not.toHaveClass('var-result-icon-shake')
+
+    rerender(<Result type="success" />)
+    frame = screen.getByRole('img', { name: 'success' })
+    expect(part(frame, 'line-tip')).toHaveStyle({ animationDuration: '760ms' })
+    expect(part(frame, 'line-long')).toHaveStyle({ animationDuration: '770ms' })
+    expect(part(frame, 'cover-right')).toHaveStyle({ animationDuration: '4250ms' })
+
+    rerender(<Result type="success" animation={false} />)
+    frame = screen.getByRole('img', { name: 'success' })
+    expect(part(frame, 'line-tip')).toHaveStyle({ animationDuration: '0ms' })
+    expect(part(frame, 'line-long')).toHaveStyle({ animationDuration: '0ms' })
+    expect(part(frame, 'cover-right')).toHaveStyle({ animationDuration: '0ms' })
+  })
+
+  it('remounts the illustration when type changes so the new status motion replays', () => {
+    const { rerender } = render(<Result type="info" animation />)
+    const firstIcon = part(screen.getByRole('img', { name: 'info' }), 'icon')
+    expect(firstIcon).toHaveClass('var-result-icon-pulse')
+
+    rerender(<Result type="empty" animation />)
+    const secondIcon = part(screen.getByRole('img', { name: 'empty' }), 'icon')
+    expect(secondIcon).not.toBe(firstIcon)
+    expect(firstIcon.isConnected).toBe(false)
+    expect(secondIcon).toHaveClass('var-result-icon-pulse')
+
+    rerender(<Result type="question" animation />)
+    const thirdIcon = part(screen.getByRole('img', { name: 'question' }), 'icon')
+    expect(thirdIcon).not.toBe(secondIcon)
+    expect(thirdIcon).toHaveClass('var-result-icon-tilt')
+  })
 
   it('scales frame geometry with imageSize like Vue (90% content box plus 5% border)', () => {
     const { rerender } = render(<Result type="success" imageSize={112} animation />)
@@ -230,15 +310,18 @@ describe('Result', () => {
     expect(infoFrame.parentElement?.style.height).toBe('5rem')
   })
 
-  it('serializes the Vue border width for the frame and the tint circle', () => {
+  it('serializes the Vue border width for the frame and the success tint circle', () => {
     const successMarkup = renderToStaticMarkup(<Result type="success" imageSize={112} animation />)
     expect(successMarkup).toContain('border-width:calc(112px * 0.05)')
     expect(successMarkup).toContain('width:calc(112px * 0.9)')
     expect(successMarkup).toContain('height:calc(112px * 0.9)')
+    expect(successMarkup).toContain('data-result-part="circle"')
 
     const warningMarkup = renderToStaticMarkup(<Result type="warning" imageSize={112} />)
     expect(warningMarkup).toContain('border-width:calc(112px * 0.05)')
     expect(warningMarkup).toContain('border-result-warning-border')
+    expect(warningMarkup).not.toContain('data-result-part="circle"')
+    expect(warningMarkup).not.toContain('data-result-part="cover-right"')
   })
 
   it('forwards HTML attributes and event handlers to the root element', () => {
@@ -262,16 +345,19 @@ describe('Result', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it('maps every result type to frame, tint and glyph theme color classes', () => {
+  it('maps every result type to frame and glyph theme color classes', () => {
     ALL_TYPES.forEach((type) => {
       const palette = RESULT_COLOR_MAP[type]
       expect(palette.frame).toMatch(/^border-/)
-      expect(palette.tint).toMatch(/^border-/)
       expect(palette.fg).toMatch(/^(?:fill|bg)-/)
+      if (type === 'success') {
+        expect(palette.tint).toMatch(/^border-/)
+      } else {
+        expect(palette.tint).toBeUndefined()
+      }
     })
     expect(RESULT_COLOR_MAP.info).toEqual({
-      frame: 'border-info',
-      tint: 'border-result-info-border',
+      frame: 'border-result-info-border',
       fg: 'fill-info',
     })
     expect(RESULT_COLOR_MAP.success).toEqual({
@@ -280,23 +366,19 @@ describe('Result', () => {
       fg: 'bg-success',
     })
     expect(RESULT_COLOR_MAP.warning).toEqual({
-      frame: 'border-warning',
-      tint: 'border-result-warning-border',
+      frame: 'border-result-warning-border',
       fg: 'fill-warning',
     })
     expect(RESULT_COLOR_MAP.error).toEqual({
-      frame: 'border-danger',
-      tint: 'border-danger/30',
+      frame: 'border-danger/30',
       fg: 'fill-danger',
     })
     expect(RESULT_COLOR_MAP.question).toEqual({
-      frame: 'border-result-question',
-      tint: 'border-result-question-border',
+      frame: 'border-result-question-border',
       fg: 'fill-result-question',
     })
     expect(RESULT_COLOR_MAP.empty).toEqual({
-      frame: 'border-result-empty',
-      tint: 'border-result-empty-border',
+      frame: 'border-result-empty-border',
       fg: 'fill-result-empty',
     })
 
@@ -312,11 +394,12 @@ describe('Result', () => {
     const palette = RESULT_COLOR_MAP[type]
 
     expect(frame).toHaveClass(palette.frame)
-    expect(part(frame, 'circle')).toHaveClass(palette.tint)
     if (type === 'success') {
+      expect(part(frame, 'circle')).toHaveClass(palette.tint as string)
       expect(part(frame, 'line-tip')).toHaveClass('bg-success')
       expect(part(frame, 'line-long')).toHaveClass('bg-success')
     } else {
+      expect(frame.querySelector('[data-result-part="circle"]')).toBeNull()
       expect(frame.querySelector('path')).toHaveClass(palette.fg)
     }
 
@@ -331,10 +414,13 @@ describe('Result', () => {
       '@keyframes var-result-success-tip',
       '@keyframes var-result-success-long',
       '@keyframes var-result-rotate-circle',
-      '@keyframes var-result-icon-pop',
+      '@keyframes var-result-icon-pulse',
+      '@keyframes var-result-icon-shake',
+      '@keyframes var-result-icon-tilt',
     ]) {
       expect(css).toContain(keyframe)
     }
+    expect(css).not.toContain('var-result-icon-pop')
     expect(css).not.toContain('var-result-circle-pop')
     expect(css).not.toContain('var-result-check-draw')
 
@@ -359,9 +445,35 @@ describe('Result', () => {
     expect(long).toContain('right: 9%')
     expect(long).toContain('width: 58.75%')
 
-    const icon = utilityBlock(css, 'var-result-icon-pop')
-    expect(icon).toContain('animation: var-result-icon-pop 420ms var(--ease-standard) 180ms both')
-    expect(icon).toContain('@media (prefers-reduced-motion: reduce)')
-    expect(icon).toContain('animation: none !important')
+    const pulse = utilityBlock(css, 'var-result-icon-pulse')
+    expect(pulse).toContain('transform-origin: center')
+    expect(pulse).toContain('animation: var-result-icon-pulse 1200ms ease-in-out')
+    expect(pulse).toContain('@media (prefers-reduced-motion: reduce)')
+    expect(pulse).toContain('animation: none !important')
+
+    const shake = utilityBlock(css, 'var-result-icon-shake')
+    expect(shake).toContain('transform-origin: center')
+    expect(shake).toContain('animation: var-result-icon-shake 1200ms ease-in-out')
+    expect(shake).toContain('@media (prefers-reduced-motion: reduce)')
+    expect(shake).toContain('animation: none !important')
+
+    const tilt = utilityBlock(css, 'var-result-icon-tilt')
+    expect(tilt).toContain('transform-origin: center')
+    expect(tilt).toContain('animation: var-result-icon-tilt 1200ms ease-in-out')
+    expect(tilt).toContain('@media (prefers-reduced-motion: reduce)')
+    expect(tilt).toContain('animation: none !important')
+
+    const pulseFrames = keyframeBlock(css, 'var-result-icon-pulse')
+    expect(pulseFrames).toContain('scale(1.1)')
+    expect(pulseFrames).toContain('scale(1.06)')
+
+    const shakeFrames = keyframeBlock(css, 'var-result-icon-shake')
+    expect(shakeFrames).toContain('rotate(-9deg)')
+    expect(shakeFrames).toContain('rotate(9deg)')
+    expect(shakeFrames).toContain('rotate(-5deg)')
+
+    const tiltFrames = keyframeBlock(css, 'var-result-icon-tilt')
+    expect(tiltFrames).toContain('rotate(12deg)')
+    expect(tiltFrames).not.toContain('-12deg')
   })
 })

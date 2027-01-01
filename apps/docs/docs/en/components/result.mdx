@@ -1,6 +1,6 @@
 # Result
 
-Status and empty-state feedback view featuring built-in MD3 illustrations for all 6 types (`success`, `warning`, `info`, `error`, `question`, `empty`), adapting automatically to light and dark themes. The `success` ring sweep and checkmark draw follow the Vue Varlet timelines (760ms / 770ms / 4250ms); every other status reuses the same ring sweep with an icon entrance animation.
+Status and empty-state feedback view featuring built-in MD3 illustrations for all 6 types (`success`, `warning`, `info`, `error`, `question`, `empty`), adapting automatically to light and dark themes. The `success` ring sweep and checkmark draw follow the Vue Varlet timelines (760ms / 770ms / 4250ms); every other status keeps a static ring and runs a one-shot 1200ms icon motion: `warning` shakes left and right, `info`/`error`/`empty` pulse in and out, and `question` tilts right and returns.
 
 ## Basic Usage & All Types
 
@@ -11,7 +11,7 @@ Render results inline or inside a `<Popup>` across all 6 status types:
 
 ## Custom Image & Animation
 
-Replace the default illustration with `image`, adjust the built-in illustration size via `imageSize`, and control the ring sweep, checkmark draw and icon entrance animation with `animation`. Disabling it renders the final static illustration immediately, and `prefers-reduced-motion` also turns the animations off:
+Replace the default illustration with `image`, adjust the built-in illustration size via `imageSize`, and control the `success` ring sweep, checkmark draw and the icon motion of the other statuses with `animation`. Disabling it renders the final static illustration immediately, and `prefers-reduced-motion` also turns the animations off:
 
 ```tsx file="../../../demos/result/custom.tsx"
 ```
@@ -28,7 +28,7 @@ Replace the default illustration with `image`, adjust the built-in illustration 
 | `image` | Custom illustration or image slot | `ReactNode` | - |
 | `imageSize` | Built-in illustration size (numbers default to `px`) | `number \| string` | `80` |
 | `footer` | Action buttons slot | `ReactNode` | - |
-| `animation` | Enables the ring sweep, checkmark draw (`success`) and icon entrance (other statuses) animations | `boolean` | `true` |
+| `animation` | Enables the built-in illustration animations: ring sweep and checkmark draw for `success`, and a one-shot 1200ms icon motion for other statuses (`warning` shake, `info`/`error`/`empty` pulse, `question` tilt right and return) | `boolean` | `true` |
 | `children` | Extra content rendered between description and footer | `ReactNode` | - |
 | `className` | Custom class name | `string` | - |
 | `style` | Inline styles | `CSSProperties` | - |
@@ -38,3 +38,4 @@ Replace the default illustration with `image`, adjust the built-in illustration 
 ## Differences from Vue Varlet
 
 - **Built-in illustrations**: all 6 types (`success`, `warning`, `info`, `error`, `question`, `empty`) use theme-token styled MD3 artwork with light/dark adaptation; `image` and `footer` accept `ReactNode` props instead of Vue named slots.
+- **Non-`success` icon motion**: Vue only animates `success` and keeps the other statuses static; this port adds a disableable one-shot icon motion to the other statuses. With `animation={false}` or reduced motion they match Vue's static final frame.

@@ -1,6 +1,6 @@
 # Result 结果
 
-用于展示操作反馈或空状态的结果页组件，内置全部 6 种状态的 MD3 插画（`success`、`warning`、`info`、`error`、`question`、`empty`），自适应浅色与深色模式。`success` 的圆环扫光与勾号描画对齐 Vue Varlet 原版时序（760ms / 770ms / 4250ms），其余状态复用同款圆环扫光并带有图标入场动画。
+用于展示操作反馈或空状态的结果页组件，内置全部 6 种状态的 MD3 插画（`success`、`warning`、`info`、`error`、`question`、`empty`），自适应浅色与深色模式。`success` 的圆环扫光与勾号描画对齐 Vue Varlet 原版时序（760ms / 770ms / 4250ms）；其余状态圆环保持静止，仅图标做一次 1200ms 状态动效：`warning` 左右摇晃，`info`、`error`、`empty` 放大缩小，`question` 向右倾斜后回正。
 
 ## 基础用法与全部类型
 
@@ -11,7 +11,7 @@
 
 ## 自定义插画与动画
 
-通过 `image` 替换默认插画，使用 `imageSize` 调整内置插画尺寸，并通过 `animation` 控制圆环扫光、勾号绘制与图标入场动画；关闭时立即呈现最终静态插画，系统开启“减少动态效果”时也会自动禁用动画：
+通过 `image` 替换默认插画，使用 `imageSize` 调整内置插画尺寸，并通过 `animation` 控制 `success` 的圆环扫光与勾号绘制，以及其余状态的图标动效；关闭时立即呈现最终静态插画，系统开启“减少动态效果”时也会自动禁用动画：
 
 ```tsx file="../../../demos/result/custom.tsx"
 ```
@@ -28,7 +28,7 @@
 | `image` | 自定义插画或图片插槽 | `ReactNode` | - |
 | `imageSize` | 内置插画尺寸（数字默认为 `px`） | `number \| string` | `80` |
 | `footer` | 底部操作按钮插槽 | `ReactNode` | - |
-| `animation` | 是否开启内置插画的圆环扫光、勾号绘制（`success`）与图标入场（其它状态）动画 | `boolean` | `true` |
+| `animation` | 是否开启内置插画动画：`success` 为圆环扫光与勾号绘制，其余状态为图标一次性动效（1200ms：`warning` 摇晃、`info`/`error`/`empty` 缩放、`question` 右倾回正） | `boolean` | `true` |
 | `children` | 描述与底部之间的额外内容 | `ReactNode` | - |
 | `className` | 自定义类名 | `string` | - |
 | `style` | 内联样式 | `CSSProperties` | - |
@@ -38,4 +38,5 @@
 ## 与 Vue Varlet 的差异
 
 - **已改名/重构项**：`image` 与 `footer` 使用 ReactNode prop 替代 Vue 命名插槽。
+- **非 `success` 图标动效**：Vue 原版仅 `success` 有动画，其余类型为静态插画；本实现为其余类型增加了可关闭的一次性图标动效，关闭 `animation` 或开启“减少动态效果”后与 Vue 的静态终帧一致。
 - **不迁移的 Vue 专用 API**：无 `// internal` 内部属性。

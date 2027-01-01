@@ -34,8 +34,9 @@ export interface ResultProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
    */
   footer?: ReactNode
   /**
-   * Enables the built-in illustration reveal animation: ring sweep and checkmark draw for
-   * `success`, ring sweep and icon entrance for every other status. Disabled renders the final
+   * Enables the built-in illustration animation: ring sweep and checkmark draw for `success`;
+   * every other status keeps a static ring and runs one 1200ms icon motion (`warning` shakes,
+   * `info`/`error`/`empty` pulse, `question` tilts right and returns). Disabled renders the final
    * static illustration immediately.
    * @default true
    */
@@ -81,6 +82,14 @@ const RESULT_ICONS: Record<Exclude<ResultType, 'success'>, { viewBox: string; d:
   },
 }
 
+const RESULT_ICON_ANIMATIONS: Record<Exclude<ResultType, 'success'>, string> = {
+  info: 'var-result-icon-pulse',
+  warning: 'var-result-icon-shake',
+  error: 'var-result-icon-pulse',
+  question: 'var-result-icon-tilt',
+  empty: 'var-result-icon-pulse',
+}
+
 interface ResultIllustrationProps {
   type: ResultType
   animation: boolean
@@ -91,13 +100,15 @@ interface ResultIllustrationProps {
 /**
  * Built-in status illustration mirroring Vue Varlet's `Result.vue` structure: a content-box
  * bordered frame (`circleSize = size * 0.9`, `borderSize = size * 0.05`) wrapping the success
- * checkmark layers or the status icon.
+ * checkmark layers or the status icon. Only `success` gets the bordered sweep layers; the other
+ * statuses render Vue's static tinted ring with a one-shot icon motion.
  */
 function ResultIllustration({ type, animation, size, styles }: ResultIllustrationProps): ReactNode {
   const palette = RESULT_COLOR_MAP[type]
   const circleSize = `calc(${size} * 0.9)`
   const borderSize = `calc(${size} * 0.05)`
   const icon = type === 'success' ? null : RESULT_ICONS[type]
+  const iconAnimation = type !== 'success' && animation ? RESULT_ICON_ANIMATIONS[type] : undefined
 
   return (
     <div
@@ -106,9 +117,9 @@ function ResultIllustration({ type, animation, size, styles }: ResultIllustratio
       className={cn(styles.frame, palette.frame)}
       style={{ width: circleSize, height: circleSize, borderWidth: borderSize }}
     >
-      <span data-result-part="cover-left" className={styles.coverLeft} />
-      {type === 'success' && (
+      {type === 'success' ? (
         <>
+          <span data-result-part="cover-left" className={styles.coverLeft} />
           <span
             data-result-part="line-tip"
             className={cn(styles.line, styles.lineTip, palette.fg, 'var-result-success-tip')}
@@ -125,37 +136,36 @@ function ResultIllustration({ type, animation, size, styles }: ResultIllustratio
               borderRadius: `calc(${borderSize} * 0.625)`,
             }}
           />
+          <span
+            data-result-part="circle"
+            className={cn(styles.tintCircle, palette.tint)}
+            style={{
+              left: `calc(${borderSize} * -1)`,
+              top: `calc(${borderSize} * -1)`,
+              borderWidth: borderSize,
+            }}
+          />
+          {/* Vue's success-line-fix is a background-colored bar over the check elbow. It also
+              seals the cover-left/cover-right seam gaps, keeping the solid base frame hidden
+              at rest. */}
+          <span data-result-part="line-fix" className={styles.lineFix} />
+          <span
+            data-result-part="cover-right"
+            className={cn(styles.coverRight, 'var-result-sweep')}
+            style={{ animationDuration: animation ? '4250ms' : '0ms' }}
+          />
         </>
-      )}
-      <span
-        data-result-part="circle"
-        className={cn(styles.tintCircle, palette.tint)}
-        style={{
-          left: `calc(${borderSize} * -1)`,
-          top: `calc(${borderSize} * -1)`,
-          borderWidth: borderSize,
-        }}
-      />
-      {/* Vue's success-line-fix is a background-colored bar over the check elbow. It also
-          seals the two cover-left/cover-right seam gaps, keeping the solid base frame
-          hidden at rest for every status that reuses the sweep. */}
-      <span data-result-part="line-fix" className={styles.lineFix} />
-      {icon && (
+      ) : icon ? (
         <svg
           data-result-part="icon"
           viewBox={icon.viewBox}
           aria-hidden="true"
           focusable="false"
-          className={cn(styles.icon, animation && 'var-result-icon-pop')}
+          className={cn(styles.icon, iconAnimation)}
         >
           <path className={palette.fg} d={icon.d} />
         </svg>
-      )}
-      <span
-        data-result-part="cover-right"
-        className={cn(styles.coverRight, 'var-result-sweep')}
-        style={{ animationDuration: animation ? '4250ms' : '0ms' }}
-      />
+      ) : null}
     </div>
   )
 }
@@ -194,6 +204,7 @@ export function Result({
       >
         {image ?? (
           <ResultIllustration
+            key={type}
             type={type}
             animation={animation}
             size={resolvedSize}
