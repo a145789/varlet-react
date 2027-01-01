@@ -90,7 +90,7 @@ jobs:
           npm_config_registry: https://registry.npmjs.org
         run: |
           if [[ -n "${NPM_TOKEN}" ]]; then
-            vp pm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}" --location=user
+            vp pm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}" --location=global
           fi
           vp pm publish \
             --filter @clencat/varlet-react \
