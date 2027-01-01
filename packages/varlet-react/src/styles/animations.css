@@ -488,13 +488,11 @@
   left: 0;
   border-radius: 50%;
   pointer-events: none;
+  transform-origin: center;
   will-change: transform, opacity;
   z-index: 100;
   background-color: var(--var-ripple-color, currentColor);
   opacity: 0;
-  transition:
-    transform 220ms var(--ease-ripple, cubic-bezier(0.68, 0.01, 0.62, 0.6)),
-    opacity 150ms linear;
 }
 
 @utility var-icon-shrinking {

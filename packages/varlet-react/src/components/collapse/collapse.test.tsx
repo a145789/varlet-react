@@ -309,4 +309,32 @@ describe('Collapse', () => {
     const arrowSpan = screen.getByTestId('c-trigger').querySelector('span[aria-hidden="true"]')
     expect(arrowSpan).toHaveClass('group-data-[panel-open]/trigger:-rotate-180')
   })
+
+  it('keeps the trigger ripple running when toggling rerenders with a new ref', () => {
+    function Controlled(): ReactNode {
+      const [value, setValue] = useState<CollapseValue[]>([])
+      const marker = value.length
+      return (
+        <Collapse.Root value={value} onValueChange={setValue}>
+          <Collapse.Item value="a">
+            <Collapse.Trigger ref={() => void marker}>Ripple</Collapse.Trigger>
+            <Collapse.Panel>Body</Collapse.Panel>
+          </Collapse.Item>
+        </Collapse.Root>
+      )
+    }
+
+    render(<Controlled />)
+    const trigger = screen.getByRole('button', { name: 'Ripple' })
+
+    fireEvent.pointerDown(trigger, { button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 })
+    const wave = trigger.querySelector('.var-ripple-wave')
+    expect(wave).toBeInTheDocument()
+
+    fireEvent.pointerUp(window)
+    fireEvent.click(trigger)
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(trigger.querySelector('.var-ripple-wave')).toBe(wave)
+  })
 })
