@@ -17,6 +17,19 @@ function swipeElement(element: HTMLElement, startX: number, endX: number, y = 10
   fireEvent.pointerUp(element, { pointerId: 1, button: 0, clientX: endX, clientY: y })
 }
 
+function renderBasicTabs(): void {
+  render(
+    <Tabs.Root defaultValue={0}>
+      <Tabs.List>
+        <Tabs.Tab value={0}>Option 1</Tabs.Tab>
+        <Tabs.Tab value={1}>Option 2</Tabs.Tab>
+        <Tabs.Tab value={2}>Option 3</Tabs.Tab>
+        <Tabs.Indicator />
+      </Tabs.List>
+    </Tabs.Root>,
+  )
+}
+
 describe('Tabs', () => {
   it('switches panels in uncontrolled mode and exposes active tab attributes', () => {
     const onValueChange = vi.fn()
@@ -68,32 +81,237 @@ describe('Tabs', () => {
     expect(screen.getByText('Panel Two')).toBeInTheDocument()
   })
 
-  it('applies MD3 variant, color, and vertical orientation styling via context', () => {
-    render(
-      <Tabs.Root defaultValue="a" orientation="vertical" variant="secondary" color="success">
+  it('matches the Vue default horizontal strip and fills the available width', () => {
+    renderBasicTabs()
+
+    const root = document.querySelector('[data-tabs-root]') as HTMLElement
+    const list = screen.getByRole('tablist')
+    const tab = screen.getByRole('tab', { name: 'Option 1' })
+    const indicator = list.querySelector('[data-indicator-variant="full"]') as HTMLElement
+
+    expect(root).toHaveClass('flex', 'flex-col')
+    expect(root).toHaveAttribute('data-item-direction', 'horizontal')
+    expect(list).toHaveClass(
+      'relative',
+      'flex',
+      'flex-row',
+      'h-11',
+      'items-stretch',
+      'px-3',
+      'bg-body',
+      'rounded-[2px]',
+      'overflow-x-auto',
+    )
+    expect(list).not.toHaveClass('border-b')
+    expect(tab).toHaveClass(
+      'grow',
+      'shrink-0',
+      'basis-auto',
+      'flex-row',
+      'px-3',
+      'text-sm',
+      'leading-[normal]',
+      'font-normal',
+      'text-on-surface-variant',
+      'data-[active]:text-primary',
+      'data-[disabled]:text-text-disabled',
+    )
+    expect(tab).not.toHaveClass('flex-col')
+    expect(tab).not.toHaveClass('h-[66px]')
+    expect(indicator).toHaveClass('bottom-0', 'left-0', 'h-0.5', 'bg-primary')
+    expect(indicator).toHaveClass(
+      'w-[var(--active-tab-width)]',
+      'translate-x-[var(--active-tab-left)]',
+      '[[hidden]]:hidden',
+    )
+    expect(indicator.firstElementChild).toHaveClass('h-full', 'w-full', 'bg-inherit')
+  })
+
+  it('supports vertical layout and vertical item direction independently', () => {
+    const { rerender } = render(
+      <Tabs.Root defaultValue={0} orientation="vertical">
         <Tabs.List>
-          <Tabs.Tab value="a" icon={<svg data-testid="icon-a" />}>
-            Alpha
-          </Tabs.Tab>
-          <Tabs.Tab value="b" disabled>
-            Beta
-          </Tabs.Tab>
+          <Tabs.Tab value={0}>Option 1</Tabs.Tab>
+          <Tabs.Tab value={1}>Option 2</Tabs.Tab>
           <Tabs.Indicator />
         </Tabs.List>
-        <Tabs.Panel value="a">Alpha panel</Tabs.Panel>
       </Tabs.Root>,
     )
 
-    const alphaTab = screen.getByRole('tab', { name: 'Alpha' })
-    const betaTab = screen.getByRole('tab', { name: 'Beta' })
+    let list = screen.getByRole('tablist')
+    expect(list).toHaveClass('flex-col', 'overflow-y-auto')
+    expect(list).toHaveClass('h-11')
+    expect(screen.getByRole('tab', { name: 'Option 1' })).toHaveClass('flex-row')
+    let indicator = list.querySelector('[data-indicator-variant="full"]') as HTMLElement
+    expect(indicator).toHaveClass(
+      'top-0',
+      'left-0',
+      'w-0.5',
+      'h-[var(--active-tab-height)]',
+      'translate-y-[var(--active-tab-top)]',
+    )
 
-    expect(alphaTab).toHaveClass('flex-row', 'data-[active]:text-on-surface')
-    expect(screen.getByTestId('icon-a')).toBeInTheDocument()
-    expect(betaTab).toHaveAttribute('aria-disabled', 'true')
-    expect(betaTab).toHaveAttribute('data-disabled', '')
-    fireEvent.click(betaTab)
-    expect(alphaTab).toHaveAttribute('aria-selected', 'true')
-    expect(alphaTab.closest('[role="tablist"]')).toHaveClass('flex-col', 'border-r')
+    rerender(
+      <Tabs.Root defaultValue={0} orientation="vertical" itemDirection="vertical">
+        <Tabs.List>
+          <Tabs.Tab value={0}>Option 1</Tabs.Tab>
+          <Tabs.Tab value={1}>Option 2</Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    list = screen.getByRole('tablist')
+    expect(list).toHaveClass('h-[66px]')
+    expect(screen.getByRole('tab', { name: 'Option 1' })).toHaveClass('flex-col')
+    expect(document.querySelector('[data-tabs-root]')).toHaveAttribute(
+      'data-item-direction',
+      'vertical',
+    )
+  })
+
+  it('supports custom color props including active, inactive, disabled and indicator colors', () => {
+    render(
+      <Tabs.Root
+        defaultValue={0}
+        color="rgb(1, 2, 3)"
+        activeColor="rgb(4, 5, 6)"
+        inactiveColor="rgb(7, 8, 9)"
+        disabledColor="rgb(10, 11, 12)"
+        indicatorColor="rgb(13, 14, 15)"
+      >
+        <Tabs.List>
+          <Tabs.Tab value={0}>Active</Tabs.Tab>
+          <Tabs.Tab value={1}>Inactive</Tabs.Tab>
+          <Tabs.Tab value={2} disabled>
+            Disabled
+          </Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    const list = screen.getByRole('tablist')
+    const activeTab = screen.getByRole('tab', { name: 'Active' })
+    const inactiveTab = screen.getByRole('tab', { name: 'Inactive' })
+    const disabledTab = screen.getByRole('tab', { name: 'Disabled' })
+    const indicator = list.querySelector('[data-indicator-variant="full"]') as HTMLElement
+
+    expect(list.style.background).toBe('rgb(1, 2, 3)')
+    expect(activeTab.style.color).toBe('rgb(4, 5, 6)')
+    expect(inactiveTab.style.color).toBe('rgb(7, 8, 9)')
+    expect(disabledTab.style.color).toBe('rgb(10, 11, 12)')
+    expect(indicator.firstElementChild).toHaveStyle({ background: 'rgb(13, 14, 15)' })
+  })
+
+  it('falls back to the active color for the indicator and supports custom thickness', () => {
+    const { rerender } = render(
+      <Tabs.Root defaultValue={0} activeColor="rgb(1, 2, 3)" indicatorSize={6}>
+        <Tabs.List>
+          <Tabs.Tab value={0}>A</Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    let indicator = screen
+      .getByRole('tablist')
+      .querySelector('[data-indicator-variant="full"]') as HTMLElement
+    expect(indicator.style.height).toBe('6px')
+    expect(indicator.firstElementChild).toHaveStyle({ background: 'rgb(1, 2, 3)' })
+
+    rerender(
+      <Tabs.Root
+        defaultValue={0}
+        orientation="vertical"
+        activeColor="rgb(1, 2, 3)"
+        indicatorSize="5px"
+      >
+        <Tabs.List>
+          <Tabs.Tab value={0}>A</Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    indicator = screen
+      .getByRole('tablist')
+      .querySelector('[data-indicator-variant="full"]') as HTMLElement
+    expect(indicator.style.width).toBe('5px')
+  })
+
+  it('supports short pill indicators and reverse position in both orientations', () => {
+    const { rerender } = render(
+      <Tabs.Root defaultValue={0} indicatorVariant="short">
+        <Tabs.List>
+          <Tabs.Tab value={0}>A</Tabs.Tab>
+          <Tabs.Tab value={1}>B</Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    let indicator = screen.getByRole('tablist').querySelector('[data-short]') as HTMLElement
+    expect(indicator).toHaveClass('h-[3px]', 'bg-transparent', 'bottom-0')
+    expect(indicator.firstElementChild).toHaveClass(
+      'w-8',
+      'max-w-full',
+      'rounded-t-[3px]',
+      'bg-primary',
+    )
+
+    rerender(
+      <Tabs.Root defaultValue={0} indicatorPosition="reverse" indicatorVariant="short">
+        <Tabs.List>
+          <Tabs.Tab value={0}>A</Tabs.Tab>
+          <Tabs.Tab value={1}>B</Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    indicator = screen.getByRole('tablist').querySelector('[data-short]') as HTMLElement
+    expect(indicator).toHaveClass('top-0', 'h-[3px]')
+    expect(indicator.firstElementChild).toHaveClass('rounded-b-[3px]')
+
+    rerender(
+      <Tabs.Root
+        defaultValue={0}
+        orientation="vertical"
+        indicatorPosition="reverse"
+        indicatorVariant="short"
+      >
+        <Tabs.List>
+          <Tabs.Tab value={0}>A</Tabs.Tab>
+          <Tabs.Tab value={1}>B</Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    indicator = screen.getByRole('tablist').querySelector('[data-short]') as HTMLElement
+    expect(indicator).toHaveClass('right-0', 'w-[3px]', 'bg-transparent')
+    expect(indicator.firstElementChild).toHaveClass(
+      'h-8',
+      'max-h-full',
+      'rounded-l-[3px]',
+      'bg-primary',
+    )
+
+    rerender(
+      <Tabs.Root defaultValue={0} indicatorVariant="short">
+        <Tabs.List>
+          <Tabs.Tab value={0}>A</Tabs.Tab>
+          <Tabs.Indicator short={false} />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    expect(screen.getByRole('tablist').querySelector('[data-short]')).not.toBeInTheDocument()
+    indicator = screen
+      .getByRole('tablist')
+      .querySelector('[data-indicator-variant="full"]') as HTMLElement
+    expect(indicator).toHaveClass('h-0.5', 'bg-primary')
   })
 
   it('supports keepMounted panels and native React 19 refs', () => {
@@ -124,102 +342,6 @@ describe('Tabs', () => {
     expect(screen.getByText('Content B')).toBeInTheDocument()
   })
 
-  it('supports short pill indicator mode', () => {
-    const { container } = render(
-      <Tabs.Root defaultValue="a">
-        <Tabs.List>
-          <Tabs.Tab value="a">A</Tabs.Tab>
-          <Tabs.Tab value="b">B</Tabs.Tab>
-          <Tabs.Indicator short />
-        </Tabs.List>
-      </Tabs.Root>,
-    )
-    const indicator = container.querySelector('[data-short]')
-    expect(indicator).toBeInTheDocument()
-    expect(indicator).toHaveClass('bg-transparent', 'h-[3px]')
-    expect(indicator?.firstElementChild).toHaveClass('w-8', 'bg-primary')
-  })
-
-  it('supports indicatorVariant="short" and indicatorPosition="reverse" on Tabs.Root', () => {
-    const { container, rerender } = render(
-      <Tabs.Root defaultValue="a" indicatorVariant="short" indicatorPosition="reverse">
-        <Tabs.List>
-          <Tabs.Tab value="a">A</Tabs.Tab>
-          <Tabs.Tab value="b">B</Tabs.Tab>
-          <Tabs.Indicator />
-        </Tabs.List>
-      </Tabs.Root>,
-    )
-
-    let list = screen.getByRole('tablist')
-    let indicator = container.querySelector('[data-short]')
-    expect(list).toHaveClass('border-t')
-    expect(indicator).toBeInTheDocument()
-    expect(indicator).toHaveAttribute('data-indicator-position', 'reverse')
-    expect(indicator).toHaveAttribute('data-indicator-variant', 'short')
-    expect(indicator).toHaveClass('top-0', 'bg-transparent', 'h-[3px]')
-    expect(indicator?.firstElementChild).toHaveClass('w-8', 'rounded-b-[3px]', 'bg-primary')
-
-    rerender(
-      <Tabs.Root
-        defaultValue="a"
-        orientation="vertical"
-        indicatorVariant="short"
-        indicatorPosition="reverse"
-      >
-        <Tabs.List>
-          <Tabs.Tab value="a">A</Tabs.Tab>
-          <Tabs.Tab value="b">B</Tabs.Tab>
-          <Tabs.Indicator />
-        </Tabs.List>
-      </Tabs.Root>,
-    )
-
-    list = screen.getByRole('tablist')
-    indicator = container.querySelector('[data-short]')
-    expect(list).toHaveClass('border-l')
-    expect(indicator).toHaveClass('left-0', 'bg-transparent', 'w-[3px]')
-    expect(indicator?.firstElementChild).toHaveClass('h-8', 'rounded-l-[3px]', 'bg-primary')
-
-    rerender(
-      <Tabs.Root defaultValue="a" indicatorVariant="short" indicatorPosition="normal">
-        <Tabs.List>
-          <Tabs.Tab value="a">A</Tabs.Tab>
-          <Tabs.Indicator short={false} />
-        </Tabs.List>
-      </Tabs.Root>,
-    )
-
-    expect(container.querySelector('[data-short]')).not.toBeInTheDocument()
-    expect(container.querySelector('[data-indicator-variant="full"]')).toHaveClass('bg-primary')
-  })
-
-  it('uses the Vue indicator tokens for full indicators and tab metrics', () => {
-    render(
-      <Tabs.Root defaultValue="a">
-        <Tabs.List data-testid="list">
-          <Tabs.Tab value="a">A</Tabs.Tab>
-          <Tabs.Tab value="b">B</Tabs.Tab>
-          <Tabs.Indicator />
-        </Tabs.List>
-      </Tabs.Root>,
-    )
-
-    const list = screen.getByTestId('list')
-    const indicator = list.querySelector('[data-indicator-variant="full"]')
-    expect(indicator).toHaveClass('h-0.5', 'bg-primary')
-    expect(list).toHaveClass('bg-body')
-    expect(screen.getByRole('tab', { name: 'A' })).toHaveClass(
-      'px-3',
-      'text-sm',
-      'leading-[inherit]',
-      'font-normal',
-      'text-on-surface-variant',
-      'h-11',
-    )
-    expect(list.parentElement).toHaveClass('px-3', 'rounded-[2px]')
-  })
-
   it('forwards HTMLAttributes rest props on all subcomponents', () => {
     render(
       <Tabs.Root defaultValue="a" id="tabs-root" data-testid="root" aria-label="Demo tabs">
@@ -243,39 +365,40 @@ describe('Tabs', () => {
     expect(screen.getByTestId('panel-a')).toHaveAttribute('aria-label', 'Panel A')
   })
 
-  it('supports itemDirection distinct from orientation', () => {
+  it('renders an icon slot and supports independent ripple toggling', () => {
     const { rerender } = render(
-      <Tabs.Root defaultValue="a" variant="primary" itemDirection="horizontal">
+      <Tabs.Root defaultValue={0} itemDirection="vertical">
         <Tabs.List>
-          <Tabs.Tab value="a" icon={<svg data-testid="icon" />}>
+          <Tabs.Tab value={0} icon={<svg data-testid="icon" />}>
             Alpha
+          </Tabs.Tab>
+          <Tabs.Tab value={1} ripple={false}>
+            Beta
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.Root>,
     )
 
-    const root = document.querySelector('[data-tabs-root]')
-    const tab = screen.getByRole('tab', { name: 'Alpha' })
-    expect(root).toHaveAttribute('data-item-direction', 'horizontal')
-    expect(tab).toHaveAttribute('data-item-direction', 'horizontal')
-    expect(tab).toHaveClass('flex-row', 'h-11')
+    const alphaTab = screen.getByRole('tab', { name: 'Alpha' })
+    expect(screen.getByTestId('icon')).toBeInTheDocument()
+    expect(alphaTab).toHaveClass('flex-col')
+    expect(alphaTab).not.toHaveClass('h-[66px]')
+    expect(alphaTab).not.toHaveClass('gap-1')
 
     rerender(
-      <Tabs.Root defaultValue="a" variant="secondary" itemDirection="vertical">
+      <Tabs.Root defaultValue={0} itemDirection="vertical">
         <Tabs.List>
-          <Tabs.Tab value="a" icon={<svg data-testid="icon" />}>
+          <Tabs.Tab value={0} icon={<svg data-testid="icon" />} ripple={false}>
             Alpha
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.Root>,
     )
 
-    expect(root).toHaveAttribute('data-item-direction', 'vertical')
-    expect(tab).toHaveAttribute('data-item-direction', 'vertical')
-    expect(tab).toHaveClass('flex-col', 'h-[66px]')
+    expect(screen.getByRole('tab', { name: 'Alpha' })).toBeInTheDocument()
   })
 
-  it('wraps Tabs.Root with Sticky when sticky is enabled and forwards sticky props', () => {
+  it('wraps only the tab strip with Sticky when sticky is enabled', () => {
     const { container } = render(
       <Tabs.Root
         defaultValue="a"
@@ -283,20 +406,29 @@ describe('Tabs', () => {
         stickyCssMode
         stickyZIndex={42}
         offsetTop={16}
-        data-testid="sticky-tabs"
+        data-testid="tabs-root"
       >
         <Tabs.List>
           <Tabs.Tab value="a">A</Tabs.Tab>
+          <Tabs.Tab value="b">B</Tabs.Tab>
+          <Tabs.Indicator />
         </Tabs.List>
+        <Tabs.Panel value="a">Panel A</Tabs.Panel>
       </Tabs.Root>,
     )
 
     const stickyRoot = container.querySelector('[data-sticky-position="top"]') as HTMLElement
+    const root = screen.getByTestId('tabs-root')
+    const list = screen.getByRole('tablist')
+    const panel = screen.getByText('Panel A')
+
     expect(stickyRoot).toBeInTheDocument()
     expect(stickyRoot).toHaveClass('sticky')
     expect(stickyRoot.style.top).toBe('16px')
     expect(stickyRoot.style.zIndex).toBe('42')
-    expect(stickyRoot.contains(screen.getByTestId('sticky-tabs'))).toBe(true)
+    expect(stickyRoot.contains(list)).toBe(true)
+    expect(root).not.toBe(stickyRoot)
+    expect(stickyRoot.contains(panel)).toBe(false)
   })
 
   it('supports fixedBottom, safeArea, elevation, and scrollable', () => {
@@ -312,6 +444,7 @@ describe('Tabs', () => {
         <Tabs.List data-testid="list">
           <Tabs.Tab value="a">A</Tabs.Tab>
           <Tabs.Tab value="b">B</Tabs.Tab>
+          <Tabs.Indicator />
         </Tabs.List>
       </Tabs.Root>,
     )
@@ -321,16 +454,15 @@ describe('Tabs', () => {
     expect(root).toHaveAttribute('data-fixed-bottom', '')
     expect(root).toHaveAttribute('data-safe-area', '')
     expect(root).toHaveAttribute('data-scrollable', 'always')
-    expect(root).toHaveClass(
+    expect(list).toHaveClass(
       'fixed',
       'bottom-0',
       'z-[var(--z-nav)]',
+      'box-content',
       'pb-[env(safe-area-inset-bottom)]',
       'shadow-elevation-4',
+      'overflow-x-scroll',
     )
-    expect(list).toHaveAttribute('data-scrollable', 'always')
-    expect(list).toHaveClass('overflow-x-scroll')
-    expect(screen.getByRole('tab', { name: 'A' })).toHaveClass('flex-none')
 
     rerender(
       <Tabs.Root
@@ -342,12 +474,13 @@ describe('Tabs', () => {
       >
         <Tabs.List data-testid="list">
           <Tabs.Tab value="a">A</Tabs.Tab>
+          <Tabs.Indicator />
         </Tabs.List>
       </Tabs.Root>,
     )
 
-    expect(screen.getByTestId('root')).toHaveClass('shadow-elevation-8')
-    expect(screen.getByTestId('list')).toHaveClass('overflow-y-scroll')
+    expect(screen.getByTestId('root')).not.toHaveClass('shadow-elevation-8')
+    expect(screen.getByTestId('list')).toHaveClass('shadow-elevation-8', 'overflow-y-scroll')
   })
 
   it('fires onTabClick on enabled tabs (including active tab) and respects tab onClick preventDefault', () => {
@@ -374,17 +507,14 @@ describe('Tabs', () => {
       </Tabs.Root>,
     )
 
-    // Clicking already-active tab still calls onTabClick
     fireEvent.click(screen.getByRole('tab', { name: 'A' }))
     expect(tabOnClick).toHaveBeenCalledTimes(1)
     expect(onTabClick).toHaveBeenCalledWith('a', expect.any(Object))
     expect(onValueChange).not.toHaveBeenCalled()
 
-    // Clicking disabled tab does not call onTabClick
     fireEvent.click(screen.getByRole('tab', { name: 'B' }))
     expect(onTabClick).toHaveBeenCalledTimes(1)
 
-    // Calling preventDefault in tab onClick skips root onTabClick
     fireEvent.click(screen.getByRole('tab', { name: 'C' }))
     expect(preventedOnClick).toHaveBeenCalledTimes(1)
     expect(onTabClick).toHaveBeenCalledTimes(1)
@@ -393,7 +523,7 @@ describe('Tabs', () => {
   it('switches panels on horizontal pointer swipe, skips disabled tabs, and supports loop', () => {
     const onValueChange = vi.fn()
     render(
-      <Tabs.Root defaultValue="a" canSwipe loop onValueChange={onValueChange}>
+      <Tabs.Root defaultValue="a" loop onValueChange={onValueChange}>
         <Tabs.List>
           <Tabs.Tab value="a">A</Tabs.Tab>
           <Tabs.Tab value="b" disabled>
@@ -407,7 +537,6 @@ describe('Tabs', () => {
       </Tabs.Root>,
     )
 
-    // Swipe left from A skips disabled B -> C
     const panelA = screen.getByText('Panel A')
     expect(panelA).toHaveAttribute('data-can-swipe', '')
     expect(panelA).toHaveAttribute('data-animated', '')
@@ -415,27 +544,19 @@ describe('Tabs', () => {
     expect(screen.getByText('Panel C')).toBeInTheDocument()
     expect(onValueChange).toHaveBeenLastCalledWith('c')
 
-    // Swipe left from C loops back to A
     swipeElement(screen.getByText('Panel C'), 200, 100)
     expect(screen.getByText('Panel A')).toBeInTheDocument()
     expect(onValueChange).toHaveBeenLastCalledWith('a')
 
-    // Swipe right from A loops to C
     swipeElement(screen.getByText('Panel A'), 100, 200)
     expect(screen.getByText('Panel C')).toBeInTheDocument()
     expect(onValueChange).toHaveBeenLastCalledWith('c')
   })
 
-  it('does not wrap when loop is false and ignores vertical drags or disabled animated transition', () => {
+  it('does not wrap when loop is false and ignores vertical drags or disabled transition', () => {
     const onValueChange = vi.fn()
     render(
-      <Tabs.Root
-        defaultValue="a"
-        canSwipe
-        animated={false}
-        loop={false}
-        onValueChange={onValueChange}
-      >
+      <Tabs.Root defaultValue="a" animated={false} loop={false} onValueChange={onValueChange}>
         <Tabs.List>
           <Tabs.Tab value="a">A</Tabs.Tab>
           <Tabs.Tab value="b">B</Tabs.Tab>
@@ -449,12 +570,10 @@ describe('Tabs', () => {
     expect(panelA).not.toHaveAttribute('data-animated')
     expect(panelA.style.transition).toBe('none')
 
-    // Swipe right at first tab does not loop
     swipeElement(panelA, 100, 220)
     expect(screen.getByText('Panel A')).toBeInTheDocument()
     expect(onValueChange).not.toHaveBeenCalled()
 
-    // Predominantly vertical drag does not switch
     fireEvent.pointerDown(panelA, { pointerId: 2, button: 0, clientX: 100, clientY: 100 })
     fireEvent.pointerMove(panelA, { pointerId: 2, button: 0, clientX: 105, clientY: 180 })
     fireEvent.pointerMove(panelA, { pointerId: 2, button: 0, clientX: 40, clientY: 220 })
@@ -462,7 +581,6 @@ describe('Tabs', () => {
     expect(screen.getByText('Panel A')).toBeInTheDocument()
     expect(onValueChange).not.toHaveBeenCalled()
 
-    // Cancelled pointer gesture resets drag state without switching tabs
     fireEvent.pointerDown(panelA, { pointerId: 3, button: 0, clientX: 200, clientY: 20 })
     fireEvent.pointerMove(panelA, { pointerId: 3, button: 0, clientX: 80, clientY: 20 })
     fireEvent.pointerCancel(panelA, { pointerId: 3, button: 0, clientX: 80, clientY: 20 })
@@ -471,9 +589,9 @@ describe('Tabs', () => {
     expect(onValueChange).not.toHaveBeenCalled()
   })
 
-  it('supports uncontrolled swipe without defaultValue or value', () => {
+  it('supports uncontrolled swipe without value or defaultValue', () => {
     render(
-      <Tabs.Root canSwipe>
+      <Tabs.Root>
         <Tabs.List>
           <Tabs.Tab value="first">First</Tabs.Tab>
           <Tabs.Tab value="second">Second</Tabs.Tab>

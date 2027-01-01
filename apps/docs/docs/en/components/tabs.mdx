@@ -1,42 +1,80 @@
 # Tabs
 
-Material Design 3 tabs built on `@base-ui/react/tabs` using the Base UI namespace pattern: `Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Indicator`, and `Tabs.Panel`.
+Tabs built on `@base-ui/react/tabs` using the Base UI compound API: `Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Indicator`, and `Tabs.Panel`.
 
-> Always place `<Tabs.Indicator />` inside `<Tabs.List>` to render the animated MD3 active indicator bar.
+Use `Tabs` and `Tabs.Tab` to build the tab strip, and `Tabs.Panel` for the linked view area. Render `<Tabs.Indicator />` inside `<Tabs.List>` to get the animated active indicator.
 
 ## Basic Usage
-
-Supports controlled/uncontrolled state, keyboard navigation, and disabled tabs:
 
 ```tsx file="../../../demos/tabs/basic.tsx"
 ```
 
-## Variants & Colors
+## Named Tab
 
-Choose between `primary` and `secondary` MD3 variants with any of the 5 semantic colors:
+`Tabs` matches the active tab against each `Tabs.Tab`'s `value`. Values can be strings or numbers and can carry meaningful names:
 
-```tsx file="../../../demos/tabs/variants.tsx"
+```tsx file="../../../demos/tabs/named.tsx" preview="iframe-follow"
 ```
 
-## With Icons
+## Short Indicator
 
-Pass any `ReactNode` to the `icon` prop on `Tabs.Tab`:
+Use `indicatorVariant="short"` to display a short indicator:
 
-```tsx file="../../../demos/tabs/icons.tsx"
+```tsx file="../../../demos/tabs/short-indicator.tsx"
 ```
 
-## Vertical Orientation
+## Modify Style
 
-Set `orientation="vertical"` for side-aligned tab lists:
+Customize colors with `color`, `activeColor`, `inactiveColor`, and `indicatorColor`, and add elevation with `elevation`:
 
-```tsx file="../../../demos/tabs/vertical.tsx"
+```tsx file="../../../demos/tabs/custom-style.tsx"
 ```
 
-## Indicator Style & Position
+## Tab Disabled
 
-Use `indicatorVariant="short"` for the compact pill indicator (overridable per `<Tabs.Indicator short={...} />`), and `indicatorPosition="reverse"` to place the indicator on the top or left edge:
+```tsx file="../../../demos/tabs/disabled.tsx"
+```
 
-```tsx file="../../../demos/tabs/indicators.tsx"
+## Enable Scroll
+
+When there are more than four tabs, the strip becomes scrollable and the active tab automatically scrolls to the center:
+
+```tsx file="../../../demos/tabs/scrollable.tsx"
+```
+
+## Tab Vertical Layout
+
+Use `itemDirection="vertical"` to stack the icon and label inside each tab:
+
+```tsx file="../../../demos/tabs/item-vertical.tsx"
+```
+
+## Tabs Vertical Layout
+
+Use `orientation="vertical"` to stack the tabs vertically:
+
+```tsx file="../../../demos/tabs/layout-vertical.tsx"
+```
+
+## View Relation
+
+Pair `<Tabs.Root>` with `<Tabs.Panel>` to link tabs and content, with controlled values and swipe navigation:
+
+```tsx file="../../../demos/tabs/view-relation.tsx"
+```
+
+## Sticky Layout
+
+Use `sticky` to pin the tab strip while scrolling. Tune it with `offsetTop`, `stickyCssMode`, and `stickyZIndex`:
+
+```tsx file="../../../demos/tabs/sticky.tsx"
+```
+
+## Indicator Position Reverse
+
+Use `indicatorPosition="reverse"` to place the indicator on the top or right edge:
+
+```tsx file="../../../demos/tabs/indicator-position.tsx"
 ```
 
 ## API
@@ -46,54 +84,49 @@ Use `indicatorVariant="short"` for the compact pill indicator (overridable per `
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
 | `value` | Controlled active tab value | `TabsValue` (`string \| number`) | - |
-| `defaultValue` | Initial uncontrolled active tab value | `TabsValue` | `0` |
+| `defaultValue` | Initial active tab value when uncontrolled | `TabsValue` | `0` |
 | `onValueChange` | Active tab change callback | `(value: TabsValue) => void` | - |
 | `onTabClick` | Fired whenever an enabled tab is clicked (even if already active) | `(value: TabsValue, event: MouseEvent<HTMLElement>) => void` | - |
-| `orientation` | Tabs layout direction (maps to Vue `layoutDirection`) | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `itemDirection` | Icon/label layout inside each tab item (defaults to `'vertical'` for `'primary'`, `'horizontal'` for `'secondary'`) | `'horizontal' \| 'vertical'` | Variant default |
-| `variant` | MD3 tab style variant | `'primary' \| 'secondary'` | `'primary'` |
-| `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
-| `indicatorPosition` | Active indicator edge (`'reverse'` flips to top or left) | `'normal' \| 'reverse'` | `'normal'` |
-| `indicatorVariant` | Active indicator width mode (overridable via `Tabs.Indicator` `short`) | `'full' \| 'short'` | `'full'` |
-| `sticky` | Pin the tab bar using `<Sticky>` while scrolling | `boolean` | `false` |
+| `orientation` | Tab strip layout direction (maps to Vue `layoutDirection`) | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `itemDirection` | Icon/label layout inside each tab | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `color` | Custom CSS background color for the tab strip | `string` | - |
+| `activeColor` | Custom CSS color for the active tab label | `string` | - |
+| `inactiveColor` | Custom CSS color for inactive tab labels | `string` | - |
+| `disabledColor` | Custom CSS color for disabled tab labels | `string` | - |
+| `indicatorColor` | Custom CSS color for the active indicator (falls back to `activeColor`) | `string` | - |
+| `indicatorSize` | Custom indicator thickness (numbers default to `px`) | `number \| string` | - |
+| `indicatorPosition` | Indicator edge (`'reverse'` flips to top or right) | `'normal' \| 'reverse'` | `'normal'` |
+| `indicatorVariant` | Indicator width mode (overridable via `Tabs.Indicator` `short`) | `'full' \| 'short'` | `'full'` |
+| `sticky` | Pins the tab strip using `<Sticky>` while scrolling | `boolean` | `false` |
 | `stickyCssMode` | Use native CSS `position: sticky` inside `<Sticky>` | `boolean` | `false` |
 | `stickyZIndex` | CSS `z-index` forwarded to `<Sticky>` | `number \| string` | `10` |
-| `offsetTop` | Top offset forwarded to `<Sticky>` (numbers default to `px`) | `number \| string` | `0` |
-| `fixedBottom` | Fix tab container to the bottom edge of the viewport | `boolean` | `false` |
+| `offsetTop` | Top offset forwarded to `<Sticky>` | `number \| string` | `0` |
+| `fixedBottom` | Fix the tab strip to the bottom edge of the viewport | `boolean` | `false` |
 | `safeArea` | Add bottom safe-area inset padding | `boolean` | `false` |
-| `elevation` | Elevation shadow level (`true` maps to level `4`) | `boolean \| number \| string` | `false` |
-| `scrollable` | Tab list scrolling behavior | `'auto' \| 'always'` | `'auto'` |
-| `canSwipe` | Enable horizontal pointer drag gestures on `<Tabs.Panel>` | `boolean` | `false` |
-| `animated` | Enable smooth transition animations when swiping panels | `boolean` | `true` |
-| `loop` | Loop panel swipe navigation between last and first enabled tab | `boolean` | `false` |
+| `elevation` | Elevation shadow level (`true` maps to `4`) | `boolean \| number \| string` | `false` |
+| `scrollable` | Tab strip scrolling behavior | `'auto' \| 'always'` | `'auto'` |
+| `canSwipe` | Enable horizontal pointer drag gestures on `<Tabs.Panel>` | `boolean` | `true` |
+| `animated` | Enable smooth swipe/reset animations on `<Tabs.Panel>` | `boolean` | `true` |
+| `loop` | Loop swipe navigation between last and first enabled tabs | `boolean` | `false` |
 | `actionsRef` | Imperative handle ref exposing `resize` and `resizeSticky` | `Ref<TabsHandle>` | - |
-| `className` | Custom class name | `string` | - |
+| `className` | Custom class name for the root wrapper | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'color' \| 'onChange' \| 'className'>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
 
 ### TabsHandle (`actionsRef`)
 
-| Method | Description | Type |
-| --- | --- | --- |
-| `resize` | Recalculates active tab indicator metrics and scrolls the active tab into view | `() => void` |
-| `resizeSticky` | Recalculates sticky positioning when `sticky` is enabled | `() => void` |
-
-### Tabs.Indicator Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `short` | Render compact pill indicator (inherits `Tabs.Root` `indicatorVariant` when omitted) | `boolean` | - |
-| `className` | Custom class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLSpanElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLSpanElement>` | `Omit<HTMLAttributes<HTMLSpanElement>, 'className'>` | - |
+| Method | Description |
+| --- | --- |
+| `resize()` | Recalculates indicator metrics and scrolls the active tab into view |
+| `resizeSticky()` | Recalculates sticky positioning when `sticky` is enabled |
 
 ### Tabs.List Props
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| `activateOnFocus` | Automatically activate tabs on focus | `boolean` | `false` |
+| `activateOnFocus` | Automatically activate tabs on arrow-key focus | `boolean` | `false` |
 | `loopFocus` | Loop keyboard focus between first and last tab | `boolean` | `true` |
-| `className` | Custom class name | `string` | - |
+| `className` | Custom class name for the tab strip | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
 
@@ -103,29 +136,38 @@ Use `indicatorVariant="short"` for the compact pill indicator (overridable per `
 | --- | --- | --- | --- |
 | `value` | Unique tab identifier | `TabsValue` | - |
 | `disabled` | Disable tab interaction | `boolean` | `false` |
-| `icon` | Leading/top icon slot | `ReactNode` | - |
+| `icon` | Icon slot | `ReactNode` | - |
+| `ripple` | Enable the ripple effect on press | `boolean` | `true` |
+| `children` | Tab label or node | `ReactNode` | - |
 | `className` | Custom class name | `string` | - |
-| `children` | Tab label content | `ReactNode` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' \| 'disabled' \| 'className'>` | - |
+| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
+
+### Tabs.Indicator Props
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| `short` | Render the compact pill indicator (inherits `indicatorVariant` from `Tabs.Root` when omitted) | `boolean` | - |
+| `className` | Custom class name | `string` | - |
+| `ref` | Native React 19 ref | `Ref<HTMLSpanElement>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLSpanElement>` | `Omit<HTMLAttributes<HTMLSpanElement>, 'className'>` | - |
 
 ### Tabs.Panel Props
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| `value` | Matching tab identifier | `TabsValue` | - |
-| `keepMounted` | Keep panel mounted when inactive | `boolean` | `false` |
-| `canSwipe` | Override `<Tabs.Root canSwipe>` for this panel | `boolean` | - |
-| `animated` | Override `<Tabs.Root animated>` for this panel | `boolean` | - |
-| `loop` | Override `<Tabs.Root loop>` for this panel | `boolean` | - |
-| `className` | Custom class name | `string` | - |
+| `value` | Matching tab value | `TabsValue` | - |
+| `keepMounted` | Keep the panel mounted in the DOM while inactive | `boolean` | `false` |
+| `canSwipe` | Override `Tabs.Root` `canSwipe` | `boolean` | - |
+| `animated` | Override `Tabs.Root` `animated` | `boolean` | - |
+| `loop` | Override `Tabs.Root` `loop` | `boolean` | - |
 | `children` | Panel content | `ReactNode` | - |
+| `className` | Custom class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'value' \| 'className'>` | - |
+| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
 
 ## Differences from Vue Varlet
 
-- **Namespace architecture**: built on `@base-ui/react/tabs` (`Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Indicator`, `Tabs.Panel`) instead of Vue's `var-tabs` / `var-tab` / `var-tabs-items` / `var-tab-item` triad.
-- **Controlled & renamed props**: `value` / `defaultValue` / `onValueChange` replace `v-model:active`; `orientation` replaces `layoutDirection`; `variant` (`'primary' \| 'secondary'`) and semantic `color` replace raw `activeColor` / `inactiveColor` / `indicatorColor` overrides.
-- **Imperative handle**: exposes `resize()` and `resizeSticky()` via `actionsRef?: Ref<TabsHandle>` on `<Tabs.Root>` so `ref` remains the root `HTMLDivElement`.
-- **Omitted Vue-only APIs**: `indicatorSize` / pixel color props and internal `// internal` parent-child linkage props.
+- **React / Base UI composition**: uses `Tabs.Root / List / Tab / Indicator / Panel` with the controlled `value` / `defaultValue` / `onValueChange` convention; `orientation` maps to Vue `layoutDirection`.
+- **Integrated panels**: `<Tabs.Panel>` renders inside `<Tabs.Root>` and shares state with the strip. Inactive panels are unmounted by default; use `keepMounted` to retain them.
+- **Imperative methods**: `resize()` / `resizeSticky()` are exposed through `actionsRef`, while `ref` always points to the root DOM element.

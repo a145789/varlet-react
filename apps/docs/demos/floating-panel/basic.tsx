@@ -28,7 +28,7 @@ export default function FloatingPanelBasicDemo(): ReactNode {
 
   return (
     <section className="demo-section">
-      <Tabs.Root value={active} onValueChange={setActive} color="primary">
+      <Tabs.Root value={active} onValueChange={setActive} canSwipe={false}>
         <Tabs.List className="bg-primary text-on-primary">
           <Tabs.Tab
             value={0}
