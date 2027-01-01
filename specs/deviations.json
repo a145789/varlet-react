@@ -208,5 +208,12 @@
     "kind": "utility",
     "key": "--collapse-border-top",
     "reason": "React implements Vue's border-top: thin solid var(--color-outline) divider shorthand with the root's divide-y divide-outline-variant utilities (outline-variant and outline share the same theme values); the annotation model checks a single CSS property and cannot compare the border shorthand/color serialization, so this is registered as a utility deviation."
+  },
+  {
+    "id": "table-plain-row-hover-background",
+    "slug": "table",
+    "kind": "value",
+    "key": "--table-plain-row-hover-background",
+    "reason": "Vue uses hsla(var(--hsl-on-surface), 0.04) in light and 0.08 in dark, but neither the Vue source nor specs/vue/_globals.json defines --hsl-on-surface, so the parity checker cannot resolve the expected value. React keeps the equivalent computed colors: rgba(0, 0, 0, 0.04) light and rgba(255, 255, 255, 0.08) dark."
   }
 ]

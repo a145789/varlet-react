@@ -82,6 +82,14 @@
   --color-data-table-sort-trigger-hover: rgba(103, 81, 164, 0.08);
   --color-data-table-plain-row-hover: rgba(0, 0, 0, 0.04);
   --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.04);
+  /* Table roles (Vue table.less and theme table.ts) */
+  --color-table-background: #f6f0f9;
+  --color-table-surface-low: #f6f0f9;
+  --color-table-surface-low-row-hover: #e7e1ea;
+  --color-table-plain-row-hover: rgba(0, 0, 0, 0.04);
+  --color-table-header-text: rgba(0, 0, 0, 0.6);
+  --color-table-body-text: #555555;
+  --color-table-border: hsla(270, 11%, 79%, 1);
   /* Uploader roles (Vue uploader.less and theme uploader.ts) */
   --color-uploader-surface: #f6f0f9;
   --color-uploader-close-background: rgba(0, 0, 0, 0.3);
@@ -300,6 +308,13 @@
     --color-data-table-sort-trigger-hover: rgba(209, 189, 255, 0.12);
     --color-data-table-plain-row-hover: rgba(255, 255, 255, 0.08);
     --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.14);
+    --color-table-background: #37353b;
+    --color-table-surface-low: #1c1b1d;
+    --color-table-surface-low-row-hover: #1c1b1d;
+    --color-table-plain-row-hover: rgba(255, 255, 255, 0.08);
+    --color-table-header-text: rgba(255, 255, 255, 0.6);
+    --color-table-body-text: #ffffff;
+    --color-table-border: hsla(264, 7%, 29%, 1);
     --color-uploader-surface: #37353b;
     --color-uploader-close-background: rgba(0, 0, 0, 0.3);
     --color-uploader-close-icon: #ffffff;
@@ -385,6 +400,13 @@
     --color-data-table-sort-trigger-hover: rgba(103, 81, 164, 0.08);
     --color-data-table-plain-row-hover: rgba(0, 0, 0, 0.04);
     --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.04);
+    --color-table-background: #f6f0f9;
+    --color-table-surface-low: #f6f0f9;
+    --color-table-surface-low-row-hover: #e7e1ea;
+    --color-table-plain-row-hover: rgba(0, 0, 0, 0.04);
+    --color-table-header-text: rgba(0, 0, 0, 0.6);
+    --color-table-body-text: #555555;
+    --color-table-border: hsla(270, 11%, 79%, 1);
     --color-uploader-surface: #f6f0f9;
     --color-uploader-close-background: rgba(0, 0, 0, 0.3);
     --color-uploader-close-icon: #ffffff;
@@ -451,11 +473,6 @@
     --step-content-color: rgba(0, 0, 0, 0.38);
     --step-content-active-color: #000;
     --step-line-background: #000;
-    --table-surface-low-background: var(--color-surface-container-low);
-    --table-plain-row-hover-background: rgba(0, 0, 0, 0.04);
-    --table-surface-low-row-hover-background: var(--color-surface-container-highest);
-    --table-thead-th-text-color: rgba(0, 0, 0, 0.6);
-    --table-tbody-td-text-color: #555;
     --tooltip-default-text-color: #fff;
     --tree-menu-divider-color: rgba(0, 0, 0, 0.12);
     --tree-menu-item-hover-background: rgba(0, 0, 0, 0.06);
@@ -523,11 +540,6 @@
     --step-content-color: rgba(255, 255, 255, .38);
     --step-content-active-color: #fff;
     --step-line-background: #fff;
-    --table-surface-low-background: #1c1b1d;
-    --table-plain-row-hover-background: rgba(255, 255, 255, 0.08);
-    --table-surface-low-row-hover-background: #1c1b1d;
-    --table-thead-th-text-color: rgba(255, 255, 255, 0.6);
-    --table-tbody-td-text-color: #fff;
     /* oxfmt-ignore */
     --tooltip-default-text-color: #322F35;
     --tree-menu-divider-color: rgba(255, 255, 255, 0.12);
