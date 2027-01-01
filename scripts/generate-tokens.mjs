@@ -24,10 +24,11 @@ function renderUnion(name, keys) {
   if (keys.length === 0) {
     return `export type ${name} = never`
   }
-  return [
-    `export type ${name} =`,
-    ...keys.map((key, index) => `  | ${quote(key)}${index === keys.length - 1 ? '' : ''}`),
-  ].join('\n')
+  const singleLine = `export type ${name} = ${keys.map(quote).join(' | ')}`
+  if (singleLine.length <= 100) {
+    return singleLine
+  }
+  return [`export type ${name} =`, ...keys.map((key) => `  | ${quote(key)}`)].join('\n')
 }
 
 function renderObject(name, map) {
