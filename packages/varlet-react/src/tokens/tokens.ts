@@ -24,6 +24,8 @@ export type VarletGlobalTokenName =
   | '--color-data-table-sort-trigger-hover'
   | '--color-data-table-surface-low'
   | '--color-disabled'
+  | '--color-field-blur'
+  | '--color-field-text'
   | '--color-info'
   | '--color-info-container'
   | '--color-inverse-on-surface'
@@ -165,8 +167,6 @@ export type VarletComponentTokenName =
   | '--counter-button-text-color'
   | '--counter-font-color'
   | '--divider-text-color'
-  | '--field-decorator-blur-color'
-  | '--field-decorator-text-color'
   | '--floating-panel-toolbar-background'
   | '--overlay-background-color'
   | '--paper-surface-low-background'
@@ -216,6 +216,8 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-data-table-sort-trigger-hover': 'rgba(103, 81, 164, 0.08)',
   '--color-data-table-surface-low': '#f6f0f9',
   '--color-disabled': '#e0e0e0',
+  '--color-field-blur': '#79747e',
+  '--color-field-text': '#1d1b20',
   '--color-info': '#625b71',
   '--color-info-container': '#e8ddf8',
   '--color-inverse-on-surface': '#f4eef6',
@@ -303,8 +305,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
-  '--field-decorator-blur-color': '#79747E',
-  '--field-decorator-text-color': '#1D1B20',
   '--floating-panel-toolbar-background': '#79747E',
   '--opacity-disabled': '0.6',
   '--opacity-focus': '0.2',
@@ -426,6 +426,8 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-data-table-sort-trigger-hover': 'rgba(209, 189, 255, 0.12)',
   '--color-data-table-surface-low': '#1c1b1d',
   '--color-disabled': '#404040',
+  '--color-field-blur': '#c9c4cf',
+  '--color-field-text': '#e7e1ea',
   '--color-info': '#cbc1dc',
   '--color-info-container': '#564f64',
   '--color-inverse-on-surface': '#333036',
@@ -513,8 +515,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
-  '--field-decorator-blur-color': 'var(--color-on-surface-variant)',
-  '--field-decorator-text-color': 'var(--color-inverse-surface)',
   '--floating-panel-toolbar-background': '#938F99',
   '--opacity-disabled': '0.6',
   '--opacity-focus': '0.2',

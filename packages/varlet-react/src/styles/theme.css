@@ -120,6 +120,9 @@
   --color-result-warning-border: rgba(125, 82, 96, 0.3);
   /* Bottom navigation roles (Vue themes/md3 bottomNavigationItem.ts) */
   --color-bottom-navigation-item-active-background: #e8ddf8;
+  /* Field decorator roles (Vue themes/md3 fieldDecorator.ts) */
+  --color-field-text: #1d1b20;
+  --color-field-blur: #79747e;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -358,6 +361,8 @@
     --color-result-success-border: rgba(186, 207, 131, 0.3);
     --color-result-warning-border: rgba(239, 184, 200, 0.3);
     --color-bottom-navigation-item-active-background: #4a4458;
+    --color-field-text: #e7e1ea;
+    --color-field-blur: #c9c4cf;
   }
 
   [data-theme='light'] {
@@ -465,6 +470,8 @@
     --color-result-success-border: rgba(83, 101, 37, 0.3);
     --color-result-warning-border: rgba(125, 82, 96, 0.3);
     --color-bottom-navigation-item-active-background: #e8ddf8;
+    --color-field-text: #1d1b20;
+    --color-field-blur: #79747e;
   }
 }
 
@@ -480,10 +487,6 @@
     --counter-font-color: #fff;
     --counter-button-text-color: #fff;
     --divider-text-color: #888;
-    /* oxfmt-ignore */
-    --field-decorator-text-color: #1D1B20;
-    /* oxfmt-ignore */
-    --field-decorator-blur-color: #79747E;
     /* oxfmt-ignore */
     --floating-panel-toolbar-background: #79747E;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
@@ -518,8 +521,6 @@
     /* oxfmt-ignore */
     --counter-button-text-color: #3B383E;
     --divider-text-color: #aaa;
-    --field-decorator-text-color: var(--color-inverse-surface);
-    --field-decorator-blur-color: var(--color-on-surface-variant);
     /* oxfmt-ignore */
     --floating-panel-toolbar-background: #938F99;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
@@ -544,4 +545,5 @@
     --watermark-content-color: #ffffff;
   }
 }
+
 

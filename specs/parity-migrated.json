@@ -12,6 +12,7 @@
   "date-picker",
   "dialog",
   "fab",
+  "field-decorator",
   "link",
   "list",
   "menu-select",

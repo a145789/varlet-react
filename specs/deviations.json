@@ -236,5 +236,47 @@
     "kind": "token-unported",
     "key": "--bottom-navigation-fab-offset",
     "reason": "React BottomNavigation exposes only a centered `fab` slot (left-1/2 -translate-x-1/2) and has no fab position/right-placement API or automatic adjacent-item margin adjustment, so Vue's 4px fab-right offset token is not ported."
+  },
+  {
+    "id": "field-decorator-outlined-normal-placeholder-space",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-outlined-normal-placeholder-space",
+    "reason": "React hardcodes the outlined fieldset cutout padding as literal px (px-[11px] unfocused, px-2.5 focused) instead of computing it from the placeholder-space token; the token has no standalone CSS declaration in the React implementation."
+  },
+  {
+    "id": "field-decorator-outlined-small-placeholder-space",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-outlined-small-placeholder-space",
+    "reason": "React hardcodes the small outlined fieldset cutout padding as literal px (px-[9px] unfocused, px-2 focused) instead of computing it from the placeholder-space token; the token has no standalone CSS declaration in the React implementation."
+  },
+  {
+    "id": "field-decorator-filled-normal-placeholder-space",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-filled-normal-placeholder-space",
+    "reason": "Vue defines this token in the filled size block but never references it in fieldDecorator.less or FieldDecorator.vue (only the outlined placeholder-space feeds the legend width calc and fieldset padding); React has no equivalent."
+  },
+  {
+    "id": "field-decorator-filled-small-placeholder-space",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-filled-small-placeholder-space",
+    "reason": "Vue defines this token in the filled size block but never references it in fieldDecorator.less or FieldDecorator.vue (only the outlined placeholder-space feeds the legend width calc and fieldset padding); React has no equivalent."
+  },
+  {
+    "id": "field-decorator-filled-normal-hint-center-margin-top",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-filled-normal-hint-center-margin-top",
+    "reason": "React FieldDecorator has no hintCenter prop and positions the resting label at a fixed top margin instead of Vue's hint-center translate calc(... middle-offset-height / 2 - 50%); the filled normal hint-center margin-top is not ported."
+  },
+  {
+    "id": "field-decorator-filled-small-hint-center-margin-top",
+    "slug": "field-decorator",
+    "kind": "token-unported",
+    "key": "--field-decorator-filled-small-hint-center-margin-top",
+    "reason": "React FieldDecorator has no hintCenter prop and positions the resting label at a fixed top margin instead of Vue's hint-center translate calc(... middle-offset-height / 2 - 50%); the filled small hint-center margin-top is not ported."
   }
 ]
