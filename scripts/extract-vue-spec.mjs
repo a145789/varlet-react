@@ -28,7 +28,7 @@ function parseThemeTokens(source) {
   if (!source) {
     return tokens
   }
-  const regex = /['"](--[a-zA-Z0-9-]+)['"]\s*:\s*(['"`])((?:\\.|(?!\2).)*)\2/g
+  const regex = /['"](--[a-zA-Z0-9-]+)['"]\s*:\s*(['"`])((?:\\.|(?!\2).)*)\2/gs
   let match = regex.exec(source)
   while (match !== null) {
     tokens.set(match[1], match[3])

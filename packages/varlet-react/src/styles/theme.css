@@ -127,6 +127,14 @@
   --color-form-extra-message: #888888;
   /* Tooltip roles (Vue themes/md3 tooltip.ts) */
   --color-tooltip-default-text: #fff;
+  /* Skeleton roles (Vue themes/md3 skeleton.ts and skeleton.less) */
+  --color-skeleton-background: rgba(0, 0, 0, 0.12);
+  --gradient-skeleton-shimmer: linear-gradient(
+    90deg,
+    hsla(0, 0%, 100%, 0),
+    hsla(0, 0%, 100%, 0.3),
+    hsla(0, 0%, 100%, 0)
+  );
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -369,6 +377,9 @@
     --color-field-blur: #c9c4cf;
     --color-form-extra-message: #888888;
     --color-tooltip-default-text: #322f35;
+    --color-skeleton-background: rgba(255, 255, 255, 0.12);
+    /* oxfmt-ignore */
+    --gradient-skeleton-shimmer: linear-gradient(90deg, hsla(0,0%,100%,0), hsla(0,0%,100%,.05), hsla(0,0%,100%,0));
   }
 
   [data-theme='light'] {
@@ -480,6 +491,13 @@
     --color-field-blur: #79747e;
     --color-form-extra-message: #888888;
     --color-tooltip-default-text: #fff;
+    --color-skeleton-background: rgba(0, 0, 0, 0.12);
+    --gradient-skeleton-shimmer: linear-gradient(
+      90deg,
+      hsla(0, 0%, 100%, 0),
+      hsla(0, 0%, 100%, 0.3),
+      hsla(0, 0%, 100%, 0)
+    );
   }
 }
 
@@ -505,9 +523,6 @@
     --shimmer-text-highlight-color: #fff;
     /* oxfmt-ignore */
     --signature-stroke-color: #1D1B20;
-    --skeleton-card-background-color: rgba(0, 0, 0, 0.12);
-    --skeleton-avatar-background-color: rgba(0, 0, 0, 0.12);
-    --skeleton-title-background-color: rgba(0, 0, 0, 0.12);
     --step-content-color: rgba(0, 0, 0, 0.38);
     --step-content-active-color: #000;
     --step-line-background: #000;
@@ -538,11 +553,6 @@
     --shimmer-text-highlight-color: #000;
     --signature-stroke-color: var(--color-inverse-surface);
     /* oxfmt-ignore */
-    --skeleton-card-background-color: hsla(0,0%,100%,.12);
-    /* oxfmt-ignore */
-    --skeleton-avatar-background-color: hsla(0,0%,100%,.12);
-    /* oxfmt-ignore */
-    --skeleton-title-background-color: hsla(0,0%,100%,.12);
     /* oxfmt-ignore */
     --step-content-color: rgba(255, 255, 255, .38);
     --step-content-active-color: #fff;
@@ -550,6 +560,7 @@
     --watermark-content-color: #ffffff;
   }
 }
+
 
 
 

@@ -43,6 +43,7 @@
     "--skeleton-title-width": "50%"
   },
   "md3DarkTokens": {
+    "--skeleton-animation-background": "linear-gradient(\r\n        90deg,hsla(0,0%,100%,0),hsla(0,0%,100%,.05),hsla(0,0%,100%,0))\r\n      ",
     "--skeleton-avatar-background-color": "hsla(0,0%,100%,.12)",
     "--skeleton-avatar-border-radius": "50%",
     "--skeleton-avatar-margin-right": "16px",

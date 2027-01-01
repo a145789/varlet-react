@@ -162,7 +162,7 @@ export function Skeleton({
                 return (
                   <div
                     key={index}
-                    className={cn(styles.row, (index > 0 || title) && 'mt-2.5')}
+                    className={cn(styles.row, (index > 0 || title) && 'mt-2.5')} // vue: --skeleton-row-margin-top@margin-top
                     style={widthUnit ? { width: widthUnit } : undefined}
                   />
                 )

@@ -72,6 +72,7 @@ export type VarletGlobalTokenName =
   | '--color-scrim'
   | '--color-segmented-buttons-border'
   | '--color-select-chip-background'
+  | '--color-skeleton-background'
   | '--color-snackbar-text'
   | '--color-state-hover'
   | '--color-state-pressed'
@@ -112,6 +113,7 @@ export type VarletGlobalTokenName =
   | '--ease-material-standard'
   | '--ease-ripple'
   | '--ease-standard'
+  | '--gradient-skeleton-shimmer'
   | '--opacity-disabled'
   | '--opacity-focus'
   | '--opacity-hover'
@@ -177,9 +179,6 @@ export type VarletComponentTokenName =
   | '--progress-label-color'
   | '--shimmer-text-highlight-color'
   | '--signature-stroke-color'
-  | '--skeleton-avatar-background-color'
-  | '--skeleton-card-background-color'
-  | '--skeleton-title-background-color'
   | '--step-content-active-color'
   | '--step-content-color'
   | '--step-line-background'
@@ -265,6 +264,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
   '--color-segmented-buttons-border': '#79747e',
   '--color-select-chip-background': '#dad4db',
+  '--color-skeleton-background': 'rgba(0, 0, 0, 0.12)',
   '--color-snackbar-text': '#f5eff7',
   '--color-state-hover': 'rgba(0, 0, 0, 0.06)',
   '--color-state-pressed': 'rgba(0, 0, 0, 0.1)',
@@ -309,6 +309,8 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
   '--floating-panel-toolbar-background': '#79747E',
+  '--gradient-skeleton-shimmer':
+    'linear-gradient(90deg, hsla(0, 0%, 100%, 0), hsla(0, 0%, 100%, 0.3), hsla(0, 0%, 100%, 0))',
   '--opacity-disabled': '0.6',
   '--opacity-focus': '0.2',
   '--opacity-hover': '0.12',
@@ -382,9 +384,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--shadow-key-umbra-opacity': 'rgb(0 0 0 / 0.2)',
   '--shimmer-text-highlight-color': '#fff',
   '--signature-stroke-color': '#1D1B20',
-  '--skeleton-avatar-background-color': 'rgba(0, 0, 0, 0.12)',
-  '--skeleton-card-background-color': 'rgba(0, 0, 0, 0.12)',
-  '--skeleton-title-background-color': 'rgba(0, 0, 0, 0.12)',
   '--step-content-active-color': '#000',
   '--step-content-color': 'rgba(0, 0, 0, 0.38)',
   '--step-line-background': '#000',
@@ -476,6 +475,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
   '--color-segmented-buttons-border': '#938f99',
   '--color-select-chip-background': '#37353b',
+  '--color-skeleton-background': 'rgba(255, 255, 255, 0.12)',
   '--color-snackbar-text': '#322f35',
   '--color-state-hover': 'rgba(255, 255, 255, 0.08)',
   '--color-state-pressed': 'rgba(255, 255, 255, 0.12)',
@@ -520,6 +520,8 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
   '--floating-panel-toolbar-background': '#938F99',
+  '--gradient-skeleton-shimmer':
+    'linear-gradient(90deg, hsla(0,0%,100%,0), hsla(0,0%,100%,.05), hsla(0,0%,100%,0))',
   '--opacity-disabled': '0.6',
   '--opacity-focus': '0.2',
   '--opacity-hover': '0.12',
@@ -593,9 +595,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--shadow-key-umbra-opacity': 'rgb(0 0 0 / 0.2)',
   '--shimmer-text-highlight-color': '#000',
   '--signature-stroke-color': 'var(--color-inverse-surface)',
-  '--skeleton-avatar-background-color': 'hsla(0,0%,100%,.12)',
-  '--skeleton-card-background-color': 'hsla(0,0%,100%,.12)',
-  '--skeleton-title-background-color': 'hsla(0,0%,100%,.12)',
   '--step-content-active-color': '#fff',
   '--step-content-color': 'rgba(255, 255, 255, .38)',
   '--step-line-background': '#fff',

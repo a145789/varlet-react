@@ -285,5 +285,12 @@
     "kind": "value",
     "key": "--tooltip-offset",
     "reason": "React implements the same 10px offset as Vue through Base UI Positioner's sideOffset=10 prop; the parity checker only resolves Tailwind class strings and cannot verify a prop-driven offset, so this is registered as a value deviation."
+  },
+  {
+    "id": "skeleton-content-padding",
+    "slug": "skeleton",
+    "kind": "token-unported",
+    "key": "--skeleton-content-padding",
+    "reason": "React Skeleton renders the card and article directly under the root without Vue's __content wrapper, so Vue's 16px content padding is not ported."
   }
 ]

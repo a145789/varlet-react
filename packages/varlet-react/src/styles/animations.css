@@ -351,31 +351,7 @@
     pointer-events: none;
     will-change: transform;
     animation: var-skeleton-shimmer 1s infinite;
-    background: linear-gradient(
-      90deg,
-      hsla(0, 0%, 100%, 0),
-      hsla(0, 0%, 100%, 0.3),
-      hsla(0, 0%, 100%, 0)
-    );
     transition: background-color 0.25s;
-  }
-
-  &:where([data-theme='dark'], .dark, [data-theme='dark'] *, .dark *)::after {
-    background: linear-gradient(
-      90deg,
-      hsla(0, 0%, 100%, 0),
-      hsla(0, 0%, 100%, 0.05),
-      hsla(0, 0%, 100%, 0)
-    );
-  }
-
-  &:where([data-theme='light'], [data-theme='light'] *)::after {
-    background: linear-gradient(
-      90deg,
-      hsla(0, 0%, 100%, 0),
-      hsla(0, 0%, 100%, 0.3),
-      hsla(0, 0%, 100%, 0)
-    );
   }
 
   @media (prefers-reduced-motion: reduce) {
