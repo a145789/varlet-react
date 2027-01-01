@@ -173,8 +173,6 @@ export type VarletComponentTokenName =
   | '--picker-option-text-color'
   | '--picker-title-text-color'
   | '--progress-label-color'
-  | '--rail-navigation-item-indicator-hover-background'
-  | '--rail-navigation-item-indicator-pressed-background'
   | '--shimmer-text-highlight-color'
   | '--signature-stroke-color'
   | '--skeleton-avatar-background-color'
@@ -326,8 +324,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--radius-shape-sm': '8px',
   '--radius-shape-xl': '28px',
   '--radius-shape-xs': '4px',
-  '--rail-navigation-item-indicator-hover-background': 'rgba(0, 0, 0, 0.06)',
-  '--rail-navigation-item-indicator-pressed-background': 'rgba(0, 0, 0, 0.1)',
   '--shadow-elevation-0':
     '0 0 0 0 var(--shadow-key-umbra-opacity), 0 0 0 0 var(--shadow-key-penumbra-opacity), 0 0 0 0 var(--shadow-key-ambient-opacity)',
   '--shadow-elevation-1':
@@ -538,8 +534,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--radius-shape-sm': '8px',
   '--radius-shape-xl': '28px',
   '--radius-shape-xs': '4px',
-  '--rail-navigation-item-indicator-hover-background': 'rgba(255, 255, 255, 0.08)',
-  '--rail-navigation-item-indicator-pressed-background': 'rgba(255, 255, 255, 0.12)',
   '--shadow-elevation-0':
     '0 0 0 0 var(--shadow-key-umbra-opacity), 0 0 0 0 var(--shadow-key-penumbra-opacity), 0 0 0 0 var(--shadow-key-ambient-opacity)',
   '--shadow-elevation-1':

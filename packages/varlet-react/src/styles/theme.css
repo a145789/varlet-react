@@ -491,8 +491,6 @@
     --picker-title-text-color: #555;
     --picker-option-text-color: #555;
     --progress-label-color: #555;
-    --rail-navigation-item-indicator-hover-background: rgba(0, 0, 0, 0.06);
-    --rail-navigation-item-indicator-pressed-background: rgba(0, 0, 0, 0.1);
     --shimmer-text-highlight-color: #fff;
     /* oxfmt-ignore */
     --signature-stroke-color: #1D1B20;
@@ -529,8 +527,6 @@
     --picker-title-text-color: #fff;
     --picker-option-text-color: #fff;
     --progress-label-color: #fff;
-    --rail-navigation-item-indicator-hover-background: rgba(255, 255, 255, 0.08);
-    --rail-navigation-item-indicator-pressed-background: rgba(255, 255, 255, 0.12);
     --shimmer-text-highlight-color: #000;
     --signature-stroke-color: var(--color-inverse-surface);
     /* oxfmt-ignore */
