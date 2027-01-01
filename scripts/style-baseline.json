@@ -50,10 +50,6 @@
     "hover-bg-opacity": 1,
     "ring": 2
   },
-  "packages/varlet-react/src/components/fab/fab.styles.ts": {
-    "filter-adjust": 6,
-    "ring": 3
-  },
   "packages/varlet-react/src/components/image-preview/image-preview.styles.ts": {
     "filter-effects": 1
   },

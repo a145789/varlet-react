@@ -55,6 +55,7 @@ export type VarletGlobalTokenName =
   | '--color-text-disabled'
   | '--color-warning'
   | '--color-warning-container'
+  | '--ease-material-standard'
   | '--ease-ripple'
   | '--ease-standard'
   | '--opacity-disabled'
@@ -273,6 +274,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--day-picker-head-item-color': '#1D1B20',
   '--dialog-title-color': '#1D1B20',
   '--divider-text-color': '#888',
+  '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
   '--field-decorator-blur-color': '#79747E',
@@ -490,6 +492,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--day-picker-head-item-color': 'var(--color-inverse-surface)',
   '--dialog-title-color': 'var(--color-inverse-surface)',
   '--divider-text-color': '#aaa',
+  '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
   '--field-decorator-blur-color': 'var(--color-on-surface-variant)',
