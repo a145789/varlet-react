@@ -33,7 +33,11 @@ describe('ButtonGroup', () => {
     expect(group).toHaveClass('flex-row', 'rounded-full', 'var-elevation-2')
 
     const one = screen.getByRole('button', { name: 'One' })
-    expect(one).toHaveClass('bg-primary', 'text-on-primary', 'h-7')
+    expect(one).toHaveClass(
+      'bg-(--button-primary-color)',
+      'text-(--button-primary-text-color)',
+      'h-(--button-small-height)',
+    )
     expect(one).not.toHaveClass('var-elevation-2')
   })
 
@@ -48,7 +52,7 @@ describe('ButtonGroup', () => {
     const group = screen.getByRole('group')
     expect(group).toHaveClass('flex-col', 'w-full', '[&>*]:bg-transparent')
     expect(group).not.toHaveClass('var-elevation-2')
-    expect(screen.getByRole('button', { name: 'A' })).toHaveClass('text-danger')
+    expect(screen.getByRole('button', { name: 'A' })).toHaveClass('text-(--button-danger-color)')
 
     rerender(
       <ButtonGroup mode="outline" color="primary">
@@ -58,7 +62,10 @@ describe('ButtonGroup', () => {
     )
     expect(group).toHaveAttribute('data-mode', 'outline')
     expect(group).toHaveClass('[&>*:not(:first-child)]:border-l-0')
-    expect(screen.getByRole('button', { name: 'O1' })).toHaveClass('border-primary', 'text-primary')
+    expect(screen.getByRole('button', { name: 'O1' })).toHaveClass(
+      'border-current',
+      'text-(--button-primary-color)',
+    )
 
     rerender(
       <ButtonGroup mode="tonal">
@@ -68,9 +75,15 @@ describe('ButtonGroup', () => {
       </ButtonGroup>,
     )
     expect(group).toHaveAttribute('data-mode', 'tonal')
-    expect(screen.getByRole('button', { name: 'W' })).toHaveClass('bg-warning-container')
-    expect(screen.getByRole('button', { name: 'I' })).toHaveClass('bg-info-container')
-    expect(screen.getByRole('button', { name: 'S' })).toHaveClass('bg-success-container')
+    expect(screen.getByRole('button', { name: 'W' })).toHaveClass(
+      'bg-(--button-warning-icon-container-color)',
+    )
+    expect(screen.getByRole('button', { name: 'I' })).toHaveClass(
+      'bg-(--button-info-icon-container-color)',
+    )
+    expect(screen.getByRole('button', { name: 'S' })).toHaveClass(
+      'bg-(--button-success-icon-container-color)',
+    )
 
     rerender(
       <ButtonGroup mode="icon-container" color="info">
@@ -80,7 +93,9 @@ describe('ButtonGroup', () => {
     )
     expect(group).toHaveAttribute('data-mode', 'icon-container')
     expect(group).toHaveClass('gap-0.5')
-    expect(screen.getByRole('button', { name: 'I1' })).toHaveClass('bg-info-container')
+    expect(screen.getByRole('button', { name: 'I1' })).toHaveClass(
+      'bg-(--button-info-icon-container-color)',
+    )
   })
 
   it('applies custom gradient background to container and transparent background to children', () => {
