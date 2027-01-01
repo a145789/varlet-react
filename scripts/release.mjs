@@ -13,7 +13,7 @@ const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/
 
 function printHelp() {
   console.log(`Usage:
-  pnpm release [patch|minor|major|prerelease|<x.y.z>] [--dry-run] [--yes]
+  vp run release [patch|minor|major|prerelease|<x.y.z>] [--dry-run] [--yes]
 
 Options:
   --dry-run   Show planned changes without modifying files or git state

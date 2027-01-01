@@ -13,8 +13,8 @@ Reference (read-only): `d:\work_space\fork\varlet` — source of truth for visua
 ## Verify (repo root)
 
 ```bash
-pnpm check:tokens && pnpm typecheck && pnpm build && pnpm test && vp check
-pnpm build:docs   # when docs, demos, or public exports change
+vp run check:tokens && vp run typecheck && vp run build && vp run test && vp check
+vp run build:docs   # when docs, demos, or public exports change
 ```
 
 ## React
@@ -35,7 +35,7 @@ pnpm build:docs   # when docs, demos, or public exports change
 
 ## Styling
 
-- Styles in `<name>.styles.ts` via `tv`; merge with `cn()`. Use only tokens from `src/styles/theme.css` — `pnpm check:tokens` rejects raw colors, palette classes, off-scale radius/duration/ease/z/shadow, and reducible `[Npx]` spacing/size/text/leading classes (use canonical Tailwind scale or `text-var-*`/`text-md`).
+- Styles in `<name>.styles.ts` via `tv`; merge with `cn()`. Use only tokens from `src/styles/theme.css` — `vp run check:tokens` rejects raw colors, palette classes, off-scale radius/duration/ease/z/shadow, and reducible `[Npx]` spacing/size/text/leading classes (use canonical Tailwind scale or `text-var-*`/`text-md`).
 - Theme tokens must be declared in BOTH the light and dark blocks of `theme.css` (nested `<VarletProvider theme="dark">` relies on it) and mirrored in `src/tokens/tokens.ts`.
 - Use `danger`, never `error` (except the form `errorMessage` prop).
 - Only `src/styles/{theme,elevation,animations}.css` are bundled. Keyframes/utilities use Tailwind v4 `@theme` + `@utility` for CSS tree-shaking (consumers can import `theme.css` + `styles/<slug>.css`); never add per-component `.css`.
@@ -58,4 +58,4 @@ pnpm build:docs   # when docs, demos, or public exports change
 
 - Conventional Commits with scope, e.g. `feat(button): ...`.
 - Push `.github/workflows/*` over SSH (`git@github.com:a145789/varlet-react.git`); the `gh` token lacks `workflow` scope.
-- Release only via `pnpm release [patch|minor|major|<x.y.z>]`; CI publishes on tag. Never publish manually.
+- Release only via `vp run release [patch|minor|major|<x.y.z>]`; CI publishes on tag. Never publish manually.

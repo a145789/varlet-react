@@ -72,14 +72,14 @@ jobs:
       - name: Install dependencies
         env:
           npm_config_registry: https://registry.npmjs.org
-        run: pnpm install --frozen-lockfile --registry=https://registry.npmjs.org
+        run: vp install --frozen-lockfile
 
       - name: Verify package
         run: |
-          pnpm check:tokens
-          pnpm typecheck
-          pnpm build
-          pnpm test
+          vp run check:tokens
+          vp run typecheck
+          vp run build
+          vp run test
           vp check
 
       - name: Publish to npm
@@ -88,14 +88,14 @@ jobs:
           npm_config_registry: https://registry.npmjs.org
         run: |
           if [[ -n "${NPM_TOKEN}" ]]; then
-            npm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}" --location=user
+            vp pm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}" --location=user
           fi
-          pnpm --filter @clencat/varlet-react publish \
+          vp pm publish \
+            --filter @clencat/varlet-react \
             --access public \
             --tag "${{ steps.meta.outputs.npm_tag }}" \
             --no-git-checks \
-            --provenance \
-            --registry=https://registry.npmjs.org
+            --provenance
 
       - name: Create GitHub Release
         env:

@@ -61,13 +61,13 @@ export function App() {
 ## Monorepo Commands
 
 ```bash
-pnpm install      # Install dependencies (pnpm 12)
-pnpm dev:docs     # Start Rspress v2 docs dev server
-pnpm build        # Build varlet-react (ESM + .d.ts + styles)
-pnpm build:docs   # Build Rspress v2 docs + llms.txt
-pnpm typecheck    # TypeScript 7 strict + isolatedDeclarations check
-pnpm test         # Run Vitest unit tests via vite-plus
-pnpm check        # Run Oxlint + Oxfmt checks
+vp install          # Install dependencies (pnpm 12 under the hood)
+vp run dev:docs     # Start Rspress v2 docs dev server
+vp run build        # Build varlet-react (ESM + .d.ts + styles)
+vp run build:docs   # Build Rspress v2 docs + llms.txt
+vp run typecheck    # TypeScript 7 strict + isolatedDeclarations check
+vp run test         # Run Vitest unit tests via vite-plus
+vp check            # Run Oxlint + Oxfmt checks
 ```
 
 See [AGENTS.md](./AGENTS.md) for the authoritative AI-agent architecture and contribution contract.
