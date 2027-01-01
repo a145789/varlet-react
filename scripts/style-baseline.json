@@ -17,9 +17,5 @@
   },
   "packages/varlet-react/src/components/index-bar/index-bar.styles.ts": {
     "hover-bg-opacity": 1
-  },
-  "packages/varlet-react/src/components/tree-menu/tree-menu.styles.ts": {
-    "hover-bg-opacity": 1,
-    "tracking": 1
   }
 }

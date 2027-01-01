@@ -215,5 +215,19 @@
     "kind": "value",
     "key": "--table-plain-row-hover-background",
     "reason": "Vue uses hsla(var(--hsl-on-surface), 0.04) in light and 0.08 in dark, but neither the Vue source nor specs/vue/_globals.json defines --hsl-on-surface, so the parity checker cannot resolve the expected value. React keeps the equivalent computed colors: rgba(0, 0, 0, 0.04) light and rgba(255, 255, 255, 0.08) dark."
+  },
+  {
+    "id": "tree-menu-item-indent",
+    "slug": "tree-menu",
+    "kind": "value",
+    "key": "--tree-menu-item-indent",
+    "reason": "React applies indentation with an inline paddingLeft = 12 + level * indent on the item button (indent prop default 20); Vue applies item padding 0 16px plus an inner item-content margin-left: calc(var(--tree-menu-item-indent) * level) where the MD3 default token is 24px. The runtime inline value cannot be represented by a class annotation, so the existing React behavior is kept."
+  },
+  {
+    "id": "tree-menu-item-indicator-active-transition-duration",
+    "slug": "tree-menu",
+    "kind": "token-unported",
+    "key": "--tree-menu-item-indicator-active-transition-duration",
+    "reason": "React TreeMenu has no separate item-indicator element: hover and active backgrounds are applied directly on the item button, so Vue's indicator 300ms transform/background-color transition is not ported."
   }
 ]

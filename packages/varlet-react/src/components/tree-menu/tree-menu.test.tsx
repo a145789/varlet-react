@@ -52,6 +52,10 @@ describe('TreeMenu', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Button' }))
     expect(onValueChange).toHaveBeenCalledWith('button', { key: 'button', label: 'Button' })
     expect(screen.getByRole('button', { name: 'Button' })).toHaveAttribute('data-active', '')
+    expect(screen.getByRole('button', { name: 'Button' })).toHaveClass(
+      'bg-info-container/72',
+      'text-on-info-container',
+    )
 
     fireEvent.click(screen.getByRole('button', { name: 'Dialog' }))
     expect(onValueChange).toHaveBeenCalledTimes(1)
@@ -80,17 +84,17 @@ describe('TreeMenu', () => {
       />,
     )
 
-    expect(ref.current).toHaveClass('border', 'border-outline-variant')
+    expect(ref.current).toHaveClass('border-r', 'border-outline')
     expect(ref.current).not.toHaveClass('rounded-2xl')
     const overviewButton = screen.getByRole('button', { name: 'Overview' })
     expect(overviewButton).toHaveClass(
-      'rounded-none',
-      'hover:bg-[var(--tree-menu-item-hover-background)]',
-      'active:bg-[var(--tree-menu-item-pressed-background)]',
+      'rounded-shape-2xl',
+      'hover:bg-state-hover',
+      'active:bg-state-pressed',
     )
     const separator = screen.getByRole('separator')
     expect(separator).toBeInTheDocument()
-    expect(separator).toHaveClass('bg-[var(--tree-menu-divider-color)]')
+    expect(separator).toHaveClass('bg-on-surface/12')
     expect(separator).not.toHaveClass('bg-outline-variant')
     expect(screen.getByText('Meta')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Button' })).toHaveStyle({ paddingLeft: '36px' })

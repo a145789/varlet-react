@@ -118,6 +118,7 @@
   --radius-shape-lg: 16px;
   --radius-shape-picker: 20px;
   --radius-shape-xl: 28px;
+  --radius-shape-2xl: 24px;
   --radius-shape-full: 9999px;
 
   /* Elevation (MD3), values copied from Vue elevation.less */
@@ -485,9 +486,6 @@
     --step-content-active-color: #000;
     --step-line-background: #000;
     --tooltip-default-text-color: #fff;
-    --tree-menu-divider-color: rgba(0, 0, 0, 0.12);
-    --tree-menu-item-hover-background: rgba(0, 0, 0, 0.06);
-    --tree-menu-item-pressed-background: rgba(0, 0, 0, 0.1);
     --watermark-content-color: #808080;
   }
 
@@ -549,9 +547,6 @@
     --step-line-background: #fff;
     /* oxfmt-ignore */
     --tooltip-default-text-color: #322F35;
-    --tree-menu-divider-color: rgba(255, 255, 255, 0.12);
-    --tree-menu-item-hover-background: rgba(255, 255, 255, 0.08);
-    --tree-menu-item-pressed-background: rgba(255, 255, 255, 0.12);
     --watermark-content-color: #ffffff;
   }
 }

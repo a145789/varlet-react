@@ -101,6 +101,7 @@ export type VarletGlobalTokenName =
   | '--opacity-focus'
   | '--opacity-hover'
   | '--opacity-pressed'
+  | '--radius-shape-2xl'
   | '--radius-shape-full'
   | '--radius-shape-lg'
   | '--radius-shape-md'
@@ -188,9 +189,6 @@ export type VarletComponentTokenName =
   | '--step-content-color'
   | '--step-line-background'
   | '--tooltip-default-text-color'
-  | '--tree-menu-divider-color'
-  | '--tree-menu-item-hover-background'
-  | '--tree-menu-item-pressed-background'
   | '--watermark-content-color'
 
 export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
@@ -315,6 +313,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--picker-option-text-color': '#555',
   '--picker-title-text-color': '#555',
   '--progress-label-color': '#555',
+  '--radius-shape-2xl': '24px',
   '--radius-shape-full': '9999px',
   '--radius-shape-lg': '16px',
   '--radius-shape-md': '12px',
@@ -402,9 +401,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--step-line-background': '#000',
   '--text-2xs': '10px',
   '--tooltip-default-text-color': '#fff',
-  '--tree-menu-divider-color': 'rgba(0, 0, 0, 0.12)',
-  '--tree-menu-item-hover-background': 'rgba(0, 0, 0, 0.06)',
-  '--tree-menu-item-pressed-background': 'rgba(0, 0, 0, 0.1)',
   '--watermark-content-color': '#808080',
   '--z-base': '1',
   '--z-nav': '40',
@@ -534,6 +530,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--picker-option-text-color': '#fff',
   '--picker-title-text-color': '#fff',
   '--progress-label-color': '#fff',
+  '--radius-shape-2xl': '24px',
   '--radius-shape-full': '9999px',
   '--radius-shape-lg': '16px',
   '--radius-shape-md': '12px',
@@ -621,9 +618,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--step-line-background': '#fff',
   '--text-2xs': '10px',
   '--tooltip-default-text-color': '#322F35',
-  '--tree-menu-divider-color': 'rgba(255, 255, 255, 0.12)',
-  '--tree-menu-item-hover-background': 'rgba(255, 255, 255, 0.08)',
-  '--tree-menu-item-pressed-background': 'rgba(255, 255, 255, 0.12)',
   '--watermark-content-color': '#ffffff',
   '--z-base': '1',
   '--z-nav': '40',
