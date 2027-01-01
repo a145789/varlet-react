@@ -39,6 +39,8 @@ vp run build:docs   # when docs, demos, or public exports change
 - Theme tokens must be declared in BOTH the light and dark blocks of `theme.css` (nested `<VarletProvider theme="dark">` relies on it) and mirrored in `src/tokens/tokens.ts`.
 - Use `danger`, never `error` (except the form `errorMessage` prop).
 - Only `src/styles/{theme,elevation,animations}.css` are bundled. Keyframes/utilities use Tailwind v4 `@theme` + `@utility` for CSS tree-shaking (consumers can import `theme.css` + `styles/<slug>.css`); never add per-component `.css`.
+- Hover/focus tint is a separate `currentColor` state layer: use the shared `var-state-layer` utility (hover `--opacity-hover` 0.12; focus `--opacity-focus` 0.2; 150ms). Runtime custom hover colors use `useHover` + a `pointer-events-none` overlay; disabled/readonly suppresses it.
+- Never fake hover with `hover:brightness-*` or `hover:bg-*/N` at another opacity (`/12` or `/[var(--opacity-hover)]` only); pressed stays on ripple/active overlay.
 
 ## Pitfalls
 

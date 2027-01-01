@@ -6,6 +6,9 @@ const srcRoot = path.join(repoRoot, 'packages/varlet-react/src')
 const componentsRoot = path.join(srcRoot, 'components')
 const themeCssPath = path.join(srcRoot, 'styles/theme.css')
 const tokensTsPath = path.join(srcRoot, 'tokens/tokens.ts')
+const baselinePath = path.join(repoRoot, 'scripts/style-baseline.json')
+const deviationsPath = path.join(repoRoot, 'specs/deviations.json')
+const updateBaseline = process.argv.includes('--update-baseline')
 
 const RUNTIME_VAR_ALLOWLIST = new Set([
   '--accordion-panel-height',
@@ -52,6 +55,73 @@ const CANONICAL_TEXT_PX = new Map([
   ['14', 'text-md'],
   ['16', 'text-var-lg'],
 ])
+
+function isAllowedHoverOpacity(rawOpacity) {
+  if (rawOpacity.startsWith('[') && rawOpacity.endsWith(']')) {
+    const value = rawOpacity.slice(1, -1).trim()
+    if (/^var\(\s*--opacity-hover\s*\)$/.test(value)) {
+      return true
+    }
+    if (/^\d*\.?\d+%$/.test(value)) {
+      return Number(value.slice(0, -1)) === 12
+    }
+    return /^\d*\.?\d+$/.test(value) && Number(value) === 0.12
+  }
+  if (rawOpacity.startsWith('(') && rawOpacity.endsWith(')')) {
+    return rawOpacity.slice(1, -1).trim() === '--opacity-hover'
+  }
+  return /^\d+(?:\.\d+)?$/.test(rawOpacity) && Number(rawOpacity) === 12
+}
+
+const RULE8_PATTERNS = [
+  {
+    id: 'text-size',
+    regex: /(?<![A-Za-z0-9_-])text-(?:xs|sm|base|lg|xl|[2-9]xl)(?![A-Za-z0-9_-])/g,
+    describe: (match) =>
+      `Forbidden font size "${match}"; use text-var-xs/sm/md/lg, text-md, or text-(length:--<comp>-*-font-size)`,
+  },
+  {
+    id: 'filter-adjust',
+    regex:
+      /(?<![A-Za-z0-9_-])-?(?:brightness|contrast|saturate|hue-rotate)-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()]+)/g,
+    isAllowed: (match, source) =>
+      /^contrast-(?:more|less)$/.test(match[0]) && source[match.index + match[0].length] === ':',
+    describe: (match) =>
+      `Forbidden filter utility "${match}"; use var-state-layer or a Vue state token instead`,
+  },
+  {
+    id: 'ring',
+    regex:
+      /(?<![A-Za-z0-9_-])ring(?:-offset)?(?:-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()]+))?(?![A-Za-z0-9_-])/g,
+    describe: (match) =>
+      `Forbidden ring utility "${match}" (Vue has no focus rings); remove it or register a deviation`,
+  },
+  {
+    id: 'tracking',
+    regex: /(?<![A-Za-z0-9_-])-?tracking-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()]+)/g,
+    describe: (match) =>
+      `Forbidden tracking utility "${match}" (Varlet does not set letter-spacing); remove it`,
+  },
+  {
+    id: 'filter-effects',
+    regex:
+      /(?<![A-Za-z0-9_-])-?(?:backdrop|blur|drop-shadow)-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()]+)/g,
+    describe: (match) => `Forbidden effect utility "${match}" (not used by Varlet); remove it`,
+  },
+  {
+    id: 'shadow-arbitrary',
+    regex: /(?<![A-Za-z0-9_-])shadow-\[[^\]]*\](?![A-Za-z0-9_-])/g,
+    describe: (match) => `Forbidden arbitrary shadow "${match}"; use var-elevation-{n}`,
+  },
+  {
+    id: 'hover-bg-opacity',
+    regex:
+      /\bhover:bg-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()/]+)\/(\[[^\]]*\]|\([^)]*\)|\d+(?:\.\d+)?)/g,
+    isAllowed: (match) => isAllowedHoverOpacity(match[1]),
+    describe: (match, captures) =>
+      `Hover background "${match}" uses opacity ${captures[1]}, not Vue's --opacity-hover (0.12); use var-state-layer or /[var(--opacity-hover)]`,
+  },
+]
 
 function stripCommentsPreservingLines(source) {
   let result = ''
@@ -190,6 +260,72 @@ function addViolation(rule, file, line, message) {
   violations.push({ rule, file, line, message })
 }
 
+function loadDeviationIds() {
+  if (!fs.existsSync(deviationsPath)) {
+    return new Set()
+  }
+  let entries
+  try {
+    entries = JSON.parse(fs.readFileSync(deviationsPath, 'utf8'))
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    console.error(`Unable to parse ${relPath(deviationsPath)}: ${detail}`)
+    process.exit(1)
+  }
+  if (!Array.isArray(entries)) {
+    console.error(`${relPath(deviationsPath)} must contain an array of deviation entries`)
+    process.exit(1)
+  }
+  return new Set(
+    entries.map((entry) => entry?.id).filter((id) => typeof id === 'string' && id.length > 0),
+  )
+}
+
+function getTrailingDeviationId(rawLine) {
+  const match = rawLine.match(/\/\/\s*deviation:\s*(\S+)\s*$/)
+  return match ? match[1] : null
+}
+
+function loadBaseline() {
+  if (!fs.existsSync(baselinePath)) {
+    return { exists: false, data: {} }
+  }
+  let data
+  try {
+    data = JSON.parse(fs.readFileSync(baselinePath, 'utf8'))
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    console.error(`Unable to parse ${relPath(baselinePath)}: ${detail}`)
+    process.exit(1)
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    console.error(`${relPath(baselinePath)} must contain a file-to-pattern-count object`)
+    process.exit(1)
+  }
+  for (const [file, patternCounts] of Object.entries(data)) {
+    if (!patternCounts || typeof patternCounts !== 'object' || Array.isArray(patternCounts)) {
+      console.error(`${relPath(baselinePath)} entry for ${file} must be an object`)
+      process.exit(1)
+    }
+    for (const [patternId, count] of Object.entries(patternCounts)) {
+      if (!Number.isInteger(count) || count < 0) {
+        console.error(
+          `${relPath(baselinePath)} count for ${file} ${patternId} must be non-negative`,
+        )
+        process.exit(1)
+      }
+    }
+  }
+  return { exists: true, data }
+}
+
+function printViolations() {
+  console.error(`Token check failed with ${violations.length} violation(s):\n`)
+  for (const v of violations) {
+    console.error(`  [${v.rule}] ${v.file}:${v.line} — ${v.message}`)
+  }
+}
+
 const themeCss = fs.readFileSync(themeCssPath, 'utf8')
 const invariantVars = parseCssBlockVars(themeCss, ':root')
 const lightVars = parseCssBlockVars(themeCss, ":root,\n[data-theme='light']")
@@ -271,7 +407,7 @@ const forbiddenDurationNumRe = /\bduration-(\d+)(?=$|[\s'"`,:;)}>\]])/g
 const forbiddenRoundedArbRe = /\brounded(?:-[tblr]{1,2})?-\[(?:4|8|12|16|20|28)px\]/g
 const forbiddenRoundedTwRe =
   /\brounded(?:-[tblr]{1,2})?-(?:sm|md|lg|xl|2xl|3xl)(?=$|[\s'"`,:;)}>\]])/g
-const forbiddenShadowRe = /\bshadow-(?:sm|md|lg|xl|2xl)(?=$|[\s'"`,:;)}>\]])/g
+const forbiddenShadowRe = /(?<![A-Za-z0-9_-])shadow-(?:sm|md|lg|xl|2xl)(?=$|[\s'"`,:;)}>\]])/g
 const forbiddenAnimRe = /\banimate-(?:pulse|bounce|spin)(?=$|[\s'"`,:;)}>\]])/g
 const forbiddenZArbRe = /\bz-\[\d+\]/g
 
@@ -399,7 +535,46 @@ for (const f of componentTsFiles) {
   }
 }
 
-// Rule 4: Every var(--*) used in src must be defined in theme.css, locally, or allowlisted
+// Rule 8: forbidden taste-driven or colliding utilities in components/**/*.{ts,tsx}.
+// Hits are counted per file/pattern for the baseline ratchet; valid same-line deviations are exempt.
+const registeredDeviationIds = loadDeviationIds()
+const rule8HitsByFile = new Map()
+
+for (const f of componentTsFiles) {
+  const rawSource = fs.readFileSync(f, 'utf8')
+  const clean = stripCommentsPreservingLines(rawSource)
+  const rawLines = rawSource.split(/\r?\n/)
+  const file = relPath(f)
+
+  for (const pattern of RULE8_PATTERNS) {
+    for (const match of clean.matchAll(pattern.regex)) {
+      if (pattern.isAllowed?.(match, clean)) {
+        continue
+      }
+      const line = getLineNumber(clean, match.index)
+      const deviationId = getTrailingDeviationId(rawLines[line - 1] ?? '')
+      if (deviationId && registeredDeviationIds.has(deviationId)) {
+        continue
+      }
+      let patternCounts = rule8HitsByFile.get(file)
+      if (!patternCounts) {
+        patternCounts = new Map()
+        rule8HitsByFile.set(file, patternCounts)
+      }
+      let hits = patternCounts.get(pattern.id)
+      if (!hits) {
+        hits = []
+        patternCounts.set(pattern.id, hits)
+      }
+      hits.push({ line, message: pattern.describe(match[0], match) })
+    }
+  }
+}
+
+// Rule 4: Every CSS custom property reference must be defined in theme.css, locally, or allowlisted.
+// Matches both var(--x) and Tailwind v4's (--x) / (<type>:--x) shorthand.
+const cssVarReferenceRe =
+  /var\(\s*(--[a-z0-9-]+)|(?<![A-Za-z0-9_])\((?:(?:[a-z-]+):)?(--[a-z0-9-]+)\)/g
 for (const f of allSrcFiles) {
   if (f === tokensTsPath) {
     continue
@@ -416,8 +591,8 @@ for (const f of allSrcFiles) {
     referencedVars.add(m[1])
   }
 
-  for (const m of clean.matchAll(/var\((--[a-z0-9-]+)/g)) {
-    const varName = m[1]
+  for (const m of clean.matchAll(cssVarReferenceRe)) {
+    const varName = m[1] ?? m[2]
     if (f !== themeCssPath) {
       referencedVars.add(varName)
     }
@@ -523,10 +698,80 @@ for (const k of tsDark.keys()) {
   }
 }
 
+const baseline = loadBaseline()
+const currentBaseline = {}
+for (const file of [...rule8HitsByFile.keys()].sort()) {
+  const patternCounts = {}
+  for (const patternId of [...rule8HitsByFile.get(file).keys()].sort()) {
+    const hits = rule8HitsByFile.get(file).get(patternId)
+    if (hits.length > 0) {
+      patternCounts[patternId] = hits.length
+    }
+  }
+  if (Object.keys(patternCounts).length > 0) {
+    currentBaseline[file] = patternCounts
+  }
+}
+
+const rule8Increases = []
+const rule8Decreases = []
+const baselineFiles = [
+  ...new Set([...Object.keys(baseline.data), ...rule8HitsByFile.keys()]),
+].sort()
+for (const file of baselineFiles) {
+  const previousCounts = baseline.data[file] ?? {}
+  const currentCounts = rule8HitsByFile.get(file) ?? new Map()
+  const patternIds = [...new Set([...Object.keys(previousCounts), ...currentCounts.keys()])].sort()
+  for (const patternId of patternIds) {
+    const allowed = previousCounts[patternId] ?? 0
+    const hits = currentCounts.get(patternId) ?? []
+    if (hits.length > allowed) {
+      rule8Increases.push({ file, patternId, allowed, count: hits.length, hits })
+    } else if (hits.length < allowed) {
+      rule8Decreases.push({ file, patternId, allowed, count: hits.length })
+    }
+  }
+}
+
+// --update-baseline may create a missing baseline; once present, counts may only decrease.
+if (updateBaseline) {
+  if (baseline.exists && rule8Increases.length > 0) {
+    console.error(`Rule 8 baseline cannot be increased (${rule8Increases.length} increase(s)):\n`)
+    for (const item of rule8Increases) {
+      console.error(`  ${item.file}: ${item.patternId} ${item.allowed} -> ${item.count}`)
+    }
+    process.exit(1)
+  }
+  if (violations.length > 0) {
+    printViolations()
+    process.exit(1)
+  }
+  fs.writeFileSync(baselinePath, `${JSON.stringify(currentBaseline, null, 2)}\n`)
+  const fileCount = Object.keys(currentBaseline).length
+  const pairCount = Object.values(currentBaseline).reduce(
+    (sum, patternCounts) => sum + Object.keys(patternCounts).length,
+    0,
+  )
+  console.log(`Style baseline updated: ${fileCount} file(s), ${pairCount} pattern pair(s).`)
+  process.exit(0)
+}
+
+for (const increase of rule8Increases) {
+  for (const hit of increase.hits.slice(increase.allowed)) {
+    addViolation(
+      'Rule 8',
+      increase.file,
+      hit.line,
+      `${hit.message} [pattern: ${increase.patternId}; ${increase.count} > baseline ${increase.allowed}]`,
+    )
+  }
+}
+
+const hasBaselineHint = rule8Decreases.length > 0
 if (violations.length > 0) {
-  console.error(`Token check failed with ${violations.length} violation(s):\n`)
-  for (const v of violations) {
-    console.error(`  [${v.rule}] ${v.file}:${v.line} — ${v.message}`)
+  printViolations()
+  if (hasBaselineHint) {
+    console.log('baseline can be tightened, run with --update-baseline')
   }
   process.exit(1)
 }
@@ -534,3 +779,6 @@ if (violations.length > 0) {
 console.log(
   `Token check passed: ${allDefinedThemeVars.size} tokens, ${componentTsFiles.length} component files, 0 violations.`,
 )
+if (hasBaselineHint) {
+  console.log('baseline can be tightened, run with --update-baseline')
+}
