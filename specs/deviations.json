@@ -397,5 +397,26 @@
     "kind": "value",
     "key": "--divider-inset",
     "reason": "React applies the 72px preset inset (inset=true) as inline style width: calc(100% - 72px) and marginInlineStart: 72px, matching Vue's --divider-inset behavior; the annotation model only resolves tailwind classes and cannot cover runtime inline styles."
+  },
+  {
+    "id": "pull-refresh-background",
+    "slug": "pull-refresh",
+    "kind": "token-unported",
+    "key": "--pull-refresh-background",
+    "reason": "React PullRefresh renders a full-width text header bar (absolute left-0 right-0) with inline SVG icons instead of Vue's 40px circular control; there is no control surface element to paint with the light/dark background token."
+  },
+  {
+    "id": "pull-refresh-size",
+    "slug": "pull-refresh",
+    "kind": "token-unported",
+    "key": "--pull-refresh-size",
+    "reason": "React PullRefresh has no 40px circular control element; the header height comes from the headHeight prop (default 56px) inline style on the text header bar, so Vue's 40px control width/height token is not ported."
+  },
+  {
+    "id": "pull-refresh-icon-size",
+    "slug": "pull-refresh",
+    "kind": "token-unported",
+    "key": "--pull-refresh-icon-size",
+    "reason": "React PullRefresh draws inline SVG arrow, spinner, and success icons sized with Tailwind utilities (w-4 h-4, w-[18px] h-[18px]) instead of Vue's font-size-scaled VarIcon glyph, so the 25px icon-size token is not ported."
   }
 ]

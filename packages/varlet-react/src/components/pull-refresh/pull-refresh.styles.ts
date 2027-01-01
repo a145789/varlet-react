@@ -11,10 +11,10 @@ const pullRefreshTv = tv({
     icon: 'inline-flex items-center justify-center w-5 h-5 shrink-0',
     arrow: 'w-4 h-4 transition-[transform] duration-150 ease-standard',
     spinner:
-      'animate-var-loading-circle motion-reduce:animate-none inline-block w-[18px] h-[18px] text-primary shrink-0',
+      'animate-var-loading-circle motion-reduce:animate-none inline-block w-[18px] h-[18px] text-primary shrink-0', // vue: --pull-refresh-color@color
     spinnerSvg: 'block w-full h-full',
     spinnerCircle: 'animate-var-loading-circular motion-reduce:animate-none',
-    successIcon: 'w-4 h-4 text-success',
+    successIcon: 'w-4 h-4 text-success', // vue: --pull-refresh-success-color@color
   },
   variants: {
     status: {
@@ -26,10 +26,10 @@ const pullRefreshTv = tv({
         arrow: '[transform:rotate(180deg)]',
       },
       loading: {
-        head: 'text-primary',
+        head: 'text-primary', // vue: --pull-refresh-color@color
       },
       success: {
-        head: 'text-success',
+        head: 'text-success', // vue: --pull-refresh-success-color@color
       },
     },
     transition: {
