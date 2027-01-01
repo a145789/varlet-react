@@ -208,11 +208,20 @@ describe('BottomNavigation', () => {
       </VarletProvider>,
     )
 
-    expect(
-      screen.getByRole('button', { name: /Dot/ }).querySelector('[data-dot]'),
-    ).toBeInTheDocument()
-    expect(screen.getByText('12')).toBeInTheDocument()
-    expect(screen.getByText('NEW')).toBeInTheDocument()
+    const dotBadge = screen.getByRole('button', { name: /Dot/ }).querySelector('[data-dot]')
+    expect(dotBadge).toBeInTheDocument()
+    expect(dotBadge).toHaveAttribute('data-position', 'left-top')
+    expect(dotBadge).toHaveClass('left-0', 'top-0')
+    expect(dotBadge).not.toHaveClass('right-0')
+
+    const numericBadge = screen.getByText('12')
+    expect(numericBadge).toHaveAttribute('data-position', 'left-top')
+    expect(numericBadge).toHaveClass('left-0', 'top-0')
+    expect(numericBadge).not.toHaveClass('right-0')
+
+    const customBadge = screen.getByText('NEW')
+    expect(customBadge.parentElement).toHaveClass('absolute', '-top-1', '-left-2', 'z-10')
+    expect(customBadge.parentElement).not.toHaveClass('-right-2')
   })
 
   it('applies fixed, border, safeArea, elevation, zIndex, fab, and forwards native refs', () => {

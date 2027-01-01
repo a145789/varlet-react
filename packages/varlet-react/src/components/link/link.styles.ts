@@ -7,6 +7,9 @@ const linkTv = tv({
   base: [
     'relative inline-flex w-fit cursor-pointer items-center justify-center gap-1 whitespace-nowrap font-inherit text-sm leading-[inherit] outline-none transition-opacity duration-150 [-webkit-tap-highlight-color:transparent]', // vue: --link-font-size
     'focus:opacity-80', // vue: --link-focus-opacity
+    // Paint the underline on the link box itself so icon slots and the label share one
+    // continuous line across the flex gap instead of separate text-decoration runs.
+    "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-current after:content-['']",
   ],
   variants: {
     color: {
@@ -18,12 +21,12 @@ const linkTv = tv({
       danger: 'text-danger', // vue: --link-danger-color@color
     },
     underline: {
-      always: 'underline',
-      hover: 'no-underline hover:underline',
-      none: 'no-underline',
+      always: 'after:opacity-100',
+      hover: 'after:opacity-0 hover:after:opacity-100',
+      none: 'after:hidden',
     },
     disabled: {
-      true: 'pointer-events-none cursor-not-allowed text-text-disabled no-underline hover:opacity-100 hover:no-underline', // vue: --link-disabled-color@color
+      true: 'pointer-events-none cursor-not-allowed text-text-disabled after:hidden hover:opacity-100', // vue: --link-disabled-color@color
       false: '',
     },
   },
