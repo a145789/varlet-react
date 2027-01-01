@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { createRef } from 'react'
+import { createRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { VarletProvider } from '../../provider/varlet-provider'
 import { RailNavigation, RailNavigationItem } from './index'
+import type { RailNavigationValue } from './index'
 
 describe('RailNavigation', () => {
   it('supports uncontrolled selection, activeIcon swap, and disabled items', () => {
@@ -133,5 +135,40 @@ describe('RailNavigation', () => {
     )
     fireEvent.pointerDown(rippleBeta)
     expect(rippleBeta.querySelector('.var-ripple-wave')).toBeInTheDocument()
+  })
+
+  it('keeps the item ripple running when selecting rerenders with a new ref', () => {
+    function Controlled(): ReactNode {
+      const [value, setValue] = useState<RailNavigationValue>('a')
+      const marker = value
+      return (
+        <RailNavigation value={value} onValueChange={setValue} ripple>
+          <RailNavigationItem value="a" label="Alpha" icon={<span>A</span>} />
+          <RailNavigationItem
+            value="b"
+            label="Beta"
+            icon={<span>B</span>}
+            ref={() => void marker}
+          />
+        </RailNavigation>
+      )
+    }
+
+    render(
+      <VarletProvider>
+        <Controlled />
+      </VarletProvider>,
+    )
+    const beta = screen.getByRole('button', { name: /Beta/ })
+
+    fireEvent.pointerDown(beta, { button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 })
+    const wave = beta.querySelector('.var-ripple-wave')
+    expect(wave).toBeInTheDocument()
+
+    fireEvent.pointerUp(window)
+    fireEvent.click(beta)
+
+    expect(beta).toHaveAttribute('data-active', '')
+    expect(beta.querySelector('.var-ripple-wave')).toBe(wave)
   })
 })
