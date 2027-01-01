@@ -52,7 +52,7 @@ describe('BackTop', () => {
       </VarletProvider>,
     )
 
-    expect(ref.current).toHaveClass('sticky')
+    expect(ref.current).toHaveClass('sticky', 'right-10', 'bottom-10')
     expect(screen.getByText('TOP')).toBeInTheDocument()
   })
 
@@ -64,6 +64,7 @@ describe('BackTop', () => {
     )
 
     const button = screen.getByRole('button', { name: 'Back to top' })
+    expect(button).toHaveClass('h-10', 'w-10', 'rounded-shape-md')
     expect(button).toHaveStyle({ width: '48px', height: '48px' })
   })
 })

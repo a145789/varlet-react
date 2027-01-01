@@ -3,15 +3,15 @@ import { tv } from '../../utils/tv'
 const backTopTv = tv({
   slots: {
     root: [
-      'inline-flex items-center justify-center rounded-shape-md',
+      'right-10 bottom-10 inline-flex items-center justify-center', // vue: --back-top-right@right --back-top-bottom@bottom
       'transition-[opacity,scale,transform] duration-300 ease-standard',
       'starting:opacity-0 starting:scale-0',
     ],
     button: [
-      'relative inline-flex items-center justify-center w-10 h-10 rounded-shape-md overflow-hidden',
-      'bg-primary text-on-primary border-0 outline-none cursor-pointer',
+      'relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-shape-md', // vue: --back-top-button-size --back-top-button-border-radius
+      'cursor-pointer border-0 bg-primary text-on-primary outline-none',
       'transition-[background-color,box-shadow] duration-200 ease-standard',
-      'hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary/40',
+      'var-state-layer',
     ],
   },
   variants: {
