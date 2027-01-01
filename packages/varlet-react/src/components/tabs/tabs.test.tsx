@@ -179,7 +179,7 @@ describe('Tabs', () => {
     indicator = container.querySelector('[data-short]')
     expect(list).toHaveClass('border-l')
     expect(indicator).toHaveClass('left-0', 'bg-transparent', 'w-[3px]')
-    expect(indicator?.firstElementChild).toHaveClass('h-8', 'rounded-r-[3px]', 'bg-primary')
+    expect(indicator?.firstElementChild).toHaveClass('h-8', 'rounded-l-[3px]', 'bg-primary')
 
     rerender(
       <Tabs.Root defaultValue="a" indicatorVariant="short" indicatorPosition="normal">
@@ -192,6 +192,32 @@ describe('Tabs', () => {
 
     expect(container.querySelector('[data-short]')).not.toBeInTheDocument()
     expect(container.querySelector('[data-indicator-variant="full"]')).toHaveClass('bg-primary')
+  })
+
+  it('uses the Vue indicator tokens for full indicators and tab metrics', () => {
+    render(
+      <Tabs.Root defaultValue="a">
+        <Tabs.List data-testid="list">
+          <Tabs.Tab value="a">A</Tabs.Tab>
+          <Tabs.Tab value="b">B</Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+      </Tabs.Root>,
+    )
+
+    const list = screen.getByTestId('list')
+    const indicator = list.querySelector('[data-indicator-variant="full"]')
+    expect(indicator).toHaveClass('h-0.5', 'bg-primary')
+    expect(list).toHaveClass('bg-body')
+    expect(screen.getByRole('tab', { name: 'A' })).toHaveClass(
+      'px-3',
+      'text-sm',
+      'leading-[inherit]',
+      'font-normal',
+      'text-on-surface-variant',
+      'h-11',
+    )
+    expect(list.parentElement).toHaveClass('px-3', 'rounded-[2px]')
   })
 
   it('forwards HTMLAttributes rest props on all subcomponents', () => {

@@ -72,10 +72,6 @@
   "packages/varlet-react/src/components/switch/switch.styles.ts": {
     "ring": 3
   },
-  "packages/varlet-react/src/components/tabs/tabs.styles.ts": {
-    "hover-bg-opacity": 1,
-    "ring": 5
-  },
   "packages/varlet-react/src/components/time-picker/time-picker.styles.ts": {
     "hover-bg-opacity": 1,
     "ring": 2,
