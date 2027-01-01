@@ -73,5 +73,6 @@
   "time-picker",
   "tooltip",
   "tree-menu",
-  "uploader"
+  "uploader",
+  "watermark"
 ]

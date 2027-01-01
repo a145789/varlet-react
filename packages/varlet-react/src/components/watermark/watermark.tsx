@@ -184,13 +184,11 @@ export function Watermark({
 
       if (contentKey) {
         const lines = contentKey.split('\n')
-        const computedTokenColor =
-          typeof window !== 'undefined'
-            ? window.getComputedStyle(layerEl).getPropertyValue('--watermark-content-color').trim()
-            : ''
+        const computedColor =
+          typeof window !== 'undefined' ? window.getComputedStyle(layerEl).color.trim() : ''
         const resolvedColor =
           customFontColor ??
-          (computedTokenColor ||
+          (computedColor ||
             (theme === 'dark' ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.22)'))
         ctx.font = `${fontStyle} ${fontVariant} ${fontWeight} ${fontSize}px ${fontFamily}`
         ctx.fillStyle = resolvedColor

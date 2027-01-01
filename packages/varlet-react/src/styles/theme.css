@@ -168,6 +168,8 @@
   --color-divider-text: #888888;
   /* Shimmer text roles (Vue themes/md3 shimmerText.ts) */
   --color-shimmer-text-highlight: #fff;
+  /* Watermark roles (Vue themes/md3 watermark.ts and watermark.less) */
+  --color-watermark-content: #808080;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -435,6 +437,7 @@
     --color-signature-background: #37353b;
     --color-divider-text: #aaaaaa;
     --color-shimmer-text-highlight: #000;
+    --color-watermark-content: #ffffff;
   }
 
   [data-theme='light'] {
@@ -575,20 +578,6 @@
     --color-signature-background: #f6f0f9;
     --color-divider-text: #888888;
     --color-shimmer-text-highlight: #fff;
-  }
-}
-
-@layer base {
-  /* LEGACY component tokens — removed in Phases D/E */
-  :root,
-  [data-theme='light'] {
-    --watermark-content-color: #808080;
-  }
-
-  /* LEGACY component tokens — removed in Phases D/E */
-  [data-theme='dark'],
-  .dark {
-    /* oxfmt-ignore */
-    --watermark-content-color: #ffffff;
+    --color-watermark-content: #808080;
   }
 }

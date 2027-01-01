@@ -129,6 +129,7 @@ export type VarletGlobalTokenName =
   | '--color-uploader-surface'
   | '--color-warning'
   | '--color-warning-container'
+  | '--color-watermark-content'
   | '--ease-material-standard'
   | '--ease-ripple'
   | '--ease-snappy'
@@ -184,7 +185,7 @@ export type VarletGlobalTokenName =
   | '--z-sticky'
   | '--z-toast'
 
-export type VarletComponentTokenName = '--watermark-content-color'
+export type VarletComponentTokenName = never
 
 export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
 
@@ -319,6 +320,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-uploader-surface': '#f6f0f9',
   '--color-warning': '#7f5361',
   '--color-warning-container': '#ffd6e2',
+  '--color-watermark-content': '#808080',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-snappy': 'cubic-bezier(0.18, 0.89, 0.32, 1.28)',
@@ -394,7 +396,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--shadow-key-penumbra-opacity': 'rgb(0 0 0 / 0.14)',
   '--shadow-key-umbra-opacity': 'rgb(0 0 0 / 0.2)',
   '--text-2xs': '10px',
-  '--watermark-content-color': '#808080',
   '--z-base': '1',
   '--z-nav': '40',
   '--z-overlay': '50',
@@ -534,6 +535,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-uploader-surface': '#37353b',
   '--color-warning': '#efb8c8',
   '--color-warning-container': '#6f4954',
+  '--color-watermark-content': '#ffffff',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-snappy': 'cubic-bezier(0.18, 0.89, 0.32, 1.28)',
@@ -609,7 +611,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--shadow-key-penumbra-opacity': 'rgb(0 0 0 / 0.14)',
   '--shadow-key-umbra-opacity': 'rgb(0 0 0 / 0.2)',
   '--text-2xs': '10px',
-  '--watermark-content-color': '#ffffff',
   '--z-base': '1',
   '--z-nav': '40',
   '--z-overlay': '50',
