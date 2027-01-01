@@ -56,8 +56,8 @@ describe('Loading', () => {
   it('supports Vue MD3 circle size presets', () => {
     const { rerender } = render(<Loading size="mini" />)
     expect(screen.getByRole('status').querySelector('.animate-var-loading-circle')).toHaveClass(
-      'h-[18px]',
-      'w-[18px]',
+      'h-4.5',
+      'w-4.5',
     )
 
     rerender(<Loading size="small" />)
@@ -68,8 +68,8 @@ describe('Loading', () => {
 
     rerender(<Loading size="normal" />)
     expect(screen.getByRole('status').querySelector('.animate-var-loading-circle')).toHaveClass(
-      'h-[30px]',
-      'w-[30px]',
+      'h-7.5',
+      'w-7.5',
     )
 
     rerender(<Loading size="large" />)
