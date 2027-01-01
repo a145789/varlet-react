@@ -500,12 +500,6 @@ export function Picker({
         className={cn(styles.columns, classNames?.columns)}
         style={{ height: `${viewportHeight}px` }}
       >
-        <div className={styles.maskTop} style={{ height: `${maskHeight}px` }} aria-hidden="true" />
-        <div
-          className={styles.pickedBand}
-          style={{ height: `${optionHeight}px` }}
-          aria-hidden="true"
-        />
         {resolved.resolvedColumns.map((colOptions, colIndex) => (
           <WheelColumn
             key={colIndex}
@@ -518,8 +512,13 @@ export function Picker({
           />
         ))}
         <div
-          className={styles.maskBottom}
-          style={{ height: `${maskHeight}px` }}
+          className={styles.pickedBand}
+          style={{ height: `${optionHeight}px` }}
+          aria-hidden="true"
+        />
+        <div
+          className={styles.mask}
+          style={{ backgroundSize: `100% ${maskHeight}px` }}
           aria-hidden="true"
         />
       </div>

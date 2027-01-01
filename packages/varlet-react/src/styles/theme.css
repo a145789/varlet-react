@@ -152,6 +152,12 @@
   --color-app-bar-border: hsla(270, 11%, 79%, 1);
   /* Counter roles (Vue themes/md3 counter.ts and counter.less) */
   --color-counter-font: #ffffff;
+  /* Picker roles (Vue themes/md3 picker.ts and picker.less) */
+  --color-picker-text: #555555;
+  --gradient-picker-mask:
+    linear-gradient(180deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4)),
+    linear-gradient(0deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4));
+  --border-picker-picked: 1px solid hsla(270, 11%, 79%, 1);
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -409,6 +415,10 @@
     --color-app-bar-text: #e7e1ea;
     --color-app-bar-border: hsla(264, 7%, 29%, 1);
     --color-counter-font: #3b383e;
+    --color-picker-text: #ffffff;
+    /* oxfmt-ignore */
+    --gradient-picker-mask: linear-gradient(180deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4)), linear-gradient(0deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4));
+    --border-picker-picked: 1px solid hsla(264, 7%, 29%, 1);
   }
 
   [data-theme='light'] {
@@ -538,6 +548,11 @@
     --color-app-bar-text: #ffffff;
     --color-app-bar-border: hsla(270, 11%, 79%, 1);
     --color-counter-font: #ffffff;
+    --color-picker-text: #555555;
+    --gradient-picker-mask:
+      linear-gradient(180deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4)),
+      linear-gradient(0deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4));
+    --border-picker-picked: 1px solid hsla(270, 11%, 79%, 1);
   }
 }
 
@@ -547,8 +562,6 @@
   [data-theme='light'] {
     --divider-text-color: #888;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
-    --picker-title-text-color: #555;
-    --picker-option-text-color: #555;
     --progress-label-color: #555;
     --shimmer-text-highlight-color: #fff;
     /* oxfmt-ignore */
@@ -561,8 +574,6 @@
   .dark {
     --divider-text-color: #aaa;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
-    --picker-title-text-color: #fff;
-    --picker-option-text-color: #fff;
     --progress-label-color: #fff;
     --shimmer-text-highlight-color: #000;
     --signature-stroke-color: var(--color-inverse-surface);
@@ -570,6 +581,7 @@
     --watermark-content-color: #ffffff;
   }
 }
+
 
 
 

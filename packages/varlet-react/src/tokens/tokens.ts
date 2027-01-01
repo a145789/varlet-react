@@ -2,6 +2,7 @@
 // Do not edit manually. Run `node scripts/generate-tokens.mjs`.
 
 export type VarletGlobalTokenName =
+  | '--border-picker-picked'
   | '--color-app-bar-background'
   | '--color-app-bar-border'
   | '--color-app-bar-text'
@@ -67,6 +68,7 @@ export type VarletGlobalTokenName =
   | '--color-pagination-text'
   | '--color-paper-background'
   | '--color-paper-surface-low-background'
+  | '--color-picker-text'
   | '--color-primary'
   | '--color-primary-container'
   | '--color-result-background'
@@ -125,6 +127,7 @@ export type VarletGlobalTokenName =
   | '--ease-ripple'
   | '--ease-snappy'
   | '--ease-standard'
+  | '--gradient-picker-mask'
   | '--gradient-skeleton-shimmer'
   | '--opacity-disabled'
   | '--opacity-focus'
@@ -178,8 +181,6 @@ export type VarletGlobalTokenName =
 export type VarletComponentTokenName =
   | '--divider-text-color'
   | '--overlay-background-color'
-  | '--picker-option-text-color'
-  | '--picker-title-text-color'
   | '--progress-label-color'
   | '--shimmer-text-highlight-color'
   | '--signature-stroke-color'
@@ -191,6 +192,7 @@ export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
  * Complete Material Design 3 Light token map generated from `src/styles/theme.css`.
  */
 export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
+  '--border-picker-picked': '1px solid hsla(270, 11%, 79%, 1)',
   '--color-app-bar-background': '#6751a4',
   '--color-app-bar-border': 'hsla(270, 11%, 79%, 1)',
   '--color-app-bar-text': '#ffffff',
@@ -256,6 +258,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-pagination-text': '#555555',
   '--color-paper-background': '#f6f0f9',
   '--color-paper-surface-low-background': '#f6f0f9',
+  '--color-picker-text': '#555555',
   '--color-primary': '#6751a4',
   '--color-primary-container': '#e9dbff',
   '--color-result-background': '#fef5ff',
@@ -315,6 +318,8 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-snappy': 'cubic-bezier(0.18, 0.89, 0.32, 1.28)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
+  '--gradient-picker-mask':
+    'linear-gradient(180deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4)), linear-gradient(0deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4))',
   '--gradient-skeleton-shimmer':
     'linear-gradient(90deg, hsla(0, 0%, 100%, 0), hsla(0, 0%, 100%, 0.3), hsla(0, 0%, 100%, 0))',
   '--opacity-disabled': '0.6',
@@ -322,8 +327,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
   '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
-  '--picker-option-text-color': '#555',
-  '--picker-title-text-color': '#555',
   '--progress-label-color': '#555',
   '--radius-shape-2xl': '24px',
   '--radius-shape-full': '9999px',
@@ -403,6 +406,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
  * Complete Material Design 3 Dark token map generated from `src/styles/theme.css`.
  */
 export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
+  '--border-picker-picked': '1px solid hsla(264, 7%, 29%, 1)',
   '--color-app-bar-background': '#211f26',
   '--color-app-bar-border': 'hsla(264, 7%, 29%, 1)',
   '--color-app-bar-text': '#e7e1ea',
@@ -468,6 +472,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-pagination-text': '#ffffff',
   '--color-paper-background': '#37353b',
   '--color-paper-surface-low-background': '#1c1b1d',
+  '--color-picker-text': '#ffffff',
   '--color-primary': '#d1bdff',
   '--color-primary-container': '#5a4393',
   '--color-result-background': '#37353b',
@@ -527,6 +532,8 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-snappy': 'cubic-bezier(0.18, 0.89, 0.32, 1.28)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
+  '--gradient-picker-mask':
+    'linear-gradient(180deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4)), linear-gradient(0deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4))',
   '--gradient-skeleton-shimmer':
     'linear-gradient(90deg, hsla(0,0%,100%,0), hsla(0,0%,100%,.05), hsla(0,0%,100%,0))',
   '--opacity-disabled': '0.6',
@@ -534,8 +541,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
   '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
-  '--picker-option-text-color': '#fff',
-  '--picker-title-text-color': '#fff',
   '--progress-label-color': '#fff',
   '--radius-shape-2xl': '24px',
   '--radius-shape-full': '9999px',
