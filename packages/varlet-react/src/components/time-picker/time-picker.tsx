@@ -453,10 +453,7 @@ export function TimePicker({
               transform: `translateX(-50%) rotate(${handAngle}deg)`,
             }}
             aria-hidden="true"
-          >
-            <span className={styles.handThumb} />
-          </div>
-          <span className={styles.centerDot} aria-hidden="true" />
+          ></div>
 
           {mode === 'hour' &&
             OUTER_HOURS_24.map((hourLabel, index) => {

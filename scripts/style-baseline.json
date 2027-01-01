@@ -61,11 +61,6 @@
   "packages/varlet-react/src/components/switch/switch.styles.ts": {
     "ring": 3
   },
-  "packages/varlet-react/src/components/time-picker/time-picker.styles.ts": {
-    "hover-bg-opacity": 1,
-    "ring": 2,
-    "tracking": 1
-  },
   "packages/varlet-react/src/components/tree-menu/tree-menu.styles.ts": {
     "hover-bg-opacity": 1,
     "tracking": 1

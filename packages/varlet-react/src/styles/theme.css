@@ -72,6 +72,10 @@
   --color-uploader-close-icon: #ffffff;
   /* List roles (Vue list.less and theme list.ts) */
   --color-list-status: #888888;
+  /* Time picker roles (Vue timePicker.ts) */
+  --color-time-picker-text: #1d1b20;
+  --color-time-picker-disable-color: rgba(0, 0, 0, 0.26);
+  --color-time-picker-disable-background: #bdbdbd;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -272,6 +276,9 @@
     --color-uploader-close-background: rgba(0, 0, 0, 0.3);
     --color-uploader-close-icon: #ffffff;
     --color-list-status: #888888;
+    --color-time-picker-text: #e7e1ea;
+    --color-time-picker-disable-color: #888888;
+    --color-time-picker-disable-background: #cccccc;
   }
 
   [data-theme='light'] {
@@ -342,6 +349,9 @@
     --color-uploader-close-background: rgba(0, 0, 0, 0.3);
     --color-uploader-close-icon: #ffffff;
     --color-list-status: #888888;
+    --color-time-picker-text: #1d1b20;
+    --color-time-picker-disable-color: rgba(0, 0, 0, 0.26);
+    --color-time-picker-disable-background: #bdbdbd;
   }
 }
 
@@ -438,12 +448,6 @@
     --table-surface-low-row-hover-background: var(--color-surface-container-highest);
     --table-thead-th-text-color: rgba(0, 0, 0, 0.6);
     --table-tbody-td-text-color: #555;
-    /* oxfmt-ignore */
-    --time-picker-title-color: #1D1B20;
-    /* oxfmt-ignore */
-    --time-picker-clock-item-text-color: #1D1B20;
-    --time-picker-clock-item-disable-color: rgba(0, 0, 0, 0.26);
-    --time-picker-clock-item-disable-background: #bdbdbd;
     --tooltip-default-text-color: #fff;
     --tree-menu-divider-color: rgba(0, 0, 0, 0.12);
     --tree-menu-item-hover-background: rgba(0, 0, 0, 0.06);
@@ -533,10 +537,6 @@
     --table-surface-low-row-hover-background: #1c1b1d;
     --table-thead-th-text-color: rgba(255, 255, 255, 0.6);
     --table-tbody-td-text-color: #fff;
-    --time-picker-title-color: var(--color-inverse-surface);
-    --time-picker-clock-item-text-color: var(--color-inverse-surface);
-    --time-picker-clock-item-disable-color: #888;
-    --time-picker-clock-item-disable-background: #ccc;
     /* oxfmt-ignore */
     --tooltip-default-text-color: #322F35;
     --tree-menu-divider-color: rgba(255, 255, 255, 0.12);
@@ -545,3 +545,4 @@
     --watermark-content-color: #ffffff;
   }
 }
+

@@ -89,5 +89,75 @@
     "kind": "token-unported",
     "key": "--uploader-preview-video-width",
     "reason": "React Uploader opens image previews through imagePreview but has no in-component video preview popup, so Vue's preview video element is not ported."
+  },
+  {
+    "id": "time-picker-clock-bottom",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-bottom",
+    "reason": "React renders Clock as an in-flow 220px circle centered by the body flex container (CLOCK_RADIUS=110); Vue positions an absolute clock layer 27px from each edge of the 256px clock container, so this offset token is not ported."
+  },
+  {
+    "id": "time-picker-clock-left",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-left",
+    "reason": "React renders Clock as an in-flow 220px circle centered by the body flex container (CLOCK_RADIUS=110); Vue positions an absolute clock layer 27px from each edge of the 256px clock container, so this offset token is not ported."
+  },
+  {
+    "id": "time-picker-clock-right",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-right",
+    "reason": "React renders Clock as an in-flow 220px circle centered by the body flex container (CLOCK_RADIUS=110); Vue positions an absolute clock layer 27px from each edge of the 256px clock container, so this offset token is not ported."
+  },
+  {
+    "id": "time-picker-clock-top",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-top",
+    "reason": "React renders Clock as an in-flow 220px circle centered by the body flex container (CLOCK_RADIUS=110); Vue positions an absolute clock layer 27px from each edge of the 256px clock container, so this offset token is not ported."
+  },
+  {
+    "id": "time-picker-clock-container-width",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-container-width",
+    "reason": "React draws the clock face directly at 220x220 (CLOCK_RADIUS=110) with no separate 256x256 relative clock-container element; Vue's container width is not ported."
+  },
+  {
+    "id": "time-picker-clock-container-height",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-clock-container-height",
+    "reason": "React draws the clock face directly at 220x220 (CLOCK_RADIUS=110) with no separate 256x256 relative clock-container element; Vue's container height is not ported."
+  },
+  {
+    "id": "time-picker-inner-bottom",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-inner-bottom",
+    "reason": "React positions the 24hr inner-ring items directly by polar coordinates (INNER_RADIUS=56) instead of rendering Vue's absolute clock-inner wrapper inset 36px; this inset token is not ported."
+  },
+  {
+    "id": "time-picker-inner-left",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-inner-left",
+    "reason": "React positions the 24hr inner-ring items directly by polar coordinates (INNER_RADIUS=56) instead of rendering Vue's absolute clock-inner wrapper inset 36px; this inset token is not ported."
+  },
+  {
+    "id": "time-picker-inner-right",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-inner-right",
+    "reason": "React positions the 24hr inner-ring items directly by polar coordinates (INNER_RADIUS=56) instead of rendering Vue's absolute clock-inner wrapper inset 36px; this inset token is not ported."
+  },
+  {
+    "id": "time-picker-inner-top",
+    "slug": "time-picker",
+    "kind": "token-unported",
+    "key": "--time-picker-inner-top",
+    "reason": "React positions the 24hr inner-ring items directly by polar coordinates (INNER_RADIUS=56) instead of rendering Vue's absolute clock-inner wrapper inset 36px; this inset token is not ported."
   }
 ]

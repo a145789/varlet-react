@@ -63,6 +63,9 @@ export type VarletGlobalTokenName =
   | '--color-surface-neutral-highest'
   | '--color-text'
   | '--color-text-disabled'
+  | '--color-time-picker-disable-background'
+  | '--color-time-picker-disable-color'
+  | '--color-time-picker-text'
   | '--color-uploader-close-background'
   | '--color-uploader-close-icon'
   | '--color-uploader-surface'
@@ -184,10 +187,6 @@ export type VarletComponentTokenName =
   | '--table-surface-low-row-hover-background'
   | '--table-tbody-td-text-color'
   | '--table-thead-th-text-color'
-  | '--time-picker-clock-item-disable-background'
-  | '--time-picker-clock-item-disable-color'
-  | '--time-picker-clock-item-text-color'
-  | '--time-picker-title-color'
   | '--tooltip-default-text-color'
   | '--tree-menu-divider-color'
   | '--tree-menu-item-hover-background'
@@ -272,6 +271,9 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-neutral-highest': '#ece6f0',
   '--color-text': '#000000',
   '--color-text-disabled': '#ababab',
+  '--color-time-picker-disable-background': '#bdbdbd',
+  '--color-time-picker-disable-color': 'rgba(0, 0, 0, 0.26)',
+  '--color-time-picker-text': '#1d1b20',
   '--color-uploader-close-background': 'rgba(0, 0, 0, 0.3)',
   '--color-uploader-close-icon': '#ffffff',
   '--color-uploader-surface': '#f6f0f9',
@@ -401,10 +403,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--table-tbody-td-text-color': '#555',
   '--table-thead-th-text-color': 'rgba(0, 0, 0, 0.6)',
   '--text-2xs': '10px',
-  '--time-picker-clock-item-disable-background': '#bdbdbd',
-  '--time-picker-clock-item-disable-color': 'rgba(0, 0, 0, 0.26)',
-  '--time-picker-clock-item-text-color': '#1D1B20',
-  '--time-picker-title-color': '#1D1B20',
   '--tooltip-default-text-color': '#fff',
   '--tree-menu-divider-color': 'rgba(0, 0, 0, 0.12)',
   '--tree-menu-item-hover-background': 'rgba(0, 0, 0, 0.06)',
@@ -494,6 +492,9 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-neutral-highest': '#37353b',
   '--color-text': '#ffffff',
   '--color-text-disabled': '#757575',
+  '--color-time-picker-disable-background': '#cccccc',
+  '--color-time-picker-disable-color': '#888888',
+  '--color-time-picker-text': '#e7e1ea',
   '--color-uploader-close-background': 'rgba(0, 0, 0, 0.3)',
   '--color-uploader-close-icon': '#ffffff',
   '--color-uploader-surface': '#37353b',
@@ -621,10 +622,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--table-tbody-td-text-color': '#fff',
   '--table-thead-th-text-color': 'rgba(255, 255, 255, 0.6)',
   '--text-2xs': '10px',
-  '--time-picker-clock-item-disable-background': '#ccc',
-  '--time-picker-clock-item-disable-color': '#888',
-  '--time-picker-clock-item-text-color': 'var(--color-inverse-surface)',
-  '--time-picker-title-color': 'var(--color-inverse-surface)',
   '--tooltip-default-text-color': '#322F35',
   '--tree-menu-divider-color': 'rgba(255, 255, 255, 0.12)',
   '--tree-menu-item-hover-background': 'rgba(255, 255, 255, 0.08)',
