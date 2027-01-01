@@ -150,6 +150,8 @@
   --color-app-bar-background: #6751a4;
   --color-app-bar-text: #ffffff;
   --color-app-bar-border: hsla(270, 11%, 79%, 1);
+  /* Counter roles (Vue themes/md3 counter.ts and counter.less) */
+  --color-counter-font: #ffffff;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -406,6 +408,7 @@
     --color-app-bar-background: #211f26;
     --color-app-bar-text: #e7e1ea;
     --color-app-bar-border: hsla(264, 7%, 29%, 1);
+    --color-counter-font: #3b383e;
   }
 
   [data-theme='light'] {
@@ -534,6 +537,7 @@
     --color-app-bar-background: #6751a4;
     --color-app-bar-text: #ffffff;
     --color-app-bar-border: hsla(270, 11%, 79%, 1);
+    --color-counter-font: #ffffff;
   }
 }
 
@@ -541,8 +545,6 @@
   /* LEGACY component tokens — removed in Phases D/E */
   :root,
   [data-theme='light'] {
-    --counter-font-color: #fff;
-    --counter-button-text-color: #fff;
     --divider-text-color: #888;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
     --picker-title-text-color: #555;
@@ -557,11 +559,6 @@
   /* LEGACY component tokens — removed in Phases D/E */
   [data-theme='dark'],
   .dark {
-    /* oxfmt-ignore */
-    /* oxfmt-ignore */
-    --counter-font-color: #3B383E;
-    /* oxfmt-ignore */
-    --counter-button-text-color: #3B383E;
     --divider-text-color: #aaa;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
     --picker-title-text-color: #fff;
@@ -573,5 +570,6 @@
     --watermark-content-color: #ffffff;
   }
 }
+
 
 

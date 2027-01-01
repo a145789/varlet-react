@@ -10,31 +10,31 @@ const counterTv = tv({
       'data-[disabled]:cursor-not-allowed',
     ],
     group: [
-      'inline-flex items-center rounded-full text-[var(--counter-font-color)]',
-      'transition-[background-color,color,opacity] duration-200',
-      'data-[disabled]:opacity-[var(--opacity-disabled)] data-[disabled]:cursor-not-allowed',
+      'inline-flex items-center rounded-full px-1 text-counter-font', // vue: --counter-padding --counter-font-color@color
+      'transition-[background-color,color,opacity] duration-250',
+      'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]', // vue: --counter-disabled-opacity
     ],
     button: [
       'relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full',
-      'bg-transparent p-0 text-[var(--counter-button-text-color)] [-webkit-tap-highlight-color:transparent]',
-      'transition-[background-color,opacity] duration-200',
+      'bg-transparent p-0 text-counter-font [-webkit-tap-highlight-color:transparent]', // vue: --counter-button-text-color
+      'transition-[background-color,opacity] duration-250',
       'hover:bg-current/12 active:bg-current/18',
-      'outline-none focus-visible:ring-2 focus-visible:ring-current/40',
+      'outline-none',
       'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent',
     ],
     input: [
-      'border-0 bg-transparent p-0 text-center font-normal text-[var(--counter-font-color)] tabular-nums',
+      'border-0 bg-transparent p-0 text-center font-normal text-counter-font tabular-nums', // vue: --counter-font-color@color
       'outline-none',
       'read-only:cursor-default',
       'disabled:cursor-not-allowed',
     ],
-    icon: 'shrink-0',
+    icon: 'size-full shrink-0', // vue: --counter-button-icon-size
     errorMessage: 'mt-1 text-xs leading-4 text-danger',
   },
   variants: {
     color: {
       primary: {
-        group: 'bg-primary',
+        group: 'bg-primary', // vue: --counter-background@background-color
       },
       info: {
         group: 'bg-info',
@@ -51,27 +51,27 @@ const counterTv = tv({
     },
     size: {
       small: {
-        group: 'px-[3px]',
-        button: 'h-6 w-6',
-        input: 'mx-0.5 w-6 text-xs',
-        icon: 'h-4 w-4',
+        group: 'px-0.75',
+        button: 'size-6',
+        input: 'mx-0.5 w-6 text-xs leading-[inherit]',
+        icon: 'size-4',
       },
       normal: {
         group: 'px-1',
-        button: 'h-7 w-7',
-        input: 'mx-1 w-7 text-sm',
-        icon: 'h-[18px] w-[18px]',
+        button: 'size-7', // vue: --counter-button-size
+        input: 'mx-1 w-7 text-sm leading-[inherit]', // vue: --counter-input-width --counter-input-margin --counter-input-font-size
+        icon: 'size-4.5',
       },
       large: {
         group: 'px-1.5',
-        button: 'h-9 w-9',
-        input: 'mx-1.5 w-10 text-lg',
-        icon: 'h-6 w-6',
+        button: 'size-9',
+        input: 'mx-1.5 w-10 text-lg leading-[inherit]',
+        icon: 'size-6',
       },
     },
     error: {
       true: {
-        group: 'bg-danger',
+        group: 'bg-danger', // vue: --counter-error-color
       },
       false: {},
     },

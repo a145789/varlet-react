@@ -18,6 +18,7 @@ export type VarletGlobalTokenName =
   | '--color-collapse-background'
   | '--color-collapse-disable'
   | '--color-collapse-text'
+  | '--color-counter-font'
   | '--color-danger'
   | '--color-danger-container'
   | '--color-data-table-background'
@@ -175,8 +176,6 @@ export type VarletGlobalTokenName =
   | '--z-toast'
 
 export type VarletComponentTokenName =
-  | '--counter-button-text-color'
-  | '--counter-font-color'
   | '--divider-text-color'
   | '--overlay-background-color'
   | '--picker-option-text-color'
@@ -208,6 +207,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-collapse-background': '#f6f0f9',
   '--color-collapse-disable': '#bdbdbd',
   '--color-collapse-text': '#1d1b20',
+  '--color-counter-font': '#ffffff',
   '--color-danger': '#b3261e',
   '--color-danger-container': '#f9dedc',
   '--color-data-table-background': '#f6f0f9',
@@ -310,8 +310,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-uploader-surface': '#f6f0f9',
   '--color-warning': '#7f5361',
   '--color-warning-container': '#ffd6e2',
-  '--counter-button-text-color': '#fff',
-  '--counter-font-color': '#fff',
   '--divider-text-color': '#888',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
@@ -421,6 +419,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-collapse-background': '#37353b',
   '--color-collapse-disable': '#bdbdbd',
   '--color-collapse-text': '#e7e1ea',
+  '--color-counter-font': '#3b383e',
   '--color-danger': '#f2b8b5',
   '--color-danger-container': '#9f3b38',
   '--color-data-table-background': '#37353b',
@@ -523,8 +522,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-uploader-surface': '#37353b',
   '--color-warning': '#efb8c8',
   '--color-warning-container': '#6f4954',
-  '--counter-button-text-color': '#3B383E',
-  '--counter-font-color': '#3B383E',
   '--divider-text-color': '#aaa',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',

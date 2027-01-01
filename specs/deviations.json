@@ -383,5 +383,12 @@
     "kind": "token-unported",
     "key": "--slider-error-color",
     "reason": "React Slider has no validation error state (no errorMessage/rules integration or error styles); Vue's danger-colored track background, fill, thumb block, ripple, and label for the error state are not ported."
+  },
+  {
+    "id": "counter-disabled-color",
+    "slug": "counter",
+    "kind": "token-unported",
+    "key": "--counter-disabled-color",
+    "reason": "Vue defines --counter-disabled-color (var(--color-disabled)) in counter.less and the MD3 themes but never references it; Vue's disabled controller only applies --counter-disabled-opacity and cursor: not-allowed. React matches that opacity-only disabled state and does not paint a disabled background."
   }
 ]
