@@ -29,11 +29,13 @@ describe('LoadingBar', () => {
     const root = screen.getByRole('progressbar')
     expect(ref.current).toBe(root)
     expect(root).toHaveClass('custom-loading-bar')
+    expect(root).toHaveClass('h-0.75')
     expect(root).toHaveAttribute('aria-valuenow', '60')
     expect(root).toHaveAttribute('data-status', 'loading')
     expect(root).toHaveStyle({ height: '5px', top: '54px' })
 
     const inner = screen.getByTestId('var-loading-bar-inner')
+    expect(inner).toHaveClass('bg-primary')
     expect(inner).toHaveStyle({ transform: 'scaleX(0.6)', backgroundColor: '#10afef' })
   })
 
@@ -42,9 +44,9 @@ describe('LoadingBar', () => {
 
     const root = screen.getByRole('progressbar')
     expect(root).toHaveAttribute('data-status', 'error')
-    expect(screen.getByTestId('var-loading-bar-inner')).toHaveStyle({
-      backgroundColor: '#ff8800',
-    })
+    const inner = screen.getByTestId('var-loading-bar-inner')
+    expect(inner).toHaveClass('bg-danger')
+    expect(inner).toHaveStyle({ backgroundColor: '#ff8800' })
   })
 
   it('supports imperative start, finish, error, and setConfig with LoadingBarHost', () => {
