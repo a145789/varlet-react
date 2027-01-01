@@ -2,6 +2,8 @@
 // Do not edit manually. Run `node scripts/generate-tokens.mjs`.
 
 export type VarletGlobalTokenName =
+  | '--color-avatar-border'
+  | '--color-avatar-text'
   | '--color-badge-default'
   | '--color-badge-default-text'
   | '--color-body'
@@ -173,7 +175,6 @@ export type VarletComponentTokenName =
   | '--action-sheet-action-item-color'
   | '--app-bar-color'
   | '--app-bar-text-color'
-  | '--avatar-text-color'
   | '--counter-button-text-color'
   | '--counter-font-color'
   | '--divider-text-color'
@@ -194,7 +195,8 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--action-sheet-action-item-color': '#1D1B20',
   '--app-bar-color': 'var(--color-primary)',
   '--app-bar-text-color': '#fff',
-  '--avatar-text-color': '#fff',
+  '--color-avatar-border': '#fff',
+  '--color-avatar-text': '#fff',
   '--color-badge-default': '#e0e0e0',
   '--color-badge-default-text': '#1d1b20',
   '--color-body': '#fef5ff',
@@ -406,7 +408,8 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--action-sheet-action-item-color': 'var(--color-inverse-surface)',
   '--app-bar-color': '#211F26',
   '--app-bar-text-color': 'var(--color-inverse-surface)',
-  '--avatar-text-color': '#000',
+  '--color-avatar-border': '#fff',
+  '--color-avatar-text': '#000',
   '--color-badge-default': '#3b383e',
   '--color-badge-default-text': '#ffffff',
   '--color-body': '#131217',

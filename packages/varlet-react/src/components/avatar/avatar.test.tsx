@@ -11,7 +11,14 @@ describe('Avatar', () => {
 
     expect(img).toHaveAttribute('src', 'https://example.com/u.png')
     expect(img).toHaveClass('object-cover')
-    expect(root).toHaveClass('w-12', 'h-12', 'rounded-full', 'text-[var(--avatar-text-color)]')
+    expect(root).toHaveClass(
+      'size-12',
+      'rounded-full',
+      'bg-primary',
+      'text-avatar-text',
+      'transition-[background-color]',
+      'duration-250',
+    )
   })
 
   it('supports preset sizes, custom numeric size, square shape, fit, border, and color', () => {
@@ -22,7 +29,11 @@ describe('Avatar', () => {
     )
     const root = container.firstChild as HTMLElement
 
-    expect(root).toHaveClass('w-16', 'h-16', 'rounded-shape-xs', 'border-2')
+    expect(root).toHaveClass(
+      'size-16',
+      'rounded-shape-xs',
+      '[border:2px_solid_var(--color-avatar-border)]',
+    )
     expect(root).toHaveStyle({ borderColor: '#ff0000', backgroundColor: '#123456' })
 
     rerender(<Avatar src="https://example.com/u.png" alt="Bob" size={40} fit="contain" />)
@@ -131,8 +142,8 @@ describe('AvatarGroup', () => {
     const avatarA = screen.getByText('A').parentElement
     const avatarB = screen.getByText('B').parentElement
 
-    expect(avatarA).toHaveClass('w-9', 'h-9')
-    expect(avatarB).toHaveClass('w-9', 'h-9')
+    expect(avatarA).toHaveClass('size-9')
+    expect(avatarB).toHaveClass('size-9')
 
     const group = container.firstChild as HTMLElement
     expect(group.children).toHaveLength(3)
@@ -173,10 +184,15 @@ describe('AvatarGroup', () => {
   it('applies hoverable hover styles', () => {
     const { rerender } = render(<Avatar hoverable>A</Avatar>)
     const avatar = screen.getByText('A').parentElement as HTMLElement
-    expect(avatar).toHaveClass('hover:scale-110', 'cursor-pointer')
+    expect(avatar).toHaveClass(
+      'transition-[transform]',
+      'duration-200',
+      'hover:[transform:scale(1.1)]',
+      'cursor-pointer',
+    )
 
     rerender(<Avatar>A</Avatar>)
-    expect(avatar).not.toHaveClass('hover:scale-110')
+    expect(avatar).not.toHaveClass('hover:[transform:scale(1.1)]')
   })
 
   it('auto-scales overflowing text content to fit inside the avatar width', () => {
