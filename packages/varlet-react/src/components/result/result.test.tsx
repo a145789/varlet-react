@@ -68,36 +68,53 @@ describe('Result', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it('maps every result type to result theme tokens without hardcoded light colors', () => {
+  it('maps every result type to result theme color classes', () => {
     allTypes.forEach((type) => {
       const palette = RESULT_COLOR_MAP[type]
-      expect(palette.border).toMatch(new RegExp(`var\\(--result-${type}-(border-)?color`))
-      expect(palette.fg).toMatch(new RegExp(`var\\(--result-${type}-color`))
+      expect(palette.border).toMatch(/^stroke-/)
+      expect(palette.fg).toMatch(/^(?:fill|stroke)-/)
     })
-    expect(RESULT_COLOR_MAP.success.track).toBe('var(--result-success-border-color)')
+    expect(RESULT_COLOR_MAP.info).toEqual({ border: 'stroke-result-info-border', fg: 'fill-info' })
+    expect(RESULT_COLOR_MAP.success).toEqual({
+      border: 'stroke-success',
+      fg: 'stroke-success',
+      track: 'stroke-result-success-border',
+    })
+    expect(RESULT_COLOR_MAP.warning).toEqual({
+      border: 'stroke-result-warning-border',
+      fg: 'fill-warning',
+    })
+    expect(RESULT_COLOR_MAP.error).toEqual({ border: 'stroke-danger/30', fg: 'fill-danger' })
+    expect(RESULT_COLOR_MAP.question).toEqual({
+      border: 'stroke-result-question-border',
+      fg: 'fill-result-question',
+    })
+    expect(RESULT_COLOR_MAP.empty).toEqual({
+      border: 'stroke-result-empty-border',
+      fg: 'fill-result-empty',
+    })
 
     const serialized = JSON.stringify(RESULT_COLOR_MAP)
     expect(serialized).not.toMatch(/#[0-9a-f]{3,6}/i)
     expect(serialized).not.toContain('rgba(')
+    expect(serialized).not.toContain('var(')
   })
 
-  it.each(allTypes)('uses theme tokens in the "%s" illustration and title', (type) => {
+  it.each(allTypes)('uses theme color classes in the "%s" illustration and title', (type) => {
     const { container } = render(<Result type={type} title={`Title ${type}`} />)
     const svg = screen.getByRole('img', { name: type })
     const circles = svg.querySelectorAll('circle')
 
     if (type === 'success') {
-      expect(circles[0]).toHaveAttribute('stroke', 'var(--result-success-border-color)')
-      expect(circles[1]).toHaveAttribute(
-        'stroke',
-        'var(--result-success-color, var(--color-success))',
-      )
+      expect(circles[0]).toHaveClass('stroke-result-success-border')
+      expect(circles[1]).toHaveClass('stroke-success')
+      expect(svg.querySelector('path')).toHaveClass('stroke-success')
     } else {
-      expect(circles[0]).toHaveAttribute('stroke', RESULT_COLOR_MAP[type].border)
-      expect(svg.querySelector('path')).toHaveAttribute('fill', RESULT_COLOR_MAP[type].fg)
+      expect(circles[0]).toHaveClass(RESULT_COLOR_MAP[type].border)
+      expect(svg.querySelector('path')).toHaveClass(RESULT_COLOR_MAP[type].fg)
     }
 
-    expect(container.firstChild).toHaveClass('text-[var(--result-title-color)]')
-    expect(screen.getByText(`Title ${type}`)).toHaveClass('text-[var(--result-title-color)]')
+    expect(container.firstChild).toHaveClass('bg-result-background')
+    expect(screen.getByText(`Title ${type}`)).toHaveClass('text-result-title')
   })
 })

@@ -108,6 +108,16 @@
   --color-time-picker-text: #1d1b20;
   --color-time-picker-disable-color: rgba(0, 0, 0, 0.26);
   --color-time-picker-disable-background: #bdbdbd;
+  /* Result roles (Vue result.less and themes/md3 result.ts) */
+  --color-result-background: #fef5ff;
+  --color-result-title: #1d1b20;
+  --color-result-question: #607d8b;
+  --color-result-question-border: rgba(96, 125, 139, 0.3);
+  --color-result-empty: #9e9e9e;
+  --color-result-empty-border: rgba(158, 158, 158, 0.3);
+  --color-result-info-border: rgba(98, 91, 113, 0.3);
+  --color-result-success-border: rgba(83, 101, 37, 0.3);
+  --color-result-warning-border: rgba(125, 82, 96, 0.3);
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -336,6 +346,15 @@
     --color-time-picker-text: #e7e1ea;
     --color-time-picker-disable-color: #888888;
     --color-time-picker-disable-background: #cccccc;
+    --color-result-background: #37353b;
+    --color-result-title: #e7e1ea;
+    --color-result-question: #7f8e96;
+    --color-result-question-border: rgba(151, 194, 216, 0.3);
+    --color-result-empty: #adadad;
+    --color-result-empty-border: rgba(232, 229, 229, 0.3);
+    --color-result-info-border: rgba(204, 194, 220, 0.3);
+    --color-result-success-border: rgba(186, 207, 131, 0.3);
+    --color-result-warning-border: rgba(239, 184, 200, 0.3);
   }
 
   [data-theme='light'] {
@@ -433,6 +452,15 @@
     --color-time-picker-text: #1d1b20;
     --color-time-picker-disable-color: rgba(0, 0, 0, 0.26);
     --color-time-picker-disable-background: #bdbdbd;
+    --color-result-background: #fef5ff;
+    --color-result-title: #1d1b20;
+    --color-result-question: #607d8b;
+    --color-result-question-border: rgba(96, 125, 139, 0.3);
+    --color-result-empty: #9e9e9e;
+    --color-result-empty-border: rgba(158, 158, 158, 0.3);
+    --color-result-info-border: rgba(98, 91, 113, 0.3);
+    --color-result-success-border: rgba(83, 101, 37, 0.3);
+    --color-result-warning-border: rgba(125, 82, 96, 0.3);
   }
 }
 
@@ -462,20 +490,6 @@
     --progress-label-color: #555;
     --rail-navigation-item-indicator-hover-background: rgba(0, 0, 0, 0.06);
     --rail-navigation-item-indicator-pressed-background: rgba(0, 0, 0, 0.1);
-    /* oxfmt-ignore */
-    --result-title-color: #1D1B20;
-    --result-info-color: var(--color-info);
-    --result-success-color: var(--color-success);
-    --result-warning-color: var(--color-warning);
-    --result-error-color: var(--color-danger);
-    --result-info-border-color: rgba(98, 91, 113, 0.3);
-    --result-success-border-color: rgba(83, 101, 37, 0.3);
-    --result-error-border-color: rgba(179, 38, 30, 0.3);
-    --result-warning-border-color: rgba(125, 82, 96, 0.3);
-    --result-question-color: #607d8b;
-    --result-question-border-color: rgba(96, 125, 139, 0.3);
-    --result-empty-color: #9e9e9e;
-    --result-empty-border-color: rgba(158, 158, 158, 0.3);
     --shimmer-text-highlight-color: #fff;
     /* oxfmt-ignore */
     --signature-stroke-color: #1D1B20;
@@ -515,21 +529,6 @@
     --progress-label-color: #fff;
     --rail-navigation-item-indicator-hover-background: rgba(255, 255, 255, 0.08);
     --rail-navigation-item-indicator-pressed-background: rgba(255, 255, 255, 0.12);
-    --result-title-color: var(--color-inverse-surface);
-    --result-info-color: var(--color-info);
-    --result-success-color: var(--color-success);
-    --result-warning-color: var(--color-warning);
-    --result-error-color: var(--color-danger);
-    --result-info-border-color: rgba(204, 194, 220, 0.3);
-    --result-success-border-color: rgba(186, 207, 131, 0.3);
-    --result-error-border-color: rgba(242, 184, 181, 0.3);
-    --result-warning-border-color: rgba(239, 184, 200, 0.3);
-    --result-question-color: #7f8e96;
-    /* oxfmt-ignore */
-    --result-question-border-color: rgba(151,194,216,0.3);
-    --result-empty-color: #adadad;
-    /* oxfmt-ignore */
-    --result-empty-border-color: rgba(232,229,229,0.3);
     --shimmer-text-highlight-color: #000;
     --signature-stroke-color: var(--color-inverse-surface);
     /* oxfmt-ignore */

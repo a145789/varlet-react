@@ -56,6 +56,15 @@ export type VarletGlobalTokenName =
   | '--color-pagination-text'
   | '--color-primary'
   | '--color-primary-container'
+  | '--color-result-background'
+  | '--color-result-empty'
+  | '--color-result-empty-border'
+  | '--color-result-info-border'
+  | '--color-result-question'
+  | '--color-result-question-border'
+  | '--color-result-success-border'
+  | '--color-result-title'
+  | '--color-result-warning-border'
   | '--color-scrim'
   | '--color-segmented-buttons-border'
   | '--color-select-chip-background'
@@ -166,19 +175,6 @@ export type VarletComponentTokenName =
   | '--progress-label-color'
   | '--rail-navigation-item-indicator-hover-background'
   | '--rail-navigation-item-indicator-pressed-background'
-  | '--result-empty-border-color'
-  | '--result-empty-color'
-  | '--result-error-border-color'
-  | '--result-error-color'
-  | '--result-info-border-color'
-  | '--result-info-color'
-  | '--result-question-border-color'
-  | '--result-question-color'
-  | '--result-success-border-color'
-  | '--result-success-color'
-  | '--result-title-color'
-  | '--result-warning-border-color'
-  | '--result-warning-color'
   | '--shimmer-text-highlight-color'
   | '--signature-stroke-color'
   | '--skeleton-avatar-background-color'
@@ -255,6 +251,15 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-pagination-text': '#555555',
   '--color-primary': '#6751a4',
   '--color-primary-container': '#e9dbff',
+  '--color-result-background': '#fef5ff',
+  '--color-result-empty': '#9e9e9e',
+  '--color-result-empty-border': 'rgba(158, 158, 158, 0.3)',
+  '--color-result-info-border': 'rgba(98, 91, 113, 0.3)',
+  '--color-result-question': '#607d8b',
+  '--color-result-question-border': 'rgba(96, 125, 139, 0.3)',
+  '--color-result-success-border': 'rgba(83, 101, 37, 0.3)',
+  '--color-result-title': '#1d1b20',
+  '--color-result-warning-border': 'rgba(125, 82, 96, 0.3)',
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
   '--color-segmented-buttons-border': '#79747e',
   '--color-select-chip-background': '#dad4db',
@@ -323,19 +328,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--radius-shape-xs': '4px',
   '--rail-navigation-item-indicator-hover-background': 'rgba(0, 0, 0, 0.06)',
   '--rail-navigation-item-indicator-pressed-background': 'rgba(0, 0, 0, 0.1)',
-  '--result-empty-border-color': 'rgba(158, 158, 158, 0.3)',
-  '--result-empty-color': '#9e9e9e',
-  '--result-error-border-color': 'rgba(179, 38, 30, 0.3)',
-  '--result-error-color': 'var(--color-danger)',
-  '--result-info-border-color': 'rgba(98, 91, 113, 0.3)',
-  '--result-info-color': 'var(--color-info)',
-  '--result-question-border-color': 'rgba(96, 125, 139, 0.3)',
-  '--result-question-color': '#607d8b',
-  '--result-success-border-color': 'rgba(83, 101, 37, 0.3)',
-  '--result-success-color': 'var(--color-success)',
-  '--result-title-color': '#1D1B20',
-  '--result-warning-border-color': 'rgba(125, 82, 96, 0.3)',
-  '--result-warning-color': 'var(--color-warning)',
   '--shadow-elevation-0':
     '0 0 0 0 var(--shadow-key-umbra-opacity), 0 0 0 0 var(--shadow-key-penumbra-opacity), 0 0 0 0 var(--shadow-key-ambient-opacity)',
   '--shadow-elevation-1':
@@ -471,6 +463,15 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-pagination-text': '#ffffff',
   '--color-primary': '#d1bdff',
   '--color-primary-container': '#5a4393',
+  '--color-result-background': '#37353b',
+  '--color-result-empty': '#adadad',
+  '--color-result-empty-border': 'rgba(232, 229, 229, 0.3)',
+  '--color-result-info-border': 'rgba(204, 194, 220, 0.3)',
+  '--color-result-question': '#7f8e96',
+  '--color-result-question-border': 'rgba(151, 194, 216, 0.3)',
+  '--color-result-success-border': 'rgba(186, 207, 131, 0.3)',
+  '--color-result-title': '#e7e1ea',
+  '--color-result-warning-border': 'rgba(239, 184, 200, 0.3)',
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
   '--color-segmented-buttons-border': '#938f99',
   '--color-select-chip-background': '#37353b',
@@ -539,19 +540,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--radius-shape-xs': '4px',
   '--rail-navigation-item-indicator-hover-background': 'rgba(255, 255, 255, 0.08)',
   '--rail-navigation-item-indicator-pressed-background': 'rgba(255, 255, 255, 0.12)',
-  '--result-empty-border-color': 'rgba(232,229,229,0.3)',
-  '--result-empty-color': '#adadad',
-  '--result-error-border-color': 'rgba(242, 184, 181, 0.3)',
-  '--result-error-color': 'var(--color-danger)',
-  '--result-info-border-color': 'rgba(204, 194, 220, 0.3)',
-  '--result-info-color': 'var(--color-info)',
-  '--result-question-border-color': 'rgba(151,194,216,0.3)',
-  '--result-question-color': '#7f8e96',
-  '--result-success-border-color': 'rgba(186, 207, 131, 0.3)',
-  '--result-success-color': 'var(--color-success)',
-  '--result-title-color': 'var(--color-inverse-surface)',
-  '--result-warning-border-color': 'rgba(239, 184, 200, 0.3)',
-  '--result-warning-color': 'var(--color-warning)',
   '--shadow-elevation-0':
     '0 0 0 0 var(--shadow-key-umbra-opacity), 0 0 0 0 var(--shadow-key-penumbra-opacity), 0 0 0 0 var(--shadow-key-ambient-opacity)',
   '--shadow-elevation-1':
