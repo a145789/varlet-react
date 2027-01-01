@@ -19,6 +19,7 @@ describe('Input', () => {
     const input = screen.getByLabelText('Username')
     expect(input).toHaveValue('init')
     expect(input).toHaveAttribute('placeholder', 'Enter username')
+    expect(input).toHaveClass('h-6', 'text-base', 'leading-[inherit]')
 
     fireEvent.change(input, { target: { value: 'alice' } })
     expect(input).toHaveValue('alice')
@@ -66,6 +67,7 @@ describe('Input', () => {
 
     const textarea = screen.getByLabelText('Notes')
     expect(textarea.tagName).toBe('TEXTAREA')
+    expect(textarea).toHaveClass('h-auto', 'min-h-6')
     expect(textarea).toHaveAttribute('rows', '5')
     expect(textarea).toHaveAttribute('maxlength', '20')
     expect(textareaRef.current).toBe(textarea)

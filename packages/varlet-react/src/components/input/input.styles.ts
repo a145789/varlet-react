@@ -8,6 +8,7 @@ const inputTv = tv({
   slots: {
     input: [
       'min-w-0 flex-1 bg-transparent p-0 text-on-surface caret-primary outline-none',
+      'h-6 text-base leading-[inherit]', // vue: --input-input-height@height --input-input-font-size
       'aria-[invalid=true]:caret-danger',
       'transition-[color] duration-200 ease-standard',
       'placeholder:transition-opacity placeholder:duration-150',
@@ -22,18 +23,11 @@ const inputTv = tv({
     suffixGroup: 'inline-flex items-center gap-1.5',
   },
   variants: {
-    size: {
-      small: {
-        input: 'text-sm leading-5',
-      },
-      normal: {
-        input: 'text-base leading-6',
-      },
-    },
     textarea: {
       true: {
-        input: 'min-h-6',
+        input: 'h-auto min-h-6 font-inherit', // vue: --input-textarea-height --input-input-height@min-height
       },
+      false: {},
     },
     resize: {
       true: {},
@@ -65,7 +59,6 @@ const inputTv = tv({
     },
   ],
   defaultVariants: {
-    size: 'normal',
     textarea: false,
     resize: false,
     hidePlaceholder: false,
@@ -79,7 +72,6 @@ export interface InputSlots {
 }
 
 export interface GetInputStylesOptions {
-  size?: InputSize
   textarea?: boolean
   resize?: boolean
   hidePlaceholder?: boolean
@@ -90,7 +82,6 @@ export interface GetInputStylesOptions {
  */
 export function getInputStyles(options: GetInputStylesOptions = {}): InputSlots {
   const slots = inputTv({
-    size: options.size ?? 'normal',
     textarea: options.textarea ?? false,
     resize: options.resize ?? false,
     hidePlaceholder: options.hidePlaceholder ?? false,

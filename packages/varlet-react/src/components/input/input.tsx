@@ -259,7 +259,7 @@ export function Input({
   const hidePlaceholder = hasLabel && !isFloating
   const showClearButton = clearable && hasValue && !isDisabled && !isReadOnly
   const hasSuffixContent = suffix !== undefined && suffix !== null && suffix !== false
-  const styles = getInputStyles({ size, textarea, resize, hidePlaceholder })
+  const styles = getInputStyles({ textarea, resize, hidePlaceholder })
 
   function setControlRef(node: HTMLInputElement | HTMLTextAreaElement | null): void {
     controlRef.current = node
