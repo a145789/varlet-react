@@ -31,6 +31,7 @@ export type VarletGlobalTokenName =
   | '--color-data-table-sort-trigger-hover'
   | '--color-data-table-surface-low'
   | '--color-disabled'
+  | '--color-divider-text'
   | '--color-field-blur'
   | '--color-field-text'
   | '--color-floating-panel-toolbar'
@@ -183,7 +184,6 @@ export type VarletGlobalTokenName =
   | '--z-toast'
 
 export type VarletComponentTokenName =
-  | '--divider-text-color'
   | '--overlay-background-color'
   | '--shimmer-text-highlight-color'
   | '--watermark-content-color'
@@ -223,6 +223,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-data-table-sort-trigger-hover': 'rgba(103, 81, 164, 0.08)',
   '--color-data-table-surface-low': '#f6f0f9',
   '--color-disabled': '#e0e0e0',
+  '--color-divider-text': '#888888',
   '--color-field-blur': '#79747e',
   '--color-field-text': '#1d1b20',
   '--color-floating-panel-toolbar': '#79747e',
@@ -319,7 +320,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-uploader-surface': '#f6f0f9',
   '--color-warning': '#7f5361',
   '--color-warning-container': '#ffd6e2',
-  '--divider-text-color': '#888',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-snappy': 'cubic-bezier(0.18, 0.89, 0.32, 1.28)',
@@ -439,6 +439,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-data-table-sort-trigger-hover': 'rgba(209, 189, 255, 0.12)',
   '--color-data-table-surface-low': '#1c1b1d',
   '--color-disabled': '#404040',
+  '--color-divider-text': '#aaaaaa',
   '--color-field-blur': '#c9c4cf',
   '--color-field-text': '#e7e1ea',
   '--color-floating-panel-toolbar': '#938f99',
@@ -535,7 +536,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-uploader-surface': '#37353b',
   '--color-warning': '#efb8c8',
   '--color-warning-container': '#6f4954',
-  '--divider-text-color': '#aaa',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-snappy': 'cubic-bezier(0.18, 0.89, 0.32, 1.28)',

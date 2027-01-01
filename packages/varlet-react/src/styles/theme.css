@@ -164,6 +164,8 @@
   --color-progress-label: #555555;
   /* Signature roles (Vue themes/md3 signature.ts and signature.less) */
   --color-signature-background: #f6f0f9;
+  /* Divider roles (Vue themes/md3 divider.ts and divider.less) */
+  --color-divider-text: #888888;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -429,6 +431,7 @@
     --color-progress-track: #d8d8d8;
     --color-progress-label: #ffffff;
     --color-signature-background: #37353b;
+    --color-divider-text: #aaaaaa;
   }
 
   [data-theme='light'] {
@@ -567,6 +570,7 @@
     --color-progress-track: #d8d8d8;
     --color-progress-label: #555555;
     --color-signature-background: #f6f0f9;
+    --color-divider-text: #888888;
   }
 }
 
@@ -574,7 +578,6 @@
   /* LEGACY component tokens — removed in Phases D/E */
   :root,
   [data-theme='light'] {
-    --divider-text-color: #888;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
     --shimmer-text-highlight-color: #fff;
     --watermark-content-color: #808080;
@@ -583,10 +586,10 @@
   /* LEGACY component tokens — removed in Phases D/E */
   [data-theme='dark'],
   .dark {
-    --divider-text-color: #aaa;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
     --shimmer-text-highlight-color: #000;
     /* oxfmt-ignore */
     --watermark-content-color: #ffffff;
   }
 }
+

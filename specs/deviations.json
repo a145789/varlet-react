@@ -390,5 +390,12 @@
     "kind": "token-unported",
     "key": "--counter-disabled-color",
     "reason": "Vue defines --counter-disabled-color (var(--color-disabled)) in counter.less and the MD3 themes but never references it; Vue's disabled controller only applies --counter-disabled-opacity and cursor: not-allowed. React matches that opacity-only disabled state and does not paint a disabled background."
+  },
+  {
+    "id": "divider-inset",
+    "slug": "divider",
+    "kind": "value",
+    "key": "--divider-inset",
+    "reason": "React applies the 72px preset inset (inset=true) as inline style width: calc(100% - 72px) and marginInlineStart: 72px, matching Vue's --divider-inset behavior; the annotation model only resolves tailwind classes and cannot cover runtime inline styles."
   }
 ]
