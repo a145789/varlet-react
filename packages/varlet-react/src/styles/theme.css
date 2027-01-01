@@ -582,14 +582,12 @@
   /* LEGACY component tokens — removed in Phases D/E */
   :root,
   [data-theme='light'] {
-    --overlay-background-color: rgba(0, 0, 0, 0.6);
     --watermark-content-color: #808080;
   }
 
   /* LEGACY component tokens — removed in Phases D/E */
   [data-theme='dark'],
   .dark {
-    --overlay-background-color: rgba(0, 0, 0, 0.6);
     /* oxfmt-ignore */
     --watermark-content-color: #ffffff;
   }

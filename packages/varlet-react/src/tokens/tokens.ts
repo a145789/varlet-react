@@ -184,7 +184,7 @@ export type VarletGlobalTokenName =
   | '--z-sticky'
   | '--z-toast'
 
-export type VarletComponentTokenName = '--overlay-background-color' | '--watermark-content-color'
+export type VarletComponentTokenName = '--watermark-content-color'
 
 export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
 
@@ -331,7 +331,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-focus': '0.2',
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
-  '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
   '--radius-shape-2xl': '24px',
   '--radius-shape-full': '9999px',
   '--radius-shape-lg': '16px',
@@ -547,7 +546,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-focus': '0.2',
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
-  '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
   '--radius-shape-2xl': '24px',
   '--radius-shape-full': '9999px',
   '--radius-shape-lg': '16px',
