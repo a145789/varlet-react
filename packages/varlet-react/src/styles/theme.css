@@ -16,6 +16,9 @@
   --color-select-chip-background: #dad4db;
   --color-option-text: #1d1b20;
   --color-chip-default-text: #1d192b;
+  /* Badge roles (Vue themes/md3 badge.ts and badge.less) */
+  --color-badge-default: #e0e0e0;
+  --color-badge-default-text: #1d1b20;
   /* Switch roles (Vue md3 switch theme) */
   --color-switch-track-background: #f6f0f9;
   --color-switch-handle-background: #f6f0f9;
@@ -248,6 +251,8 @@
     --color-select-chip-background: #37353b;
     --color-option-text: #e7e1ea;
     --color-chip-default-text: #c9c4cf;
+    --color-badge-default: #3b383e;
+    --color-badge-default-text: #ffffff;
     --color-switch-track-background: #727272;
     --color-switch-handle-background: #727272;
     --color-switch-variant-track-border-color: #938f99;
@@ -340,6 +345,8 @@
     --color-select-chip-background: #dad4db;
     --color-option-text: #1d1b20;
     --color-chip-default-text: #1d192b;
+    --color-badge-default: #e0e0e0;
+    --color-badge-default-text: #1d1b20;
     --color-switch-track-background: #f6f0f9;
     --color-switch-handle-background: #f6f0f9;
     --color-switch-variant-track-border-color: #79747e;
@@ -426,8 +433,6 @@
     --app-bar-color: var(--color-primary);
     --app-bar-text-color: #fff;
     --avatar-text-color: #fff;
-    --badge-default-color: #e0e0e0;
-    --badge-default-text-color: #1d1b20;
     --bottom-navigation-item-active-background-color: var(--color-info-container);
     --counter-font-color: #fff;
     --counter-button-text-color: #fff;
@@ -488,9 +493,6 @@
     --app-bar-color: #211F26;
     --app-bar-text-color: var(--color-inverse-surface);
     --avatar-text-color: #000;
-    /* oxfmt-ignore */
-    --badge-default-color: #3B383E;
-    --badge-default-text-color: #fff;
     /* oxfmt-ignore */
     --bottom-navigation-item-active-background-color: #4A4458;
     /* oxfmt-ignore */

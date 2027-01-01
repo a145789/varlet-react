@@ -2,6 +2,8 @@
 // Do not edit manually. Run `node scripts/generate-tokens.mjs`.
 
 export type VarletGlobalTokenName =
+  | '--color-badge-default'
+  | '--color-badge-default-text'
   | '--color-body'
   | '--color-card-background'
   | '--color-card-floating-buttons'
@@ -146,8 +148,6 @@ export type VarletComponentTokenName =
   | '--app-bar-color'
   | '--app-bar-text-color'
   | '--avatar-text-color'
-  | '--badge-default-color'
-  | '--badge-default-text-color'
   | '--bottom-navigation-item-active-background-color'
   | '--counter-button-text-color'
   | '--counter-font-color'
@@ -202,9 +202,9 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--app-bar-color': 'var(--color-primary)',
   '--app-bar-text-color': '#fff',
   '--avatar-text-color': '#fff',
-  '--badge-default-color': '#e0e0e0',
-  '--badge-default-text-color': '#1d1b20',
   '--bottom-navigation-item-active-background-color': 'var(--color-info-container)',
+  '--color-badge-default': '#e0e0e0',
+  '--color-badge-default-text': '#1d1b20',
   '--color-body': '#fef5ff',
   '--color-card-background': '#f6f0f9',
   '--color-card-floating-buttons': '#ffffff',
@@ -420,9 +420,9 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--app-bar-color': '#211F26',
   '--app-bar-text-color': 'var(--color-inverse-surface)',
   '--avatar-text-color': '#000',
-  '--badge-default-color': '#3B383E',
-  '--badge-default-text-color': '#fff',
   '--bottom-navigation-item-active-background-color': '#4A4458',
+  '--color-badge-default': '#3b383e',
+  '--color-badge-default-text': '#ffffff',
   '--color-body': '#131217',
   '--color-card-background': '#37353b',
   '--color-card-floating-buttons': '#ffffff',

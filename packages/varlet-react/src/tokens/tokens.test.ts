@@ -10,12 +10,12 @@ describe('Design tokens generated from theme.css', () => {
     execFileSync(process.execPath, [generator, '--check'], { stdio: 'pipe' })
   })
 
-  it('exposes the Tailwind-native token names and preserves legacy component tokens', () => {
+  it('exposes the Tailwind-native token names and generated component color roles', () => {
     expect(md3LightTokens['--color-primary']).toBe('#6751a4')
     expect(md3LightTokens['--text-2xs']).toBe('10px')
     expect(md3LightTokens['--radius-shape-md']).toBe('12px')
     expect(md3LightTokens['--shadow-elevation-2']).toContain('var(--shadow-key-umbra-opacity)')
-    expect(md3LightTokens['--badge-default-color']).toBe('#e0e0e0')
+    expect(md3LightTokens['--color-badge-default']).toBe('#e0e0e0')
     expect(md3DarkTokens['--color-primary']).toBe('#d1bdff')
   })
 
