@@ -426,6 +426,8 @@
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  /* Keep the animation shorthand so Tailwind emits @keyframes var-shimmer-text. */
+  animation: var-shimmer-text var(--shimmer-text-duration, 1.4s) linear infinite;
   animation-name: var-shimmer-text;
   animation-duration: var(--shimmer-text-duration, 1.4s);
   animation-timing-function: linear;
