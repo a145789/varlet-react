@@ -15,7 +15,18 @@ describe('Link', () => {
     const link = screen.getByRole('link', { name: 'Docs' })
     expect(ref.current).toBeInstanceOf(HTMLAnchorElement)
     expect(link).toHaveAttribute('href', 'https://example.com')
-    expect(link).toHaveClass('w-fit', 'text-primary', 'no-underline', 'hover:underline')
+    expect(link).toHaveClass(
+      'w-fit',
+      'text-primary',
+      'after:absolute',
+      'after:inset-x-0',
+      'after:bottom-0',
+      'after:h-px',
+      'after:bg-current',
+      'after:opacity-0',
+      'hover:after:opacity-100',
+    )
+    expect(link).not.toHaveClass('underline', 'no-underline', 'hover:underline')
   })
 
   it('supports semantic colors, underline modes, and icon slots', () => {
@@ -33,9 +44,56 @@ describe('Link', () => {
     )
 
     const link = screen.getByRole('link', { name: 'Remove' })
-    expect(link).toHaveClass('text-danger', 'underline', 'font-semibold')
+    expect(link).toHaveClass('text-danger', 'after:opacity-100', 'font-semibold')
+    expect(link).not.toHaveClass('underline')
     expect(screen.getByTestId('start')).toBeInTheDocument()
     expect(screen.getByTestId('end')).toBeInTheDocument()
+  })
+
+  it('paints one continuous underline across icon slots and the label', () => {
+    render(
+      <Link
+        href="/icons"
+        underline="always"
+        startIcon={<svg data-testid="start-icon" />}
+        endIcon={<svg data-testid="end-icon" />}
+      >
+        With icons
+      </Link>,
+    )
+
+    const link = screen.getByRole('link', { name: 'With icons' })
+    expect(link).toHaveClass('inline-flex', 'gap-1', 'after:inset-x-0', 'after:bg-current')
+    const startWrapper = screen.getByTestId('start-icon').parentElement
+    const endWrapper = screen.getByTestId('end-icon').parentElement
+    expect(startWrapper).not.toHaveClass('after:bg-current')
+    expect(endWrapper).not.toHaveClass('after:bg-current')
+  })
+
+  it('hides the underline when underline is none or the link is disabled', () => {
+    const { rerender } = render(
+      <Link href="/none" underline="none">
+        None
+      </Link>,
+    )
+    const link = screen.getByRole('link', { name: 'None' })
+    expect(link).toHaveClass('after:hidden')
+    expect(link).not.toHaveClass('after:opacity-100', 'hover:after:opacity-100')
+
+    rerender(
+      <Link disabled underline="always">
+        Disabled
+      </Link>,
+    )
+    const disabledLink = screen.getByText('Disabled').closest('a') as HTMLAnchorElement
+    expect(disabledLink).toHaveClass(
+      'after:hidden',
+      'pointer-events-none',
+      'cursor-not-allowed',
+      'text-text-disabled',
+      'hover:opacity-100',
+    )
+    expect(disabledLink).not.toHaveClass('underline')
   })
 
   it('uses the MD3 default link color token', () => {
@@ -58,7 +116,8 @@ describe('Link', () => {
     const link = screen.getByRole('link', { name: 'Varlet' })
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(link).toHaveClass('no-underline')
+    expect(link).toHaveClass('after:hidden')
+    expect(link).not.toHaveClass('underline')
   })
 
   it('removes href and prevents click handler when disabled', () => {

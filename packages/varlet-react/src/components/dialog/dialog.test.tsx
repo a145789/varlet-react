@@ -20,6 +20,51 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: enUS.dialogCancelButtonText })).toBeInTheDocument()
   })
 
+  it('keeps default action buttons primary and respects custom button variants', () => {
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <Dialog open message="Default actions" />
+      </VarletProvider>,
+    )
+
+    const defaultConfirm = screen.getByRole('button', { name: enUS.dialogConfirmButtonText })
+    const defaultCancel = screen.getByRole('button', { name: enUS.dialogCancelButtonText })
+    expect(defaultConfirm).toHaveClass('text-primary', 'ml-2')
+    expect(defaultConfirm).not.toHaveClass('bg-primary')
+    expect(defaultCancel).toHaveClass('text-primary', 'ml-2')
+    expect(defaultCancel).not.toHaveClass('bg-primary')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <Dialog
+          open
+          message="Custom actions"
+          confirmButtonProps={{ color: 'primary', variant: 'filled' }}
+          cancelButtonProps={{ color: 'primary', variant: 'outlined' }}
+        />
+      </VarletProvider>,
+    )
+
+    const filledConfirm = screen.getByRole('button', { name: enUS.dialogConfirmButtonText })
+    const outlinedCancel = screen.getByRole('button', { name: enUS.dialogCancelButtonText })
+    expect(filledConfirm).toHaveClass('bg-primary', 'text-on-primary', 'ml-2')
+    expect(filledConfirm).not.toHaveClass('text-primary')
+    expect(outlinedCancel).toHaveClass('border-current', 'text-primary', 'ml-2')
+    expect(outlinedCancel).not.toHaveClass('bg-primary')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <Dialog open message="Custom text color" confirmButtonProps={{ textColor: '#123456' }} />
+      </VarletProvider>,
+    )
+
+    const tintedConfirm = screen.getByRole('button', { name: enUS.dialogConfirmButtonText })
+    expect(tintedConfirm.style.color).toBe('#123456')
+    expect(screen.getByRole('button', { name: enUS.dialogCancelButtonText })).toHaveClass(
+      'text-primary',
+    )
+  })
+
   it('uses zh-CN locale defaults when provided', () => {
     render(
       <VarletProvider locale={zhCN}>

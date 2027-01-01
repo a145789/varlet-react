@@ -47,11 +47,24 @@ describe('Tooltip', () => {
     expect(screen.getByText('Danger tip')).toHaveClass('bg-danger', 'text-on-danger')
   })
 
-  it('supports arrow toggle and slot classNames overrides', () => {
+  it('omits the arrow by default, matching Vue Varlet', () => {
+    render(
+      <Tooltip content="No arrow by default" open classNames={{ arrow: 'slot-arrow' }}>
+        <span>Trigger</span>
+      </Tooltip>,
+    )
+
+    const popup = screen.getByText('No arrow by default')
+    expect(popup.querySelector('.slot-arrow')).not.toBeInTheDocument()
+    expect(popup.querySelector('.rotate-45')).not.toBeInTheDocument()
+  })
+
+  it('supports explicit arrow opt-in and slot classNames overrides', () => {
     const { rerender } = render(
       <Tooltip
         content="With arrow"
         open
+        arrow
         className="custom-root-popup"
         classNames={{ popup: 'slot-popup', arrow: 'slot-arrow' }}
       >
@@ -61,15 +74,35 @@ describe('Tooltip', () => {
 
     const popup = screen.getByText('With arrow')
     expect(popup).toHaveClass('custom-root-popup', 'slot-popup')
-    expect(popup.querySelector('.slot-arrow')).toBeInTheDocument()
+    const arrow = popup.querySelector('.slot-arrow')
+    expect(arrow).toBeInTheDocument()
+    expect(arrow).toHaveClass('bg-inverse-surface', 'rotate-45')
+    expect(arrow).toHaveAttribute('data-side', 'top')
 
     rerender(
-      <Tooltip content="Without arrow" open arrow={false} classNames={{ arrow: 'slot-arrow' }}>
+      <Tooltip
+        content="Explicitly without arrow"
+        open
+        arrow={false}
+        classNames={{ arrow: 'slot-arrow' }}
+      >
         <span>Trigger</span>
       </Tooltip>,
     )
 
-    expect(screen.getByText('Without arrow').querySelector('.slot-arrow')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Explicitly without arrow').querySelector('.slot-arrow'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('paints the opt-in arrow with the tooltip semantic color', () => {
+    render(
+      <Tooltip content="Danger tip" color="danger" arrow open>
+        <span>Trigger</span>
+      </Tooltip>,
+    )
+
+    expect(screen.getByText('Danger tip').querySelector('.rotate-45')).toHaveClass('bg-danger')
   })
 
   it('opens and closes on focus/blur and fires onOpenChange', async () => {

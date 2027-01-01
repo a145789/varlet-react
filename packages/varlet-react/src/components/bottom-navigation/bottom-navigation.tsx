@@ -149,21 +149,29 @@ function renderIconWithBadge(
   }
 
   if (badge === true) {
-    return icon !== undefined && icon !== null ? <Badge dot>{icon}</Badge> : <Badge dot />
+    return icon !== undefined && icon !== null ? (
+      <Badge dot position="left-top">
+        {icon}
+      </Badge>
+    ) : (
+      <Badge dot position="left-top" />
+    )
   }
 
   if (typeof badge === 'number' || typeof badge === 'string') {
     return icon !== undefined && icon !== null ? (
-      <Badge value={badge}>{icon}</Badge>
+      <Badge value={badge} position="left-top">
+        {icon}
+      </Badge>
     ) : (
-      <Badge value={badge} />
+      <Badge value={badge} position="left-top" />
     )
   }
 
   return (
     <span className="relative inline-flex items-center justify-center">
       {icon}
-      <span className="absolute -top-1 -right-2 z-10">{badge}</span>
+      <span className="absolute -top-1 -left-2 z-10">{badge}</span>
     </span>
   )
 }

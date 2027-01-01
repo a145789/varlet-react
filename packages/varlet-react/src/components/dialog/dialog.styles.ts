@@ -27,8 +27,10 @@ const dialogTv = tv({
     title: 'px-6 pt-6 text-xl leading-[inherit] font-normal text-option-text', // vue: --dialog-title-padding --dialog-title-font-size --dialog-title-color@color
     message: 'px-6 pt-4 pb-6 text-sm leading-6 text-on-surface-variant', // vue: --dialog-message-padding --dialog-message-font-size --dialog-message-line-height --dialog-message-color@color
     actions: 'flex items-center justify-end gap-2 px-6 pb-6', // vue: --dialog-actions-padding
-    cancelButton: 'ml-2 text-primary', // vue: --dialog-button-margin-left@margin-left --dialog-cancel-button-color@color
-    confirmButton: 'ml-2 text-primary', // vue: --dialog-button-margin-left@margin-left --dialog-confirm-button-color@color
+    // Colors come from the default `<Button variant="text" color="primary">`; duplicating
+    // text-primary here would override explicit confirmButtonProps/cancelButtonProps variants.
+    cancelButton: 'ml-2', // vue: --dialog-button-margin-left@margin-left
+    confirmButton: 'ml-2', // vue: --dialog-button-margin-left@margin-left
   },
   variants: {
     messageAlign: {

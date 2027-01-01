@@ -432,5 +432,19 @@
     "kind": "utility",
     "key": "--shimmer-text-highlight-color",
     "reason": "Vue uses --shimmer-text-highlight-color (#fff light / #000 dark) as the 50% stop of the shimmer linear-gradient(); React maps that stop to the theme-aware global color --color-shimmer-text-highlight inside the var-shimmer-text background-image, and the annotation model cannot assert a gradient stop color as a single property, so this is registered as a utility deviation."
+  },
+  {
+    "id": "dialog-cancel-button-color",
+    "slug": "dialog",
+    "kind": "value",
+    "key": "--dialog-cancel-button-color",
+    "reason": "React renders the cancel button with the shared Button defaults variant='text' color='primary', so its text-primary class is generated in button.styles.ts instead of a dialog slot class. Duplicating text-primary in the dialog slot overrode explicit cancelButtonProps variants (such as outlined or filled) through tailwind-merge. The parity checker only resolves classes declared in dialog files, so the prop-driven color is registered as a value deviation."
+  },
+  {
+    "id": "dialog-confirm-button-color",
+    "slug": "dialog",
+    "kind": "value",
+    "key": "--dialog-confirm-button-color",
+    "reason": "React renders the confirm button with the shared Button defaults variant='text' color='primary', so its text-primary class is generated in button.styles.ts instead of a dialog slot class. Duplicating text-primary in the dialog slot overrode explicit confirmButtonProps variants (such as filled primary, whose label must use text-on-primary) through tailwind-merge. The parity checker only resolves classes declared in dialog files, so the prop-driven color is registered as a value deviation."
   }
 ]
