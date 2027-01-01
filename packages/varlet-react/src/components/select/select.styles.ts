@@ -59,7 +59,7 @@ const selectTv = tv({
     searchIcon: 'h-4 w-4 shrink-0',
     searchInput:
       'min-w-0 flex-1 bg-transparent p-0 text-sm leading-5 text-on-surface outline-none placeholder:text-on-surface-variant/60',
-    label: 'text-base leading-[inherit]', // vue: --select-label-font-size
+    label: 'text-base leading-6', // vue: --select-label-font-size
     option: [
       'group/option relative flex h-9.5 w-full cursor-pointer select-none items-center justify-start gap-2.5 overflow-hidden px-3', // vue: --option-height --option-padding
       'text-base leading-[inherit] text-option-text outline-none transition-colors [-webkit-tap-highlight-color:transparent]', // vue: --option-font-size --option-text-color
@@ -115,6 +115,7 @@ const selectTv = tv({
       small: {
         trigger: 'min-h-8 py-1 text-sm leading-5',
         flatTrigger: 'min-h-5 text-sm leading-5',
+        label: 'text-sm leading-5',
       },
       normal: {
         trigger: 'min-h-10 py-2 text-base leading-6',

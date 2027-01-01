@@ -258,6 +258,23 @@ describe('Select', () => {
     expect(screen.getByRole('combobox')).toHaveClass('min-h-5')
   })
 
+  it('keeps the floating label on the FieldDecorator size scale so small labels stay vertically centered', () => {
+    const { rerender } = render(
+      <Select variant="standard" size="small" label="Small label" options={OPTIONS} />,
+    )
+    const smallLabel = screen.getByText('Small label')
+    // FieldDecorator centers the small label over a 20px row via translateY(18px) + leading-5.
+    // A text-base/leading-[inherit] override turns the line box into 24px and shifts the text down.
+    expect(smallLabel).toHaveClass('inline-flex', 'items-center', 'text-sm', 'leading-5')
+    expect(smallLabel).not.toHaveClass('text-base')
+    expect(smallLabel).not.toHaveClass('leading-[inherit]')
+
+    rerender(<Select variant="standard" size="normal" label="Normal label" options={OPTIONS} />)
+    const normalLabel = screen.getByText('Normal label')
+    expect(normalLabel).toHaveClass('text-base', 'leading-6')
+    expect(normalLabel).not.toHaveClass('leading-[inherit]')
+  })
+
   it('supports filled variant on compound Select.Trigger', () => {
     render(
       <Select.Root defaultValue="a">
