@@ -57,10 +57,7 @@ describe('BottomNavigation', () => {
     const homeBtn = screen.getByRole('button', { name: /Home/ })
     expect(nav).not.toHaveAttribute('data-variant')
     expect(nav).toHaveClass('min-h-[50px]')
-    expect(homeBtn).toHaveClass(
-      'text-primary',
-      'bg-[var(--bottom-navigation-item-active-background-color)]',
-    )
+    expect(homeBtn).toHaveClass('text-primary', 'bg-bottom-navigation-item-active-background')
     expect(homeBtn.querySelector('[data-active]')).not.toHaveClass('bg-info-container')
   })
 
@@ -251,7 +248,7 @@ describe('BottomNavigation', () => {
       'left-0',
       'right-0',
       'border-t',
-      'border-outline-variant',
+      'border-outline',
       'pb-[env(safe-area-inset-bottom)]',
       'shadow-elevation-3',
       'custom-nav',

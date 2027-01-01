@@ -5,6 +5,7 @@ export type VarletGlobalTokenName =
   | '--color-badge-default'
   | '--color-badge-default-text'
   | '--color-body'
+  | '--color-bottom-navigation-item-active-background'
   | '--color-card-background'
   | '--color-card-floating-buttons'
   | '--color-card-title'
@@ -161,7 +162,6 @@ export type VarletComponentTokenName =
   | '--app-bar-color'
   | '--app-bar-text-color'
   | '--avatar-text-color'
-  | '--bottom-navigation-item-active-background-color'
   | '--counter-button-text-color'
   | '--counter-font-color'
   | '--divider-text-color'
@@ -196,10 +196,10 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--app-bar-color': 'var(--color-primary)',
   '--app-bar-text-color': '#fff',
   '--avatar-text-color': '#fff',
-  '--bottom-navigation-item-active-background-color': 'var(--color-info-container)',
   '--color-badge-default': '#e0e0e0',
   '--color-badge-default-text': '#1d1b20',
   '--color-body': '#fef5ff',
+  '--color-bottom-navigation-item-active-background': '#e8ddf8',
   '--color-card-background': '#f6f0f9',
   '--color-card-floating-buttons': '#ffffff',
   '--color-card-title': '#1d1b20',
@@ -408,10 +408,10 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--app-bar-color': '#211F26',
   '--app-bar-text-color': 'var(--color-inverse-surface)',
   '--avatar-text-color': '#000',
-  '--bottom-navigation-item-active-background-color': '#4A4458',
   '--color-badge-default': '#3b383e',
   '--color-badge-default-text': '#ffffff',
   '--color-body': '#131217',
+  '--color-bottom-navigation-item-active-background': '#4a4458',
   '--color-card-background': '#37353b',
   '--color-card-floating-buttons': '#ffffff',
   '--color-card-title': '#e7e1ea',

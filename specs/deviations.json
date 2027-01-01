@@ -229,5 +229,12 @@
     "kind": "token-unported",
     "key": "--tree-menu-item-indicator-active-transition-duration",
     "reason": "React TreeMenu has no separate item-indicator element: hover and active backgrounds are applied directly on the item button, so Vue's indicator 300ms transform/background-color transition is not ported."
+  },
+  {
+    "id": "bottom-navigation-fab-offset",
+    "slug": "bottom-navigation",
+    "kind": "token-unported",
+    "key": "--bottom-navigation-fab-offset",
+    "reason": "React BottomNavigation exposes only a centered `fab` slot (left-1/2 -translate-x-1/2) and has no fab position/right-placement API or automatic adjacent-item margin adjustment, so Vue's 4px fab-right offset token is not ported."
   }
 ]
