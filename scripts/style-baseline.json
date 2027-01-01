@@ -21,10 +21,6 @@
   "packages/varlet-react/src/components/pagination/pagination.styles.ts": {
     "hover-bg-opacity": 2
   },
-  "packages/varlet-react/src/components/swipe/swipe.styles.ts": {
-    "filter-effects": 1,
-    "ring": 2
-  },
   "packages/varlet-react/src/components/tree-menu/tree-menu.styles.ts": {
     "hover-bg-opacity": 1,
     "tracking": 1

@@ -29,6 +29,8 @@
   --color-card-background: #f6f0f9;
   --color-card-title: #1d1b20;
   --color-card-floating-buttons: #ffffff;
+  /* Swipe roles (Vue themes/md3 swipe.ts and swipe.less) */
+  --color-swipe-indicator: #ffffff;
   /* Neutral container roles for Vue's default (non-colored) surfaces */
   --color-surface-neutral: #f6f0f9;
   --color-surface-neutral-high: #ece6f0;
@@ -248,6 +250,7 @@
     --color-card-background: #37353b;
     --color-card-title: #e7e1ea;
     --color-card-floating-buttons: #ffffff;
+    --color-swipe-indicator: #ffffff;
     --color-surface-neutral: #3b383e;
     --color-surface-neutral-high: #3b383e;
     --color-surface-neutral-highest: #37353b;
@@ -332,6 +335,7 @@
     --color-card-background: #f6f0f9;
     --color-card-title: #1d1b20;
     --color-card-floating-buttons: #ffffff;
+    --color-swipe-indicator: #ffffff;
     --color-surface-neutral: #f6f0f9;
     --color-surface-neutral-high: #ece6f0;
     --color-surface-neutral-highest: #ece6f0;

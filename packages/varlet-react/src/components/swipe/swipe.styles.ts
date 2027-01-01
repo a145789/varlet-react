@@ -5,15 +5,18 @@ const swipeTv = tv({
     root: 'relative overflow-hidden select-none touch-pan-y group/swipe',
     track: 'flex h-full w-full will-change-transform',
     item: 'h-full w-full shrink-0 overflow-hidden',
-    indicators: 'pointer-events-none absolute z-10 flex items-center justify-center gap-1.5',
-    indicator:
-      'pointer-events-auto h-1.5 w-1.5 rounded-full bg-media-control-muted p-0 border-0 cursor-pointer transition-[width,height,background-color,opacity] duration-200',
+    indicators: 'pointer-events-none absolute flex',
+    indicator: [
+      'pointer-events-auto size-2 cursor-pointer rounded-full border-0 bg-swipe-indicator p-0 opacity-30', // vue: --swipe-indicator-color
+      'transition-[width,height,background-color,opacity] duration-200',
+    ],
     navigationButton: [
-      'absolute z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-0',
-      'bg-media-control-subtle-bg text-media-control-text outline-none backdrop-blur-[2px]',
+      'absolute z-9 inline-flex cursor-pointer items-center justify-center border-0', // vue: --swipe-navigation-z-index@z-index
+      'size-9 rounded-[50%]', // vue: --swipe-navigation-button-border-radius --swipe-navigation-button-height --swipe-navigation-button-width
+      'bg-media-control-subtle-bg text-media-control-text outline-none',
       'transition-[opacity,background-color] duration-200 hover:bg-media-control-bg',
-      'focus-visible:ring-2 focus-visible:ring-primary/60',
       'disabled:cursor-not-allowed disabled:opacity-35',
+      '[&>svg]:size-5', // vue: --swipe-navigation-icon-size
     ],
     navigationPrev: '',
     navigationNext: '',
@@ -23,23 +26,23 @@ const swipeTv = tv({
       true: {
         root: 'touch-pan-x',
         track: 'flex-col',
-        indicators: 'right-3 top-1/2 -translate-y-1/2 flex-col',
-        navigationPrev: 'top-2 left-1/2 -translate-x-1/2',
-        navigationNext: 'bottom-2 left-1/2 -translate-x-1/2',
+        indicators: 'bottom-1/2 left-2.5 flex-col translate-y-1/2', // vue: --swipe-indicators-offset@left
+        indicator: 'my-1', // vue: --swipe-indicator-offset@margin-bottom --swipe-indicator-offset@margin-top
+        navigationPrev: 'top-2 left-1/2 -translate-x-1/2', // vue: --swipe-navigation-prev-top@top
+        navigationNext: 'bottom-2 left-1/2 -translate-x-1/2', // vue: --swipe-navigation-next-bottom@bottom
       },
       false: {
-        indicators: 'bottom-3 left-1/2 -translate-x-1/2 flex-row',
-        navigationPrev: 'left-2 top-1/2 -translate-y-1/2',
-        navigationNext: 'right-2 top-1/2 -translate-y-1/2',
+        indicators: 'bottom-2.5 left-1/2 -translate-x-1/2 flex-row', // vue: --swipe-indicators-offset@bottom
+        indicator: 'mx-1', // vue: --swipe-indicator-offset@margin-left --swipe-indicator-offset@margin-right
+        navigationPrev: 'left-2 top-1/2 -translate-y-1/2', // vue: --swipe-navigation-prev-left@left
+        navigationNext: 'right-2 top-1/2 -translate-y-1/2', // vue: --swipe-navigation-next-right@right
       },
     },
     active: {
       true: {
-        indicator: 'bg-primary opacity-100',
+        indicator: 'opacity-100',
       },
-      false: {
-        indicator: 'opacity-70 hover:opacity-100',
-      },
+      false: {},
     },
     hoverOnly: {
       true: {
@@ -49,22 +52,6 @@ const swipeTv = tv({
       false: {},
     },
   },
-  compoundVariants: [
-    {
-      vertical: false,
-      active: true,
-      class: {
-        indicator: 'w-4',
-      },
-    },
-    {
-      vertical: true,
-      active: true,
-      class: {
-        indicator: 'h-4',
-      },
-    },
-  ],
   defaultVariants: {
     vertical: false,
     active: false,

@@ -68,6 +68,7 @@ export type VarletGlobalTokenName =
   | '--color-surface-neutral'
   | '--color-surface-neutral-high'
   | '--color-surface-neutral-highest'
+  | '--color-swipe-indicator'
   | '--color-switch-handle-background'
   | '--color-switch-track-background'
   | '--color-switch-variant-handle-background'
@@ -268,6 +269,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-neutral': '#f6f0f9',
   '--color-surface-neutral-high': '#ece6f0',
   '--color-surface-neutral-highest': '#ece6f0',
+  '--color-swipe-indicator': '#ffffff',
   '--color-switch-handle-background': '#f6f0f9',
   '--color-switch-track-background': '#f6f0f9',
   '--color-switch-variant-handle-background': '#79747e',
@@ -483,6 +485,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-neutral': '#3b383e',
   '--color-surface-neutral-high': '#3b383e',
   '--color-surface-neutral-highest': '#37353b',
+  '--color-swipe-indicator': '#ffffff',
   '--color-switch-handle-background': '#727272',
   '--color-switch-track-background': '#727272',
   '--color-switch-variant-handle-background': '#938f99',
