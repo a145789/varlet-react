@@ -101,7 +101,7 @@ describe('Uploader', () => {
     expect(screen.getByRole('button', { name: 'Fill' })).toHaveClass('bg-surface-container-highest')
   })
 
-  it('uses the uploader background token instead of dark arbitrary variants', () => {
+  it('uses theme-aware uploader surface classes instead of component variables', () => {
     const { rerender } = render(
       <Uploader
         uploadText="Upload"
@@ -110,26 +110,25 @@ describe('Uploader', () => {
     )
 
     const trigger = screen.getByRole('button', { name: 'Upload' })
-    expect(trigger).toHaveClass('bg-[var(--uploader-standard-background)]')
-    expect(trigger).toHaveClass('data-[disabled]:hover:bg-[var(--uploader-standard-background)]')
+    expect(trigger).toHaveClass('bg-uploader-surface')
+    expect(trigger).toHaveClass('data-[disabled]:bg-disabled')
     expect(trigger.className).not.toContain('data-theme=')
-    expect(trigger).not.toHaveClass('bg-surface-container-low')
-    expect(trigger).not.toHaveClass('bg-surface-container-highest')
+    expect(trigger.className).not.toContain('--uploader-')
 
     const item = screen.getByText('doc.pdf').closest('.group') as HTMLElement
     expect(item).not.toBeNull()
-    expect(item).toHaveClass('bg-[var(--uploader-standard-background)]')
+    expect(item).toHaveClass('bg-uploader-surface')
     expect(item.className).not.toContain('data-theme=')
 
     rerender(<Uploader dropzone uploadText="Drop files" />)
     const dropzone = screen.getByRole('button', { name: 'Drop files' })
-    expect(dropzone).toHaveClass('bg-[var(--uploader-standard-background)]')
-    expect(dropzone).toHaveClass('data-[disabled]:hover:bg-[var(--uploader-standard-background)]')
+    expect(dropzone).toHaveClass('bg-uploader-surface')
+    expect(dropzone).toHaveClass('data-[disabled]:bg-disabled')
     expect(dropzone.className).not.toContain('data-theme=')
 
     rerender(<Uploader dropzone disabled uploadText="Drop files" />)
     expect(screen.getByRole('button', { name: 'Drop files' })).toHaveClass(
-      'data-[disabled]:hover:bg-[var(--uploader-standard-background)]',
+      'data-[disabled]:bg-disabled',
     )
   })
 

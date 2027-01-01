@@ -68,5 +68,26 @@
     "kind": "token-unported",
     "key": "--segmented-buttons-error-checked-background",
     "reason": "React SegmentedButtons has no errorMessage/validation error state (no hasError styling); Vue's danger/12 checked background for error groups is not ported. The semantic color='danger' palette is a separate extension."
+  },
+  {
+    "id": "uploader-loading-background",
+    "slug": "uploader",
+    "kind": "token-unported",
+    "key": "--uploader-loading-background",
+    "reason": "React Uploader represents the loading state with a status overlay and spinner; it does not implement Vue's gradient loading sweep overlay or its keyframe animation."
+  },
+  {
+    "id": "uploader-preview-video-height",
+    "slug": "uploader",
+    "kind": "token-unported",
+    "key": "--uploader-preview-video-height",
+    "reason": "React Uploader opens image previews through imagePreview but has no in-component video preview popup, so Vue's preview video element is not ported."
+  },
+  {
+    "id": "uploader-preview-video-width",
+    "slug": "uploader",
+    "kind": "token-unported",
+    "key": "--uploader-preview-video-width",
+    "reason": "React Uploader opens image previews through imagePreview but has no in-component video preview popup, so Vue's preview video element is not ported."
   }
 ]

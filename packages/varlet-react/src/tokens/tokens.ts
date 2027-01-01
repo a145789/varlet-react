@@ -62,6 +62,9 @@ export type VarletGlobalTokenName =
   | '--color-surface-neutral-highest'
   | '--color-text'
   | '--color-text-disabled'
+  | '--color-uploader-close-background'
+  | '--color-uploader-close-icon'
+  | '--color-uploader-surface'
   | '--color-warning'
   | '--color-warning-container'
   | '--ease-material-standard'
@@ -188,7 +191,6 @@ export type VarletComponentTokenName =
   | '--tree-menu-divider-color'
   | '--tree-menu-item-hover-background'
   | '--tree-menu-item-pressed-background'
-  | '--uploader-standard-background'
   | '--watermark-content-color'
 
 export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
@@ -268,6 +270,9 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-neutral-highest': '#ece6f0',
   '--color-text': '#000000',
   '--color-text-disabled': '#ababab',
+  '--color-uploader-close-background': 'rgba(0, 0, 0, 0.3)',
+  '--color-uploader-close-icon': '#ffffff',
+  '--color-uploader-surface': '#f6f0f9',
   '--color-warning': '#7f5361',
   '--color-warning-container': '#ffd6e2',
   '--counter-button-text-color': '#fff',
@@ -402,7 +407,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--tree-menu-divider-color': 'rgba(0, 0, 0, 0.12)',
   '--tree-menu-item-hover-background': 'rgba(0, 0, 0, 0.06)',
   '--tree-menu-item-pressed-background': 'rgba(0, 0, 0, 0.1)',
-  '--uploader-standard-background': 'var(--color-surface-container-low)',
   '--watermark-content-color': '#808080',
   '--z-base': '1',
   '--z-nav': '40',
@@ -487,6 +491,9 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-neutral-highest': '#37353b',
   '--color-text': '#ffffff',
   '--color-text-disabled': '#757575',
+  '--color-uploader-close-background': 'rgba(0, 0, 0, 0.3)',
+  '--color-uploader-close-icon': '#ffffff',
+  '--color-uploader-surface': '#37353b',
   '--color-warning': '#efb8c8',
   '--color-warning-container': '#6f4954',
   '--counter-button-text-color': '#3B383E',
@@ -619,7 +626,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--tree-menu-divider-color': 'rgba(255, 255, 255, 0.12)',
   '--tree-menu-item-hover-background': 'rgba(255, 255, 255, 0.08)',
   '--tree-menu-item-pressed-background': 'rgba(255, 255, 255, 0.12)',
-  '--uploader-standard-background': 'var(--color-surface-container-highest)',
   '--watermark-content-color': '#ffffff',
   '--z-base': '1',
   '--z-nav': '40',

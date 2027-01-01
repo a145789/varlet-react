@@ -280,9 +280,9 @@ function isImageFile(item: UploaderFile): boolean {
   return IMAGE_EXT_RE.test(target) || target.startsWith('data:image/')
 }
 
-function UploadIcon(): ReactNode {
+function UploadIcon({ className }: { className: string }): ReactNode {
   return (
-    <svg className="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
         d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1"
         stroke="currentColor"
@@ -310,7 +310,7 @@ function FileIcon(): ReactNode {
 
 function TrashIcon(): ReactNode {
   return (
-    <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
         d="M2.5 4h11M6 4V2.5h4V4m-5.5 0l.75 9.5h5.5L11.5 4"
         stroke="currentColor"
@@ -741,7 +741,7 @@ export function Uploader({
       >
         {children ?? (
           <>
-            <UploadIcon />
+            <UploadIcon className={styles.actionIcon} />
             {uploadText !== undefined && uploadText !== null && (
               <span className="truncate px-1 text-xs leading-tight">{uploadText}</span>
             )}

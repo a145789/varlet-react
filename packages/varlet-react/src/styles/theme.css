@@ -66,6 +66,10 @@
   --color-data-table-sort-trigger-hover: rgba(103, 81, 164, 0.08);
   --color-data-table-plain-row-hover: rgba(0, 0, 0, 0.04);
   --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.04);
+  /* Uploader roles (Vue uploader.less and theme uploader.ts) */
+  --color-uploader-surface: #f6f0f9;
+  --color-uploader-close-background: rgba(0, 0, 0, 0.3);
+  --color-uploader-close-icon: #ffffff;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -262,6 +266,9 @@
     --color-data-table-sort-trigger-hover: rgba(209, 189, 255, 0.12);
     --color-data-table-plain-row-hover: rgba(255, 255, 255, 0.08);
     --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.14);
+    --color-uploader-surface: #37353b;
+    --color-uploader-close-background: rgba(0, 0, 0, 0.3);
+    --color-uploader-close-icon: #ffffff;
   }
 
   [data-theme='light'] {
@@ -328,6 +335,9 @@
     --color-data-table-sort-trigger-hover: rgba(103, 81, 164, 0.08);
     --color-data-table-plain-row-hover: rgba(0, 0, 0, 0.04);
     --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.04);
+    --color-uploader-surface: #f6f0f9;
+    --color-uploader-close-background: rgba(0, 0, 0, 0.3);
+    --color-uploader-close-icon: #ffffff;
   }
 }
 
@@ -434,7 +444,6 @@
     --tree-menu-divider-color: rgba(0, 0, 0, 0.12);
     --tree-menu-item-hover-background: rgba(0, 0, 0, 0.06);
     --tree-menu-item-pressed-background: rgba(0, 0, 0, 0.1);
-    --uploader-standard-background: var(--color-surface-container-low);
     --watermark-content-color: #808080;
   }
 
@@ -529,7 +538,6 @@
     --tree-menu-divider-color: rgba(255, 255, 255, 0.12);
     --tree-menu-item-hover-background: rgba(255, 255, 255, 0.08);
     --tree-menu-item-pressed-background: rgba(255, 255, 255, 0.12);
-    --uploader-standard-background: var(--color-surface-container-highest);
     --watermark-content-color: #ffffff;
   }
 }
