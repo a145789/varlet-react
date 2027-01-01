@@ -59,6 +59,7 @@ export type VarletGlobalTokenName =
   | '--color-scrim'
   | '--color-segmented-buttons-border'
   | '--color-select-chip-background'
+  | '--color-snackbar-text'
   | '--color-state-hover'
   | '--color-state-pressed'
   | '--color-success'
@@ -183,7 +184,6 @@ export type VarletComponentTokenName =
   | '--skeleton-avatar-background-color'
   | '--skeleton-card-background-color'
   | '--skeleton-title-background-color'
-  | '--snackbar-color'
   | '--step-content-active-color'
   | '--step-content-color'
   | '--step-line-background'
@@ -258,6 +258,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
   '--color-segmented-buttons-border': '#79747e',
   '--color-select-chip-background': '#dad4db',
+  '--color-snackbar-text': '#f5eff7',
   '--color-state-hover': 'rgba(0, 0, 0, 0.06)',
   '--color-state-pressed': 'rgba(0, 0, 0, 0.1)',
   '--color-success': '#536525',
@@ -393,7 +394,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--skeleton-avatar-background-color': 'rgba(0, 0, 0, 0.12)',
   '--skeleton-card-background-color': 'rgba(0, 0, 0, 0.12)',
   '--skeleton-title-background-color': 'rgba(0, 0, 0, 0.12)',
-  '--snackbar-color': '#F5EFF7',
   '--step-content-active-color': '#000',
   '--step-content-color': 'rgba(0, 0, 0, 0.38)',
   '--step-line-background': '#000',
@@ -474,6 +474,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
   '--color-segmented-buttons-border': '#938f99',
   '--color-select-chip-background': '#37353b',
+  '--color-snackbar-text': '#322f35',
   '--color-state-hover': 'rgba(255, 255, 255, 0.08)',
   '--color-state-pressed': 'rgba(255, 255, 255, 0.12)',
   '--color-success': '#b9ce82',
@@ -609,7 +610,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--skeleton-avatar-background-color': 'hsla(0,0%,100%,.12)',
   '--skeleton-card-background-color': 'hsla(0,0%,100%,.12)',
   '--skeleton-title-background-color': 'hsla(0,0%,100%,.12)',
-  '--snackbar-color': '#322F35',
   '--step-content-active-color': '#fff',
   '--step-content-color': 'rgba(255, 255, 255, .38)',
   '--step-line-background': '#fff',

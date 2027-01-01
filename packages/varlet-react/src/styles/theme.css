@@ -41,6 +41,8 @@
   --color-on-surface-neutral: #1c192a;
   --color-inverse-surface: #333036;
   --color-inverse-on-surface: #f4eef6;
+  /* Snackbar text (Vue themes/md3 snackbar.ts) */
+  --color-snackbar-text: #f5eff7;
   --color-outline: #c9c4cf;
   --color-outline-variant: #c9c4cf;
   --color-segmented-buttons-border: #79747e;
@@ -274,6 +276,7 @@
     --color-on-surface-neutral: #c9c4cf;
     --color-inverse-surface: #e7e1ea;
     --color-inverse-on-surface: #333036;
+    --color-snackbar-text: #322f35;
     --color-outline: #49454f;
     --color-outline-variant: #49454f;
     --color-segmented-buttons-border: #938f99;
@@ -370,6 +373,7 @@
     --color-on-surface-neutral: #1c192a;
     --color-inverse-surface: #333036;
     --color-inverse-on-surface: #f4eef6;
+    --color-snackbar-text: #f5eff7;
     --color-outline: #c9c4cf;
     --color-outline-variant: #c9c4cf;
     --color-segmented-buttons-border: #79747e;
@@ -478,8 +482,6 @@
     --skeleton-card-background-color: rgba(0, 0, 0, 0.12);
     --skeleton-avatar-background-color: rgba(0, 0, 0, 0.12);
     --skeleton-title-background-color: rgba(0, 0, 0, 0.12);
-    /* oxfmt-ignore */
-    --snackbar-color: #F5EFF7;
     --step-content-color: rgba(0, 0, 0, 0.38);
     --step-content-active-color: #000;
     --step-line-background: #000;
@@ -536,8 +538,6 @@
     --skeleton-avatar-background-color: hsla(0,0%,100%,.12);
     /* oxfmt-ignore */
     --skeleton-title-background-color: hsla(0,0%,100%,.12);
-    /* oxfmt-ignore */
-    --snackbar-color: #322F35;
     /* oxfmt-ignore */
     --step-content-color: rgba(255, 255, 255, .38);
     --step-content-active-color: #fff;
