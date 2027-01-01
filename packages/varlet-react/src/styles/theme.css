@@ -25,6 +25,10 @@
   --color-collapse-background: #f6f0f9;
   --color-collapse-text: #1d1b20;
   --color-collapse-disable: #bdbdbd;
+  /* Card roles (Vue themes/md3 card.ts and card.less) */
+  --color-card-background: #f6f0f9;
+  --color-card-title: #1d1b20;
+  --color-card-floating-buttons: #ffffff;
   /* Neutral container roles for Vue's default (non-colored) surfaces */
   --color-surface-neutral: #f6f0f9;
   --color-surface-neutral-high: #ece6f0;
@@ -241,6 +245,9 @@
     --color-collapse-background: #37353b;
     --color-collapse-text: #e7e1ea;
     --color-collapse-disable: #bdbdbd;
+    --color-card-background: #37353b;
+    --color-card-title: #e7e1ea;
+    --color-card-floating-buttons: #ffffff;
     --color-surface-neutral: #3b383e;
     --color-surface-neutral-high: #3b383e;
     --color-surface-neutral-highest: #37353b;
@@ -322,6 +329,9 @@
     --color-collapse-background: #f6f0f9;
     --color-collapse-text: #1d1b20;
     --color-collapse-disable: #bdbdbd;
+    --color-card-background: #f6f0f9;
+    --color-card-title: #1d1b20;
+    --color-card-floating-buttons: #ffffff;
     --color-surface-neutral: #f6f0f9;
     --color-surface-neutral-high: #ece6f0;
     --color-surface-neutral-highest: #ece6f0;
@@ -393,9 +403,6 @@
     --badge-default-color: #e0e0e0;
     --badge-default-text-color: #1d1b20;
     --bottom-navigation-item-active-background-color: var(--color-info-container);
-    --card-surface-low-background: var(--color-surface-container-low);
-    /* oxfmt-ignore */
-    --card-title-color: #1D1B20;
     --counter-font-color: #fff;
     --counter-button-text-color: #fff;
     --divider-text-color: #888;
@@ -465,8 +472,6 @@
     --badge-default-text-color: #fff;
     /* oxfmt-ignore */
     --bottom-navigation-item-active-background-color: #4A4458;
-    --card-surface-low-background: #1c1b1d;
-    --card-title-color: var(--color-inverse-surface);
     /* oxfmt-ignore */
     --counter-font-color: #3B383E;
     /* oxfmt-ignore */
@@ -527,4 +532,5 @@
     --watermark-content-color: #ffffff;
   }
 }
+
 

@@ -1,5 +1,12 @@
 [
   {
+    "id": "card-surface-low-background",
+    "slug": "card",
+    "kind": "token-unported",
+    "key": "--card-surface-low-background",
+    "reason": "React Card has no Vue `surface=\"low\"` prop; the elevated variant uses the default card background and the surface-low preset is not ported."
+  },
+  {
     "id": "select-option-selected-background",
     "slug": "select",
     "kind": "value",

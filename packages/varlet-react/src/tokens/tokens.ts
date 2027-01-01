@@ -3,6 +3,9 @@
 
 export type VarletGlobalTokenName =
   | '--color-body'
+  | '--color-card-background'
+  | '--color-card-floating-buttons'
+  | '--color-card-title'
   | '--color-chip-default-text'
   | '--color-collapse-background'
   | '--color-collapse-disable'
@@ -138,8 +141,6 @@ export type VarletComponentTokenName =
   | '--badge-default-color'
   | '--badge-default-text-color'
   | '--bottom-navigation-item-active-background-color'
-  | '--card-surface-low-background'
-  | '--card-title-color'
   | '--counter-button-text-color'
   | '--counter-font-color'
   | '--divider-text-color'
@@ -201,9 +202,10 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--badge-default-color': '#e0e0e0',
   '--badge-default-text-color': '#1d1b20',
   '--bottom-navigation-item-active-background-color': 'var(--color-info-container)',
-  '--card-surface-low-background': 'var(--color-surface-container-low)',
-  '--card-title-color': '#1D1B20',
   '--color-body': '#fef5ff',
+  '--color-card-background': '#f6f0f9',
+  '--color-card-floating-buttons': '#ffffff',
+  '--color-card-title': '#1d1b20',
   '--color-chip-default-text': '#1d192b',
   '--color-collapse-background': '#f6f0f9',
   '--color-collapse-disable': '#bdbdbd',
@@ -415,9 +417,10 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--badge-default-color': '#3B383E',
   '--badge-default-text-color': '#fff',
   '--bottom-navigation-item-active-background-color': '#4A4458',
-  '--card-surface-low-background': '#1c1b1d',
-  '--card-title-color': 'var(--color-inverse-surface)',
   '--color-body': '#131217',
+  '--color-card-background': '#37353b',
+  '--color-card-floating-buttons': '#ffffff',
+  '--color-card-title': '#e7e1ea',
   '--color-chip-default-text': '#c9c4cf',
   '--color-collapse-background': '#37353b',
   '--color-collapse-disable': '#bdbdbd',

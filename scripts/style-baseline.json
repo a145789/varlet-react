@@ -2,10 +2,6 @@
   "packages/varlet-react/src/components/action-sheet/action-sheet.styles.ts": {
     "hover-bg-opacity": 2
   },
-  "packages/varlet-react/src/components/card/card.styles.ts": {
-    "filter-adjust": 1,
-    "ring": 4
-  },
   "packages/varlet-react/src/components/cell/cell.styles.ts": {
     "hover-bg-opacity": 1,
     "ring": 3

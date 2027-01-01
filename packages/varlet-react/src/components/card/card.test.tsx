@@ -10,12 +10,8 @@ describe('Card', () => {
 
     expect(el).toHaveAttribute('data-variant', 'elevated')
     expect(el).toHaveAttribute('data-layout', 'column')
-    expect(el).toHaveClass(
-      'bg-[var(--card-surface-low-background)]',
-      'shadow-elevation-1',
-      'flex-col',
-    )
-    expect(screen.getByText('Title')).toHaveClass('text-[var(--card-title-color)]')
+    expect(el).toHaveClass('bg-card-background', 'shadow-elevation-1', 'flex-col')
+    expect(screen.getByText('Title')).toHaveClass('text-card-title')
     expect(screen.getByText('Description')).toBeInTheDocument()
   })
 
@@ -191,7 +187,7 @@ describe('Card', () => {
 
     expect(root).toHaveAttribute('data-floating', '')
     expect(dialog).toHaveClass('custom-floating-overlay')
-    expect(dialog).toHaveClass('bg-[var(--card-surface-low-background)]')
+    expect(dialog).toHaveClass('bg-card-background')
     expect(dialog.style.transitionDuration).toBe('400ms')
     expect(content).toHaveClass('custom-floating-content')
     expect(content).toHaveTextContent('Expanded details')
