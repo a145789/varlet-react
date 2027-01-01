@@ -355,5 +355,26 @@
     "kind": "token-unported",
     "key": "--rate-error-color",
     "reason": "React Rate has no errorMessage/validation error state, so Vue's error icon color token is not ported."
+  },
+  {
+    "id": "image-preview-extra-top",
+    "slug": "image-preview",
+    "kind": "token-unported",
+    "key": "--image-preview-extra-top",
+    "reason": "React ImagePreview has no Vue #extra slot (classNames exposes root/overlay/track/image/indicator/close only), so there is no extra overlay element to position."
+  },
+  {
+    "id": "image-preview-extra-left",
+    "slug": "image-preview",
+    "kind": "token-unported",
+    "key": "--image-preview-extra-left",
+    "reason": "React ImagePreview has no Vue #extra slot (classNames exposes root/overlay/track/image/indicator/close only), so there is no extra overlay element to position."
+  },
+  {
+    "id": "image-preview-swipe-indicators-padding",
+    "slug": "image-preview",
+    "kind": "token-unported",
+    "key": "--image-preview-swipe-indicators-padding",
+    "reason": "React renders the indicator as a bottom pill badge (px-3 py-1) instead of Vue Swipe's full-width top indicators bar, so Vue's 16px 0 indicators padding is not ported; the text color is still implemented."
   }
 ]

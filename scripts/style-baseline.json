@@ -12,9 +12,6 @@
   "packages/varlet-react/src/components/date-input/date-input.styles.ts": {
     "ring": 2
   },
-  "packages/varlet-react/src/components/image-preview/image-preview.styles.ts": {
-    "filter-effects": 1
-  },
   "packages/varlet-react/src/components/index-bar/index-bar.styles.ts": {
     "hover-bg-opacity": 1
   }
