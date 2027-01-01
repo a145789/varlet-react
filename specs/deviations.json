@@ -376,5 +376,12 @@
     "kind": "token-unported",
     "key": "--image-preview-swipe-indicators-padding",
     "reason": "React renders the indicator as a bottom pill badge (px-3 py-1) instead of Vue Swipe's full-width top indicators bar, so Vue's 16px 0 indicators padding is not ported; the text color is still implemented."
+  },
+  {
+    "id": "slider-error-color",
+    "slug": "slider",
+    "kind": "token-unported",
+    "key": "--slider-error-color",
+    "reason": "React Slider has no validation error state (no errorMessage/rules integration or error styles); Vue's danger-colored track background, fill, thumb block, ripple, and label for the error state are not ported."
   }
 ]
