@@ -112,6 +112,7 @@ describe('CountTo', () => {
     )
 
     const root = screen.getByTestId('count-to-root')
+    expect(root).toHaveClass('text-text', 'text-base', 'leading-[inherit]')
     expect(root.tagName).toBe('SPAN')
     expect(root).toHaveAttribute('id', 'revenue-counter')
     expect(root).toHaveAttribute('aria-label', 'Revenue')
