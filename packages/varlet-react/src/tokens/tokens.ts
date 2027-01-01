@@ -58,6 +58,8 @@ export type VarletGlobalTokenName =
   | '--color-outline-variant'
   | '--color-pagination-hover-bg'
   | '--color-pagination-text'
+  | '--color-paper-background'
+  | '--color-paper-surface-low-background'
   | '--color-primary'
   | '--color-primary-container'
   | '--color-result-background'
@@ -175,7 +177,6 @@ export type VarletComponentTokenName =
   | '--divider-text-color'
   | '--floating-panel-toolbar-background'
   | '--overlay-background-color'
-  | '--paper-surface-low-background'
   | '--picker-option-text-color'
   | '--picker-title-text-color'
   | '--progress-label-color'
@@ -249,6 +250,8 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-outline-variant': '#c9c4cf',
   '--color-pagination-hover-bg': 'rgba(85, 85, 85, 0.15)',
   '--color-pagination-text': '#555555',
+  '--color-paper-background': '#f6f0f9',
+  '--color-paper-surface-low-background': '#f6f0f9',
   '--color-primary': '#6751a4',
   '--color-primary-container': '#e9dbff',
   '--color-result-background': '#fef5ff',
@@ -317,7 +320,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
   '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
-  '--paper-surface-low-background': 'var(--color-surface-container-low)',
   '--picker-option-text-color': '#555',
   '--picker-title-text-color': '#555',
   '--progress-label-color': '#555',
@@ -459,6 +461,8 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-outline-variant': '#49454f',
   '--color-pagination-hover-bg': 'rgba(85, 85, 85, 0.15)',
   '--color-pagination-text': '#ffffff',
+  '--color-paper-background': '#37353b',
+  '--color-paper-surface-low-background': '#1c1b1d',
   '--color-primary': '#d1bdff',
   '--color-primary-container': '#5a4393',
   '--color-result-background': '#37353b',
@@ -527,7 +531,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
   '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
-  '--paper-surface-low-background': '#1c1b1d',
   '--picker-option-text-color': '#fff',
   '--picker-title-text-color': '#fff',
   '--progress-label-color': '#fff',

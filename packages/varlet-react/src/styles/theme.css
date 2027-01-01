@@ -34,6 +34,9 @@
   --color-card-floating-buttons: #ffffff;
   /* Swipe roles (Vue themes/md3 swipe.ts and swipe.less) */
   --color-swipe-indicator: #ffffff;
+  /* Paper roles (Vue themes/md3 paper.ts and paper.less) */
+  --color-paper-background: #f6f0f9;
+  --color-paper-surface-low-background: #f6f0f9;
   /* Neutral container roles for Vue's default (non-colored) surfaces */
   --color-surface-neutral: #f6f0f9;
   --color-surface-neutral-high: #ece6f0;
@@ -300,6 +303,8 @@
     --color-card-title: #e7e1ea;
     --color-card-floating-buttons: #ffffff;
     --color-swipe-indicator: #ffffff;
+    --color-paper-background: #37353b;
+    --color-paper-surface-low-background: #1c1b1d;
     --color-surface-neutral: #3b383e;
     --color-surface-neutral-high: #3b383e;
     --color-surface-neutral-highest: #37353b;
@@ -416,6 +421,8 @@
     --color-card-title: #1d1b20;
     --color-card-floating-buttons: #ffffff;
     --color-swipe-indicator: #ffffff;
+    --color-paper-background: #f6f0f9;
+    --color-paper-surface-low-background: #f6f0f9;
     --color-surface-neutral: #f6f0f9;
     --color-surface-neutral-high: #ece6f0;
     --color-surface-neutral-highest: #ece6f0;
@@ -523,7 +530,6 @@
     /* oxfmt-ignore */
     --floating-panel-toolbar-background: #79747E;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
-    --paper-surface-low-background: var(--color-surface-container-low);
     --picker-title-text-color: #555;
     --picker-option-text-color: #555;
     --progress-label-color: #555;
@@ -550,7 +556,6 @@
     /* oxfmt-ignore */
     --floating-panel-toolbar-background: #938F99;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
-    --paper-surface-low-background: #1c1b1d;
     --picker-title-text-color: #fff;
     --picker-option-text-color: #fff;
     --progress-label-color: #fff;
