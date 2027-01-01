@@ -299,5 +299,26 @@
     "kind": "value",
     "key": "--step-line-gap",
     "reason": "Vue positions the connecting line with (tag-size + gap) / 2, which leaves a gap/2 = 4px clearance between the tag and the line; React's flex line reproduces the same 4px clearance with mx-1/my-1 (4px) margins, so the class value 4px does not directly equal the token's 8px but the visible gap is equivalent."
+  },
+  {
+    "id": "checkbox-action-padding",
+    "slug": "checkbox",
+    "kind": "token-unported",
+    "key": "--checkbox-action-padding",
+    "reason": "React Checkbox has no padding box around an inner icon: the 36px action/hover area (24px Vue icon glyph + 2x6px padding) is reproduced by the absolutely centered size-9 ::before/ripple layers around the 18px box, so the 6px action padding is not applied as CSS padding."
+  },
+  {
+    "id": "checkbox-icon-size",
+    "slug": "checkbox",
+    "kind": "token-unported",
+    "key": "--checkbox-icon-size",
+    "reason": "React Checkbox draws its own 18px box and inline check SVG instead of Vue's font-size-scaled 24px icon glyph; React has no iconSize prop, only small/normal/large box presets, so the 24px icon-size token is not ported."
+  },
+  {
+    "id": "checkbox-error-color",
+    "slug": "checkbox",
+    "kind": "token-unported",
+    "key": "--checkbox-error-color",
+    "reason": "React Checkbox has no errorMessage/validation error state; the semantic danger color is exposed through color='danger' instead, so Vue's error color token is not ported."
   }
 ]
