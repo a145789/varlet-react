@@ -1,0 +1,52 @@
+{
+  "slug": "floating-panel",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/floatingPanel.ts"],
+    "md3Dark": ["themes/md3-dark/floatingPanel.ts"],
+    "less": ["floating-panel/floatingPanel.less"]
+  },
+  "lessRootTokens": {
+    "--floating-panel-background": "var(--color-surface-container-high)",
+    "--floating-panel-border-radius": "0",
+    "--floating-panel-border-top": "none",
+    "--floating-panel-header-height": "30px",
+    "--floating-panel-toolbar-background": "#ddd",
+    "--floating-panel-toolbar-border-radius": "10px",
+    "--floating-panel-toolbar-height": "3px",
+    "--floating-panel-toolbar-width": "20px",
+    "--floating-panel-transition-timing-function": "cubic-bezier(0.18, 0.89, 0.32, 1.28)",
+    "--floating-panel-z-index": "999"
+  },
+  "md3LightTokens": {
+    "--floating-panel-background": "var(--color-surface-container-low)",
+    "--floating-panel-border-radius": "0",
+    "--floating-panel-border-top": "none",
+    "--floating-panel-header-height": "36px",
+    "--floating-panel-toolbar-background": "#79747E",
+    "--floating-panel-toolbar-border-radius": "10px",
+    "--floating-panel-toolbar-height": "4px",
+    "--floating-panel-toolbar-width": "32px",
+    "--floating-panel-transition-timing-function": "cubic-bezier(0.18, 0.89, 0.32, 1.28)",
+    "--floating-panel-z-index": "999"
+  },
+  "md3DarkTokens": {
+    "--floating-panel-background": "var(--color-surface-container-low)",
+    "--floating-panel-border-radius": "0",
+    "--floating-panel-border-top": "none",
+    "--floating-panel-header-height": "36px",
+    "--floating-panel-toolbar-background": "#938F99",
+    "--floating-panel-toolbar-border-radius": "10px",
+    "--floating-panel-toolbar-height": "4px",
+    "--floating-panel-toolbar-width": "32px",
+    "--floating-panel-transition-timing-function": "cubic-bezier(0.18, 0.89, 0.32, 1.28)",
+    "--floating-panel-z-index": "999"
+  },
+  "transitions": [],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": ["var-elevation--3"]
+  }
+}

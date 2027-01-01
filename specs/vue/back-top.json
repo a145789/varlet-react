@@ -1,0 +1,41 @@
+{
+  "slug": "back-top",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/backTop.ts"],
+    "md3Dark": ["themes/md3-dark/backTop.ts"],
+    "less": ["back-top/backTop.less"]
+  },
+  "lessRootTokens": {
+    "--back-top-bottom": "40px",
+    "--back-top-button-border-radius": "50%",
+    "--back-top-button-size": "40px",
+    "--back-top-right": "40px"
+  },
+  "md3LightTokens": {
+    "--back-top-bottom": "40px",
+    "--back-top-button-border-radius": "12px",
+    "--back-top-button-size": "40px",
+    "--back-top-right": "40px"
+  },
+  "md3DarkTokens": {
+    "--back-top-bottom": "40px",
+    "--back-top-button-border-radius": "12px",
+    "--back-top-button-size": "40px",
+    "--back-top-right": "40px"
+  },
+  "transitions": [
+    {
+      "selector": ".var-back-top",
+      "property": "-",
+      "duration": "0.3s",
+      "timing": "var(--cubic-bezier)"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

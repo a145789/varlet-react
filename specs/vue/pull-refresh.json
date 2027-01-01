@@ -1,0 +1,42 @@
+{
+  "slug": "pull-refresh",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/pullRefresh.ts"],
+    "md3Dark": ["themes/md3-dark/pullRefresh.ts"],
+    "less": ["pull-refresh/pullRefresh.less"]
+  },
+  "lessRootTokens": {
+    "--pull-refresh-background": "#fff",
+    "--pull-refresh-color": "var(--color-primary)",
+    "--pull-refresh-icon-size": "25px",
+    "--pull-refresh-size": "40px",
+    "--pull-refresh-success-color": "var(--color-success)"
+  },
+  "md3LightTokens": {
+    "--pull-refresh-background": "var(--color-body)",
+    "--pull-refresh-color": "var(--color-primary)",
+    "--pull-refresh-icon-size": "25px",
+    "--pull-refresh-size": "40px",
+    "--pull-refresh-success-color": "var(--color-success)"
+  },
+  "md3DarkTokens": {
+    "--pull-refresh-background": "var(--color-surface-container-highest)",
+    "--pull-refresh-color": "var(--color-primary)",
+    "--pull-refresh-icon-size": "25px",
+    "--pull-refresh-size": "40px",
+    "--pull-refresh-success-color": "var(--color-success)"
+  },
+  "transitions": [],
+  "keyframes": [
+    {
+      "name": "iconRotate",
+      "body": "@keyframes iconRotate {\n  from {\n    transform: rotate(0deg);\n  }\n  to {\n    transform: rotate(360deg);\n  }\n}"
+    }
+  ],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

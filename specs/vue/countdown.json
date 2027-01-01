@@ -1,0 +1,28 @@
+{
+  "slug": "countdown",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/countdown.ts"],
+    "md3Dark": ["themes/md3-dark/countdown.ts"],
+    "less": ["countdown/countdown.less"]
+  },
+  "lessRootTokens": {
+    "--countdown-text-color": "var(--color-text)",
+    "--countdown-text-font-size": "var(--font-size-lg)"
+  },
+  "md3LightTokens": {
+    "--countdown-text-color": "var(--color-text)",
+    "--countdown-text-font-size": "var(--font-size-lg)"
+  },
+  "md3DarkTokens": {
+    "--countdown-text-color": "var(--color-text)",
+    "--countdown-text-font-size": "var(--font-size-lg)"
+  },
+  "transitions": [],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

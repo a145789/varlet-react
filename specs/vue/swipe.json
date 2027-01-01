@@ -1,0 +1,95 @@
+{
+  "slug": "swipe",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/swipe.ts"],
+    "md3Dark": ["themes/md3-dark/swipe.ts"],
+    "less": ["swipe-item/swipeItem.less", "swipe/swipe.less"]
+  },
+  "lessRootTokens": {
+    "--swipe-indicator-color": "#fff",
+    "--swipe-indicator-offset": "4px",
+    "--swipe-indicators-offset": "10px",
+    "--swipe-navigation-button-border-radius": "50%",
+    "--swipe-navigation-button-height": "36px",
+    "--swipe-navigation-button-width": "36px",
+    "--swipe-navigation-icon-size": "20px",
+    "--swipe-navigation-next-bottom": "8px",
+    "--swipe-navigation-next-right": "8px",
+    "--swipe-navigation-prev-left": "8px",
+    "--swipe-navigation-prev-top": "8px",
+    "--swipe-navigation-z-index": "9"
+  },
+  "md3LightTokens": {
+    "--swipe-indicator-color": "#fff",
+    "--swipe-indicator-offset": "4px",
+    "--swipe-indicators-offset": "10px",
+    "--swipe-navigation-button-border-radius": "50%",
+    "--swipe-navigation-button-height": "36px",
+    "--swipe-navigation-button-width": "36px",
+    "--swipe-navigation-icon-size": "20px",
+    "--swipe-navigation-next-bottom": "8px",
+    "--swipe-navigation-next-right": "8px",
+    "--swipe-navigation-prev-left": "8px",
+    "--swipe-navigation-prev-top": "8px",
+    "--swipe-navigation-z-index": "9"
+  },
+  "md3DarkTokens": {
+    "--swipe-indicator-color": "#fff",
+    "--swipe-indicator-offset": "4px",
+    "--swipe-indicators-offset": "10px",
+    "--swipe-navigation-button-border-radius": "50%",
+    "--swipe-navigation-button-height": "36px",
+    "--swipe-navigation-button-width": "36px",
+    "--swipe-navigation-icon-size": "20px",
+    "--swipe-navigation-next-bottom": "8px",
+    "--swipe-navigation-next-right": "8px",
+    "--swipe-navigation-prev-left": "8px",
+    "--swipe-navigation-prev-top": "8px",
+    "--swipe-navigation-z-index": "9"
+  },
+  "transitions": [
+    {
+      "selector": ".var-swipe &__track",
+      "property": "transform",
+      "duration": "-",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-swipe &__indicator",
+      "property": "opacity",
+      "duration": "0.3s",
+      "timing": "-"
+    },
+    {
+      "selector": ".var-swipe &--navigation-prev-animation &-enter-active, &-leave-active",
+      "property": "transform",
+      "duration": "0.25s",
+      "timing": "cubic-bezier(0.25, 0.8, 0.5, 1)"
+    },
+    {
+      "selector": ".var-swipe &--navigation-next-animation &-enter-active, &-leave-active",
+      "property": "transform",
+      "duration": "0.25s",
+      "timing": "cubic-bezier(0.25, 0.8, 0.5, 1)"
+    },
+    {
+      "selector": ".var-swipe &--navigation-vertical-prev-animation &-enter-active, &-leave-active",
+      "property": "transform",
+      "duration": "0.25s",
+      "timing": "cubic-bezier(0.25, 0.8, 0.5, 1)"
+    },
+    {
+      "selector": ".var-swipe &--navigation-vertical-next-animation &-enter-active, &-leave-active",
+      "property": "transform",
+      "duration": "0.25s",
+      "timing": "cubic-bezier(0.25, 0.8, 0.5, 1)"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": true,
+    "elevation": []
+  }
+}

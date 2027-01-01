@@ -1,0 +1,50 @@
+{
+  "slug": "form",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/formDetails.ts"],
+    "md3Dark": ["themes/md3-dark/formDetails.ts"],
+    "less": ["form-details/formDetails.less"]
+  },
+  "lessRootTokens": {
+    "--form-details-error-message-color": "var(--color-danger)",
+    "--form-details-extra-message-color": "#888",
+    "--form-details-font-size": "12px",
+    "--form-details-margin-top": "6px",
+    "--form-details-message-margin-right": "4px"
+  },
+  "md3LightTokens": {
+    "--form-details-error-message-color": "var(--color-danger)",
+    "--form-details-extra-message-color": "#888",
+    "--form-details-font-size": "12px",
+    "--form-details-margin-top": "6px",
+    "--form-details-message-margin-right": "4px"
+  },
+  "md3DarkTokens": {
+    "--form-details-error-message-color": "var(--color-danger)",
+    "--form-details-extra-message-color": "#888",
+    "--form-details-font-size": "12px",
+    "--form-details-margin-top": "6px",
+    "--form-details-message-margin-right": "4px"
+  },
+  "transitions": [
+    {
+      "selector": ".var-form-details &-enter-active, &-leave-active",
+      "property": "all",
+      "duration": "0.2s",
+      "timing": "var(--cubic-bezier)"
+    },
+    {
+      "selector": ".var-form-details &__message-enter-active, &__message-leave-active",
+      "property": "all",
+      "duration": "0.2s",
+      "timing": "var(--cubic-bezier)"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

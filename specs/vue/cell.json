@@ -1,0 +1,71 @@
+{
+  "slug": "cell",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/cell.ts"],
+    "md3Dark": ["themes/md3-dark/cell.ts"],
+    "less": ["cell/cell.less"]
+  },
+  "lessRootTokens": {
+    "--cell-border-color": "var(--color-outline)",
+    "--cell-border-left": "12px",
+    "--cell-border-right": "12px",
+    "--cell-color": "var(--color-text)",
+    "--cell-description-color": "rgba(0, 0, 0, 0.6)",
+    "--cell-description-font-size": "var(--font-size-sm)",
+    "--cell-description-line-height": "1.5",
+    "--cell-description-margin-top": "4px",
+    "--cell-extra-left": "8px",
+    "--cell-font-size": "var(--font-size-md)",
+    "--cell-icon-right": "8px",
+    "--cell-min-height": "40px",
+    "--cell-padding": "10px 12px",
+    "--cell-title-line-height": "1.5"
+  },
+  "md3LightTokens": {
+    "--cell-border-color": "var(--color-outline)",
+    "--cell-border-left": "12px",
+    "--cell-border-right": "12px",
+    "--cell-color": "var(--color-text)",
+    "--cell-description-color": "var(--color-on-surface-variant)",
+    "--cell-description-font-size": "var(--font-size-sm)",
+    "--cell-description-line-height": "1.5",
+    "--cell-description-margin-top": "4px",
+    "--cell-extra-left": "8px",
+    "--cell-font-size": "var(--font-size-md)",
+    "--cell-icon-right": "8px",
+    "--cell-min-height": "40px",
+    "--cell-padding": "10px 12px",
+    "--cell-title-line-height": "1.5"
+  },
+  "md3DarkTokens": {
+    "--cell-border-color": "var(--color-outline)",
+    "--cell-border-left": "12px",
+    "--cell-border-right": "12px",
+    "--cell-color": "var(--color-text)",
+    "--cell-description-color": "var(--color-on-surface-variant)",
+    "--cell-description-font-size": "var(--font-size-sm)",
+    "--cell-description-line-height": "1.5",
+    "--cell-description-margin-top": "4px",
+    "--cell-extra-left": "8px",
+    "--cell-font-size": "var(--font-size-md)",
+    "--cell-icon-right": "8px",
+    "--cell-min-height": "40px",
+    "--cell-padding": "10px 12px",
+    "--cell-title-line-height": "1.5"
+  },
+  "transitions": [
+    {
+      "selector": ".var-cell &--border &::after",
+      "property": "border",
+      "duration": "0.25s",
+      "timing": "-"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": true,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

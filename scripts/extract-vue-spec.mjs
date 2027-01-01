@@ -1,29 +1,16 @@
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { vueDirAliases } from './lib/vue-dir-aliases.mjs'
 
+const repoRoot = path.resolve(import.meta.dirname, '..')
+const reactComponentsRoot = path.join(repoRoot, 'packages/varlet-react/src/components')
+const specsVueRoot = path.join(repoRoot, 'specs/vue')
 const vueUiRoot = 'd:/work_space/fork/varlet/packages/varlet-ui/src'
+const vueRepoRoot = path.resolve(vueUiRoot, '../../..')
 const md3LightDir = path.join(vueUiRoot, 'themes/md3-light')
 const md3DarkDir = path.join(vueUiRoot, 'themes/md3-dark')
-
-/**
- * Companion Vue directories for React components that consolidate sub-items
- * or use a slightly different folder name in vue-varlet.
- */
-const vueDirAliases = {
-  breadcrumbs: ['breadcrumbs', 'breadcrumb'],
-  'bottom-navigation': ['bottom-navigation', 'bottom-navigation-item'],
-  'rail-navigation': ['rail-navigation', 'rail-navigation-item'],
-  collapse: ['collapse', 'collapse-item'],
-  tabs: ['tabs', 'tab', 'tabs-items', 'tab-item'],
-  'segmented-buttons': ['segmented-buttons', 'segmented-button'],
-  steps: ['steps', 'step'],
-  swipe: ['swipe', 'swipe-item'],
-  'index-bar': ['index-bar', 'index-anchor'],
-  layout: ['row', 'col'],
-  select: ['select', 'option'],
-  'menu-select': ['menu-select', 'menu-option'],
-  form: ['form', 'form-details'],
-}
+const JSON_PRINT_WIDTH = 100
 
 function kebabToCamel(value) {
   return value.replace(/-([a-z0-9])/g, (_, ch) => ch.toUpperCase())
@@ -45,6 +32,25 @@ function parseThemeTokens(source) {
     match = regex.exec(source)
   }
   return tokens
+}
+
+function compareStrings(a, b) {
+  if (a < b) {
+    return -1
+  }
+  return a > b ? 1 : 0
+}
+
+function toSortedRecord(map) {
+  const record = {}
+  for (const key of [...map.keys()].sort(compareStrings)) {
+    record[key] = map.get(key)
+  }
+  return record
+}
+
+function toSortedUnique(values) {
+  return [...new Set(values)].sort(compareStrings)
 }
 
 function stripComments(source) {
@@ -107,6 +113,140 @@ function stripComments(source) {
   }
 
   return result
+}
+
+function skipQuoted(source, index) {
+  const quote = source[index]
+  let i = index + 1
+  while (i < source.length) {
+    if (source[i] === '\\') {
+      i += 2
+      continue
+    }
+    if (source[i] === quote) {
+      return i + 1
+    }
+    i += 1
+  }
+  return i
+}
+
+function findClosingBrace(source, openIndex) {
+  let depth = 0
+  let i = openIndex
+  while (i < source.length) {
+    const ch = source[i]
+    if (ch === '"' || ch === "'") {
+      i = skipQuoted(source, i)
+      continue
+    }
+    if (ch === '{') {
+      depth += 1
+    } else if (ch === '}') {
+      depth -= 1
+      if (depth === 0) {
+        return i
+      }
+    }
+    i += 1
+  }
+  return -1
+}
+
+function splitCssDeclarations(block) {
+  const declarations = []
+  let current = ''
+  let quote = null
+  let escaped = false
+  let parenDepth = 0
+
+  for (const ch of block) {
+    if (quote) {
+      current += ch
+      if (escaped) {
+        escaped = false
+      } else if (ch === '\\') {
+        escaped = true
+      } else if (ch === quote) {
+        quote = null
+      }
+      continue
+    }
+
+    if (ch === '"' || ch === "'") {
+      quote = ch
+      current += ch
+      continue
+    }
+
+    if (ch === '(') {
+      parenDepth += 1
+    } else if (ch === ')') {
+      parenDepth = Math.max(0, parenDepth - 1)
+    }
+
+    if (ch === ';' && parenDepth === 0) {
+      declarations.push(current)
+      current = ''
+    } else {
+      current += ch
+    }
+  }
+
+  if (current.trim()) {
+    declarations.push(current)
+  }
+  return declarations
+}
+
+function extractLessRootTokens(cleanCss) {
+  const tokens = new Map()
+  let segmentStart = 0
+  let i = 0
+
+  while (i < cleanCss.length) {
+    const ch = cleanCss[i]
+    if (ch === '"' || ch === "'") {
+      i = skipQuoted(cleanCss, i)
+      continue
+    }
+    if (ch === ';') {
+      segmentStart = i + 1
+      i += 1
+      continue
+    }
+    if (ch !== '{') {
+      i += 1
+      continue
+    }
+
+    const selector = cleanCss.slice(segmentStart, i).trim()
+    const end = findClosingBrace(cleanCss, i)
+    if (end === -1) {
+      break
+    }
+    if (selector === ':root') {
+      for (const declaration of splitCssDeclarations(cleanCss.slice(i + 1, end))) {
+        const colonIndex = declaration.indexOf(':')
+        if (colonIndex === -1) {
+          continue
+        }
+        const name = declaration.slice(0, colonIndex).trim()
+        if (!/^--[a-zA-Z0-9-]+$/.test(name)) {
+          continue
+        }
+        const value = declaration
+          .slice(colonIndex + 1)
+          .replace(/\s+/g, ' ')
+          .trim()
+        tokens.set(name, value)
+      }
+    }
+    i = end + 1
+    segmentStart = i
+  }
+
+  return tokens
 }
 
 function extractKeyframes(cleanCss) {
@@ -377,6 +517,7 @@ function detectFlags(files) {
   const hoverDetails = new Set()
   let hasElevation = false
   const elevationDetails = new Set()
+  const elevationClasses = new Set()
 
   for (const filePath of files) {
     const content = fs.readFileSync(filePath, 'utf8')
@@ -401,6 +542,7 @@ function detectFlags(files) {
       hasElevation = true
       for (const hit of explicitElev) {
         elevationDetails.add(`${hit} (${baseName})`)
+        elevationClasses.add(hit)
       }
     }
     if (/\bvar-elevation\b/.test(content) && !explicitElev) {
@@ -412,6 +554,9 @@ function detectFlags(files) {
     for (const match of formatMatches) {
       hasElevation = true
       const level = match[1]?.trim()
+      if (level && /^\d+$/.test(level)) {
+        elevationClasses.add(`var-elevation--${level}`)
+      }
       elevationDetails.add(
         level ? `formatElevation default=${level} (${baseName})` : `formatElevation (${baseName})`,
       )
@@ -425,10 +570,11 @@ function detectFlags(files) {
     hoverDetails: [...hoverDetails].sort(),
     hasElevation,
     elevationDetails: [...elevationDetails].sort(),
+    elevationClasses: [...elevationClasses].sort(),
   }
 }
 
-function formatSpecForSlug(slug) {
+function collectSpecForSlug(slug) {
   const candidateDirs = vueDirAliases[slug] ?? [slug]
   const lightTokens = new Map()
   const darkTokens = new Map()
@@ -467,9 +613,13 @@ function formatSpecForSlug(slug) {
 
   const allTransitions = []
   const allKeyframes = []
+  const lessRootTokens = new Map()
   for (const lessPath of uniqueLessFiles) {
     const cleanCss = stripComments(fs.readFileSync(lessPath, 'utf8'))
     const relLess = path.relative(vueUiRoot, lessPath).replace(/\\/g, '/')
+    for (const [token, value] of extractLessRootTokens(cleanCss)) {
+      lessRootTokens.set(token, value)
+    }
     for (const tr of extractTransitions(cleanCss)) {
       allTransitions.push({ ...tr, file: relLess })
     }
@@ -481,6 +631,32 @@ function formatSpecForSlug(slug) {
   const flags = detectFlags(uniqueSourceFiles)
   const relLessList = uniqueLessFiles.map((f) => path.relative(vueUiRoot, f).replace(/\\/g, '/'))
 
+  return {
+    slug,
+    lightTokens,
+    darkTokens,
+    lightSources,
+    darkSources,
+    relLessList,
+    lessRootTokens,
+    allTransitions,
+    allKeyframes,
+    flags,
+  }
+}
+
+function formatMarkdown(spec) {
+  const {
+    slug,
+    lightTokens,
+    darkTokens,
+    lightSources,
+    darkSources,
+    relLessList,
+    allTransitions,
+    allKeyframes,
+    flags,
+  } = spec
   const lines = []
   lines.push(`## ${slug}`)
   lines.push('')
@@ -592,9 +768,123 @@ function formatSpecForSlug(slug) {
   return lines.join('\n').trimEnd()
 }
 
-const slugs = process.argv.slice(2).filter((arg) => !arg.startsWith('--'))
+function formatJsonSpec(spec, vueCommit) {
+  return {
+    slug: spec.slug,
+    vueCommit,
+    sources: {
+      md3Light: toSortedUnique(spec.lightSources),
+      md3Dark: toSortedUnique(spec.darkSources),
+      less: toSortedUnique(spec.relLessList),
+    },
+    lessRootTokens: toSortedRecord(spec.lessRootTokens),
+    md3LightTokens: toSortedRecord(spec.lightTokens),
+    md3DarkTokens: toSortedRecord(spec.darkTokens),
+    transitions: spec.allTransitions.map(({ selector, property, duration, timing }) => ({
+      selector,
+      property,
+      duration,
+      timing,
+    })),
+    keyframes: spec.allKeyframes.map(({ name, body }) => ({ name, body })),
+    flags: {
+      ripple: spec.flags.hasRipple,
+      hoverOverlay: spec.flags.hasHoverOverlay,
+      elevation: [...spec.flags.elevationClasses],
+    },
+  }
+}
+
+function stringifyJson(value, indentLevel = 0, linePrefixLength = indentLevel, suffixLength = 0) {
+  if (Array.isArray(value)) {
+    const pad = ' '.repeat(indentLevel)
+    if (value.length === 0) {
+      return '[]'
+    }
+
+    const inlineItems = value.every((item) => item === null || typeof item !== 'object')
+    if (inlineItems) {
+      const inline = `[${value.map((item) => JSON.stringify(item)).join(', ')}]`
+      if (linePrefixLength + inline.length + suffixLength <= JSON_PRINT_WIDTH) {
+        return inline
+      }
+    }
+
+    const itemPad = ' '.repeat(indentLevel + 2)
+    const lines = value.map((item, index) => {
+      const suffix = index < value.length - 1 ? ',' : ''
+      const rendered = stringifyJson(item, indentLevel + 2, itemPad.length, suffix.length)
+      return `${itemPad}${rendered}${suffix}`
+    })
+    return `[\n${lines.join('\n')}\n${pad}]`
+  }
+
+  if (value && typeof value === 'object') {
+    const pad = ' '.repeat(indentLevel)
+    const entries = Object.entries(value)
+    if (entries.length === 0) {
+      return '{}'
+    }
+
+    const propertyPad = ' '.repeat(indentLevel + 2)
+    const lines = entries.map(([key, entryValue], index) => {
+      const prefix = `${propertyPad}${JSON.stringify(key)}: `
+      const suffix = index < entries.length - 1 ? ',' : ''
+      const rendered = stringifyJson(entryValue, indentLevel + 2, prefix.length, suffix.length)
+      return `${prefix}${rendered}${suffix}`
+    })
+    return `{\n${lines.join('\n')}\n${pad}}`
+  }
+
+  return JSON.stringify(value)
+}
+
+function getVueCommit() {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: vueRepoRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim()
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    console.error(`Unable to read Vue commit at ${vueRepoRoot}: ${detail}`)
+    process.exit(1)
+  }
+}
+
+function listReactComponentSlugs() {
+  return fs
+    .readdirSync(reactComponentsRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort(compareStrings)
+}
+
+function hasVueCounterpart(slug) {
+  const candidateDirs = vueDirAliases[slug] ?? [slug]
+  return candidateDirs.some((dirName) => {
+    const dirPath = path.join(vueUiRoot, dirName)
+    return fs.existsSync(dirPath) && fs.statSync(dirPath).isDirectory()
+  })
+}
+
+const args = process.argv.slice(2)
+const jsonMode = args.includes('--json')
+const writeMode = args.includes('--write')
+const allMode = args.includes('--all')
+const requestedSlugs = args.filter((arg) => !arg.startsWith('--'))
+let slugs = requestedSlugs
+
+if (allMode) {
+  const allSlugs = listReactComponentSlugs().filter(hasVueCounterpart)
+  slugs = [...new Set([...allSlugs, ...requestedSlugs])]
+}
+
 if (slugs.length === 0) {
-  console.error('Usage: node scripts/extract-vue-spec.mjs <component-slug> [...]')
+  console.error(
+    'Usage: node scripts/extract-vue-spec.mjs <component-slug> [...] [--json] [--write] [--all]',
+  )
   process.exit(1)
 }
 
@@ -603,5 +893,25 @@ if (!fs.existsSync(vueUiRoot)) {
   process.exit(1)
 }
 
-const outputs = slugs.map((slug) => formatSpecForSlug(slug))
-console.log(outputs.join('\n\n---\n\n'))
+const specs = slugs.map((slug) => collectSpecForSlug(slug))
+const needsJson = jsonMode || writeMode
+const vueCommit = needsJson ? getVueCommit() : null
+const jsonSpecs = needsJson ? specs.map((spec) => formatJsonSpec(spec, vueCommit)) : null
+
+if (writeMode) {
+  fs.mkdirSync(specsVueRoot, { recursive: true })
+  for (let index = 0; index < specs.length; index += 1) {
+    const filePath = path.join(specsVueRoot, `${specs[index].slug}.json`)
+    fs.writeFileSync(filePath, `${stringifyJson(jsonSpecs[index])}\n`)
+  }
+}
+
+if (jsonMode) {
+  console.log(stringifyJson(jsonSpecs.length === 1 ? jsonSpecs[0] : jsonSpecs))
+} else if (writeMode) {
+  console.log(
+    `Wrote ${specs.length} Vue spec snapshot${specs.length === 1 ? '' : 's'} to specs/vue`,
+  )
+} else {
+  console.log(specs.map((spec) => formatMarkdown(spec)).join('\n\n---\n\n'))
+}

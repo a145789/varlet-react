@@ -1,0 +1,38 @@
+{
+  "slug": "loading-bar",
+  "vueCommit": "1417a1ca13bde0cf5b904e85a60d20524638a786",
+  "sources": {
+    "md3Light": ["themes/md3-light/loadingBar.ts"],
+    "md3Dark": ["themes/md3-dark/loadingBar.ts"],
+    "less": ["loading-bar/loadingBar.less"]
+  },
+  "lessRootTokens": {
+    "--loading-bar-color": "var(--color-primary)",
+    "--loading-bar-error-color": "var(--color-danger)",
+    "--loading-bar-height": "3px"
+  },
+  "md3LightTokens": {
+    "--loading-bar-color": "var(--color-primary)",
+    "--loading-bar-error-color": "var(--color-danger)",
+    "--loading-bar-height": "3px"
+  },
+  "md3DarkTokens": {
+    "--loading-bar-color": "var(--color-primary)",
+    "--loading-bar-error-color": "var(--color-danger)",
+    "--loading-bar-height": "3px"
+  },
+  "transitions": [
+    {
+      "selector": ".var-loading-bar",
+      "property": "all",
+      "duration": "0.25s",
+      "timing": "-"
+    }
+  ],
+  "keyframes": [],
+  "flags": {
+    "ripple": false,
+    "hoverOverlay": false,
+    "elevation": []
+  }
+}

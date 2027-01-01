@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { vueDirAliases } from './lib/vue-dir-aliases.mjs'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const reactComponentsRoot = path.join(repoRoot, 'packages/varlet-react/src/components')
@@ -37,22 +38,6 @@ const P2_COMPONENTS = [
   'space',
   'layout',
 ]
-
-const vueDirAliases = {
-  breadcrumbs: ['breadcrumbs', 'breadcrumb'],
-  'bottom-navigation': ['bottom-navigation', 'bottom-navigation-item'],
-  'rail-navigation': ['rail-navigation', 'rail-navigation-item'],
-  collapse: ['collapse', 'collapse-item'],
-  tabs: ['tabs', 'tab', 'tabs-items', 'tab-item'],
-  'segmented-buttons': ['segmented-buttons', 'segmented-button'],
-  steps: ['steps', 'step'],
-  swipe: ['swipe', 'swipe-item'],
-  'index-bar': ['index-bar', 'index-anchor'],
-  layout: ['row', 'col'],
-  select: ['select', 'option'],
-  'menu-select': ['menu-select', 'menu-option'],
-  form: ['form', 'form-details'],
-}
 
 function getLineNumber(text, index) {
   let line = 1
