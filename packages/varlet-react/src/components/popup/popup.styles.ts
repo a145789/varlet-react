@@ -5,7 +5,7 @@ export type PopupPosition = 'center' | 'top' | 'bottom' | 'left' | 'right'
 const popupTv = tv({
   slots: {
     backdrop: [
-      'fixed inset-0 z-[var(--z-overlay)] bg-scrim',
+      'fixed inset-0 z-[var(--z-overlay)] bg-scrim', // vue: --popup-overlay-background-color
       'will-change-[opacity] transition-opacity duration-250 ease-standard',
       'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
     ],
@@ -19,7 +19,7 @@ const popupTv = tv({
   variants: {
     defaultStyle: {
       true: {
-        popup: 'bg-surface-container-high text-on-surface shadow-elevation-3',
+        popup: 'bg-surface-container-high text-on-surface shadow-elevation-3', // vue: --popup-content-background-color
       },
       false: {},
     },
