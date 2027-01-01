@@ -10,7 +10,7 @@ describe('Alert', () => {
 
     expect(alert).toHaveAttribute('data-variant', 'tonal')
     expect(alert).toHaveAttribute('data-color', 'info')
-    expect(alert).toHaveClass('bg-info-container', 'text-on-info-container')
+    expect(alert).toHaveClass('bg-info/12', 'text-info')
     expect(alert.querySelector('svg')).toBeInTheDocument()
     expect(screen.getByText('Heads up')).toBeInTheDocument()
     expect(screen.getByText('System update available.')).toBeInTheDocument()
