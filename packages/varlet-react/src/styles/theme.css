@@ -135,6 +135,9 @@
     hsla(0, 0%, 100%, 0.3),
     hsla(0, 0%, 100%, 0)
   );
+  /* Steps roles (Vue themes/md3 step.ts and step.less) */
+  --color-step-content: rgba(0, 0, 0, 0.38);
+  --color-step-tag: #9e9e9e;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -380,6 +383,8 @@
     --color-skeleton-background: rgba(255, 255, 255, 0.12);
     /* oxfmt-ignore */
     --gradient-skeleton-shimmer: linear-gradient(90deg, hsla(0,0%,100%,0), hsla(0,0%,100%,.05), hsla(0,0%,100%,0));
+    --color-step-content: rgba(255, 255, 255, 0.38);
+    --color-step-tag: #9e9e9e;
   }
 
   [data-theme='light'] {
@@ -498,6 +503,8 @@
       hsla(0, 0%, 100%, 0.3),
       hsla(0, 0%, 100%, 0)
     );
+    --color-step-content: rgba(0, 0, 0, 0.38);
+    --color-step-tag: #9e9e9e;
   }
 }
 
@@ -523,9 +530,6 @@
     --shimmer-text-highlight-color: #fff;
     /* oxfmt-ignore */
     --signature-stroke-color: #1D1B20;
-    --step-content-color: rgba(0, 0, 0, 0.38);
-    --step-content-active-color: #000;
-    --step-line-background: #000;
     --watermark-content-color: #808080;
   }
 
@@ -553,13 +557,10 @@
     --shimmer-text-highlight-color: #000;
     --signature-stroke-color: var(--color-inverse-surface);
     /* oxfmt-ignore */
-    /* oxfmt-ignore */
-    --step-content-color: rgba(255, 255, 255, .38);
-    --step-content-active-color: #fff;
-    --step-line-background: #fff;
     --watermark-content-color: #ffffff;
   }
 }
+
 
 
 

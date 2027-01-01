@@ -76,6 +76,8 @@ export type VarletGlobalTokenName =
   | '--color-snackbar-text'
   | '--color-state-hover'
   | '--color-state-pressed'
+  | '--color-step-content'
+  | '--color-step-tag'
   | '--color-success'
   | '--color-success-container'
   | '--color-surface'
@@ -179,9 +181,6 @@ export type VarletComponentTokenName =
   | '--progress-label-color'
   | '--shimmer-text-highlight-color'
   | '--signature-stroke-color'
-  | '--step-content-active-color'
-  | '--step-content-color'
-  | '--step-line-background'
   | '--watermark-content-color'
 
 export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
@@ -268,6 +267,8 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-snackbar-text': '#f5eff7',
   '--color-state-hover': 'rgba(0, 0, 0, 0.06)',
   '--color-state-pressed': 'rgba(0, 0, 0, 0.1)',
+  '--color-step-content': 'rgba(0, 0, 0, 0.38)',
+  '--color-step-tag': '#9e9e9e',
   '--color-success': '#536525',
   '--color-success-container': '#d6ec9c',
   '--color-surface': '#fef5ff',
@@ -384,9 +385,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--shadow-key-umbra-opacity': 'rgb(0 0 0 / 0.2)',
   '--shimmer-text-highlight-color': '#fff',
   '--signature-stroke-color': '#1D1B20',
-  '--step-content-active-color': '#000',
-  '--step-content-color': 'rgba(0, 0, 0, 0.38)',
-  '--step-line-background': '#000',
   '--text-2xs': '10px',
   '--watermark-content-color': '#808080',
   '--z-base': '1',
@@ -479,6 +477,8 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-snackbar-text': '#322f35',
   '--color-state-hover': 'rgba(255, 255, 255, 0.08)',
   '--color-state-pressed': 'rgba(255, 255, 255, 0.12)',
+  '--color-step-content': 'rgba(255, 255, 255, 0.38)',
+  '--color-step-tag': '#9e9e9e',
   '--color-success': '#b9ce82',
   '--color-success-container': '#495c19',
   '--color-surface': '#131217',
@@ -595,9 +595,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--shadow-key-umbra-opacity': 'rgb(0 0 0 / 0.2)',
   '--shimmer-text-highlight-color': '#000',
   '--signature-stroke-color': 'var(--color-inverse-surface)',
-  '--step-content-active-color': '#fff',
-  '--step-content-color': 'rgba(255, 255, 255, .38)',
-  '--step-line-background': '#fff',
   '--text-2xs': '10px',
   '--watermark-content-color': '#ffffff',
   '--z-base': '1',

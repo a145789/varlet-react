@@ -292,5 +292,12 @@
     "kind": "token-unported",
     "key": "--skeleton-content-padding",
     "reason": "React Skeleton renders the card and article directly under the root without Vue's __content wrapper, so Vue's 16px content padding is not ported."
+  },
+  {
+    "id": "steps-line-gap",
+    "slug": "steps",
+    "kind": "value",
+    "key": "--step-line-gap",
+    "reason": "Vue positions the connecting line with (tag-size + gap) / 2, which leaves a gap/2 = 4px clearance between the tag and the line; React's flex line reproduces the same 4px clearance with mx-1/my-1 (4px) margins, so the class value 4px does not directly equal the token's 8px but the visible gap is equivalent."
   }
 ]
