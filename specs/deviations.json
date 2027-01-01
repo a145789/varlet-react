@@ -278,5 +278,12 @@
     "kind": "token-unported",
     "key": "--field-decorator-filled-small-hint-center-margin-top",
     "reason": "React FieldDecorator has no hintCenter prop and positions the resting label at a fixed top margin instead of Vue's hint-center translate calc(... middle-offset-height / 2 - 50%); the filled small hint-center margin-top is not ported."
+  },
+  {
+    "id": "tooltip-offset",
+    "slug": "tooltip",
+    "kind": "value",
+    "key": "--tooltip-offset",
+    "reason": "React implements the same 10px offset as Vue through Base UI Positioner's sideOffset=10 prop; the parity checker only resolves Tailwind class strings and cannot verify a prop-driven offset, so this is registered as a value deviation."
   }
 ]

@@ -125,6 +125,8 @@
   --color-field-blur: #79747e;
   /* Form roles (Vue themes/md3 formDetails.ts) */
   --color-form-extra-message: #888888;
+  /* Tooltip roles (Vue themes/md3 tooltip.ts) */
+  --color-tooltip-default-text: #fff;
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -366,6 +368,7 @@
     --color-field-text: #e7e1ea;
     --color-field-blur: #c9c4cf;
     --color-form-extra-message: #888888;
+    --color-tooltip-default-text: #322f35;
   }
 
   [data-theme='light'] {
@@ -476,6 +479,7 @@
     --color-field-text: #1d1b20;
     --color-field-blur: #79747e;
     --color-form-extra-message: #888888;
+    --color-tooltip-default-text: #fff;
   }
 }
 
@@ -507,7 +511,6 @@
     --step-content-color: rgba(0, 0, 0, 0.38);
     --step-content-active-color: #000;
     --step-line-background: #000;
-    --tooltip-default-text-color: #fff;
     --watermark-content-color: #808080;
   }
 
@@ -544,10 +547,9 @@
     --step-content-color: rgba(255, 255, 255, .38);
     --step-content-active-color: #fff;
     --step-line-background: #fff;
-    /* oxfmt-ignore */
-    --tooltip-default-text-color: #322F35;
     --watermark-content-color: #ffffff;
   }
 }
+
 
 

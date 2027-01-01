@@ -35,7 +35,7 @@ describe('Tooltip', () => {
 
     expect(screen.getByText('Default tip')).toHaveClass(
       'bg-inverse-surface',
-      'text-[var(--tooltip-default-text-color)]',
+      'text-tooltip-default-text',
     )
 
     rerender(

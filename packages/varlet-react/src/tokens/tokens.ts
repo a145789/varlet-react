@@ -103,6 +103,7 @@ export type VarletGlobalTokenName =
   | '--color-time-picker-disable-background'
   | '--color-time-picker-disable-color'
   | '--color-time-picker-text'
+  | '--color-tooltip-default-text'
   | '--color-uploader-close-background'
   | '--color-uploader-close-icon'
   | '--color-uploader-surface'
@@ -182,7 +183,6 @@ export type VarletComponentTokenName =
   | '--step-content-active-color'
   | '--step-content-color'
   | '--step-line-background'
-  | '--tooltip-default-text-color'
   | '--watermark-content-color'
 
 export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
@@ -296,6 +296,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-time-picker-disable-background': '#bdbdbd',
   '--color-time-picker-disable-color': 'rgba(0, 0, 0, 0.26)',
   '--color-time-picker-text': '#1d1b20',
+  '--color-tooltip-default-text': '#fff',
   '--color-uploader-close-background': 'rgba(0, 0, 0, 0.3)',
   '--color-uploader-close-icon': '#ffffff',
   '--color-uploader-surface': '#f6f0f9',
@@ -388,7 +389,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--step-content-color': 'rgba(0, 0, 0, 0.38)',
   '--step-line-background': '#000',
   '--text-2xs': '10px',
-  '--tooltip-default-text-color': '#fff',
   '--watermark-content-color': '#808080',
   '--z-base': '1',
   '--z-nav': '40',
@@ -507,6 +507,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-time-picker-disable-background': '#cccccc',
   '--color-time-picker-disable-color': '#888888',
   '--color-time-picker-text': '#e7e1ea',
+  '--color-tooltip-default-text': '#322f35',
   '--color-uploader-close-background': 'rgba(0, 0, 0, 0.3)',
   '--color-uploader-close-icon': '#ffffff',
   '--color-uploader-surface': '#37353b',
@@ -599,7 +600,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--step-content-color': 'rgba(255, 255, 255, .38)',
   '--step-line-background': '#fff',
   '--text-2xs': '10px',
-  '--tooltip-default-text-color': '#322F35',
   '--watermark-content-color': '#ffffff',
   '--z-base': '1',
   '--z-nav': '40',
