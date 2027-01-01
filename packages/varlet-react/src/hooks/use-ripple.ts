@@ -14,9 +14,34 @@ export interface UseRippleOptions {
   color?: string
 }
 
+const ENTER_DURATION_MS = 250
 const MIN_VISIBLE_MS = 250
 const EXIT_DURATION_MS = 180
+const MAX_OPACITY = 0.25
+const ENTER_EASING = 'cubic-bezier(0.2, 0, 0, 1)'
+const MAX_WAVE_BASE_SIZE = 384
 const TOUCH_MOVE_CANCEL_PX = 10
+const TOUCH_MOVE_CANCEL_SQ = TOUCH_MOVE_CANCEL_PX * TOUCH_MOVE_CANCEL_PX
+
+const NOOP = (): void => {}
+
+function cancelAnimation(animation: Animation | null): void {
+  if (!animation) {
+    return
+  }
+  // cancel() rejects the finished promise with AbortError; mark it handled.
+  animation.finished.catch(NOOP)
+  animation.cancel()
+}
+
+interface WaveRecord {
+  el: HTMLSpanElement
+  createdAt: number
+  dismissing: boolean
+  timerId: number | null
+  enterAnim: Animation | null
+  exitAnim: Animation | null
+}
 
 interface RippleController {
   setColor: (color: string | undefined) => void
@@ -36,123 +61,195 @@ function createRippleController(
   el: HTMLElement,
   initialColor: string | undefined,
 ): RippleController {
-  const activeTimers = new Set<number>()
-  const activeRafs = new Set<number>()
-  const waves = new Set<HTMLSpanElement>()
-  let activeWave: HTMLSpanElement | null = null
-  let isKeyboardActive = false
+  // 惰性初始化：零交互元素不分配 Set
+  let waves: Set<WaveRecord> | null = null
+  let activeWave: WaveRecord | null = null
   let cleanupPointerTracking: (() => void) | null = null
+  let cleanupKeyboardTracking: (() => void) | null = null
   let color = initialColor
+  let positioned = false
+  let didSetRelative = false
+  let didSetHidden = false
   let destroyed = false
 
-  const scheduleTimer = (fn: () => void, ms: number): void => {
-    const id = window.setTimeout(() => {
-      activeTimers.delete(id)
-      fn()
-    }, ms)
-    activeTimers.add(id)
+  const clearWaveResources = (record: WaveRecord): void => {
+    if (record.timerId !== null) {
+      window.clearTimeout(record.timerId)
+      record.timerId = null
+    }
+    cancelAnimation(record.enterAnim)
+    cancelAnimation(record.exitAnim)
+    record.el.remove()
   }
 
-  const scheduleRaf = (fn: () => void): void => {
-    const id = window.requestAnimationFrame(() => {
-      activeRafs.delete(id)
-      fn()
-    })
-    activeRafs.add(id)
-  }
-
-  const ensurePositioning = (): void => {
-    if (el.dataset.varRipplePos === '1') {
-      return
-    }
-    const computed = window.getComputedStyle(el)
-    if (computed.position === 'static') {
-      el.style.position = 'relative'
-    }
-    if (computed.overflow === 'visible') {
-      el.style.overflow = 'hidden'
-    }
-    el.dataset.varRipplePos = '1'
-  }
-
-  const removeWaveNow = (wave: HTMLSpanElement): void => {
-    wave.remove()
-    waves.delete(wave)
-    if (activeWave === wave) {
+  const removeWaveNow = (record: WaveRecord): void => {
+    clearWaveResources(record)
+    waves?.delete(record)
+    if (activeWave === record) {
       activeWave = null
     }
   }
 
-  const dismissWave = (targetWave?: HTMLSpanElement | null): void => {
-    const wave = targetWave ?? activeWave
-    if (!wave) {
+  const startExit = (record: WaveRecord): void => {
+    if (destroyed || !waves?.has(record)) {
       return
     }
-    if (activeWave === wave) {
+
+    if (typeof record.el.animate === 'function') {
+      // 显式两帧，避免依赖不同浏览器对单关键帧的隐式插值实现
+      const exitAnim = record.el.animate([{ opacity: MAX_OPACITY }, { opacity: 0 }], {
+        duration: EXIT_DURATION_MS,
+        easing: 'linear',
+        fill: 'forwards',
+      })
+      record.exitAnim = exitAnim
+      exitAnim.onfinish = () => {
+        removeWaveNow(record)
+      }
+      return
+    }
+
+    // 无 WAAPI 环境（happy-dom / jsdom / 老 WebView）降级退场
+    record.el.style.transition = `opacity ${EXIT_DURATION_MS}ms linear`
+    record.el.style.opacity = '0'
+    record.timerId = window.setTimeout(() => {
+      record.timerId = null
+      removeWaveNow(record)
+    }, EXIT_DURATION_MS)
+  }
+
+  const dismissWave = (target?: WaveRecord | null): void => {
+    const record = target ?? activeWave
+    if (!record || record.dismissing || !waves?.has(record)) {
+      return
+    }
+
+    record.dismissing = true
+    if (activeWave === record) {
       activeWave = null
     }
 
-    const elapsed = performance.now() - Number(wave.dataset.createdAt || 0)
-    const waitMs = Math.max(0, MIN_VISIBLE_MS - elapsed)
+    const waitMs = MIN_VISIBLE_MS - (performance.now() - record.createdAt)
+    if (waitMs <= 0) {
+      startExit(record)
+      return
+    }
 
-    scheduleTimer(() => {
-      wave.style.opacity = '0'
-      scheduleTimer(() => {
-        removeWaveNow(wave)
-      }, EXIT_DURATION_MS)
+    record.timerId = window.setTimeout(() => {
+      record.timerId = null
+      startExit(record)
     }, waitMs)
   }
 
-  const spawnWave = (clientX?: number, clientY?: number): HTMLSpanElement => {
-    ensurePositioning()
-
+  const spawnWave = (clientX?: number, clientY?: number): WaveRecord => {
+    // 1. 读阶段：集中完成几何与样式读取，避免读写交错触发强制同步重排
     const rect = el.getBoundingClientRect()
     const width = rect.width || el.clientWidth
     const height = rect.height || el.clientHeight
-    const radius = Math.sqrt(width ** 2 + height ** 2) / 2
-    const size = radius * 2
+
+    let needRelative = false
+    let needHidden = false
+    if (!positioned) {
+      const computed = window.getComputedStyle(el)
+      needRelative = computed.position === 'static'
+      needHidden = computed.overflow === 'visible'
+      positioned = true
+    } else {
+      // 仅读自身 inline style（无重排），防止外部重渲染覆盖后失效
+      if (didSetRelative && el.style.position === '') {
+        needRelative = true
+      }
+      if (didSetHidden && el.style.overflow === '') {
+        needHidden = true
+      }
+    }
+
+    // 2. 写阶段：应用容器约束并插入波纹节点
+    if (needRelative) {
+      el.style.position = 'relative'
+      didSetRelative = true
+    }
+    if (needHidden) {
+      el.style.overflow = 'hidden'
+      didSetHidden = true
+    }
+
+    // 基础纹理尺寸上限 384px：常规组件 1:1 渲染，大容器通过 scale3d 放大控显存
+    const fullSize = Math.hypot(width, height)
+    const baseSize = Math.min(fullSize, MAX_WAVE_BASE_SIZE)
+    const halfBase = baseSize / 2
+    const targetScale = baseSize > 0 ? fullSize / baseSize : 1
+    const startScale = 0.3 * targetScale
 
     const localX = clientX !== undefined ? clientX - rect.left : width / 2
     const localY = clientY !== undefined ? clientY - rect.top : height / 2
-    const centerX = (width - size) / 2
-    const centerY = (height - size) / 2
-    const startX = localX - radius
-    const startY = localY - radius
+    const startX = localX - halfBase
+    const startY = localY - halfBase
+    const centerX = width / 2 - halfBase
+    const centerY = height / 2 - halfBase
 
-    const wave = document.createElement('span')
-    wave.className = 'var-ripple-wave'
-    wave.setAttribute('aria-hidden', 'true')
-    wave.style.width = `${size}px`
-    wave.style.height = `${size}px`
-    wave.style.opacity = '0'
-    wave.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale3d(0.3, 0.3, 1)`
+    const startTransform = `translate3d(${startX}px,${startY}px,0) scale3d(${startScale},${startScale},1)`
+    const targetTransform = `translate3d(${centerX}px,${centerY}px,0) scale3d(${targetScale},${targetScale},1)`
+
+    const waveEl = document.createElement('span')
+    waveEl.className = 'var-ripple-wave'
+    waveEl.setAttribute('aria-hidden', 'true')
+    waveEl.style.cssText = `width:${baseSize}px;height:${baseSize}px`
+
     if (color !== undefined) {
-      wave.style.setProperty('--var-ripple-color', color)
+      waveEl.style.setProperty('--var-ripple-color', color)
     }
-    wave.dataset.createdAt = String(performance.now())
 
-    el.appendChild(wave)
-    waves.add(wave)
-    activeWave = wave
+    el.appendChild(waveEl)
 
-    // Double rAF guarantees the browser paints the initial frame before transitioning (zero forced reflow)
-    scheduleRaf(() => {
-      scheduleRaf(() => {
-        if (!waves.has(wave) || wave.dataset.cancelled === '1') {
-          return
-        }
-        wave.style.transform = `translate3d(${centerX}px, ${centerY}px, 0) scale3d(1, 1, 1)`
-        wave.style.opacity = '0.25'
-      })
-    })
+    let enterAnim: Animation | null = null
+    if (typeof waveEl.animate === 'function') {
+      enterAnim = waveEl.animate(
+        [
+          { transform: startTransform, opacity: 0 },
+          { transform: targetTransform, opacity: MAX_OPACITY },
+        ],
+        {
+          duration: ENTER_DURATION_MS,
+          easing: ENTER_EASING,
+          fill: 'forwards',
+        },
+      )
+    } else {
+      // 无 WAAPI 降级：直接应用终态样式，保证可见性
+      waveEl.style.transform = targetTransform
+      waveEl.style.opacity = String(MAX_OPACITY)
+    }
 
-    return wave
+    const record: WaveRecord = {
+      el: waveEl,
+      createdAt: performance.now(),
+      dismissing: false,
+      timerId: null,
+      enterAnim,
+      exitAnim: null,
+    }
+
+    if (waves === null) {
+      waves = new Set()
+    }
+    waves.add(record)
+    activeWave = record
+
+    return record
   }
 
   const stopPointerTracking = (): void => {
     if (cleanupPointerTracking) {
       cleanupPointerTracking()
       cleanupPointerTracking = null
+    }
+  }
+
+  const stopKeyboardTracking = (): void => {
+    if (cleanupKeyboardTracking) {
+      cleanupKeyboardTracking()
+      cleanupKeyboardTracking = null
     }
   }
 
@@ -166,68 +263,80 @@ function createRippleController(
       dismissWave(activeWave)
     }
 
-    const startX = event.clientX
-    const startY = event.clientY
+    const { pointerId, pointerType, clientX: startX, clientY: startY } = event
     const wave = spawnWave(startX, startY)
 
-    const finish = (): void => {
+    const finish = (endEvent: PointerEvent): void => {
+      if (endEvent.pointerId !== pointerId) {
+        return
+      }
       stopPointerTracking()
       dismissWave(wave)
     }
 
     const handlePointerMove = (moveEvent: PointerEvent): void => {
-      if (moveEvent.pointerType !== 'touch') {
+      if (moveEvent.pointerId !== pointerId) {
         return
       }
       const dx = moveEvent.clientX - startX
       const dy = moveEvent.clientY - startY
-      if (dx * dx + dy * dy > TOUCH_MOVE_CANCEL_PX * TOUCH_MOVE_CANCEL_PX) {
-        wave.dataset.cancelled = '1'
+      if (dx * dx + dy * dy > TOUCH_MOVE_CANCEL_SQ) {
         stopPointerTracking()
         removeWaveNow(wave)
       }
     }
 
-    window.addEventListener('pointerup', finish, { once: true, passive: true })
-    window.addEventListener('pointercancel', finish, { once: true, passive: true })
-    if (event.pointerType === 'touch') {
+    window.addEventListener('pointerup', finish, { passive: true })
+    window.addEventListener('pointercancel', finish, { passive: true })
+    if (pointerType === 'touch') {
       window.addEventListener('pointermove', handlePointerMove, { passive: true })
     }
 
     cleanupPointerTracking = () => {
       window.removeEventListener('pointerup', finish)
       window.removeEventListener('pointercancel', finish)
-      if (event.pointerType === 'touch') {
+      if (pointerType === 'touch') {
         window.removeEventListener('pointermove', handlePointerMove)
       }
     }
   }
 
   const handleKeyDown = (event: KeyboardEvent): void => {
-    if (isKeyboardActive || event.repeat || (event.key !== 'Enter' && event.key !== ' ')) {
+    if (cleanupKeyboardTracking || event.repeat || (event.key !== 'Enter' && event.key !== ' ')) {
       return
     }
-    isKeyboardActive = true
-    spawnWave()
-  }
 
-  const handleKeyUp = (event: KeyboardEvent): void => {
-    if (!isKeyboardActive || (event.key !== 'Enter' && event.key !== ' ')) {
-      return
+    if (activeWave) {
+      dismissWave(activeWave)
     }
-    isKeyboardActive = false
-    dismissWave()
+
+    const wave = spawnWave()
+    const triggerKey = event.key
+
+    const finishKeyboard = (): void => {
+      stopKeyboardTracking()
+      dismissWave(wave)
+    }
+
+    const handleKeyUp = (upEvent: KeyboardEvent): void => {
+      if (upEvent.key !== triggerKey) {
+        return
+      }
+      finishKeyboard()
+    }
+
+    // 惰性绑定：仅在键盘按下激活时挂载收尾监听
+    el.addEventListener('keyup', handleKeyUp, { passive: true })
+    el.addEventListener('blur', finishKeyboard, { passive: true })
+
+    cleanupKeyboardTracking = () => {
+      el.removeEventListener('keyup', handleKeyUp)
+      el.removeEventListener('blur', finishKeyboard)
+    }
   }
 
-  const handleBlur = (): void => {
-    isKeyboardActive = false
-    dismissWave()
-  }
-
-  el.addEventListener('pointerdown', handlePointerDown)
-  el.addEventListener('keydown', handleKeyDown)
-  el.addEventListener('keyup', handleKeyUp)
-  el.addEventListener('blur', handleBlur)
+  el.addEventListener('pointerdown', handlePointerDown, { passive: true })
+  el.addEventListener('keydown', handleKeyDown, { passive: true })
 
   return {
     setColor(nextColor) {
@@ -238,26 +347,18 @@ function createRippleController(
         return
       }
       destroyed = true
+
       stopPointerTracking()
+      stopKeyboardTracking()
       el.removeEventListener('pointerdown', handlePointerDown)
       el.removeEventListener('keydown', handleKeyDown)
-      el.removeEventListener('keyup', handleKeyUp)
-      el.removeEventListener('blur', handleBlur)
 
-      for (const rafId of activeRafs) {
-        window.cancelAnimationFrame(rafId)
+      if (waves !== null) {
+        for (const record of waves) {
+          clearWaveResources(record)
+        }
+        waves.clear()
       }
-      activeRafs.clear()
-
-      for (const timerId of activeTimers) {
-        window.clearTimeout(timerId)
-      }
-      activeTimers.clear()
-
-      for (const wave of waves) {
-        wave.remove()
-      }
-      waves.clear()
       activeWave = null
     },
   }
@@ -269,7 +370,7 @@ function releaseAttachment(
   attachment: RippleAttachment,
   generation: number,
 ): void {
-  // A re-render replaces callback refs; defer teardown so the same element can reclaim its controller.
+  // Re-render / merge-ref wrapper replaces callback refs; defer teardown so the same element reclaims its controller.
   queueMicrotask(() => {
     if (attachment.generation !== generation || state.attachments.get(el) !== attachment) {
       return
@@ -280,8 +381,8 @@ function releaseAttachment(
 }
 
 /**
- * Returns a React 19 ref cleanup callback that attaches a silky GPU-accelerated MD3 ripple effect
- * using Pointer Events and keyboard activation (`Enter` / `Space`).
+ * Returns a React 19 ref cleanup callback that attaches a GPU-accelerated MD3 ripple effect
+ * using WAAPI, Pointer Events, and keyboard activation (`Enter` / `Space`).
  */
 export function useRipple(options: UseRippleOptions = {}): (el: HTMLElement | null) => () => void {
   const { ripple: globalRipple } = useVarletContext()
@@ -291,7 +392,7 @@ export function useRipple(options: UseRippleOptions = {}): (el: HTMLElement | nu
 
   return (el: HTMLElement | null): (() => void) => {
     if (!el) {
-      return () => {}
+      return NOOP
     }
 
     let state = stateRef.current
@@ -306,7 +407,7 @@ export function useRipple(options: UseRippleOptions = {}): (el: HTMLElement | nu
       if (!isEnabled) {
         state.attachments.delete(el)
         existing.controller.destroy()
-        return () => {}
+        return NOOP
       }
 
       existing.controller.setColor(color)
@@ -319,7 +420,7 @@ export function useRipple(options: UseRippleOptions = {}): (el: HTMLElement | nu
     }
 
     if (!isEnabled) {
-      return () => {}
+      return NOOP
     }
 
     const attachment: RippleAttachment = {

@@ -76,4 +76,28 @@ describe('useRipple', () => {
     fireEvent.keyUp(target, { key: 'Enter' })
     expect(target.querySelector('.var-ripple-wave')).toBeInTheDocument()
   })
+
+  it('renders a visible fallback wave for zero-size layouts without WAAPI', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'animate')
+    Object.defineProperty(Element.prototype, 'animate', {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    })
+    try {
+      render(<TestTarget />)
+      const target = screen.getByRole('button', { name: 'Tap' })
+
+      fireEvent.pointerDown(target, { button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 })
+      const wave = target.querySelector<HTMLElement>('.var-ripple-wave')
+      expect(wave).toBeInTheDocument()
+      expect(wave?.style.width).toBe('0px')
+      expect(wave?.style.opacity).toBe('0.25')
+      expect(wave?.style.transform ?? '').not.toContain('NaN')
+    } finally {
+      if (descriptor !== undefined) {
+        Object.defineProperty(Element.prototype, 'animate', descriptor)
+      }
+    }
+  })
 })
