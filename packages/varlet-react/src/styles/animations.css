@@ -173,23 +173,6 @@
   }
 
   /* Result keyframes (Vue Varlet MD3 parity) */
-  @keyframes var-result-circle-pop {
-    0% {
-      opacity: 0;
-      transform: scale(0.8);
-    }
-
-    60% {
-      opacity: 1;
-      transform: scale(1.04);
-    }
-
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
   @keyframes var-result-success-tip {
     0% {
       top: 23.75%;
@@ -248,19 +231,38 @@
     }
   }
 
-  @keyframes var-result-check-draw {
+  @keyframes var-result-rotate-circle {
     0% {
-      stroke-dashoffset: 1;
-      opacity: 0;
+      transform: rotate(-45deg);
     }
 
-    15% {
-      opacity: 1;
+    5% {
+      transform: rotate(-45deg);
+    }
+
+    12% {
+      transform: rotate(-405deg);
     }
 
     100% {
-      stroke-dashoffset: 0;
+      transform: rotate(-405deg);
+    }
+  }
+
+  @keyframes var-result-icon-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+
+    60% {
       opacity: 1;
+      transform: scale(1.04);
+    }
+
+    100% {
+      opacity: 1;
+      transform: scale(1);
     }
   }
 
@@ -362,9 +364,9 @@
 }
 
 /* Result helpers (tree-shakeable @utility) */
-@utility var-result-circle-pop {
-  transform-origin: center center;
-  animation: var-result-circle-pop 420ms var(--ease-standard, cubic-bezier(0.25, 0.8, 0.5, 1)) both;
+@utility var-result-sweep {
+  /* Vue rotate-circle: 5% delay, 12% to finish (212.5ms → 510ms of 4250ms). */
+  animation: var-result-rotate-circle 4250ms ease-in;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none !important;
@@ -372,32 +374,33 @@
 }
 
 @utility var-result-success-tip {
-  transform: rotate(45deg);
   animation: var-result-success-tip 760ms ease forwards;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none !important;
+    top: 56.25%;
+    left: 17.5%;
+    width: 31.25%;
   }
 }
 
 @utility var-result-success-long {
-  transform: rotate(-45deg);
   animation: var-result-success-long 770ms ease forwards;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none !important;
+    top: 47%;
+    right: 9%;
+    width: 58.75%;
   }
 }
 
-@utility var-result-check-draw {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: var-result-check-draw 460ms 160ms cubic-bezier(0.65, 0, 0.45, 1) forwards;
+@utility var-result-icon-pop {
+  transform-origin: center;
+  animation: var-result-icon-pop 420ms var(--ease-standard) 180ms both;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none !important;
-    stroke-dashoffset: 0;
-    opacity: 1;
   }
 }
 
