@@ -146,6 +146,10 @@
   /* Avatar roles (Vue themes/md3 avatar.ts and avatar.less) */
   --color-avatar-text: #fff;
   --color-avatar-border: #fff;
+  /* App bar roles (Vue themes/md3 appBar.ts and app-bar.less) */
+  --color-app-bar-background: #6751a4;
+  --color-app-bar-text: #ffffff;
+  --color-app-bar-border: hsla(270, 11%, 79%, 1);
 
   /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
   --text-2xs: 10px;
@@ -399,6 +403,9 @@
     --color-floating-panel-toolbar: #938f99;
     --color-avatar-text: #000;
     --color-avatar-border: #fff;
+    --color-app-bar-background: #211f26;
+    --color-app-bar-text: #e7e1ea;
+    --color-app-bar-border: hsla(264, 7%, 29%, 1);
   }
 
   [data-theme='light'] {
@@ -524,6 +531,9 @@
     --color-floating-panel-toolbar: #79747e;
     --color-avatar-text: #fff;
     --color-avatar-border: #fff;
+    --color-app-bar-background: #6751a4;
+    --color-app-bar-text: #ffffff;
+    --color-app-bar-border: hsla(270, 11%, 79%, 1);
   }
 }
 
@@ -533,8 +543,6 @@
   [data-theme='light'] {
     /* oxfmt-ignore */
     --action-sheet-action-item-color: #1D1B20;
-    --app-bar-color: var(--color-primary);
-    --app-bar-text-color: #fff;
     --counter-font-color: #fff;
     --counter-button-text-color: #fff;
     --divider-text-color: #888;
@@ -553,9 +561,6 @@
   .dark {
     --action-sheet-action-item-color: var(--color-inverse-surface);
     /* oxfmt-ignore */
-    --app-bar-color: #211F26;
-    --app-bar-text-color: var(--color-inverse-surface);
-    /* oxfmt-ignore */
     /* oxfmt-ignore */
     --counter-font-color: #3B383E;
     /* oxfmt-ignore */
@@ -571,3 +576,4 @@
     --watermark-content-color: #ffffff;
   }
 }
+

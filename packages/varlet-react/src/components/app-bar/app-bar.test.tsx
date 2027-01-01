@@ -8,11 +8,7 @@ describe('AppBar', () => {
     render(<AppBar title="Home" />)
 
     const header = screen.getByRole('banner')
-    expect(header).toHaveClass(
-      'bg-[var(--app-bar-color)]',
-      'text-[var(--app-bar-text-color)]',
-      'shadow-elevation-3',
-    )
+    expect(header).toHaveClass('bg-app-bar-background', 'text-app-bar-text', 'shadow-elevation-3')
     expect(header).toHaveAttribute('data-title-position', 'left')
     expect(screen.getByText('Home')).toHaveClass('text-left')
   })
@@ -20,7 +16,7 @@ describe('AppBar', () => {
   it('supports surface and default preset colors as well as custom color and textColor', () => {
     const { rerender } = render(<AppBar title="Surface" color="surface" elevation={false} />)
     let header = screen.getByRole('banner')
-    expect(header).toHaveClass('bg-surface', 'text-on-surface')
+    expect(header).toHaveClass('bg-surface-container', 'text-inverse-surface')
     expect(header).not.toHaveClass('shadow-elevation-3')
 
     rerender(<AppBar title="Default" color="default" elevation={4} />)
@@ -101,7 +97,7 @@ describe('AppBar', () => {
     expect(header).toHaveAttribute('data-title-position', 'right')
     expect(header).toHaveAttribute('data-size', 'normal')
     expect(screen.getByText('Right Aligned')).toHaveClass('text-right')
-    expect(header.firstElementChild).toHaveClass('h-[54px]')
+    expect(header.firstElementChild).toHaveClass('h-13.5')
 
     rerender(
       <AppBar
@@ -131,7 +127,7 @@ describe('AppBar', () => {
 
     let header = screen.getByRole('banner')
     expect(header).toHaveAttribute('data-border', '')
-    expect(header).toHaveClass('border-b', 'border-outline-variant')
+    expect(header).toHaveClass('[border-bottom:thin_solid_var(--color-app-bar-border)]')
     expect(header.style.backgroundImage).toBe('url("https://example.com/banner.jpg")')
     expect(header.style.backgroundPosition).toBe('center center')
     expect(header.style.backgroundSize).toBe('cover')

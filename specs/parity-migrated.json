@@ -1,5 +1,6 @@
 [
   "alert",
+  "app-bar",
   "avatar",
   "back-top",
   "badge",
@@ -18,8 +19,8 @@
   "floating-panel",
   "form",
   "image-preview",
-  "input",
   "index-bar",
+  "input",
   "link",
   "list",
   "menu-select",

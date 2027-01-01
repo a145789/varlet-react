@@ -2,6 +2,9 @@
 // Do not edit manually. Run `node scripts/generate-tokens.mjs`.
 
 export type VarletGlobalTokenName =
+  | '--color-app-bar-background'
+  | '--color-app-bar-border'
+  | '--color-app-bar-text'
   | '--color-avatar-border'
   | '--color-avatar-text'
   | '--color-badge-default'
@@ -173,8 +176,6 @@ export type VarletGlobalTokenName =
 
 export type VarletComponentTokenName =
   | '--action-sheet-action-item-color'
-  | '--app-bar-color'
-  | '--app-bar-text-color'
   | '--counter-button-text-color'
   | '--counter-font-color'
   | '--divider-text-color'
@@ -193,8 +194,9 @@ export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
  */
 export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--action-sheet-action-item-color': '#1D1B20',
-  '--app-bar-color': 'var(--color-primary)',
-  '--app-bar-text-color': '#fff',
+  '--color-app-bar-background': '#6751a4',
+  '--color-app-bar-border': 'hsla(270, 11%, 79%, 1)',
+  '--color-app-bar-text': '#ffffff',
   '--color-avatar-border': '#fff',
   '--color-avatar-text': '#fff',
   '--color-badge-default': '#e0e0e0',
@@ -406,8 +408,9 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
  */
 export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--action-sheet-action-item-color': 'var(--color-inverse-surface)',
-  '--app-bar-color': '#211F26',
-  '--app-bar-text-color': 'var(--color-inverse-surface)',
+  '--color-app-bar-background': '#211f26',
+  '--color-app-bar-border': 'hsla(264, 7%, 29%, 1)',
+  '--color-app-bar-text': '#e7e1ea',
   '--color-avatar-border': '#fff',
   '--color-avatar-text': '#000',
   '--color-badge-default': '#3b383e',
