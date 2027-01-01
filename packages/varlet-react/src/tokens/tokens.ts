@@ -26,6 +26,7 @@ export type VarletGlobalTokenName =
   | '--color-disabled'
   | '--color-field-blur'
   | '--color-field-text'
+  | '--color-form-extra-message'
   | '--color-info'
   | '--color-info-container'
   | '--color-inverse-on-surface'
@@ -218,6 +219,7 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-disabled': '#e0e0e0',
   '--color-field-blur': '#79747e',
   '--color-field-text': '#1d1b20',
+  '--color-form-extra-message': '#888888',
   '--color-info': '#625b71',
   '--color-info-container': '#e8ddf8',
   '--color-inverse-on-surface': '#f4eef6',
@@ -428,6 +430,7 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-disabled': '#404040',
   '--color-field-blur': '#c9c4cf',
   '--color-field-text': '#e7e1ea',
+  '--color-form-extra-message': '#888888',
   '--color-info': '#cbc1dc',
   '--color-info-container': '#564f64',
   '--color-inverse-on-surface': '#333036',
