@@ -451,8 +451,6 @@
     --field-decorator-blur-color: #79747E;
     /* oxfmt-ignore */
     --floating-panel-toolbar-background: #79747E;
-    /* oxfmt-ignore */
-    --menu-option-text-color: #1D1B20;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
     --paper-surface-low-background: var(--color-surface-container-low);
     --picker-title-text-color: #555;
@@ -508,7 +506,6 @@
     --field-decorator-blur-color: var(--color-on-surface-variant);
     /* oxfmt-ignore */
     --floating-panel-toolbar-background: #938F99;
-    --menu-option-text-color: var(--color-inverse-surface);
     --overlay-background-color: rgba(0, 0, 0, 0.6);
     --paper-surface-low-background: #1c1b1d;
     --picker-title-text-color: #fff;
