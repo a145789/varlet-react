@@ -11,9 +11,12 @@ describe('Chip', () => {
     expect(chip.tagName).toBe('SPAN')
     expect(chip).toHaveClass(
       'bg-surface-container-high',
-      'text-[var(--chip-default-text-color)]',
+      'text-chip-default-text',
       'h-8',
-      'rounded-full',
+      'px-2.5',
+      'text-sm',
+      'leading-[inherit]',
+      'rounded-shape-sm',
       'w-fit',
     )
   })
@@ -37,7 +40,7 @@ describe('Chip', () => {
       'bg-danger-container',
       'text-on-danger-container',
       'h-6',
-      'rounded-shape-xs',
+      'rounded-[2px]',
     )
 
     rerender(
@@ -45,7 +48,8 @@ describe('Chip', () => {
         Success
       </Chip>,
     )
-    expect(chip).toHaveClass('border', 'border-success', 'text-success', 'h-4')
+    expect(chip).toHaveClass('border', 'border-current', 'text-success', 'h-4', 'text-2xs')
+    expect(chip).not.toHaveClass('border-success')
   })
 
   it('renders startIcon, endIcon, and closable inline SVG button', () => {
@@ -68,6 +72,7 @@ describe('Chip', () => {
 
     const closeBtn = screen.getByRole('button', { name: 'Remove' })
     expect(closeBtn.querySelector('svg')).toBeInTheDocument()
+    expect(closeBtn).not.toHaveClass('focus-visible:ring-2')
 
     fireEvent.click(closeBtn)
     expect(onClose).toHaveBeenCalledTimes(1)
@@ -112,6 +117,8 @@ describe('Chip', () => {
     const chip = screen.getByText('Action')
 
     fireEvent.pointerDown(chip)
+    expect(chip).toHaveClass('cursor-pointer')
+    expect(chip).not.toHaveClass('hover:brightness-95')
     expect(chip.querySelector('.var-ripple-wave')).toBeInTheDocument()
     fireEvent.click(chip)
     expect(onClick).toHaveBeenCalledTimes(1)

@@ -10,10 +10,6 @@
     "hover-bg-opacity": 1,
     "ring": 3
   },
-  "packages/varlet-react/src/components/chip/chip.styles.ts": {
-    "filter-adjust": 2,
-    "ring": 2
-  },
   "packages/varlet-react/src/components/code/code.styles.ts": {
     "hover-bg-opacity": 1,
     "tracking": 1

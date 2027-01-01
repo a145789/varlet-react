@@ -166,5 +166,33 @@
     "kind": "token-unported",
     "key": "--day-picker-adjacent-item-color",
     "reason": "React DatePicker renders leading empty cells and no trailing cells for out-of-month days, so Vue's adjacent-month day buttons (and their 72% on-surface-variant text color) are not ported."
+  },
+  {
+    "id": "chip-text-large-margin",
+    "slug": "chip",
+    "kind": "token-unported",
+    "key": "--chip-text-large-margin",
+    "reason": "React Chip renders label children directly without Vue's inner text wrapper span, so the label margin (0 5px) is not ported; spacing uses root gap classes instead."
+  },
+  {
+    "id": "chip-text-normal-margin",
+    "slug": "chip",
+    "kind": "token-unported",
+    "key": "--chip-text-normal-margin",
+    "reason": "React Chip renders label children directly without Vue's inner text wrapper span, so the label margin (0 5px) is not ported; spacing uses root gap classes instead."
+  },
+  {
+    "id": "chip-text-small-margin",
+    "slug": "chip",
+    "kind": "token-unported",
+    "key": "--chip-text-small-margin",
+    "reason": "React Chip renders label children directly without Vue's inner text wrapper span, so the label margin (0 3px) is not ported; spacing uses root gap classes instead."
+  },
+  {
+    "id": "chip-text-mini-margin",
+    "slug": "chip",
+    "kind": "token-unported",
+    "key": "--chip-text-mini-margin",
+    "reason": "React Chip renders label children directly without Vue's inner text wrapper span, so the label margin (0 2px) is not ported; spacing uses root gap classes instead."
   }
 ]

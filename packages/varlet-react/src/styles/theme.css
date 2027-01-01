@@ -15,6 +15,7 @@
   --color-surface-container-highest: #e7e1ea;
   --color-select-chip-background: #dad4db;
   --color-option-text: #1d1b20;
+  --color-chip-default-text: #1d192b;
   /* Neutral container roles for Vue's default (non-colored) surfaces */
   --color-surface-neutral: #f6f0f9;
   --color-surface-neutral-high: #ece6f0;
@@ -223,6 +224,7 @@
     --color-surface-container-highest: #37353b;
     --color-select-chip-background: #37353b;
     --color-option-text: #e7e1ea;
+    --color-chip-default-text: #c9c4cf;
     --color-surface-neutral: #3b383e;
     --color-surface-neutral-high: #3b383e;
     --color-surface-neutral-highest: #37353b;
@@ -296,6 +298,7 @@
     --color-surface-container-highest: #e7e1ea;
     --color-select-chip-background: #dad4db;
     --color-option-text: #1d1b20;
+    --color-chip-default-text: #1d192b;
     --color-surface-neutral: #f6f0f9;
     --color-surface-neutral-high: #ece6f0;
     --color-surface-neutral-highest: #ece6f0;
@@ -370,8 +373,6 @@
     --card-surface-low-background: var(--color-surface-container-low);
     /* oxfmt-ignore */
     --card-title-color: #1D1B20;
-    /* oxfmt-ignore */
-    --chip-default-text-color: #1D192B;
     /* oxfmt-ignore */
     --collapse-text-color: #1D1B20;
     --counter-font-color: #fff;
@@ -461,7 +462,6 @@
     --bottom-navigation-item-active-background-color: #4A4458;
     --card-surface-low-background: #1c1b1d;
     --card-title-color: var(--color-inverse-surface);
-    --chip-default-text-color: var(--color-on-surface-variant);
     --collapse-text-color: var(--color-inverse-surface);
     /* oxfmt-ignore */
     --counter-font-color: #3B383E;
