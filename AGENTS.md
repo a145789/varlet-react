@@ -35,24 +35,24 @@ vp run build:docs   # when docs, demos, or public exports change
 
 ## Styling
 
-Background: `docs/agents/style-parity-plan.md`.
+Background: [docs/agents/style-parity-plan.md](docs/agents/style-parity-plan.md).
 
-- Styles in `<name>.styles.ts` via `tv`; merge with `cn()`. Use only tokens from `src/styles/theme.css` — `vp run check:tokens` rejects raw colors, palette classes, off-scale radius/duration/ease/z/shadow, and reducible `[Npx]` spacing/size/text/leading classes (use canonical Tailwind scale or `text-var-*`/`text-md`).
+- Styles in `<name>.styles.ts` via `tv`; merge with `cn()`. Use only tokens from `src/styles/theme.css` — `vp run check:tokens` rejects raw colors, palette classes, off-scale radius/duration/ease/z/shadow, `text-var-*`/`text-md`/`text-(length:…)`, `var-elevation-*`, and reducible `[Npx]` spacing/size/text/leading classes (use the canonical Tailwind scale).
 - Theme tokens must be declared in BOTH the light and dark blocks of `theme.css` (nested `<VarletProvider theme="dark">` relies on it) and mirrored in `src/tokens/tokens.ts`.
-- Component dimensions, spacing, radius, font size and colors come from `--<comp>-*` tokens mirrored 1:1 from Vue (`specs/vue/<slug>.json`). Consume them with `h-(--button-normal-height)`. For font size, use `text-(length:--x)`: a bare `text-(--x)` is treated as a color.
-- Tailwind `text-xs/sm/lg` are not Varlet `xs/sm/lg` (Varlet: 10/12/14/16px). They are banned.
-- If Vue has no style for it, add none. No focus rings, brightness hovers, letter-spacing or extra transitions. Divergence requires an approved entry in `specs/deviations.json`.
+- Tokens live in `src/styles/theme.css` `@theme` (Tailwind namespaces: `--color-*`, `--radius-shape-*`, `--shadow-elevation-*`, `--ease-*`, `--text-2xs`) with dark overrides under `[data-theme='dark']`. Never use `@theme inline` for themable tokens. No per-component CSS variables; consumers customize via `@theme` overrides and `className`/`classNames`.
+- Sizes/spacing/type use Tailwind's default scale by pixel value (Vue 14px → `text-sm`, 36px → `h-9`; 10px → `text-2xs`). Pair `text-*` with `leading-*` from Vue, or `leading-[inherit]` when Vue sets none.
+- Every style line implementing a Vue token ends with `// vue: --token …` (see `specs/vue/<slug>.json`); `check:parity` resolves the classes and compares values.
+- If Vue has no style for it, add none (no focus rings, brightness hovers, letter-spacing, extra transitions). Divergence requires an approved entry in `specs/deviations.json`.
 - Use `danger`, never `error` (except the form `errorMessage` prop).
-- Only `src/styles/{theme,elevation,animations}.css` are bundled. Keyframes/utilities use Tailwind v4 `@theme` + `@utility` for CSS tree-shaking (consumers can import `theme.css` + `styles/<slug>.css`); never add per-component `.css`.
+- Only `src/styles/{theme,animations}.css` are bundled. Keyframes/utilities use Tailwind v4 `@theme` + `@utility` for CSS tree-shaking (consumers can import `theme.css` + `styles/<slug>.css`); never add per-component `.css`.
 - Hover/focus tint is a separate `currentColor` state layer: use the shared `var-state-layer` utility (hover `--opacity-hover` 0.12; focus `--opacity-focus` 0.2; 150ms). Runtime custom hover colors use `useHover` + a `pointer-events-none` overlay; disabled/readonly suppresses it.
 - Never fake hover with `hover:bg-*/N` at another opacity (`/12` or `/[var(--opacity-hover)]` only); pressed stays on ripple/active overlay.
 
 ## Style change workflow
 
-1. Read `specs/vue/<slug>.json` and the Vue `.less` before editing styles.
-2. Copy values; never estimate.
-3. Run `check:tokens` and `check:parity`.
-4. Never raise `scripts/style-baseline.json`.
+1. Read `specs/vue/<slug>.json` (+ Vue `.less` for structure/transitions).
+2. Copy values into Tailwind classes with `// vue:` annotations; never estimate.
+3. Run `check:tokens` and `check:parity`. Never raise `scripts/style-baseline.json`.
 
 ## Pitfalls
 
@@ -66,7 +66,7 @@ Background: `docs/agents/style-parity-plan.md`.
 
 1. `src/components/<name>/{index.ts,<name>.tsx,<name>.styles.ts,<name>.test.tsx}`; export from `src/index.ts`.
 2. Demos in `apps/docs/demos/<slug>/`, pages in `apps/docs/docs/{zh,en}/components/<slug>.mdx`, sidebar for both locales in `apps/docs/rspress.config.ts`.
-3. Parity: run `node scripts/extract-vue-spec.mjs <slug>`, port all Vue tokens, add the slug to `specs/parity-migrated.json`, and run `node scripts/check-demo-parity.mjs <slug>`.
+3. Parity: run `node scripts/extract-vue-spec.mjs <slug>`, port all Vue tokens as annotated classes, add the slug to `specs/parity-migrated.json`, and run `node scripts/check-demo-parity.mjs <slug>`.
 
 ## Git
 
