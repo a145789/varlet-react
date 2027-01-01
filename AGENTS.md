@@ -13,7 +13,7 @@ Reference (read-only): `d:\work_space\fork\varlet` — source of truth for visua
 ## Verify (repo root)
 
 ```bash
-vp run check:tokens && vp run typecheck && vp run build && vp run test && vp check
+vp run check:tokens && vp run check:parity && vp run typecheck && vp run build && vp run test && vp check
 vp run build:docs   # when docs, demos, or public exports change
 ```
 
@@ -35,12 +35,24 @@ vp run build:docs   # when docs, demos, or public exports change
 
 ## Styling
 
+Background: `docs/agents/style-parity-plan.md`.
+
 - Styles in `<name>.styles.ts` via `tv`; merge with `cn()`. Use only tokens from `src/styles/theme.css` — `vp run check:tokens` rejects raw colors, palette classes, off-scale radius/duration/ease/z/shadow, and reducible `[Npx]` spacing/size/text/leading classes (use canonical Tailwind scale or `text-var-*`/`text-md`).
 - Theme tokens must be declared in BOTH the light and dark blocks of `theme.css` (nested `<VarletProvider theme="dark">` relies on it) and mirrored in `src/tokens/tokens.ts`.
+- Component dimensions, spacing, radius, font size and colors come from `--<comp>-*` tokens mirrored 1:1 from Vue (`specs/vue/<slug>.json`). Consume them with `h-(--button-normal-height)`. For font size, use `text-(length:--x)`: a bare `text-(--x)` is treated as a color.
+- Tailwind `text-xs/sm/lg` are not Varlet `xs/sm/lg` (Varlet: 10/12/14/16px). They are banned.
+- If Vue has no style for it, add none. No focus rings, brightness hovers, letter-spacing or extra transitions. Divergence requires an approved entry in `specs/deviations.json`.
 - Use `danger`, never `error` (except the form `errorMessage` prop).
 - Only `src/styles/{theme,elevation,animations}.css` are bundled. Keyframes/utilities use Tailwind v4 `@theme` + `@utility` for CSS tree-shaking (consumers can import `theme.css` + `styles/<slug>.css`); never add per-component `.css`.
 - Hover/focus tint is a separate `currentColor` state layer: use the shared `var-state-layer` utility (hover `--opacity-hover` 0.12; focus `--opacity-focus` 0.2; 150ms). Runtime custom hover colors use `useHover` + a `pointer-events-none` overlay; disabled/readonly suppresses it.
-- Never fake hover with `hover:brightness-*` or `hover:bg-*/N` at another opacity (`/12` or `/[var(--opacity-hover)]` only); pressed stays on ripple/active overlay.
+- Never fake hover with `hover:bg-*/N` at another opacity (`/12` or `/[var(--opacity-hover)]` only); pressed stays on ripple/active overlay.
+
+## Style change workflow
+
+1. Read `specs/vue/<slug>.json` and the Vue `.less` before editing styles.
+2. Copy values; never estimate.
+3. Run `check:tokens` and `check:parity`.
+4. Never raise `scripts/style-baseline.json`.
 
 ## Pitfalls
 
@@ -54,7 +66,7 @@ vp run build:docs   # when docs, demos, or public exports change
 
 1. `src/components/<name>/{index.ts,<name>.tsx,<name>.styles.ts,<name>.test.tsx}`; export from `src/index.ts`.
 2. Demos in `apps/docs/demos/<slug>/`, pages in `apps/docs/docs/{zh,en}/components/<slug>.mdx`, sidebar for both locales in `apps/docs/rspress.config.ts`.
-3. Parity: `node scripts/extract-vue-spec.mjs <slug>`, `node scripts/check-demo-parity.mjs <slug>`.
+3. Parity: run `node scripts/extract-vue-spec.mjs <slug>`, port all Vue tokens, add the slug to `specs/parity-migrated.json`, and run `node scripts/check-demo-parity.mjs <slug>`.
 
 ## Git
 
