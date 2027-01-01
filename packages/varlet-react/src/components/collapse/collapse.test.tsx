@@ -97,6 +97,8 @@ describe('Collapse', () => {
 
     const rootTrigger = screen.getByRole('button', { name: 'Root Disabled' })
     expect(rootTrigger).toHaveAttribute('data-disabled', '')
+    expect(rootTrigger).toHaveClass('data-[disabled]:text-collapse-disable')
+    expect(rootTrigger).not.toHaveClass('focus-visible:ring-2')
     fireEvent.click(rootTrigger)
     expect(rootTrigger).toHaveAttribute('aria-expanded', 'false')
 
@@ -156,14 +158,26 @@ describe('Collapse', () => {
       </Collapse.Root>,
     )
 
-    expect(rootRef.current).toHaveClass('shadow-elevation-2', 'divide-y', 'rounded-none')
+    expect(rootRef.current).toHaveClass(
+      'shadow-elevation-2',
+      'divide-y',
+      'rounded-none',
+      'bg-collapse-background',
+      'text-collapse-text',
+    )
     expect(rootRef.current).not.toHaveClass('rounded-xl')
-    expect(rootRef.current).toHaveClass('text-[var(--collapse-text-color)]')
     const trigger = screen.getByRole('button', { name: 'Title' })
-    expect(trigger).toHaveClass('text-[var(--collapse-text-color)]')
+    expect(trigger).toHaveClass(
+      'text-collapse-text',
+      'px-3',
+      'py-2.5',
+      'text-base',
+      'data-[disabled]:text-collapse-disable',
+    )
     fireEvent.click(trigger)
     const panel = screen.getByText('Body').parentElement
-    expect(panel).toHaveClass('text-[var(--collapse-text-color)]')
+    expect(panel).toHaveClass('text-collapse-text', 'text-sm')
+    expect(screen.getByText('Body')).toHaveClass('px-3', 'pb-2.5', 'pt-0')
   })
 
   it('supports offset separation classes and defaults offset to true', () => {

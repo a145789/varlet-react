@@ -14,10 +14,6 @@
     "hover-bg-opacity": 1,
     "tracking": 1
   },
-  "packages/varlet-react/src/components/collapse/collapse.styles.ts": {
-    "hover-bg-opacity": 1,
-    "ring": 3
-  },
   "packages/varlet-react/src/components/counter/counter.styles.ts": {
     "ring": 2
   },

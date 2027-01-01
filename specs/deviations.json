@@ -194,5 +194,12 @@
     "kind": "token-unported",
     "key": "--chip-text-mini-margin",
     "reason": "React Chip renders label children directly without Vue's inner text wrapper span, so the label margin (0 2px) is not ported; spacing uses root gap classes instead."
+  },
+  {
+    "id": "collapse-border-top",
+    "slug": "collapse",
+    "kind": "utility",
+    "key": "--collapse-border-top",
+    "reason": "React implements Vue's border-top: thin solid var(--color-outline) divider shorthand with the root's divide-y divide-outline-variant utilities (outline-variant and outline share the same theme values); the annotation model checks a single CSS property and cannot compare the border shorthand/color serialization, so this is registered as a utility deviation."
   }
 ]

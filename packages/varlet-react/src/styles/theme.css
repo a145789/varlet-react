@@ -21,6 +21,10 @@
   --color-switch-handle-background: #f6f0f9;
   --color-switch-variant-track-border-color: #79747e;
   --color-switch-variant-handle-background: #79747e;
+  /* Collapse roles (Vue md3 collapse theme) */
+  --color-collapse-background: #f6f0f9;
+  --color-collapse-text: #1d1b20;
+  --color-collapse-disable: #bdbdbd;
   /* Neutral container roles for Vue's default (non-colored) surfaces */
   --color-surface-neutral: #f6f0f9;
   --color-surface-neutral-high: #ece6f0;
@@ -234,6 +238,9 @@
     --color-switch-handle-background: #727272;
     --color-switch-variant-track-border-color: #938f99;
     --color-switch-variant-handle-background: #938f99;
+    --color-collapse-background: #37353b;
+    --color-collapse-text: #e7e1ea;
+    --color-collapse-disable: #bdbdbd;
     --color-surface-neutral: #3b383e;
     --color-surface-neutral-high: #3b383e;
     --color-surface-neutral-highest: #37353b;
@@ -312,6 +319,9 @@
     --color-switch-handle-background: #f6f0f9;
     --color-switch-variant-track-border-color: #79747e;
     --color-switch-variant-handle-background: #79747e;
+    --color-collapse-background: #f6f0f9;
+    --color-collapse-text: #1d1b20;
+    --color-collapse-disable: #bdbdbd;
     --color-surface-neutral: #f6f0f9;
     --color-surface-neutral-high: #ece6f0;
     --color-surface-neutral-highest: #ece6f0;
@@ -386,8 +396,6 @@
     --card-surface-low-background: var(--color-surface-container-low);
     /* oxfmt-ignore */
     --card-title-color: #1D1B20;
-    /* oxfmt-ignore */
-    --collapse-text-color: #1D1B20;
     --counter-font-color: #fff;
     --counter-button-text-color: #fff;
     --divider-text-color: #888;
@@ -459,7 +467,6 @@
     --bottom-navigation-item-active-background-color: #4A4458;
     --card-surface-low-background: #1c1b1d;
     --card-title-color: var(--color-inverse-surface);
-    --collapse-text-color: var(--color-inverse-surface);
     /* oxfmt-ignore */
     --counter-font-color: #3B383E;
     /* oxfmt-ignore */
