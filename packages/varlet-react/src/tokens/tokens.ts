@@ -141,7 +141,6 @@ export type VarletComponentTokenName =
   | '--field-decorator-blur-color'
   | '--field-decorator-text-color'
   | '--floating-panel-toolbar-background'
-  | '--link-default-color'
   | '--menu-option-text-color'
   | '--overlay-background-color'
   | '--pagination-text-color'
@@ -286,7 +285,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--field-decorator-blur-color': '#79747E',
   '--field-decorator-text-color': '#1D1B20',
   '--floating-panel-toolbar-background': '#79747E',
-  '--link-default-color': '#000',
   '--menu-option-text-color': '#1D1B20',
   '--opacity-disabled': '0.6',
   '--opacity-focus': '0.2',
@@ -504,7 +502,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--field-decorator-blur-color': 'var(--color-on-surface-variant)',
   '--field-decorator-text-color': 'var(--color-inverse-surface)',
   '--floating-panel-toolbar-background': '#938F99',
-  '--link-default-color': '#fff',
   '--menu-option-text-color': 'var(--color-inverse-surface)',
   '--opacity-disabled': '0.6',
   '--opacity-focus': '0.2',

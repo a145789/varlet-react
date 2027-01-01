@@ -38,9 +38,6 @@
   "packages/varlet-react/src/components/index-bar/index-bar.styles.ts": {
     "hover-bg-opacity": 1
   },
-  "packages/varlet-react/src/components/link/link.styles.ts": {
-    "ring": 3
-  },
   "packages/varlet-react/src/components/pagination/pagination.styles.ts": {
     "hover-bg-opacity": 2
   },

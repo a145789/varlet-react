@@ -385,7 +385,6 @@
     --field-decorator-blur-color: #79747E;
     /* oxfmt-ignore */
     --floating-panel-toolbar-background: #79747E;
-    --link-default-color: #000;
     /* oxfmt-ignore */
     --menu-option-text-color: #1D1B20;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
@@ -476,7 +475,6 @@
     --field-decorator-blur-color: var(--color-on-surface-variant);
     /* oxfmt-ignore */
     --floating-panel-toolbar-background: #938F99;
-    --link-default-color: #fff;
     --menu-option-text-color: var(--color-inverse-surface);
     --overlay-background-color: rgba(0, 0, 0, 0.6);
     --pagination-text-color: #fff;
