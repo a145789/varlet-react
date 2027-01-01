@@ -159,5 +159,12 @@
     "kind": "token-unported",
     "key": "--time-picker-inner-top",
     "reason": "React positions the 24hr inner-ring items directly by polar coordinates (INNER_RADIUS=56) instead of rendering Vue's absolute clock-inner wrapper inset 36px; this inset token is not ported."
+  },
+  {
+    "id": "date-picker-adjacent-item-color",
+    "slug": "date-picker",
+    "kind": "token-unported",
+    "key": "--day-picker-adjacent-item-color",
+    "reason": "React DatePicker renders leading empty cells and no trailing cells for out-of-month days, so Vue's adjacent-month day buttons (and their 72% on-surface-variant text color) are not ported."
   }
 ]

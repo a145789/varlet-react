@@ -297,13 +297,33 @@ describe('DatePicker', () => {
 
     const root = screen.getByTestId('dp-tokens')
     const title = root.firstElementChild as HTMLElement
-    expect(title).toHaveClass('text-[var(--date-picker-title-color)]')
+    expect(title).toHaveClass('bg-surface-container-high')
+    expect(title).toHaveClass('min-h-[105px]')
+    expect(title).toHaveClass('text-option-text')
 
     const weekCell = screen.getAllByRole('columnheader')[0] as HTMLElement
-    expect(weekCell).toHaveClass('text-[var(--day-picker-head-item-color)]')
+    expect(weekCell).toHaveClass('text-option-text')
+    expect(weekCell).toHaveClass('py-2')
 
     const dayButton = screen.getByRole('button', { name: '2025-05-15' })
-    expect(dayButton).toHaveClass('text-[var(--date-picker-main-color)]')
+    expect(dayButton).toHaveClass('text-option-text')
+    expect(dayButton).toHaveClass('size-8')
+  })
+
+  it('applies vue range title sizing and no-title body height', () => {
+    const { rerender } = render(
+      <VarletProvider locale={enUS}>
+        <DatePicker range defaultValue={['2025-05-10', '2025-05-15']} data-testid="dp-range" />
+      </VarletProvider>,
+    )
+    expect(screen.getByText('2025-05-10 ~ 2025-05-15')).toHaveClass('text-xl')
+
+    rerender(
+      <VarletProvider locale={enUS}>
+        <DatePicker key="no-title" showTitle={false} data-testid="dp-no-title" />
+      </VarletProvider>,
+    )
+    expect(screen.getByTestId('dp-no-title').firstElementChild).toHaveClass('h-81')
   })
 
   it('keeps valid boundary months and years enabled when min, max, or day-level allowedDates are set', () => {

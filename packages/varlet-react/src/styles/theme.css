@@ -377,12 +377,6 @@
     --counter-font-color: #fff;
     --counter-button-text-color: #fff;
     /* oxfmt-ignore */
-    --date-picker-title-color: #1D1B20;
-    /* oxfmt-ignore */
-    --date-picker-main-color: #1D1B20;
-    /* oxfmt-ignore */
-    --day-picker-head-item-color: #1D1B20;
-    /* oxfmt-ignore */
     --dialog-title-color: #1D1B20;
     --divider-text-color: #888;
     /* oxfmt-ignore */
@@ -476,9 +470,6 @@
     --counter-font-color: #3B383E;
     /* oxfmt-ignore */
     --counter-button-text-color: #3B383E;
-    --date-picker-title-color: var(--color-inverse-surface);
-    --date-picker-main-color: var(--color-inverse-surface);
-    --day-picker-head-item-color: var(--color-inverse-surface);
     --dialog-title-color: var(--color-inverse-surface);
     --divider-text-color: #aaa;
     --field-decorator-text-color: var(--color-inverse-surface);
