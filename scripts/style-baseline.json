@@ -76,10 +76,6 @@
   "packages/varlet-react/src/components/segmented-buttons/segmented-buttons.styles.ts": {
     "hover-bg-opacity": 6
   },
-  "packages/varlet-react/src/components/select/select.styles.ts": {
-    "hover-bg-opacity": 2,
-    "ring": 8
-  },
   "packages/varlet-react/src/components/swipe/swipe.styles.ts": {
     "filter-effects": 1,
     "ring": 2

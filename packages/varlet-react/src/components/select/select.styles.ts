@@ -22,30 +22,30 @@ const selectTv = tv({
     ],
     value: 'min-w-0 flex-1 truncate transition-opacity duration-150',
     chipsValue:
-      'flex min-w-0 flex-1 flex-wrap items-center gap-[5px] py-0.5 transition-opacity duration-150',
+      'flex min-w-0 flex-1 flex-wrap items-center gap-1.25 -mt-1.25 py-0.5 transition-opacity duration-150', // vue: --select-chips-margin --select-chips-padding
     chip: [
-      'inline-flex h-6 max-w-full shrink-0 items-center gap-1 rounded-full px-2',
-      'bg-[var(--select-chip-background-color)] text-sm font-medium leading-none text-on-surface whitespace-nowrap',
+      'inline-flex h-6 max-w-full shrink-0 items-center gap-1 rounded-full px-2 mt-1.25 mr-1.25', // vue: --select-chip-margin
+      'bg-select-chip-background text-sm font-medium leading-none text-on-surface whitespace-nowrap', // vue: --select-chip-background-color
     ],
     chipLabel: 'truncate',
     chipClose: [
       'inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full',
       'text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-on-surface',
-      'outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+      'outline-none',
     ],
     icon: [
-      'inline-flex shrink-0 items-center justify-center text-on-surface-variant transition-[transform] duration-200 will-change-transform',
+      'inline-flex size-5 shrink-0 items-center justify-center text-on-surface-variant transition-[transform] duration-200 will-change-transform', // vue: --select-arrow-size
       'data-[popup-open]:[transform:rotate(180deg)]',
     ],
     suffixGroup: 'inline-flex shrink-0 items-center gap-1.5',
     clearButton: [
       'inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-on-surface-variant',
-      'transition-colors hover:bg-on-surface/8 hover:text-on-surface',
+      'transition-colors hover:bg-on-surface/12 hover:text-on-surface',
       'focus-visible:outline-2 focus-visible:outline-primary',
     ],
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'w-[var(--anchor-width)] max-h-[278px] overflow-y-auto bg-surface-container py-1.5 text-on-surface shadow-elevation-3 outline-none',
+      'w-[var(--anchor-width)] max-h-69.5 overflow-y-auto bg-surface-container py-1.5 text-on-surface shadow-elevation-3 outline-none', // vue: --select-scroller-max-height@max-height --select-scroller-background@background-color --select-scroller-padding
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,transform] transform-gpu',
       'transition-[opacity,transform] duration-200 ease-standard',
@@ -59,12 +59,13 @@ const selectTv = tv({
     searchIcon: 'h-4 w-4 shrink-0',
     searchInput:
       'min-w-0 flex-1 bg-transparent p-0 text-sm leading-5 text-on-surface outline-none placeholder:text-on-surface-variant/60',
+    label: 'text-base leading-[inherit]', // vue: --select-label-font-size
     option: [
-      'group/option relative flex min-h-[38px] w-full cursor-pointer select-none items-center justify-start gap-2.5 overflow-hidden px-3',
-      'text-base leading-6 text-[var(--option-text-color)] outline-none transition-colors [-webkit-tap-highlight-color:transparent]',
+      'group/option relative flex h-9.5 w-full cursor-pointer select-none items-center justify-start gap-2.5 overflow-hidden px-3', // vue: --option-height --option-padding
+      'text-base leading-[inherit] text-option-text outline-none transition-colors [-webkit-tap-highlight-color:transparent]', // vue: --option-font-size --option-text-color
       'data-[highlighted]:bg-on-surface/8',
-      'data-[selected]:bg-primary/20 data-[selected]:text-primary',
-      'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]',
+      'data-[selected]:bg-primary/20 data-[selected]:text-primary', // vue: --option-selected-background@background-color
+      'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]', // vue: --option-disabled-color@color
     ],
     optionCheckbox: [
       'inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-shape-xs border-2 border-on-surface-variant bg-transparent',
@@ -75,7 +76,7 @@ const selectTv = tv({
       'h-3 w-3 opacity-0 transition-opacity duration-150 group-data-[selected]/option:opacity-100',
     optionText: 'min-w-0 flex-1 truncate',
     empty:
-      'flex h-[38px] items-center justify-center px-3 text-center text-sm text-on-surface-variant',
+      'flex h-9.5 items-center justify-center px-3 text-center text-sm leading-[inherit] text-on-surface-variant', // vue: --select-empty-height --select-empty-font-size --select-empty-text-color
   },
   variants: {
     variant: {
@@ -93,16 +94,16 @@ const selectTv = tv({
         trigger: [
           'rounded-shape-xs border border-outline bg-transparent px-3',
           'hover:border-on-surface',
-          'focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary',
-          'data-[popup-open]:border-primary data-[popup-open]:ring-1 data-[popup-open]:ring-primary',
-          'data-[invalid]:border-danger data-[invalid]:focus-visible:border-danger data-[invalid]:focus-visible:ring-danger data-[invalid]:data-[popup-open]:border-danger data-[invalid]:data-[popup-open]:ring-danger',
+          'focus-visible:border-primary',
+          'data-[popup-open]:border-primary',
+          'data-[invalid]:border-danger data-[invalid]:focus-visible:border-danger data-[invalid]:data-[popup-open]:border-danger',
           'data-[disabled]:border-disabled',
         ],
       },
       filled: {
         trigger: [
           'rounded-t-shape-xs border-b border-outline bg-surface-container-highest px-3',
-          'hover:bg-on-surface/[0.08] hover:border-on-surface',
+          'hover:border-on-surface',
           'focus-visible:border-b-2 focus-visible:border-primary',
           'data-[popup-open]:border-b-2 data-[popup-open]:border-primary',
           'data-[invalid]:border-danger data-[invalid]:focus-visible:border-danger data-[invalid]:data-[popup-open]:border-danger',
@@ -122,13 +123,13 @@ const selectTv = tv({
     },
     popupRadius: {
       normal: {
-        popup: 'rounded-shape-xs',
+        popup: 'rounded-shape-xs', // vue: --select-scroller-border-radius
       },
       large: {
-        popup: 'rounded-shape-md',
+        popup: 'rounded-shape-lg', // vue: --select-scroller-large-border-radius
       },
       xlarge: {
-        popup: 'rounded-shape-lg',
+        popup: 'rounded-shape-lg', // vue: --select-scroller-large-border-radius
       },
     },
     textAlign: {
@@ -180,6 +181,7 @@ export interface SelectSlots {
   searchWrapper: string
   searchIcon: string
   searchInput: string
+  label: string
   option: string
   optionCheckbox: string
   optionCheckIcon: string
@@ -230,6 +232,7 @@ export function getSelectStyles(options: GetSelectStylesOptions = {}): SelectSlo
     searchWrapper: slots.searchWrapper(),
     searchIcon: slots.searchIcon(),
     searchInput: slots.searchInput(),
+    label: slots.label(),
     option: slots.option(),
     optionCheckbox: slots.optionCheckbox(),
     optionCheckIcon: slots.optionCheckIcon(),

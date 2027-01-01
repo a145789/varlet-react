@@ -40,7 +40,7 @@ describe('Select', () => {
     })
 
     const bananaOption = screen.getByRole('option', { name: 'Banana' })
-    expect(bananaOption).toHaveClass('text-[var(--option-text-color)]')
+    expect(bananaOption).toHaveClass('text-option-text')
     expect(bananaOption.querySelector('svg')).not.toBeInTheDocument()
     await user.click(bananaOption)
 
@@ -108,9 +108,7 @@ describe('Select', () => {
     const trigger = screen.getByRole('combobox')
     expect(trigger.querySelector('button')).toBeNull()
     expect(trigger.querySelectorAll('.custom-chip')).toHaveLength(2)
-    expect(trigger.querySelectorAll('.custom-chip')[0]).toHaveClass(
-      'bg-[var(--select-chip-background-color)]',
-    )
+    expect(trigger.querySelectorAll('.custom-chip')[0]).toHaveClass('bg-select-chip-background')
 
     const removeApple = screen.getByRole('button', { name: 'Remove Apple' })
     await user.click(removeApple)
@@ -136,7 +134,7 @@ describe('Select', () => {
     await user.click(screen.getByRole('combobox'))
     await waitFor(() => {
       const popup = document.querySelector('.custom-popup')
-      expect(popup).toHaveClass('rounded-shape-lg', 'max-h-[278px]', 'shadow-elevation-3')
+      expect(popup).toHaveClass('rounded-shape-lg', 'max-h-69.5', 'shadow-elevation-3')
     })
   })
 
@@ -299,7 +297,7 @@ describe('Select', () => {
     await waitFor(() => {
       const popup = document.querySelector('.radius-popup')
       expect(popup).toHaveAttribute('data-menu-radius', 'large')
-      expect(popup).toHaveClass('rounded-shape-md')
+      expect(popup).toHaveClass('rounded-shape-lg')
     })
 
     rerender(

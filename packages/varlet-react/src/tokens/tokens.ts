@@ -31,11 +31,13 @@ export type VarletGlobalTokenName =
   | '--color-on-surface-variant'
   | '--color-on-warning'
   | '--color-on-warning-container'
+  | '--color-option-text'
   | '--color-outline'
   | '--color-outline-variant'
   | '--color-primary'
   | '--color-primary-container'
   | '--color-scrim'
+  | '--color-select-chip-background'
   | '--color-state-hover'
   | '--color-state-pressed'
   | '--color-success'
@@ -134,7 +136,6 @@ export type VarletComponentTokenName =
   | '--floating-panel-toolbar-background'
   | '--link-default-color'
   | '--menu-option-text-color'
-  | '--option-text-color'
   | '--overlay-background-color'
   | '--pagination-text-color'
   | '--paper-surface-low-background'
@@ -157,7 +158,6 @@ export type VarletComponentTokenName =
   | '--result-warning-border-color'
   | '--result-warning-color'
   | '--segmented-buttons-border-color'
-  | '--select-chip-background-color'
   | '--shimmer-text-highlight-color'
   | '--signature-stroke-color'
   | '--skeleton-avatar-background-color'
@@ -235,11 +235,13 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-on-surface-variant': '#49454f',
   '--color-on-warning': '#ffffff',
   '--color-on-warning-container': '#31111d',
+  '--color-option-text': '#1d1b20',
   '--color-outline': '#c9c4cf',
   '--color-outline-variant': '#c9c4cf',
   '--color-primary': '#6751a4',
   '--color-primary-container': '#e9dbff',
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
+  '--color-select-chip-background': '#dad4db',
   '--color-state-hover': 'rgba(0, 0, 0, 0.06)',
   '--color-state-pressed': 'rgba(0, 0, 0, 0.1)',
   '--color-success': '#536525',
@@ -282,7 +284,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-focus': '0.2',
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
-  '--option-text-color': '#1D1B20',
   '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
   '--pagination-text-color': '#555',
   '--paper-surface-low-background': 'var(--color-surface-container-low)',
@@ -313,7 +314,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--result-warning-border-color': 'rgba(125, 82, 96, 0.3)',
   '--result-warning-color': 'var(--color-warning)',
   '--segmented-buttons-border-color': '#79747E',
-  '--select-chip-background-color': 'rgb(218, 212, 219)',
   '--shadow-elevation-0':
     '0 0 0 0 var(--shadow-key-umbra-opacity), 0 0 0 0 var(--shadow-key-penumbra-opacity), 0 0 0 0 var(--shadow-key-ambient-opacity)',
   '--shadow-elevation-1':
@@ -452,11 +452,13 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-on-surface-variant': '#c9c4cf',
   '--color-on-warning': '#4b2633',
   '--color-on-warning-container': '#ffd6e2',
+  '--color-option-text': '#e7e1ea',
   '--color-outline': '#49454f',
   '--color-outline-variant': '#49454f',
   '--color-primary': '#d1bdff',
   '--color-primary-container': '#5a4393',
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
+  '--color-select-chip-background': '#37353b',
   '--color-state-hover': 'rgba(255, 255, 255, 0.08)',
   '--color-state-pressed': 'rgba(255, 255, 255, 0.12)',
   '--color-success': '#b9ce82',
@@ -499,7 +501,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--opacity-focus': '0.2',
   '--opacity-hover': '0.12',
   '--opacity-pressed': '0.1',
-  '--option-text-color': 'var(--color-inverse-surface)',
   '--overlay-background-color': 'rgba(0, 0, 0, 0.6)',
   '--pagination-text-color': '#fff',
   '--paper-surface-low-background': '#1c1b1d',
@@ -530,7 +531,6 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--result-warning-border-color': 'rgba(239, 184, 200, 0.3)',
   '--result-warning-color': 'var(--color-warning)',
   '--segmented-buttons-border-color': '#938F99',
-  '--select-chip-background-color': 'var(--color-surface-container-highest)',
   '--shadow-elevation-0':
     '0 0 0 0 var(--shadow-key-umbra-opacity), 0 0 0 0 var(--shadow-key-penumbra-opacity), 0 0 0 0 var(--shadow-key-ambient-opacity)',
   '--shadow-elevation-1':

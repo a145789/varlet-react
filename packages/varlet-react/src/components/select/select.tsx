@@ -127,7 +127,7 @@ export interface SelectProps extends Omit<
    */
   onClose?: (value: string | string[]) => void
   /**
-   * Corner radius preset for the dropdown popup menu (`'normal'`: `4px`, `'large'`: `12px`).
+   * Corner radius preset for the dropdown popup menu (`'normal'`: `4px`, `'large'`: `16px`).
    * Takes precedence over `largeRadius` when provided.
    * @default 'normal'
    */
@@ -247,7 +247,7 @@ export interface SelectPositionerProps extends BaseSelectPositionerProps {
 
 export interface SelectPopupProps extends BaseSelectPopupProps {
   /**
-   * Corner radius preset for the dropdown popup menu (`'normal'`: `4px`, `'large'`: `12px`).
+   * Corner radius preset for the dropdown popup menu (`'normal'`: `4px`, `'large'`: `16px`).
    * Takes precedence over `largeRadius` when provided.
    * @default 'normal'
    */
@@ -668,7 +668,7 @@ function SelectFlat({
   }
 
   function renderSelectLabel(labelProps: FieldDecoratorLabelRenderProps): ReactNode {
-    return <BaseSelect.Label {...labelProps} />
+    return <BaseSelect.Label {...labelProps} className={cn(labelProps.className, styles.label)} />
   }
 
   const popupContent = (

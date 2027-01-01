@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "select-option-selected-background",
+    "slug": "select",
+    "kind": "value",
+    "key": "--option-selected-background",
+    "reason": "Vue resolves var(--option-selected-background) to var(--field-decorator-focus-color) (var(--color-primary)), but _globals.json does not include the field-decorator token so the parity checker cannot resolve it. React keeps the existing bg-primary/20 selected highlight instead of an opaque primary fill."
+  },
+  {
+    "id": "select-standard-menu-margin",
+    "slug": "select",
+    "kind": "token-unported",
+    "key": "--select-standard-menu-margin",
+    "reason": "React popup is positioned by Base UI Positioner sideOffset; Vue standard-menu-margin calc(field-decorator-placeholder-size * 0.75 + 12px) not ported."
+  }
+]

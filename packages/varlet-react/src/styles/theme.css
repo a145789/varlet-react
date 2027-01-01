@@ -13,6 +13,8 @@
   --color-surface-container: #f3edf7;
   --color-surface-container-high: #ece6f0;
   --color-surface-container-highest: #e7e1ea;
+  --color-select-chip-background: #dad4db;
+  --color-option-text: #1d1b20;
   /* Neutral container roles for Vue's default (non-colored) surfaces */
   --color-surface-neutral: #f6f0f9;
   --color-surface-neutral-high: #ece6f0;
@@ -198,6 +200,8 @@
     --color-surface-container: #222027;
     --color-surface-container-high: #2a282f;
     --color-surface-container-highest: #37353b;
+    --color-select-chip-background: #37353b;
+    --color-option-text: #e7e1ea;
     --color-surface-neutral: #3b383e;
     --color-surface-neutral-high: #3b383e;
     --color-surface-neutral-highest: #37353b;
@@ -253,6 +257,8 @@
     --color-surface-container: #f3edf7;
     --color-surface-container-high: #ece6f0;
     --color-surface-container-highest: #e7e1ea;
+    --color-select-chip-background: #dad4db;
+    --color-option-text: #1d1b20;
     --color-surface-neutral: #f6f0f9;
     --color-surface-neutral-high: #ece6f0;
     --color-surface-neutral-highest: #ece6f0;
@@ -342,8 +348,6 @@
     --link-default-color: #000;
     /* oxfmt-ignore */
     --menu-option-text-color: #1D1B20;
-    /* oxfmt-ignore */
-    --option-text-color: #1D1B20;
     --overlay-background-color: rgba(0, 0, 0, 0.6);
     --pagination-text-color: #555;
     --paper-surface-low-background: var(--color-surface-container-low);
@@ -368,7 +372,6 @@
     --result-empty-border-color: rgba(158, 158, 158, 0.3);
     /* oxfmt-ignore */
     --segmented-buttons-border-color: #79747E;
-    --select-chip-background-color: rgb(218, 212, 219);
     --shimmer-text-highlight-color: #fff;
     /* oxfmt-ignore */
     --signature-stroke-color: #1D1B20;
@@ -454,7 +457,6 @@
     --floating-panel-toolbar-background: #938F99;
     --link-default-color: #fff;
     --menu-option-text-color: var(--color-inverse-surface);
-    --option-text-color: var(--color-inverse-surface);
     --overlay-background-color: rgba(0, 0, 0, 0.6);
     --pagination-text-color: #fff;
     --paper-surface-low-background: #1c1b1d;
@@ -480,7 +482,6 @@
     --result-empty-border-color: rgba(232,229,229,0.3);
     /* oxfmt-ignore */
     --segmented-buttons-border-color: #938F99;
-    --select-chip-background-color: var(--color-surface-container-highest);
     --shimmer-text-highlight-color: #000;
     --signature-stroke-color: var(--color-inverse-surface);
     /* oxfmt-ignore */
