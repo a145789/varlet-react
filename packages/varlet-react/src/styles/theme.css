@@ -541,8 +541,6 @@
   /* LEGACY component tokens — removed in Phases D/E */
   :root,
   [data-theme='light'] {
-    /* oxfmt-ignore */
-    --action-sheet-action-item-color: #1D1B20;
     --counter-font-color: #fff;
     --counter-button-text-color: #fff;
     --divider-text-color: #888;
@@ -559,7 +557,6 @@
   /* LEGACY component tokens — removed in Phases D/E */
   [data-theme='dark'],
   .dark {
-    --action-sheet-action-item-color: var(--color-inverse-surface);
     /* oxfmt-ignore */
     /* oxfmt-ignore */
     --counter-font-color: #3B383E;
@@ -576,4 +573,5 @@
     --watermark-content-color: #ffffff;
   }
 }
+
 

@@ -1,7 +1,4 @@
 {
-  "packages/varlet-react/src/components/action-sheet/action-sheet.styles.ts": {
-    "hover-bg-opacity": 2
-  },
   "packages/varlet-react/src/components/code/code.styles.ts": {
     "hover-bg-opacity": 1,
     "tracking": 1

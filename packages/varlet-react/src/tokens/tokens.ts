@@ -175,7 +175,6 @@ export type VarletGlobalTokenName =
   | '--z-toast'
 
 export type VarletComponentTokenName =
-  | '--action-sheet-action-item-color'
   | '--counter-button-text-color'
   | '--counter-font-color'
   | '--divider-text-color'
@@ -193,7 +192,6 @@ export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
  * Complete Material Design 3 Light token map generated from `src/styles/theme.css`.
  */
 export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
-  '--action-sheet-action-item-color': '#1D1B20',
   '--color-app-bar-background': '#6751a4',
   '--color-app-bar-border': 'hsla(270, 11%, 79%, 1)',
   '--color-app-bar-text': '#ffffff',
@@ -407,7 +405,6 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
  * Complete Material Design 3 Dark token map generated from `src/styles/theme.css`.
  */
 export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
-  '--action-sheet-action-item-color': 'var(--color-inverse-surface)',
   '--color-app-bar-background': '#211f26',
   '--color-app-bar-border': 'hsla(264, 7%, 29%, 1)',
   '--color-app-bar-text': '#e7e1ea',
