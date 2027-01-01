@@ -116,6 +116,7 @@ describe('Countdown', () => {
     )
 
     const root = screen.getByTestId('countdown-root')
+    expect(root).toHaveClass('text-text', 'text-base', 'leading-[inherit]')
     expect(root.tagName).toBe('SPAN')
     expect(root).toHaveAttribute('id', 'sale-timer')
     expect(root).toHaveAttribute('aria-label', 'Remaining time')
