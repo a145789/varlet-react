@@ -1,6 +1,6 @@
 # Result 结果
 
-用于展示操作反馈或空状态的结果页组件，内置全部 6 种状态的 MD3 内联 SVG 插画（`success`、`warning`、`info`、`error`、`question`、`empty`），自适应浅色与深色模式。
+用于展示操作反馈或空状态的结果页组件，内置全部 6 种状态的 MD3 插画（`success`、`warning`、`info`、`error`、`question`、`empty`），自适应浅色与深色模式。`success` 的圆环扫光与勾号描画对齐 Vue Varlet 原版时序（760ms / 770ms / 4250ms），其余状态复用同款圆环扫光并带有图标入场动画。
 
 ## 基础用法与全部类型
 
@@ -11,7 +11,7 @@
 
 ## 自定义插画与动画
 
-通过 `image` 替换默认插画，使用 `imageSize` 调整内置图标尺寸，并通过 `animation` 控制进入与勾号绘制动画：
+通过 `image` 替换默认插画，使用 `imageSize` 调整内置插画尺寸，并通过 `animation` 控制圆环扫光、勾号绘制与图标入场动画；关闭时立即呈现最终静态插画，系统开启“减少动态效果”时也会自动禁用动画：
 
 ```tsx file="../../../demos/result/custom.tsx"
 ```
@@ -28,7 +28,7 @@
 | `image` | 自定义插画或图片插槽 | `ReactNode` | - |
 | `imageSize` | 内置插画尺寸（数字默认为 `px`） | `number \| string` | `80` |
 | `footer` | 底部操作按钮插槽 | `ReactNode` | - |
-| `animation` | 是否开启内置插画进入与勾号绘制动画 | `boolean` | `true` |
+| `animation` | 是否开启内置插画的圆环扫光、勾号绘制（`success`）与图标入场（其它状态）动画 | `boolean` | `true` |
 | `children` | 描述与底部之间的额外内容 | `ReactNode` | - |
 | `className` | 自定义类名 | `string` | - |
 | `style` | 内联样式 | `CSSProperties` | - |
