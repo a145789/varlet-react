@@ -1,0 +1,183 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.3
+        with:
+          cache: true
+          run-install: false
+
+      - name: Install dependencies
+        env:
+          npm_config_registry: https://registry.npmjs.org
+        run: vp install --frozen-lockfile
+
+      - name: Lint and format
+        run: vp check --deny-warnings
+
+      - name: Check design tokens
+        run: vp run check:tokens
+
+  commits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.3
+        with:
+          cache: true
+          run-install: false
+
+      - name: Install dependencies
+        env:
+          npm_config_registry: https://registry.npmjs.org
+        run: vp install --frozen-lockfile
+
+      - name: Validate commit messages
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          PUSH_AFTER_SHA: ${{ github.event.after }}
+          MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          MERGE_GROUP_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+        run: |
+          case "${EVENT_NAME}" in
+            pull_request)
+              vp exec commitlint --from "${PR_BASE_SHA}" --to "${PR_HEAD_SHA}" --verbose
+              printf '%s\n' "${PR_TITLE}" | vp exec commitlint --verbose
+              ;;
+            merge_group)
+              vp exec commitlint --from "${MERGE_GROUP_BASE_SHA}" --to "${MERGE_GROUP_HEAD_SHA}" --verbose
+              ;;
+            push)
+              if [[ "${PUSH_BEFORE_SHA}" =~ ^0+$ ]]; then
+                echo "New branch push: validating the pushed tip commit."
+                vp exec commitlint --from "${PUSH_AFTER_SHA}~1" --to "${PUSH_AFTER_SHA}" --verbose
+              else
+                vp exec commitlint --from "${PUSH_BEFORE_SHA}" --to "${PUSH_AFTER_SHA}" --verbose
+              fi
+              ;;
+            workflow_dispatch)
+              vp exec commitlint --from HEAD~1 --to HEAD --verbose
+              ;;
+          esac
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.3
+        with:
+          cache: true
+          run-install: false
+
+      - name: Install dependencies
+        env:
+          npm_config_registry: https://registry.npmjs.org
+        run: vp install --frozen-lockfile
+
+      - name: Typecheck
+        run: vp run typecheck
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.3
+        with:
+          cache: true
+          run-install: false
+
+      - name: Install dependencies
+        env:
+          npm_config_registry: https://registry.npmjs.org
+        run: vp install --frozen-lockfile
+
+      - name: Test
+        run: vp run test
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.3
+        with:
+          cache: true
+          run-install: false
+
+      - name: Install dependencies
+        env:
+          npm_config_registry: https://registry.npmjs.org
+        run: vp install --frozen-lockfile
+
+      - name: Build library
+        run: vp run build
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.3
+        with:
+          cache: true
+          run-install: false
+
+      - name: Install dependencies
+        env:
+          npm_config_registry: https://registry.npmjs.org
+        run: vp install --frozen-lockfile
+
+      - name: Build library
+        run: vp run build
+
+      - name: Build docs
+        env:
+          DOCS_BASE: /varlet-react/
+        run: vp run build:docs

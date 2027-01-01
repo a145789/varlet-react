@@ -15,6 +15,8 @@ concurrency:
 
 jobs:
   release:
+    outputs:
+      prerelease: ${{ steps.meta.outputs.prerelease }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -111,3 +113,56 @@ jobs:
             ARGS+=(--prerelease)
           fi
           gh release create "${ARGS[@]}"
+
+  deploy-docs:
+    name: Deploy docs for release tag
+    needs: release
+    if: needs.release.outputs.prerelease == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.3
+        with:
+          cache: true
+          run-install: false
+
+      - name: Install dependencies
+        env:
+          npm_config_registry: https://registry.npmjs.org
+        run: vp install --frozen-lockfile
+
+      - name: Build varlet-react
+        run: vp run build
+
+      - name: Build docs for GitHub Pages
+        env:
+          DOCS_BASE: /varlet-react/
+        run: vp run build:docs
+
+      - name: Add .nojekyll
+        run: touch apps/docs/doc_build/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/docs/doc_build
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
