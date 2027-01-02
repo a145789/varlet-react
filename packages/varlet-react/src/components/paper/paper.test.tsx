@@ -22,7 +22,7 @@ describe('Paper', () => {
 
     const el = screen.getByTestId('paper')
     expect(ref.current).toBe(el)
-    expect(el).toHaveClass('shadow-elevation-4', 'inline-flex', 'bg-paper-background')
+    expect(el).toHaveClass('shadow-elevation-4', 'inline-flex', 'bg-surface-container')
     expect(el.style.width).toBe('120px')
     expect(el.style.height).toBe('80px')
     expect(el.style.borderRadius).toBe('12px')
@@ -46,7 +46,7 @@ describe('Paper', () => {
     )
 
     const el = screen.getByTestId('paper')
-    expect(el).toHaveClass('border-outline', 'rounded-full')
+    expect(el).toHaveClass('border-outline-variant', 'rounded-full')
     expect(el).not.toHaveClass('shadow-elevation-3')
     expect(el.querySelector('[data-slot="active-overlay"]')).toBeInTheDocument()
 
@@ -64,8 +64,8 @@ describe('Paper', () => {
         Low
       </Paper>,
     )
-    expect(el).toHaveClass('bg-paper-surface-low-background', 'shadow-elevation-2')
-    expect(el).not.toHaveClass('bg-paper-background')
+    expect(el).toHaveClass('bg-surface-container-low', 'shadow-elevation-2')
+    expect(el).not.toHaveClass('bg-surface-container')
   })
 
   it('suppresses clicks and overlays when disabled', () => {

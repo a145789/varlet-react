@@ -35,19 +35,19 @@ const switchTv = tv({
     variant: {
       classic: {
         track: [
-          'opacity-[var(--opacity-disabled)] bg-switch-track-background',
+          'opacity-[var(--opacity-disabled)] bg-outline',
           'data-[checked]:border-transparent',
         ],
-        thumb: ['bg-switch-handle-background'],
+        thumb: ['bg-surface-container-low'],
       },
       md3: {
         track: [
-          'absolute inset-0 h-full w-full rounded-full border-2 border-switch-variant-track-border-color bg-surface-container-highest',
+          'absolute inset-0 h-full w-full rounded-full border-2 border-outline bg-surface-container-highest',
           'data-[checked]:border-transparent',
         ],
         ripple: ['-left-1'],
         thumb: [
-          'bg-switch-variant-handle-background text-on-primary [transform:scale(0.6667)]',
+          'bg-outline text-on-primary [transform:scale(0.6667)]',
           'data-[checked]:[transform:scale(1)]',
           'group-active/switch:group-not-data-[disabled]/switch:group-not-data-[readonly]/switch:[transform:scale(1.167)]',
         ],

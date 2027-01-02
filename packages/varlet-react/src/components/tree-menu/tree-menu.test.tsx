@@ -84,7 +84,7 @@ describe('TreeMenu', () => {
       />,
     )
 
-    expect(ref.current).toHaveClass('border-r', 'border-outline')
+    expect(ref.current).toHaveClass('border-r', 'border-outline-variant')
     expect(ref.current).not.toHaveClass('rounded-2xl')
     const overviewButton = screen.getByRole('button', { name: 'Overview' })
     expect(overviewButton).toHaveClass(

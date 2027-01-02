@@ -5,11 +5,11 @@ const listTv = tv({
     root: 'w-full',
     status: [
       'flex h-12.5 w-full items-center justify-center gap-2.5 px-4',
-      'text-sm leading-[inherit] text-list-status select-none',
+      'text-sm leading-[inherit] text-on-surface-variant select-none',
     ],
     errorButton: [
       'flex h-12.5 w-full cursor-pointer items-center justify-center gap-1.5 px-4',
-      'text-sm leading-[inherit] text-list-status transition-[color,background-color] duration-200 ease-standard',
+      'text-sm leading-[inherit] text-on-surface-variant transition-[color,background-color] duration-200 ease-standard',
       'hover:text-primary',
     ],
     spinner: 'h-4 w-4 shrink-0 [animation:var-spin_1.4s_linear_infinite] text-primary',

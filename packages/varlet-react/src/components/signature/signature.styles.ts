@@ -3,7 +3,7 @@ import { tv } from '../../utils/tv'
 const signatureTv = tv({
   slots: {
     root: [
-      'relative block h-50 w-full overflow-hidden rounded-shape-md bg-signature-background text-option-text transition-colors',
+      'relative block h-50 w-full overflow-hidden rounded-shape-md bg-surface-container-low text-on-surface-ink transition-colors',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     canvas: [

@@ -3,7 +3,7 @@ import { tv } from '../../utils/tv'
 const watermarkTv = tv({
   slots: {
     root: 'relative w-full',
-    layer: 'pointer-events-none inset-0 select-none bg-repeat text-watermark-content',
+    layer: 'pointer-events-none inset-0 select-none bg-repeat text-on-surface-variant',
   },
   variants: {
     fullscreen: {

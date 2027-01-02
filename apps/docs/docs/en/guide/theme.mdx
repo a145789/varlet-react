@@ -55,17 +55,17 @@ All semantic color props share the exact same 6 token names:
 
 Each semantic color includes matching `on-*`, `*-container`, and `on-*-container` CSS variables to preserve MD3 contrast ratios.
 
-## Surfaces, Outlines, Scrim & State Layers
+## Surfaces, Ink, Outlines, Scrim & State Layers
+
+`theme.css` defines 45 pure MD3 semantic `--color-*` tokens (with zero component-specific color variables), so overriding a core role updates every component consistently across Light and Dark modes:
 
 | Category | Token | Tailwind Utility | Purpose |
 | --- | --- | --- | --- |
-| Surfaces | `--color-surface-container-{lowest,low,,high,highest}` | `bg-surface-container-*` | 5-level MD3 container tones |
-| Ink | `--color-on-surface`, `--color-on-surface-ink`, `--color-on-surface-variant` | `text-on-surface*` | Body text, strong titles, secondary text |
-| Inverse | `--color-inverse-surface`, `--color-inverse-on-surface` | `bg-inverse-surface` / `text-inverse-on-surface` | Snackbar & Tooltip surfaces |
-| Outlines | `--color-outline`, `--color-outline-variant` | `border-outline*` | Control boundaries & subtle dividers |
-| States | `--color-state-hover`, `--color-state-pressed` | `bg-state-hover` / `bg-state-pressed` | Hover and pressed interaction layers |
-| Scrim | `--color-scrim` | `bg-scrim` | Dialog, Popup, and modal backdrop |
-| Media | `--color-media-*` | `bg-media-*` / `text-media-*` | Dark media viewers & carousel controls |
+| Surfaces (7) | `--color-surface`, `--color-surface-container-{lowest,low,,high,highest}`, `--color-inverse-surface` | `bg-surface*` / `bg-inverse-surface` | Base canvas, 5-level MD3 container tones, and inverse overlays |
+| Ink (5) | `--color-on-surface`, `--color-on-surface-ink`, `--color-on-surface-variant`, `--color-inverse-on-surface`, `--color-text-disabled` | `text-on-surface*` / `text-inverse-on-surface` / `text-text-disabled` | Body text, strong titles/controls, secondary text, inverse ink, and disabled ink |
+| Outlines & Disabled (3) | `--color-outline`, `--color-outline-variant`, `--color-disabled` | `border-outline*` / `bg-disabled` | Strong control outlines, subtle dividers/hairlines, and disabled fills |
+| States & Scrim (3) | `--color-state-hover`, `--color-state-pressed`, `--color-scrim` | `bg-state-hover` / `bg-state-pressed` / `bg-scrim` | Hover/pressed interaction layers and modal backdrops |
+| Media (7) | `--color-media-{backdrop,control-bg,control-hover-bg,control-subtle-bg,control-text,control-muted,indicator-text}` | `bg-media-*` / `text-media-*` | Dark media viewers & carousel controls |
 
 ## Shape Scale
 

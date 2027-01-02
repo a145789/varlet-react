@@ -18,10 +18,10 @@ describe('FieldDecorator', () => {
       </FieldDecorator>,
     )
 
-    expect(container.firstElementChild).toHaveClass('text-field-text')
-    expect(screen.getByText('@').parentElement).toHaveClass('text-field-text')
-    expect(container.querySelector('label')).toHaveClass('text-field-blur')
-    expect(container.querySelector('fieldset')).toHaveClass('border-field-blur')
+    expect(container.firstElementChild).toHaveClass('text-on-surface-ink')
+    expect(screen.getByText('@').parentElement).toHaveClass('text-on-surface-ink')
+    expect(container.querySelector('label')).toHaveClass('text-on-surface-variant')
+    expect(container.querySelector('fieldset')).toHaveClass('border-outline')
   })
 
   it('uses the blur token for the standard underline', () => {
@@ -31,7 +31,7 @@ describe('FieldDecorator', () => {
       </FieldDecorator>,
     )
 
-    expect(container.querySelector('span[aria-hidden="true"]')).toHaveClass('bg-field-blur')
+    expect(container.querySelector('span[aria-hidden="true"]')).toHaveClass('bg-outline')
   })
 
   it('aligns outlined fieldset top edge with wrapper when no label is rendered', () => {

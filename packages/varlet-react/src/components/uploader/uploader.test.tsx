@@ -110,19 +110,19 @@ describe('Uploader', () => {
     )
 
     const trigger = screen.getByRole('button', { name: 'Upload' })
-    expect(trigger).toHaveClass('bg-uploader-surface')
+    expect(trigger).toHaveClass('bg-surface-container-low')
     expect(trigger).toHaveClass('data-[disabled]:bg-disabled')
     expect(trigger.className).not.toContain('data-theme=')
     expect(trigger.className).not.toContain('--uploader-')
 
     const item = screen.getByText('doc.pdf').closest('.group') as HTMLElement
     expect(item).not.toBeNull()
-    expect(item).toHaveClass('bg-uploader-surface')
+    expect(item).toHaveClass('bg-surface-container-low')
     expect(item.className).not.toContain('data-theme=')
 
     rerender(<Uploader dropzone uploadText="Drop files" />)
     const dropzone = screen.getByRole('button', { name: 'Drop files' })
-    expect(dropzone).toHaveClass('bg-uploader-surface')
+    expect(dropzone).toHaveClass('bg-surface-container-low')
     expect(dropzone).toHaveClass('data-[disabled]:bg-disabled')
     expect(dropzone.className).not.toContain('data-theme=')
 

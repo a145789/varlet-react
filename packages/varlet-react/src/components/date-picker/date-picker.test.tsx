@@ -299,14 +299,14 @@ describe('DatePicker', () => {
     const title = root.firstElementChild as HTMLElement
     expect(title).toHaveClass('bg-surface-container-high')
     expect(title).toHaveClass('min-h-[105px]')
-    expect(title).toHaveClass('text-option-text')
+    expect(title).toHaveClass('text-on-surface-ink')
 
     const weekCell = screen.getAllByRole('columnheader')[0] as HTMLElement
-    expect(weekCell).toHaveClass('text-option-text')
+    expect(weekCell).toHaveClass('text-on-surface-ink')
     expect(weekCell).toHaveClass('py-2')
 
     const dayButton = screen.getByRole('button', { name: '2025-05-15' })
-    expect(dayButton).toHaveClass('text-option-text')
+    expect(dayButton).toHaveClass('text-on-surface-ink')
     expect(dayButton).toHaveClass('size-8')
   })
 

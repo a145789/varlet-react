@@ -12,13 +12,18 @@ describe('Design tokens generated from theme.css', () => {
     execFileSync(process.execPath, [generator, '--check'], { stdio: 'pipe' })
   })
 
-  it('exposes the Tailwind-native token names and generated component color roles', () => {
+  it('exposes the lean Tailwind-native MD3 semantic color palette with zero component color tokens', () => {
+    const colorKeys = Object.keys(md3LightTokens).filter((key) => key.startsWith('--color-'))
+    expect(colorKeys).toHaveLength(45)
     expect(md3LightTokens['--color-primary']).toBe('#6751a4')
+    expect(md3LightTokens['--color-outline']).toBe('#79747e')
+    expect(md3LightTokens['--color-outline-variant']).toBe('#c9c4cf')
     expect(md3LightTokens['--text-2xs']).toBe('10px')
     expect(md3LightTokens['--radius-shape-md']).toBe('12px')
     expect(md3LightTokens['--shadow-elevation-2']).toContain('var(--shadow-key-umbra-opacity)')
-    expect(md3LightTokens['--color-badge-default']).toBe('#e0e0e0')
     expect(md3DarkTokens['--color-primary']).toBe('#d1bdff')
+    expect(md3DarkTokens['--color-outline']).toBe('#938f99')
+    expect(md3DarkTokens['--color-outline-variant']).toBe('#49454f')
   })
 
   it('defines matching keys across light and dark themes', () => {

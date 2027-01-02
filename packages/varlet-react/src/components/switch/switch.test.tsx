@@ -238,7 +238,7 @@ describe('Switch', () => {
       expect(el).toHaveClass('data-[checked]:bg-primary')
     }
     expect(track).toHaveClass(
-      'bg-switch-track-background',
+      'bg-outline',
       'opacity-[var(--opacity-disabled)]',
       'h-[14.4px]',
       'w-[38px]',
@@ -246,7 +246,7 @@ describe('Switch', () => {
     )
     expect(ripple).toHaveClass('size-10', '-left-2.5', 'data-[checked]:left-2.5')
     expect(thumb).toHaveClass(
-      'bg-switch-handle-background',
+      'bg-surface-container-low',
       'text-primary',
       'size-5',
       'data-[checked]:bg-primary',
@@ -263,7 +263,7 @@ describe('Switch', () => {
     const thumb = ripple.firstElementChild as HTMLElement
 
     expect(track).toHaveClass(
-      'border-switch-variant-track-border-color',
+      'border-outline',
       'bg-surface-container-highest',
       'border-2',
       'rounded-full',
@@ -272,7 +272,7 @@ describe('Switch', () => {
     )
     expect(ripple).toHaveClass('size-10', '-left-1', 'data-[checked]:left-4')
     expect(thumb).toHaveClass(
-      'bg-switch-variant-handle-background',
+      'bg-outline',
       'text-on-primary',
       'size-6',
       'data-[checked]:bg-on-primary',

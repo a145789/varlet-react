@@ -7,7 +7,7 @@ export type AvatarFit = 'fill' | 'contain' | 'cover' | 'none' | 'scale-down'
 const avatarTv = tv({
   base: [
     'relative inline-flex items-center justify-center overflow-hidden shrink-0 select-none',
-    'bg-primary text-avatar-text',
+    'bg-primary text-on-primary',
     'transition-[background-color] duration-250',
   ],
   variants: {
@@ -22,7 +22,7 @@ const avatarTv = tv({
       false: 'rounded-shape-xs',
     },
     bordered: {
-      true: '[border:2px_solid_var(--color-avatar-border)]',
+      true: '[border:2px_solid_var(--color-surface)]',
       false: '',
     },
     hoverable: {

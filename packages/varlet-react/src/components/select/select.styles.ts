@@ -25,7 +25,7 @@ const selectTv = tv({
       'flex min-w-0 flex-1 flex-wrap items-center gap-1.25 -mt-1.25 py-0.5 transition-opacity duration-150',
     chip: [
       'inline-flex h-6 max-w-full shrink-0 items-center gap-1 rounded-full px-2 mt-1.25 mr-1.25',
-      'bg-select-chip-background text-sm font-medium leading-none text-on-surface whitespace-nowrap',
+      'bg-surface-container-highest text-sm font-medium leading-none text-on-surface whitespace-nowrap',
     ],
     chipLabel: 'truncate',
     chipClose: [
@@ -62,7 +62,7 @@ const selectTv = tv({
     label: 'text-base leading-6',
     option: [
       'group/option relative flex h-9.5 w-full cursor-pointer select-none items-center justify-start gap-2.5 overflow-hidden px-3',
-      'text-base leading-[inherit] text-option-text outline-none transition-colors [-webkit-tap-highlight-color:transparent]',
+      'text-base leading-[inherit] text-on-surface-ink outline-none transition-colors [-webkit-tap-highlight-color:transparent]',
       'data-[highlighted]:bg-on-surface/8',
       'data-[selected]:bg-primary/20 data-[selected]:text-primary',
       'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]',

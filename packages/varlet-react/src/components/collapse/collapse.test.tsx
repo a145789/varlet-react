@@ -97,7 +97,7 @@ describe('Collapse', () => {
 
     const rootTrigger = screen.getByRole('button', { name: 'Root Disabled' })
     expect(rootTrigger).toHaveAttribute('data-disabled', '')
-    expect(rootTrigger).toHaveClass('data-[disabled]:text-collapse-disable')
+    expect(rootTrigger).toHaveClass('data-[disabled]:text-text-disabled')
     expect(rootTrigger).not.toHaveClass('focus-visible:ring-2')
     fireEvent.click(rootTrigger)
     expect(rootTrigger).toHaveAttribute('aria-expanded', 'false')
@@ -162,21 +162,21 @@ describe('Collapse', () => {
       'shadow-elevation-2',
       'divide-y',
       'rounded-none',
-      'bg-collapse-background',
-      'text-collapse-text',
+      'bg-surface-container-low',
+      'text-on-surface-ink',
     )
     expect(rootRef.current).not.toHaveClass('rounded-xl')
     const trigger = screen.getByRole('button', { name: 'Title' })
     expect(trigger).toHaveClass(
-      'text-collapse-text',
+      'text-on-surface-ink',
       'px-3',
       'py-2.5',
       'text-base',
-      'data-[disabled]:text-collapse-disable',
+      'data-[disabled]:text-text-disabled',
     )
     fireEvent.click(trigger)
     const panel = screen.getByText('Body').parentElement
-    expect(panel).toHaveClass('text-collapse-text', 'text-sm')
+    expect(panel).toHaveClass('text-on-surface-ink', 'text-sm')
     expect(screen.getByText('Body')).toHaveClass('px-3', 'pb-2.5', 'pt-0')
   })
 

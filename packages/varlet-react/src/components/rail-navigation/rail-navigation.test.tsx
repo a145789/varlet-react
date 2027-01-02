@@ -64,7 +64,7 @@ describe('RailNavigation', () => {
     )
 
     expect(railRef.current).toHaveAttribute('data-expanded', '')
-    expect(railRef.current).toHaveClass('border-r', 'border-outline')
+    expect(railRef.current).toHaveClass('border-r', 'border-outline-variant')
     expect(itemRef.current).toBe(screen.getByRole('button', { name: /Inbox/ }))
     expect(screen.getByText('StartSlot')).toBeInTheDocument()
     expect(screen.getByText('EndSlot')).toBeInTheDocument()

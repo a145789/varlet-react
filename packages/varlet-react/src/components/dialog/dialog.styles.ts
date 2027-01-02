@@ -24,7 +24,7 @@ const dialogTv = tv({
       'text-on-surface-variant hover:bg-on-surface/12 transition-colors cursor-pointer',
       'outline-none',
     ],
-    title: 'px-6 pt-6 text-xl leading-[inherit] font-normal text-option-text',
+    title: 'px-6 pt-6 text-xl leading-[inherit] font-normal text-on-surface-ink',
     message: 'px-6 pt-4 pb-6 text-sm leading-6 text-on-surface-variant',
     actions: 'flex items-center justify-end gap-2 px-6 pb-6',
     // Colors come from the default `<Button variant="text" color="primary">`; duplicating

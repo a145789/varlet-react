@@ -73,34 +73,34 @@ describe('DataTable', () => {
     )
 
     const root = container.firstChild as HTMLElement
-    expect(root).toHaveClass('rounded-xs', 'bg-data-table-surface-low')
+    expect(root).toHaveClass('rounded-xs', 'bg-surface-container-low')
     expect(root).not.toHaveClass('rounded-none')
 
     const thead = container.querySelector('thead') as HTMLElement
-    expect(thead).toHaveClass('bg-data-table-surface-low')
+    expect(thead).toHaveClass('bg-surface-container-low')
 
     const headerCells = screen.getAllByRole('columnheader')
     for (const headerCell of headerCells) {
-      expect(headerCell).toHaveClass('text-data-table-header-text')
+      expect(headerCell).toHaveClass('text-on-surface-variant')
     }
-    expect(headerCells[0]).toHaveClass('after:bg-data-table-fixed-shadow')
-    expect(headerCells[1]).toHaveClass('before:bg-data-table-fixed-shadow')
+    expect(headerCells[0]).toHaveClass('after:bg-scrim/15')
+    expect(headerCells[1]).toHaveClass('before:bg-scrim/15')
 
     const sortButton = screen.getByRole('button', { name: 'Name' })
     expect(sortButton).toHaveClass(
-      'text-data-table-sort-trigger',
-      'hover:bg-data-table-sort-trigger-hover',
-      'focus-visible:bg-data-table-sort-trigger-hover',
+      'text-on-surface-variant/75',
+      'hover:bg-primary/12',
+      'focus-visible:bg-primary/12',
     )
 
     for (const cell of screen.getAllByRole('cell')) {
-      expect(cell).toHaveClass('text-data-table-body-text')
+      expect(cell).toHaveClass('text-on-surface-ink')
     }
 
     rerender(<DataTable columns={fixedColumns} data={DATA} plain />)
     expect(container.firstChild).toHaveClass('rounded-none', 'bg-transparent')
     const firstBodyRow = screen.getAllByRole('row')[1] as HTMLElement
-    expect(firstBodyRow).toHaveClass('hover:bg-data-table-plain-row-hover')
+    expect(firstBodyRow).toHaveClass('hover:bg-state-hover')
   })
 
   it('supports selectable checkboxes including select-all', () => {

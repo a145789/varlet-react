@@ -80,7 +80,7 @@ const chipTv = tv({
     {
       variant: 'filled',
       color: 'default',
-      class: { root: 'bg-surface-container-high text-chip-default-text' },
+      class: { root: 'bg-surface-container-high text-on-surface-ink' },
     },
     { variant: 'filled', color: 'primary', class: { root: 'bg-primary text-on-primary' } },
     { variant: 'filled', color: 'info', class: { root: 'bg-info text-on-info' } },
@@ -92,7 +92,7 @@ const chipTv = tv({
     {
       variant: 'tonal',
       color: 'default',
-      class: { root: 'bg-surface-neutral-highest text-chip-default-text' },
+      class: { root: 'bg-surface-container-highest text-on-surface-ink' },
     },
     {
       variant: 'tonal',

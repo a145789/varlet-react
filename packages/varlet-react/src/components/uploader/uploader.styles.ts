@@ -18,7 +18,7 @@ const uploaderTv = tv({
     fileName: 'w-full truncate text-xs leading-tight',
     removeButton: [
       'absolute right-0 top-0 z-20 inline-flex size-6 cursor-pointer items-center justify-center',
-      'bg-uploader-close-background text-uploader-close-icon text-sm leading-[inherit]',
+      'bg-media-control-subtle-bg text-media-control-text text-sm leading-[inherit]',
       'transition-[background-color,scale] duration-200 ease-standard',
       'focus-visible:outline-2 focus-visible:outline-primary',
     ],
@@ -60,9 +60,9 @@ const uploaderTv = tv({
   variants: {
     variant: {
       standard: {
-        item: 'bg-uploader-surface',
-        trigger: 'bg-uploader-surface',
-        dropzone: 'bg-uploader-surface',
+        item: 'bg-surface-container-low',
+        trigger: 'bg-surface-container-low',
+        dropzone: 'bg-surface-container-low',
       },
       outlined: {
         item: 'border border-outline bg-transparent',

@@ -10,8 +10,8 @@ describe('Card', () => {
 
     expect(el).toHaveAttribute('data-variant', 'elevated')
     expect(el).toHaveAttribute('data-layout', 'column')
-    expect(el).toHaveClass('bg-card-background', 'shadow-elevation-1', 'flex-col')
-    expect(screen.getByText('Title')).toHaveClass('text-card-title')
+    expect(el).toHaveClass('bg-surface-container-low', 'shadow-elevation-1', 'flex-col')
+    expect(screen.getByText('Title')).toHaveClass('text-on-surface-ink')
     expect(screen.getByText('Description')).toBeInTheDocument()
   })
 
@@ -23,7 +23,7 @@ describe('Card', () => {
 
     rerender(<Card variant="outlined" />)
     el = container.firstElementChild as HTMLDivElement
-    expect(el).toHaveClass('border', 'border-outline', 'bg-transparent')
+    expect(el).toHaveClass('border', 'border-outline-variant', 'bg-transparent')
 
     rerender(<Card variant="elevated" elevation={4} />)
     el = container.firstElementChild as HTMLDivElement
@@ -187,7 +187,7 @@ describe('Card', () => {
 
     expect(root).toHaveAttribute('data-floating', '')
     expect(dialog).toHaveClass('custom-floating-overlay')
-    expect(dialog).toHaveClass('bg-card-background')
+    expect(dialog).toHaveClass('bg-surface-container-low')
     expect(dialog.style.transitionDuration).toBe('400ms')
     expect(content).toHaveClass('custom-floating-content')
     expect(content).toHaveTextContent('Expanded details')

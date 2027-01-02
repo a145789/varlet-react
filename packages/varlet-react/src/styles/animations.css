@@ -492,7 +492,7 @@
     linear-gradient(
       var(--shimmer-text-angle, 100deg),
       transparent 35%,
-      var(--shimmer-text-highlight-color, var(--color-shimmer-text-highlight)) 50%,
+      var(--shimmer-text-highlight-color, var(--color-surface-container-lowest)) 50%,
       transparent 65%
     ),
     linear-gradient(

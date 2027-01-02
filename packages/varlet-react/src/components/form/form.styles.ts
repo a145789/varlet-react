@@ -16,7 +16,7 @@ const fieldTv = tv({
     description: 'text-xs leading-4 text-on-surface-variant',
     details: 'mt-1.5 flex w-full items-start justify-between text-xs leading-[inherit]',
     error: 'mr-1 min-w-0 flex-1 text-danger',
-    extraMessage: 'ml-auto shrink-0 text-right text-form-extra-message',
+    extraMessage: 'ml-auto shrink-0 text-right text-on-surface-variant',
   },
 })
 

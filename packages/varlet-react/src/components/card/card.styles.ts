@@ -14,7 +14,7 @@ const cardTv = tv({
     container: 'flex min-w-0 flex-1 flex-col pb-4',
     header: 'flex flex-col',
     headerBlock: 'gap-1 px-4 pt-4 last:pb-4',
-    title: 'break-words px-4 mt-4 text-base font-medium leading-[inherit] text-card-title',
+    title: 'break-words px-4 mt-4 text-base font-medium leading-[inherit] text-on-surface-ink',
     subtitle: 'break-words px-4 mt-1 text-sm leading-[inherit] text-on-surface-variant',
     body: ['px-4 mt-4 text-sm leading-[inherit] text-on-surface-variant', 'last:pb-4'],
     description: 'break-all px-4 mt-8 text-sm leading-[inherit] text-on-surface-variant',
@@ -31,8 +31,7 @@ const cardTv = tv({
     closeButton: [
       'fixed right-4 bottom-4 z-[var(--z-popover)] inline-flex cursor-pointer items-center justify-center',
       'size-14 rounded-shape-md',
-      'bg-primary-container text-card-floating-buttons',
-      'text-on-primary-container',
+      'bg-primary-container text-on-primary-container',
       'shadow-elevation-6 outline-none transition-[opacity,transform,scale] duration-200 active:scale-95',
       '[&>svg]:size-6',
     ],
@@ -40,15 +39,15 @@ const cardTv = tv({
   variants: {
     variant: {
       elevated: {
-        root: 'bg-card-background',
-        floatingOverlay: 'bg-card-background',
+        root: 'bg-surface-container-low',
+        floatingOverlay: 'bg-surface-container-low',
       },
       filled: {
         root: 'bg-surface-container-highest',
         floatingOverlay: 'bg-surface-container-highest',
       },
       outlined: {
-        root: 'border border-outline bg-transparent',
+        root: 'border border-outline-variant bg-transparent',
         floatingOverlay: 'bg-transparent',
       },
     },

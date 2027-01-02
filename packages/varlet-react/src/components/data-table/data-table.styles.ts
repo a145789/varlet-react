@@ -7,27 +7,27 @@ export type DataTableSurface = 'low'
 
 const dataTableTv = tv({
   slots: {
-    root: 'relative overflow-hidden rounded-xs bg-data-table-background',
+    root: 'relative overflow-hidden rounded-xs bg-surface-container',
     wrapper: 'w-full overflow-auto',
     table: 'w-full min-w-full border-collapse',
-    thead: 'bg-data-table-background',
-    headerRow: 'border-b border-outline',
+    thead: 'bg-surface-container',
+    headerRow: 'border-b border-outline-variant',
     headerCell:
-      'relative whitespace-nowrap bg-data-table-background font-medium text-sm leading-[inherit] text-data-table-header-text transition-colors duration-150',
+      'relative whitespace-nowrap bg-surface-container font-medium text-sm leading-[inherit] text-on-surface-variant transition-colors duration-150',
     headerInner: 'inline-flex items-center gap-1',
     sortButton:
-      'inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-inherit text-data-table-sort-trigger hover:bg-data-table-sort-trigger-hover focus-visible:bg-data-table-sort-trigger-hover focus-visible:outline-2 focus-visible:outline-primary',
+      'inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-inherit text-on-surface-variant/75 hover:bg-primary/12 focus-visible:bg-primary/12 focus-visible:outline-2 focus-visible:outline-primary',
     sortIcons: 'inline-flex flex-col items-center leading-none',
     sortPriority: 'ml-0.5 text-2xs font-semibold leading-none text-primary',
     resizeHandle:
       'absolute top-0 right-0 z-20 flex h-full w-2.5 cursor-col-resize touch-none select-none items-center justify-center after:h-4 after:w-0.5 after:rounded-full after:transition-colors hover:after:bg-primary active:after:bg-primary after:bg-on-surface-variant/36',
-    body: 'divide-y divide-outline',
+    body: 'divide-y divide-outline-variant',
     row: 'transition-colors duration-150',
-    cell: 'relative text-sm leading-[inherit] text-data-table-body-text',
+    cell: 'relative text-sm leading-[inherit] text-on-surface-ink',
     selectionCell: 'min-w-13 text-center',
     expandCell: 'min-w-13 text-center',
-    expandRow: 'border-b border-outline bg-data-table-background',
-    expandContentCell: 'px-4 py-3 text-sm leading-[inherit] text-data-table-body-text',
+    expandRow: 'border-b border-outline-variant bg-surface-container',
+    expandContentCell: 'px-4 py-3 text-sm leading-[inherit] text-on-surface-ink',
     expandButton:
       'inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-on-surface-variant transition-colors duration-150 hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]',
     treeCellInner: 'inline-flex max-w-full items-center gap-1',
@@ -35,13 +35,13 @@ const dataTableTv = tv({
     radioButton:
       'relative inline-flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-on-surface-variant bg-transparent p-0 transition-[border-color,opacity] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 data-[checked]:border-primary disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]',
     radioIndicator: 'block h-2.5 w-2.5 rounded-full bg-primary',
-    tfoot: 'border-t border-outline bg-data-table-background',
-    footRow: 'border-b border-outline last:border-b-0',
-    footCell: 'text-sm leading-[inherit] font-medium text-data-table-body-text',
+    tfoot: 'border-t border-outline-variant bg-surface-container',
+    footRow: 'border-b border-outline-variant last:border-b-0',
+    footCell: 'text-sm leading-[inherit] font-medium text-on-surface-ink',
     empty: 'px-4 py-12 text-center text-sm leading-[inherit] text-text-disabled',
     loading: 'absolute inset-0 z-20 flex items-center justify-center bg-surface/65',
     pagination:
-      'flex items-center justify-end border-t border-outline bg-data-table-background px-4 py-3',
+      'flex items-center justify-end border-t border-outline-variant bg-surface-container px-4 py-3',
   },
   variants: {
     tableLayout: {
@@ -81,12 +81,12 @@ const dataTableTv = tv({
     surface: {
       default: {},
       low: {
-        root: 'bg-data-table-surface-low',
-        thead: 'bg-data-table-surface-low',
-        headerCell: 'bg-data-table-surface-low',
-        expandRow: 'bg-data-table-surface-low',
-        tfoot: 'bg-data-table-surface-low',
-        pagination: 'bg-data-table-surface-low',
+        root: 'bg-surface-container-low',
+        thead: 'bg-surface-container-low',
+        headerCell: 'bg-surface-container-low',
+        expandRow: 'bg-surface-container-low',
+        tfoot: 'bg-surface-container-low',
+        pagination: 'bg-surface-container-low',
       },
     },
     plain: {
@@ -102,15 +102,15 @@ const dataTableTv = tv({
     },
     bordered: {
       true: {
-        root: 'border border-outline',
+        root: 'border border-outline-variant',
       },
       false: {},
     },
     cellBordered: {
       true: {
-        headerCell: 'border-r border-outline last:border-r-0',
-        cell: 'border-r border-outline last:border-r-0',
-        footCell: 'border-r border-outline last:border-r-0',
+        headerCell: 'border-r border-outline-variant last:border-r-0',
+        cell: 'border-r border-outline-variant last:border-r-0',
+        footCell: 'border-r border-outline-variant last:border-r-0',
       },
       false: {},
     },
@@ -158,7 +158,7 @@ const dataTableTv = tv({
       plain: true,
       hoverable: true,
       class: {
-        row: 'hover:bg-data-table-plain-row-hover',
+        row: 'hover:bg-state-hover',
       },
     },
   ],
@@ -177,10 +177,10 @@ const dataTableTv = tv({
 })
 
 export const FIXED_SHADOW_RIGHT =
-  'after:pointer-events-none after:absolute after:inset-y-0 after:-right-3.5 after:w-3.5 after:bg-data-table-fixed-shadow after:[mask-image:linear-gradient(to_right,black,transparent)]'
+  'after:pointer-events-none after:absolute after:inset-y-0 after:-right-3.5 after:w-3.5 after:bg-scrim/15 after:[mask-image:linear-gradient(to_right,black,transparent)]'
 
 export const FIXED_SHADOW_LEFT =
-  'before:pointer-events-none before:absolute before:inset-y-0 before:-left-3.5 before:w-3.5 before:bg-data-table-fixed-shadow before:[mask-image:linear-gradient(to_left,black,transparent)]'
+  'before:pointer-events-none before:absolute before:inset-y-0 before:-left-3.5 before:w-3.5 before:bg-scrim/15 before:[mask-image:linear-gradient(to_left,black,transparent)]'
 
 export const ALIGN_CLASS: Record<DataTableAlign, string> = {
   left: 'text-left',

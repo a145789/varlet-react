@@ -12,7 +12,7 @@ export type ProgressGradient = Record<string, string>
 export type ProgressColor = ProgressSemanticColor | ProgressGradient | (string & {})
 
 export const PROGRESS_BG_COLOR_CLASSES: Record<ProgressSemanticColor, string> = {
-  default: 'bg-progress-default',
+  default: 'bg-outline',
   primary: 'bg-primary',
   info: 'bg-info',
   success: 'bg-success',
@@ -21,7 +21,7 @@ export const PROGRESS_BG_COLOR_CLASSES: Record<ProgressSemanticColor, string> = 
 }
 
 export const PROGRESS_STROKE_COLOR_CLASSES: Record<ProgressSemanticColor, string> = {
-  default: 'stroke-progress-default',
+  default: 'stroke-outline',
   primary: 'stroke-primary',
   info: 'stroke-info',
   success: 'stroke-success',
@@ -34,21 +34,21 @@ const progressTv = tv({
     root: 'relative text-xs leading-[inherit]',
     track: '',
     indicator: '',
-    label: 'text-progress-label leading-none tabular-nums',
+    label: 'text-on-surface-variant leading-none tabular-nums',
     svg: '',
   },
   variants: {
     mode: {
       linear: {
         root: 'flex w-full items-center gap-2',
-        track: 'relative flex-1 overflow-hidden rounded-none bg-progress-track',
+        track: 'relative flex-1 overflow-hidden rounded-none bg-disabled',
         indicator:
           'h-full rounded-none bg-primary transition-[width,background-color] duration-200 ease-standard',
         label: 'shrink-0 text-xs',
       },
       circle: {
         root: 'relative inline-flex items-center justify-center shrink-0',
-        track: 'stroke-progress-track',
+        track: 'stroke-disabled',
         indicator:
           'stroke-primary transition-[stroke-dashoffset,stroke] duration-200 ease-standard',
         label: 'absolute inset-0 flex items-center justify-center text-xs',

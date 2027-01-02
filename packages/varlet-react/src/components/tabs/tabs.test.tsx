@@ -98,7 +98,7 @@ describe('Tabs', () => {
       'h-11',
       'items-stretch',
       'px-3',
-      'bg-body',
+      'bg-surface',
       'rounded-[2px]',
       'overflow-x-auto',
     )

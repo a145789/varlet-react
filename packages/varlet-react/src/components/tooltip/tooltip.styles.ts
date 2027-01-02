@@ -27,7 +27,7 @@ const tooltipTv = tv({
   variants: {
     color: {
       default: {
-        popup: 'bg-inverse-surface text-tooltip-default-text',
+        popup: 'bg-inverse-surface text-inverse-on-surface',
         arrow: 'bg-inverse-surface',
       },
       primary: {

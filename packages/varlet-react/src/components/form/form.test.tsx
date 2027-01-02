@@ -263,7 +263,7 @@ describe('Form & Field', () => {
     expect(screen.getByTestId('my-form')).toBeInTheDocument()
     expect(screen.getByTestId('field-first')).toBeInTheDocument()
     expect(screen.getByText('0/10')).toHaveClass('custom-extra')
-    expect(screen.getByText('0/10')).toHaveClass('ml-auto', 'text-right', 'text-form-extra-message')
+    expect(screen.getByText('0/10')).toHaveClass('ml-auto', 'text-right', 'text-on-surface-variant')
 
     await act(async () => {
       await formRef.current?.validate()

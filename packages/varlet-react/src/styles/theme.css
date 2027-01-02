@@ -1,56 +1,29 @@
 @theme {
-  /* MD3 color roles — literal MD3 Light values */
-  --color-body: #fef5ff;
+  /* Surfaces (7) — literal MD3 Light values */
   --color-surface: #fef5ff;
-  --color-text: #000000;
-  --color-on-surface: #000000;
-  --color-on-surface-ink: #1c1a1e;
-  --color-on-surface-variant: #49454f;
   --color-surface-container-lowest: #ffffff;
   --color-surface-container-low: #f6f0f9;
   --color-surface-container: #f3edf7;
   --color-surface-container-high: #ece6f0;
   --color-surface-container-highest: #e7e1ea;
-  --color-select-chip-background: #dad4db;
-  --color-option-text: #1d1b20;
-  --color-chip-default-text: #1d192b;
-  /* Badge roles */
-  --color-badge-default: #e0e0e0;
-  --color-badge-default-text: #1d1b20;
-  /* Switch roles */
-  --color-switch-track-background: #f6f0f9;
-  --color-switch-handle-background: #f6f0f9;
-  --color-switch-variant-track-border-color: #79747e;
-  --color-switch-variant-handle-background: #79747e;
-  /* Collapse roles */
-  --color-collapse-background: #f6f0f9;
-  --color-collapse-text: #1d1b20;
-  --color-collapse-disable: #bdbdbd;
-  /* Card roles */
-  --color-card-background: #f6f0f9;
-  --color-card-title: #1d1b20;
-  --color-card-floating-buttons: #ffffff;
-  /* Swipe roles */
-  --color-swipe-indicator: #ffffff;
-  /* Paper roles */
-  --color-paper-background: #f6f0f9;
-  --color-paper-surface-low-background: #f6f0f9;
-  /* Neutral container roles for default (non-colored) surfaces */
-  --color-surface-neutral: #f6f0f9;
-  --color-surface-neutral-high: #ece6f0;
-  --color-surface-neutral-highest: #ece6f0;
-  --color-on-surface-neutral: #1c192a;
   --color-inverse-surface: #333036;
+
+  /* Ink / Text (5) */
+  --color-on-surface: #000000;
+  --color-on-surface-ink: #1c1a1e;
+  --color-on-surface-variant: #49454f;
   --color-inverse-on-surface: #f4eef6;
-  /* Snackbar text */
-  --color-snackbar-text: #f5eff7;
-  --color-outline: #c9c4cf;
-  --color-outline-variant: #c9c4cf;
-  --color-segmented-buttons-border: #79747e;
-  --color-disabled: #e0e0e0;
   --color-text-disabled: #ababab;
+
+  /* Outlines, States & Scrim (6) */
+  --color-outline: #79747e;
+  --color-outline-variant: #c9c4cf;
+  --color-disabled: #e0e0e0;
   --color-state-hover: rgba(0, 0, 0, 0.06);
   --color-state-pressed: rgba(0, 0, 0, 0.1);
+  --color-scrim: rgba(0, 0, 0, 0.6);
+
+  /* Semantic Accent Palettes (20) */
   --color-primary: #6751a4;
   --color-info: #625b71;
   --color-success: #536525;
@@ -71,7 +44,8 @@
   --color-on-success-container: #151f00;
   --color-on-warning-container: #31111d;
   --color-on-danger-container: #410e0b;
-  --color-scrim: rgba(0, 0, 0, 0.6);
+
+  /* Media Overlays (7) */
   --color-media-backdrop: #000000;
   --color-media-control-bg: rgba(0, 0, 0, 0.5);
   --color-media-control-hover-bg: rgba(0, 0, 0, 0.75);
@@ -79,95 +53,25 @@
   --color-media-control-text: #ffffff;
   --color-media-control-muted: rgba(255, 255, 255, 0.5);
   --color-media-indicator-text: #dddddd;
-  /* Data table roles */
-  --color-data-table-background: #f6f0f9;
-  --color-data-table-surface-low: #f6f0f9;
-  --color-data-table-body-text: #555555;
-  --color-data-table-header-text: rgba(0, 0, 0, 0.6);
-  --color-data-table-sort-trigger: rgba(0, 0, 0, 0.42);
-  --color-data-table-sort-trigger-hover: rgba(103, 81, 164, 0.08);
-  --color-data-table-plain-row-hover: rgba(0, 0, 0, 0.04);
-  --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.04);
-  /* Table roles */
-  --color-table-background: #f6f0f9;
-  --color-table-surface-low: #f6f0f9;
-  --color-table-surface-low-row-hover: #e7e1ea;
-  --color-table-plain-row-hover: rgba(0, 0, 0, 0.04);
-  --color-table-header-text: rgba(0, 0, 0, 0.6);
-  --color-table-body-text: #555555;
-  --color-table-border: hsla(270, 11%, 79%, 1);
-  /* Pagination roles */
-  --color-pagination-text: #555555;
-  --color-pagination-hover-bg: rgba(85, 85, 85, 0.15);
-  /* Uploader roles */
-  --color-uploader-surface: #f6f0f9;
-  --color-uploader-close-background: rgba(0, 0, 0, 0.3);
-  --color-uploader-close-icon: #ffffff;
-  /* List roles */
-  --color-list-status: #888888;
-  /* Time picker roles */
-  --color-time-picker-text: #1d1b20;
-  --color-time-picker-disable-color: rgba(0, 0, 0, 0.26);
-  --color-time-picker-disable-background: #bdbdbd;
-  /* Result roles */
-  --color-result-background: #fef5ff;
-  --color-result-title: #1d1b20;
-  --color-result-question: #607d8b;
-  --color-result-question-border: rgba(96, 125, 139, 0.3);
-  --color-result-empty: #9e9e9e;
-  --color-result-empty-border: rgba(158, 158, 158, 0.3);
-  --color-result-info-border: rgba(98, 91, 113, 0.3);
-  --color-result-success-border: rgba(83, 101, 37, 0.3);
-  --color-result-warning-border: rgba(125, 82, 96, 0.3);
-  /* Bottom navigation roles */
-  --color-bottom-navigation-item-active-background: #e8ddf8;
-  /* Field decorator roles */
-  --color-field-text: #1d1b20;
-  --color-field-blur: #79747e;
-  /* Form roles */
-  --color-form-extra-message: #888888;
-  /* Tooltip roles */
-  --color-tooltip-default-text: #fff;
-  /* Skeleton roles */
-  --color-skeleton-background: rgba(0, 0, 0, 0.12);
+
+  /* Gradients */
+  --gradient-picker-mask:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-surface) 90%, transparent),
+      color-mix(in srgb, var(--color-surface) 40%, transparent)
+    ),
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-surface) 90%, transparent),
+      color-mix(in srgb, var(--color-surface) 40%, transparent)
+    );
   --gradient-skeleton-shimmer: linear-gradient(
     90deg,
     hsla(0, 0%, 100%, 0),
     hsla(0, 0%, 100%, 0.3),
     hsla(0, 0%, 100%, 0)
   );
-  /* Steps roles */
-  --color-step-content: rgba(0, 0, 0, 0.38);
-  --color-step-tag: #9e9e9e;
-  /* Floating panel roles */
-  --color-floating-panel-toolbar: #79747e;
-  /* Avatar roles */
-  --color-avatar-text: #fff;
-  --color-avatar-border: #fff;
-  /* App bar roles */
-  --color-app-bar-background: #6751a4;
-  --color-app-bar-text: #ffffff;
-  --color-app-bar-border: hsla(270, 11%, 79%, 1);
-  /* Counter roles */
-  --color-counter-font: #ffffff;
-  /* Picker roles */
-  --color-picker-text: #555555;
-  --gradient-picker-mask:
-    linear-gradient(180deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4)),
-    linear-gradient(0deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4));
-  --border-picker-picked: 1px solid hsla(270, 11%, 79%, 1);
-  /* Progress roles */
-  --color-progress-default: #f5f5f5;
-  --color-progress-track: #d8d8d8;
-  --color-progress-label: #555555;
-  /* Signature roles */
-  --color-signature-background: #f6f0f9;
-  /* Divider roles */
-  --color-divider-text: #888888;
-  /* Shimmer text roles */
-  --color-shimmer-text-highlight: #fff;
-  /* Watermark roles */
-  --color-watermark-content: #808080;
 
   /* Type: Tailwind default scale covers 12/14/16px; 10px needs one extra step */
   --text-2xs: 10px;
@@ -304,49 +208,28 @@
   [data-theme='dark'],
   .dark {
     color-scheme: dark;
-    --color-body: #131217;
+    /* Surfaces */
     --color-surface: #131217;
-    --color-text: #ffffff;
-    --color-on-surface: #ffffff;
-    --color-on-surface-ink: #e7e1ea;
-    --color-on-surface-variant: #c9c4cf;
     --color-surface-container-lowest: #0e0d12;
     --color-surface-container-low: #1e1c21;
     --color-surface-container: #222027;
     --color-surface-container-high: #2a282f;
     --color-surface-container-highest: #37353b;
-    --color-select-chip-background: #37353b;
-    --color-option-text: #e7e1ea;
-    --color-chip-default-text: #c9c4cf;
-    --color-badge-default: #3b383e;
-    --color-badge-default-text: #ffffff;
-    --color-switch-track-background: #727272;
-    --color-switch-handle-background: #727272;
-    --color-switch-variant-track-border-color: #938f99;
-    --color-switch-variant-handle-background: #938f99;
-    --color-collapse-background: #37353b;
-    --color-collapse-text: #e7e1ea;
-    --color-collapse-disable: #bdbdbd;
-    --color-card-background: #37353b;
-    --color-card-title: #e7e1ea;
-    --color-card-floating-buttons: #ffffff;
-    --color-swipe-indicator: #ffffff;
-    --color-paper-background: #37353b;
-    --color-paper-surface-low-background: #1c1b1d;
-    --color-surface-neutral: #3b383e;
-    --color-surface-neutral-high: #3b383e;
-    --color-surface-neutral-highest: #37353b;
-    --color-on-surface-neutral: #c9c4cf;
     --color-inverse-surface: #e7e1ea;
+    /* Ink / Text */
+    --color-on-surface: #ffffff;
+    --color-on-surface-ink: #e7e1ea;
+    --color-on-surface-variant: #c9c4cf;
     --color-inverse-on-surface: #333036;
-    --color-snackbar-text: #322f35;
-    --color-outline: #49454f;
-    --color-outline-variant: #49454f;
-    --color-segmented-buttons-border: #938f99;
-    --color-disabled: #404040;
     --color-text-disabled: #757575;
+    /* Outlines, States & Scrim */
+    --color-outline: #938f99;
+    --color-outline-variant: #49454f;
+    --color-disabled: #404040;
     --color-state-hover: rgba(255, 255, 255, 0.08);
     --color-state-pressed: rgba(255, 255, 255, 0.12);
+    --color-scrim: rgba(0, 0, 0, 0.6);
+    /* Semantic Accent Palettes */
     --color-primary: #d1bdff;
     --color-info: #cbc1dc;
     --color-success: #b9ce82;
@@ -367,7 +250,7 @@
     --color-on-success-container: #d6ec9c;
     --color-on-warning-container: #ffd6e2;
     --color-on-danger-container: #f9dedc;
-    --color-scrim: rgba(0, 0, 0, 0.6);
+    /* Media Overlays */
     --color-media-backdrop: #000000;
     --color-media-control-bg: rgba(0, 0, 0, 0.5);
     --color-media-control-hover-bg: rgba(0, 0, 0, 0.75);
@@ -375,114 +258,35 @@
     --color-media-control-text: #ffffff;
     --color-media-control-muted: rgba(255, 255, 255, 0.5);
     --color-media-indicator-text: #dddddd;
-    --color-data-table-background: #37353b;
-    --color-data-table-surface-low: #1c1b1d;
-    --color-data-table-body-text: #ffffff;
-    --color-data-table-header-text: rgba(255, 255, 255, 0.6);
-    --color-data-table-sort-trigger: rgba(255, 255, 255, 0.5);
-    --color-data-table-sort-trigger-hover: rgba(209, 189, 255, 0.12);
-    --color-data-table-plain-row-hover: rgba(255, 255, 255, 0.08);
-    --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.14);
-    --color-table-background: #37353b;
-    --color-table-surface-low: #1c1b1d;
-    --color-table-surface-low-row-hover: #1c1b1d;
-    --color-table-plain-row-hover: rgba(255, 255, 255, 0.08);
-    --color-table-header-text: rgba(255, 255, 255, 0.6);
-    --color-table-body-text: #ffffff;
-    --color-table-border: hsla(264, 7%, 29%, 1);
-    --color-pagination-text: #ffffff;
-    --color-pagination-hover-bg: rgba(85, 85, 85, 0.15);
-    --color-uploader-surface: #37353b;
-    --color-uploader-close-background: rgba(0, 0, 0, 0.3);
-    --color-uploader-close-icon: #ffffff;
-    --color-list-status: #888888;
-    --color-time-picker-text: #e7e1ea;
-    --color-time-picker-disable-color: #888888;
-    --color-time-picker-disable-background: #cccccc;
-    --color-result-background: #37353b;
-    --color-result-title: #e7e1ea;
-    --color-result-question: #7f8e96;
-    --color-result-question-border: rgba(151, 194, 216, 0.3);
-    --color-result-empty: #adadad;
-    --color-result-empty-border: rgba(232, 229, 229, 0.3);
-    --color-result-info-border: rgba(204, 194, 220, 0.3);
-    --color-result-success-border: rgba(186, 207, 131, 0.3);
-    --color-result-warning-border: rgba(239, 184, 200, 0.3);
-    --color-bottom-navigation-item-active-background: #4a4458;
-    --color-field-text: #e7e1ea;
-    --color-field-blur: #c9c4cf;
-    --color-form-extra-message: #888888;
-    --color-tooltip-default-text: #322f35;
-    --color-skeleton-background: rgba(255, 255, 255, 0.12);
+    /* Gradients */
     /* oxfmt-ignore */
     --gradient-skeleton-shimmer: linear-gradient(90deg, hsla(0,0%,100%,0), hsla(0,0%,100%,.05), hsla(0,0%,100%,0));
-    --color-step-content: rgba(255, 255, 255, 0.38);
-    --color-step-tag: #9e9e9e;
-    --color-floating-panel-toolbar: #938f99;
-    --color-avatar-text: #000;
-    --color-avatar-border: #fff;
-    --color-app-bar-background: #211f26;
-    --color-app-bar-text: #e7e1ea;
-    --color-app-bar-border: hsla(264, 7%, 29%, 1);
-    --color-counter-font: #3b383e;
-    --color-picker-text: #ffffff;
-    /* oxfmt-ignore */
-    --gradient-picker-mask: linear-gradient(180deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4)), linear-gradient(0deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4));
-    --border-picker-picked: 1px solid hsla(264, 7%, 29%, 1);
-    --color-progress-default: #f5f5f5;
-    --color-progress-track: #d8d8d8;
-    --color-progress-label: #ffffff;
-    --color-signature-background: #37353b;
-    --color-divider-text: #aaaaaa;
-    --color-shimmer-text-highlight: #000;
-    --color-watermark-content: #ffffff;
   }
 
   :where([data-theme='dark'], .dark) [data-theme='light'] {
     color-scheme: light;
-    --color-body: #fef5ff;
+    /* Surfaces */
     --color-surface: #fef5ff;
-    --color-text: #000000;
-    --color-on-surface: #000000;
-    --color-on-surface-ink: #1c1a1e;
-    --color-on-surface-variant: #49454f;
     --color-surface-container-lowest: #ffffff;
     --color-surface-container-low: #f6f0f9;
     --color-surface-container: #f3edf7;
     --color-surface-container-high: #ece6f0;
     --color-surface-container-highest: #e7e1ea;
-    --color-select-chip-background: #dad4db;
-    --color-option-text: #1d1b20;
-    --color-chip-default-text: #1d192b;
-    --color-badge-default: #e0e0e0;
-    --color-badge-default-text: #1d1b20;
-    --color-switch-track-background: #f6f0f9;
-    --color-switch-handle-background: #f6f0f9;
-    --color-switch-variant-track-border-color: #79747e;
-    --color-switch-variant-handle-background: #79747e;
-    --color-collapse-background: #f6f0f9;
-    --color-collapse-text: #1d1b20;
-    --color-collapse-disable: #bdbdbd;
-    --color-card-background: #f6f0f9;
-    --color-card-title: #1d1b20;
-    --color-card-floating-buttons: #ffffff;
-    --color-swipe-indicator: #ffffff;
-    --color-paper-background: #f6f0f9;
-    --color-paper-surface-low-background: #f6f0f9;
-    --color-surface-neutral: #f6f0f9;
-    --color-surface-neutral-high: #ece6f0;
-    --color-surface-neutral-highest: #ece6f0;
-    --color-on-surface-neutral: #1c192a;
     --color-inverse-surface: #333036;
+    /* Ink / Text */
+    --color-on-surface: #000000;
+    --color-on-surface-ink: #1c1a1e;
+    --color-on-surface-variant: #49454f;
     --color-inverse-on-surface: #f4eef6;
-    --color-snackbar-text: #f5eff7;
-    --color-outline: #c9c4cf;
-    --color-outline-variant: #c9c4cf;
-    --color-segmented-buttons-border: #79747e;
-    --color-disabled: #e0e0e0;
     --color-text-disabled: #ababab;
+    /* Outlines, States & Scrim */
+    --color-outline: #79747e;
+    --color-outline-variant: #c9c4cf;
+    --color-disabled: #e0e0e0;
     --color-state-hover: rgba(0, 0, 0, 0.06);
     --color-state-pressed: rgba(0, 0, 0, 0.1);
+    --color-scrim: rgba(0, 0, 0, 0.6);
+    /* Semantic Accent Palettes */
     --color-primary: #6751a4;
     --color-info: #625b71;
     --color-success: #536525;
@@ -503,7 +307,7 @@
     --color-on-success-container: #151f00;
     --color-on-warning-container: #31111d;
     --color-on-danger-container: #410e0b;
-    --color-scrim: rgba(0, 0, 0, 0.6);
+    /* Media Overlays */
     --color-media-backdrop: #000000;
     --color-media-control-bg: rgba(0, 0, 0, 0.5);
     --color-media-control-hover-bg: rgba(0, 0, 0, 0.75);
@@ -511,71 +315,12 @@
     --color-media-control-text: #ffffff;
     --color-media-control-muted: rgba(255, 255, 255, 0.5);
     --color-media-indicator-text: #dddddd;
-    --color-data-table-background: #f6f0f9;
-    --color-data-table-surface-low: #f6f0f9;
-    --color-data-table-body-text: #555555;
-    --color-data-table-header-text: rgba(0, 0, 0, 0.6);
-    --color-data-table-sort-trigger: rgba(0, 0, 0, 0.42);
-    --color-data-table-sort-trigger-hover: rgba(103, 81, 164, 0.08);
-    --color-data-table-plain-row-hover: rgba(0, 0, 0, 0.04);
-    --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.04);
-    --color-table-background: #f6f0f9;
-    --color-table-surface-low: #f6f0f9;
-    --color-table-surface-low-row-hover: #e7e1ea;
-    --color-table-plain-row-hover: rgba(0, 0, 0, 0.04);
-    --color-table-header-text: rgba(0, 0, 0, 0.6);
-    --color-table-body-text: #555555;
-    --color-table-border: hsla(270, 11%, 79%, 1);
-    --color-pagination-text: #555555;
-    --color-pagination-hover-bg: rgba(85, 85, 85, 0.15);
-    --color-uploader-surface: #f6f0f9;
-    --color-uploader-close-background: rgba(0, 0, 0, 0.3);
-    --color-uploader-close-icon: #ffffff;
-    --color-list-status: #888888;
-    --color-time-picker-text: #1d1b20;
-    --color-time-picker-disable-color: rgba(0, 0, 0, 0.26);
-    --color-time-picker-disable-background: #bdbdbd;
-    --color-result-background: #fef5ff;
-    --color-result-title: #1d1b20;
-    --color-result-question: #607d8b;
-    --color-result-question-border: rgba(96, 125, 139, 0.3);
-    --color-result-empty: #9e9e9e;
-    --color-result-empty-border: rgba(158, 158, 158, 0.3);
-    --color-result-info-border: rgba(98, 91, 113, 0.3);
-    --color-result-success-border: rgba(83, 101, 37, 0.3);
-    --color-result-warning-border: rgba(125, 82, 96, 0.3);
-    --color-bottom-navigation-item-active-background: #e8ddf8;
-    --color-field-text: #1d1b20;
-    --color-field-blur: #79747e;
-    --color-form-extra-message: #888888;
-    --color-tooltip-default-text: #fff;
-    --color-skeleton-background: rgba(0, 0, 0, 0.12);
+    /* Gradients */
     --gradient-skeleton-shimmer: linear-gradient(
       90deg,
       hsla(0, 0%, 100%, 0),
       hsla(0, 0%, 100%, 0.3),
       hsla(0, 0%, 100%, 0)
     );
-    --color-step-content: rgba(0, 0, 0, 0.38);
-    --color-step-tag: #9e9e9e;
-    --color-floating-panel-toolbar: #79747e;
-    --color-avatar-text: #fff;
-    --color-avatar-border: #fff;
-    --color-app-bar-background: #6751a4;
-    --color-app-bar-text: #ffffff;
-    --color-app-bar-border: hsla(270, 11%, 79%, 1);
-    --color-counter-font: #ffffff;
-    --color-picker-text: #555555;
-    --gradient-picker-mask:
-      linear-gradient(180deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4)),
-      linear-gradient(0deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4));
-    --border-picker-picked: 1px solid hsla(270, 11%, 79%, 1);
-    --color-progress-default: #f5f5f5;
-    --color-progress-track: #d8d8d8;
-    --color-progress-label: #555555;
-    --color-signature-background: #f6f0f9;
-    --color-divider-text: #888888;
-    --color-shimmer-text-highlight: #fff;
-    --color-watermark-content: #808080;
   }
 }

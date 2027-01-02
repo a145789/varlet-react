@@ -55,17 +55,17 @@ export function App() {
 
 每个语义色都配套提供了 `on-*`、`*-container` 和 `on-*-container` 令牌，用于保证 MD3 对比度与层级关系。
 
-## 表面、边框与遮罩层级
+## 表面、文本、边框与遮罩层级
+
+`theme.css` 仅定义 45 个纯粹的 MD3 语义 `--color-*` 令牌（零组件级私有颜色变量），覆写核心语义角色即可在明暗主题下全局一致生效：
 
 | 分类 | Token | Tailwind 工具类 | 用途说明 |
 | --- | --- | --- | --- |
-| 表面 | `--color-surface-container-{lowest,low,,high,highest}` | `bg-surface-container-*` | 五级 MD3 容器海拔底色 |
-| 文本 | `--color-on-surface`, `--color-on-surface-ink`, `--color-on-surface-variant` | `text-on-surface*` | 正文、强标题与辅助文字 |
-| 反色 | `--color-inverse-surface`, `--color-inverse-on-surface` | `bg-inverse-surface` / `text-inverse-on-surface` | Snackbar、Tooltip 等反色浮层 |
-| 边框 | `--color-outline`, `--color-outline-variant` | `border-outline*` | 交互控件描边与分割线 |
-| 状态 | `--color-state-hover`, `--color-state-pressed` | `bg-state-hover` / `bg-state-pressed` | 悬停与按压反馈层 |
-| 遮罩 | `--color-scrim` | `bg-scrim` | 弹窗、抽屉与全局遮罩底色 |
-| 媒体 | `--color-media-*` | `bg-media-*` / `text-media-*` | 图片预览、轮播等深色媒体控制层 |
+| 表面（7） | `--color-surface`、`--color-surface-container-{lowest,low,,high,highest}`、`--color-inverse-surface` | `bg-surface*` / `bg-inverse-surface` | 页面底色、五级 MD3 容器海拔底色与反色浮层 |
+| 文本（5） | `--color-on-surface`、`--color-on-surface-ink`、`--color-on-surface-variant`、`--color-inverse-on-surface`、`--color-text-disabled` | `text-on-surface*` / `text-inverse-on-surface` / `text-text-disabled` | 正文、强标题/控件文本、辅助文字、反色文字与禁用文本 |
+| 边框与禁用（3） | `--color-outline`、`--color-outline-variant`、`--color-disabled` | `border-outline*` / `bg-disabled` | 交互控件描边、柔和分割线与禁用底色 |
+| 状态与遮罩（3） | `--color-state-hover`、`--color-state-pressed`、`--color-scrim` | `bg-state-hover` / `bg-state-pressed` / `bg-scrim` | 悬停/按压反馈层与弹窗遮罩底色 |
+| 媒体（7） | `--color-media-{backdrop,control-bg,control-hover-bg,control-subtle-bg,control-text,control-muted,indicator-text}` | `bg-media-*` / `text-media-*` | 图片预览、轮播等深色媒体控制层 |
 
 ## 圆角尺度（Shape Scale）
 

@@ -2,21 +2,21 @@ import { tv } from '../../utils/tv'
 
 const simpleInputClasses = [
   'h-7 w-8 rounded-none border-0 border-b border-outline bg-transparent px-0 text-center text-sm',
-  'text-pagination-text outline-none focus:border-b-2 focus:border-primary',
+  'text-on-surface-variant outline-none focus:border-b-2 focus:border-primary',
   'disabled:cursor-not-allowed disabled:border-outline-variant disabled:text-text-disabled',
 ]
 
 const paginationTv = tv({
   slots: {
-    root: 'inline-flex w-fit flex-wrap items-center text-sm leading-[inherit] text-pagination-text',
-    total: 'mx-2.5 whitespace-nowrap text-sm leading-6 text-pagination-text',
+    root: 'inline-flex w-fit flex-wrap items-center text-sm leading-[inherit] text-on-surface-variant',
+    total: 'mx-2.5 whitespace-nowrap text-sm leading-6 text-on-surface-variant',
     list: 'm-0 flex list-none items-center p-0 [&>li:first-child>button]:ml-0 [&>li:last-child>button]:mr-0',
     item: [
       'relative isolate inline-flex h-8 min-w-8 cursor-pointer items-center justify-center overflow-hidden',
       'mx-1.5 rounded-shape-xs border-0 bg-surface-container',
-      'text-sm font-normal text-pagination-text',
+      'text-sm font-normal text-on-surface-variant',
       'transition-[color,background-color,box-shadow] duration-250 ease-standard select-none',
-      'before:pointer-events-none before:absolute before:inset-0 before:z-[-1] before:bg-pagination-hover-bg before:opacity-0 before:transition-opacity before:duration-250 hover:before:opacity-100',
+      'before:pointer-events-none before:absolute before:inset-0 before:z-[-1] before:bg-state-hover before:opacity-0 before:transition-opacity before:duration-250 hover:before:opacity-100',
     ],
     simpleItem: 'rounded-[50%] bg-transparent shadow-none',
     active: 'bg-primary text-on-primary hover:before:opacity-0',
@@ -25,19 +25,19 @@ const paginationTv = tv({
     disabledActive:
       'cursor-not-allowed bg-disabled text-text-disabled shadow-none hover:before:opacity-0',
     ellipsis:
-      'inline-flex h-8 min-w-8 select-none items-center justify-center text-sm text-pagination-text',
+      'inline-flex h-8 min-w-8 select-none items-center justify-center text-sm text-on-surface-variant',
     simple: 'inline-flex items-center gap-2',
     simpleInput: simpleInputClasses,
-    simpleDivider: 'whitespace-nowrap text-sm text-pagination-text',
-    sizeChangerWrapper: 'relative inline-flex items-center px-1 py-0 text-pagination-text',
+    simpleDivider: 'whitespace-nowrap text-sm text-on-surface-variant',
+    sizeChangerWrapper: 'relative inline-flex items-center px-1 py-0 text-on-surface-variant',
     sizeChanger: [
       'h-8 cursor-pointer appearance-none [-webkit-appearance:none] [-moz-appearance:none] border-0 bg-none bg-transparent pr-4 pl-0 text-sm leading-6',
-      'text-pagination-text outline-none [&::picker-icon]:hidden',
+      'text-on-surface-variant outline-none [&::picker-icon]:hidden',
       'disabled:cursor-not-allowed disabled:text-text-disabled',
     ],
     sizeChangerIcon: 'pointer-events-none absolute top-1/2 right-0 -translate-y-1/2',
     jumper:
-      'mx-2.5 inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-pagination-text',
+      'mx-2.5 inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-on-surface-variant',
     jumperInput: simpleInputClasses,
   },
   variants: {

@@ -29,7 +29,7 @@ const treeMenuTv = tv({
   variants: {
     border: {
       true: {
-        root: 'border-r border-outline',
+        root: 'border-r border-outline-variant',
       },
       false: {},
     },

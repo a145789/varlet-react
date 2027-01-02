@@ -12,7 +12,7 @@ describe('Progress', () => {
     expect(root).toHaveAttribute('aria-valuenow', '42')
     expect(root).toHaveAttribute('aria-valuemin', '0')
     expect(root).toHaveAttribute('aria-valuemax', '100')
-    expect(screen.getByText('42%')).toHaveClass('text-progress-label')
+    expect(screen.getByText('42%')).toHaveClass('text-on-surface-variant')
 
     rerender(<Progress value={150} label />)
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100')

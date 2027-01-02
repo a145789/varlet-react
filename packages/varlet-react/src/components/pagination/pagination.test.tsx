@@ -25,7 +25,7 @@ describe('Pagination', () => {
     expect(onCurrentChange).toHaveBeenCalledWith(3)
     expect(onChange).toHaveBeenCalledWith(3, 10)
     expect(screen.getByRole('button', { name: 'Page 3' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('button', { name: 'Page 2' })).toHaveClass('text-pagination-text')
+    expect(screen.getByRole('button', { name: 'Page 2' })).toHaveClass('text-on-surface-variant')
   })
 
   it('supports size changer, quick jumper, and localized text', () => {
@@ -179,14 +179,14 @@ describe('Pagination', () => {
       jumperInput.compareDocumentPosition(totalEl) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
     expect(jumperInput).toHaveClass('rounded-none', 'border-0', 'border-b', 'border-outline', 'w-8')
-    expect(jumperInput).toHaveClass('text-pagination-text')
+    expect(jumperInput).toHaveClass('text-on-surface-variant')
     expect(sizeSelect).toHaveClass(
       'appearance-none',
       'border-0',
       'bg-transparent',
-      'text-pagination-text',
+      'text-on-surface-variant',
     )
-    expect(totalEl).toHaveClass('text-pagination-text')
+    expect(totalEl).toHaveClass('text-on-surface-variant')
 
     rerender(
       <VarletProvider locale={zhCN}>
@@ -196,14 +196,14 @@ describe('Pagination', () => {
 
     const simpleInput = screen.getByRole('textbox', { name: 'Current page' })
     expect(simpleInput).toHaveClass('rounded-none', 'border-0', 'border-b', 'border-outline', 'w-8')
-    expect(simpleInput).toHaveClass('text-pagination-text')
+    expect(simpleInput).toHaveClass('text-on-surface-variant')
   })
 
   it('defaults to simple mode with size changer enabled and keeps w-full overrides', () => {
     const { container, rerender } = render(<Pagination total={20} />)
     const nav = screen.getByRole('navigation', { name: 'Pagination' })
 
-    expect(nav).toHaveClass('w-fit', 'text-pagination-text')
+    expect(nav).toHaveClass('w-fit', 'text-on-surface-variant')
     expect(screen.getByRole('textbox', { name: 'Current page' })).toBeInTheDocument()
     expect(screen.getByText('/ 2')).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Items per page' })).toBeInTheDocument()

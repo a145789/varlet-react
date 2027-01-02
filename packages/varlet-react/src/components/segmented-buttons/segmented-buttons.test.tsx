@@ -23,7 +23,7 @@ describe('SegmentedButtons', () => {
     expect(group).toHaveClass('w-fit', 'max-w-full')
     expect(dayBtn).toHaveClass(
       'border',
-      'border-segmented-buttons-border',
+      'border-outline',
       'text-on-surface-variant',
       'h-9',
       'px-4',

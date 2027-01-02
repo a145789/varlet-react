@@ -21,8 +21,8 @@ describe('Steps', () => {
     expect(screen.getByText('In progress')).toBeInTheDocument()
     expect(screen.getByText('Step 1')).toHaveClass('text-on-surface')
     expect(screen.getByText('Step 2')).toHaveClass('text-on-surface')
-    expect(screen.getByText('Step 3')).toHaveClass('text-step-content')
-    expect(screen.getByText('In progress')).toHaveClass('text-step-content')
+    expect(screen.getByText('Step 3')).toHaveClass('text-on-surface-variant/75')
+    expect(screen.getByText('In progress')).toHaveClass('text-on-surface-variant/75')
     expect(items[0].querySelector('[aria-hidden="true"]')).toHaveClass('bg-on-surface')
   })
 

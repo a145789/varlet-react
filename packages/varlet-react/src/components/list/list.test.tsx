@@ -41,7 +41,7 @@ describe('List', () => {
 
     expect(screen.getByText('Loading')).toBeInTheDocument()
     expect(screen.getByRole('feed')).toHaveAttribute('aria-busy', 'true')
-    expect(screen.getByRole('status')).toHaveClass('h-12.5', 'text-list-status', 'text-sm')
+    expect(screen.getByRole('status')).toHaveClass('h-12.5', 'text-on-surface-variant', 'text-sm')
 
     rerender(
       <VarletProvider locale={enUS}>
@@ -51,7 +51,7 @@ describe('List', () => {
       </VarletProvider>,
     )
     expect(screen.getByText('No more')).toBeInTheDocument()
-    expect(screen.getByText('No more')).toHaveClass('h-12.5', 'text-list-status', 'text-sm')
+    expect(screen.getByText('No more')).toHaveClass('h-12.5', 'text-on-surface-variant', 'text-sm')
 
     const onErrorRetry = vi.fn()
     rerender(
@@ -62,7 +62,7 @@ describe('List', () => {
       </VarletProvider>,
     )
     const retryButton = screen.getByRole('button', { name: 'Load fail' })
-    expect(retryButton).toHaveClass('h-12.5', 'text-list-status', 'text-sm')
+    expect(retryButton).toHaveClass('h-12.5', 'text-on-surface-variant', 'text-sm')
     fireEvent.click(retryButton)
     expect(onErrorRetry).toHaveBeenCalledTimes(1)
   })

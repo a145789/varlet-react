@@ -23,7 +23,7 @@ describe('Snackbar', () => {
     expect(node).toHaveAttribute('data-position', 'bottom')
     expect(node).toHaveClass(
       'bg-inverse-surface',
-      'text-snackbar-text',
+      'text-inverse-on-surface',
       'w-64',
       'mx-6',
       'my-1.5',

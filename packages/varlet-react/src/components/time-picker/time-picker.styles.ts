@@ -6,7 +6,7 @@ const timePickerTv = tv({
       'relative flex w-full min-w-[290px] flex-col overflow-hidden rounded-shape-picker text-sm leading-[inherit] select-none',
     ],
     title: [
-      'flex min-h-[105px] flex-col bg-surface-container-high px-5 pt-5 pb-4 text-time-picker-text',
+      'flex min-h-[105px] flex-col bg-surface-container-high px-5 pt-5 pb-4 text-on-surface-ink',
       'transition-[background-color] duration-250',
     ],
     hint: 'mb-5 min-h-[21px] text-sm leading-[inherit] text-on-surface-variant',
@@ -20,12 +20,12 @@ const timePickerTv = tv({
     separator: 'flex items-center',
     ampmColumn: [
       'ml-2.5 flex flex-col overflow-hidden rounded-shape-sm',
-      '[border:thin_solid_var(--color-segmented-buttons-border)]',
+      '[border:thin_solid_var(--color-outline)]',
     ],
     ampmButton: [
       'cursor-pointer rounded-none bg-surface-container-highest p-2 whitespace-nowrap opacity-100',
       'transition-[background-color,color,opacity] duration-300 ease-standard',
-      'first:[border-bottom:thin_solid_var(--color-segmented-buttons-border)]',
+      'first:[border-bottom:thin_solid_var(--color-outline)]',
       'data-[active]:bg-warning-container',
     ],
     body: 'flex h-72 items-center justify-center bg-surface-container-high transition-[background-color] duration-250',
@@ -39,9 +39,9 @@ const timePickerTv = tv({
     ],
     dialButton: [
       'absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full',
-      'text-time-picker-text',
+      'text-on-surface-ink',
       'data-[active]:bg-primary data-[active]:text-on-primary',
-      'data-[disabled]:pointer-events-none data-[disabled]:bg-time-picker-disable-background data-[disabled]:text-time-picker-disable-color',
+      'data-[disabled]:pointer-events-none data-[disabled]:bg-disabled data-[disabled]:text-text-disabled',
     ],
     actions: 'flex items-center justify-end bg-surface-container-high p-5',
   },

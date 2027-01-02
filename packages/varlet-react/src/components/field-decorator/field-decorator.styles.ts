@@ -5,7 +5,7 @@ export type FieldSize = 'small' | 'normal'
 
 const fieldDecoratorTv = tv({
   slots: {
-    root: ['group/field flex w-full flex-col gap-1.5', 'text-field-text'],
+    root: ['group/field flex w-full flex-col gap-1.5', 'text-on-surface-ink'],
     wrapper: [
       'relative flex w-full gap-2 transition-[background-color,color] duration-200 ease-standard',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
@@ -13,13 +13,13 @@ const fieldDecoratorTv = tv({
     middle: 'relative flex min-w-0 flex-1',
     affix: [
       'inline-flex shrink-0 items-center justify-center transition-colors duration-200 ease-standard',
-      'text-field-text text-xl leading-[inherit]',
+      'text-on-surface-ink text-xl leading-[inherit]',
     ],
     label: [
       'pointer-events-none absolute top-0 left-0 z-[var(--z-base)] inline-flex items-center gap-0.5 origin-top-left truncate select-none',
       'max-w-[calc(100%-var(--var-field-prefix-offset,0px)-16px)]',
       'text-base leading-6',
-      'text-field-blur',
+      'text-on-surface-variant',
       'transition-[transform,color,max-width] duration-250 ease-standard will-change-transform',
       'data-[focused]:text-primary',
       'data-[invalid]:text-danger data-[invalid]:data-[focused]:text-danger',
@@ -28,7 +28,7 @@ const fieldDecoratorTv = tv({
     requiredMark: 'text-danger',
     fieldset: [
       'pointer-events-none absolute inset-x-0 bottom-0 m-0 min-w-0 rounded-shape-xs transition-colors duration-200 ease-standard',
-      'border border-field-blur',
+      'border border-outline',
       'group-hover/field:border-on-surface',
       'data-[focused]:border-2 data-[focused]:border-primary',
       'data-[invalid]:border-danger data-[invalid]:group-hover/field:border-danger data-[invalid]:data-[focused]:border-danger',
@@ -41,7 +41,7 @@ const fieldDecoratorTv = tv({
     legendText: 'inline-block px-1',
     line: [
       'pointer-events-none absolute inset-x-0 bottom-0 h-px transition-colors duration-200 ease-standard',
-      'bg-field-blur',
+      'bg-outline',
       'group-hover/field:bg-on-surface',
       'data-[invalid]:bg-danger',
       'data-[disabled]:bg-text-disabled data-[disabled]:group-hover/field:bg-text-disabled',

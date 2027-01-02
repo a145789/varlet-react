@@ -49,11 +49,11 @@ vp run build:docs   # when docs, demos, or public exports change
 
 | Category | Tailwind Utilities / CSS Vars | Values / Notes |
 | --- | --- | --- |
-| **Surfaces** | `bg-surface` (`bg-body`), `bg-surface-container-{lowest,low,,high,highest}`, `bg-inverse-surface` | MD3 surface hierarchy (`default` color role uses `surface-container-high`) |
-| **Ink / Text** | `text-on-surface` (`text-text`), `text-on-surface-ink`, `text-on-surface-variant`, `text-inverse-on-surface`, `text-text-disabled` | Body, strong titles, secondary text, inverse surfaces, disabled ink |
-| **Semantic Accents** | `{bg,text,border}-{primary,info,success,warning,danger}` | Plus matching `on-*`, `*-container`, and `on-*-container` roles |
-| **Outlines & States** | `border-outline`, `border-outline-variant`, `bg-disabled`, `bg-state-hover`, `bg-state-pressed`, `bg-scrim` | Control borders, subtle dividers, disabled fills, interaction states, backdrops |
-| **Media Overlay** | `bg-media-{backdrop,control-bg,control-hover-bg,control-subtle-bg}`, `text-media-{control-text,control-muted,indicator-text}` | Dark media viewers & carousel controls |
+| **Surfaces** | `bg-surface`, `bg-surface-container-{lowest,low,,high,highest}`, `bg-inverse-surface` | 7 MD3 surface roles (`default` color role uses `surface-container-high`) |
+| **Ink / Text** | `text-on-surface`, `text-on-surface-ink`, `text-on-surface-variant`, `text-inverse-on-surface`, `text-text-disabled` | 5 ink roles: body, strong titles/controls, secondary text, inverse surfaces, disabled ink |
+| **Semantic Accents** | `{bg,text,border}-{primary,info,success,warning,danger}` | 20 roles: 5 palettes × `{base, on-*, *-container, on-*-container}` |
+| **Outlines & States** | `border-outline`, `border-outline-variant`, `bg-disabled`, `bg-state-hover`, `bg-state-pressed`, `bg-scrim` | 6 roles: control borders, subtle dividers, disabled fills, interaction states, backdrops |
+| **Media Overlay** | `bg-media-{backdrop,control-bg,control-hover-bg,control-subtle-bg}`, `text-media-{control-text,control-muted,indicator-text}` | 7 roles for dark media viewers & carousel controls |
 | **Shape** | `rounded-shape-{none,xs,sm,md,lg,picker,2xl,xl,full}` | `0`, `4`, `8`, `12`, `16`, `20`, `24`, `28`, `9999` px |
 | **Elevation** | `shadow-elevation-0` .. `shadow-elevation-24` | Or `formatElevation(level)` helper |
 | **Motion** | `ease-standard`, `ease-material-standard`, `ease-ripple`, `ease-snappy`; `duration-{150,200,250,300}` | Canonical Tailwind durations; curves from `@theme` |

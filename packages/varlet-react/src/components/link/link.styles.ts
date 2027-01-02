@@ -13,7 +13,7 @@ const linkTv = tv({
   ],
   variants: {
     color: {
-      default: 'text-text',
+      default: 'text-on-surface',
       primary: 'text-primary',
       info: 'text-info',
       success: 'text-success',

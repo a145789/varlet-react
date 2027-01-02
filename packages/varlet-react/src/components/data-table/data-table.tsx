@@ -663,7 +663,7 @@ function SortIcon({
           className={cn(
             'h-2.5 w-2.5 -mb-0.5',
             order === 'asc' && 'text-primary',
-            order !== 'asc' && 'text-data-table-sort-trigger',
+            order !== 'asc' && 'text-on-surface-variant/75',
           )}
           viewBox="0 0 12 8"
           fill="currentColor"
@@ -674,7 +674,7 @@ function SortIcon({
           className={cn(
             'h-2.5 w-2.5 -mt-0.5',
             order === 'desc' && 'text-primary',
-            order !== 'desc' && 'text-data-table-sort-trigger',
+            order !== 'desc' && 'text-on-surface-variant/75',
           )}
           viewBox="0 0 12 8"
           fill="currentColor"
@@ -1209,13 +1209,13 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
   const stickyHeaderBg = plain
     ? 'bg-transparent'
     : surface === 'low'
-      ? 'bg-data-table-surface-low'
-      : 'bg-data-table-background'
+      ? 'bg-surface-container-low'
+      : 'bg-surface-container'
   const stickyBodyBg = plain
     ? 'bg-transparent'
     : surface === 'low'
-      ? 'bg-data-table-surface-low'
-      : 'bg-data-table-background'
+      ? 'bg-surface-container-low'
+      : 'bg-surface-container'
   const customPaginationNode =
     !isBuiltInPagination && pagination !== undefined && pagination !== null && pagination !== false
       ? pagination

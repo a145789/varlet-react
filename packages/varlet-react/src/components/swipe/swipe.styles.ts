@@ -7,7 +7,7 @@ const swipeTv = tv({
     item: 'h-full w-full shrink-0 overflow-hidden',
     indicators: 'pointer-events-none absolute flex',
     indicator: [
-      'pointer-events-auto size-2 cursor-pointer rounded-full border-0 bg-swipe-indicator p-0 opacity-30',
+      'pointer-events-auto size-2 cursor-pointer rounded-full border-0 bg-media-control-text p-0 opacity-30',
       'transition-[width,height,background-color,opacity] duration-200',
     ],
     navigationButton: [

@@ -15,7 +15,7 @@ describe('Avatar', () => {
       'size-12',
       'rounded-full',
       'bg-primary',
-      'text-avatar-text',
+      'text-on-primary',
       'transition-[background-color]',
       'duration-250',
     )
@@ -32,7 +32,7 @@ describe('Avatar', () => {
     expect(root).toHaveClass(
       'size-16',
       'rounded-shape-xs',
-      '[border:2px_solid_var(--color-avatar-border)]',
+      '[border:2px_solid_var(--color-surface)]',
     )
     expect(root).toHaveStyle({ borderColor: '#ff0000', backgroundColor: '#123456' })
 

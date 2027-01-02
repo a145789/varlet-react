@@ -37,7 +37,7 @@ const bottomNavigationTv = tv({
     },
     border: {
       true: {
-        root: 'border-t border-outline',
+        root: 'border-t border-outline-variant',
       },
       false: {},
     },
@@ -66,7 +66,7 @@ const bottomNavigationTv = tv({
     },
     active: {
       true: {
-        item: 'text-primary bg-bottom-navigation-item-active-background',
+        item: 'text-primary bg-primary-container',
       },
       false: {
         iconContainer: 'bg-transparent',

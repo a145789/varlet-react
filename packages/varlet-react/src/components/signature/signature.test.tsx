@@ -45,8 +45,8 @@ describe('Signature', () => {
 
     const canvas = screen.getByRole('img', { name: 'Signature pad' })
     expect(canvas.parentElement).toHaveClass(
-      'bg-signature-background',
-      'text-option-text',
+      'bg-surface-container-low',
+      'text-on-surface-ink',
       'rounded-shape-md',
       'h-50',
     )

@@ -10,13 +10,13 @@ const stepsTv = tv({
     indicatorRow: 'relative flex items-center',
     tag: [
       'relative z-10 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full',
-      'bg-step-tag text-on-primary text-sm leading-[inherit]',
+      'bg-on-surface-variant text-on-primary text-sm leading-[inherit]',
       'transition-[background-color,border-color,color,scale,transform] duration-300 ease-standard',
     ],
     line: 'bg-on-surface transition-[background-color] duration-300 ease-standard',
     content: 'flex flex-col',
     title: 'text-sm leading-[inherit] transition-[color] duration-300 ease-standard',
-    description: 'mt-0.5 text-sm leading-[inherit] text-step-content',
+    description: 'mt-0.5 text-sm leading-[inherit] text-on-surface-variant/75',
   },
   variants: {
     direction: {
@@ -37,7 +37,7 @@ const stepsTv = tv({
     },
     status: {
       wait: {
-        title: 'text-step-content',
+        title: 'text-on-surface-variant/75',
       },
       process: {
         tag: 'bg-primary',

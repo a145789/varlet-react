@@ -48,19 +48,19 @@ describe('Table', () => {
 
     expect(rootRef.current).toHaveAttribute('data-table-border', '')
     expect(rootRef.current).toHaveClass(
-      '[border:thin_solid_var(--color-table-border)]',
+      '[border:thin_solid_var(--color-outline-variant)]',
       'rounded-xs',
       'shadow-elevation-1',
     )
     const scroller = rootRef.current!.firstElementChild as HTMLDivElement
     expect(scroller).toHaveStyle({ maxHeight: '240px' })
     expect(scroller).toHaveClass(
-      '[&_thead_tr]:bg-table-surface-low',
-      '[&_tbody_tr]:bg-table-surface-low',
-      '[&_tfoot]:bg-table-surface-low',
-      '[&_th]:text-table-header-text',
-      '[&_td]:text-table-body-text',
-      '[&_tbody_tr:hover]:bg-table-surface-low-row-hover',
+      '[&_thead_tr]:bg-surface-container-low',
+      '[&_tbody_tr]:bg-surface-container-low',
+      '[&_tfoot]:bg-surface-container-low',
+      '[&_th]:text-on-surface-variant',
+      '[&_td]:text-on-surface-ink',
+      '[&_tbody_tr:hover]:bg-surface-container-highest',
       '[&_th]:px-4',
       '[&_th]:py-2',
       '[&_td]:px-4',
@@ -85,7 +85,7 @@ describe('Table', () => {
     expect(rootRef.current).not.toHaveClass('rounded-xs')
     expect(rootRef.current!.firstElementChild).toHaveClass(
       '[&_tbody_tr]:bg-transparent',
-      '[&_tbody_tr:hover]:bg-table-plain-row-hover',
+      '[&_tbody_tr:hover]:bg-state-hover',
     )
     rerender(
       <Table ref={rootRef} plain border>
@@ -99,7 +99,7 @@ describe('Table', () => {
       </Table>,
     )
     expect(rootRef.current).toHaveClass(
-      '[border:thin_solid_var(--color-table-border)]',
+      '[border:thin_solid_var(--color-outline-variant)]',
       'rounded-xs',
     )
   })

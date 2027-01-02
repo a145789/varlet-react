@@ -28,7 +28,7 @@ const appBarTv = tv({
         root: 'bg-surface-container text-on-surface',
       },
       primary: {
-        root: 'bg-app-bar-background text-app-bar-text',
+        root: 'bg-primary text-on-primary',
       },
       surface: {
         root: 'bg-surface-container text-inverse-surface',
@@ -75,7 +75,7 @@ const appBarTv = tv({
     },
     border: {
       true: {
-        root: '[border-bottom:thin_solid_var(--color-app-bar-border)]',
+        root: '[border-bottom:thin_solid_var(--color-outline-variant)]',
       },
       false: {},
     },

@@ -18,7 +18,7 @@ const cellTv = tv({
         root: [
           'after:pointer-events-none after:absolute after:bottom-0',
           'after:left-[var(--var-cell-border-offset,12px)] after:right-[var(--var-cell-border-offset,12px)]',
-          'after:origin-bottom after:scale-y-50 after:border-b after:border-outline after:transition-[border-color] after:duration-250 after:content-[""]',
+          'after:origin-bottom after:scale-y-50 after:border-b after:border-outline-variant after:transition-[border-color] after:duration-250 after:content-[""]',
         ],
       },
       false: {},

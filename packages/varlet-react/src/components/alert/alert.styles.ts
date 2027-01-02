@@ -112,7 +112,11 @@ const alertTv = tv({
     },
 
     // outlined
-    { variant: 'outlined', color: 'default', class: { root: 'border-outline text-on-surface' } },
+    {
+      variant: 'outlined',
+      color: 'default',
+      class: { root: 'border-outline-variant text-on-surface' },
+    },
     { variant: 'outlined', color: 'primary', class: { root: 'border-primary text-primary' } },
     {
       variant: 'outlined',

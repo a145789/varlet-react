@@ -27,8 +27,8 @@ describe('ActionSheet', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled()
     const cancelButton = screen.getByRole('button', { name: enUS.dialogCancelButtonText })
     expect(cancelButton).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Edit' })).toHaveClass('text-option-text')
-    expect(cancelButton).toHaveClass('text-option-text')
+    expect(screen.getByRole('button', { name: 'Edit' })).toHaveClass('text-on-surface-ink')
+    expect(cancelButton).toHaveClass('text-on-surface-ink')
   })
 
   it('uses zh-CN locale defaults and hides title when title={null}', () => {

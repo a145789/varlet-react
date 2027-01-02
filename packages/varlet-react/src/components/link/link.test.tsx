@@ -103,7 +103,7 @@ describe('Link', () => {
       </Link>,
     )
 
-    expect(screen.getByRole('link', { name: 'Default' })).toHaveClass('text-text')
+    expect(screen.getByRole('link', { name: 'Default' })).toHaveClass('text-on-surface')
   })
 
   it('sets safe target and rel attributes when external is true', () => {

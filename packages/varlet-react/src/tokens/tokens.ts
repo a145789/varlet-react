@@ -2,45 +2,13 @@
 // Do not edit manually. Run `node scripts/generate-tokens.mjs`.
 
 export type VarletGlobalTokenName =
-  | '--border-picker-picked'
-  | '--color-app-bar-background'
-  | '--color-app-bar-border'
-  | '--color-app-bar-text'
-  | '--color-avatar-border'
-  | '--color-avatar-text'
-  | '--color-badge-default'
-  | '--color-badge-default-text'
-  | '--color-body'
-  | '--color-bottom-navigation-item-active-background'
-  | '--color-card-background'
-  | '--color-card-floating-buttons'
-  | '--color-card-title'
-  | '--color-chip-default-text'
-  | '--color-collapse-background'
-  | '--color-collapse-disable'
-  | '--color-collapse-text'
-  | '--color-counter-font'
   | '--color-danger'
   | '--color-danger-container'
-  | '--color-data-table-background'
-  | '--color-data-table-body-text'
-  | '--color-data-table-fixed-shadow'
-  | '--color-data-table-header-text'
-  | '--color-data-table-plain-row-hover'
-  | '--color-data-table-sort-trigger'
-  | '--color-data-table-sort-trigger-hover'
-  | '--color-data-table-surface-low'
   | '--color-disabled'
-  | '--color-divider-text'
-  | '--color-field-blur'
-  | '--color-field-text'
-  | '--color-floating-panel-toolbar'
-  | '--color-form-extra-message'
   | '--color-info'
   | '--color-info-container'
   | '--color-inverse-on-surface'
   | '--color-inverse-surface'
-  | '--color-list-status'
   | '--color-media-backdrop'
   | '--color-media-control-bg'
   | '--color-media-control-hover-bg'
@@ -58,43 +26,16 @@ export type VarletGlobalTokenName =
   | '--color-on-success-container'
   | '--color-on-surface'
   | '--color-on-surface-ink'
-  | '--color-on-surface-neutral'
   | '--color-on-surface-variant'
   | '--color-on-warning'
   | '--color-on-warning-container'
-  | '--color-option-text'
   | '--color-outline'
   | '--color-outline-variant'
-  | '--color-pagination-hover-bg'
-  | '--color-pagination-text'
-  | '--color-paper-background'
-  | '--color-paper-surface-low-background'
-  | '--color-picker-text'
   | '--color-primary'
   | '--color-primary-container'
-  | '--color-progress-default'
-  | '--color-progress-label'
-  | '--color-progress-track'
-  | '--color-result-background'
-  | '--color-result-empty'
-  | '--color-result-empty-border'
-  | '--color-result-info-border'
-  | '--color-result-question'
-  | '--color-result-question-border'
-  | '--color-result-success-border'
-  | '--color-result-title'
-  | '--color-result-warning-border'
   | '--color-scrim'
-  | '--color-segmented-buttons-border'
-  | '--color-select-chip-background'
-  | '--color-shimmer-text-highlight'
-  | '--color-signature-background'
-  | '--color-skeleton-background'
-  | '--color-snackbar-text'
   | '--color-state-hover'
   | '--color-state-pressed'
-  | '--color-step-content'
-  | '--color-step-tag'
   | '--color-success'
   | '--color-success-container'
   | '--color-surface'
@@ -103,33 +44,9 @@ export type VarletGlobalTokenName =
   | '--color-surface-container-highest'
   | '--color-surface-container-low'
   | '--color-surface-container-lowest'
-  | '--color-surface-neutral'
-  | '--color-surface-neutral-high'
-  | '--color-surface-neutral-highest'
-  | '--color-swipe-indicator'
-  | '--color-switch-handle-background'
-  | '--color-switch-track-background'
-  | '--color-switch-variant-handle-background'
-  | '--color-switch-variant-track-border-color'
-  | '--color-table-background'
-  | '--color-table-body-text'
-  | '--color-table-border'
-  | '--color-table-header-text'
-  | '--color-table-plain-row-hover'
-  | '--color-table-surface-low'
-  | '--color-table-surface-low-row-hover'
-  | '--color-text'
   | '--color-text-disabled'
-  | '--color-time-picker-disable-background'
-  | '--color-time-picker-disable-color'
-  | '--color-time-picker-text'
-  | '--color-tooltip-default-text'
-  | '--color-uploader-close-background'
-  | '--color-uploader-close-icon'
-  | '--color-uploader-surface'
   | '--color-warning'
   | '--color-warning-container'
-  | '--color-watermark-content'
   | '--ease-material-standard'
   | '--ease-ripple'
   | '--ease-snappy'
@@ -193,45 +110,13 @@ export type VarletTokenName = VarletGlobalTokenName | VarletComponentTokenName
  * Complete Material Design 3 Light token map generated from `src/styles/theme.css`.
  */
 export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
-  '--border-picker-picked': '1px solid hsla(270, 11%, 79%, 1)',
-  '--color-app-bar-background': '#6751a4',
-  '--color-app-bar-border': 'hsla(270, 11%, 79%, 1)',
-  '--color-app-bar-text': '#ffffff',
-  '--color-avatar-border': '#fff',
-  '--color-avatar-text': '#fff',
-  '--color-badge-default': '#e0e0e0',
-  '--color-badge-default-text': '#1d1b20',
-  '--color-body': '#fef5ff',
-  '--color-bottom-navigation-item-active-background': '#e8ddf8',
-  '--color-card-background': '#f6f0f9',
-  '--color-card-floating-buttons': '#ffffff',
-  '--color-card-title': '#1d1b20',
-  '--color-chip-default-text': '#1d192b',
-  '--color-collapse-background': '#f6f0f9',
-  '--color-collapse-disable': '#bdbdbd',
-  '--color-collapse-text': '#1d1b20',
-  '--color-counter-font': '#ffffff',
   '--color-danger': '#b3261e',
   '--color-danger-container': '#f9dedc',
-  '--color-data-table-background': '#f6f0f9',
-  '--color-data-table-body-text': '#555555',
-  '--color-data-table-fixed-shadow': 'rgba(0, 0, 0, 0.04)',
-  '--color-data-table-header-text': 'rgba(0, 0, 0, 0.6)',
-  '--color-data-table-plain-row-hover': 'rgba(0, 0, 0, 0.04)',
-  '--color-data-table-sort-trigger': 'rgba(0, 0, 0, 0.42)',
-  '--color-data-table-sort-trigger-hover': 'rgba(103, 81, 164, 0.08)',
-  '--color-data-table-surface-low': '#f6f0f9',
   '--color-disabled': '#e0e0e0',
-  '--color-divider-text': '#888888',
-  '--color-field-blur': '#79747e',
-  '--color-field-text': '#1d1b20',
-  '--color-floating-panel-toolbar': '#79747e',
-  '--color-form-extra-message': '#888888',
   '--color-info': '#625b71',
   '--color-info-container': '#e8ddf8',
   '--color-inverse-on-surface': '#f4eef6',
   '--color-inverse-surface': '#333036',
-  '--color-list-status': '#888888',
   '--color-media-backdrop': '#000000',
   '--color-media-control-bg': 'rgba(0, 0, 0, 0.5)',
   '--color-media-control-hover-bg': 'rgba(0, 0, 0, 0.75)',
@@ -249,43 +134,16 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-on-success-container': '#151f00',
   '--color-on-surface': '#000000',
   '--color-on-surface-ink': '#1c1a1e',
-  '--color-on-surface-neutral': '#1c192a',
   '--color-on-surface-variant': '#49454f',
   '--color-on-warning': '#ffffff',
   '--color-on-warning-container': '#31111d',
-  '--color-option-text': '#1d1b20',
-  '--color-outline': '#c9c4cf',
+  '--color-outline': '#79747e',
   '--color-outline-variant': '#c9c4cf',
-  '--color-pagination-hover-bg': 'rgba(85, 85, 85, 0.15)',
-  '--color-pagination-text': '#555555',
-  '--color-paper-background': '#f6f0f9',
-  '--color-paper-surface-low-background': '#f6f0f9',
-  '--color-picker-text': '#555555',
   '--color-primary': '#6751a4',
   '--color-primary-container': '#e9dbff',
-  '--color-progress-default': '#f5f5f5',
-  '--color-progress-label': '#555555',
-  '--color-progress-track': '#d8d8d8',
-  '--color-result-background': '#fef5ff',
-  '--color-result-empty': '#9e9e9e',
-  '--color-result-empty-border': 'rgba(158, 158, 158, 0.3)',
-  '--color-result-info-border': 'rgba(98, 91, 113, 0.3)',
-  '--color-result-question': '#607d8b',
-  '--color-result-question-border': 'rgba(96, 125, 139, 0.3)',
-  '--color-result-success-border': 'rgba(83, 101, 37, 0.3)',
-  '--color-result-title': '#1d1b20',
-  '--color-result-warning-border': 'rgba(125, 82, 96, 0.3)',
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
-  '--color-segmented-buttons-border': '#79747e',
-  '--color-select-chip-background': '#dad4db',
-  '--color-shimmer-text-highlight': '#fff',
-  '--color-signature-background': '#f6f0f9',
-  '--color-skeleton-background': 'rgba(0, 0, 0, 0.12)',
-  '--color-snackbar-text': '#f5eff7',
   '--color-state-hover': 'rgba(0, 0, 0, 0.06)',
   '--color-state-pressed': 'rgba(0, 0, 0, 0.1)',
-  '--color-step-content': 'rgba(0, 0, 0, 0.38)',
-  '--color-step-tag': '#9e9e9e',
   '--color-success': '#536525',
   '--color-success-container': '#d6ec9c',
   '--color-surface': '#fef5ff',
@@ -294,39 +152,15 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-container-highest': '#e7e1ea',
   '--color-surface-container-low': '#f6f0f9',
   '--color-surface-container-lowest': '#ffffff',
-  '--color-surface-neutral': '#f6f0f9',
-  '--color-surface-neutral-high': '#ece6f0',
-  '--color-surface-neutral-highest': '#ece6f0',
-  '--color-swipe-indicator': '#ffffff',
-  '--color-switch-handle-background': '#f6f0f9',
-  '--color-switch-track-background': '#f6f0f9',
-  '--color-switch-variant-handle-background': '#79747e',
-  '--color-switch-variant-track-border-color': '#79747e',
-  '--color-table-background': '#f6f0f9',
-  '--color-table-body-text': '#555555',
-  '--color-table-border': 'hsla(270, 11%, 79%, 1)',
-  '--color-table-header-text': 'rgba(0, 0, 0, 0.6)',
-  '--color-table-plain-row-hover': 'rgba(0, 0, 0, 0.04)',
-  '--color-table-surface-low': '#f6f0f9',
-  '--color-table-surface-low-row-hover': '#e7e1ea',
-  '--color-text': '#000000',
   '--color-text-disabled': '#ababab',
-  '--color-time-picker-disable-background': '#bdbdbd',
-  '--color-time-picker-disable-color': 'rgba(0, 0, 0, 0.26)',
-  '--color-time-picker-text': '#1d1b20',
-  '--color-tooltip-default-text': '#fff',
-  '--color-uploader-close-background': 'rgba(0, 0, 0, 0.3)',
-  '--color-uploader-close-icon': '#ffffff',
-  '--color-uploader-surface': '#f6f0f9',
   '--color-warning': '#7f5361',
   '--color-warning-container': '#ffd6e2',
-  '--color-watermark-content': '#808080',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-snappy': 'cubic-bezier(0.18, 0.89, 0.32, 1.28)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
   '--gradient-picker-mask':
-    'linear-gradient(180deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4)), linear-gradient(0deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4))',
+    'linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 90%, transparent), color-mix(in srgb, var(--color-surface) 40%, transparent)), linear-gradient(0deg, color-mix(in srgb, var(--color-surface) 90%, transparent), color-mix(in srgb, var(--color-surface) 40%, transparent))',
   '--gradient-skeleton-shimmer':
     'linear-gradient(90deg, hsla(0, 0%, 100%, 0), hsla(0, 0%, 100%, 0.3), hsla(0, 0%, 100%, 0))',
   '--opacity-disabled': '0.6',
@@ -408,45 +242,13 @@ export const md3LightTokens: Readonly<Record<VarletTokenName, string>> = {
  * Complete Material Design 3 Dark token map generated from `src/styles/theme.css`.
  */
 export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
-  '--border-picker-picked': '1px solid hsla(264, 7%, 29%, 1)',
-  '--color-app-bar-background': '#211f26',
-  '--color-app-bar-border': 'hsla(264, 7%, 29%, 1)',
-  '--color-app-bar-text': '#e7e1ea',
-  '--color-avatar-border': '#fff',
-  '--color-avatar-text': '#000',
-  '--color-badge-default': '#3b383e',
-  '--color-badge-default-text': '#ffffff',
-  '--color-body': '#131217',
-  '--color-bottom-navigation-item-active-background': '#4a4458',
-  '--color-card-background': '#37353b',
-  '--color-card-floating-buttons': '#ffffff',
-  '--color-card-title': '#e7e1ea',
-  '--color-chip-default-text': '#c9c4cf',
-  '--color-collapse-background': '#37353b',
-  '--color-collapse-disable': '#bdbdbd',
-  '--color-collapse-text': '#e7e1ea',
-  '--color-counter-font': '#3b383e',
   '--color-danger': '#f2b8b5',
   '--color-danger-container': '#9f3b38',
-  '--color-data-table-background': '#37353b',
-  '--color-data-table-body-text': '#ffffff',
-  '--color-data-table-fixed-shadow': 'rgba(0, 0, 0, 0.14)',
-  '--color-data-table-header-text': 'rgba(255, 255, 255, 0.6)',
-  '--color-data-table-plain-row-hover': 'rgba(255, 255, 255, 0.08)',
-  '--color-data-table-sort-trigger': 'rgba(255, 255, 255, 0.5)',
-  '--color-data-table-sort-trigger-hover': 'rgba(209, 189, 255, 0.12)',
-  '--color-data-table-surface-low': '#1c1b1d',
   '--color-disabled': '#404040',
-  '--color-divider-text': '#aaaaaa',
-  '--color-field-blur': '#c9c4cf',
-  '--color-field-text': '#e7e1ea',
-  '--color-floating-panel-toolbar': '#938f99',
-  '--color-form-extra-message': '#888888',
   '--color-info': '#cbc1dc',
   '--color-info-container': '#564f64',
   '--color-inverse-on-surface': '#333036',
   '--color-inverse-surface': '#e7e1ea',
-  '--color-list-status': '#888888',
   '--color-media-backdrop': '#000000',
   '--color-media-control-bg': 'rgba(0, 0, 0, 0.5)',
   '--color-media-control-hover-bg': 'rgba(0, 0, 0, 0.75)',
@@ -464,43 +266,16 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-on-success-container': '#d6ec9c',
   '--color-on-surface': '#ffffff',
   '--color-on-surface-ink': '#e7e1ea',
-  '--color-on-surface-neutral': '#c9c4cf',
   '--color-on-surface-variant': '#c9c4cf',
   '--color-on-warning': '#4b2633',
   '--color-on-warning-container': '#ffd6e2',
-  '--color-option-text': '#e7e1ea',
-  '--color-outline': '#49454f',
+  '--color-outline': '#938f99',
   '--color-outline-variant': '#49454f',
-  '--color-pagination-hover-bg': 'rgba(85, 85, 85, 0.15)',
-  '--color-pagination-text': '#ffffff',
-  '--color-paper-background': '#37353b',
-  '--color-paper-surface-low-background': '#1c1b1d',
-  '--color-picker-text': '#ffffff',
   '--color-primary': '#d1bdff',
   '--color-primary-container': '#5a4393',
-  '--color-progress-default': '#f5f5f5',
-  '--color-progress-label': '#ffffff',
-  '--color-progress-track': '#d8d8d8',
-  '--color-result-background': '#37353b',
-  '--color-result-empty': '#adadad',
-  '--color-result-empty-border': 'rgba(232, 229, 229, 0.3)',
-  '--color-result-info-border': 'rgba(204, 194, 220, 0.3)',
-  '--color-result-question': '#7f8e96',
-  '--color-result-question-border': 'rgba(151, 194, 216, 0.3)',
-  '--color-result-success-border': 'rgba(186, 207, 131, 0.3)',
-  '--color-result-title': '#e7e1ea',
-  '--color-result-warning-border': 'rgba(239, 184, 200, 0.3)',
   '--color-scrim': 'rgba(0, 0, 0, 0.6)',
-  '--color-segmented-buttons-border': '#938f99',
-  '--color-select-chip-background': '#37353b',
-  '--color-shimmer-text-highlight': '#000',
-  '--color-signature-background': '#37353b',
-  '--color-skeleton-background': 'rgba(255, 255, 255, 0.12)',
-  '--color-snackbar-text': '#322f35',
   '--color-state-hover': 'rgba(255, 255, 255, 0.08)',
   '--color-state-pressed': 'rgba(255, 255, 255, 0.12)',
-  '--color-step-content': 'rgba(255, 255, 255, 0.38)',
-  '--color-step-tag': '#9e9e9e',
   '--color-success': '#b9ce82',
   '--color-success-container': '#495c19',
   '--color-surface': '#131217',
@@ -509,39 +284,15 @@ export const md3DarkTokens: Readonly<Record<VarletTokenName, string>> = {
   '--color-surface-container-highest': '#37353b',
   '--color-surface-container-low': '#1e1c21',
   '--color-surface-container-lowest': '#0e0d12',
-  '--color-surface-neutral': '#3b383e',
-  '--color-surface-neutral-high': '#3b383e',
-  '--color-surface-neutral-highest': '#37353b',
-  '--color-swipe-indicator': '#ffffff',
-  '--color-switch-handle-background': '#727272',
-  '--color-switch-track-background': '#727272',
-  '--color-switch-variant-handle-background': '#938f99',
-  '--color-switch-variant-track-border-color': '#938f99',
-  '--color-table-background': '#37353b',
-  '--color-table-body-text': '#ffffff',
-  '--color-table-border': 'hsla(264, 7%, 29%, 1)',
-  '--color-table-header-text': 'rgba(255, 255, 255, 0.6)',
-  '--color-table-plain-row-hover': 'rgba(255, 255, 255, 0.08)',
-  '--color-table-surface-low': '#1c1b1d',
-  '--color-table-surface-low-row-hover': '#1c1b1d',
-  '--color-text': '#ffffff',
   '--color-text-disabled': '#757575',
-  '--color-time-picker-disable-background': '#cccccc',
-  '--color-time-picker-disable-color': '#888888',
-  '--color-time-picker-text': '#e7e1ea',
-  '--color-tooltip-default-text': '#322f35',
-  '--color-uploader-close-background': 'rgba(0, 0, 0, 0.3)',
-  '--color-uploader-close-icon': '#ffffff',
-  '--color-uploader-surface': '#37353b',
   '--color-warning': '#efb8c8',
   '--color-warning-container': '#6f4954',
-  '--color-watermark-content': '#ffffff',
   '--ease-material-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
   '--ease-ripple': 'cubic-bezier(0.68, 0.01, 0.62, 0.6)',
   '--ease-snappy': 'cubic-bezier(0.18, 0.89, 0.32, 1.28)',
   '--ease-standard': 'cubic-bezier(0.25, 0.8, 0.5, 1)',
   '--gradient-picker-mask':
-    'linear-gradient(180deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4)), linear-gradient(0deg, rgba(20, 18, 24, 0.9), rgba(20, 18, 24, 0.4))',
+    'linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 90%, transparent), color-mix(in srgb, var(--color-surface) 40%, transparent)), linear-gradient(0deg, color-mix(in srgb, var(--color-surface) 90%, transparent), color-mix(in srgb, var(--color-surface) 40%, transparent))',
   '--gradient-skeleton-shimmer':
     'linear-gradient(90deg, hsla(0,0%,100%,0), hsla(0,0%,100%,.05), hsla(0,0%,100%,0))',
   '--opacity-disabled': '0.6',

@@ -11,7 +11,7 @@ describe('Chip', () => {
     expect(chip.tagName).toBe('SPAN')
     expect(chip).toHaveClass(
       'bg-surface-container-high',
-      'text-chip-default-text',
+      'text-on-surface-ink',
       'h-8',
       'px-2.5',
       'text-sm',

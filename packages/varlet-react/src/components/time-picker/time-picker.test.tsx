@@ -46,8 +46,8 @@ describe('TimePicker', () => {
     const disabledHour = screen.getByRole('button', { name: '7' })
     expect(disabledHour).toBeDisabled()
     expect(disabledHour).toHaveClass(
-      'data-[disabled]:bg-time-picker-disable-background',
-      'data-[disabled]:text-time-picker-disable-color',
+      'data-[disabled]:bg-disabled',
+      'data-[disabled]:text-text-disabled',
     )
     expect(screen.getByRole('button', { name: '18' })).toBeDisabled()
     expect(screen.getByRole('button', { name: '9' })).toBeDisabled()
@@ -58,13 +58,13 @@ describe('TimePicker', () => {
     render(<TimePicker hint="Select time" />)
     const hint = screen.getByText('Select time')
     expect(hint).toBeInTheDocument()
-    expect(hint.parentElement).toHaveClass('text-time-picker-text')
+    expect(hint.parentElement).toHaveClass('text-on-surface-ink')
     expect(screen.getByRole('button', { name: 'Select hour' })).toHaveClass(
       'rounded-shape-sm',
       'bg-surface-container-highest',
       'data-[active]:bg-primary-container',
     )
-    expect(screen.getByRole('button', { name: '3' })).toHaveClass('text-time-picker-text')
+    expect(screen.getByRole('button', { name: '3' })).toHaveClass('text-on-surface-ink')
   })
 
   it('forwards native HTML attributes to root element', () => {

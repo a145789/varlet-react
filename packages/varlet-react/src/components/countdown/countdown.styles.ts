@@ -2,7 +2,7 @@ import { tv } from '../../utils/tv'
 
 const countdownTv = tv({
   slots: {
-    root: 'inline-block tabular-nums text-text text-base leading-[inherit]',
+    root: 'inline-block tabular-nums text-on-surface text-base leading-[inherit]',
   },
 })
 

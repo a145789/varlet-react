@@ -33,7 +33,7 @@ describe('cn shadow-elevation merging', () => {
 describe('tv with Varlet tailwind-merge config', () => {
   it('preserves color classes alongside font-size classes and merges shadow-elevation-*', () => {
     const sample = tv({
-      base: 'text-field-blur shadow-elevation-2',
+      base: 'text-on-surface-ink shadow-elevation-2',
       variants: {
         size: {
           small: 'text-sm text-on-surface-variant',
@@ -45,7 +45,7 @@ describe('tv with Varlet tailwind-merge config', () => {
       },
     })
 
-    expect(sample({ size: 'normal' })).toBe('text-field-blur shadow-elevation-2 text-base')
+    expect(sample({ size: 'normal' })).toBe('text-on-surface-ink shadow-elevation-2 text-base')
     expect(sample({ size: 'small', raised: true })).toBe(
       'text-sm text-on-surface-variant shadow-elevation-4',
     )

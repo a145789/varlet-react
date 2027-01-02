@@ -10,20 +10,20 @@ const counterTv = tv({
       'data-[disabled]:cursor-not-allowed',
     ],
     group: [
-      'inline-flex items-center rounded-full px-1 text-counter-font',
+      'inline-flex items-center rounded-full px-1',
       'transition-[background-color,color,opacity] duration-250',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     button: [
       'relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full',
-      'bg-transparent p-0 text-counter-font [-webkit-tap-highlight-color:transparent]',
+      'bg-transparent p-0 text-current [-webkit-tap-highlight-color:transparent]',
       'transition-[background-color,opacity] duration-250',
       'hover:bg-current/12 active:bg-current/18',
       'outline-none',
       'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent',
     ],
     input: [
-      'border-0 bg-transparent p-0 text-center font-normal text-counter-font tabular-nums',
+      'border-0 bg-transparent p-0 text-center font-normal text-current tabular-nums',
       'outline-none',
       'read-only:cursor-default',
       'disabled:cursor-not-allowed',
@@ -34,19 +34,19 @@ const counterTv = tv({
   variants: {
     color: {
       primary: {
-        group: 'bg-primary',
+        group: 'bg-primary text-on-primary',
       },
       info: {
-        group: 'bg-info',
+        group: 'bg-info text-on-info',
       },
       success: {
-        group: 'bg-success',
+        group: 'bg-success text-on-success',
       },
       warning: {
-        group: 'bg-warning',
+        group: 'bg-warning text-on-warning',
       },
       danger: {
-        group: 'bg-danger',
+        group: 'bg-danger text-on-danger',
       },
     },
     size: {
@@ -71,7 +71,7 @@ const counterTv = tv({
     },
     error: {
       true: {
-        group: 'bg-danger',
+        group: 'bg-danger text-on-danger',
       },
       false: {},
     },

@@ -4,8 +4,8 @@ export type DividerOrientation = 'horizontal' | 'vertical'
 
 const dividerTv = tv({
   slots: {
-    root: 'relative shrink-0 text-sm leading-[inherit] text-divider-text transition-[border-color,color] duration-250',
-    line: 'border-outline transition-[border-color] duration-250',
+    root: 'relative shrink-0 text-sm leading-[inherit] text-on-surface-variant transition-[border-color,color] duration-250',
+    line: 'border-outline-variant transition-[border-color] duration-250',
     description: 'inline-block shrink-0 px-2 whitespace-nowrap',
   },
   variants: {
@@ -14,7 +14,7 @@ const dividerTv = tv({
         root: 'w-full my-2',
       },
       vertical: {
-        root: 'inline-block w-0 h-auto min-h-[1em] self-stretch mx-2 border-0 border-l border-outline align-middle',
+        root: 'inline-block w-0 h-auto min-h-[1em] self-stretch mx-2 border-0 border-l border-outline-variant align-middle',
       },
     },
     withDescription: {
@@ -35,7 +35,7 @@ const dividerTv = tv({
       orientation: 'horizontal',
       withDescription: false,
       class: {
-        root: 'h-0 border-0 border-t border-outline',
+        root: 'h-0 border-0 border-t border-outline-variant',
       },
     },
     {
@@ -43,7 +43,7 @@ const dividerTv = tv({
       withDescription: true,
       class: {
         root: 'flex items-center justify-center border-0 bg-transparent',
-        line: 'flex-1 h-0 border-0 border-t border-outline',
+        line: 'flex-1 h-0 border-0 border-t border-outline-variant',
       },
     },
     {

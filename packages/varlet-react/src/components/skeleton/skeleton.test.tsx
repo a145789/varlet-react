@@ -52,18 +52,18 @@ describe('Skeleton', () => {
 
     const card = root.firstChild as HTMLElement
     expect(card).toHaveStyle({ height: '200px' })
-    expect(card).toHaveClass('bg-skeleton-background', 'rounded-shape-xs', 'h-40')
+    expect(card).toHaveClass('bg-on-surface/12', 'rounded-shape-xs', 'h-40')
 
     const article = root.children[1] as HTMLElement
     const avatar = article.firstChild as HTMLElement
     expect(avatar).toHaveStyle({ width: '48px', height: '48px' })
-    expect(avatar).toHaveClass('bg-skeleton-background', 'rounded-[50%]', 'size-8.5')
+    expect(avatar).toHaveClass('bg-on-surface/12', 'rounded-[50%]', 'size-8.5')
 
     const section = article.children[1] as HTMLElement
     expect(section.children).toHaveLength(3)
     expect(section.children[0]).toHaveStyle({ width: '60%' })
-    expect(section.children[0]).toHaveClass('bg-skeleton-background', 'rounded-[10px]', 'w-1/2')
-    expect(section.children[1]).toHaveClass('bg-skeleton-background')
+    expect(section.children[0]).toHaveClass('bg-on-surface/12', 'rounded-[10px]', 'w-1/2')
+    expect(section.children[1]).toHaveClass('bg-on-surface/12')
     expect(section.children[1]).toHaveStyle({ width: '90%' })
     expect(section.children[2]).toHaveStyle({ width: '120px' })
   })
@@ -75,7 +75,7 @@ describe('Skeleton', () => {
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toHaveAttribute('data-fullscreen', '')
     expect(ref.current).toHaveClass('fixed', 'inset-0', 'var-skeleton-shimmer')
-    expect(ref.current).toHaveClass('bg-skeleton-background')
+    expect(ref.current).toHaveClass('bg-on-surface/12')
     expect(ref.current).toHaveStyle({ zIndex: '100' })
   })
 

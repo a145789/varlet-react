@@ -27,7 +27,7 @@ const segmentedButtonTv = tv({
   slots: {
     button: [
       'group relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 overflow-hidden bg-transparent outline-none',
-      'border border-segmented-buttons-border',
+      'border border-outline',
       'text-on-surface-variant',
       'transition-[background-color,color,border-color] duration-200 ease-standard',
       'var-state-layer',

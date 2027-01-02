@@ -36,7 +36,7 @@ describe('FloatingPanel', () => {
       'w-8',
       'h-1',
       'rounded-[10px]',
-      'bg-floating-panel-toolbar',
+      'bg-outline',
     )
 
     fireEvent.pointerDown(panel, { pointerId: 1, clientY: 500, button: 0 })

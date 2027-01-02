@@ -159,8 +159,8 @@ describe('Result', () => {
 
     expect(frame).toHaveClass('border-success')
     expect(frame).toHaveClass('box-content')
-    expect(circle).toHaveClass('border-result-success-border')
-    expect(fix).toHaveClass('bg-result-background')
+    expect(circle).toHaveClass('border-success/30')
+    expect(fix).toHaveClass('bg-surface')
 
     expect(tip).toHaveClass('var-result-success-tip')
     expect(tip).toHaveClass('bg-success')
@@ -319,7 +319,7 @@ describe('Result', () => {
 
     const warningMarkup = renderToStaticMarkup(<Result type="warning" imageSize={112} />)
     expect(warningMarkup).toContain('border-width:calc(112px * 0.05)')
-    expect(warningMarkup).toContain('border-result-warning-border')
+    expect(warningMarkup).toContain('border-warning/30')
     expect(warningMarkup).not.toContain('data-result-part="circle"')
     expect(warningMarkup).not.toContain('data-result-part="cover-right"')
   })
@@ -357,16 +357,16 @@ describe('Result', () => {
       }
     })
     expect(RESULT_COLOR_MAP.info).toEqual({
-      frame: 'border-result-info-border',
+      frame: 'border-info/30',
       fg: 'fill-info',
     })
     expect(RESULT_COLOR_MAP.success).toEqual({
       frame: 'border-success',
-      tint: 'border-result-success-border',
+      tint: 'border-success/30',
       fg: 'bg-success',
     })
     expect(RESULT_COLOR_MAP.warning).toEqual({
-      frame: 'border-result-warning-border',
+      frame: 'border-warning/30',
       fg: 'fill-warning',
     })
     expect(RESULT_COLOR_MAP.error).toEqual({
@@ -374,12 +374,12 @@ describe('Result', () => {
       fg: 'fill-danger',
     })
     expect(RESULT_COLOR_MAP.question).toEqual({
-      frame: 'border-result-question-border',
-      fg: 'fill-result-question',
+      frame: 'border-info/30',
+      fg: 'fill-info',
     })
     expect(RESULT_COLOR_MAP.empty).toEqual({
-      frame: 'border-result-empty-border',
-      fg: 'fill-result-empty',
+      frame: 'border-on-surface-variant/30',
+      fg: 'fill-on-surface-variant',
     })
 
     const serialized = JSON.stringify(RESULT_COLOR_MAP)
@@ -403,8 +403,8 @@ describe('Result', () => {
       expect(frame.querySelector('path')).toHaveClass(palette.fg)
     }
 
-    expect(container.firstChild).toHaveClass('bg-result-background')
-    expect(screen.getByText(`Title ${type}`)).toHaveClass('text-result-title')
+    expect(container.firstChild).toHaveClass('bg-surface')
+    expect(screen.getByText(`Title ${type}`)).toHaveClass('text-on-surface-ink')
   })
 
   it('keeps the result utilities reduced-motion aware with static final geometry', () => {

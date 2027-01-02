@@ -63,7 +63,7 @@ const buttonTv = tv({
       color: 'default',
       iconContainer: false,
       disabled: false,
-      class: 'bg-surface-neutral-high text-primary',
+      class: 'bg-surface-container-high text-primary',
     },
     {
       variant: 'filled',
@@ -107,7 +107,7 @@ const buttonTv = tv({
       color: 'default',
       iconContainer: false,
       disabled: false,
-      class: 'bg-surface-neutral-highest text-on-surface-neutral',
+      class: 'bg-surface-container-highest text-on-surface-ink',
     },
     {
       variant: 'tonal',
@@ -239,7 +239,7 @@ const buttonTv = tv({
       color: 'default',
       iconContainer: false,
       disabled: false,
-      class: 'bg-surface-neutral text-primary',
+      class: 'bg-surface-container-low text-primary',
     },
     {
       variant: 'elevated',
@@ -309,7 +309,7 @@ const buttonTv = tv({
       iconContainer: true,
       color: 'default',
       disabled: false,
-      class: 'bg-surface-neutral-highest text-on-surface-neutral',
+      class: 'bg-surface-container-highest text-on-surface-ink',
     },
     {
       iconContainer: true,

@@ -19,7 +19,7 @@ const badgeTv = tv({
   variants: {
     color: {
       default: {
-        content: 'bg-badge-default text-badge-default-text',
+        content: 'bg-surface-container-highest text-on-surface-ink',
       },
       primary: {
         content: 'bg-primary text-on-primary',

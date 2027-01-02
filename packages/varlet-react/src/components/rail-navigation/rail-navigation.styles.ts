@@ -48,7 +48,7 @@ const railNavigationTv = tv({
     },
     border: {
       true: {
-        root: 'border-r border-outline',
+        root: 'border-r border-outline-variant',
       },
       false: {},
     },

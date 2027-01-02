@@ -12,7 +12,7 @@ describe('Button', () => {
 
     expect(button).toBeInTheDocument()
     expect(button).toHaveClass(
-      'bg-surface-neutral-high',
+      'bg-surface-container-high',
       'text-primary',
       'h-9',
       'px-4',
@@ -58,14 +58,14 @@ describe('Button', () => {
         Default Elevated
       </Button>,
     )
-    expect(button).toHaveClass('bg-surface-neutral', 'text-primary', 'shadow-elevation-2')
+    expect(button).toHaveClass('bg-surface-container-low', 'text-primary', 'shadow-elevation-2')
 
     rerender(
       <Button variant="tonal" color="default">
         Default Tonal
       </Button>,
     )
-    expect(button).toHaveClass('bg-surface-neutral-highest', 'text-on-surface-neutral')
+    expect(button).toHaveClass('bg-surface-container-highest', 'text-on-surface-ink')
 
     rerender(
       <Button variant="elevated" color="warning" shape="fab">
@@ -260,7 +260,7 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: 'Default Override' })
 
     expect(button).toHaveClass('bg-danger')
-    expect(button).not.toHaveClass('bg-surface-neutral-high')
+    expect(button).not.toHaveClass('bg-surface-container-high')
   })
 
   it('reads defaults from VarletProvider', () => {
@@ -325,8 +325,8 @@ describe('Button', () => {
     expect(defaultBtn).toHaveClass(
       'w-9',
       'h-9',
-      'bg-surface-neutral-highest',
-      'text-on-surface-neutral',
+      'bg-surface-container-highest',
+      'text-on-surface-ink',
     )
   })
 })

@@ -17,7 +17,7 @@ describe('Badge', () => {
     render(<Badge color="default" value={7} />)
     const content = screen.getByText('7')
 
-    expect(content).toHaveClass('bg-badge-default', 'text-badge-default-text')
+    expect(content).toHaveClass('bg-surface-container-highest', 'text-on-surface-ink')
     expect(content).toHaveClass('px-1.5', 'py-0.5', 'text-xs')
     expect(content.parentElement).toHaveClass('w-fit')
   })

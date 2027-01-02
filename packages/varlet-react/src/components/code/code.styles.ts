@@ -2,9 +2,9 @@ import { tv } from '../../utils/tv'
 
 const codeTv = tv({
   slots: {
-    root: 'overflow-hidden rounded-shape-md border border-outline/60 bg-surface-container text-on-surface',
+    root: 'overflow-hidden rounded-shape-md border border-outline-variant/60 bg-surface-container text-on-surface',
     header:
-      'flex items-center justify-between gap-2 border-b border-outline/40 bg-surface-container-high px-3 py-1.5',
+      'flex items-center justify-between gap-2 border-b border-outline-variant/40 bg-surface-container-high px-3 py-1.5',
     language:
       'inline-flex items-center rounded-shape-xs bg-primary-container px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-on-primary-container',
     headerRight: 'ml-auto flex items-center gap-1.5',
@@ -13,7 +13,7 @@ const codeTv = tv({
     body: 'overflow-auto',
     pre: 'm-0 flex font-mono text-sm leading-[1.7]',
     lineNumbers:
-      'shrink-0 select-none border-r border-outline/30 bg-surface-container-low px-3 py-3 text-right text-on-surface-variant/70',
+      'shrink-0 select-none border-r border-outline-variant/30 bg-surface-container-low px-3 py-3 text-right text-on-surface-variant/70',
     lineNumber: 'block',
     code: 'block flex-1 p-3 font-mono',
   },

@@ -2,7 +2,7 @@ import { tv } from '../../utils/tv'
 
 const countToTv = tv({
   slots: {
-    root: 'inline-block tabular-nums text-text text-base leading-[inherit]',
+    root: 'inline-block tabular-nums text-on-surface text-base leading-[inherit]',
   },
 })
 

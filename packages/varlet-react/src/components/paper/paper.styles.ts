@@ -7,8 +7,8 @@ const paperTv = tv({
   base: 'var-paper relative overflow-hidden rounded-shape-md transition-[background-color,box-shadow,color] duration-200',
   variants: {
     variant: {
-      standard: 'bg-paper-background text-on-surface',
-      outlined: 'border border-outline bg-transparent text-on-surface',
+      standard: 'bg-surface-container text-on-surface',
+      outlined: 'border border-outline-variant bg-transparent text-on-surface',
       filled: 'bg-surface-container-highest text-on-surface',
     },
     surface: {
@@ -36,7 +36,7 @@ const paperTv = tv({
     {
       variant: 'standard',
       surface: 'low',
-      class: 'bg-paper-surface-low-background',
+      class: 'bg-surface-container-low',
     },
   ],
   defaultVariants: {

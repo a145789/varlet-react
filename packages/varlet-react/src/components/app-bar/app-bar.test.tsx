@@ -8,7 +8,7 @@ describe('AppBar', () => {
     render(<AppBar title="Home" />)
 
     const header = screen.getByRole('banner')
-    expect(header).toHaveClass('bg-app-bar-background', 'text-app-bar-text', 'shadow-elevation-3')
+    expect(header).toHaveClass('bg-primary', 'text-on-primary', 'shadow-elevation-3')
     expect(header).toHaveAttribute('data-title-position', 'left')
     expect(screen.getByText('Home')).toHaveClass('text-left')
   })
@@ -127,7 +127,7 @@ describe('AppBar', () => {
 
     let header = screen.getByRole('banner')
     expect(header).toHaveAttribute('data-border', '')
-    expect(header).toHaveClass('[border-bottom:thin_solid_var(--color-app-bar-border)]')
+    expect(header).toHaveClass('[border-bottom:thin_solid_var(--color-outline-variant)]')
     expect(header.style.backgroundImage).toBe('url("https://example.com/banner.jpg")')
     expect(header.style.backgroundPosition).toBe('center center')
     expect(header.style.backgroundSize).toBe('cover')

@@ -11,7 +11,7 @@ const tabsTv = tv({
     root: 'flex flex-col',
     list: [
       'relative flex shrink-0 overflow-hidden transition-[background-color] duration-250',
-      'rounded-[2px] bg-body',
+      'rounded-[2px] bg-surface',
     ],
     tab: [
       'relative inline-flex shrink-0 grow basis-auto cursor-pointer select-none items-center justify-center',
