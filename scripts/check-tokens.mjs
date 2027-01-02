@@ -1,6 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { buildTokenMaps, loadThemeModel, renderTwMergeThemeTs } from './lib/theme-model.mjs'
+import {
+  buildTokenMaps,
+  loadThemeModel,
+  renderTwMergeThemeTs,
+} from '../packages/varlet-react/build/theme-model.ts'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const srcRoot = path.join(repoRoot, 'packages/varlet-react/src')
@@ -588,7 +592,7 @@ if (currentTwMergeTheme !== expectedTwMergeTheme) {
     'Rule 6',
     relPath(twMergeThemePath),
     1,
-    'tw-merge-theme.generated.ts is out of sync with theme.css. Run `node scripts/generate-tokens.mjs`.',
+    'tw-merge-theme.generated.ts is out of sync with theme.css. Run `vp run generate:tokens`.',
   )
 }
 

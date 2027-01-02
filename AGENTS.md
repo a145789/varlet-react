@@ -33,7 +33,7 @@ vp run build:docs   # when docs, demos, or public exports change
 
 ## Styling
 
-- **Single Source of Truth**: `packages/varlet-react/src/styles/theme.css`. Whenever tokens change, run `node scripts/generate-tokens.mjs` to sync both `src/tokens/tokens.ts` and `src/utils/tw-merge-theme.generated.ts` (consumed by `src/utils/cn.ts`). `vp run check:tokens` verifies token rules and generated-file sync.
+- **Single Source of Truth**: `packages/varlet-react/src/styles/theme.css`. Whenever tokens change, run `vp run generate:tokens` to sync both `src/tokens/tokens.ts` and `src/utils/tw-merge-theme.generated.ts` (consumed by `src/utils/cn.ts`). `vp run check:tokens` verifies token rules and generated-file sync.
 - **Theme cascade**:
   - Light defaults live in `@theme` (`@layer theme`). Never use `@theme inline` for themable tokens.
   - Dark overrides live in `[data-theme='dark'], .dark`.
@@ -72,7 +72,7 @@ vp run build:docs   # when docs, demos, or public exports change
 ## New component
 
 1. `src/components/<name>/{index.ts,<name>.tsx,<name>.styles.ts,<name>.test.tsx}`; export from `src/index.ts`.
-2. If theme tokens are added or modified, update `src/styles/theme.css` and run `node scripts/generate-tokens.mjs`.
+2. If theme tokens are added or modified, update `src/styles/theme.css` and run `vp run generate:tokens`.
 3. Demos in `apps/docs/demos/<slug>/`, pages in `apps/docs/docs/{zh,en}/components/<slug>.mdx`, sidebar for both locales in `apps/docs/rspress.config.ts`.
 4. Verify with `vp run check:tokens && vp run typecheck && vp run build && vp run test && vp check && vp run build:docs`.
 

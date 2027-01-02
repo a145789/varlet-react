@@ -1,4 +1,5 @@
 import { defineConfig } from '@rspress/core'
+import tailwindcss from '@tailwindcss/postcss'
 
 const docsBase = process.env.DOCS_BASE ?? (process.env.GITHUB_ACTIONS ? '/varlet-react/' : '/')
 
@@ -329,6 +330,13 @@ export default defineConfig({
             "if(location.search.indexOf('__preview=')!==-1){document.documentElement.classList.add('varlet-preview-mode')}",
         },
       ],
+    },
+    tools: {
+      postcss: {
+        postcssOptions: {
+          plugins: [tailwindcss()],
+        },
+      },
     },
   },
 })

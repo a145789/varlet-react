@@ -1,6 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite-plus'
 import type { UserConfig } from 'vite-plus'
+import { varletStylesPlugin } from './build/styles-plugin'
+import { varletTokensPlugin } from './build/tokens-plugin'
 
 const neverBundle = [
   'react',
@@ -32,7 +34,7 @@ const config: UserConfig = defineConfig({
       banner: {
         js: "'use client';",
       },
-      plugins: [react({ compiler: { target: '19' } })],
+      plugins: [react({ compiler: { target: '19' } }), varletTokensPlugin(), varletStylesPlugin()],
       deps: { neverBundle },
     },
     {
@@ -45,6 +47,7 @@ const config: UserConfig = defineConfig({
       dts: { dtsOnly: true },
       clean: false,
       fixedExtension: false,
+      plugins: [varletTokensPlugin()],
       deps: { neverBundle },
     },
     {

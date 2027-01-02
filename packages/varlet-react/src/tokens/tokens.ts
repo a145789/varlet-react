@@ -1,5 +1,5 @@
 // AUTO-GENERATED from packages/varlet-react/src/styles/theme.css.
-// Do not edit manually. Run `node scripts/generate-tokens.mjs`.
+// Do not edit manually. Run `vp run generate:tokens`.
 
 export type VarletGlobalTokenName =
   | '--color-danger'

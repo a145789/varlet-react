@@ -1,15 +1,16 @@
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
+import { syncTokens } from '../../build/theme-model'
 import { cn } from '../utils/cn'
 import { twMergeTheme } from '../utils/tw-merge-theme.generated'
 import { md3DarkTokens, md3LightTokens } from './index'
 
 describe('Design tokens generated from theme.css', () => {
   it('keeps md3LightTokens, md3DarkTokens, and twMergeTheme in sync with theme.css', () => {
-    const generator = path.resolve(import.meta.dirname, '../../../../scripts/generate-tokens.mjs')
-    execFileSync(process.execPath, [generator, '--check'], { stdio: 'pipe' })
+    const result = syncTokens({ checkOnly: true })
+    expect(result.inSync).toBe(true)
+    expect(result.outOfSync).toEqual([])
   })
 
   it('exposes the lean Tailwind-native MD3 semantic color palette with zero component color tokens', () => {

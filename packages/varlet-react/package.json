@@ -54,7 +54,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node ../../scripts/generate-tokens.mjs && vp pack && node scripts/build-styles.mjs",
+    "build": "vp pack",
     "dev": "vp pack --watch",
     "typecheck": "tsc --noEmit",
     "test": "vp test run",

@@ -8,6 +8,6 @@
     "rootDir": ".",
     "tsBuildInfoFile": "../../.cache/varlet-react.tsbuildinfo"
   },
-  "include": ["src", "vite.config.ts"],
+  "include": ["src", "build", "vite.config.ts"],
   "exclude": ["dist"]
 }
