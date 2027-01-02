@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef } from 'react'
+import { Children, createContext, isValidElement, useContext, useRef } from 'react'
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
@@ -9,6 +9,10 @@ import {
   getBottomNavigationItemStyles,
   getBottomNavigationRootStyles,
 } from './bottom-navigation.styles'
+import type {
+  BottomNavigationFabPlacement,
+  BottomNavigationItemFabSpacing,
+} from './bottom-navigation.styles'
 
 export type BottomNavigationValue = string | number
 
@@ -16,10 +20,13 @@ interface BottomNavigationContextValue {
   value: BottomNavigationValue | undefined
   variant: boolean
   animated: boolean
+  itemCount: number
+  hasFab: boolean
   onSelect: (value: BottomNavigationValue) => void
 }
 
 const BottomNavigationContext = createContext<BottomNavigationContextValue | null>(null)
+const BottomNavigationItemIndexContext = createContext<number | undefined>(undefined)
 
 export interface BottomNavigationRootProps extends Omit<
   HTMLAttributes<HTMLElement>,
@@ -82,7 +89,8 @@ export interface BottomNavigationRootProps extends Omit<
    */
   zIndex?: number
   /**
-   * Optional floating action button rendered centered along the top edge.
+   * Optional floating action button rendered along the top edge. It is centered
+   * for an even number of items and aligned to the right for an odd number.
    */
   fab?: ReactNode
   /**
@@ -150,28 +158,28 @@ function renderIconWithBadge(
 
   if (badge === true) {
     return icon !== undefined && icon !== null ? (
-      <Badge dot position="left-top">
+      <Badge dot position="right-top">
         {icon}
       </Badge>
     ) : (
-      <Badge dot position="left-top" />
+      <Badge dot position="right-top" />
     )
   }
 
   if (typeof badge === 'number' || typeof badge === 'string') {
     return icon !== undefined && icon !== null ? (
-      <Badge value={badge} position="left-top">
+      <Badge value={badge} position="right-top">
         {icon}
       </Badge>
     ) : (
-      <Badge value={badge} position="left-top" />
+      <Badge value={badge} position="right-top" />
     )
   }
 
   return (
     <span className="relative inline-flex items-center justify-center">
       {icon}
-      <span className="absolute -top-1 -left-2 z-10">{badge}</span>
+      <span className="absolute top-0 right-0 z-10 translate-x-1/2 -translate-y-1/2">{badge}</span>
     </span>
   )
 }
@@ -198,6 +206,11 @@ function BottomNavigationRoot({
 }: BottomNavigationRootProps): ReactNode {
   const navRef = useRef<HTMLElement | null>(null)
   const placeholderRef = useRef<HTMLDivElement | null>(null)
+  const itemChildren = Children.toArray(children).filter((child) => isValidElement(child))
+  const hasFab = fab !== undefined && fab !== null
+  const itemCount = itemChildren.length
+  const fabPlacement: BottomNavigationFabPlacement =
+    hasFab && itemCount % 2 === 1 ? 'right' : 'center'
 
   const [value, setValue] = useControllableState<BottomNavigationValue | undefined>({
     value: valueProp,
@@ -209,7 +222,13 @@ function BottomNavigationRoot({
     },
   })
 
-  const styles = getBottomNavigationRootStyles({ fixed, border, safeArea, variant })
+  const styles = getBottomNavigationRootStyles({
+    fixed,
+    border,
+    safeArea,
+    variant,
+    fabPlacement,
+  })
   const elevationClass = formatElevation(elevation, 3)
   const mergedStyle = zIndex !== undefined ? { ...style, zIndex } : style
   const showPlaceholder = fixed && placeholder
@@ -284,7 +303,9 @@ function BottomNavigationRoot({
   }
 
   const navNode = (
-    <BottomNavigationContext value={{ value, variant, animated, onSelect: handleSelect }}>
+    <BottomNavigationContext
+      value={{ value, variant, animated, itemCount, hasFab, onSelect: handleSelect }}
+    >
       <nav
         {...rest}
         ref={setNavRef}
@@ -295,8 +316,12 @@ function BottomNavigationRoot({
         data-animated={animated ? '' : undefined}
         className={cn(styles.root, elevationClass, className)}
       >
-        {fab !== undefined && fab !== null && <div className={styles.fab}>{fab}</div>}
-        {children}
+        {hasFab && <div className={styles.fab}>{fab}</div>}
+        {itemChildren.map((child, index) => (
+          <BottomNavigationItemIndexContext key={child.key ?? index} value={index}>
+            {child}
+          </BottomNavigationItemIndexContext>
+        ))}
       </nav>
     </BottomNavigationContext>
   )
@@ -332,13 +357,25 @@ function BottomNavigationItem({
   ...rest
 }: BottomNavigationItemProps): ReactNode {
   const context = useContext(BottomNavigationContext)
+  const itemIndex = useContext(BottomNavigationItemIndexContext)
   const isActive = context !== null && context.value === value
   const isVariant = context?.variant ?? false
   const isAnimated = context?.animated ?? true
+  let fabSpacing: BottomNavigationItemFabSpacing = 'none'
+  if (context?.hasFab && itemIndex !== undefined) {
+    if (context.itemCount % 2 === 1 && itemIndex === context.itemCount - 1) {
+      fabSpacing = 'right-edge'
+    } else if (itemIndex === context.itemCount / 2 - 1) {
+      fabSpacing = 'right-half'
+    } else if (itemIndex === context.itemCount / 2) {
+      fabSpacing = 'left-half'
+    }
+  }
   const styles = getBottomNavigationItemStyles({
     active: isActive,
     variant: isVariant,
     animated: isAnimated,
+    fabSpacing,
   })
   const rippleRef = useRipple({ disabled })
 

@@ -163,7 +163,7 @@ export default function BottomNavigationGuardExample() {
 
 - `BottomNavigation.Root` 的 `value`/`defaultValue` 为 `string | number`，`onValueChange(value)` 在切换时触发；`beforeChange(nextValue)` 可返回 `false`（或 resolve 为 `false` 的 Promise）阻止切换，返回其他值或 `void` 则允许切换。
 - `variant` 默认 `false`，设为 `true` 启用 MD3 胶囊指示器（最小高度 66px）；`animated` 默认 `true`；`fixed` 与 `placeholder` 默认 `false`（仅两者同时为 true 时渲染等高占位元素）；`border` 与 `safeArea` 默认 `false`；`elevation` 默认 `false`（`true` 映射为 level 3）；`zIndex` 可覆盖层级。根 `<nav>` 输出 `data-variant`/`data-animated`/`data-fixed`/`data-border`，Item 输出 `data-active`/`data-disabled` 及 `data-variant`/`data-animated`（激活项附 `aria-current="page"`），占位元素带 `data-placeholder`。
-- `BottomNavigation.Item` 必填 `value`，支持 `label`（未提供时回退 `children`）、`icon`、`badge`（`true` 渲染圆点、数字/字符串渲染 `<Badge>`、其他节点自定义）以及 `disabled`。菜单项内置 `useRipple`，禁用项或 `<VarletProvider ripple={false}>` 时不会出现波纹。
-- `fab` 渲染为居中悬浮在导航栏顶部边缘的节点；`ref` 指向根 `<nav>`，Item 的 `ref` 指向 `<button>`，其余原生属性透传。
+- `BottomNavigation.Item` 必填 `value`，支持 `label`（未提供时回退 `children`）、`icon`、`badge`（`true` 渲染圆点、数字/字符串渲染 `<Badge>`、其他节点自定义，徽标锚定在图标右上角）以及 `disabled`。菜单项内置 `useRipple`，禁用项或 `<VarletProvider ripple={false}>` 时不会出现波纹。
+- `fab` 渲染在导航栏顶部边缘：偶数项时居中并预留中间间距，奇数项时靠右并预留右侧一整格空间；`ref` 指向根 `<nav>`，Item 的 `ref` 指向 `<button>`，其余原生属性透传。
 
 <ApiRef />

@@ -210,18 +210,25 @@ describe('BottomNavigation', () => {
 
     const dotBadge = screen.getByRole('button', { name: /Dot/ }).querySelector('[data-dot]')
     expect(dotBadge).toBeInTheDocument()
-    expect(dotBadge).toHaveAttribute('data-position', 'left-top')
-    expect(dotBadge).toHaveClass('left-0', 'top-0')
-    expect(dotBadge).not.toHaveClass('right-0')
+    expect(dotBadge).toHaveAttribute('data-position', 'right-top')
+    expect(dotBadge).toHaveClass('right-0', 'top-0')
+    expect(dotBadge).not.toHaveClass('left-0')
 
     const numericBadge = screen.getByText('12')
-    expect(numericBadge).toHaveAttribute('data-position', 'left-top')
-    expect(numericBadge).toHaveClass('left-0', 'top-0')
-    expect(numericBadge).not.toHaveClass('right-0')
+    expect(numericBadge).toHaveAttribute('data-position', 'right-top')
+    expect(numericBadge).toHaveClass('right-0', 'top-0')
+    expect(numericBadge).not.toHaveClass('left-0')
 
     const customBadge = screen.getByText('NEW')
-    expect(customBadge.parentElement).toHaveClass('absolute', '-top-1', '-left-2', 'z-10')
-    expect(customBadge.parentElement).not.toHaveClass('-right-2')
+    expect(customBadge.parentElement).toHaveClass(
+      'absolute',
+      'top-0',
+      'right-0',
+      'translate-x-1/2',
+      '-translate-y-1/2',
+      'z-10',
+    )
+    expect(customBadge.parentElement).not.toHaveClass('left-0')
   })
 
   it('applies fixed, border, safeArea, elevation, zIndex, fab, and forwards native refs', () => {
@@ -265,5 +272,78 @@ describe('BottomNavigation', () => {
     expect(nav).toHaveStyle({ zIndex: 45 })
     expect(screen.getByRole('button', { name: '+' })).toBeInTheDocument()
     expect(itemRef.current).toHaveClass('custom-item')
+  })
+
+  it('centers fab for even items and places it on the right for odd items', () => {
+    const fab = <button type="button">+</button>
+
+    const { rerender } = render(
+      <VarletProvider>
+        <BottomNavigation.Root defaultValue="alpha" fab={fab}>
+          <BottomNavigation.Item value="alpha" label="Alpha" />
+          <BottomNavigation.Item value="beta" label="Beta" />
+          <BottomNavigation.Item value="gamma" label="Gamma" />
+          <BottomNavigation.Item value="delta" label="Delta" />
+        </BottomNavigation.Root>
+      </VarletProvider>,
+    )
+
+    expect(screen.getByRole('button', { name: '+' }).parentElement).toHaveClass(
+      'right-[calc(50%-25px)]',
+      'transition-[right]',
+    )
+    expect(screen.getByRole('button', { name: '+' }).parentElement).not.toHaveClass('right-1')
+    expect(screen.getByRole('button', { name: 'Beta' })).toHaveClass('mr-[25px]')
+    expect(screen.getByRole('button', { name: 'Gamma' })).toHaveClass('ml-[25px]')
+    expect(screen.getByRole('button', { name: 'Alpha' })).not.toHaveClass(
+      'mr-[25px]',
+      'ml-[25px]',
+      'mr-[54px]',
+    )
+    expect(screen.getByRole('button', { name: 'Delta' })).not.toHaveClass('mr-[54px]')
+
+    rerender(
+      <VarletProvider>
+        <BottomNavigation.Root defaultValue="alpha" fab={fab}>
+          <BottomNavigation.Item value="alpha" label="Alpha" />
+          <BottomNavigation.Item value="beta" label="Beta" />
+          <BottomNavigation.Item value="gamma" label="Gamma" />
+          <BottomNavigation.Item value="delta" label="Delta" />
+          <BottomNavigation.Item value="epsilon" label="Epsilon" />
+        </BottomNavigation.Root>
+      </VarletProvider>,
+    )
+
+    expect(screen.getByRole('button', { name: '+' }).parentElement).toHaveClass('right-1')
+    expect(screen.getByRole('button', { name: '+' }).parentElement).not.toHaveClass(
+      'right-[calc(50%-25px)]',
+    )
+    expect(screen.getByRole('button', { name: 'Alpha' })).not.toHaveClass(
+      'mr-[25px]',
+      'ml-[25px]',
+      'mr-[54px]',
+    )
+    expect(screen.getByRole('button', { name: 'Beta' })).not.toHaveClass('mr-[25px]', 'ml-[25px]')
+    expect(screen.getByRole('button', { name: 'Gamma' })).not.toHaveClass('mr-[25px]', 'ml-[25px]')
+    expect(screen.getByRole('button', { name: 'Delta' })).not.toHaveClass(
+      'mr-[25px]',
+      'ml-[25px]',
+      'mr-[54px]',
+    )
+    expect(screen.getByRole('button', { name: 'Epsilon' })).toHaveClass('mr-[54px]')
+
+    rerender(
+      <VarletProvider>
+        <BottomNavigation.Root defaultValue="alpha">
+          <BottomNavigation.Item value="alpha" label="Alpha" />
+          <BottomNavigation.Item value="beta" label="Beta" />
+          <BottomNavigation.Item value="gamma" label="Gamma" />
+          <BottomNavigation.Item value="delta" label="Delta" />
+        </BottomNavigation.Root>
+      </VarletProvider>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Beta' })).not.toHaveClass('mr-[25px]')
+    expect(screen.getByRole('button', { name: 'Gamma' })).not.toHaveClass('ml-[25px]')
   })
 })

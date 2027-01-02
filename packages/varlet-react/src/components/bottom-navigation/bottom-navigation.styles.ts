@@ -10,8 +10,9 @@ const bottomNavigationTv = tv({
     ],
     placeholder: 'w-full shrink-0',
     fab: [
-      'absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-10',
+      'absolute top-0 -translate-y-1/2 z-10',
       'inline-flex size-[50px] items-center justify-center overflow-hidden rounded-shape-md',
+      'transition-[right] duration-250 ease-standard',
     ],
     item: [
       'relative flex flex-1 flex-col items-center justify-center overflow-hidden px-1 py-1.5',
@@ -56,6 +57,26 @@ const bottomNavigationTv = tv({
       },
       false: {},
     },
+    fabPlacement: {
+      center: {
+        fab: 'right-[calc(50%-25px)]',
+      },
+      right: {
+        fab: 'right-1',
+      },
+    },
+    fabSpacing: {
+      none: {},
+      'right-half': {
+        item: 'mr-[25px]',
+      },
+      'left-half': {
+        item: 'ml-[25px]',
+      },
+      'right-edge': {
+        item: 'mr-[54px]',
+      },
+    },
     animated: {
       true: {},
       false: {
@@ -95,16 +116,22 @@ const bottomNavigationTv = tv({
     border: false,
     safeArea: false,
     variant: false,
+    fabPlacement: 'center',
+    fabSpacing: 'none',
     animated: true,
     active: false,
   },
 })
+
+export type BottomNavigationFabPlacement = 'center' | 'right'
+export type BottomNavigationItemFabSpacing = 'none' | 'right-half' | 'left-half' | 'right-edge'
 
 export interface BottomNavigationRootStyleOptions {
   fixed?: boolean
   border?: boolean
   safeArea?: boolean
   variant?: boolean
+  fabPlacement?: BottomNavigationFabPlacement
 }
 
 export interface BottomNavigationRootSlots {
@@ -128,6 +155,7 @@ export interface BottomNavigationItemStyleOptions {
   active?: boolean
   variant?: boolean
   animated?: boolean
+  fabSpacing?: BottomNavigationItemFabSpacing
 }
 
 export interface BottomNavigationItemSlots {
