@@ -79,6 +79,9 @@ jobs:
           npm_config_registry: https://registry.npmjs.org
         run: vp install --frozen-lockfile
 
+      - name: Build library
+        run: vp run build
+
       - name: Test
         run: vp run test
 
