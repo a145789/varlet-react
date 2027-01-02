@@ -21,12 +21,30 @@ Always import `@import 'tailwindcss';` **before** any `@clencat/varlet-react` st
 @import '@clencat/varlet-react/icons.css';
 ```
 
-- `styles.css` includes `@source "./";` plus `theme.css` and `animations.css`. Tailwind v4 scans all built components and emits utilities automatically—no manual per-component CSS imports to maintain.
+- `styles.css` includes scoped `@source` directives (`./components`, `./provider`, `./hooks`, `./utils`) plus `theme.css` and `animations.css`. Tailwind v4 scans all built components and emits utilities automatically—no manual per-component CSS imports to maintain.
 - Internal component icons (close buttons, spinners, arrows) use inline SVGs, so `icons.css` is optional.
 
-### Strict Per-Component CSS Tree-Shaking
+### Automatic CSS Tree-Shaking (Vite Plugin, Recommended)
 
-Replace `styles.css` with `theme.css` (no global `@source`) and import only the manifests for the components your app uses:
+Add `@clencat/varlet-react/vite` to `vite.config.ts`; plugin order relative to `@tailwindcss/vite` does not matter:
+
+```ts
+import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
+import { varletReact } from '@clencat/varlet-react/vite'
+
+export default defineConfig({
+  plugins: [varletReact(), tailwindcss()],
+})
+```
+
+- Keep the CSS entry as `@import 'tailwindcss';` + `@import '@clencat/varlet-react/styles.css';`. The plugin rewrites the library import into `theme.css` plus `@source` entries only for components and imperative APIs actually imported.
+- Dev mode supports incremental scanning and CSS HMR.
+- Fallback options for re-export wrappers or dynamic usage: `packageName`, `include` (component slugs like `'dialog'` or export names like `'Button'`), `scanDirs`, `mode: 'auto' | 'full'`, and `enabled`.
+
+### Manual Per-Component CSS Tree-Shaking (Non-Vite Bundlers)
+
+For Rspack, Next.js, PostCSS-only, or other non-Vite bundlers, replace `styles.css` with `theme.css` (no global `@source`) and import only the manifests for the components your app uses:
 
 ```css
 @import 'tailwindcss';
@@ -36,7 +54,7 @@ Replace `styles.css` with `theme.css` (no global `@source`) and import only the 
 @import '@clencat/varlet-react/styles/dialog.css';
 ```
 
-- **Note on `styles/provider.css`**: `<VarletProvider>` mounts 6 imperative hosts (`DialogHost`, `SnackbarHost`, `ActionSheetHost`, `ImagePreviewHost`, `LoadingBarHost`, `PickerHost`), so `provider.css` pulls in those components plus `Overlay`, `Popup`, `Button`, and `Loading`.
+- **Note on `styles/provider.css`**: `<VarletProvider>` mounts imperative hosts on demand via `host-registry` — hosts for `dialog`, `snackbar`, `actionSheet`, `imagePreview`, `loadingBar`, and `picker` mount only when their imperative API is first called. Unused hosts stay out of the JS main bundle and are not scanned into CSS by `provider.css`.
 - **All 77 valid `<slug>` manifests** (`@clencat/varlet-react/styles/<slug>.css`):
   `action-sheet`, `alert`, `app-bar`, `auto-complete`, `avatar`, `back-top`, `badge`, `bottom-navigation`, `breadcrumbs`, `button`, `button-group`, `card`, `cell`, `checkbox`, `chip`, `code`, `collapse`, `collapse-transition`, `count-to`, `countdown`, `counter`, `data-table`, `date-input`, `date-picker`, `dialog`, `divider`, `drag`, `ellipsis`, `fab`, `field-decorator`, `floating-panel`, `form`, `icon`, `image`, `image-preview`, `index-bar`, `input`, `layout`, `link`, `list`, `loading`, `loading-bar`, `menu`, `menu-select`, `otp-input`, `overlay`, `pagination`, `paper`, `picker`, `popup`, `progress`, `provider`, `pull-refresh`, `radio`, `rail-navigation`, `rate`, `result`, `segmented-buttons`, `select`, `shimmer-text`, `signature`, `skeleton`, `slider`, `snackbar`, `space`, `steps`, `sticky`, `style-provider`, `swipe`, `switch`, `table`, `tabs`, `time-picker`, `tooltip`, `tree-menu`, `uploader`, `watermark`.
 
@@ -62,7 +80,7 @@ export function App() {
 
 - `theme`: `'light' | 'dark' | 'system'` (default `'light'`).
 - Locales: `zhCN`, `enUS`, `zhTW`, `zhHK`, `jaJP`, `arEG`, `faIR`.
-- `<VarletProvider>` already mounts all 6 imperative hosts (`DialogHost`, `SnackbarHost`, `ActionSheetHost`, `ImagePreviewHost`, `LoadingBarHost`, `PickerHost`). Do not mount duplicates.
+- `<VarletProvider>` registers and mounts imperative hosts on demand via `host-registry`: `dialog`, `snackbar`, `actionSheet`, `imagePreview`, `loadingBar`, and `picker` hosts mount only the first time their imperative API is called. Unused hosts stay out of the JS main bundle and are not scanned into CSS by `styles/provider.css`. Do not mount duplicate `*Host` components.
 
 ### Global Theme Overrides (Light & Dark)
 
@@ -159,7 +177,7 @@ Typed maps `md3LightTokens`, `md3DarkTokens`, and `VarletTokenName` are exported
 ## 5. Common Pitfalls (Do / Don't)
 
 - **DO** place `@import '@clencat/varlet-react/styles.css';` (or `theme.css`) **after** `@import 'tailwindcss';`.
-- **DO** use `styles.css` by default; switch to `theme.css` + `styles/<slug>.css` only when strict CSS tree-shaking is required.
+- **DO** use `styles.css` by default; in Vite apps add `@clencat/varlet-react/vite` for automatic CSS tree-shaking, and switch to manual `theme.css` + `styles/<slug>.css` only for non-Vite bundlers.
 - **DON'T** use `@theme inline` for themable tokens.
 - **DON'T** mount duplicate `*Host` components inside `<VarletProvider>`.
 - **DON'T** rely on `<StyleProvider displayContents={false}>` to theme portaled children; use the default `displayContents={true}` or apply styling to a child container inside `StyleProvider`.

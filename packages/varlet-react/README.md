@@ -24,9 +24,23 @@ Import styles in your entry CSS after Tailwind CSS v4 (`styles.css` is the recom
 @import '@clencat/varlet-react/icons.css';
 ```
 
-### CSS Tree-Shaking (Optional)
+### CSS Tree-Shaking (Vite Plugin Recommended)
 
-For strict per-component CSS tree-shaking, replace `@clencat/varlet-react/styles.css` with `@clencat/varlet-react/theme.css` plus only the component manifests you import:
+For automatic per-component CSS tree-shaking in Vite, add `@clencat/varlet-react/vite` to `vite.config.ts` (plugin order relative to `@tailwindcss/vite` does not matter; dev mode supports incremental scanning and CSS HMR):
+
+```ts
+import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
+import { varletReact } from '@clencat/varlet-react/vite'
+
+export default defineConfig({
+  plugins: [varletReact(), tailwindcss()],
+})
+```
+
+Keep the CSS entry as `@import 'tailwindcss';` + `@import '@clencat/varlet-react/styles.css';`. The plugin rewrites the library import into `theme.css` plus `@source` entries only for components and imperative APIs actually imported. For fallback cases such as re-export wrappers or dynamic usage, configure `packageName`, `include` (component slugs like `'dialog'` or export names like `'Button'`), `scanDirs`, `mode: 'auto' | 'full'`, and `enabled`.
+
+For non-Vite bundlers (Rspack, Next.js, PostCSS-only, etc.), import `theme.css` plus only the component manifests you use:
 
 ```css
 @import 'tailwindcss';
@@ -52,12 +66,14 @@ export function App() {
 }
 ```
 
+`<VarletProvider>` registers and mounts imperative hosts on demand via a lightweight `host-registry`: the corresponding host component mounts only the first time `dialog` / `snackbar` / `actionSheet` / `imagePreview` / `loadingBar` / `picker` is called, so unused hosts stay out of the JS main bundle and are not scanned into CSS by `styles/provider.css`.
+
 ## Highlights
 
 - **React 19 Native**: Direct `ref` props, `<Context value={...}>`, and ref cleanup callbacks.
 - **Unbundled Tree-Shakeable ESM**: Fine-grained multi-module output with `'use client';` RSC support and `sideEffects: ["**/*.css"]`.
 - **Oxc React Compiler**: Pre-compiled library output with zero Babel dependencies.
-- **Material Design 3 + Tailwind CSS v4**: Light & dark themes via native `@theme` CSS custom properties, automatic portal theme & `<StyleProvider>` token inheritance, and `tailwind-variants`.
+- **Material Design 3 + Tailwind CSS v4**: Light & dark themes via native `@theme` CSS custom properties, automatic portal theme & `<StyleProvider>` token inheritance, automatic CSS tree-shaking via the `@clencat/varlet-react/vite` plugin (manual manifests for non-Vite bundlers), and `tailwind-variants`.
 - **Typed Tokens**: `md3LightTokens`, `md3DarkTokens`, and `VarletTokenName` are generated from `theme.css` at build time, so scoped `<StyleProvider />` overrides stay in sync with the `@theme` tokens.
 - **Base UI Primitives**: Accessible overlays, menus, tabs, forms, selects, sliders, and toggles powered by `@base-ui/react`.
 - **7 Built-in Locales**: `zhCN`, `enUS`, `zhTW`, `zhHK`, `jaJP`, `arEG`, `faIR`.

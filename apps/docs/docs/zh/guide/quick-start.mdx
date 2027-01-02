@@ -21,12 +21,26 @@ pnpm add @clencat/varlet-react @varlet/icons
 ```
 
 :::tip
-`@clencat/varlet-react/styles.css` 内置了 `@source "./";` 与原生 `@theme`，Tailwind CSS v4 会自动扫描组件源码，并按需生成 `theme.css` 中声明的 MD3 颜色、圆角、阴影、缓动与字号工具类。组件内部关闭按钮、加载指示器等均使用内联 SVG，因此即使不引入 `@varlet/icons`，核心交互组件也能正常渲染。
+`@clencat/varlet-react/styles.css` 内置了限定范围的 `@source` 指令（`./components`、`./provider`、`./hooks`、`./utils`）与原生 `@theme`，Tailwind CSS v4 会自动扫描组件源码，并按需生成 `theme.css` 中声明的 MD3 颜色、圆角、阴影、缓动与字号工具类。组件内部关闭按钮、加载指示器等均使用内联 SVG，因此即使不引入 `@varlet/icons`，核心交互组件也能正常渲染。
 :::
 
-### 按需 CSS Tree-Shaking（可选）
+### CSS Tree-Shaking（推荐 Vite 插件）
 
-如果希望只打包实际使用的组件样式，可将 `styles.css` 替换为无全局 `@source` 的 `theme.css`，并按需引入对应的组件清单（所有 `shadow-elevation-*` 阴影与动画工具类均由 `@theme` / `@utility` 声明，会自动按需裁剪）：
+在 `vite.config.ts` 中加入 `@clencat/varlet-react/vite` 插件即可自动按需打包组件样式，CSS 入口保持不变：
+
+```ts pure
+import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
+import { varletReact } from '@clencat/varlet-react/vite'
+
+export default defineConfig({
+  plugins: [varletReact(), tailwindcss()],
+})
+```
+
+插件与 `@tailwindcss/vite` 的插件顺序无关，dev 模式支持增量扫描与 CSS HMR。它会把 `@import '@clencat/varlet-react/styles.css';` 自动改写为 `theme.css` + 仅包含实际导入组件 / 命令式 API 对应源码的 `@source` 清单。如遇二次封装转发或动态使用，可通过 `varletReact({ ... })` 兜底：`packageName`、`include`（组件 slug 如 `'dialog'` 或导出名如 `'Button'`）、`scanDirs`、`mode: 'auto' | 'full'`、`enabled`。
+
+对于非 Vite 打包器（Rspack、Next.js、PostCSS-only 等），仍可手动按需引入无全局 `@source` 的 `theme.css` 与对应组件清单（所有 `shadow-elevation-*` 阴影与动画工具类均由 `@theme` / `@utility` 声明，会自动按需裁剪）：
 
 ```css pure
 @import 'tailwindcss';
@@ -63,7 +77,7 @@ export function App() {
 }
 ```
 
-`<VarletProvider>` 会自动挂载所有命令式宿主（`DialogHost`、`SnackbarHost`、`ActionSheetHost`、`ImagePreviewHost`、`LoadingBarHost`、`PickerHost`），并确保 Portal 弹层自动继承当前主题与 `<StyleProvider>` 变量覆写。
+`<VarletProvider>` 通过轻量级按需注册机制（`host-registry`）挂载命令式宿主：仅在首次调用 `dialog` / `snackbar` / `actionSheet` / `imagePreview` / `loadingBar` / `picker` 等命令式 API 时注册并挂载对应宿主组件。未使用的宿主不会进入 JS 主包，也不会被 `styles/provider.css` 扫入 CSS。同时，Portal 弹层会自动继承当前主题与 `<StyleProvider>` 变量覆写。
 
 ## 致谢
 

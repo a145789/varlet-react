@@ -21,12 +21,26 @@ Import Tailwind CSS v4, the Varlet React theme stylesheet, and `@varlet/icons` i
 ```
 
 :::tip
-`@clencat/varlet-react/styles.css` includes `@source "./";` and native `@theme` declarations, so Tailwind CSS v4 automatically scans component classes and generates the MD3 color, radius, shadow, easing, and typography utilities declared in `theme.css` on demand. Internal icons (such as close buttons and spinners) use inline SVGs, so components continue working even without loading the icon font.
+`@clencat/varlet-react/styles.css` includes scoped `@source` directives (`./components`, `./provider`, `./hooks`, `./utils`) and native `@theme` declarations, so Tailwind CSS v4 automatically scans component classes and generates the MD3 color, radius, shadow, easing, and typography utilities declared in `theme.css` on demand. Internal icons (such as close buttons and spinners) use inline SVGs, so components continue working even without loading the icon font.
 :::
 
-### CSS Tree-Shaking (Optional)
+### CSS Tree-Shaking (Vite Plugin Recommended)
 
-For strict per-component CSS tree-shaking, replace `styles.css` with `theme.css` (no global `@source`) and import only the manifests for the components you use. All `shadow-elevation-*` shadows and animation utilities are declared via `@theme` / `@utility` and are automatically pruned when unused:
+Add the `@clencat/varlet-react/vite` plugin to `vite.config.ts` to tree-shake component styles automatically while keeping the same CSS entry:
+
+```ts pure
+import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
+import { varletReact } from '@clencat/varlet-react/vite'
+
+export default defineConfig({
+  plugins: [varletReact(), tailwindcss()],
+})
+```
+
+Plugin order relative to `@tailwindcss/vite` does not matter, and dev mode supports incremental scanning and CSS HMR. The plugin rewrites `@import '@clencat/varlet-react/styles.css';` into `theme.css` plus `@source` entries only for components and imperative APIs actually imported. For fallback cases such as re-export wrappers or dynamic usage, pass options to `varletReact({ ... })`: `packageName`, `include` (component slugs like `'dialog'` or export names like `'Button'`), `scanDirs`, `mode: 'auto' | 'full'`, and `enabled`.
+
+For non-Vite bundlers (Rspack, Next.js, PostCSS-only, etc.), you can still manually import the global-`@source`-free `theme.css` plus only the manifests for the components you use. All `shadow-elevation-*` shadows and animation utilities are declared via `@theme` / `@utility` and are automatically pruned when unused:
 
 ```css pure
 @import 'tailwindcss';
@@ -63,7 +77,7 @@ export function App() {
 }
 ```
 
-`<VarletProvider>` automatically mounts all imperative hosts (`DialogHost`, `SnackbarHost`, `ActionSheetHost`, `ImagePreviewHost`, `LoadingBarHost`, `PickerHost`) and ensures portaled overlays inherit the active theme and `<StyleProvider>` overrides.
+`<VarletProvider>` mounts imperative hosts on demand via a lightweight registry (`host-registry`): the matching host component is registered and mounted only the first time a `dialog` / `snackbar` / `actionSheet` / `imagePreview` / `loadingBar` / `picker` imperative API is called. Unused hosts never enter the JS main bundle and are not scanned into CSS by `styles/provider.css`. Portaled overlays automatically inherit the active theme and `<StyleProvider>` overrides.
 
 ## Acknowledgements
 
