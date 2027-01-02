@@ -7,8 +7,8 @@
 
 /* Varlet MD3 Light palette mapped into Rspress v2 theme variables */
 :root,
-html:not(.rp-dark),
-[data-theme='light'] {
+html:not(.rp-dark):not(.dark),
+html[data-theme='light'] {
   --rp-c-brand: #6750a4;
   --rp-c-brand-light: #7f67be;
   --rp-c-brand-lighter: #eaddff;
@@ -60,7 +60,7 @@ html:not(.rp-dark),
 /* Varlet MD3 Dark palette mapped into Rspress v2 theme variables */
 html.rp-dark,
 html.dark,
-[data-theme='dark'] {
+html[data-theme='dark'] {
   --rp-c-brand: #d0bcff;
   --rp-c-brand-light: #eaddff;
   --rp-c-brand-lighter: #f6edff;

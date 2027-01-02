@@ -2,16 +2,33 @@ import './styles.css'
 import { useDark, useLang } from '@rspress/core/runtime'
 import { Layout as OriginalLayout } from '@rspress/core/theme-original'
 import type { LayoutProps } from '@rspress/core/theme-original'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { enUS, VarletProvider, zhCN } from '@clencat/varlet-react'
 
 const THEME_STORAGE_KEY = 'rspress-plugin-preview-theme-appearance'
 
+function subscribeToHydration(): () => void {
+  return () => {}
+}
+
+function getClientHydrationSnapshot(): boolean {
+  return true
+}
+
+function getServerHydrationSnapshot(): boolean {
+  return false
+}
+
 export * from '@rspress/core/theme-original'
 
 export function Layout(props: LayoutProps): ReactNode {
   const isDark = useDark()
+  const isHydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getClientHydrationSnapshot,
+    getServerHydrationSnapshot,
+  )
   const lang = useLang()
   const latestStateRef = useRef<{ isDark: boolean; lang: string }>({ isDark, lang })
 
@@ -60,7 +77,10 @@ export function Layout(props: LayoutProps): ReactNode {
   }, [])
 
   return (
-    <VarletProvider theme={isDark ? 'dark' : 'light'} locale={lang === 'zh' ? zhCN : enUS}>
+    <VarletProvider
+      theme={isHydrated && isDark ? 'dark' : 'light'}
+      locale={lang === 'zh' ? zhCN : enUS}
+    >
       <OriginalLayout {...props} />
     </VarletProvider>
   )
