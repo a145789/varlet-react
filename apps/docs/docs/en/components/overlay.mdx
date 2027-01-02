@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/overlay/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/overlay/api.mdx'
+
 # Overlay
 
 `Overlay` is a standalone full-screen backdrop that can host custom content and handle backdrop clicks, Escape dismissal, and scroll locking. It portals into the nearest provider portal container by default.
 
-## Quick Reference
-
-- **Import**: `import { Overlay } from '@clencat/varlet-react'`
-- **Types**: `import type { OverlayProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/overlay.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars)
+<QuickRef />
 
 ## Usage
 
@@ -93,22 +90,4 @@ export default function OverlayOptionsExample() {
 - Pressing Escape calls `onKeyEscape` and closes when `closeOnKeyEscape` is `true`. `className` / `style` apply to the backdrop root, and `style` merges over `zIndex`. `ref` points to the backdrop root element.
 - The component uses `createPortal` to mount into the nearest `<VarletProvider>` / `<StyleProvider>` portal container, or `document.body` when outside any provider.
 
-## API Reference
-
-### OverlayProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | No | Controlled visibility state of the overlay. |
-| `defaultOpen` | `boolean` | `false` | No | Initial visibility state when uncontrolled. |
-| `onOpenChange` | `(open: boolean) => void` | - | No | Callback invoked when the overlay requests to open or close. |
-| `zIndex` | `number` | `1000` | No | CSS `z-index` applied to the overlay backdrop. |
-| `lockScroll` | `boolean` | `true` | No | Locks `document.body` scrolling while the overlay is open. |
-| `closeOnClick` | `boolean` | `true` | No | Calls `onOpenChange(false)` (and closes uncontrolled state) when clicking the backdrop. |
-| `closeOnKeyEscape` | `boolean` | `true` | No | Whether pressing the Escape key closes the overlay. |
-| `onKeyEscape` | `() => void` | - | No | Callback invoked when the Escape key is pressed while the overlay is open. |
-| `children` | `ReactNode` | - | No | Content rendered inside the overlay. Clicks on content stop propagation to the backdrop. |
-| `className` | `string` | - | No | Custom class name merged onto the overlay backdrop element. |
-| `style` | `CSSProperties` | - | No | Inline styles applied to the overlay backdrop element. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the overlay backdrop element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+<ApiRef />

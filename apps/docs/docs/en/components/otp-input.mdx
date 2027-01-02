@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/otp-input/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/otp-input/api.mdx'
+
 # OtpInput
 
 `OtpInput` is a multi-slot one-time passcode input built on `@base-ui/react/otp-field`, with paste distribution, arrow-key navigation, character masking, type filtering, alignment, and automatic form submission.
 
-## Quick Reference
-
-- **Import**: `import { OtpInput } from '@clencat/varlet-react'`
-- **Types**: `import type { OtpInputClassNames, OtpInputProps, OtpInputSize, OtpInputType, OtpInputVariant } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/otp-input.css';`
-- **Primitive**: `@base-ui/react/otp-field`
-- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`)
+<QuickRef />
 
 ## Usage
 
@@ -147,58 +144,4 @@ export default function OtpInputStatesExample() {
 - `allowPaste` defaults to `true`. `pasteTransform(value)` transforms clipboard text before type filtering and filling slots. `onPaste(value, event)` receives the transformed and filtered value plus the clipboard event. `autoFocus` defaults to `false`. `autoSubmit` defaults to `false` and submits the owning form when all slots are filled. `required`, `name`, and `id` (first slot uses `id`, later slots use `id-2`, `id-3`, ...) are forwarded.
 - `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. `hint` renders when there is no `errorMessage`. `aria-label` is applied to the OTP group container. `classNames` supports `root` / `group` / `input` / `message`. `ref` points to the Base UI OTP group `<div>`, and remaining attributes are forwarded to the root container.
 
-## API Reference
-
-### OtpInputProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `length` | `number` | `6` | No | Number of OTP character slots. |
-| `value` | `string` | - | No | Controlled OTP string value. |
-| `defaultValue` | `string` | `''` | No | Initial OTP string value when uncontrolled. |
-| `onValueChange` | `(value: string) => void` | - | No | Callback fired whenever the OTP value changes. |
-| `onComplete` | `(value: string) => void` | - | No | Callback fired when all OTP slots are filled. |
-| `onValueInvalid` | `(value: string) => void` | - | No | Callback fired when entered text contains rejected characters. |
-| `mask` | `boolean` | `false` | No | Masks entered characters as password dots (or custom `maskSymbol` when provided). |
-| `maskSymbol` | `string` | `'•'` | No | Custom glyph visually rendered in filled slots when `mask` is `true`. |
-| `gutter` | `number \| string` | - | No | Spacing between OTP slot inputs (number in `px` or CSS size unit string). |
-| `allowPaste` | `boolean` | `true` | No | Whether pasting into the OTP slots is allowed. |
-| `pasteTransform` | `(value: string) => string` | - | No | Transforms pasted clipboard text before type filtering and filling slots. |
-| `onPaste` | `(value: string, event: ClipboardEvent<HTMLInputElement>) => void` | - | No | Callback fired on paste with the transformed & filtered value and clipboard event. |
-| `type` | `OtpInputType` | `'digit'` | No | Input mode & validation preset for slots. - `'digit'` (alias `'number'`): numeric digits only (`inputMode="numeric"`) - `'alphanumeric'`: ASCII letters and digits (`inputMode="text"`) - `'text'`: any non-whitespace character (`inputMode="text"`) |
-| `align` | `OtpInputAlign` | `'center'` | No | Horizontal alignment of the slot row and message line. |
-| `variant` | `OtpInputVariant` | `'outlined'` | No | Material Design 3 visual variant for each slot. |
-| `size` | `OtpInputSize` | `'normal'` | No | Slot size preset. |
-| `disabled` | `boolean` | `false` | No | Disables all OTP slots. Also inherited from parent `<Form disabled>`. |
-| `readOnly` | `boolean` | `false` | No | Makes all OTP slots read-only. Also inherited from parent `<Form readOnly>`. |
-| `autoFocus` | `boolean` | `false` | No | Focuses the first slot on mount. |
-| `autoSubmit` | `boolean` | `false` | No | Submits the owning form automatically once all slots are filled. |
-| `required` | `boolean` | `false` | No | Marks the OTP field as required for native form validation. |
-| `name` | `string` | - | No | Identifies the control when submitting a form. |
-| `id` | `string` | - | No | Base HTML id applied to the first slot input (`{id}-2`, `{id}-3`, ... for subsequent slots). |
-| `hint` | `ReactNode` | - | No | Helper text rendered below the slots when there is no `errorMessage`. |
-| `errorMessage` | `ReactNode` | - | No | Validation error message rendered below the slots with danger styling. |
-| `aria-label` | `string` | - | No | Accessible label applied to the OTP group container. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the outer container. |
-| `classNames` | `OtpInputClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the Base UI OTP group `<div>` element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "onPaste" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`OtpInputClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the outer wrapper including the message line. |
-| `group` | Custom class name for the flex row containing all slot inputs. |
-| `input` | Custom class name for each individual slot `<input>`. |
-| `message` | Custom class name for the hint or error message element. |
-
-### Exported Types
-
-```ts
-export type OtpInputSize = "small" | "normal" | "large"
-
-export type OtpInputType = "digit" | "text" | "alphanumeric" | "number"
-
-export type OtpInputVariant = "standard" | "outlined" | "filled"
-```
+<ApiRef />

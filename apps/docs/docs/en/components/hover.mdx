@@ -1,12 +1,11 @@
+import QuickRef from '@varlet-api/en/hover/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/hover/api.mdx'
+
 # Hover (useHover)
 
 `useHover` listens for `mouseenter`/`mouseleave` through a React 19 ref cleanup callback and returns reactive `isHovered` state plus a `ref`, with optional disabled state and a change callback.
 
-## Quick Reference
-
-- **Import**: `import { useHover } from '@clencat/varlet-react'`
-- **Types**: `import type { UseHoverOptions, UseHoverReturn } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: none (pure JS hook, no CSS required)
+<QuickRef />
 
 ## Usage
 
@@ -79,32 +78,4 @@ export default function HoverRippleMergeExample() {
 - Only mouse enter/leave is tracked, not touch presses. To merge other refs (such as `useRipple`), call each ref callback and return a combined cleanup function, following the React 19 ref cleanup convention.
 - No extra CSS is required (pure JS hook).
 
-## API Reference
-
-### `useHover`
-
-```ts
-function useHover(options?: UseHoverOptions): UseHoverReturn
-```
-
-### UseHoverOptions
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `disabled` | `boolean` | `false` | No | Disables hover tracking and forces `isHovered` to `false`. |
-| `onHoverChange` | `(isHovered: boolean) => void` | - | No | Callback fired whenever the hover state changes. |
-
-### Exported Types
-
-```ts
-export interface UseHoverReturn {
-  /**
-   * React 19 ref cleanup callback to attach to the tracked element.
-   */
-  ref: (el: HTMLElement | null) => () => void;
-  /**
-   * Whether the tracked element is currently hovered.
-   */
-  isHovered: boolean;
-}
-```
+<ApiRef />

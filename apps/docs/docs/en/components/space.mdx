@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/space/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/space/api.mdx'
+
 # Space
 
 `Space` is a flex spacing container that applies consistent gaps, direction, wrapping, and alignment to sibling elements such as buttons and chips.
 
-## Quick Reference
-
-- **Import**: `import { Space } from '@clencat/varlet-react'`
-- **Types**: `import type { SpaceAlign, SpaceDirection, SpaceJustify, SpacePresetSize, SpaceProps, SpaceSize } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/space.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -66,34 +64,4 @@ export default function SpaceColumnExample() {
 - `align` accepts `"start"` / `"center"` / `"end"` / `"stretch"` / `"baseline"`. `justify` accepts `"start"` / `"center"` / `"end"` / `"space-around"` / `"space-between"` / `"space-evenly"`.
 - `className` is merged with `tailwind-merge`, and `style` is merged after the computed gap styles. `ref` points to the rendered container `div`.
 
-## API Reference
-
-### SpaceProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `direction` | `SpaceDirection` | `'row'` | No | Main axis direction of the flex container. |
-| `size` | `SpaceSize` | `'normal'` | No | Spacing between items. Accepts a preset name, a single CSS/pixel value, or a `[rowGap, columnGap]` tuple. |
-| `align` | `SpaceAlign` | - | No | Cross-axis alignment (`align-items`). |
-| `justify` | `SpaceJustify` | - | No | Main-axis distribution (`justify-content`). |
-| `wrap` | `boolean` | `true` | No | Whether items wrap onto multiple lines. |
-| `inline` | `boolean` | `false` | No | Whether to render as `inline-flex` instead of `flex`. |
-| `children` | `ReactNode` | - | No | Content laid out inside the space container. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `style` | `CSSProperties` | - | No | Inline styles merged on top of computed gap styles. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered container element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export type SpaceAlign = "start" | "center" | "end" | "stretch" | "baseline"
-
-export type SpaceDirection = "row" | "column"
-
-export type SpaceJustify = "start" | "center" | "end" | "space-around" | "space-between" | "space-evenly"
-
-export type SpacePresetSize = "mini" | "small" | "normal" | "large"
-
-export type SpaceSize = SpacePresetSize | number | string | readonly [number | string, number | string]
-```
+<ApiRef />

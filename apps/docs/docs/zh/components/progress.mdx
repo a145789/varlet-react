@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/progress/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/progress/api.mdx'
+
 # Progress
 
 `Progress` 基于 Base UI Progress，支持线性与环形进度、确定/不确定状态、语义颜色、自定义颜色或渐变，以及百分比/自定义标签。
 
-## 快速参考
-
-- **导入**: `import { Progress } from '@clencat/varlet-react'`
-- **类型导入**: `import type { ProgressClassNames, ProgressColor, ProgressGradient, ProgressMode, ProgressProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/progress.css';`
-- **底层原语**: `@base-ui/react/progress`
+<QuickRef />
 
 ## 用法示例
 
@@ -77,44 +75,4 @@ export default function ProgressIndeterminateExample() {
 - `track` 默认 `true`，`trackColor` 自定义轨道颜色；`lineWidth` 默认 `4`，`size`（环形直径）默认 `40`，`rotate` 默认 `0`。
 - `label` 默认 `false` 显示百分比；`children` 可覆盖默认标签内容（不确定状态下 `label` 不显示，但 `children` 仍会显示）。`classNames` 支持 `root` / `track` / `indicator` / `label` 插槽。
 
-## API 参考
-
-### ProgressProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `number` | `0` | 否 | 当前进度百分比（`0`–`100`） |
-| `mode` | `ProgressMode` | `'linear'` | 否 | 展示模式 |
-| `indeterminate` | `boolean` | `false` | 否 | 是否开启不确定加载动画 |
-| `color` | `ProgressColor` | `'primary'` | 否 | 语义色、自定义 CSS 颜色或渐变色停点对象（如 `{ '0%': '#3fecff', '100%': '#6149f6' }`） |
-| `trackColor` | `string` | - | 否 | 自定义轨道颜色 |
-| `track` | `boolean` | `true` | 否 | 是否显示轨道 |
-| `lineWidth` | `number` | `4` | 否 | 线条高度或圆环描边宽度（px） |
-| `size` | `number` | `40` | 否 | `circle` 模式下的直径（px） |
-| `rotate` | `number` | `0` | 否 | 圆形进度条旋转角度（度） |
-| `label` | `boolean` | `false` | 否 | 是否显示百分比文本 |
-| `children` | `ReactNode` | - | 否 | 自定义居中内容 |
-| `className` | `string` | - | 否 | 自定义根节点类名 |
-| `style` | `CSSProperties` | - | 否 | 根容器内联样式 |
-| `classNames` | `ProgressClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<Progress$1.Root.Props, "value" \| "className" \| "style" \| "color" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`ProgressClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the root progress element. |
-| `track` | Custom class name for the track element (or SVG track circle). |
-| `indicator` | Custom class name for the indicator element (or SVG indicator circle). |
-| `label` | Custom class name for the label wrapper. |
-
-### 导出类型
-
-```ts
-export type ProgressColor = ProgressSemanticColor | ProgressGradient | (string & {})
-
-export type ProgressGradient = Record<string, string>
-
-export type ProgressMode = "linear" | "circle"
-```
+<ApiRef />

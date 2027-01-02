@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/zh/action-sheet/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/action-sheet/api.mdx'
+
 # ActionSheet
 
 `ActionSheet` 是底部弹出的动作选择面板，既可通过声明式 `open` 控制，也可通过 `actionSheet.open()` 以 Promise 获取用户选择结果。
 
-## 快速参考
-
-- **导入**: `import { ActionSheet, ActionSheetHost, actionSheet } from '@clencat/varlet-react'`
-- **类型导入**: `import type { ActionSheetAction, ActionSheetClassNames, ActionSheetHostProps, ActionSheetImperativeApi, ActionSheetOptions, ActionSheetProps, ActionSheetResult } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/action-sheet.css';` — 命令式调用需配合 `<VarletProvider>`（`styles/provider.css` 不包含按需挂载的宿主，手动裁剪模式下必须显式引入本清单）
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useLocale()`（读取 `<VarletProvider>` 国际化文案）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
-- **调用模式**: 命令式 API: `actionSheet`
+<QuickRef />
 
 ## 用法示例
 
@@ -93,95 +89,4 @@ export default function ActionSheetImperativeExample() {
 - 命令式 API `actionSheet` 提供 `open(options)`（返回 `Promise<ActionSheetAction | "close">`）、`close()`、`setDefaultOptions()`、`resetDefaultOptions()`；`ActionSheetOptions` 省略 `open` / `defaultOpen` / `onOpenChange`。选择动作且 `closeOnClickAction` 不为 `false` 时结果为被选中的动作对象，点击取消、遮罩、Escape 或关闭时为 `"close"`。
 - `<VarletProvider>` 通过 `host-registry` 按需挂载命令式宿主；在手动 CSS 按需引入模式下，必须同时引入 `styles/action-sheet.css` 与 `styles/provider.css`，且不要重复挂载 `ActionSheetHost` 组件。
 
-## API 参考
-
-### ActionSheetHostProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `isFallback` | `boolean` | `false` | 否 | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
-
-### ActionSheetProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | 否 | 受控显示状态 |
-| `defaultOpen` | `boolean` | `false` | 否 | 非受控初始显示状态 |
-| `onOpenChange` | `(open: boolean) => void` | - | 否 | 显示状态变化回调 |
-| `title` | `ReactNode` | - | 否 | 标题（传 `null` 隐藏） |
-| `actions` | `readonly ActionSheetAction[]` | `[]` | 否 | 动作选项列表 |
-| `onSelect` | `(action: ActionSheetAction, index: number) => void` | - | 否 | 点击可用选项时触发 |
-| `cancelButton` | `boolean` | `true` | 否 | 是否显示取消按钮 |
-| `cancelButtonText` | `ReactNode` | - | 否 | 取消按钮文案 |
-| `closeOnClickAction` | `boolean` | `true` | 否 | 选择动作后是否自动关闭 |
-| `closeOnClickOverlay` | `boolean` | `true` | 否 | 点击遮罩是否关闭 |
-| `closeOnEscape` | `boolean` | `true` | 否 | 按下 Esc 键是否关闭 |
-| `overlay` | `boolean` | `true` | 否 | 是否渲染背景遮罩层 |
-| `overlayStyle` | `CSSProperties` | - | 否 | 遮罩层内联样式 |
-| `lockScroll` | `boolean` | `true` | 否 | 打开时是否锁定页面滚动 |
-| `onOpened` | `() => void` | - | 否 | 完成打开动画后触发 |
-| `onClosed` | `() => void` | - | 否 | 完成关闭动画后触发 |
-| `onClickOverlay` | `() => void` | - | 否 | 点击遮罩层时触发 |
-| `safeArea` | `boolean` | `true` | 否 | 是否开启底部安全区域内边距 |
-| `className` | `string` | - | 否 | 自定义根节点类名 |
-| `classNames` | `ActionSheetClassNames` | - | 否 | 插槽自定义类名 |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "className" \| "style" \| "children" \| "onSelect">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### ActionSheetOptions
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `...rest` | `Omit<ActionSheetProps, "open" \| "defaultOpen" \| "onOpenChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### ActionSheetImperativeApi（命令式 API）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `open` | `(options: ActionSheetOptions) => Promise<ActionSheetResult>` | - | 是 | Opens an imperative action sheet and resolves with the selected action or `'close'`. |
-| `close` | `() => void` | - | 是 | Closes the currently active imperative action sheet. |
-| `setDefaultOptions` | `(options: Partial<ActionSheetOptions>) => void` | - | 是 | Merges default options applied to subsequent `actionSheet.open()` calls. |
-| `resetDefaultOptions` | `() => void` | - | 是 | Resets default options back to library defaults. |
-
-### 插槽类名（`ActionSheetClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `backdrop` | Custom class name for the backdrop overlay. |
-| `popup` | Custom class name for the popup sheet surface. |
-| `title` | Custom class name for the sheet title element. |
-| `action` | Custom class name for each action item button. |
-| `cancelButton` | Custom class name for the cancel button. |
-
-### 导出类型
-
-```ts
-export interface ActionSheetAction {
-  /**
-   * Display label or node for the action item.
-   */
-  name: ReactNode;
-  /**
-   * Optional stable React key and identifier for the action.
-   */
-  key?: string | number;
-  /**
-   * Optional leading icon element rendered before `name`.
-   */
-  icon?: ReactNode;
-  /**
-   * Optional custom CSS text color applied when not disabled.
-   */
-  color?: string;
-  /**
-   * Disables user interaction with this action item.
-   * @default false
-   */
-  disabled?: boolean;
-  /**
-   * Custom class name merged onto this action item button.
-   */
-  className?: string;
-}
-
-export type ActionSheetResult = ActionSheetAction | "close"
-```
+<ApiRef />

@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/divider/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/divider/api.mdx'
+
 # Divider
 
 `Divider` builds on Base UI `Separator` to provide MD3 horizontal and vertical dividers with dashed, 0.5px hairline, inset, margin, and description support.
 
-## Quick Reference
-
-- **Import**: `import { Divider } from '@clencat/varlet-react'`
-- **Types**: `import type { DividerClassNames, DividerOrientation, DividerProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/divider.css';`
-- **Primitive**: `@base-ui/react/separator`
+<QuickRef />
 
 ## Usage
 
@@ -73,34 +71,4 @@ export default function DividerVerticalExample() {
 - `margin` is applied directly as root CSS margin (for example `"8px 16px"`). `classNames` supports `root` / `line` / `description` slots.
 - Other props are forwarded to Base UI `Separator` (such as `aria-*`), and `ref` points to the root separator element.
 
-## API Reference
-
-### DividerProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `orientation` | `DividerOrientation` | `'horizontal'` | No | Orientation of the divider. |
-| `dashed` | `boolean` | `false` | No | Whether to render a dashed divider line. |
-| `hairline` | `boolean` | `false` | No | Whether to render a 0.5px physical hairline divider via CSS scale transform. |
-| `inset` | `boolean \| number \| string` | - | No | Indents the divider. `true` applies the MD3 default horizontal inset (`72px`). Numbers are converted to `px`. |
-| `margin` | `string` | - | No | CSS margin applied to the divider root element (e.g. `'8px 16px'`). |
-| `description` | `ReactNode` | - | No | Optional text or node displayed inside a horizontal divider. |
-| `children` | `ReactNode` | - | No | Alias for `description` displayed inside a horizontal divider. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
-| `classNames` | `DividerClassNames` | - | No | Custom class names for individual divider slots. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered separator element. |
-| `...rest` | `Omit<SeparatorProps, "className" \| "orientation" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`DividerClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Class name applied to the root separator element. |
-| `line` | Class name applied to the divider line element(s). |
-| `description` | Class name applied to the description text wrapper when present. |
-
-### Exported Types
-
-```ts
-export type DividerOrientation = "horizontal" | "vertical"
-```
+<ApiRef />

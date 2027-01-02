@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/en/signature/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/signature/api.mdx'
+
 # Signature
 
 `Signature` is a Canvas and Pointer Events signature pad supporting custom stroke color, line width, background, data URL export, empty-state checks, and `SignatureRef` confirmation and reset.
 
-## Quick Reference
-
-- **Import**: `import { Signature } from '@clencat/varlet-react'`
-- **Types**: `import type { SignatureClassNames, SignatureProps, SignatureRef } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/signature.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`)
-- **Modes**: Ref Handle: `SignatureRef`
+<QuickRef />
 
 ## Usage
 
@@ -110,44 +106,4 @@ export default function SignatureCustomExample() {
 - `SignatureRef` methods: `confirm()` exports a data URL using `dataUrlType` / `dataUrlQuality`, calls `onConfirm`, and returns the string; `reset()` clears the canvas, restores `backgroundColor`, and calls `onReset`; `getDataURL(type?, quality?)` returns the current canvas data URL (falling back to the component props when arguments are omitted); `isEmpty()` returns whether nothing has been drawn since mount or the last reset.
 - The canvas syncs its pixel size to the container with ResizeObserver and preserves drawn content when the size changes.
 
-## API Reference
-
-### SignatureProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `strokeColor` | `string` | - | No | Stroke color used when drawing on the canvas. Defaults to the computed text color (`currentColor`). |
-| `lineWidth` | `number` | `2` | No | Width of the drawn stroke in CSS pixels. |
-| `backgroundColor` | `string` | - | No | Optional background fill color applied to the canvas and exported image. |
-| `dataUrlType` | `string` | `'image/png'` | No | MIME type used by `confirm()` and default `getDataURL()` calls. |
-| `dataUrlQuality` | `number` | - | No | Optional encoder quality (`0` to `1`) for lossy image MIME types. |
-| `width` | `number \| string` | `'100%'` | No | Width of the signature pad container. |
-| `height` | `number \| string` | `180` | No | Height of the signature pad container. |
-| `disabled` | `boolean` | `false` | No | Disables drawing interactions. Also inherited from parent `<Form disabled>`. |
-| `onStart` | `() => void` | - | No | Fired when the user starts a stroke. |
-| `onSigning` | `() => void` | - | No | Fired continuously while the user draws a stroke. |
-| `onEnd` | `() => void` | - | No | Fired when the user finishes a stroke. |
-| `onConfirm` | `(dataUrl: string) => void` | - | No | Fired when `confirm()` is called via the imperative ref. |
-| `onReset` | `() => void` | - | No | Fired when `reset()` is called via the imperative ref. |
-| `aria-label` | `string` | `'Signature pad'` | No | Accessible label applied to the canvas element. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
-| `classNames` | `SignatureClassNames` | - | No | Slot-level class name overrides. |
-| `style` | `CSSProperties` | - | No | Inline styles applied to the root container. |
-| `ref` | `Ref<SignatureRef>` | - | No | Native React 19 imperative ref exposing `{ confirm, reset, getDataURL, isEmpty }`. |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### SignatureRef (ref Handle)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `confirm` | `() => string` | - | Yes | Exports the current signature as a data URL and triggers `onConfirm`. |
-| `reset` | `() => void` | - | Yes | Clears the canvas, restores `backgroundColor` if set, and triggers `onReset`. |
-| `getDataURL` | `(type?: string, quality?: number) => string` | - | Yes | Returns the canvas image encoded as a data URL string. |
-| `isEmpty` | `() => boolean` | - | Yes | Returns whether nothing has been drawn since mount or the last reset. |
-
-### Slots (`SignatureClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the outer signature pad container. |
-| `canvas` | Custom class name for the underlying `<canvas>` element. |
+<ApiRef />

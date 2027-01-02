@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/pull-refresh/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/pull-refresh/api.mdx'
+
 # PullRefresh
 
 `PullRefresh` 是基于 Pointer Events 的下拉刷新容器，使用 GPU `translate3d` 跟手反馈，并在松手超过阈值时触发刷新。
 
-## 快速参考
-
-- **导入**: `import { PullRefresh } from '@clencat/varlet-react'`
-- **类型导入**: `import type { PullRefreshProps, PullRefreshStatus, PullRefreshTarget } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/pull-refresh.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -100,33 +98,4 @@ export default function PullRefreshTargetExample() {
 - 只有滚动容器位于顶部（`scrollTop <= 0`）时才允许下拉；默认检查最近的滚动祖先，也可通过 `target` 传入 CSS 选择器、元素或返回 `HTMLElement | Window | null` 的函数。
 - 默认文案为英文 `"Pull down to refresh"` / `"Release to refresh"` / `"Refreshing..."` / `"Refreshed"`，可通过 `pullingText` / `loosingText` / `loadingText` / `successText` 传入任意 `ReactNode`。根元素暴露 `data-status` 属性，取值为 `"idle" | "pulling" | "loosing" | "loading" | "success"`；`ref` 指向根 `div`。
 
-## API 参考
-
-### PullRefreshProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `refreshing` | `boolean` | `false` | 否 | 是否处于刷新中状态（从 `true` 变为 `false` 时展示成功态） |
-| `onRefresh` | `() => void` | - | 否 | 下拉超过阈值并释放时触发 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用下拉刷新 |
-| `headHeight` | `number` | `56` | 否 | 顶部提示区域高度（px） |
-| `pullDistance` | `number` | - | 否 | 触发刷新的下拉阈值（px，默认等于 `headHeight`） |
-| `successDuration` | `number` | `500` | 否 | 刷新成功态停留时长（ms） |
-| `animationDuration` | `number \| string` | `300` | 否 | 回弹/复位过渡动画时长（ms 或 CSS 时长字符串） |
-| `target` | `PullRefreshTarget` | - | 否 | 自定义滚动容器（选择器、元素或返回元素/Window 的函数） |
-| `pullingText` | `ReactNode` | `'Pull down to refresh'` | 否 | 下拉过程提示文案 |
-| `loosingText` | `ReactNode` | `'Release to refresh'` | 否 | 超过阈值提示文案 |
-| `loadingText` | `ReactNode` | `'Refreshing...'` | 否 | 刷新中提示文案 |
-| `successText` | `ReactNode` | `'Refreshed'` | 否 | 刷新成功提示文案 |
-| `children` | `ReactNode` | - | 否 | 可滚动内容 |
-| `className` | `string` | - | 否 | 根容器自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type PullRefreshStatus = "idle" | "pulling" | "loosing" | "loading" | "success"
-
-export type PullRefreshTarget = string | HTMLElement | (() => HTMLElement | Window | null)
-```
+<ApiRef />

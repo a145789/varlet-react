@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/countdown/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/countdown/api.mdx'
+
 # Countdown
 
 `Countdown` 基于 requestAnimationFrame 的毫秒级倒计时组件，支持自定义格式 token、渲染函数、每帧变更回调与命令式 ref 控制。
 
-## 快速参考
-
-- **导入**: `import { Countdown } from '@clencat/varlet-react'`
-- **类型导入**: `import type { CountdownHandle, CountdownProps, CountdownTimeData } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/countdown.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **调用模式**: Ref 句柄: `CountdownHandle`
+<QuickRef />
 
 ## 用法示例
 
@@ -78,45 +75,4 @@ export default function CountdownManualExample() {
 - `autoStart` 默认 `true`，挂载以及 `time` / `autoStart` 变化时自动开始；`onEnd` 在剩余时间到达 `0` 时触发；`onChange(timeData)` 在每帧更新时触发；`children` 可传渲染函数 `(timeData) => ReactNode`。
 - `ref` 暴露 `CountdownHandle`：`start()` 开始或继续，`pause()` 暂停在当前剩余时间，`reset()` 重置回初始 `time` 并停止。`className` 合并到根 `span`。
 
-## API 参考
-
-### CountdownProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `time` | `number \| string` | - | 是 | 倒计时时长（ms） |
-| `format` | `string` | `'HH:mm:ss'` | 否 | 格式字符串（`DD`、`HH`、`mm`、`ss`、`SSS`、`SS`、`S`） |
-| `autoStart` | `boolean` | `true` | 否 | 是否自动开始 |
-| `onEnd` | `() => void` | - | 否 | 倒计时结束回调 |
-| `onChange` | `(timeData: CountdownTimeData) => void` | - | 否 | 每帧变化回调 |
-| `children` | `(timeData: CountdownTimeData) => ReactNode` | - | 否 | 自定义渲染函数 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `ref` | `Ref<CountdownHandle>` | - | 否 | 原生 React 19 ref（暴露 `CountdownHandle`） |
-| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "children" \| "onChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### CountdownHandle（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `start` | `() => void` | - | 是 | Starts or resumes the countdown timer. |
-| `pause` | `() => void` | - | 是 | Pauses the countdown timer at the current remaining time. |
-| `reset` | `() => void` | - | 是 | Resets the countdown timer back to the initial `time` value. |
-
-### 导出类型
-
-```ts
-export interface CountdownTimeData {
-  /** Remaining full days. */
-  days: number;
-  /** Remaining hours (`0–23`). */
-  hours: number;
-  /** Remaining minutes (`0–59`). */
-  minutes: number;
-  /** Remaining seconds (`0–59`). */
-  seconds: number;
-  /** Remaining milliseconds (`0–999`). */
-  milliseconds: number;
-  /** Formatted string matching the `format` prop. */
-  formatted: string;
-}
-```
+<ApiRef />

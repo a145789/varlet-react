@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/date-input/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/date-input/api.mdx'
+
 # DateInput
 
 `DateInput` is a Material Design 3 date field built with `FieldDecorator`, `<DatePicker>`, and a Base UI Popover. It supports `date` / `month` / `year` / `datetime` modes, range and multiple selection, time restrictions, and custom display formats.
 
-## Quick Reference
-
-- **Import**: `import { DateInput } from '@clencat/varlet-react'`
-- **Types**: `import type { DateInputAllowedTimes, DateInputClassNames, DateInputProps, DateInputRangePosition, DateInputValue } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/date-input.css';`
-- **Primitive**: `@base-ui/react/popover`
-- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars); `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`)
+<QuickRef />
 
 ## Usage
 
@@ -207,65 +204,4 @@ export default function DateInputValueFormatExample() {
 - `firstDayOfWeek` defaults to `0` (Sunday). `closeOnSelect` defaults to `true` for single non-datetime selection and completed range selection, and to `false` for `multiple` and `datetime`. `clearable` defaults to `false`; clearing emits `[]` in array modes or `""` in single mode and fires `onClear`.
 - `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. `classNames` supports `root` / `wrapper` / `label` / `popup` / `message`. `ref` points to the trigger `<button>`, and remaining props are forwarded to it.
 
-## API Reference
-
-### DateInputProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `DateInputValue \| DateInputValue[]` | - | No | Controlled value (ISO string, timestamp number, or `Date`), or an array when `multiple` or `range` is `true`. |
-| `defaultValue` | `DateInputValue \| DateInputValue[]` | - | No | Initial uncontrolled value. |
-| `onValueChange` | `(value: DateInputValue \| DateInputValue[]) => void` | - | No | Callback fired whenever the selected date value changes. |
-| `variant` | `FieldVariant` | `'standard'` | No | Material Design 3 field visual style. |
-| `size` | `FieldSize` | `'normal'` | No | Field height and font-size preset. |
-| `label` | `ReactNode` | - | No | Floating MD3 label rendered inside the field control. |
-| `placeholder` | `string` | - | No | Placeholder text shown when empty. |
-| `hint` | `ReactNode` | - | No | Helper text rendered below the field when there is no `errorMessage`. |
-| `errorMessage` | `ReactNode` | - | No | Validation error message rendered below the field with danger styling. |
-| `prefix` | `ReactNode` | - | No | Content rendered before the display value inside the field wrapper. |
-| `suffix` | `ReactNode` | - | No | Custom content rendered after the value. Defaults to a calendar icon. |
-| `clearable` | `boolean` | `false` | No | Shows an inline clear button when a value is selected and interactive. |
-| `disabled` | `boolean` | `false` | No | Disables user interaction. Also inherited from parent `<Form disabled>`. |
-| `readOnly` | `boolean` | `false` | No | Makes the field read-only. Also inherited from parent `<Form readOnly>`. |
-| `required` | `boolean` | `false` | No | Marks the field as required with an asterisk on the label. |
-| `type` | `DateInputType` | `'date'` | No | Selection granularity mode (`'year'`, `'month'`, `'date'`, or `'datetime'`). |
-| `format` | `string` | - | No | Custom display format pattern supporting `YYYY`, `YY`, `MM`, `M`, `DD`, `D`, `HH`, `H`, `mm`, `m`, `ss`, `s`, and `[literal]` escapes. When omitted, the default display format for `type` is used. |
-| `valueFormat` | `DateInputValueFormat` | - | No | Format of emitted values (`'timestamp'` emits Unix ms numbers, `'date'` emits `Date` instances). When omitted, formatted strings (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`, `YYYY-MM-DD HH:mm:ss`) are emitted. |
-| `useSeconds` | `boolean` | `true` | No | Whether to include seconds when `type="datetime"`. |
-| `range` | `boolean` | `false` | No | Enables selecting a `[start, end]` range. |
-| `multiple` | `boolean` | `false` | No | Enables selecting multiple dates. |
-| `separator` | `string` | `', '` | No | Separator inserted between formatted values in `multiple` mode. |
-| `rangeSeparator` | `string` | `' ~ '` | No | Separator inserted between start and end values in `range` mode. |
-| `min` | `string` | - | No | Minimum selectable ISO string passed to `<DatePicker>`. |
-| `max` | `string` | - | No | Maximum selectable ISO string passed to `<DatePicker>`. |
-| `allowedDates` | `(date: string) => boolean` | - | No | Custom predicate controlling whether an ISO date is selectable. |
-| `allowedTimes` | `DateInputAllowedTimes` | - | No | Custom callback returning allowed hour/minute/second predicates for a given date (`YYYY-MM-DD`) in `datetime` mode. |
-| `firstDayOfWeek` | `number` | `0` | No | First day of week (`0` = Sunday). |
-| `closeOnSelect` | `boolean` | - | No | Closes the popover automatically after completing selection. Defaults to `true` for single non-datetime selection and range completion, `false` for `multiple` and `datetime`. |
-| `name` | `string` | - | No | Identifies the control when submitting a form. |
-| `id` | `string` | - | No | HTML id applied to the trigger button. |
-| `onClear` | `() => void` | - | No | Callback fired when the clear button is clicked. |
-| `className` | `string` | - | No | Custom class name merged onto the root element. |
-| `classNames` | `DateInputClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the trigger `<button>` element. |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "type" \| "prefix" \| "onChange" \| "className" \| "id" \| "name" \| "disabled">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`DateInputClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the outer root container. |
-| `wrapper` | Custom class name for the field wrapper. |
-| `label` | Custom class name for the floating label element. |
-| `popup` | Custom class name for the popover popup container. |
-| `message` | Custom class name for the hint or error message element. |
-
-### Exported Types
-
-```ts
-export type DateInputAllowedTimes = (date: string, position?: DateInputRangePosition) => AllowedTimeConfig
-
-export type DateInputRangePosition = "start" | "end"
-
-export type DateInputValue = string | number | Date
-```
+<ApiRef />

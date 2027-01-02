@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/en/uploader/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/uploader/api.mdx'
+
 # Uploader
 
 `Uploader` is a Material Design 3 thumbnail-grid file uploader with a drag-and-drop zone, multiple selection, `UploaderFile` previews and status badges, `maxSize` byte validation, `maxLength` count limits, multiple resolution modes, before/after hooks, and an imperative preview-close handle.
 
-## Quick Reference
-
-- **Import**: `import { Uploader } from '@clencat/varlet-react'`
-- **Types**: `import type { UploaderClassNames, UploaderFile, UploaderFileFit, UploaderFileState, UploaderHandle, UploaderProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/uploader.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`); `useRipple()` (honors `<VarletProvider ripple>`)
-- **Modes**: Ref Handle: `UploaderHandle`
+<QuickRef />
 
 ## Usage
 
@@ -174,113 +170,4 @@ export default function UploaderHandleExample() {
 - Callback order and semantics: `onBeforeFilter(files)` filters/transforms the `UploaderFile[]` before size/count validation (sync or async). `onBeforeRead(file)` runs before each resolved file is appended and returning `false` (or a Promise resolving to `false`) skips it. `onAfterRead(files)` fires after valid files have been read and appended. `onOversize(file)` fires for each file exceeding `maxSize`. `onBeforeRemove(file, index)` returning `false` cancels removal (async supported). `onRemove(file, index)`, `onClickFile(file, index)`, `onPreview(file, index)`, and `onClickAction(chooseFile, event)` (call `chooseFile()` to open the native file picker) are also available.
 - `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. `readOnly` blocks adding/removing files while preserving preview clicks; `disabled` also blocks preview clicks. `classNames` supports `root` / `grid` / `item` / `thumbnail` / `removeButton` / `trigger` / `status`. Remaining root attributes are forwarded.
 
-## API Reference
-
-### UploaderProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `files` | `readonly UploaderFile[]` | - | No | Controlled list of uploaded/selected files. |
-| `defaultFiles` | `readonly UploaderFile[]` | `[]` | No | Initial list of files when uncontrolled. |
-| `onFilesChange` | `(files: UploaderFile[]) => void` | - | No | Callback fired whenever files are added or removed. |
-| `accept` | `string` | - | No | Native `accept` attribute passed to `<input type="file">`. |
-| `multiple` | `boolean` | `false` | No | Allows selecting multiple files at once. |
-| `maxSize` | `number` | - | No | Maximum allowed file size in bytes. Oversized files trigger `onOversize` and are excluded. |
-| `maxLength` | `number` | - | No | Maximum total number of files allowed. |
-| `variant` | `UploaderVariant` | `'standard'` | No | Material Design 3 visual style for preview tiles and the upload trigger. |
-| `resolveType` | `UploaderResolveType` | `'default'` | No | Controls how selected browser `File` objects are resolved into `UploaderFile` entries. |
-| `disabled` | `boolean` | `false` | No | Disables file picking and removal. Also inherited from parent `<Form disabled>`. |
-| `readOnly` | `boolean` | `false` | No | Prevents adding or removing files while preserving preview clicks. Also inherited from parent `<Form readOnly>`. |
-| `preview` | `boolean` | `true` | No | Renders preview thumbnails for selected files. |
-| `hideList` | `boolean` | `false` | No | Hides the rendered uploaded file list while keeping the upload trigger visible. |
-| `preventDefaultPreview` | `boolean` | `false` | No | Prevents the default image preview overlay from opening when clicking an image thumbnail. |
-| `elevation` | `boolean \| number \| string` | `true` | No | Elevation shadow level (`0`–`24`) for the `standard` variant. Defaults to level `2` when `true`. |
-| `ripple` | `boolean` | `true` | No | Enables the MD3 ripple effect on the upload trigger. |
-| `removable` | `boolean` | `true` | No | Displays a remove button on each preview tile. |
-| `dropzone` | `boolean` | `false` | No | Renders a full-width drag-and-drop zone instead of a compact tile trigger. |
-| `capture` | `"user" \| "environment"` | - | No | Mobile camera capture hint passed to the file input. |
-| `uploadText` | `ReactNode` | - | No | Optional helper label rendered inside the upload trigger/dropzone. |
-| `onBeforeFilter` | `(files: UploaderFile[]) => UploaderFile[] \| Promise<UploaderFile[]>` | - | No | Callback fired before size/length validation to filter or transform selected files. |
-| `onBeforeRead` | `(file: UploaderFile) => boolean \| void \| Promise<boolean \| void>` | - | No | Callback fired before each resolved file is appended. Return `false` (or a promise resolving to `false`) to skip it. |
-| `onAfterRead` | `(files: UploaderFile[]) => void` | - | No | Callback fired after valid files have been read and appended. |
-| `onOversize` | `(file: UploaderFile) => void` | - | No | Callback fired for each file exceeding `maxSize`. |
-| `onBeforeRemove` | `(file: UploaderFile, index: number) => boolean \| void \| Promise<boolean \| void>` | - | No | Callback fired before removing a file. Return `false` (or a promise resolving to `false`) to cancel removal. |
-| `onRemove` | `(file: UploaderFile, index: number) => void` | - | No | Callback fired when a file is removed. |
-| `onClickFile` | `(file: UploaderFile, index: number) => void` | - | No | Callback fired when a file thumbnail or placeholder is clicked. |
-| `onPreview` | `(file: UploaderFile, index: number) => void` | - | No | Callback fired when a file is previewed (when `preview` is enabled and not disabled). |
-| `onClickAction` | `(chooseFile: () => void, event: MouseEvent<HTMLElement>) => void` | - | No | Callback intercepting clicks on the upload trigger button/dropzone. Call `chooseFile()` to open the native file picker. |
-| `children` | `ReactNode` | - | No | Custom upload trigger content rendered inside the clickable trigger container. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
-| `classNames` | `UploaderClassNames` | - | No | Slot-level class name overrides. |
-| `actionsRef` | `Ref<UploaderHandle>` | - | No | Imperative handle ref exposing `closePreview()`. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root `<div>` element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "children" \| "defaultValue">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### UploaderHandle (ref Handle)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `closePreview` | `() => void` | - | Yes | Closes any active image preview opened by the uploader. |
-
-### Slots (`UploaderClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the outer root element. |
-| `grid` | Custom class name for the thumbnail grid container. |
-| `item` | Custom class name for each file preview tile. |
-| `thumbnail` | Custom class name for preview `<img>` thumbnails. |
-| `removeButton` | Custom class name for the remove icon button. |
-| `trigger` | Custom class name for the upload trigger button or dropzone. |
-| `status` | Custom class name for the upload state overlay badge. |
-
-### Exported Types
-
-```ts
-export interface UploaderFile {
-  /**
-   * Optional unique identifier for the file entry. Auto-generated for newly picked files.
-   */
-  id?: string;
-  /**
-   * Underlying browser `File` instance when selected by the user.
-   */
-  file?: File;
-  /**
-   * Display file name.
-   */
-  name?: string;
-  /**
-   * Preview URL for the file (data URL, object URL, or remote URL).
-   */
-  url?: string;
-  /**
-   * Optional custom cover image URL for non-image files.
-   */
-  cover?: string;
-  /**
-   * MIME type of the file.
-   */
-  type?: string;
-  /**
-   * Upload status indicator displayed on the thumbnail badge.
-   */
-  state?: UploaderFileState;
-  /**
-   * Optional upload progress percentage (`0` to `100`).
-   */
-  progress?: number;
-  /**
-   * CSS `object-fit` mode applied to the thumbnail image.
-   */
-  fit?: UploaderFileFit;
-  /**
-   * Optional status message shown next to the status icon.
-   */
-  message?: string;
-}
-
-export type UploaderFileFit = "fill" | "contain" | "cover" | "none" | "scale-down"
-
-export type UploaderFileState = "loading" | "success" | "error"
-```
+<ApiRef />

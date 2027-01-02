@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/switch/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/switch/api.mdx'
+
 # Switch
 
 `Switch` is a Material Design 3 toggle built on `@base-ui/react/switch`. It defaults to the `classic` thin-track silhouette with a raised thumb and also supports the full MD3 capsule `md3` variant, with ripple feedback, a loading spinner, and async change guards.
 
-## Quick Reference
-
-- **Import**: `import { Switch } from '@clencat/varlet-react'`
-- **Types**: `import type { SwitchClassNames, SwitchColor, SwitchProps, SwitchSize, SwitchVariant } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/switch.css';`
-- **Primitive**: `@base-ui/react/switch`
-- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`); `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -130,55 +127,4 @@ export default function SwitchStatesExample() {
 - `loading` defaults to `false`: it renders an inline SVG spinner in the thumb and blocks toggling (root gets `data-loading` and `aria-busy`). `disabled`, `readOnly`, and `required` default to `false`. `name` is the form field name, `value` is the string submitted when checked, `id` applies to the button, and `aria-label` / `aria-labelledby` provide accessible naming. The root exposes `data-variant` and `data-invalid`.
 - `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`; loading also makes the control non-interactive. `classNames` supports `root` / `track` / `ripple` / `thumb`. `ref` points to the rendered `<button>`, and remaining attributes are forwarded to it.
 
-## API Reference
-
-### SwitchProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `checked` | `boolean` | - | No | Controlled checked state of the switch. |
-| `defaultChecked` | `boolean` | `false` | No | Initial checked state when uncontrolled. |
-| `onCheckedChange` | `(checked: boolean) => void` | - | No | Event handler called when the switch is toggled. |
-| `variant` | `SwitchVariant` | `'classic'` | No | Visual silhouette variant. `'classic'` renders the thin track with raised thumb; `'md3'` renders the full Material Design 3 capsule switch. |
-| `color` | `SwitchColor` | `'primary'` | No | Semantic accent color when checked. |
-| `size` | `SwitchSize` | `'normal'` | No | Track and thumb size preset. |
-| `activeColor` | `string` | - | No | Custom CSS color applied when checked (overrides `color` unless `errorMessage` is set). |
-| `inactiveColor` | `string` | - | No | Custom CSS color applied when unchecked (overrides default off color unless `errorMessage` is set). |
-| `closeColor` | `string` | - | No | Custom CSS color applied when unchecked (alias; `inactiveColor` takes precedence when both are set). |
-| `buttonElevation` | `boolean \| number \| string` | `true` | No | Elevation shadow level for the switch thumb (`true` maps to level `2`). |
-| `loadingColor` | `string` | - | No | Custom CSS color applied to the loading spinner inside the thumb. |
-| `errorMessage` | `ReactNode` | - | No | Validation error message displayed below the switch with danger track and thumb styling. |
-| `beforeChange` | `(nextChecked: boolean) => boolean \| void \| Promise<boolean \| void>` | - | No | Sync or async guard invoked before committing a toggle. Return `false` (or a promise resolving to `false`) to cancel the change. |
-| `lazyChange` | `boolean` | `false` | No | Defers internal state updates until confirmed via `beforeChange` or a controlled parent. When `true` without `beforeChange`, `onCheckedChange` is invoked without mutating internal state. |
-| `loading` | `boolean` | `false` | No | Displays an inline SVG spinner inside the thumb and prevents toggling. |
-| `disabled` | `boolean` | `false` | No | Whether the switch ignores user interaction. |
-| `readOnly` | `boolean` | `false` | No | Whether the switch is read-only. |
-| `name` | `string` | - | No | Identifies the field when a form is submitted. |
-| `value` | `string` | - | No | Value submitted with the form when checked. |
-| `required` | `boolean` | `false` | No | Whether the switch must be checked before submitting a form. |
-| `id` | `string` | - | No | HTML id applied to the switch button element. |
-| `aria-label` | `string` | - | No | Accessible label when no visible `<label>` is associated. |
-| `aria-labelledby` | `string` | - | No | Id of an element that labels this switch. |
-| `className` | `string` | - | No | Custom class name applied to the switch root button. |
-| `classNames` | `SwitchClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered button element. |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "checked" \| "defaultChecked" \| "onChange" \| "color" \| "size" \| "children" \| "type">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`SwitchClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the switch interactive button root element. |
-| `track` | Custom class name for the switch track background element. |
-| `ripple` | Custom class name for the circular ripple halo element around the handle. |
-| `thumb` | Custom class name for the movable switch thumb element. |
-
-### Exported Types
-
-```ts
-export type SwitchColor = "primary" | "info" | "success" | "warning" | "danger"
-
-export type SwitchSize = "small" | "normal" | "large"
-
-export type SwitchVariant = "classic" | "md3"
-```
+<ApiRef />

@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/auto-complete/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/auto-complete/api.mdx'
+
 # AutoComplete
 
 `AutoComplete` is a Material Design 3 autocomplete input built on `@base-ui/react/autocomplete` and `FieldDecorator`, with custom filtering, popup visibility control, empty-state text, a clear button, and prefix/suffix slots.
 
-## Quick Reference
-
-- **Import**: `import { AutoComplete } from '@clencat/varlet-react'`
-- **Types**: `import type { AutoCompleteClassNames, AutoCompleteOption, AutoCompleteProps, AutoCompleteSize, AutoCompleteVariant } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/auto-complete.css';`
-- **Primitive**: `@base-ui/react/autocomplete`
-- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars); `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`)
+<QuickRef />
 
 ## Usage
 
@@ -150,77 +147,4 @@ export default function AutoCompleteStatesExample() {
 - `label` is a floating label. `placeholder`, `maxLength`, `hint`, `errorMessage`, `clearable` (default `false`), `prefix`, `suffix`, `required`, `name`, `id`, and `onClear` follow `Input` semantics. `ref` points to the native `<input>` and remaining attributes are forwarded to it. `classNames` supports `root` / `wrapper` / `label` / `input` / `clearButton` / `popup` / `option` / `message`.
 - `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. While disabled or read-only, the suggestion popup does not open.
 
-## API Reference
-
-### AutoCompleteProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `options` | `readonly AutoCompleteOption[]` | `[]` | No | Suggestion options shown in the popup list. |
-| `value` | `string` | - | No | Controlled input value. |
-| `defaultValue` | `string` | `''` | No | Initial input value when uncontrolled. |
-| `onValueChange` | `(value: string) => void` | - | No | Callback fired whenever the input value changes. |
-| `onSelect` | `(option: AutoCompleteOption) => void` | - | No | Callback fired when a user selects a suggestion option. |
-| `getShow` | `(value: string) => boolean` | - | No | Controls whether the suggestion popup should be visible for the current value. |
-| `filter` | `boolean \| ((option: AutoCompleteOption, query: string) => boolean)` | `true` | No | Controls option filtering: `true` performs case-insensitive substring matching, `false` shows all options, or pass a custom predicate. |
-| `openOnInputClick` | `boolean` | `true` | No | Opens the popup immediately when clicking the input. |
-| `menuRadius` | `AutoCompleteMenuRadius` | `'normal'` | No | Corner radius preset for the suggestions popup menu (`'normal'`: `4px`, `'large'`: `12px`). |
-| `variant` | `AutoCompleteVariant` | `'standard'` | No | Material Design 3 input visual style. |
-| `size` | `AutoCompleteSize` | `'normal'` | No | Height and font-size preset. |
-| `label` | `ReactNode` | - | No | Floating MD3 label rendered inside the control. |
-| `placeholder` | `string` | - | No | Placeholder text shown when the input is empty. |
-| `maxLength` | `number` | - | No | Maximum character length enforced on the underlying `<input>` element. |
-| `hint` | `ReactNode` | - | No | Helper text rendered below the input when there is no `errorMessage`. |
-| `errorMessage` | `ReactNode` | - | No | Validation error message rendered below the input with danger styling. |
-| `emptyText` | `ReactNode` | - | No | Content shown when no options match and `emptyText` is provided. |
-| `clearable` | `boolean` | `false` | No | Shows an inline clear button when the input has a value and is interactive. |
-| `prefix` | `ReactNode` | - | No | Content rendered before the input element inside the wrapper. |
-| `suffix` | `ReactNode` | - | No | Content rendered after the input element (and clear button) inside the wrapper. |
-| `disabled` | `boolean` | `false` | No | Disables user interaction. Also inherited from parent `<Form disabled>`. |
-| `readOnly` | `boolean` | `false` | No | Makes the input read-only. Also inherited from parent `<Form readOnly>`. |
-| `required` | `boolean` | `false` | No | Marks the field as required. |
-| `name` | `string` | - | No | Identifies the control when submitting a form. |
-| `id` | `string` | - | No | HTML id applied to the native input element. |
-| `onClear` | `() => void` | - | No | Callback fired when the user clicks the clear button. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
-| `classNames` | `AutoCompleteClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLInputElement>` | - | No | Native React 19 ref to the underlying `<input>` element. |
-| `...rest` | `Omit<InputHTMLAttributes<HTMLInputElement>, "value" \| "defaultValue" \| "size" \| "prefix" \| "placeholder" \| "maxLength" \| "disabled" \| "readOnly" \| "required" \| "name" \| "id" \| "onSelect" \| "className" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`AutoCompleteClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the outer root container. |
-| `wrapper` | Custom class name for the bordered/underlined control wrapper. |
-| `label` | Custom class name for the floating label element. |
-| `input` | Custom class name for the native `<input>` element. |
-| `clearButton` | Custom class name for the clear button element. |
-| `popup` | Custom class name for the suggestions popup container. |
-| `option` | Custom class name for each suggestion item. |
-| `message` | Custom class name for the hint or error message element. |
-
-### Exported Types
-
-```ts
-export interface AutoCompleteOption {
-  /**
-   * String value written into the input when this suggestion is selected.
-   */
-  value: string;
-  /**
-   * Optional custom label rendered inside the suggestion list.
-   * Defaults to `value`.
-   */
-  label?: ReactNode;
-  /**
-   * Disables selection of this option.
-   * @default false
-   */
-  disabled?: boolean;
-}
-
-export type AutoCompleteSize = FieldSize
-
-export type AutoCompleteVariant = FieldVariant
-```
+<ApiRef />

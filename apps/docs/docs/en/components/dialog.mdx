@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/en/dialog/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/dialog/api.mdx'
+
 # Dialog
 
 `Dialog` provides Material Design 3 confirmation and message dialogs through flat declarative props, a `dialog.open()` imperative Promise API, and a Base UI based `Dialog.Root` compound API.
 
-## Quick Reference
-
-- **Import**: `import { Dialog, DialogHost, dialog } from '@clencat/varlet-react'`
-- **Types**: `import type { DialogAction, DialogBeforeClose, DialogClassNames, DialogComponent, DialogHostProps, DialogImperativeApi, DialogOptions, DialogProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/dialog.css';` — imperative calls require `<VarletProvider>` (`styles/provider.css` does not scan on-demand hosts; import this manifest explicitly in manual tree-shaking mode)
-- **Primitive**: `@base-ui/react/dialog`
-- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars); `useLocale()` (reads `<VarletProvider>` locale)
-- **Modes**: Compound: `DialogFlat.Root`, `DialogFlat.Trigger`, `DialogFlat.Portal`, `DialogFlat.Viewport`, `DialogFlat.Backdrop`, `DialogFlat.Popup`, `DialogFlat.Title`, `DialogFlat.Description`, `DialogFlat.Close` | Imperative: `dialog`
+<QuickRef />
 
 ## Usage
 
@@ -140,85 +136,4 @@ export default function DialogCompoundExample() {
 - Compound mode: `Dialog.Root` / `Dialog.Trigger` / `Dialog.Portal` / `Dialog.Viewport` / `Dialog.Backdrop` / `Dialog.Popup` / `Dialog.Title` / `Dialog.Description` / `Dialog.Close` pass through or wrap `@base-ui/react/dialog`. `Dialog.Portal` mounts into the nearest provider portal container by default, and `Dialog.Trigger` / `Dialog.Close` compose custom elements through `render`.
 - `<VarletProvider>` mounts imperative hosts on demand via `host-registry`. In manual CSS tree-shaking mode you MUST import `styles/dialog.css` alongside `styles/provider.css`, and do NOT mount duplicate `DialogHost` components.
 
-## API Reference
-
-### DialogHostProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `isFallback` | `boolean` | `false` | No | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
-
-### DialogProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | No | Controlled open state of the dialog. |
-| `defaultOpen` | `boolean` | `false` | No | Initial open state when uncontrolled. |
-| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the dialog requests to open or close. |
-| `title` | `ReactNode` | - | No | Dialog heading text or node. Defaults to the active locale's `dialogTitle`. Pass `null` or `''` to omit. |
-| `message` | `ReactNode` | - | No | Dialog body message text or node. |
-| `messageAlign` | `DialogMessageAlign` | `'left'` | No | Horizontal text alignment of the dialog message body. |
-| `children` | `ReactNode` | - | No | Optional custom content rendered below `message` inside the dialog popup. |
-| `confirmButton` | `boolean` | `true` | No | Whether to show the confirm button. |
-| `cancelButton` | `boolean` | `true` | No | Whether to show the cancel button. |
-| `confirmButtonText` | `ReactNode` | - | No | Custom text or node for the confirm button. Defaults to the active locale's `dialogConfirmButtonText`. |
-| `cancelButtonText` | `ReactNode` | - | No | Custom text or node for the cancel button. Defaults to the active locale's `dialogCancelButtonText`. |
-| `confirmButtonProps` | `Omit<ButtonProps, "children">` | - | No | Additional props forwarded to the confirm `<Button />`. |
-| `cancelButtonProps` | `Omit<ButtonProps, "children">` | - | No | Additional props forwarded to the cancel `<Button />`. |
-| `showCloseButton` | `boolean` | `false` | No | Whether to render an inline SVG close button in the top-right corner. |
-| `overlay` | `boolean` | `true` | No | Whether to render the backdrop overlay behind the dialog. |
-| `lockScroll` | `boolean` | `true` | No | Whether to lock document body scrolling while the dialog is open. When `false` and `modal` is `true`, focus remains trapped without locking page scroll. |
-| `closeOnClickOverlay` | `boolean` | `true` | No | Whether clicking the backdrop closes the dialog. |
-| `closeOnEscape` | `boolean` | `true` | No | Whether pressing Escape closes the dialog. |
-| `modal` | `boolean \| "trap-focus"` | `true` | No | Whether the dialog traps focus and locks body scroll when open. |
-| `onOpenChangeComplete` | `(open: boolean) => void` | - | No | Fired after enter/exit animations complete when open state changes. |
-| `onOpened` | `() => void` | - | No | Fired after the dialog finishes opening. |
-| `onClosed` | `() => void` | - | No | Fired after the dialog finishes closing. |
-| `onClickOverlay` | `() => void` | - | No | Fired when the backdrop overlay is clicked. |
-| `onKeyEscape` | `() => void` | - | No | Fired when the Escape key is pressed while the dialog is open. |
-| `onConfirm` | `() => void` | - | No | Fired when the user clicks the confirm button. |
-| `onCancel` | `() => void` | - | No | Fired when the user clicks the cancel button. |
-| `onClose` | `() => void` | - | No | Fired when the dialog closes via close button, backdrop press, or Escape. |
-| `onBeforeClose` | `DialogBeforeClose` | - | No | Interceptor invoked before closing. Supports both callback `(action, done) => void` and return-value `(action) => boolean \| Promise<boolean \| void>`. |
-| `classNames` | `DialogClassNames` | - | No | Slot-level class name overrides. |
-| `className` | `string` | - | No | Custom class name applied to the dialog popup surface. |
-| `width` | `number \| string` | - | No | Width of the dialog popup surface. Numbers are converted to `px`. |
-| `style` | `CSSProperties` | - | No | Inline styles applied to the dialog popup surface. |
-| `dialogStyle` | `CSSProperties` | - | No | Inline styles applied to the dialog popup surface (merged after `style`). |
-| `overlayStyle` | `CSSProperties` | - | No | Inline styles applied to the backdrop overlay. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "children" \| "className" \| "style" \| "onClose">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### DialogOptions
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `...rest` | `Omit<DialogProps, "open" \| "defaultOpen" \| "onOpenChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### DialogImperativeApi (Imperative API)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `open` | `(options: DialogOptions \| string) => Promise<DialogAction>` | - | Yes | Opens an imperative dialog and resolves with the user action (`'confirm' \| 'cancel' \| 'close'`). Pass a string as shorthand for `{ message }`. |
-| `close` | `() => void` | - | Yes | Closes the currently active imperative dialog. |
-| `setDefaultOptions` | `(options: Partial<DialogOptions>) => void` | - | Yes | Merges default options applied to subsequent `dialog.open()` calls. |
-| `resetDefaultOptions` | `() => void` | - | Yes | Resets default options back to library defaults. |
-
-### Slots (`DialogClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `backdrop` | Custom class name for the backdrop overlay. |
-| `viewport` | Custom class name for the dialog viewport wrapper. |
-| `popup` | Custom class name for the dialog popup surface. |
-| `closeButton` | Custom class name for the top-right close button. |
-| `title` | Custom class name for the dialog title element. |
-| `message` | Custom class name for the dialog message/description element. |
-| `actions` | Custom class name for the footer actions container. |
-
-### Exported Types
-
-```ts
-export type DialogAction = "confirm" | "cancel" | "close"
-
-export type DialogBeforeClose = (action: DialogAction, done: () => void) => boolean | void | Promise<boolean | void>
-```
+<ApiRef />

@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/rail-navigation/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/rail-navigation/api.mdx'
+
 # RailNavigation
 
 `RailNavigation` 是 MD3 侧边导航栏，配合独立导出的 `RailNavigationItem` 使用，支持紧凑与展开两种布局、图标/激活图标、徽标、标签显隐、水波纹以及顶部/底部插槽。
 
-## 快速参考
-
-- **导入**: `import { RailNavigation, RailNavigationItem } from '@clencat/varlet-react'`
-- **类型导入**: `import type { RailNavigationItemProps, RailNavigationProps, RailNavigationValue } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/rail-navigation.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -185,44 +182,4 @@ export default function RailNavigationSlotsExample() {
 - 水波纹需在 `RailNavigation` 上显式设置 `ripple` 开启；禁用项不显示波纹，且 `useRipple` 同时遵循 `<VarletProvider ripple>` 全局开关。根 `<aside>` 输出 `data-expanded`/`data-border`，Item 输出 `data-active`/`data-disabled`（激活项附 `aria-current="page"`），圆点徽标带 `data-dot`。
 - `ref` 指向根 `<aside>` 元素，Item `ref` 指向 `<button>`，其余原生属性透传。
 
-## API 参考
-
-### RailNavigationItemProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `RailNavigationValue` | - | 是 | 唯一标识 |
-| `label` | `ReactNode` | - | 否 | 标签文本或节点 |
-| `icon` | `ReactNode` | - | 否 | 默认图标 |
-| `activeIcon` | `ReactNode` | - | 否 | 激活态图标 |
-| `badge` | `ReactNode \| boolean \| number` | - | 否 | 红点（`true`）、数字或自定义徽标 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `children` | `ReactNode` | - | 否 | Alternative label content when `label` is omitted. |
-| `className` | `string` | - | 否 | 自定义选项类名 |
-| `ref` | `Ref<HTMLButtonElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "className" \| "children" \| "disabled">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### RailNavigationProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `RailNavigationValue` | - | 否 | 受控当前激活项值 |
-| `defaultValue` | `RailNavigationValue` | - | 否 | 非受控默认激活项值 |
-| `onValueChange` | `(value: RailNavigationValue) => void` | - | 否 | 激活项变化回调 |
-| `expanded` | `boolean` | `false` | 否 | 是否展开为横向标签模式 |
-| `showLabel` | `boolean` | `true` | 否 | 是否显示文字标签 |
-| `ripple` | `boolean` | `false` | 否 | 是否启用水波纹反馈 |
-| `border` | `boolean` | `false` | 否 | 是否显示右侧分割线 |
-| `safeArea` | `boolean` | `false` | 否 | 是否开启安全区域内边距 |
-| `start` | `ReactNode` | - | 否 | 顶部插槽内容 |
-| `end` | `ReactNode` | - | 否 | 底部插槽内容 |
-| `children` | `ReactNode` | - | 否 | `RailNavigationItem` children. |
-| `className` | `string` | - | 否 | 自定义根节点类名 |
-| `ref` | `Ref<HTMLElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "defaultValue" \| "onChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type RailNavigationValue = string | number
-```
+<ApiRef />

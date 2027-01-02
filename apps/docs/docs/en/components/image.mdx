@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/image/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/image/api.mdx'
+
 # Image
 
 A wrapped native `<img>` with container sizing/radius, `object-fit` positioning, lazy viewport loading, ripple, and dedicated loading/error fallback slots.
 
-## Quick Reference
-
-- **Import**: `import { Image } from '@clencat/varlet-react'`
-- **Types**: `import type { ImageClassNames, ImageFit, ImageProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/image.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -112,40 +109,4 @@ export default function LazyRippleImageExample() {
 - `errorSlot` appears only when `src` is empty or fails to load, removing the `<img>` while shown. Changing `src` resets the error state and retries loading. `onLoad`/`onError` forward native events.
 - The root exposes `data-loading` and `data-error`. `ripple` enables the MD3 ripple on the root container.
 
-## API Reference
-
-### ImageProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `src` | `string` | - | No | Source URL of the image. |
-| `alt` | `string` | `''` | No | Alternative text describing the image. |
-| `width` | `number \| string` | - | No | Width of the image container. Numbers are converted to `px`. |
-| `height` | `number \| string` | - | No | Height of the image container. Numbers are converted to `px`. |
-| `radius` | `number \| string` | - | No | Border radius of the image container. Numbers are converted to `px`. |
-| `fit` | `ImageFit` | `'fill'` | No | CSS `object-fit` mode applied to the image. |
-| `position` | `string` | `'50% 50%'` | No | CSS `object-position` applied to the image. |
-| `lazy` | `boolean` | `false` | No | Defers image loading using native `loading="lazy"` and `useInView`. |
-| `ripple` | `boolean` | `false` | No | Enables the MD3 ripple effect on the image container. |
-| `block` | `boolean` | `true` | No | Renders the container as a block element when `true`, or inline-block when `false`. |
-| `loadingSlot` | `ReactNode` | - | No | Placeholder content rendered while the image is loading. |
-| `errorSlot` | `ReactNode` | - | No | Fallback content rendered when the image fails to load or `src` is empty. |
-| `onLoad` | `ReactEventHandler<HTMLImageElement>` | - | No | Callback fired when the image finishes loading. |
-| `onError` | `ReactEventHandler<HTMLImageElement>` | - | No | Callback fired when the image fails to load. |
-| `className` | `string` | - | No | Custom class name merged onto the root container. |
-| `classNames` | `ImageClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLImageElement>` | - | No | Native React 19 ref to the inner `<img>` element. |
-| `...rest` | `Omit<ImgHTMLAttributes<HTMLImageElement>, "src" \| "alt" \| "width" \| "height" \| "className" \| "onLoad" \| "onError" \| "loading">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`ImageClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the root wrapper container. |
-| `img` | Custom class name for the inner `<img>` element. |
-
-### Exported Types
-
-```ts
-export type ImageFit = "fill" | "contain" | "cover" | "none" | "scale-down"
-```
+<ApiRef />

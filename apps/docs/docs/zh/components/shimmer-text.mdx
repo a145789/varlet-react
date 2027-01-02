@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/shimmer-text/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/shimmer-text/api.mdx'
+
 # ShimmerText
 
 流光文字组件，使用共享 `var-shimmer-text` keyframe 与 MD3 语义色 token 扫过文字高光，支持自定义颜色、周期、展开宽度与 reduced-motion 适配。
 
-## 快速参考
-
-- **导入**: `import { ShimmerText } from '@clencat/varlet-react'`
-- **类型导入**: `import type { ShimmerTextColor, ShimmerTextProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/shimmer-text.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -80,25 +78,4 @@ export default function DisabledShimmerExample() {
 - `disabled` 默认 `false`，设为 `true` 时关闭动画并渲染纯色文本，根元素带 `data-disabled`；组件使用 `prefers-reduced-motion` 感知的共享动画。
 - 根元素为 `<span>`，`ref` 指向它；`style` 在内部 shimmer 变量之后合并，可用于覆盖局部 CSS 变量。
 
-## API 参考
-
-### ShimmerTextProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `color` | `ShimmerTextColor \| (string & {})` | `'default'` | 否 | 基础文字颜色（语义色或 CSS 颜色） |
-| `shimmerColor` | `string` | - | 否 | 高光扫描颜色（默认跟随主题色 `--color-surface-container-lowest`） |
-| `duration` | `number \| string` | `1.4` | 否 | 单次流光周期（数字单位为秒） |
-| `spread` | `number \| string` | `'200%'` | 否 | 高光渐变宽度 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用流光动画 |
-| `style` | `CSSProperties` | - | 否 | 内联样式 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `children` | `ReactNode` | - | 否 | 文字内容 |
-| `ref` | `Ref<HTMLSpanElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "className" \| "color" \| "style">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type ShimmerTextColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-```
+<ApiRef />

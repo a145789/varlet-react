@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/date-input/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/date-input/api.mdx'
+
 # DateInput
 
 `DateInput` 是基于 `FieldDecorator` + `<DatePicker>` 与 Base UI Popover 的 Material Design 3 日期输入框，支持 `data` / `month` / `year` / `datetime` 模式、日期范围、多选、时间限制与自定义显示格式。
 
-## 快速参考
-
-- **导入**: `import { DateInput } from '@clencat/varlet-react'`
-- **类型导入**: `import type { DateInputAllowedTimes, DateInputClassNames, DateInputProps, DateInputRangePosition, DateInputValue } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/date-input.css';`
-- **底层原语**: `@base-ui/react/popover`
-- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）; `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
+<QuickRef />
 
 ## 用法示例
 
@@ -207,65 +204,4 @@ export default function DateInputValueFormatExample() {
 - `firstDayOfWeek` 默认 `0`（周日）；`closeOnSelect` 在单个非 datetime 与 range 选完时默认为 `true`，在 `multiple` 与 `datetime` 模式默认为 `false`；`clearable` 默认 `false`，清空时数组模式输出 `[]`、单值模式输出 `""` 并触发 `onClear`。
 - `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`。`classNames` 支持 `root` / `wrapper` / `label` / `popup` / `message`；`ref` 指向触发 `<button>`；其余属性透传给触发按钮。
 
-## API 参考
-
-### DateInputProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `DateInputValue \| DateInputValue[]` | - | 否 | 受控值（ISO 字符串、时间戳或 `Date`） |
-| `defaultValue` | `DateInputValue \| DateInputValue[]` | - | 否 | 非受控初始值 |
-| `onValueChange` | `(value: DateInputValue \| DateInputValue[]) => void` | - | 否 | 值变化回调 |
-| `variant` | `FieldVariant` | `'standard'` | 否 | MD3 视觉变体 |
-| `size` | `FieldSize` | `'normal'` | 否 | 尺寸预设 |
-| `label` | `ReactNode` | - | 否 | 浮动标签 |
-| `placeholder` | `string` | - | 否 | 占位符文本 |
-| `hint` | `ReactNode` | - | 否 | 辅助提示文本 |
-| `errorMessage` | `ReactNode` | - | 否 | 校验错误提示 |
-| `prefix` | `ReactNode` | - | 否 | 前缀插槽 |
-| `suffix` | `ReactNode` | - | 否 | 后缀插槽（默认为日历图标） |
-| `clearable` | `boolean` | `false` | 否 | 是否显示清除按钮 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读（可继承 `Form`） |
-| `required` | `boolean` | `false` | 否 | 是否必填 |
-| `type` | `DateInputType` | `'date'` | 否 | 日期选择器粒度 |
-| `format` | `string` | - | 否 | 自定义显示格式（支持 `YYYY`、`YY`、`MM`、`M`、`DD`、`D`、`HH`、`H`、`mm`、`m`、`ss`、`s` 及 `[literal]` 转义） |
-| `valueFormat` | `DateInputValueFormat` | - | 否 | 输出值格式（默认返回字符串） |
-| `useSeconds` | `boolean` | `true` | 否 | `datetime` 模式下是否显示秒 |
-| `range` | `boolean` | `false` | 否 | 是否开启范围选择 |
-| `multiple` | `boolean` | `false` | 否 | 是否开启多选 |
-| `separator` | `string` | `', '` | 否 | 多选模式下格式化值的分隔符 |
-| `rangeSeparator` | `string` | `' ~ '` | 否 | 范围模式下起止值的分隔符 |
-| `min` | `string` | - | 否 | 最小可选日期 ISO 字符串 |
-| `max` | `string` | - | 否 | 最大可选日期 ISO 字符串 |
-| `allowedDates` | `(date: string) => boolean` | - | 否 | 自定义日期过滤函数 |
-| `allowedTimes` | `DateInputAllowedTimes` | - | 否 | `datetime` 模式下按日期返回时/分/秒过滤配置的函数 |
-| `firstDayOfWeek` | `number` | `0` | 否 | 一周起始日（`0` 为周日） |
-| `closeOnSelect` | `boolean` | - | 否 | 选中后是否自动关闭弹层（单选非 `datetime` 与范围完成时默认为 `true`） |
-| `name` | `string` | - | 否 | 原生表单字段名 |
-| `id` | `string` | - | 否 | 触发按钮原生 id |
-| `onClear` | `() => void` | - | 否 | 点击清空按钮回调 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `DateInputClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "type" \| "prefix" \| "onChange" \| "className" \| "id" \| "name" \| "disabled">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`DateInputClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the outer root container. |
-| `wrapper` | Custom class name for the field wrapper. |
-| `label` | Custom class name for the floating label element. |
-| `popup` | Custom class name for the popover popup container. |
-| `message` | Custom class name for the hint or error message element. |
-
-### 导出类型
-
-```ts
-export type DateInputAllowedTimes = (date: string, position?: DateInputRangePosition) => AllowedTimeConfig
-
-export type DateInputRangePosition = "start" | "end"
-
-export type DateInputValue = string | number | Date
-```
+<ApiRef />

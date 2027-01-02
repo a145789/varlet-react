@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/fab/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/fab/api.mdx'
+
 # Fab
 
 A custom Material Design 3 Floating Action Button with optional speed-dial actions, fixed corner positioning, click or hover triggers, drag support via `<Drag>`, and safe-area offsets.
 
-## Quick Reference
-
-- **Import**: `import { Fab } from '@clencat/varlet-react'`
-- **Types**: `import type { FabClassNames, FabColor, FabDirection, FabDrag, FabPosition, FabProps, FabTrigger } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/fab.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -97,57 +94,4 @@ export default function DraggableFabExample() {
 - `drag` accepts `true` or `{ direction, attraction, boundary }` forwarded to `<Drag>`. `visible` controls visibility independently of open state, setting `aria-hidden` and `inert` when hidden. `disabled` blocks interaction and ripple.
 - The root exposes `data-open`, `data-disabled`, and `data-hidden` (plus `data-draggable` in drag mode). Click triggering toggles only when actions exist and the event is not default-prevented. Hover triggering opens on mouseenter and closes on mouseleave.
 
-## API Reference
-
-### FabProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | No | Controlled open state of the speed-dial action stack. |
-| `defaultOpen` | `boolean` | `false` | No | Initial open state when uncontrolled. |
-| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the speed-dial open state changes. |
-| `visible` | `boolean` | `true` | No | Controls FAB button visibility independently from the speed-dial `open` state. |
-| `drag` | `FabDrag` | `false` | No | Enables dragging on the FAB, optionally passing `direction`, `attraction`, and `boundary` options to `<Drag />`. |
-| `color` | `FabColor` | `'primary'` | No | Semantic MD3 background/foreground color palette. |
-| `position` | `FabPosition` | `'right-bottom'` | No | Corner position when `fixed` is enabled. |
-| `direction` | `FabDirection` | `'top'` | No | Expansion direction for the speed-dial action items. |
-| `trigger` | `FabTrigger` | `'click'` | No | Interaction event that toggles the speed-dial action stack. |
-| `fixed` | `boolean` | `true` | No | Fixes the FAB to the viewport corner when enabled. |
-| `top` | `number \| string` | - | No | Custom CSS `top` offset overriding the vertical corner position. |
-| `bottom` | `number \| string` | - | No | Custom CSS `bottom` offset overriding the vertical corner position. |
-| `left` | `number \| string` | - | No | Custom CSS `left` offset overriding the horizontal corner position. |
-| `right` | `number \| string` | - | No | Custom CSS `right` offset overriding the horizontal corner position. |
-| `zIndex` | `number \| string` | - | No | Custom CSS `z-index` applied to the FAB root container. |
-| `disabled` | `boolean` | `false` | No | Disables interactions and ripple feedback. |
-| `inactiveIcon` | `ReactNode` | - | No | Custom icon rendered when the speed-dial is closed (or standalone). |
-| `activeIcon` | `ReactNode` | - | No | Custom icon rendered when the speed-dial is open. |
-| `elevation` | `boolean \| number` | `true` | No | Shadow elevation level (`true` maps to level `3`). |
-| `safeArea` | `boolean` | `true` | No | Adds CSS `env(safe-area-inset-*)` offsets when `fixed` is enabled. |
-| `onClick` | `MouseEventHandler<HTMLButtonElement>` | - | No | Click handler attached to the FAB trigger button. |
-| `children` | `ReactNode` | - | No | Optional speed-dial action elements. When omitted, renders as a standalone FAB. |
-| `className` | `string` | - | No | Custom class name merged onto the root wrapper element. |
-| `classNames` | `FabClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "color" \| "onClick">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`FabClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name applied to the root wrapper element. |
-| `trigger` | Custom class name applied to the primary trigger button. |
-| `actions` | Custom class name applied to the expandable actions container. |
-
-### Exported Types
-
-```ts
-export type FabColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-
-export type FabDirection = "top" | "bottom" | "left" | "right"
-
-export type FabDrag = boolean | Pick<DragProps, "direction" | "attraction" | "boundary">
-
-export type FabPosition = "left-top" | "right-top" | "left-bottom" | "right-bottom"
-
-export type FabTrigger = "click" | "hover"
-```
+<ApiRef />

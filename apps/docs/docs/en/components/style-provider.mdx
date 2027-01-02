@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/style-provider/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/style-provider/api.mdx'
+
 # StyleProvider
 
 `StyleProvider` injects scoped CSS custom properties into its subtree via inline styles. It wraps content with `display: contents` by default and creates an internal portal root so portaled overlays also inherit `styleVars`.
 
-## Quick Reference
-
-- **Import**: `import { StyleProvider } from '@clencat/varlet-react'`
-- **Types**: `import type { StyleProviderProps, StyleVars } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/style-provider.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars)
+<QuickRef />
 
 ## Usage
 
@@ -100,23 +97,4 @@ export default function ToggleThemeExample() {
 - With `displayContents={false}`, the wrapper is a regular layout box and does not override the portal container. Portals keep inheriting the parent portal container, so `overflow-hidden`, `transform`, or stacking contexts on the wrapper cannot clip fixed overlays.
 - Only CSS variables are overridden (for example `--color-primary`, `--color-on-primary`, `--radius-shape-md`); component behavior is unchanged. `ref` points to the rendered wrapper element.
 
-## API Reference
-
-### StyleProviderProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `styleVars` | `StyleVars \| null` | - | No | Map of CSS custom properties to inject onto the wrapper element. Keys without a leading `--` are automatically prefixed with `--`. |
-| `tag` | `ElementType` | `'div'` | No | HTML tag or component used for the wrapper element. |
-| `displayContents` | `boolean` | `true` | No | Applies `display: contents` so the wrapper does not disrupt flex or grid layouts. When `true`, portaled overlays opened inside this subtree mount into a `display: contents` portal root inside the wrapper so they inherit `styleVars`. When `false`, portals keep inheriting the parent portal container so `overflow-hidden`, `transform`, or stacking contexts on the wrapper element cannot clip fixed overlays. |
-| `style` | `CSSProperties` | - | No | Custom inline styles merged with `styleVars`. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `children` | `ReactNode` | - | No | Descendant content that inherits the injected CSS custom properties. |
-| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the rendered wrapper element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "style">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export type StyleVars = Partial<Record<VarletTokenName, string | number | null>> & Record<string, string | number | null | undefined>
-```
+<ApiRef />

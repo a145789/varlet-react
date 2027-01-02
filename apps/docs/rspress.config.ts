@@ -1,5 +1,6 @@
 import { defineConfig } from '@rspress/core'
 import tailwindcss from '@tailwindcss/postcss'
+import { pluginVarletApi } from './plugins/varlet-api-plugin'
 
 const docsBase = process.env.DOCS_BASE ?? (process.env.GITHUB_ACTIONS ? '/varlet-react/' : '/')
 
@@ -13,6 +14,7 @@ export default defineConfig({
   logo: '/logo.svg',
   logoText: 'Varlet React',
   llms: true,
+  plugins: [pluginVarletApi()],
   i18nSource: {
     outlineTitle: { zh: '本页目录', en: 'On this page' },
     prevPageText: { zh: '上一页', en: 'Previous page' },

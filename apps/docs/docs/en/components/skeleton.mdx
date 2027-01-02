@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/skeleton/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/skeleton/api.mdx'
+
 # Skeleton
 
 `Skeleton` renders placeholders while `loading` is `true` and renders `children` once loaded. It supports title, avatar, multi-line text, card placeholder, and fullscreen overlay modes.
 
-## Quick Reference
-
-- **Import**: `import { Skeleton } from '@clencat/varlet-react'`
-- **Types**: `import type { SkeletonProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/skeleton.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -85,25 +83,4 @@ export default function SkeletonLoadingExample() {
 - `card` defaults to `false` with `cardHeight` defaulting to `160`. `avatar` defaults to `false` with `avatarSize` defaulting to `34`. Numeric sizes become px.
 - `fullscreen` renders a fixed fullscreen overlay with `fullscreenZIndex` defaulting to `100`. `ref` points to the root skeleton element.
 
-## API Reference
-
-### SkeletonProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `loading` | `boolean` | `true` | No | Shows the skeleton placeholder when `true`, or renders `children` directly when `false`. |
-| `title` | `boolean` | `false` | No | Displays a title placeholder bar above the rows. |
-| `card` | `boolean` | `false` | No | Displays a rectangular card placeholder above the article section. |
-| `cardHeight` | `number \| string` | `160` | No | Height of the card placeholder. Numbers are converted to `px`. |
-| `avatar` | `boolean` | `false` | No | Displays a circular avatar placeholder beside the text section. |
-| `avatarSize` | `number \| string` | `34` | No | Diameter of the avatar placeholder. Numbers are converted to `px`. |
-| `titleWidth` | `number \| string` | `'50%'` | No | Width of the title placeholder bar. Numbers are converted to `px`. |
-| `rows` | `number` | `3` | No | Number of paragraph row placeholders to render. |
-| `rowsWidth` | `readonly (number \| string)[]` | - | No | Optional per-row widths. Numbers are converted to `px`. |
-| `fullscreen` | `boolean` | `false` | No | Renders a fixed fullscreen skeleton overlay. |
-| `fullscreenZIndex` | `number \| string` | `100` | No | `z-index` applied to the fullscreen overlay. |
-| `animated` | `boolean` | `true` | No | Enables the sweeping shimmer animation on placeholder shapes. |
-| `children` | `ReactNode` | - | No | Content rendered once `loading` is `false`. |
-| `className` | `string` | - | No | Custom class name merged onto the root container. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root skeleton element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "title">` | - | No | Forwarded to the underlying element or Base UI primitive |
+<ApiRef />

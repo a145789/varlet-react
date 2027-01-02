@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/icon/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/icon/api.mdx'
+
 # Icon
 
 封装 `@varlet/icons` 字体图标与图片图标：字体图标名渲染 `<i>`，URL 自动渲染 `<img>`，支持尺寸、颜色、命名空间与名称切换过渡。
 
-## 快速参考
-
-- **导入**: `import { Icon } from '@clencat/varlet-react'`
-- **类型导入**: `import type { IconProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/icon.css';` — 字体图标另需 `@import '@clencat/varlet-react/icons.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -81,18 +79,4 @@ export default function IconTransitionExample() {
 - `transition` 默认 `0` 即即时切换；传正数（毫秒）启用 shrink-swap 过渡，默认动画类为 `var-icon-shrinking`，可用 `animationClassName` 覆盖。
 - `ref` 指向渲染出的 `<i>` 或 `<img>`；其余 HTML 属性透传，可结合 `role`/`tabIndex`/`onClick` 实现可点击图标。
 
-## API 参考
-
-### IconProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `name` | `string` | - | 否 | `@varlet/icons` 图标名或图片 URL |
-| `size` | `number \| string` | - | 否 | 图标尺寸，数字自动转换为 `px` |
-| `color` | `string` | - | 否 | 图标颜色（字体图标生效） |
-| `namespace` | `string` | `'var-icon'` | 否 | 图标字体类名前缀 |
-| `transition` | `number` | `0` | 否 | 切换 `name` 时的过渡时长（ms） |
-| `animationClassName` | `string` | - | 否 | 过渡动画自定义类名 |
-| `alt` | `string` | `''` | 否 | 图片图标的替代文本 |
-| `ref` | `Ref<HTMLElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+<ApiRef />

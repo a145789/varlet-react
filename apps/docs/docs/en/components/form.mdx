@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/en/form/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/form/api.mdx'
+
 # Form
 
 `Form` and `Field` are built on Base UI `Form`/`Field`, providing imperative `FormHandle` validation and reset, sync/async rules, zero-dependency Standard Schema v1 (`~standard.validate`, compatible with Zod and others), and `FormContext` propagation of `disabled`/`readOnly`.
 
-## Quick Reference
-
-- **Import**: `import { Field, Form, FormContext, useFormContext } from '@clencat/varlet-react'`
-- **Types**: `import type { FieldClassNames, FieldProps, FieldRegistration, FormContextValue, FormHandle, FormProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/form.css';`
-- **Primitive**: `@base-ui/react/field`, `@base-ui/react/form`
-- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`)
-- **Modes**: Ref Handle: `FormHandle`
+<QuickRef />
 
 ## Usage
 
@@ -316,98 +312,4 @@ export default function FormContextStatesExample() {
 - Submit and scroll behavior: when `onValidationSubmit` is provided, `Form` automatically prevents native submission (still calling `onSubmit`) and calls `onValidationSubmit(valid)` after validating. Native reset invokes `reset()` and `onReset`. `scrollToError="start"` scrolls to the first invalid field and `"end"` to the last; `scrollToErrorOffsetY` is subtracted from the target scroll position.
 - `Form` provides `disabled` / `readOnly` / `register` through `<FormContext value>`, so every control that reads `useFormContext()` (`Input`, `DateInput`, `OtpInput`, `AutoComplete`, `Select`, `SegmentedButtons`, `Radio`/`RadioGroup`, `Checkbox`/`CheckboxGroup`, `Counter`, `Switch`, `Slider`, `Rate`, `Uploader`) inherits `Form` `disabled`/`readOnly`; `Field` itself also merges the context state.
 
-## API Reference
-
-### FieldProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `name` | `string` | - | No | Field identifier passed to Base UI `Field.Root`. |
-| `label` | `ReactNode` | - | No | Accessible label displayed above the control. |
-| `description` | `ReactNode` | - | No | Optional helper text displayed below the control. |
-| `value` | `unknown` | - | No | Current field value validated against `rules` when `form.validate()` runs. |
-| `rules` | `ValidationRule \| readonly ValidationRule[]` | - | No | Sync/async validator function(s) or Standard Schema v1 object(s) (Zod, Valibot, ArkType). |
-| `errorMessage` | `ReactNode` | - | No | Externally controlled error message that takes precedence over internal validation errors. |
-| `extraMessage` | `ReactNode` | - | No | Secondary helper or extra message rendered alongside or below the error message. |
-| `disabled` | `boolean` | `false` | No | Disables the field and overrides the parent form's `disabled` state when `true`. |
-| `readOnly` | `boolean` | `false` | No | Marks the field as read-only. |
-| `required` | `boolean` | `false` | No | Displays a semantic required indicator next to the label. |
-| `onReset` | `() => void` | - | No | Callback fired when the parent `<Form>` invokes `reset()`. |
-| `children` | `ReactNode` | - | Yes | Control element rendered inside the field. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
-| `classNames` | `FieldClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered field root `<div>` element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onReset" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### FormProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `disabled` | `boolean` | `false` | No | Disables all descendant form controls that read `useFormContext()`. |
-| `readOnly` | `boolean` | `false` | No | Marks all descendant form controls that read `useFormContext()` as read-only. |
-| `scrollToError` | `"start" \| "end"` | - | No | Scrolls the first (`'start'`) or last (`'end'`) invalid field into view when validation or submit fails. |
-| `scrollToErrorOffsetY` | `number \| string` | `0` | No | Vertical scroll offset subtracted when scrolling to an invalid field (number in `px` or CSS unit string). |
-| `onSubmit` | `FormEventHandler<HTMLFormElement>` | - | No | Native form submit handler. |
-| `onReset` | `() => void` | - | No | Callback fired when the form is reset. |
-| `onValidationSubmit` | `(valid: boolean) => void` | - | No | Called after validating all registered `<Field>` items on form submit. When provided, native form submission is prevented automatically. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `children` | `ReactNode` | - | No | Form contents. |
-| `ref` | `Ref<FormHandle>` | - | No | Native React 19 ref exposing imperative `FormHandle` methods. |
-| `...rest` | `Omit<HTMLAttributes<HTMLFormElement>, "onSubmit" \| "onReset" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### FormHandle (ref Handle)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `validate` | `() => Promise<boolean>` | - | Yes | Validates all registered `<Field>` items and resolves to `true` if every field passes. |
-| `reset` | `() => void` | - | Yes | Resets all registered `<Field>` items and clears their validation messages. |
-| `resetValidation` | `() => void` | - | Yes | Clears validation messages on all registered `<Field>` items without resetting values. |
-
-### Slots (`FieldClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the root field container. |
-| `label` | Custom class name for the field label element. |
-| `control` | Custom class name for the control wrapper element. |
-| `description` | Custom class name for the helper description element. |
-| `error` | Custom class name for the validation error message element. |
-| `extraMessage` | Custom class name for the secondary extra message element. |
-
-### Exported Types
-
-```ts
-export interface FieldRegistration {
-  /**
-   * Validates the field against its rules and returns whether it passed.
-   */
-  validate: () => Promise<boolean>;
-  /**
-   * Returns the field root DOM element for scrolling to validation errors.
-   */
-  getElement: () => HTMLElement | null;
-  /**
-   * Resets the field value via `onReset` and clears its validation error.
-   */
-  reset: () => void;
-  /**
-   * Clears the field's validation error without changing its value.
-   */
-  resetValidation: () => void;
-}
-
-export interface FormContextValue {
-  /**
-   * Whether descendant form controls should be disabled.
-   */
-  disabled: boolean;
-  /**
-   * Whether descendant form controls should be read-only.
-   */
-  readOnly: boolean;
-  /**
-   * Registers a `<Field>` with the parent `<Form>` and returns an unregister cleanup function.
-   */
-  register: (field: FieldRegistration) => () => void;
-}
-```
+<ApiRef />

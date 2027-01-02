@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/layout/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/layout/api.mdx'
+
 # Layout (Row / Col)
 
 `Row` and `Col` provide a 24-column responsive flexbox grid with gutters, offsets, alignment, and `xs` / `sm` / `md` / `lg` / `xl` breakpoint props.
 
-## Quick Reference
-
-- **Import**: `import { Col, Row } from '@clencat/varlet-react'`
-- **Types**: `import type { ColAlign, ColBreakpoint, ColDirection, ColJustify, ColProps, ColSizeDescriptor, RowAlign, RowGutter, RowJustify, RowProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/layout.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -86,65 +84,4 @@ export default function LayoutAlignmentExample() {
 - `Row` `justify` / `align` accept both `start`/`end` and `flex-start`/`flex-end` values. `Col` `align` additionally supports `"initial"` and `"inherit"`.
 - `ref` on both `Row` and `Col` points to the rendered root `div`.
 
-## API Reference
-
-### ColProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `span` | `number \| string` | `24` | No | Number of columns the cell spans out of 24 (`0` hides the column). |
-| `offset` | `number \| string` | `0` | No | Number of empty columns to shift the cell to the right. |
-| `direction` | `ColDirection` | `'row'` | No | Flex direction for content inside the column. |
-| `justify` | `ColJustify` | - | No | Main-axis flex justification for content inside the column. |
-| `align` | `ColAlign` | - | No | Cross-axis flex alignment for content inside the column. |
-| `xs` | `ColBreakpoint` | - | No | Responsive span/offset for base mobile screens (`< 640px`). |
-| `sm` | `ColBreakpoint` | - | No | Responsive span/offset at the `sm` breakpoint (`>= 640px`). |
-| `md` | `ColBreakpoint` | - | No | Responsive span/offset at the `md` breakpoint (`>= 768px`). |
-| `lg` | `ColBreakpoint` | - | No | Responsive span/offset at the `lg` breakpoint (`>= 1024px`). |
-| `xl` | `ColBreakpoint` | - | No | Responsive span/offset at the `xl` breakpoint (`>= 1280px`). |
-| `onClick` | `MouseEventHandler<HTMLDivElement>` | - | No | Click handler fired on the column element. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `style` | `CSSProperties` | - | No | Inline style overrides. |
-| `children` | `ReactNode` | - | No | Column content. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered column element. |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### RowProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `gutter` | `RowGutter` | `0` | No | Spacing between columns. Pass a single value for horizontal gutter or `[horizontal, vertical]`. |
-| `justify` | `RowJustify` | `'flex-start'` | No | Horizontal flex justification of child columns. |
-| `align` | `RowAlign` | `'flex-start'` | No | Cross-axis flex alignment of child columns. |
-| `wrap` | `boolean` | `true` | No | Whether columns wrap onto multiple lines. |
-| `onClick` | `MouseEventHandler<HTMLDivElement>` | - | No | Click handler fired on the row element. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `style` | `CSSProperties` | - | No | Inline style overrides. |
-| `children` | `ReactNode` | - | No | `<Col />` children. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered row element. |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export type ColAlign = RowAlign | "initial" | "inherit"
-
-export type ColBreakpoint = number | string | ColSizeDescriptor
-
-export type ColDirection = "row" | "column"
-
-export type ColJustify = RowJustify
-
-export interface ColSizeDescriptor {
-  /** Number of grid columns (0–24) at this breakpoint. */
-  span?: number | string;
-  /** Number of columns (0–24) to offset from the left at this breakpoint. */
-  offset?: number | string;
-}
-
-export type RowAlign = "start" | "end" | "center" | "stretch" | "baseline" | "flex-start" | "flex-end"
-
-export type RowGutter = number | string | readonly [number | string, number | string]
-
-export type RowJustify = "start" | "end" | "center" | "space-around" | "space-between" | "flex-start" | "flex-end"
-```
+<ApiRef />

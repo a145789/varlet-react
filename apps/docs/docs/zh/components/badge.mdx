@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/badge/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/badge/api.mdx'
+
 # Badge
 
 徽标组件，可独立渲染或包裹目标元素定位到四角，支持数字封顶 `+`、状态点、图标、隐藏指示器与自定义偏移。
 
-## 快速参考
-
-- **导入**: `import { Badge } from '@clencat/varlet-react'`
-- **类型导入**: `import type { BadgeClassNames, BadgeColor, BadgePosition, BadgeProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/badge.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -89,38 +87,4 @@ export default function BadgeCustomExample() {
 - `color` 默认 `danger`，可选 `default`/`primary`/`info`/`success`/`warning`/`danger`；`offsetX`/`offsetY` 数字转 px，定位模式通过 CSS 变量 `--badge-offset-x`/`--badge-offset-y` 调整，独立模式通过 translate 调整。
 - 根元素带 `data-hidden`；指示器带 `data-dot`/`data-icon`/`data-position`；`classNames.root`/`classNames.content` 定制槽位；`ref` 指向根 `<div>`。
 
-## API 参考
-
-### BadgeProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `number \| string` | - | 否 | 徽标显示内容 |
-| `maxValue` | `number` | `99` | 否 | 数字最大值，超出后显示 `${maxValue}+` |
-| `dot` | `boolean` | `false` | 否 | 是否显示为圆点 |
-| `icon` | `ReactNode` | - | 否 | 当 `dot` 为 `false` 且 `value` 为空时显示的图标内容 |
-| `hidden` | `boolean` | `false` | 否 | 是否隐藏徽标 |
-| `color` | `BadgeColor` | `'danger'` | 否 | 语义颜色 |
-| `position` | `BadgePosition` | `'right-top'` | 否 | 徽标定位角落 |
-| `offsetX` | `number \| string` | - | 否 | 水平方向偏移量 |
-| `offsetY` | `number \| string` | - | 否 | 垂直方向偏移量 |
-| `children` | `ReactNode` | - | 否 | 被包裹的目标元素 |
-| `className` | `string` | - | 否 | 根节点自定义类名 |
-| `classNames` | `BadgeClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`BadgeClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Class name applied to the root badge wrapper. |
-| `content` | Class name applied to the badge pill or dot element. |
-
-### 导出类型
-
-```ts
-export type BadgeColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-
-export type BadgePosition = "right-top" | "right-bottom" | "left-top" | "left-bottom"
-```
+<ApiRef />

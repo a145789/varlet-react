@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/steps/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/steps/api.mdx'
+
 # Steps
 
 `Steps` and `Step` guide users through multi-step flows with horizontal/vertical layouts, automatically derived statuses, error states, custom icons, and clickable steps.
 
-## Quick Reference
-
-- **Import**: `import { Step, Steps } from '@clencat/varlet-react'`
-- **Types**: `import type { StepClassNames, StepProps, StepStatus, StepsDirection, StepsProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/steps.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -107,54 +105,4 @@ export default function StepsErrorExample() {
 - `onClickStep(index)` fires when a step is clicked. `activeColor` / `inactiveColor` accept any CSS color string.
 - `Step` `classNames` supports `root` / `tag` / `line` / `title` / `description` slots, and `ref` points to the root element.
 
-## API Reference
-
-### StepProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `status` | `StepStatus` | - | No | Overrides the automatically derived status (`'finish' \| 'process' \| 'wait'`). |
-| `title` | `ReactNode` | - | No | Primary title displayed for the step. Falls back to `children` when omitted. |
-| `description` | `ReactNode` | - | No | Optional secondary description text below the title. |
-| `activeIcon` | `ReactNode` | - | No | Custom icon rendered when the step status is `'finish'`. |
-| `currentIcon` | `ReactNode` | - | No | Custom icon rendered when the step status is `'process'`. |
-| `inactiveIcon` | `ReactNode` | - | No | Custom icon rendered when the step status is `'wait'`. |
-| `errorIcon` | `ReactNode` | - | No | Custom icon rendered when the step status is `'error'`. |
-| `index` | `number` | - | No | Explicit zero-based index overriding automatic order detection. |
-| `className` | `string` | - | No | Custom class name merged onto the step container. |
-| `classNames` | `StepClassNames` | - | No | Slot-level class name overrides. |
-| `children` | `ReactNode` | - | No | Label content rendered as the step title when `title` is omitted. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the step root element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### StepsProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `active` | `number` | `0` | No | Zero-based index of the currently active step. |
-| `direction` | `StepsDirection` | `'horizontal'` | No | Layout direction of the step sequence. |
-| `activeColor` | `string` | - | No | Custom CSS color applied to finished and active step indicators. |
-| `inactiveColor` | `string` | - | No | Custom CSS color applied to inactive step indicators. |
-| `onClickStep` | `(index: number) => void` | - | No | Callback invoked when a user clicks a step. |
-| `className` | `string` | - | No | Custom class name merged onto the root container. |
-| `children` | `ReactNode` | - | No | Step elements (`<Step />`). |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root container element. |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`StepClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the step root container. |
-| `tag` | Custom class name for the circular step badge/icon. |
-| `line` | Custom class name for the connecting line. |
-| `title` | Custom class name for the step title text. |
-| `description` | Custom class name for the step description text. |
-
-### Exported Types
-
-```ts
-export type StepStatus = "wait" | "process" | "finish" | "error"
-
-export type StepsDirection = "horizontal" | "vertical"
-```
+<ApiRef />

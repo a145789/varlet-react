@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/zh/form/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/form/api.mdx'
+
 # Form
 
 `Form` 与 `Field` 基于 Base UI `Form`/`Field` 构建，提供 `FormHandle` 命令式校验与重置、同步/异步规则、零依赖 Standard Schema v1（`~standard.validate`，兼容 Zod 等），并通过 `FormContext` 向子控件传播 `disabled`/`readOnly`。
 
-## 快速参考
-
-- **导入**: `import { Field, Form, FormContext, useFormContext } from '@clencat/varlet-react'`
-- **类型导入**: `import type { FieldClassNames, FieldProps, FieldRegistration, FormContextValue, FormHandle, FormProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/form.css';`
-- **底层原语**: `@base-ui/react/field`, `@base-ui/react/form`
-- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
-- **调用模式**: Ref 句柄: `FormHandle`
+<QuickRef />
 
 ## 用法示例
 
@@ -316,98 +312,4 @@ export default function FormContextStatesExample() {
 - 提交与滚动：提供 `onValidationSubmit` 时 `Form` 自动阻止原生提交（仍调用 `onSubmit`）并在校验后回调 `onValidationSubmit(valid)`；原生 reset 会调用 `reset()` 与 `onReset`。`scrollToError="start"` 滚动到第一个无效字段，`"end"` 滚动到最后一个，`scrollToErrorOffsetY` 从目标位置中减去该偏移。
 - `Form` 通过 `<FormContext value>` 提供 `disabled`/`readOnly`/`register`，所有读取 `useFormContext()` 的子控件（`Input`、`DateInput`、`OtpInput`、`AutoComplete`、`Select`、`SegmentedButtons`、`Radio`/`RadioGroup`、`Checkbox`/`CheckboxGroup`、`Counter`、`Switch`、`Slider`、`Rate`、`Uploader`）都会继承 `Form` 的 `disabled`/`readOnly`；`Field` 自身也会合并上下文状态。
 
-## API 参考
-
-### FieldProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `name` | `string` | - | 否 | 字段名 |
-| `label` | `ReactNode` | - | 否 | 字段标签 |
-| `description` | `ReactNode` | - | 否 | 辅助描述文本 |
-| `value` | `unknown` | - | 否 | 传给校验规则的当前值 |
-| `rules` | `ValidationRule \| readonly ValidationRule[]` | - | 否 | 同步/异步规则函数或 Standard Schema v1 |
-| `errorMessage` | `ReactNode` | - | 否 | 外部受控错误文案 |
-| `extraMessage` | `ReactNode` | - | 否 | 额外辅助提示文案（展示在错误消息旁或下方） |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读 |
-| `required` | `boolean` | `false` | 否 | 是否必填（展示必填标记） |
-| `onReset` | `() => void` | - | 否 | 调用 `form.reset()` 时触发的回调 |
-| `children` | `ReactNode` | - | 是 | 表单控件 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `FieldClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onReset" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### FormProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `disabled` | `boolean` | `false` | 否 | 禁用表单内支持继承的控件 |
-| `readOnly` | `boolean` | `false` | 否 | 将表单内支持继承的控件设为只读 |
-| `scrollToError` | `"start" \| "end"` | - | 否 | 校验失败时自动滚动至首个（`'start'`）或最后一个（`'end'`）错误字段 |
-| `scrollToErrorOffsetY` | `number \| string` | `0` | 否 | 滚动定位至错误字段时的垂直偏移量（数字默认 `px`） |
-| `onSubmit` | `FormEventHandler<HTMLFormElement>` | - | 否 | 原生表单提交回调 |
-| `onReset` | `() => void` | - | 否 | 调用表单重置时触发 |
-| `onValidationSubmit` | `(valid: boolean) => void` | - | 否 | 提交并完成校验后的回调 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `children` | `ReactNode` | - | 否 | 表单内容 |
-| `ref` | `Ref<FormHandle>` | - | 否 | React 19 原生 ref（暴露 `FormHandle`） |
-| `...rest` | `Omit<HTMLAttributes<HTMLFormElement>, "onSubmit" \| "onReset" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### FormHandle（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `validate` | `() => Promise<boolean>` | - | 是 | Validates all registered `<Field>` items and resolves to `true` if every field passes. |
-| `reset` | `() => void` | - | 是 | Resets all registered `<Field>` items and clears their validation messages. |
-| `resetValidation` | `() => void` | - | 是 | Clears validation messages on all registered `<Field>` items without resetting values. |
-
-### 插槽类名（`FieldClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the root field container. |
-| `label` | Custom class name for the field label element. |
-| `control` | Custom class name for the control wrapper element. |
-| `description` | Custom class name for the helper description element. |
-| `error` | Custom class name for the validation error message element. |
-| `extraMessage` | Custom class name for the secondary extra message element. |
-
-### 导出类型
-
-```ts
-export interface FieldRegistration {
-  /**
-   * Validates the field against its rules and returns whether it passed.
-   */
-  validate: () => Promise<boolean>;
-  /**
-   * Returns the field root DOM element for scrolling to validation errors.
-   */
-  getElement: () => HTMLElement | null;
-  /**
-   * Resets the field value via `onReset` and clears its validation error.
-   */
-  reset: () => void;
-  /**
-   * Clears the field's validation error without changing its value.
-   */
-  resetValidation: () => void;
-}
-
-export interface FormContextValue {
-  /**
-   * Whether descendant form controls should be disabled.
-   */
-  disabled: boolean;
-  /**
-   * Whether descendant form controls should be read-only.
-   */
-  readOnly: boolean;
-  /**
-   * Registers a `<Field>` with the parent `<Form>` and returns an unregister cleanup function.
-   */
-  register: (field: FieldRegistration) => () => void;
-}
-```
+<ApiRef />

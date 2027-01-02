@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/menu/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/menu/api.mdx'
+
 # Menu
 
 `Menu` 基于 `@base-ui/react/menu` 封装，只提供复合模式：`Menu.Root` / `Menu.Trigger` / `Menu.Portal` / `Menu.Positioner` / `Menu.Popup` / `Menu.Item` / `Menu.Separator` / `Menu.Group` / `Menu.GroupLabel`。
 
-## 快速参考
-
-- **导入**: `import { Menu } from '@clencat/varlet-react'`
-- **类型导入**: `import type { MenuComponent, MenuGroupLabelProps, MenuGroupProps, MenuItemProps, MenuPopupProps, MenuPortalProps, MenuPositionerProps, MenuSeparatorProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/menu.css';`
-- **底层原语**: `@base-ui/react/menu`, `@base-ui/react/separator`
-- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）
+<QuickRef />
 
 ## 用法示例
 
@@ -75,50 +72,4 @@ export default function MenuGroupedExample() {
 - `Menu.Root` / `Menu.Trigger` 直接使用 Base UI 原语：`Root` 支持 `open` / `defaultOpen` / `onOpenChange` / `disabled` 等受控属性，`Trigger` 通过 `render` 组合自定义触发元素。`Menu.Portal` 支持 `container` 覆盖，默认挂载到最近 Provider 的 portal 容器。
 - `Menu.Separator` / `Menu.Group` / `Menu.GroupLabel` 分别封装 Base UI Separator、Group 与 GroupLabel，便于分组与分隔菜单项。
 
-## API 参考
-
-### MenuGroupLabelProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `...rest` | `MenuGroupLabelProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### MenuGroupProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `...rest` | `MenuGroupProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### MenuItemProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `icon` | `ReactNode` | - | 否 | 前置图标插槽 |
-| `danger` | `boolean` | `false` | 否 | 危险操作样式（`text-danger`） |
-| `...rest` | `MenuItemProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### MenuPopupProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `radius` | `MenuRadius` | `'normal'` | 否 | 弹出层圆角规格（`'normal'` = `4px`，`'large'` = `16px`） |
-| `...rest` | `MenuPopupProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### MenuPortalProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `...rest` | `MenuPortalProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### MenuPositionerProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `sideOffset` | `number` | `6` | 否 | Distance in pixels between the trigger and the menu popup. |
-| `...rest` | `MenuPositionerProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### MenuSeparatorProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `...rest` | `SeparatorProps` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+<ApiRef />

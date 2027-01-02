@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/slider/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/slider/api.mdx'
+
 # Slider
 
 `Slider` 是基于 `@base-ui/react/slider` 的 Material Design 3 滑块，支持单值与范围（多拇指）、水平/垂直方向、语义色、悬浮值气泡与环境格式化。
 
-## 快速参考
-
-- **导入**: `import { Slider } from '@clencat/varlet-react'`
-- **类型导入**: `import type { SliderClassNames, SliderColor, SliderLabelVisible, SliderProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/slider.css';`
-- **底层原语**: `@base-ui/react/slider`
-- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
+<QuickRef />
 
 ## 用法示例
 
@@ -138,48 +135,4 @@ export default function SliderFormContextExample() {
 - `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`；只读态设置 `aria-readonly` 与 `data-readonly` 并取消值变更，禁用态传递给底层滑块。`name` 用于表单提交。
 - `classNames` 支持 `root` / `control` / `track` / `indicator` / `thumb` / `label`；`ref` 指向根 `<div>`；其余属性透传到根元素（已省略原生 `value` / `defaultValue` / `onChange` / `color` / `dir`）。
 
-## API 参考
-
-### SliderProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `number \| readonly number[]` | - | 否 | 受控值（数组启用范围模式） |
-| `defaultValue` | `number \| readonly number[]` | - | 否 | 非受控初始值 |
-| `onValueChange` | `(value: number \| readonly number[]) => void` | - | 否 | 滑动过程中变化回调 |
-| `onValueCommitted` | `(value: number \| readonly number[]) => void` | - | 否 | 滑动结束提交回调 |
-| `onStart` | `() => void` | - | 否 | 指针/拖拽手势开始时触发 |
-| `min` | `number` | `0` | 否 | 最小值 |
-| `max` | `number` | `100` | 否 | 最大值 |
-| `step` | `number` | `1` | 否 | 步长 |
-| `color` | `SliderColor` | `'primary'` | 否 | 语义颜色 |
-| `direction` | `SliderDirection` | `'horizontal'` | 否 | 滑块方向 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读 |
-| `labelVisible` | `SliderLabelVisible` | `'normal'` | 否 | 数值气泡显示策略 |
-| `formatLabel` | `(value: number) => ReactNode` | - | 否 | 数值气泡格式化函数 |
-| `name` | `string` | - | 否 | 原生表单字段名 |
-| `aria-label` | `string` | - | 否 | 无障碍标签 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `SliderClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "value" \| "defaultValue" \| "onChange" \| "color" \| "dir">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`SliderClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the slider root element. |
-| `control` | Custom class name for the interactive slider control wrapper. |
-| `track` | Custom class name for the slider background track. |
-| `indicator` | Custom class name for the active value indicator bar. |
-| `thumb` | Custom class name for each draggable thumb. |
-| `label` | Custom class name for the floating value label bubble. |
-
-### 导出类型
-
-```ts
-export type SliderColor = "primary" | "info" | "success" | "warning" | "danger"
-
-export type SliderLabelVisible = "never" | "normal" | "always"
-```
+<ApiRef />

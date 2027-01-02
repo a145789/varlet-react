@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/zh/tooltip/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/tooltip/api.mdx'
+
 # Tooltip
 
 `Tooltip` 既提供扁平快捷模式（`<Tooltip content="...">触发元素</Tooltip>`），也提供基于 Base UI 的复合模式（`Tooltip.Provider` / `Root` / `Trigger` / `Portal` / `Positioner` / `Popup` / `Arrow`）。
 
-## 快速参考
-
-- **导入**: `import { Tooltip } from '@clencat/varlet-react'`
-- **类型导入**: `import type { TooltipAlign, TooltipArrowProps, TooltipClassNames, TooltipColor, TooltipComponent, TooltipPopupProps, TooltipPortalProps, TooltipPositionerProps, TooltipProps, TooltipSide } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/tooltip.css';`
-- **底层原语**: `@base-ui/react/tooltip`
-- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）
-- **调用模式**: 复合组件: `TooltipFlat.Provider`, `TooltipFlat.Root`, `TooltipFlat.Trigger`, `TooltipFlat.Portal`, `TooltipFlat.Positioner`, `TooltipFlat.Popup`, `TooltipFlat.Arrow`
+<QuickRef />
 
 ## 用法示例
 
@@ -79,68 +75,4 @@ export default function TooltipCompoundExample() {
 - 复合模式：`Tooltip.Provider` 透传 Base UI Provider（如共享 `delay`）；`Tooltip.Root` 透传 Base UI Root；`Tooltip.Trigger` 使用 `render` 组合触发元素；`Tooltip.Portal` 默认挂载到最近 Provider 的 portal 容器并支持 `container` 覆盖。
 - 复合模式：`Tooltip.Positioner` 的 `sideOffset` 默认 `10`；`Tooltip.Popup` 的 `color` 默认 `"default"` 并把颜色上下文传递给内部箭头；`Tooltip.Arrow` 的 `color` 省略时继承最近 `Tooltip.Popup` 的颜色，也可单独覆盖。
 
-## API 参考
-
-### TooltipArrowProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `color` | `TooltipColor` | - | 否 | 语义颜色 |
-| `...rest` | `TooltipArrowProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### TooltipPopupProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `color` | `TooltipColor` | `'default'` | 否 | 语义颜色 |
-| `...rest` | `TooltipPopupProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### TooltipPortalProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `...rest` | `TooltipPortalProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### TooltipPositionerProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `sideOffset` | `number` | `10` | 否 | 与触发元素的间距（px） |
-| `...rest` | `TooltipPositionerProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### TooltipProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `content` | `ReactNode` | - | 否 | 提示内容 |
-| `side` | `TooltipSide` | `'top'` | 否 | 弹出方向 |
-| `align` | `TooltipAlign` | `'center'` | 否 | 对齐方式 |
-| `sideOffset` | `number` | `10` | 否 | 与触发元素的间距（px） |
-| `color` | `TooltipColor` | `'default'` | 否 | 语义颜色 |
-| `open` | `boolean` | - | 否 | 受控显示状态 |
-| `defaultOpen` | `boolean` | `false` | 否 | 非受控初始显示状态 |
-| `onOpenChange` | `(open: boolean) => void` | - | 否 | 显示状态变化回调 |
-| `delay` | `number` | `200` | 否 | 悬停延迟显示时间（ms） |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用提示 |
-| `arrow` | `boolean` | `false` | 否 | 是否显示指示箭头 |
-| `className` | `string` | - | 否 | 自定义弹出层类名 |
-| `classNames` | `TooltipClassNames` | - | 否 | 插槽自定义类名 |
-| `children` | `ReactNode` | - | 否 | 触发元素 |
-| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "content" \| "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`TooltipClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `popup` | Custom class name for the tooltip popup surface. |
-| `arrow` | Custom class name for the tooltip arrow indicator. |
-
-### 导出类型
-
-```ts
-export type TooltipAlign = "start" | "center" | "end"
-
-export type TooltipColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-
-export type TooltipSide = "top" | "bottom" | "left" | "right"
-```
+<ApiRef />

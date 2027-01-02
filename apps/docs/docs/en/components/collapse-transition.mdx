@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/collapse-transition/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/collapse-transition/api.mdx'
+
 # CollapseTransition
 
 `CollapseTransition` is built on Base UI Collapsible and provides a smooth height and opacity expand/collapse panel container.
 
-## Quick Reference
-
-- **Import**: `import { CollapseTransition } from '@clencat/varlet-react'`
-- **Types**: `import type { CollapseTransitionProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/collapse-transition.css';`
-- **Primitive**: `@base-ui/react/collapsible`
+<QuickRef />
 
 ## Usage
 
@@ -69,21 +67,4 @@ export default function CollapseTransitionKeepMountedExample() {
 - The component renders only the collapsible panel body (an internal `Collapsible.Panel`) without a built-in trigger. Toggle it from an external button or switch by updating `open` / `expand`.
 - `disabled` defaults to `false`, and `keepMounted` defaults to `false` (content unmounts when collapsed). `panelClassName` styles the inner panel, while `className` / `style` / `ref` apply to the root element.
 
-## API Reference
-
-### CollapseTransitionProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | No | Controlled open state (Base UI naming). Takes precedence over `expand` when both are provided. |
-| `expand` | `boolean` | - | No | Controlled expanded state (Varlet alias for `open`). |
-| `defaultOpen` | `boolean` | `false` | No | Initial open state when uncontrolled. |
-| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the open state changes. |
-| `disabled` | `boolean` | `false` | No | Disables interaction and state transitions initiated by triggers. |
-| `keepMounted` | `boolean` | `false` | No | Keeps the panel mounted in the DOM while collapsed. |
-| `className` | `string` | - | No | Custom class name merged on the root element via `tailwind-merge`. |
-| `panelClassName` | `string` | - | No | Custom class name merged on the collapsible panel element. |
-| `style` | `CSSProperties` | - | No | Inline styles applied to the root element. |
-| `children` | `ReactNode` | - | No | Content revealed and hidden by the collapse transition. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
+<ApiRef />

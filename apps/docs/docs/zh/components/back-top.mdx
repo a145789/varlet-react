@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/back-top/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/back-top/api.mdx'
+
 # BackTop
 
 `BackTop` 在滚动超过指定距离后显示悬浮按钮，并平滑滚动回顶部；支持默认圆形 MD3 按钮或自定义内容，也可用于局部滚动容器。
 
-## 快速参考
-
-- **导入**: `import { BackTop } from '@clencat/varlet-react'`
-- **类型导入**: `import type { BackTopProps, BackTopTarget } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/back-top.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -72,27 +69,4 @@ export default function BackTopLocalExample() {
 - `target` 可传 CSS 选择器、`HTMLElement`、`window` 或返回 `HTMLElement | Window | null` 的函数；未传时查找最近的滚动祖先，找不到则使用 `window`。
 - 点击根容器会调用 `onClick`，若未 `preventDefault()` 则触发平滑滚动；`children` 可替换默认圆形按钮（但整个根容器仍可点击）。根元素在可见时带有 `data-active` 属性，`ref` 指向根 `div`。
 
-## API 参考
-
-### BackTopProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `visibilityHeight` | `number` | `200` | 否 | 滚动多少像素后显示按钮 |
-| `right` | `number \| string` | `40` | 否 | 距右侧距离 |
-| `bottom` | `number \| string` | `40` | 否 | 距底部距离 |
-| `duration` | `number` | `300` | 否 | 返回顶部动画时长（ms） |
-| `elevation` | `boolean \| number` | `true` | 否 | 默认按钮阴影等级 |
-| `size` | `number \| string` | - | 否 | 默认圆形按钮尺寸，数字自动转为 `px` |
-| `target` | `BackTopTarget` | - | 否 | 监听滚动的容器（选择器、元素、`window` 或返回容器的函数） |
-| `fixed` | `boolean` | `true` | 否 | 是否使用 `fixed` 定位（`false` 为 `sticky`） |
-| `children` | `ReactNode` | - | 否 | 自定义按钮内容 |
-| `className` | `string` | - | 否 | Custom class name merged onto the root wrapper. |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type BackTopTarget = string | HTMLElement | Window | (() => HTMLElement | Window | null)
-```
+<ApiRef />

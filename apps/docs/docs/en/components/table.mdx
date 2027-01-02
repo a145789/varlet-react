@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/table/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/table/api.mdx'
+
 # Table
 
 `Table` is an MD3 responsive scroll wrapper for semantic HTML `<table>` markup, with sticky header, borders, surface tones, and a plain mode.
 
-## Quick Reference
-
-- **Import**: `import { Table } from '@clencat/varlet-react'`
-- **Types**: `import type { TableProps, TableSurface } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/table.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -136,26 +134,4 @@ export default function TableScrollExample() {
 - `border` defaults to `false` and draws outer and cell hairline borders. `elevation` defaults to `true` (level 1); when `plain` is `true`, `elevation` is ignored and rounded corners, surface background, and shadow are removed.
 - `surface` defaults to `"default"` and accepts `"default"` / `"low"`. `ref` points to the root container `div`.
 
-## API Reference
-
-### TableProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `fullWidth` | `number \| string` | `'100%'` | No | Minimum/target width applied to the inner `<table>` element (numbers default to `px`). |
-| `scrollerHeight` | `number \| string` | - | No | Fixed/max height for the scrollable table body area; also pins `<thead>` cells at the top. |
-| `border` | `boolean` | `false` | No | Draws outer and cell hairline borders using the MD3 `outline` color. |
-| `elevation` | `boolean \| number \| string` | `true` | No | MD3 elevation shadow level (`true` maps to level `1`). Ignored when `plain` is `true`. |
-| `surface` | `TableSurface` | `'default'` | No | Surface background tone. |
-| `plain` | `boolean` | `false` | No | Removes rounded corners, background surface, and elevation shadow. |
-| `className` | `string` | - | No | Custom class name merged on the root element via `tailwind-merge`. |
-| `style` | `CSSProperties` | - | No | Inline styles applied to the root element. |
-| `children` | `ReactNode` | - | No | Semantic HTML `<table>` markup (`<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>`). |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export type TableSurface = "default" | "low"
-```
+<ApiRef />

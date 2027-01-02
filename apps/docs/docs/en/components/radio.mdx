@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/radio/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/radio/api.mdx'
+
 # Radio
 
 `Radio` and `RadioGroup` are Material Design 3 radio controls built on `@base-ui/react/radio` and `@base-ui/react/radio-group`, supporting data-driven `options`, direction, semantic colors, sizes, read-only/disabled states, and group-level style cascading.
 
-## Quick Reference
-
-- **Import**: `import { Radio, RadioGroup } from '@clencat/varlet-react'`
-- **Types**: `import type { RadioClassNames, RadioColor, RadioGroupDirection, RadioGroupOption, RadioGroupProps, RadioProps, RadioSize } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/radio.css';`
-- **Primitive**: `@base-ui/react/radio`, `@base-ui/react/radio-group`
-- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`); `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -127,77 +124,4 @@ export default function RadioFormContextExample() {
 - `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. `RadioGroup` merges the form state and cascades it downward, and a standalone `Radio` also reads the form context directly.
 - Accessibility: provide `aria-label` or `aria-labelledby` when there is no visible `children`. When `children` is provided, the component associates a `<label>` automatically (`classNames` `root` / `label` apply).
 
-## API Reference
-
-### RadioGroupProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `string \| number` | - | No | Controlled value of the currently selected radio item. |
-| `defaultValue` | `string \| number` | - | No | Initial selected radio value when uncontrolled. |
-| `onValueChange` | `(value: string \| number) => void` | - | No | Event handler called when the selected radio value changes. |
-| `options` | `readonly RadioGroupOption[]` | - | No | Data-driven list of radio options rendered inside the group. |
-| `ariaLabel` | `string` | - | No | Accessible label applied to the radio group element (`aria-label`). |
-| `direction` | `RadioGroupDirection` | `'horizontal'` | No | Layout direction of the radio items. |
-| `color` | `RadioColor` | `'primary'` | No | Default semantic accent color cascaded to child radios. |
-| `size` | `RadioSize` | `'normal'` | No | Default size cascaded to child radios. |
-| `disabled` | `boolean` | `false` | No | Disables all radio items within the group. |
-| `readOnly` | `boolean` | `false` | No | Marks all radio items within the group as read-only. |
-| `name` | `string` | - | No | Identifies the field when a form is submitted. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `children` | `ReactNode` | - | No | Radio items rendered inside the group. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered group element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "color" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### RadioProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `string \| number` | - | Yes | Unique identifying value of the radio within a `<RadioGroup>`. |
-| `color` | `RadioColor` | - | No | Semantic accent color when selected. Inherits from `<RadioGroup>` if omitted, otherwise defaults to `'primary'`. |
-| `size` | `RadioSize` | - | No | Radio circle and label size preset. Inherits from `<RadioGroup>` if omitted, otherwise defaults to `'normal'`. |
-| `disabled` | `boolean` | `false` | No | Whether the radio ignores user interaction. |
-| `readOnly` | `boolean` | `false` | No | Whether the radio is read-only. |
-| `id` | `string` | - | No | HTML id applied to the radio button element. |
-| `aria-label` | `string` | - | No | Accessible label when no visible `children` label is rendered. |
-| `aria-labelledby` | `string` | - | No | Id of an element that labels this radio. |
-| `className` | `string` | - | No | Custom class name applied to the wrapping container (when `children` is provided) or to the control ring (when standalone). |
-| `classNames` | `RadioClassNames` | - | No | Slot-level class name overrides. |
-| `children` | `ReactNode` | - | No | Optional label content rendered beside the radio control. |
-| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered radio button element. |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "onChange" \| "color" \| "size" \| "children" \| "type">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`RadioClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the wrapping container element when `children` is provided. |
-| `control` | Custom class name for the radio outer ring button control. |
-| `indicator` | Custom class name for the animated inner dot indicator. |
-| `label` | Custom class name for the label element when `children` is provided. |
-
-### Exported Types
-
-```ts
-export type RadioColor = "primary" | "info" | "success" | "warning" | "danger"
-
-export type RadioGroupDirection = "horizontal" | "vertical"
-
-export interface RadioGroupOption {
-  /**
-   * Visible label content rendered for the option.
-   */
-  label: ReactNode;
-  /**
-   * Unique value representing this option inside the group.
-   */
-  value: string;
-  /**
-   * Disables this individual option.
-   * @default false
-   */
-  disabled?: boolean;
-}
-
-export type RadioSize = "small" | "normal" | "large"
-```
+<ApiRef />

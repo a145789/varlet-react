@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/chip/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/chip/api.mdx'
+
 # Chip
 
 MD3 标签组件，支持 `filled`/`tonal`/`outlined` 变体、六色语义色、四档尺寸、图标插槽、可关闭按钮、elevation 与可选 ripple/点击交互。
 
-## 快速参考
-
-- **导入**: `import { Chip } from '@clencat/varlet-react'`
-- **类型导入**: `import type { ChipColor, ChipProps, ChipSize, ChipVariant } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/chip.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -100,36 +97,4 @@ export default function ChipIconsExample() {
 - 传入 `onClick` 或 `ripple` 会自动启用交互样式与 ripple（`disabled` 时禁用）；`elevation` 默认 `false`，`true` 映射 1 级阴影；`textColor` 设置内联文字颜色。
 - `startIcon`/`endIcon` 位于标签两侧（`endIcon` 在关闭按钮之前）；根元素为 `<span>`，输出 `data-disabled` 与 `aria-disabled`；`ref` 指向该 span。
 
-## API 参考
-
-### ChipProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `variant` | `ChipVariant` | `'filled'` | 否 | 纸片变体 |
-| `color` | `ChipColor` | `'default'` | 否 | 语义颜色 |
-| `size` | `ChipSize` | `'normal'` | 否 | 纸片尺寸 |
-| `round` | `boolean` | `true` | 否 | 是否为胶囊圆角 |
-| `block` | `boolean` | `false` | 否 | 是否为块级元素 |
-| `closable` | `boolean` | `false` | 否 | 是否显示关闭按钮 |
-| `ripple` | `boolean` | `false` | 否 | Enables the MD3 pointer/keyboard ripple effect (also enabled automatically when `onClick` is provided). |
-| `elevation` | `boolean \| number \| string` | `false` | 否 | 阴影等级（`true` 映射为 `1`） |
-| `textColor` | `string` | - | 否 | 自定义文字颜色 |
-| `onClose` | `(e: MouseEvent<HTMLButtonElement>) => void` | - | 否 | 点击关闭按钮回调 |
-| `startIcon` | `ReactNode` | - | 否 | 前置图标插槽 |
-| `endIcon` | `ReactNode` | - | 否 | 后置图标插槽 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `children` | `ReactNode` | - | 否 | 内容 |
-| `className` | `string` | - | 否 | 根节点自定义类名 |
-| `ref` | `Ref<HTMLSpanElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "className" \| "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type ChipColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-
-export type ChipSize = "mini" | "small" | "normal" | "large"
-
-export type ChipVariant = "filled" | "tonal" | "outlined"
-```
+<ApiRef />

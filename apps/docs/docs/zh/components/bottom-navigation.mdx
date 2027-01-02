@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/bottom-navigation/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/bottom-navigation/api.mdx'
+
 # BottomNavigation
 
 `BottomNavigation` 是 MD3 底部导航栏，由 `BottomNavigation.Root` 与 `BottomNavigation.Item` 组成，支持受控/非受控值、切换前守卫、胶囊指示器、徽标、禁用项、固定定位、占位与居中 FAB。
 
-## 快速参考
-
-- **导入**: `import { BottomNavigation } from '@clencat/varlet-react'`
-- **类型导入**: `import type { BottomNavigationComponent, BottomNavigationItemProps, BottomNavigationRootProps, BottomNavigationValue } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/bottom-navigation.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -169,46 +166,4 @@ export default function BottomNavigationGuardExample() {
 - `BottomNavigation.Item` 必填 `value`，支持 `label`（未提供时回退 `children`）、`icon`、`badge`（`true` 渲染圆点、数字/字符串渲染 `<Badge>`、其他节点自定义）以及 `disabled`。菜单项内置 `useRipple`，禁用项或 `<VarletProvider ripple={false}>` 时不会出现波纹。
 - `fab` 渲染为居中悬浮在导航栏顶部边缘的节点；`ref` 指向根 `<nav>`，Item 的 `ref` 指向 `<button>`，其余原生属性透传。
 
-## API 参考
-
-### BottomNavigationItemProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `BottomNavigationValue` | - | 是 | 受控当前激活项的值 |
-| `label` | `ReactNode` | - | 否 | 标签文案或节点 |
-| `icon` | `ReactNode` | - | 否 | 图标插槽 |
-| `badge` | `ReactNode \| boolean \| number` | - | 否 | 红点（`true`）、数字或自定义徽标节点 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `children` | `ReactNode` | - | 否 | `BottomNavigation.Item` 子项 |
-| `className` | `string` | - | 否 | 自定义根节点类名 |
-| `ref` | `Ref<HTMLButtonElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "className" \| "children" \| "disabled">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### BottomNavigationRootProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `BottomNavigationValue` | - | 否 | 受控当前激活项的值 |
-| `defaultValue` | `BottomNavigationValue` | - | 否 | 非受控默认激活项的值 |
-| `onValueChange` | `(value: BottomNavigationValue) => void` | - | 否 | 激活项变化回调 |
-| `beforeChange` | `(nextValue: BottomNavigationValue) => boolean \| void \| Promise<boolean \| void>` | - | 否 | 切换激活项前触发，返回 `false` 取消切换 |
-| `variant` | `boolean` | `false` | 否 | 是否启用 MD3 激活胶囊指示器变体（`66px` 高） |
-| `animated` | `boolean` | `true` | 否 | 切换激活项时是否启用过渡动画 |
-| `fixed` | `boolean` | `false` | 否 | 是否固定在底部 |
-| `placeholder` | `boolean` | `false` | 否 | `fixed` 为 `true` 时是否渲染等高占位元素 |
-| `border` | `boolean` | `false` | 否 | 是否显示顶部边框 |
-| `safeArea` | `boolean` | `false` | 否 | 是否开启底部安全区域内边距 |
-| `elevation` | `boolean \| number` | `false` | 否 | 阴影海拔等级（`true` 对应等级 `3`） |
-| `zIndex` | `number` | - | 否 | 层级（`z-index`） |
-| `fab` | `ReactNode` | - | 否 | 悬浮按钮插槽 |
-| `children` | `ReactNode` | - | 否 | `BottomNavigation.Item` 子项 |
-| `className` | `string` | - | 否 | 自定义根节点类名 |
-| `ref` | `Ref<HTMLElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "defaultValue" \| "onChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type BottomNavigationValue = string | number
-```
+<ApiRef />

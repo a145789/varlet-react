@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/button/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/button/api.mdx'
+
 # Button
 
 封装 `@base-ui/react/button` 原语，支持 MD3 五种变体、六色语义色、四档尺寸、形状与图标容器、加载态，以及 `onClick` 返回 Promise 时的 `autoLoading`。
 
-## 快速参考
-
-- **导入**: `import { Button } from '@clencat/varlet-react'`
-- **类型导入**: `import type { ButtonLoadingType, ButtonProps, ButtonShape } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/button.css';`
-- **底层原语**: `@base-ui/react/button`
-- **Context / Portal 集成**: `useVarletContext()`（读取 `<VarletProvider>` 主题/语言/水波纹/默认值）; `useButtonGroupContext()`（继承 `<ButtonGroup>` 的 `variant`/`color`/`size`/`elevation`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -112,40 +109,4 @@ export default function ButtonShapesExample() {
 - `startIcon`/`endIcon` 渲染在标签两侧；`iconContainer` 启用 MD3 图标容器样式并输出 `data-icon-container`；`focusable={false}` 设置 `tabIndex={-1}`；`background`/`textColor` 在禁用时不应用。
 - `ref` 直接指向底层 `<button>` 元素；其余 Base UI `Button` 属性（如 `type`、`form`、`onTouchStart` 等原生事件）透传。
 
-## API 参考
-
-### ButtonProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `variant` | `ButtonVariant` | `'filled'` | 否 | 按钮变体（未传时继承 `ButtonGroup` 或 `VarletProvider`） |
-| `color` | `ButtonColor` | `'default'` | 否 | 语义颜色（未传时继承 `ButtonGroup` 或 `VarletProvider`） |
-| `size` | `ButtonSize` | `'normal'` | 否 | 按钮尺寸（未传时继承 `ButtonGroup` 或 `VarletProvider`） |
-| `shape` | `ButtonShape` | `'pill'` | 否 | 按钮形状 |
-| `iconContainer` | `boolean` | `false` | 否 | 是否启用 MD3 方形/圆形图标容器样式 |
-| `block` | `boolean` | `false` | 否 | 是否为块级按钮 |
-| `loading` | `boolean` | `false` | 否 | 是否显示加载状态 |
-| `loadingType` | `ButtonLoadingType` | `'circle'` | 否 | 加载指示器类型 |
-| `loadingSize` | `LoadingSize` | - | 否 | 加载指示器尺寸 |
-| `loadingColor` | `LoadingColor` | `'currentColor'` | 否 | 加载指示器颜色 |
-| `loadingRadius` | `number \| string` | - | 否 | 加载指示器半径 |
-| `focusable` | `boolean` | `true` | 否 | 是否可键盘聚焦（`false` 时 `tabIndex=-1`） |
-| `autoLoading` | `boolean` | `false` | 否 | 当 `onClick` 返回 Promise 时自动开启加载 |
-| `background` | `string` | - | 否 | 自定义背景色或渐变色（CSS `background`） |
-| `textColor` | `string` | - | 否 | 自定义文字与图标颜色 |
-| `ripple` | `boolean` | - | 否 | 是否启用水波纹效果 |
-| `elevation` | `boolean \| number` | - | 否 | 阴影层级（`0`–`24`），`elevated` 在组外默认为 `2` |
-| `startIcon` | `ReactNode` | - | 否 | 前置图标插槽 |
-| `endIcon` | `ReactNode` | - | 否 | 后置图标插槽 |
-| `className` | `string` | - | 否 | Custom class name merged via `tailwind-merge`. |
-| `onClick` | `(event: MouseEvent<HTMLButtonElement>) => unknown` | - | 否 | Click handler. When `autoLoading` is true and this returns a Promise, the button enters loading state until settlement. |
-| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<ButtonProps$1, "className" \| "color" \| "onClick">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type ButtonLoadingType = "circle" | "wave" | "cube" | "rect" | "disappear"
-
-export type ButtonShape = "pill" | "round" | "fab"
-```
+<ApiRef />

@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/sticky/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/sticky/api.mdx'
+
 # Sticky
 
 `Sticky` pins content to the top or bottom edge of the viewport or nearest scrollable ancestor, using either a scroll-listener fixed mode or native CSS `position: sticky`.
 
-## Quick Reference
-
-- **Import**: `import { Sticky } from '@clencat/varlet-react'`
-- **Types**: `import type { StickyHandle, StickyPosition, StickyProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/sticky.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Modes**: Ref Handle: `StickyHandle`
+<QuickRef />
 
 ## Usage
 
@@ -94,35 +91,4 @@ export default function StickyBottomExample() {
 - `onChange(isFixed)` fires when the fixed state changes. `onScroll(offset, isFixed)` fires on scroll with the distance from the edge. `actionsRef` exposes `StickyHandle.resize()` to recalculate position and size manually.
 - `ref` points to the root placeholder element, while `actionsRef` is a separate imperative handle.
 
-## API Reference
-
-### StickyProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `offsetTop` | `number \| string` | `0` | No | Distance from the top edge when `position="top"` (numbers default to `px`). |
-| `offsetBottom` | `number \| string` | `0` | No | Distance from the bottom edge when `position="bottom"` (numbers default to `px`). |
-| `position` | `StickyPosition` | `'top'` | No | Sticky edge alignment. |
-| `zIndex` | `number \| string` | `10` | No | CSS `z-index` applied while sticky/fixed. |
-| `disabled` | `boolean` | `false` | No | Disables sticky positioning when `true`. |
-| `cssMode` | `boolean` | `false` | No | Uses native CSS `position: sticky` instead of scroll-listener `position: fixed`. |
-| `onChange` | `(isFixed: boolean) => void` | - | No | Callback fired whenever the sticky fixed state changes. |
-| `onScroll` | `(offset: number, isFixed: boolean) => void` | - | No | Callback fired on scroll with the measured distance from the viewport/container edge and fixed state. |
-| `className` | `string` | - | No | Custom class name merged on the root placeholder element via `tailwind-merge`. |
-| `style` | `CSSProperties` | - | No | Inline styles applied to the root element. |
-| `children` | `ReactNode` | - | No | Content pinned to the viewport or scroll container. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
-| `actionsRef` | `Ref<StickyHandle>` | - | No | Imperative actions ref exposing `{ resize }`. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \| "onScroll">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### StickyHandle (ref Handle)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `resize` | `() => void` | - | Yes | Recalculates sticky positioning and dimensions against the scroll container. |
-
-### Exported Types
-
-```ts
-export type StickyPosition = "top" | "bottom"
-```
+<ApiRef />

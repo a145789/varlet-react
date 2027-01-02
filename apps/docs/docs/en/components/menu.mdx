@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/menu/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/menu/api.mdx'
+
 # Menu
 
 `Menu` wraps `@base-ui/react/menu` and exposes only the compound API: `Menu.Root` / `Menu.Trigger` / `Menu.Portal` / `Menu.Positioner` / `Menu.Popup` / `Menu.Item` / `Menu.Separator` / `Menu.Group` / `Menu.GroupLabel`.
 
-## Quick Reference
-
-- **Import**: `import { Menu } from '@clencat/varlet-react'`
-- **Types**: `import type { MenuComponent, MenuGroupLabelProps, MenuGroupProps, MenuItemProps, MenuPopupProps, MenuPortalProps, MenuPositionerProps, MenuSeparatorProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/menu.css';`
-- **Primitive**: `@base-ui/react/menu`, `@base-ui/react/separator`
-- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars)
+<QuickRef />
 
 ## Usage
 
@@ -75,50 +72,4 @@ export default function MenuGroupedExample() {
 - `Menu.Root` / `Menu.Trigger` use Base UI primitives directly: `Root` supports controlled props such as `open` / `defaultOpen` / `onOpenChange` / `disabled`, and `Trigger` composes custom trigger elements through `render`. `Menu.Portal` accepts a `container` override and defaults to the nearest provider portal container.
 - `Menu.Separator` / `Menu.Group` / `Menu.GroupLabel` wrap Base UI Separator, Group, and GroupLabel for grouping and separating menu items.
 
-## API Reference
-
-### MenuGroupLabelProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `...rest` | `MenuGroupLabelProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### MenuGroupProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `...rest` | `MenuGroupProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### MenuItemProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `icon` | `ReactNode` | - | No | Optional icon rendered before the menu item label. |
-| `danger` | `boolean` | `false` | No | Applies semantic danger styling to the menu item for destructive actions. |
-| `...rest` | `MenuItemProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### MenuPopupProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `radius` | `MenuRadius` | `'normal'` | No | Corner radius preset for the menu popup (`'normal'` = `4px`, `'large'` = `16px`). |
-| `...rest` | `MenuPopupProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### MenuPortalProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `...rest` | `MenuPortalProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### MenuPositionerProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `sideOffset` | `number` | `6` | No | Distance in pixels between the trigger and the menu popup. |
-| `...rest` | `MenuPositionerProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### MenuSeparatorProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `...rest` | `SeparatorProps` | - | No | Forwarded to the underlying element or Base UI primitive |
+<ApiRef />

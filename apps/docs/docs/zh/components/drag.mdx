@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/drag/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/drag/api.mdx'
+
 # Drag
 
 `Drag` 是基于原生 Pointer Events 的轻量拖拽容器，支持方向约束、容器边界限制、释放时边缘吸附与动画过渡。
 
-## 快速参考
-
-- **导入**: `import { Drag } from '@clencat/varlet-react'`
-- **类型导入**: `import type { DragAttraction, DragBoundary, DragDirection, DragHandle, DragPosition, DragProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/drag.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **调用模式**: Ref 句柄: `DragHandle`
+<QuickRef />
 
 ## 用法示例
 
@@ -79,54 +76,4 @@ export default function DragAxisExample() {
 - `attraction` 可选 `"x"` / `"y"` / `"xy"` / `"both"`，在释放时自动吸附到对应轴上最近的边界边缘；`onEnd` 在吸附计算完成后触发。
 - `onStart` / `onMove` / `onEnd` 都会收到当前 `{ x, y }` 偏移和原始 Pointer 事件。`ref` 暴露 `DragHandle`，其 `reset()` 会把偏移重置回 `(0, 0)`；拖拽发生移动后，紧随其后的 click 会被阻止。
 
-## API 参考
-
-### DragProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `direction` | `DragDirection` | `'xy'` | 否 | 允许拖拽的方向（`'both'` 作为 `'xy'` 的兼容别名保留） |
-| `attraction` | `DragAttraction` | - | 否 | 松手后自动吸附到最近边缘的轴向（`'both'` 作为 `'xy'` 的兼容别名保留） |
-| `boundary` | `DragBoundary` | - | 否 | 相对父容器或视口的边界内缩 `{ top, right, bottom, left }` |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用拖拽 |
-| `fixed` | `boolean` | `false` | 否 | 是否使用 `fixed` 视口定位 |
-| `zIndex` | `number` | - | 否 | 自定义层级 |
-| `onStart` | `(position: DragPosition, event: PointerEvent<HTMLDivElement>) => void` | - | 否 | 开始拖拽回调 |
-| `onMove` | `(position: DragPosition, event: PointerEvent<HTMLDivElement>) => void` | - | 否 | 拖拽中回调 |
-| `onEnd` | `(position: DragPosition, event: PointerEvent<HTMLDivElement>) => void` | - | 否 | 结束拖拽回调 |
-| `children` | `ReactNode` | - | 否 | Draggable content. |
-| `className` | `string` | - | 否 | Custom class name merged onto the root element. |
-| `ref` | `Ref<DragHandle>` | - | 否 | 原生 React 19 ref（暴露 `reset()` 方法） |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### DragHandle（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `reset` | `() => void` | - | 是 | Resets the element back to its initial `(0, 0)` offset. |
-
-### 导出类型
-
-```ts
-export type DragAttraction = "x" | "y" | "xy" | "both"
-
-export interface DragBoundary {
-  /** Top inset boundary in pixels (or CSS numeric string). */
-  top?: number | string;
-  /** Right inset boundary in pixels (or CSS numeric string). */
-  right?: number | string;
-  /** Bottom inset boundary in pixels (or CSS numeric string). */
-  bottom?: number | string;
-  /** Left inset boundary in pixels (or CSS numeric string). */
-  left?: number | string;
-}
-
-export type DragDirection = "x" | "y" | "xy" | "both"
-
-export interface DragPosition {
-  /** Horizontal translation offset in pixels. */
-  x: number;
-  /** Vertical translation offset in pixels. */
-  y: number;
-}
-```
+<ApiRef />

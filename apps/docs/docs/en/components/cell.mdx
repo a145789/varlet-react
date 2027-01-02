@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/cell/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/cell/api.mdx'
+
 # Cell
 
 A general-purpose list cell with leading `icon`, title/description, trailing `extra`, and custom `children`, plus border offsets, MD3 ripple, and `clickable`/`disabled` interaction states.
 
-## Quick Reference
-
-- **Import**: `import { Cell } from '@clencat/varlet-react'`
-- **Types**: `import type { CellClassNames, CellProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/cell.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -103,35 +100,4 @@ export default function CellSlotsExample() {
 - When `disabled` is `true`, click and ripple are disabled, `data-disabled` and `aria-disabled` are set, and `onClick` is blocked. State attributes are `data-border`, `data-clickable` (only when clickable and not disabled), and `data-disabled`.
 - `classNames` supports `root`/`icon`/`content`/`title`/`description`/`extra`. `ref` points to the root `<div>`, and remaining HTML attributes are forwarded.
 
-## API Reference
-
-### CellProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `ReactNode` | - | No | Primary title text or node displayed in the cell. |
-| `description` | `ReactNode` | - | No | Secondary description text or node displayed below the title. |
-| `icon` | `ReactNode` | - | No | Optional leading icon or element rendered before the content. |
-| `extra` | `ReactNode` | - | No | Optional trailing content or action rendered at the end of the cell. |
-| `border` | `boolean` | `false` | No | Displays a hairline bottom divider. |
-| `borderOffset` | `number \| string` | - | No | Horizontal inset offset for the bottom divider line (in pixels when numeric). |
-| `ripple` | `boolean` | `false` | No | Enables the MD3 pointer/keyboard ripple effect when not disabled. |
-| `clickable` | `boolean` | `false` | No | Applies interactive cursor and hover styling. |
-| `disabled` | `boolean` | `false` | No | Disables interaction, ripple, and applies muted disabled styling. |
-| `onClick` | `MouseEventHandler<HTMLDivElement>` | - | No | Click event handler for the cell root element. Ignored when `disabled` is true. |
-| `children` | `ReactNode` | - | No | Custom content rendered inside the main content area. |
-| `className` | `string` | - | No | Custom class name merged onto the root element via `tailwind-merge`. |
-| `classNames` | `CellClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered cell root element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "className" \| "onClick">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`CellClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the root cell container. |
-| `icon` | Custom class name for the leading icon slot. |
-| `content` | Custom class name for the main content wrapper containing title, children, and description. |
-| `title` | Custom class name for the title element. |
-| `description` | Custom class name for the description element. |
-| `extra` | Custom class name for the trailing extra slot. |
+<ApiRef />

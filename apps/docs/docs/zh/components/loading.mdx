@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/loading/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/loading/api.mdx'
+
 # Loading
 
 加载指示器组件，支持 6 种动画类型、尺寸/半径/语义色与描述文字，也可包裹子内容并在 `loading` 为 true 时叠加半透明遮罩。
 
-## 快速参考
-
-- **导入**: `import { Loading } from '@clencat/varlet-react'`
-- **类型导入**: `import type { LoadingClassNames, LoadingColor, LoadingProps, LoadingSize, LoadingType } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/loading.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -84,39 +82,4 @@ export default function LoadingOverlayExample() {
 - 无 `children` 时渲染独立指示器，带 `role="status"` 与 `aria-live="polite"`；有 `children` 时渲染包裹容器，仅当 `loading` 为 true 才显示遮罩、指示器与 `aria-busy`。
 - `description` 显示在指示器下方；`classNames` 支持 `root`/`indicator`/`description`/`overlay` 槽位；`ref` 指向根容器。
 
-## API 参考
-
-### LoadingProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `type` | `LoadingType` | `'circle'` | 否 | 加载动画类型（`'dots'` 为 `'disappear'` 的兼容别名） |
-| `size` | `LoadingSize` | `'normal'` | 否 | 加载尺寸 |
-| `radius` | `number \| string` | - | 否 | 圆形指示器半径，设置后直径变为 `radius * 2`，优先于 `size` |
-| `color` | `LoadingColor` | `'primary'` | 否 | 语义色或自定义颜色值 |
-| `description` | `ReactNode` | - | 否 | 描述文案或自定义节点 |
-| `loading` | `boolean` | `false` | 否 | 包裹 `children` 时是否显示遮罩 |
-| `className` | `string` | - | 否 | 自定义根节点类名 |
-| `classNames` | `LoadingClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `children` | `ReactNode` | - | 否 | 需要被遮罩的内容区域 |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`LoadingClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the root container. |
-| `indicator` | Custom class name for the indicator wrapper. |
-| `description` | Custom class name for the description text container. |
-| `overlay` | Custom class name for the overlay element when wrapping `children`. |
-
-### 导出类型
-
-```ts
-export type LoadingColor = LoadingSemanticColor | (string & {})
-
-export type LoadingSize = "mini" | "small" | "normal" | "large"
-
-export type LoadingType = "circle" | "wave" | "dots" | "cube" | "rect" | "disappear"
-```
+<ApiRef />

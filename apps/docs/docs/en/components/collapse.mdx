@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/en/collapse/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/collapse/api.mdx'
+
 # Collapse
 
 `Collapse` is built on Base UI Accordion and exposes `Collapse.Root` / `Collapse.Item` / `Collapse.Trigger` / `Collapse.Panel`. It supports multiple or single accordion expansion, disabled items, styling options, and imperative `toggleAll`.
 
-## Quick Reference
-
-- **Import**: `import { Collapse } from '@clencat/varlet-react'`
-- **Types**: `import type { CollapseComponent, CollapseHandle, CollapseItemProps, CollapsePanelProps, CollapseRootProps, CollapseToggleAllOptions, CollapseTriggerProps, CollapseValue } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/collapse.css';`
-- **Primitive**: `@base-ui/react/accordion`
-- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
-- **Modes**: Ref Handle: `CollapseHandle`
+<QuickRef />
 
 ## Usage
 
@@ -119,73 +115,4 @@ export default function CollapseToggleAllExample() {
 - `elevation` defaults to `true` (level 2), and both `divider` and `offset` default to `true`.
 - `actionsRef` exposes `CollapseHandle.toggleAll({ expand, skipDisabled })` where `expand` is `true` / `false` / `"inverse"`. It is a no-op when `multiple={false}`.
 
-## API Reference
-
-### CollapseItemProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `CollapseValue` | - | Yes | Unique value identifying this collapse item. |
-| `disabled` | `boolean` | `false` | No | Disables user interaction for this item. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `children` | `ReactNode` | - | No | `<Collapse.Trigger>` and `<Collapse.Panel>` children. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered item element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### CollapsePanelProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `keepMounted` | `boolean` | `false` | No | Keeps the panel mounted in the DOM while collapsed. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `children` | `ReactNode` | - | No | Collapsible panel body content. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered panel element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### CollapseRootProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `readonly CollapseValue[]` | - | No | Controlled array of expanded item values. |
-| `defaultValue` | `readonly CollapseValue[]` | - | No | Initial array of expanded item values when uncontrolled. |
-| `onValueChange` | `(value: CollapseValue[]) => void` | - | No | Callback fired when expanded items change. |
-| `multiple` | `boolean` | `true` | No | Whether multiple items can be expanded simultaneously. |
-| `disabled` | `boolean` | `false` | No | Disables user interaction across all collapse items. |
-| `elevation` | `boolean \| number` | `true` | No | Shadow elevation level (`true` maps to level `2`). |
-| `divider` | `boolean` | `true` | No | Displays subtle dividers between consecutive items. |
-| `offset` | `boolean` | `true` | No | Adds MD3 vertical separation margin around expanded items. |
-| `actionsRef` | `Ref<CollapseHandle>` | - | No | Imperative ref exposing `{ toggleAll }` without replacing the DOM `ref`. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `children` | `ReactNode` | - | No | `<Collapse.Item>` children. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### CollapseTriggerProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `icon` | `ReactNode` | - | No | Optional leading icon rendered before the trigger label. |
-| `hideArrow` | `boolean` | `false` | No | Hides the trailing rotating chevron arrow. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `children` | `ReactNode` | - | No | Trigger title content. |
-| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered trigger button element. |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### CollapseToggleAllOptions
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `expand` | `boolean \| "inverse"` | - | Yes | Expands all items when `true`, collapses all items when `false`, or toggles each item's current expanded state when `'inverse'`. |
-| `skipDisabled` | `boolean` | `false` | No | Keeps disabled items in their current expanded state when `true`. |
-
-### CollapseHandle (ref Handle)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `toggleAll` | `(options: CollapseToggleAllOptions) => void` | - | Yes | Expands, collapses, or inverts all registered collapse items. No-op when `multiple` is `false` (single-item accordion mode). |
-
-### Exported Types
-
-```ts
-export type CollapseValue = string | number
-```
+<ApiRef />

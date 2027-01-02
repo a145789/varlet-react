@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/avatar/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/avatar/api.mdx'
+
 # Avatar
 
 头像组件与 `AvatarGroup` 组合：支持图片、文字/图标回退、预设或数值尺寸、懒加载、边框与悬停放大；组上下文级联尺寸并支持层叠与 `+N` 溢出。
 
-## 快速参考
-
-- **导入**: `import { Avatar, AvatarGroup } from '@clencat/varlet-react'`
-- **类型导入**: `import type { AvatarFit, AvatarGroupContextValue, AvatarGroupProps, AvatarPresetSize, AvatarProps, AvatarSize } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/avatar.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -104,54 +102,4 @@ export default function AvatarGroupExample() {
 - `lazy` 使用 IntersectionObserver（仅触发一次）延迟加载图片，根元素带 `data-lazy`；`ref` 指向头像根 `<div>`。
 - `AvatarGroup`：`offset` 默认 `-10`（数字转 px），`vertical` 默认 `false`，`max` 超出时截断并追加 `+N` 溢出头像；`ref` 指向组根 `<div>`。
 
-## API 参考
-
-### AvatarGroupProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `size` | `AvatarSize` | - | 否 | 统一子头像尺寸 |
-| `offset` | `number \| string` | `-10` | 否 | 相邻头像间距偏移量 |
-| `vertical` | `boolean` | `false` | 否 | 是否纵向排列 |
-| `max` | `number` | - | 否 | 最大显示数量，超出显示 `+N` |
-| `children` | `ReactNode` | - | 否 | `Avatar` 子元素列表 |
-| `className` | `string` | - | 否 | 根节点自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### AvatarProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `src` | `string` | - | 否 | 图片地址 |
-| `alt` | `string` | - | 否 | 图片替代文本 |
-| `size` | `AvatarSize` | `'normal'` | 否 | 头像尺寸 |
-| `round` | `boolean` | `true` | 否 | 是否为圆形头像 |
-| `fit` | `AvatarFit` | `'cover'` | 否 | 图片适应模式 |
-| `lazy` | `boolean` | `false` | 否 | 是否通过 `IntersectionObserver` 延迟加载图片 |
-| `bordered` | `boolean` | `false` | 否 | 是否显示边框 |
-| `hoverable` | `boolean` | `false` | 否 | 悬停时是否放大并显示手型光标 |
-| `borderColor` | `string` | - | 否 | 边框颜色 |
-| `color` | `string` | - | 否 | 背景颜色 |
-| `fallback` | `ReactNode` | - | 否 | 图片加载失败或无图时的回退内容 |
-| `children` | `ReactNode` | - | 否 | 文字或自定义内容 |
-| `onError` | `ReactEventHandler<HTMLImageElement>` | - | 否 | 图片加载失败回调 |
-| `onLoad` | `ReactEventHandler<HTMLImageElement>` | - | 否 | 图片加载完成回调 |
-| `className` | `string` | - | 否 | 根节点自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "color" \| "onError" \| "onLoad">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type AvatarFit = "fill" | "contain" | "cover" | "none" | "scale-down"
-
-export interface AvatarGroupContextValue {
-  /** Default avatar size cascaded to descendant `<Avatar />` elements. */
-  size?: AvatarSize;
-}
-
-export type AvatarPresetSize = "mini" | "small" | "normal" | "large"
-
-export type AvatarSize = AvatarPresetSize | number
-```
+<ApiRef />

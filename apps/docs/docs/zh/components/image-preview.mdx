@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/image-preview/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/image-preview/api.mdx'
+
 # ImagePreview
 
 `ImagePreview` 是全屏图片预览灯箱，支持滑动切换、滚轮/双指/双击缩放、键盘快捷键（Escape、左右方向键）、关闭按钮与自定义指示器，同时提供 `imagePreview` 命令式 API。
 
-## 快速参考
-
-- **导入**: `import { ImagePreview, ImagePreviewHost, imagePreview } from '@clencat/varlet-react'`
-- **类型导入**: `import type { ImagePreviewClassNames, ImagePreviewHostProps, ImagePreviewImperativeApi, ImagePreviewIndicatorInfo, ImagePreviewOptions, ImagePreviewProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/image-preview.css';` — 命令式调用需配合 `<VarletProvider>`（`styles/provider.css` 不包含按需挂载的宿主，手动裁剪模式下必须显式引入本清单）
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **调用模式**: 命令式 API: `imagePreview`
+<QuickRef />
 
 ## 用法示例
 
@@ -134,79 +131,4 @@ export default function ImagePreviewCustomIndicatorExample() {
 - 命令式 API：`imagePreview.open(options | string[])`、`imagePreview.close()`、`imagePreview.setDefaultOptions(partial)`、`imagePreview.resetDefaultOptions()`；`options` 与 `ImagePreviewProps` 相同（除 `open` / `defaultOpen` / `onOpenChange`），可在 `options` 中传 `onClose`。
 - 在手动 CSS 按需裁剪模式下，必须同时引入 `@clencat/varlet-react/styles/image-preview.css` 与 `@clencat/varlet-react/styles/provider.css`，因为 `<VarletProvider>` 通过 host-registry 按需挂载 `ImagePreviewHost`，`provider.css` 不会扫描到按需宿主的样式。
 
-## API 参考
-
-### ImagePreviewHostProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `isFallback` | `boolean` | `false` | 否 | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
-
-### ImagePreviewProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | 否 | 受控显示状态 |
-| `defaultOpen` | `boolean` | `false` | 否 | 非受控初始状态 |
-| `onOpenChange` | `(open: boolean) => void` | - | 否 | 显示状态变化回调 |
-| `images` | `readonly string[]` | `[]` | 否 | 图片地址数组 |
-| `initialIndex` | `number` | `0` | 否 | 初始预览索引 |
-| `zoom` | `number` | `2` | 否 | 双击/双指放大倍率 |
-| `loop` | `boolean` | `true` | 否 | 是否循环切换 |
-| `indicator` | `boolean \| ((info: ImagePreviewIndicatorInfo) => ReactNode)` | `true` | 否 | 是否显示页码或自定义渲染 |
-| `closeable` | `boolean` | `false` | 否 | 是否显示右上角关闭按钮 |
-| `closeOnClickOverlay` | `boolean` | `true` | 否 | 点击背景关闭 |
-| `closeOnKeyEscape` | `boolean` | `true` | 否 | 按 `Escape` 键关闭 |
-| `imagePreventDefault` | `boolean` | `false` | 否 | 阻止预览图片的默认浏览器行为（右键菜单、拖拽、长按呼出菜单） |
-| `lockScroll` | `boolean` | `true` | 否 | 是否锁定背景滚动 |
-| `zIndex` | `number` | `1100` | 否 | 遮罩层级 |
-| `onChange` | `(index: number) => void` | - | 否 | 切换图片回调 |
-| `onLongPress` | `(index: number) => void` | - | 否 | 长按当前图片（约 500ms）触发 |
-| `onOpened` | `() => void` | - | 否 | 完成打开动画后触发 |
-| `onClosed` | `() => void` | - | 否 | 完成关闭动画后触发 |
-| `onKeyEscape` | `() => void` | - | 否 | 按下 Escape 键时触发 |
-| `onClose` | `() => void` | - | 否 | 关闭回调 |
-| `className` | `string` | - | 否 | 自定义根容器类名 |
-| `classNames` | `ImagePreviewClassNames` | - | 否 | 插槽自定义类名 |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "children" \| "onChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### ImagePreviewOptions
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `...rest` | `Omit<ImagePreviewProps, "open" \| "defaultOpen" \| "onOpenChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### ImagePreviewImperativeApi（命令式 API）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `open` | `(options: ImagePreviewOptions \| readonly string[]) => void` | - | 是 | Opens the imperative image preview overlay. Pass an array of URLs as shorthand for `{ images }`. |
-| `close` | `() => void` | - | 是 | Closes the currently active imperative image preview. |
-| `setDefaultOptions` | `(options: Partial<ImagePreviewOptions>) => void` | - | 是 | Merges default options applied to subsequent `imagePreview.open()` calls. |
-| `resetDefaultOptions` | `() => void` | - | 是 | Resets default options back to library defaults. |
-
-### 插槽类名（`ImagePreviewClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the preview root container. |
-| `overlay` | Custom class name for the backdrop overlay. |
-| `track` | Custom class name for the sliding track. |
-| `image` | Custom class name for each rendered `<img>` element. |
-| `indicator` | Custom class name for the bottom indicator badge. |
-| `close` | Custom class name for the close button. |
-
-### 导出类型
-
-```ts
-export interface ImagePreviewIndicatorInfo {
-  /**
-   * Zero-based index of the currently displayed image.
-   */
-  index: number;
-  /**
-   * Total number of images.
-   */
-  total: number;
-}
-```
+<ApiRef />

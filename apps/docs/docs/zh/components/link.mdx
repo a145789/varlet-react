@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/link/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/link/api.mdx'
+
 # Link
 
 语义化超链接组件，封装原生 `<a>`，提供 MD3 语义色、下划线模式、禁用态、安全外链属性与首尾图标插槽。
 
-## 快速参考
-
-- **导入**: `import { Link } from '@clencat/varlet-react'`
-- **类型导入**: `import type { LinkColor, LinkProps, LinkUnderline } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/link.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -82,30 +80,4 @@ export default function DisabledLinkExample() {
 - `disabled` 时移除 `href`、设置 `tabIndex={-1}`、`aria-disabled="true"` 与 `data-disabled`，并阻止 click 及其冒泡；`textColor` 在禁用时被忽略。
 - `textSize` 数字会转换为 `px`；`startIcon`/`endIcon` 渲染在带 `aria-hidden="true"` 的包装元素中；`ref` 指向 `<a>`，其余 `AnchorHTMLAttributes` 透传。
 
-## API 参考
-
-### LinkProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `color` | `LinkColor` | `'primary'` | 否 | 语义颜色 |
-| `underline` | `LinkUnderline` | `'hover'` | 否 | 下划线显示模式 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `external` | `boolean` | `false` | 否 | 是否为外部链接（自动添加 `target="_blank" rel="noopener noreferrer"`） |
-| `startIcon` | `ReactNode` | - | 否 | 前置图标插槽 |
-| `endIcon` | `ReactNode` | - | 否 | 后置图标插槽 |
-| `textSize` | `number \| string` | - | 否 | 文字大小，数字自动转为 `px` |
-| `textColor` | `string` | - | 否 | 自定义文字颜色（`disabled` 时忽略） |
-| `href` | `string` | - | 否 | 链接地址 |
-| `children` | `ReactNode` | - | 否 | 链接内容 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `ref` | `Ref<HTMLAnchorElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type LinkColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-
-export type LinkUnderline = "always" | "hover" | "none"
-```
+<ApiRef />

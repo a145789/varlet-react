@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/rate/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/rate/api.mdx'
+
 # Rate
 
 `Rate` is an accessible rating component with built-in inline MD3 star SVGs, half-star precision, clearable selection, custom icons/colors/sizes/gap, and keyboard support for arrow keys, `Home`, and `End`.
 
-## Quick Reference
-
-- **Import**: `import { Rate } from '@clencat/varlet-react'`
-- **Types**: `import type { RateClassNames, RateColor, RateProps, RateSemanticColor } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/rate.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`); `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -105,46 +102,4 @@ export default function RateStatesExample() {
 - `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()` (the component has no `name` prop; form values are managed externally through `Field` `value`/`rules`). Read-only prevents changes while remaining readable, and icons remain visible when interaction is cancelled.
 - Accessibility: the root has `role="slider"` with `aria-valuemin` / `aria-valuemax` / `aria-valuenow`, `aria-label` (default `"Rate"`), `aria-disabled` / `aria-readonly`, and `data-disabled` / `data-readonly`. Each star item exposes `data-state="full" | "half" | "empty"`. Keyboard support: `ArrowLeft`/`ArrowDown` decreases, `ArrowRight`/`ArrowUp` increases, `Home` resets to 0, and `End` sets it to `count`. `classNames` supports `root` / `item` / `icon`; `ref` points to the root `<div>`.
 
-## API Reference
-
-### RateProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `count` | `number` | `5` | No | Total number of rating items. |
-| `value` | `number` | - | No | Controlled rating value. |
-| `defaultValue` | `number` | `0` | No | Initial rating value when uncontrolled. |
-| `onValueChange` | `(value: number) => void` | - | No | Callback fired when the rating value changes. |
-| `half` | `boolean` | `false` | No | Allows selecting half-star increments (`0.5`). |
-| `clearable` | `boolean` | `false` | No | Clicking the currently selected value resets it to `0`. |
-| `color` | `RateColor` | `'primary'` | No | Active icon color: MD3 semantic token or any valid CSS color string. |
-| `emptyColor` | `string` | - | No | Inactive (empty) icon CSS color string. |
-| `disabledColor` | `string` | - | No | Icon color applied to all icons while the rate is disabled. |
-| `size` | `number \| string` | `24` | No | Icon width and height in pixels or CSS size unit. |
-| `gap` | `number \| string` | `4` | No | Spacing between rating items in pixels or CSS size unit. |
-| `icon` | `ReactNode` | - | No | Custom filled icon node. Defaults to an inline MD3 star SVG. |
-| `emptyIcon` | `ReactNode` | - | No | Custom empty icon node. Defaults to an inline outline star SVG. |
-| `halfIcon` | `ReactNode` | - | No | Custom half-filled icon node rendered when an item is in the half state. When omitted, the filled icon is clipped to the left half over the empty icon. |
-| `disabled` | `boolean` | `false` | No | Disables interaction. Also inherited from parent `<Form disabled>`. |
-| `readOnly` | `boolean` | `false` | No | Prevents value changes while keeping the rating readable. Also inherited from parent `<Form readOnly>`. |
-| `aria-label` | `string` | `'Rate'` | No | Accessible label applied to the rating control. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
-| `classNames` | `RateClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root `<div>` element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "color" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`RateClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the outer rating container. |
-| `item` | Custom class name for each individual star item wrapper. |
-| `icon` | Custom class name for the icon element. |
-
-### Exported Types
-
-```ts
-export type RateColor = RateSemanticColor | (string & {})
-
-export type RateSemanticColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-```
+<ApiRef />

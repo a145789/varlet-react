@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/tree-menu/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/tree-menu/api.mdx'
+
 # TreeMenu
 
 `TreeMenu` recursively renders an expandable tree navigation menu from `items`, supporting group headings, dividers, controlled active and expanded keys, accordion mode, disabled states, indentation, borders, and ripples.
 
-## Quick Reference
-
-- **Import**: `import { TreeMenu } from '@clencat/varlet-react'`
-- **Types**: `import type { TreeMenuItem, TreeMenuKey, TreeMenuProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/tree-menu.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -168,45 +165,4 @@ export default function TreeMenuAccordionExample() {
 - `indent` defaults to `20` (pixels per nesting level). `border` defaults to `false` (adds a right-side MD3 hairline border on the root). `disabled` defaults to `false` (disables all items). `ripple` defaults to `false` (when enabled, items use `useRipple` and honor `<VarletProvider ripple>`).
 - Active items carry `data-active` and `aria-current="page"`, expandable items carry `aria-expanded` and `data-expanded`, collapse containers carry `data-panel-expanded`, and each button carries `data-tree-key` (plus `data-ripple` when enabled). `ref` points to the root `<nav>` element.
 
-## API Reference
-
-### TreeMenuProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `items` | `TreeMenuItem[]` | - | Yes | Hierarchical menu item definitions. |
-| `value` | `TreeMenuKey` | - | No | Controlled active leaf item key. |
-| `defaultValue` | `TreeMenuKey` | - | No | Initial active item key when uncontrolled. |
-| `onValueChange` | `(key: TreeMenuKey, item: TreeMenuItem) => void` | - | No | Callback fired when a leaf item is selected. |
-| `expandedKeys` | `TreeMenuKey[]` | - | No | Controlled list of expanded parent item keys. |
-| `defaultExpandedKeys` | `TreeMenuKey[]` | `[]` | No | Initial expanded parent keys when uncontrolled. |
-| `onExpandedKeysChange` | `(keys: TreeMenuKey[]) => void` | - | No | Callback fired when expanded keys change. |
-| `accordion` | `boolean` | `false` | No | Allows only one sibling branch to remain expanded at a time. |
-| `indent` | `number` | `20` | No | Horizontal indentation step per nesting level in pixels. |
-| `border` | `boolean` | `false` | No | Renders an outer MD3 hairline border around the menu. |
-| `disabled` | `boolean` | `false` | No | Disables all items in the tree menu. |
-| `ripple` | `boolean` | `false` | No | Enables the MD3 ripple effect on menu items. |
-| `className` | `string` | - | No | Custom class name merged onto the root `<nav>` element. |
-| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the rendered `<nav>` element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "defaultValue" \| "onChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export interface TreeMenuItem {
-  /** Unique identifier for this menu item. */
-  key: TreeMenuKey;
-  /** Display label for this item or group. */
-  label?: ReactNode;
-  /** Optional leading icon element. */
-  icon?: ReactNode;
-  /** Item visual type (`'group'` or `'divider'`). */
-  type?: "group" | "divider";
-  /** Disables interaction on this item (and its toggle). */
-  disabled?: boolean;
-  /** Nested child menu items. */
-  children?: TreeMenuItem[];
-}
-
-export type TreeMenuKey = string | number
-```
+<ApiRef />

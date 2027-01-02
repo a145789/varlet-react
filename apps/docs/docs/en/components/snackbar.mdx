@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/snackbar/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/snackbar/api.mdx'
+
 # Snackbar
 
 `Snackbar` shows lightweight status messages through declarative controlled or uncontrolled usage and a `snackbar` imperative API, with semantic type icons, position, auto-dismiss, progress, and an action slot.
 
-## Quick Reference
-
-- **Import**: `import { Snackbar, SnackbarHost, snackbar } from '@clencat/varlet-react'`
-- **Types**: `import type { SnackbarClassNames, SnackbarHandle, SnackbarHostProps, SnackbarImperativeApi, SnackbarOptions, SnackbarPosition, SnackbarProps, SnackbarType } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/snackbar.css';` — imperative calls require `<VarletProvider>` (`styles/provider.css` does not scan on-demand hosts; import this manifest explicitly in manual tree-shaking mode)
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Modes**: Imperative: `snackbar` | Ref Handle: `SnackbarHandle`
+<QuickRef />
 
 ## Usage
 
@@ -87,82 +84,4 @@ export default function SnackbarImperativeExample() {
 - The `snackbar` imperative API exposes `open` / `info` / `success` / `warning` / `danger` / `loading` / `clear` / `setDefaultOptions` / `resetDefaultOptions`. The first six accept a string (shorthand for `{ content }`) or `SnackbarOptions` and return a `{ close }` handle. `snackbar.loading()` defaults `duration` to `0`. Only one imperative snackbar exists at a time; a new call closes the previous one. `SnackbarOptions` also supports an `onClose` callback.
 - `<VarletProvider>` mounts imperative hosts on demand via `host-registry`. In manual CSS tree-shaking mode you MUST import `styles/snackbar.css` alongside `styles/provider.css`, and do NOT mount duplicate `SnackbarHost` components.
 
-## API Reference
-
-### SnackbarHostProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `isFallback` | `boolean` | `false` | No | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
-
-### SnackbarProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | No | Controlled visibility state of the snackbar. |
-| `defaultOpen` | `boolean` | `false` | No | Initial visibility state when uncontrolled. |
-| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the snackbar opens or closes (including auto-dismiss). |
-| `content` | `ReactNode` | - | No | Primary message content displayed inside the snackbar. Falls back to `children`. |
-| `type` | `SnackbarType` | `'default'` | No | Semantic notification type controlling color and leading icon. |
-| `position` | `SnackbarPosition` | `'bottom'` | No | Vertical viewport anchor position. |
-| `duration` | `number` | `3000` | No | Auto-dismiss timeout in milliseconds. Pass `0` to disable auto-dismiss. Defaults to `0` when `type="loading"` and `3000` otherwise. |
-| `progress` | `boolean` | `false` | No | Displays an auto-dismiss countdown progress bar along the bottom edge when `duration > 0`. |
-| `forbidClick` | `boolean` | `false` | No | Blocks pointer interactions with elements underneath the snackbar while open. Defaults to `true` when `type="loading"` and `false` otherwise. |
-| `lockScroll` | `boolean` | `false` | No | Locks `document.body` scrolling while the snackbar is open. |
-| `loadingType` | `LoadingType` | - | No | Loading indicator animation type forwarded to `<Loading />` when `type="loading"`. |
-| `loadingSize` | `LoadingSize` | `'small'` | No | Loading indicator size forwarded to `<Loading />` when `type="loading"`. |
-| `loadingRadius` | `number \| string` | - | No | Loading indicator radius forwarded to `<Loading />` when `type="loading"`. |
-| `loadingColor` | `LoadingColor` | `'currentColor'` | No | Loading indicator color forwarded to `<Loading />` when `type="loading"`. |
-| `action` | `ReactNode` | - | No | Optional trailing action element (e.g., an Undo button or close trigger). |
-| `elevation` | `boolean \| number \| string` | `true` | No | Elevation shadow level (`0–24`) or boolean. `true` maps to level `4`. |
-| `vertical` | `boolean` | `false` | No | Stacks the action below the content instead of placing it inline. |
-| `onOpened` | `() => void` | - | No | Fired after the snackbar finishes opening. |
-| `onClosed` | `() => void` | - | No | Fired after the snackbar finishes closing. |
-| `className` | `string` | - | No | Custom class name merged onto the snackbar surface. |
-| `classNames` | `SnackbarClassNames` | - | No | Slot-level class name overrides. |
-| `children` | `ReactNode` | - | No | Optional content rendered when `content` is omitted. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the snackbar surface element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "content" \| "className" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### SnackbarOptions
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `onClose` | `() => void` | - | No | Callback invoked once when the snackbar closes. |
-| `...rest` | `Omit<SnackbarProps, "open" \| "defaultOpen" \| "onOpenChange" \| "ref" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### SnackbarImperativeApi (Imperative API)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `open` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | Yes | Opens an imperative snackbar. Pass a string as shorthand for `{ content }`. |
-| `info` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | Yes | Opens an informational snackbar. |
-| `success` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | Yes | Opens a success snackbar. |
-| `warning` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | Yes | Opens a warning snackbar. |
-| `danger` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | Yes | Opens a danger snackbar. |
-| `loading` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | Yes | Opens a persistent loading snackbar (defaults `duration` to `0`). |
-| `clear` | `() => void` | - | Yes | Closes the currently active imperative snackbar. |
-| `setDefaultOptions` | `(options: Partial<SnackbarOptions>) => void` | - | Yes | Merges default options applied to subsequent imperative snackbar calls. |
-| `resetDefaultOptions` | `() => void` | - | Yes | Resets default options back to library defaults. |
-
-### SnackbarHandle (ref Handle)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `close` | `() => void` | - | Yes | Closes this snackbar instance if it is still active. |
-
-### Slots (`SnackbarClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the snackbar surface element. |
-| `content` | Custom class name for the content and icon container. |
-| `action` | Custom class name for the action slot container. |
-
-### Exported Types
-
-```ts
-export type SnackbarPosition = "top" | "center" | "bottom"
-
-export type SnackbarType = "default" | "info" | "success" | "warning" | "danger" | "loading"
-```
+<ApiRef />

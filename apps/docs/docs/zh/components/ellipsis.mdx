@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/ellipsis/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/ellipsis/api.mdx'
+
 # Ellipsis
 
 单行/多行文本省略组件，使用 CSS line-clamp 与 ResizeObserver 检测溢出，支持点击或键盘展开，并自动用 `<Tooltip>` 预览完整内容。
 
-## 快速参考
-
-- **导入**: `import { Ellipsis } from '@clencat/varlet-react'`
-- **类型导入**: `import type { EllipsisExpandTrigger, EllipsisProps, EllipsisTooltipOptions } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/ellipsis.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -93,41 +91,4 @@ export default function EllipsisTooltipExample() {
 - Tooltip 内容优先级：`tooltipContent` > `tooltip.content` > `children`；展开时 tooltip 自动禁用；`tooltipOnOverflow` 默认 `false`，为 `true` 时仅在文本溢出时显示 tooltip。
 - `ref` 指向省略内容元素；`onClick`/`onKeyDown` 会先执行用户处理器，未被 `preventDefault()` 时才切换展开状态。
 
-## API 参考
-
-### EllipsisProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `lineClamp` | `number \| string` | - | 否 | 多行截断的最大行数 |
-| `expand` | `boolean` | - | 否 | 受控展开状态 |
-| `defaultExpand` | `boolean` | `false` | 否 | 非受控初始展开状态 |
-| `onExpandChange` | `(expand: boolean) => void` | - | 否 | 展开状态变化回调 |
-| `expandTrigger` | `EllipsisExpandTrigger` | - | 否 | 触发展开的交互方式 |
-| `expandableOnOverflow` | `boolean` | `false` | 否 | 是否仅在溢出时允许点击展开 |
-| `tooltip` | `boolean \| EllipsisTooltipOptions` | `true` | 否 | 是否开启或配置 `<Tooltip />` |
-| `tooltipOnOverflow` | `boolean` | `false` | 否 | 是否仅在溢出时显示 Tooltip |
-| `tooltipContent` | `ReactNode` | - | 否 | 自定义提示内容 |
-| `style` | `CSSProperties` | - | 否 | 内联样式 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `children` | `ReactNode` | - | 否 | 文本内容 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### EllipsisTooltipOptions
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `side` | `TooltipSide` | - | 否 | Preferred side for the tooltip popup. |
-| `align` | `TooltipAlign` | - | 否 | Alignment for the tooltip popup. |
-| `sideOffset` | `number` | - | 否 | Distance in pixels between the text and the popup. |
-| `color` | `TooltipColor` | - | 否 | Semantic MD3 color palette for the tooltip popup. |
-| `delay` | `number` | - | 否 | Hover delay in milliseconds before opening the tooltip. |
-| `arrow` | `boolean` | - | 否 | Whether to show the tooltip arrow. |
-| `content` | `ReactNode` | - | 否 | Override tooltip content (defaults to the truncated children). |
-
-### 导出类型
-
-```ts
-export type EllipsisExpandTrigger = "click"
-```
+<ApiRef />

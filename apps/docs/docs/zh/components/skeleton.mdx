@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/skeleton/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/skeleton/api.mdx'
+
 # Skeleton
 
 `Skeleton` 在 `loading` 为 `true` 时渲染骨架占位，加载完成后直接渲染 `children`；支持标题、头像、多行文本、卡片占位与全屏遮罩。
 
-## 快速参考
-
-- **导入**: `import { Skeleton } from '@clencat/varlet-react'`
-- **类型导入**: `import type { SkeletonProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/skeleton.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -85,25 +83,4 @@ export default function SkeletonLoadingExample() {
 - `card` 默认 `false`，`cardHeight` 默认 `160`；`avatar` 默认 `false`，`avatarSize` 默认 `34`；数值尺寸均按 px 处理。
 - `fullscreen` 渲染全屏固定遮罩，`fullscreenZIndex` 默认 `100`；`ref` 指向骨架根容器。
 
-## API 参考
-
-### SkeletonProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `loading` | `boolean` | `true` | 否 | 是否显示骨架占位而非 `children` |
-| `title` | `boolean` | `false` | 否 | 是否显示标题占位条 |
-| `card` | `boolean` | `false` | 否 | 是否显示卡片占位块 |
-| `cardHeight` | `number \| string` | `160` | 否 | 卡片占位块高度 |
-| `avatar` | `boolean` | `false` | 否 | 是否显示圆形头像占位 |
-| `avatarSize` | `number \| string` | `34` | 否 | 头像占位直径 |
-| `titleWidth` | `number \| string` | `'50%'` | 否 | 标题占位条宽度 |
-| `rows` | `number` | `3` | 否 | 内容段落占位行数 |
-| `rowsWidth` | `readonly (number \| string)[]` | - | 否 | 自定义每行宽度 |
-| `fullscreen` | `boolean` | `false` | 否 | 是否启用全屏骨架屏 |
-| `fullscreenZIndex` | `number \| string` | `100` | 否 | 全屏骨架屏的 `z-index` |
-| `animated` | `boolean` | `true` | 否 | 是否开启脉冲动画 |
-| `children` | `ReactNode` | - | 否 | `loading` 为 `false` 时渲染的真实内容 |
-| `className` | `string` | - | 否 | 自定义根节点类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "title">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+<ApiRef />

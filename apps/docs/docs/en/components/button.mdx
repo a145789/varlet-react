@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/button/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/button/api.mdx'
+
 # Button
 
 Wraps the `@base-ui/react/button` primitive with MD3 variants, six semantic colors, four sizes, shapes, icon containers, loading state, and Promise-based `autoLoading`.
 
-## Quick Reference
-
-- **Import**: `import { Button } from '@clencat/varlet-react'`
-- **Types**: `import type { ButtonLoadingType, ButtonProps, ButtonShape } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/button.css';`
-- **Primitive**: `@base-ui/react/button`
-- **Context / Portal**: `useVarletContext()` (reads `<VarletProvider>` theme/locale/ripple/defaults); `useButtonGroupContext()` (inherits `variant`/`color`/`size`/`elevation` from `<ButtonGroup>`); `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -112,40 +109,4 @@ export default function ButtonShapesExample() {
 - `startIcon`/`endIcon` render around the label. `iconContainer` applies MD3 icon-container styling and sets `data-icon-container`. `focusable={false}` sets `tabIndex={-1}`. `background`/`textColor` are not applied while disabled.
 - `ref` points directly to the underlying `<button>`. The remaining Base UI `Button` props (such as `type`, `form`, and native event handlers) are forwarded.
 
-## API Reference
-
-### ButtonProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `variant` | `ButtonVariant` | `'filled'` | No | Visual variant following Material Design 3 button hierarchy. Falls back to parent `<ButtonGroup>` or `VarletProvider` defaults. |
-| `color` | `ButtonColor` | `'default'` | No | Semantic color token from the unified 6-color palette. Falls back to parent `<ButtonGroup>` or `VarletProvider` defaults. |
-| `size` | `ButtonSize` | `'normal'` | No | Button height, padding, and typography size. Falls back to parent `<ButtonGroup>` or `VarletProvider` defaults. |
-| `shape` | `ButtonShape` | `'pill'` | No | Button border radius and layout shape. |
-| `iconContainer` | `boolean` | `false` | No | Renders MD3 square/circular icon-container styling. |
-| `block` | `boolean` | `false` | No | Whether the button stretches to fill its container width. |
-| `loading` | `boolean` | `false` | No | Displays a loading indicator centered over the hidden label and blocks clicks. |
-| `loadingType` | `ButtonLoadingType` | `'circle'` | No | Indicator animation style used when `loading` or `autoLoading` is active. |
-| `loadingSize` | `LoadingSize` | - | No | Size preset passed to the internal `<Loading />` indicator. Defaults to `'mini'` when omitted. |
-| `loadingColor` | `LoadingColor` | `'currentColor'` | No | Color passed to the internal `<Loading />` indicator. |
-| `loadingRadius` | `number \| string` | - | No | Radius passed to the internal `<Loading />` indicator. |
-| `focusable` | `boolean` | `true` | No | Whether the button can receive keyboard focus. When `false`, `tabIndex` is set to `-1`. |
-| `autoLoading` | `boolean` | `false` | No | Automatically activates the loading state when `onClick` returns a Promise, clearing it once the Promise settles. |
-| `background` | `string` | - | No | Custom background color or CSS gradient (e.g. `'#66bb6a'` or `'linear-gradient(...)'`). |
-| `textColor` | `string` | - | No | Custom foreground text and icon color (e.g. `'#ffffff'`). |
-| `ripple` | `boolean` | - | No | Whether to show the pointer/keyboard ripple effect. Falls back to `VarletProvider`'s button defaults and global `ripple` setting. |
-| `elevation` | `boolean \| number` | - | No | Elevation shadow level (`0`–`24`). Defaults to level `2` when `variant="elevated"` outside `<ButtonGroup>`. |
-| `startIcon` | `ReactNode` | - | No | Optional icon or element rendered before the button label. |
-| `endIcon` | `ReactNode` | - | No | Optional icon or element rendered after the button label. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `onClick` | `(event: MouseEvent<HTMLButtonElement>) => unknown` | - | No | Click handler. When `autoLoading` is true and this returns a Promise, the button enters loading state until settlement. |
-| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered button element. |
-| `...rest` | `Omit<ButtonProps$1, "className" \| "color" \| "onClick">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export type ButtonLoadingType = "circle" | "wave" | "cube" | "rect" | "disappear"
-
-export type ButtonShape = "pill" | "round" | "fab"
-```
+<ApiRef />

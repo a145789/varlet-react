@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/app-bar/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/app-bar/api.mdx'
+
 # AppBar
 
 `AppBar` 提供 MD3 顶部应用栏，支持标题对齐、工具栏尺寸、左右操作槽、背景预设或自定义颜色、背景图与渐变、边框/圆角/阴影，以及固定定位和扩展内容区域。
 
-## 快速参考
-
-- **导入**: `import { AppBar } from '@clencat/varlet-react'`
-- **类型导入**: `import type { AppBarClassNames, AppBarPresetColor, AppBarProps, AppBarTitlePosition } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/app-bar.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -145,50 +143,4 @@ export default function AppBarFixedContentExample() {
 - `fixed` 与 `placeholder` 默认 `false`；仅当两者同时启用时会在 `<header>` 后渲染等高占位元素，并通过 `ResizeObserver` 同步高度。`sticky` 默认 `false`，`safeAreaTop` 默认 `false`，`zIndex` 可覆盖层级。根 `<header>` 输出 `data-title-position`、`data-size` 及条件性的 `data-fixed`/`data-sticky`/`data-round`/`data-border`，占位元素带 `data-placeholder`。
 - `children` 渲染在工具栏下方的扩展内容区；`classNames` 支持 `root`/`left`/`title`/`right`/`content`/`placeholder` 插槽；`ref` 指向 `<header>` 元素，其余原生属性透传。
 
-## API 参考
-
-### AppBarProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `title` | `ReactNode` | - | 否 | 标题内容 |
-| `titlePosition` | `AppBarTitlePosition` | `'left'` | 否 | 标题对齐方式 |
-| `size` | `AppBarSize` | `'normal'` | 否 | 工具栏高度规格（`'normal'` = `54px`，`'large'` = `64px`） |
-| `left` | `ReactNode` | - | 否 | 左侧操作区插槽 |
-| `right` | `ReactNode` | - | 否 | 右侧操作区插槽 |
-| `color` | `AppBarPresetColor \| (string & {})` | `'primary'` | 否 | 预设颜色或自定义背景色/渐变 |
-| `textColor` | `string` | - | 否 | 自定义文字与图标颜色 |
-| `image` | `string` | - | 否 | 背景图片地址（`cover` 铺满） |
-| `imageLinearGradient` | `string` | - | 否 | 叠加在 `image` 之上的 CSS 线性渐变 |
-| `border` | `boolean` | `false` | 否 | 是否显示底部 hairline 边框（`outline-variant`） |
-| `placeholder` | `boolean` | `false` | 否 | `fixed` 为 `true` 时是否渲染等高占位元素 |
-| `elevation` | `boolean \| number` | `true` | 否 | 阴影海拔等级（`true` 对应等级 `3`） |
-| `round` | `boolean` | `false` | 否 | 是否开启底部圆角 |
-| `fixed` | `boolean` | `false` | 否 | 是否固定在顶部 |
-| `sticky` | `boolean` | `false` | 否 | 是否粘性定位在顶部 |
-| `safeAreaTop` | `boolean` | `false` | 否 | 是否开启顶部安全区域内边距 |
-| `zIndex` | `number` | - | 否 | 层级（`z-index`） |
-| `children` | `ReactNode` | - | 否 | 导航栏下方扩展内容 |
-| `className` | `string` | - | 否 | 自定义根节点类名 |
-| `classNames` | `AppBarClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "title" \| "color" \| "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`AppBarClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the root `<header>` element. |
-| `left` | Custom class name for the left action container. |
-| `title` | Custom class name for the title element. |
-| `right` | Custom class name for the right action container. |
-| `content` | Custom class name for the extension content wrapper rendered below the toolbar. |
-| `placeholder` | Custom class name for the placeholder spacer rendered when `fixed` and `placeholder` are enabled. |
-
-### 导出类型
-
-```ts
-export type AppBarPresetColor = "default" | "primary" | "surface"
-
-export type AppBarTitlePosition = "left" | "center" | "right"
-```
+<ApiRef />

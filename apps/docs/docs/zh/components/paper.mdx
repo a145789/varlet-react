@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/paper/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/paper/api.mdx'
+
 # Paper
 
 MD3 表面容器组件，支持 `standard`/`outlined`/`filled` 变体、elevation 阴影、surface 色调、尺寸/圆角/圆形/内联布局，以及 ripple、hoverable、active、disabled 交互层。
 
-## 快速参考
-
-- **导入**: `import { Paper } from '@clencat/varlet-react'`
-- **类型导入**: `import type { PaperActiveOptions, PaperHoverableOptions, PaperProps, PaperRippleOptions, PaperSurface, PaperVariant } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/paper.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -107,55 +104,4 @@ export default function InteractivePaperExample() {
 - `ripple` 与 `hoverable` 可传布尔值或配置对象 `{ disabled?, color? }`；`active` 可传布尔值或 `{ color? }`；`disabled` 时所有交互、覆盖层与 `onClick` 都会被禁用。
 - 根元素输出 `data-variant`、`data-active`、`data-disabled`、`data-hovered`；激活与悬停覆盖层分别带 `data-slot="active-overlay"` 与 `data-slot="hover-overlay"`；`ref` 指向根 `<div>`。
 
-## API 参考
-
-### PaperProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `elevation` | `boolean \| number \| string` | `false` | 否 | 海拔阴影等级（`0`–`24`） |
-| `variant` | `PaperVariant` | `'standard'` | 否 | 表面变体 |
-| `surface` | `PaperSurface` | `'default'` | 否 | 表面层级 |
-| `round` | `boolean` | `false` | 否 | 是否为圆形/胶囊 |
-| `radius` | `number \| string` | - | 否 | 自定义圆角 |
-| `width` | `number \| string` | - | 否 | 宽度 |
-| `height` | `number \| string` | - | 否 | 高度 |
-| `inline` | `boolean` | `false` | 否 | 是否使用 `inline-flex` |
-| `ripple` | `boolean \| PaperRippleOptions` | `false` | 否 | 是否开启水波纹 |
-| `hoverable` | `boolean \| PaperHoverableOptions` | `false` | 否 | 是否开启悬停层 |
-| `active` | `boolean \| PaperActiveOptions` | `false` | 否 | 是否显示激活态覆盖层 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `onClick` | `(event: MouseEvent<HTMLDivElement>) => void` | - | 否 | 点击回调 |
-| `style` | `CSSProperties` | - | 否 | 内联样式 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `children` | `ReactNode` | - | 否 | 内容 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "onClick">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### PaperActiveOptions
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `color` | `string` | - | 否 | Custom CSS color for the active overlay and tint. |
-
-### PaperHoverableOptions
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `disabled` | `boolean` | - | 否 | 是否禁用 |
-| `color` | `string` | - | 否 | Custom CSS color for the hover overlay. |
-
-### PaperRippleOptions
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `disabled` | `boolean` | - | 否 | 是否禁用 |
-| `color` | `string` | - | 否 | Custom CSS color for the ripple wave. |
-
-### 导出类型
-
-```ts
-export type PaperSurface = "default" | "low"
-
-export type PaperVariant = "standard" | "outlined" | "filled"
-```
+<ApiRef />

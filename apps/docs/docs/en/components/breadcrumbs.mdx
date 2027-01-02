@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/breadcrumbs/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/breadcrumbs/api.mdx'
+
 # Breadcrumbs
 
 An accessible custom breadcrumb trail built from `<Breadcrumbs>` (rendering `<nav aria-label><ol>`) and `<Breadcrumb>` items with shared or per-item separators, link/button/current rendering, and disabled state.
 
-## Quick Reference
-
-- **Import**: `import { Breadcrumb, Breadcrumbs } from '@clencat/varlet-react'`
-- **Types**: `import type { BreadcrumbClassNames, BreadcrumbProps, BreadcrumbsClassNames, BreadcrumbsProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/breadcrumbs.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -90,44 +88,4 @@ export default function BreadcrumbsSlotsExample() {
 - Each `<li>` exposes `data-disabled` / `data-current`, and the trailing separator carries `data-slot="separator"`. `classNames` supports `list` on Breadcrumbs and `content`/`separator` on Breadcrumb.
 - `ref` points to the `<nav>` and `<li>` elements respectively. Remaining HTML attributes are forwarded to the corresponding element.
 
-## API Reference
-
-### BreadcrumbProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `separator` | `ReactNode` | - | No | Custom separator overriding the parent `<Breadcrumbs separator>` value. |
-| `href` | `string` | - | No | Optional link destination. Renders an `<a>` when provided and not disabled/current. |
-| `current` | `boolean` | `false` | No | Marks this breadcrumb as the current page (`aria-current="page"`). |
-| `disabled` | `boolean` | `false` | No | Disables click interaction and applies disabled styling. |
-| `onClick` | `(event: MouseEvent<HTMLElement>) => void` | - | No | Click handler fired when the breadcrumb is interactive (not disabled and not current). |
-| `className` | `string` | - | No | Custom class name for the `<li>` element. |
-| `classNames` | `BreadcrumbClassNames` | - | No | Slot-level class name overrides. |
-| `children` | `ReactNode` | - | No | Breadcrumb label content. |
-| `ref` | `Ref<HTMLLIElement>` | - | No | Native React 19 ref to the `<li>` element. |
-| `...rest` | `Omit<LiHTMLAttributes<HTMLLIElement>, "className" \| "onClick">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### BreadcrumbsProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `separator` | `ReactNode` | `'/'` | No | Default separator rendered between breadcrumb items. Can be overridden per `<Breadcrumb />`. |
-| `ariaLabel` | `string` | `'Breadcrumb'` | No | Accessible label for the `<nav>` landmark. |
-| `className` | `string` | - | No | Custom class name for the `<nav>` root element. |
-| `classNames` | `BreadcrumbsClassNames` | - | No | Slot-level class name overrides. |
-| `children` | `ReactNode` | - | No | `<Breadcrumb />` items. |
-| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the `<nav>` element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`BreadcrumbClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `content` | Custom class name for the item content element. |
-| `separator` | Custom class name for the separator element. |
-
-### Slots (`BreadcrumbsClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `list` | Custom class name for the inner `<ol>` list element. |
+<ApiRef />

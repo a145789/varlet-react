@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/switch/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/switch/api.mdx'
+
 # Switch
 
 `Switch` 是基于 `@base-ui/react/switch` 的 Material Design 3 开关，默认使用 `classic` 细轨道加凸起拇指样式，也支持完整 MD3 胶囊样式的 `md3` 变体，并内置水波纹、加载指示器与异步变更拦截。
 
-## 快速参考
-
-- **导入**: `import { Switch } from '@clencat/varlet-react'`
-- **类型导入**: `import type { SwitchClassNames, SwitchColor, SwitchProps, SwitchSize, SwitchVariant } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/switch.css';`
-- **底层原语**: `@base-ui/react/switch`
-- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -130,55 +127,4 @@ export default function SwitchStatesExample() {
 - `loading` 默认 `false`：在拇指内显示内联 SVG 旋转器并阻止切换（根元素带 `data-loading` 与 `aria-busy`）；`disabled`、`readOnly`、`required` 默认 `false`；`name` 为表单字段名，`value` 为选中时提交的字符串值，`id` 应用于按钮，`aria-label` / `aria-labelledby` 提供无障碍名称；根元素带 `data-variant` 与 `data-invalid`。
 - `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`；加载态期间也会被视为禁用并阻止切换。`classNames` 支持 `root` / `track` / `ripple` / `thumb`；`ref` 指向渲染的 `<button>`；其余属性透传到按钮。
 
-## API 参考
-
-### SwitchProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `checked` | `boolean` | - | 否 | 受控选中状态 |
-| `defaultChecked` | `boolean` | `false` | 否 | 非受控初始选中状态 |
-| `onCheckedChange` | `(checked: boolean) => void` | - | 否 | 选中状态变化回调 |
-| `variant` | `SwitchVariant` | `'classic'` | 否 | 开关风格变体 |
-| `color` | `SwitchColor` | `'primary'` | 否 | 语义颜色 |
-| `size` | `SwitchSize` | `'normal'` | 否 | 开关尺寸 |
-| `activeColor` | `string` | - | 否 | 开启状态自定义颜色 |
-| `inactiveColor` | `string` | - | 否 | 关闭状态自定义颜色 |
-| `closeColor` | `string` | - | 否 | 关闭状态自定义颜色（`inactiveColor` 的别名） |
-| `buttonElevation` | `boolean \| number \| string` | `true` | 否 | 滑块阴影等级（`true` 映射为 `2`） |
-| `loadingColor` | `string` | - | 否 | 加载指示器颜色 |
-| `errorMessage` | `ReactNode` | - | 否 | 校验错误提示（触发危险色） |
-| `beforeChange` | `(nextChecked: boolean) => boolean \| void \| Promise<boolean \| void>` | - | 否 | 切换前同步/异步拦截钩子 |
-| `lazyChange` | `boolean` | `false` | 否 | 延迟内部状态变更，等待 `beforeChange` 或受控父组件确认 |
-| `loading` | `boolean` | `false` | 否 | 是否显示加载状态 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读 |
-| `name` | `string` | - | 否 | 原生表单字段名 |
-| `value` | `string` | - | 否 | 选中时随表单提交的值 |
-| `required` | `boolean` | `false` | 否 | 是否必填 |
-| `id` | `string` | - | 否 | 原生按钮 id |
-| `aria-label` | `string` | - | 否 | 无障碍标签 |
-| `aria-labelledby` | `string` | - | 否 | 关联标签元素 id |
-| `className` | `string` | - | 否 | 根按钮自定义类名 |
-| `classNames` | `SwitchClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "checked" \| "defaultChecked" \| "onChange" \| "color" \| "size" \| "children" \| "type">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`SwitchClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the switch interactive button root element. |
-| `track` | Custom class name for the switch track background element. |
-| `ripple` | Custom class name for the circular ripple halo element around the handle. |
-| `thumb` | Custom class name for the movable switch thumb element. |
-
-### 导出类型
-
-```ts
-export type SwitchColor = "primary" | "info" | "success" | "warning" | "danger"
-
-export type SwitchSize = "small" | "normal" | "large"
-
-export type SwitchVariant = "classic" | "md3"
-```
+<ApiRef />

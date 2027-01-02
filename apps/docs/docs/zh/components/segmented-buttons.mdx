@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/segmented-buttons/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/segmented-buttons/api.mdx'
+
 # SegmentedButtons
 
 `SegmentedButtons` 是基于 `@base-ui/react/toggle-group` 与 `@base-ui/react/toggle` 的 Material Design 3 分段按钮组，支持单选/多选、内联勾选图标、方向、尺寸、语义色与键盘循环聚焦。
 
-## 快速参考
-
-- **导入**: `import { SegmentedButton, SegmentedButtons } from '@clencat/varlet-react'`
-- **类型导入**: `import type { SegmentedButtonProps, SegmentedButtonsColor, SegmentedButtonsDirection, SegmentedButtonsProps, SegmentedButtonsSize } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/segmented-buttons.css';`
-- **底层原语**: `@base-ui/react/toggle`, `@base-ui/react/toggle-group`
-- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -139,47 +136,4 @@ export default function SegmentedButtonsStatesExample() {
 - `SegmentedButtons` 的 `color` / `size` / `direction` / `disabled` / `showCheckIcon` 通过内部上下文级联到每个 `SegmentedButton`；组 `ref` 指向 `<div>`，其余属性透传到组元素。
 - `disabled` 与只读态通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`（组件本身只有 `disabled` 属性，没有 `readOnly` 属性；`<Form readOnly>` 会阻止选择变化）。
 
-## API 参考
-
-### SegmentedButtonProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `string` | - | 是 | 唯一标识 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用当前按钮 |
-| `icon` | `ReactNode` | - | 否 | 前置图标插槽 |
-| `showCheckIcon` | `boolean` | - | 否 | 覆盖分组的勾选图标开关 |
-| `className` | `string` | - | 否 | 按钮自定义类名 |
-| `children` | `ReactNode` | - | 否 | Button label content. |
-| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### SegmentedButtonsProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `string \| string[]` | - | 否 | 受控选中值 |
-| `defaultValue` | `string \| string[]` | - | 否 | 非受控初始值 |
-| `onValueChange` | `(value: string \| string[]) => void` | - | 否 | 选中值变化回调 |
-| `multiple` | `boolean` | `false` | 否 | 是否多选 |
-| `color` | `SegmentedButtonsColor` | `'primary'` | 否 | 语义色彩 |
-| `size` | `SegmentedButtonsSize` | `'normal'` | 否 | 尺寸预设 |
-| `direction` | `SegmentedButtonsDirection` | `'horizontal'` | 否 | 排列方向 |
-| `disabled` | `boolean` | `false` | 否 | 是否整体禁用（可继承 `Form`） |
-| `loopFocus` | `boolean` | `true` | 否 | 方向键是否循环聚焦 |
-| `showCheckIcon` | `boolean` | `true` | 否 | 选中时是否显示勾选图标 |
-| `aria-label` | `string` | - | 否 | 无障碍标签 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `children` | `ReactNode` | - | 否 | `<SegmentedButton>` items rendered inside the group. |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type SegmentedButtonsColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-
-export type SegmentedButtonsDirection = "horizontal" | "vertical"
-
-export type SegmentedButtonsSize = "small" | "normal" | "large"
-```
+<ApiRef />

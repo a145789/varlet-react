@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/radio/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/radio/api.mdx'
+
 # Radio
 
 `Radio` 与 `RadioGroup` 是基于 `@base-ui/react/radio` 与 `@base-ui/react/radio-group` 的 Material Design 3 单选框组件，支持数据驱动 `options`、方向、语义色、尺寸、只读/禁用与组级样式级联。
 
-## 快速参考
-
-- **导入**: `import { Radio, RadioGroup } from '@clencat/varlet-react'`
-- **类型导入**: `import type { RadioClassNames, RadioColor, RadioGroupDirection, RadioGroupOption, RadioGroupProps, RadioProps, RadioSize } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/radio.css';`
-- **底层原语**: `@base-ui/react/radio`, `@base-ui/react/radio-group`
-- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -127,77 +124,4 @@ export default function RadioFormContextExample() {
 - `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`：`RadioGroup` 合并表单状态后向下级联，独立的 `Radio` 也会直接读取表单上下文。
 - 无障碍：无可见 `children` 时应提供 `aria-label` 或 `aria-labelledby`；提供 `children` 时组件自动使用 `<label>` 关联控件（`classNames` 的 `root` / `label` 生效）。
 
-## API 参考
-
-### RadioGroupProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `string \| number` | - | 否 | 受控选中值 |
-| `defaultValue` | `string \| number` | - | 否 | 非受控初始选中值 |
-| `onValueChange` | `(value: string \| number) => void` | - | 否 | 选中值变化回调 |
-| `options` | `readonly RadioGroupOption[]` | - | 否 | 数据驱动的单选选项列表（`RadioGroupOption[]`） |
-| `ariaLabel` | `string` | - | 否 | 应用于单选组的无障碍标签（`aria-label`） |
-| `direction` | `RadioGroupDirection` | `'horizontal'` | 否 | 排列方向 |
-| `color` | `RadioColor` | `'primary'` | 否 | 语义颜色（传递给子项） |
-| `size` | `RadioSize` | `'normal'` | 否 | 尺寸（传递给子项） |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用全部子项 |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读 |
-| `name` | `string` | - | 否 | 原生表单字段名 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `children` | `ReactNode` | - | 否 | `Radio` 子元素 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "color" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### RadioProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `string \| number` | - | 是 | 单选框标识值 |
-| `color` | `RadioColor` | - | 否 | 语义颜色（覆盖组配置） |
-| `size` | `RadioSize` | - | 否 | 单选框尺寸（覆盖组配置） |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读 |
-| `id` | `string` | - | 否 | 原生元素 id |
-| `aria-label` | `string` | - | 否 | 无可见标签时的无障碍标签 |
-| `aria-labelledby` | `string` | - | 否 | 关联标签元素 id |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `RadioClassNames` | - | 否 | 插槽自定义类名 |
-| `children` | `ReactNode` | - | 否 | 标签内容 |
-| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "onChange" \| "color" \| "size" \| "children" \| "type">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`RadioClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the wrapping container element when `children` is provided. |
-| `control` | Custom class name for the radio outer ring button control. |
-| `indicator` | Custom class name for the animated inner dot indicator. |
-| `label` | Custom class name for the label element when `children` is provided. |
-
-### 导出类型
-
-```ts
-export type RadioColor = "primary" | "info" | "success" | "warning" | "danger"
-
-export type RadioGroupDirection = "horizontal" | "vertical"
-
-export interface RadioGroupOption {
-  /**
-   * Visible label content rendered for the option.
-   */
-  label: ReactNode;
-  /**
-   * Unique value representing this option inside the group.
-   */
-  value: string;
-  /**
-   * Disables this individual option.
-   * @default false
-   */
-  disabled?: boolean;
-}
-
-export type RadioSize = "small" | "normal" | "large"
-```
+<ApiRef />

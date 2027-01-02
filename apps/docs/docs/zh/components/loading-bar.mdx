@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/loading-bar/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/loading-bar/api.mdx'
+
 # LoadingBar
 
 `LoadingBar` 是顶部进度条，既可声明式传入 `progress` / `status` / `visible`，也可通过 `loadingBar` 命令式 API 控制开始、完成、失败与配置。
 
-## 快速参考
-
-- **导入**: `import { LoadingBar, LoadingBarHost, loadingBar } from '@clencat/varlet-react'`
-- **类型导入**: `import type { LoadingBarConfig, LoadingBarHostProps, LoadingBarImperativeApi, LoadingBarProps, LoadingBarStatus } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/loading-bar.css';` — 命令式调用需配合 `<VarletProvider>`（`styles/provider.css` 不包含按需挂载的宿主，手动裁剪模式下必须显式引入本清单）
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **调用模式**: 命令式 API: `loadingBar`
+<QuickRef />
 
 ## 用法示例
 
@@ -72,59 +69,4 @@ export default function LoadingBarImperativeExample() {
 - 命令式配置 `LoadingBarConfig` 支持 `color` / `errorColor` / `height`（默认 `3`）/ `top`（默认 `0`）/ `finishDelay`（默认 `0`，延迟 `finish()` 完成）/ `opacity` / `transitionDuration`。
 - `<VarletProvider>` 通过 `host-registry` 按需挂载命令式宿主；在手动 CSS 按需引入模式下，必须同时引入 `styles/loading-bar.css` 与 `styles/provider.css`，且不要重复挂载 `LoadingBarHost` 组件。
 
-## API 参考
-
-### LoadingBarHostProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `isFallback` | `boolean` | `false` | 否 | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
-
-### LoadingBarProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `progress` | `number` | `0` | 否 | 进度百分比（`0–100`） |
-| `status` | `LoadingBarStatus` | `'idle'` | 否 | 加载状态 |
-| `visible` | `boolean` | - | 否 | 手动控制显示状态 |
-| `color` | `string` | - | 否 | 正常状态颜色 |
-| `errorColor` | `string` | - | 否 | 错误状态颜色 |
-| `height` | `number \| string` | `3` | 否 | 进度条高度 |
-| `top` | `number \| string` | `0` | 否 | 顶部偏移量 |
-| `opacity` | `number` | `0` | 否 | 根节点透明度（不传时可见为 `1`、隐藏为 `0`） |
-| `transitionDuration` | `number` | - | 否 | 根节点过渡时长（ms） |
-| `className` | `string` | - | 否 | 根容器自定义类名 |
-| `style` | `CSSProperties` | - | 否 | 根容器内联样式 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### LoadingBarConfig
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `color` | `string` | - | 否 | 正常状态颜色 |
-| `errorColor` | `string` | - | 否 | 错误状态颜色 |
-| `height` | `number \| string` | `3` | 否 | 进度条高度 |
-| `top` | `number \| string` | `0` | 否 | 顶部偏移量 |
-| `finishDelay` | `number` | `0` | 否 | `loadingBar.finish()` 完成前的延迟时长（ms） |
-| `opacity` | `number` | - | 否 | 根节点透明度（不传时可见为 `1`、隐藏为 `0`） |
-| `transitionDuration` | `number` | - | 否 | 根节点过渡时长（ms） |
-
-### LoadingBarImperativeApi（命令式 API）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `start` | `() => void` | - | 是 | Starts the top progress bar and increments asymptotically toward 95%. |
-| `finish` | `() => void` | - | 是 | Completes the progress bar at 100% and fades it out. |
-| `error` | `() => void` | - | 是 | Marks the progress bar as failed using `errorColor`, advances to 100%, and fades it out. |
-| `setConfig` | `(config: Partial<LoadingBarConfig>) => void` | - | 是 | Updates default visual configuration for imperative loading bar calls. |
-| `clear` | `() => void` | - | 是 | Immediately hides the progress bar and resets its progress back to `0`. |
-| `resetConfig` | `() => void` | - | 是 | Resets visual configuration back to library defaults. |
-| `setDefaultOptions` | `(options: Partial<LoadingBarConfig>) => void` | - | 是 | Alias of `setConfig`. |
-| `resetDefaultOptions` | `() => void` | - | 是 | Alias of `resetConfig`. |
-
-### 导出类型
-
-```ts
-export type LoadingBarStatus = "idle" | "loading" | "success" | "error"
-```
+<ApiRef />

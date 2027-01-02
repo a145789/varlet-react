@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/ripple/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/ripple/api.mdx'
+
 # Ripple (useRipple)
 
 `useRipple` 返回 React 19 ref 清理回调，通过 Pointer Events、WAAPI 与键盘 `Enter`/`Space` 为任意 `HTMLElement` 添加 MD3 水波纹效果，并遵循 `<VarletProvider ripple>` 全局开关。
 
-## 快速参考
-
-- **导入**: `import { useRipple } from '@clencat/varlet-react'`
-- **类型导入**: `import type { UseRippleOptions } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: 依赖 `theme.css` / `animations.css` 中的 `var-ripple` 工具类（无独立 `styles/<slug>.css`）
-- **Context / Portal 集成**: `useVarletContext()`（读取 `<VarletProvider>` 主题/语言/水波纹/默认值）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -72,17 +70,4 @@ export default function RippleOptionsExample() {
 - `var-ripple` CSS 来自 `theme.css` / `animations.css`（实际工具类为 `var-ripple-wave`，没有独立的 `styles/ripple.css`）；手动按需引入 CSS 时需确保加载了 `theme.css` 或 `animations.css`。
 - 交互细节：仅响应主鼠标键/触控/触控笔的 `pointerdown`；键盘 `Enter`/`Space`（非重复按键）生成居中波纹，`keyup`/`blur` 时退场；触控移动超过 10px 会取消波纹；首次触发时若元素为 `position: static` 会自动补 `position: relative`，`overflow: visible` 会补 `overflow: hidden`；入波纹 250ms、最短可见 250ms、退场 180ms。
 
-## API 参考
-
-### `useRipple`
-
-```ts
-function useRipple(options?: UseRippleOptions): (el: HTMLElement | null) => () => void
-```
-
-### UseRippleOptions
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用该元素的水波纹效果 |
-| `color` | `string` | - | 否 | 自定义波纹 CSS 颜色 |
+<ApiRef />

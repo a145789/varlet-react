@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/cell/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/cell/api.mdx'
+
 # Cell
 
 通用列表单元组件，支持前置 `icon`、标题/描述、右侧 `extra` 与自定义 `children`，内置边框偏移、MD3 ripple、`clickable` 与 `disabled` 交互状态。
 
-## 快速参考
-
-- **导入**: `import { Cell } from '@clencat/varlet-react'`
-- **类型导入**: `import type { CellClassNames, CellProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/cell.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -103,35 +100,4 @@ export default function CellSlotsExample() {
 - `disabled` 为 `true` 时禁用点击与 ripple，设置 `data-disabled` 与 `aria-disabled`，并阻止 `onClick` 执行；交互属性为 `data-border`、`data-clickable`（仅未禁用且 clickable 时）、`data-disabled`。
 - `classNames` 支持 `root`/`icon`/`content`/`title`/`description`/`extra` 槽位；`ref` 指向根 `<div>`，其余 HTML 属性透传。
 
-## API 参考
-
-### CellProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `title` | `ReactNode` | - | 否 | 标题内容 |
-| `description` | `ReactNode` | - | 否 | 描述信息 |
-| `icon` | `ReactNode` | - | 否 | 左侧图标插槽 |
-| `extra` | `ReactNode` | - | 否 | 右侧扩展插槽 |
-| `border` | `boolean` | `false` | 否 | 是否显示底部分割线 |
-| `borderOffset` | `number \| string` | - | 否 | 底部分割线左侧缩进 |
-| `ripple` | `boolean` | `false` | 否 | 是否启用水波纹效果 |
-| `clickable` | `boolean` | `false` | 否 | 是否显示可点击交互态 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `onClick` | `MouseEventHandler<HTMLDivElement>` | - | 否 | 点击事件回调 |
-| `children` | `ReactNode` | - | 否 | 自定义主体内容 |
-| `className` | `string` | - | 否 | 根节点自定义类名 |
-| `classNames` | `CellClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "className" \| "onClick">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`CellClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the root cell container. |
-| `icon` | Custom class name for the leading icon slot. |
-| `content` | Custom class name for the main content wrapper containing title, children, and description. |
-| `title` | Custom class name for the title element. |
-| `description` | Custom class name for the description element. |
-| `extra` | Custom class name for the trailing extra slot. |
+<ApiRef />

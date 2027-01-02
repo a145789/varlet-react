@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/space/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/space/api.mdx'
+
 # Space
 
 `Space` 是 flex 布局间距容器，为子元素提供统一的间距、方向、换行与对齐控制，适合快速排列按钮、标签等同级元素。
 
-## 快速参考
-
-- **导入**: `import { Space } from '@clencat/varlet-react'`
-- **类型导入**: `import type { SpaceAlign, SpaceDirection, SpaceJustify, SpacePresetSize, SpaceProps, SpaceSize } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/space.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -66,34 +64,4 @@ export default function SpaceColumnExample() {
 - `align` 支持 `"start"` / `"center"` / `"end"` / `"stretch"` / `"baseline"`；`justify` 支持 `"start"` / `"center"` / `"end"` / `"space-around"` / `"space-between"` / `"space-evenly"`。
 - `className` 通过 `tailwind-merge` 合并，`style` 会合并在计算出的 gap 样式之后；`ref` 指向渲染出的容器 `div`。
 
-## API 参考
-
-### SpaceProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `direction` | `SpaceDirection` | `'row'` | 否 | 排列方向 |
-| `size` | `SpaceSize` | `'normal'` | 否 | 间距大小，元组依次为行间距与列间距 |
-| `align` | `SpaceAlign` | - | 否 | 交叉轴对齐方式 |
-| `justify` | `SpaceJustify` | - | 否 | 主轴排列方式 |
-| `wrap` | `boolean` | `true` | 否 | 是否自动换行 |
-| `inline` | `boolean` | `false` | 否 | 是否为行内弹性容器 |
-| `children` | `ReactNode` | - | 否 | 子元素 |
-| `className` | `string` | - | 否 | 根节点自定义类名 |
-| `style` | `CSSProperties` | - | 否 | 根节点内联样式 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type SpaceAlign = "start" | "center" | "end" | "stretch" | "baseline"
-
-export type SpaceDirection = "row" | "column"
-
-export type SpaceJustify = "start" | "center" | "end" | "space-around" | "space-between" | "space-evenly"
-
-export type SpacePresetSize = "mini" | "small" | "normal" | "large"
-
-export type SpaceSize = SpacePresetSize | number | string | readonly [number | string, number | string]
-```
+<ApiRef />

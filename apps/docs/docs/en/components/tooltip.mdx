@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/en/tooltip/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/tooltip/api.mdx'
+
 # Tooltip
 
 `Tooltip` offers both a flat shortcut mode (`<Tooltip content="...">trigger</Tooltip>`) and a Base UI compound mode (`Tooltip.Provider` / `Root` / `Trigger` / `Portal` / `Positioner` / `Popup` / `Arrow`).
 
-## Quick Reference
-
-- **Import**: `import { Tooltip } from '@clencat/varlet-react'`
-- **Types**: `import type { TooltipAlign, TooltipArrowProps, TooltipClassNames, TooltipColor, TooltipComponent, TooltipPopupProps, TooltipPortalProps, TooltipPositionerProps, TooltipProps, TooltipSide } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/tooltip.css';`
-- **Primitive**: `@base-ui/react/tooltip`
-- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars)
-- **Modes**: Compound: `TooltipFlat.Provider`, `TooltipFlat.Root`, `TooltipFlat.Trigger`, `TooltipFlat.Portal`, `TooltipFlat.Positioner`, `TooltipFlat.Popup`, `TooltipFlat.Arrow`
+<QuickRef />
 
 ## Usage
 
@@ -79,68 +75,4 @@ export default function TooltipCompoundExample() {
 - Compound mode: `Tooltip.Provider` forwards Base UI Provider props (such as a shared `delay`); `Tooltip.Root` forwards Base UI Root props; `Tooltip.Trigger` composes trigger elements through `render`; `Tooltip.Portal` mounts into the nearest provider portal container by default and accepts a `container` override.
 - Compound mode: `Tooltip.Positioner` defaults `sideOffset` to `10`. `Tooltip.Popup` defaults `color` to `"default"` and provides the color context to its arrow. `Tooltip.Arrow` inherits the nearest `Tooltip.Popup` color when `color` is omitted and can also override it.
 
-## API Reference
-
-### TooltipArrowProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `color` | `TooltipColor` | - | No | Semantic MD3 color palette for the tooltip arrow. Inherits the nearest `<Tooltip.Popup>` color when omitted. |
-| `...rest` | `TooltipArrowProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### TooltipPopupProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `color` | `TooltipColor` | `'default'` | No | Semantic MD3 color palette for the tooltip popup. |
-| `...rest` | `TooltipPopupProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### TooltipPortalProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `...rest` | `TooltipPortalProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### TooltipPositionerProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `sideOffset` | `number` | `10` | No | Distance in pixels between the trigger and the tooltip popup. |
-| `...rest` | `TooltipPositionerProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### TooltipProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `content` | `ReactNode` | - | No | Content displayed inside the tooltip popup. |
-| `side` | `TooltipSide` | `'top'` | No | Preferred side of the trigger element where the tooltip appears. |
-| `align` | `TooltipAlign` | `'center'` | No | Alignment of the tooltip relative to the trigger along the chosen side. |
-| `sideOffset` | `number` | `10` | No | Distance in pixels between the trigger and the tooltip popup. |
-| `color` | `TooltipColor` | `'default'` | No | Semantic MD3 color palette for the tooltip popup and arrow. |
-| `open` | `boolean` | - | No | Controlled open state of the tooltip. |
-| `defaultOpen` | `boolean` | `false` | No | Initial open state when uncontrolled. |
-| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the tooltip requests to open or close. |
-| `delay` | `number` | `200` | No | Delay in milliseconds before opening the tooltip on hover. |
-| `disabled` | `boolean` | `false` | No | Whether the tooltip is disabled and prevented from opening. |
-| `arrow` | `boolean` | `false` | No | Whether to display the arrow pointing at the trigger element. |
-| `className` | `string` | - | No | Custom class name applied to the tooltip popup surface. |
-| `classNames` | `TooltipClassNames` | - | No | Slot-level class name overrides for the popup and arrow. |
-| `children` | `ReactNode` | - | No | Trigger element that activates the tooltip on hover or focus. |
-| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "content" \| "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`TooltipClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `popup` | Custom class name for the tooltip popup surface. |
-| `arrow` | Custom class name for the tooltip arrow indicator. |
-
-### Exported Types
-
-```ts
-export type TooltipAlign = "start" | "center" | "end"
-
-export type TooltipColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-
-export type TooltipSide = "top" | "bottom" | "left" | "right"
-```
+<ApiRef />

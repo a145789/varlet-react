@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/icon/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/icon/api.mdx'
+
 # Icon
 
 Wraps `@varlet/icons` font icons and image icons: font names render an `<i>` and URLs render an `<img>` automatically, with size, color, namespace, and name-switch transition support.
 
-## Quick Reference
-
-- **Import**: `import { Icon } from '@clencat/varlet-react'`
-- **Types**: `import type { IconProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/icon.css';` — font icons also require `@import '@clencat/varlet-react/icons.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -81,18 +79,4 @@ export default function IconTransitionExample() {
 - `transition` defaults to `0` for instant switching. A positive millisecond value enables the shrink-swap transition with the default `var-icon-shrinking` animation class, overridable via `animationClassName`.
 - `ref` points to the rendered `<i>` or `<img>`. Remaining HTML attributes are forwarded, so `role`/`tabIndex`/`onClick` can be used for interactive icons.
 
-## API Reference
-
-### IconProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `name` | `string` | - | No | Icon name from `@varlet/icons` or an image URL. When a URL is provided, an `<img>` element is rendered automatically. |
-| `size` | `number \| string` | - | No | Icon size. Numbers are converted to `px`. |
-| `color` | `string` | - | No | Icon foreground color (font icons only). |
-| `namespace` | `string` | `'var-icon'` | No | Icon font class namespace. |
-| `transition` | `number` | `0` | No | Transition duration in milliseconds when `name` changes. Set to a positive number to enable the shrink-swap transition. |
-| `animationClassName` | `string` | - | No | Custom animation class applied while transitioning between icon names. Defaults to `'var-icon-shrinking'`. |
-| `alt` | `string` | `''` | No | Accessible alternative text used when rendering an image URL icon. |
-| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the rendered `<i>` or `<img>` element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+<ApiRef />

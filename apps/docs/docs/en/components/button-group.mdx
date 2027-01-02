@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/button-group/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/button-group/api.mdx'
+
 # ButtonGroup
 
 Groups multiple `<Button>` elements with connected MD3 corner radii and dividers, sharing `variant`/`color`/`size`/`background`/`textColor` through `ButtonGroupContext`, with `mode` selecting the group treatment.
 
-## Quick Reference
-
-- **Import**: `import { ButtonGroup, ButtonGroupContext, useButtonGroupContext } from '@clencat/varlet-react'`
-- **Types**: `import type { ButtonGroupContextValue, ButtonGroupDirection, ButtonGroupMode, ButtonGroupProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/button-group.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useButtonGroupContext()` (inherits `variant`/`color`/`size`/`elevation` from `<ButtonGroup>`)
+<QuickRef />
 
 ## Usage
 
@@ -106,49 +103,4 @@ export default function ButtonGroupCustomStyleExample() {
 - `background` accepts a color or gradient and is applied to the group container while child buttons become transparent so the gradient shows through seamlessly. `textColor` cascades to child buttons via context.
 - `ButtonGroupContext` and `useButtonGroupContext()` are exported for building custom grouped controls. `ref` points to the group `<div>`.
 
-## API Reference
-
-### ButtonGroupProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `variant` | `ButtonVariant` | - | No | Visual variant applied to child buttons via context. Derived automatically from `mode` for `'text'`, `'outline'`, `'tonal'`, and `'icon-container'`. |
-| `color` | `ButtonColor` | - | No | Semantic MD3 color token applied to child buttons via context. |
-| `size` | `ButtonSize` | - | No | Size applied to child buttons via context. |
-| `background` | `string` | - | No | Custom background color or CSS gradient (e.g. `'linear-gradient(...)'`) applied seamlessly across the group container. |
-| `textColor` | `string` | - | No | Custom foreground text and icon color applied to child buttons via context. |
-| `mode` | `ButtonGroupMode` | `'normal'` | No | Group display mode controlling dividers and MD3 connected corner radii. |
-| `direction` | `ButtonGroupDirection` | `'row'` | No | Layout direction of the button group. |
-| `elevation` | `boolean \| number \| string` | `true` | No | Elevation shadow level (`0`–`24`) applied when `mode="normal"`. |
-| `block` | `boolean` | `false` | No | Stretches the button group to fill the container width. |
-| `children` | `ReactNode` | - | No | Button elements rendered inside the group. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the group container element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export interface ButtonGroupContextValue {
-  /** Shared button visual variant. */
-  variant?: ButtonVariant;
-  /** Shared button semantic color. */
-  color?: ButtonColor;
-  /** Shared button size. */
-  size?: ButtonSize;
-  /** Shared custom background or CSS gradient passed to child buttons. */
-  background?: string;
-  /** Shared custom foreground text color passed to child buttons. */
-  textColor?: string;
-  /** Button group layout mode. */
-  mode: ButtonGroupMode;
-  /** Stack direction. */
-  direction: ButtonGroupDirection;
-  /** Group elevation level. */
-  elevation: boolean | number | string;
-}
-
-export type ButtonGroupDirection = "row" | "column"
-
-export type ButtonGroupMode = "normal" | "text" | "outline" | "tonal" | "icon-container"
-```
+<ApiRef />

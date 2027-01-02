@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/en/list/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/list/api.mdx'
+
 # List
 
 `List` is an infinite-scroll list container that invokes `onLoad` near the bottom and provides built-in loading, finished, and retryable error states.
 
-## Quick Reference
-
-- **Import**: `import { List } from '@clencat/varlet-react'`
-- **Types**: `import type { ListHandle, ListProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/list.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useLocale()` (reads `<VarletProvider>` locale); `useRipple()` (honors `<VarletProvider ripple>`)
-- **Modes**: Ref Handle: `ListHandle`
+<QuickRef />
 
 ## Usage
 
@@ -155,31 +151,4 @@ export default function ListManualCheckExample() {
 - Default text comes from `useLocale()` and can be overridden with `loadingText` / `finishedText` / `errorText`. Clicking the error prompt triggers `onErrorRetry`.
 - `actionsRef` exposes `ListHandle.check()` to manually check the bottom and fire `onLoad`. `ref` points to the component root element.
 
-## API Reference
-
-### ListProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `loading` | `boolean` | `false` | No | Whether the list is currently fetching the next page. When `true`, scroll checks will not trigger `onLoad`. |
-| `finished` | `boolean` | `false` | No | Whether all data has been loaded. Displays `finishedText` when `true`. |
-| `error` | `boolean` | `false` | No | Whether the last load failed. Displays clickable `errorText` to retry. |
-| `offset` | `number \| string` | `0` | No | Distance (in px) from the bottom edge that triggers `onLoad`. |
-| `immediateCheck` | `boolean` | `true` | No | Whether to check scroll position immediately after mount. |
-| `loadingText` | `ReactNode` | - | No | Custom loading indicator text or node. Defaults to `useLocale().listLoadingText`. |
-| `finishedText` | `ReactNode` | - | No | Custom finished message text or node. Defaults to `useLocale().listFinishedText`. |
-| `errorText` | `ReactNode` | - | No | Custom error retry message text or node. Defaults to `useLocale().listErrorText`. |
-| `onLoad` | `() => void` | - | No | Callback fired when the scroll position reaches the bottom threshold. |
-| `onErrorRetry` | `() => void` | - | No | Callback fired when the user clicks the error prompt to retry loading. |
-| `className` | `string` | - | No | Custom class name merged on the root element via `tailwind-merge`. |
-| `style` | `CSSProperties` | - | No | Inline styles applied to the root element. |
-| `children` | `ReactNode` | - | No | Rendered list items. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
-| `actionsRef` | `Ref<ListHandle>` | - | No | Imperative actions ref exposing `{ check }`. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onLoad">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### ListHandle (ref Handle)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `check` | `() => void` | - | Yes | Manually checks whether the scroll position has reached the bottom threshold and triggers `onLoad` if eligible. |
+<ApiRef />

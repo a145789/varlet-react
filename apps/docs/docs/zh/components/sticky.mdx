@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/sticky/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/sticky/api.mdx'
+
 # Sticky
 
 `Sticky` 将内容吸附在视口或最近可滚动祖先的顶部/底部边缘，支持滚动监听 fixed 模式与原生 CSS `position: sticky` 模式。
 
-## 快速参考
-
-- **导入**: `import { Sticky } from '@clencat/varlet-react'`
-- **类型导入**: `import type { StickyHandle, StickyPosition, StickyProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/sticky.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **调用模式**: Ref 句柄: `StickyHandle`
+<QuickRef />
 
 ## 用法示例
 
@@ -94,35 +91,4 @@ export default function StickyBottomExample() {
 - `onChange(isFixed)` 在固定状态变化时触发，`onScroll(offset, isFixed)` 在滚动时携带距边缘距离与固定状态触发；`actionsRef` 暴露 `StickyHandle.resize()` 用于手动重新计算位置和尺寸。
 - `ref` 指向根占位元素，`actionsRef` 是独立的命令式句柄。
 
-## API 参考
-
-### StickyProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `offsetTop` | `number \| string` | `0` | 否 | 吸顶距离（数字默认为 `px`） |
-| `offsetBottom` | `number \| string` | `0` | 否 | 吸底距离（数字默认为 `px`） |
-| `position` | `StickyPosition` | `'top'` | 否 | 固定位置 |
-| `zIndex` | `number \| string` | `10` | 否 | 层级 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用粘性定位 |
-| `cssMode` | `boolean` | `false` | 否 | 是否使用原生 CSS `position: sticky` |
-| `onChange` | `(isFixed: boolean) => void` | - | 否 | 固定状态变化回调 |
-| `onScroll` | `(offset: number, isFixed: boolean) => void` | - | 否 | 滚动回调 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `style` | `CSSProperties` | - | 否 | 内联样式 |
-| `children` | `ReactNode` | - | 否 | Content pinned to the viewport or scroll container. |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `actionsRef` | `Ref<StickyHandle>` | - | 否 | 命令式句柄引用（暴露 `resize()`） |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \| "onScroll">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### StickyHandle（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `resize` | `() => void` | - | 是 | Recalculates sticky positioning and dimensions against the scroll container. |
-
-### 导出类型
-
-```ts
-export type StickyPosition = "top" | "bottom"
-```
+<ApiRef />

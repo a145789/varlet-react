@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/rail-navigation/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/rail-navigation/api.mdx'
+
 # RailNavigation
 
 `RailNavigation` is an MD3 side navigation rail that pairs with the separately exported `RailNavigationItem`, supporting compact and expanded layouts, icon/activeIcon, badges, label visibility, ripples, and start/end slots.
 
-## Quick Reference
-
-- **Import**: `import { RailNavigation, RailNavigationItem } from '@clencat/varlet-react'`
-- **Types**: `import type { RailNavigationItemProps, RailNavigationProps, RailNavigationValue } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/rail-navigation.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -185,44 +182,4 @@ export default function RailNavigationSlotsExample() {
 - Ripples must be enabled explicitly with `ripple` on `RailNavigation`. Disabled items never show ripples, and `useRipple` also honors the global `<VarletProvider ripple>` switch. The root `<aside>` emits `data-expanded`/`data-border`, items emit `data-active`/`data-disabled` (active items also set `aria-current="page"`), and dot badges carry `data-dot`.
 - `ref` points to the root `<aside>` element, item `ref` points to the `<button>`, and native attributes are forwarded.
 
-## API Reference
-
-### RailNavigationItemProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `RailNavigationValue` | - | Yes | Unique value identifying this navigation item. |
-| `label` | `ReactNode` | - | No | Item label text or node. Falls back to `children` when omitted. |
-| `icon` | `ReactNode` | - | No | Icon element rendered when inactive (and as fallback when active). |
-| `activeIcon` | `ReactNode` | - | No | Optional icon element rendered when this item is active. |
-| `badge` | `ReactNode \| boolean \| number` | - | No | Optional badge indicator. Pass `true` for a dot, a number/string for a `<Badge>`, or a custom node. |
-| `disabled` | `boolean` | `false` | No | Disables user interaction with this item. |
-| `children` | `ReactNode` | - | No | Alternative label content when `label` is omitted. |
-| `className` | `string` | - | No | Custom class name merged onto the item `<button>` element. |
-| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered `<button>` element. |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "className" \| "children" \| "disabled">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### RailNavigationProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `RailNavigationValue` | - | No | Controlled value of the currently active navigation item. |
-| `defaultValue` | `RailNavigationValue` | - | No | Initial active item value when uncontrolled. |
-| `onValueChange` | `(value: RailNavigationValue) => void` | - | No | Callback fired when the active navigation item changes. |
-| `expanded` | `boolean` | `false` | No | Toggles the rail between compact vertical mode (`false`) and expanded horizontal mode (`true`). |
-| `showLabel` | `boolean` | `true` | No | Displays text labels beneath or beside icons. |
-| `ripple` | `boolean` | `false` | No | Enables ripple feedback on navigation items. |
-| `border` | `boolean` | `false` | No | Renders a right hairline border using the MD3 `outline` token. |
-| `safeArea` | `boolean` | `false` | No | Adds safe-area inset padding for edge-to-edge viewports. |
-| `start` | `ReactNode` | - | No | Optional slot rendered at the top of the rail (e.g., menu toggle or FAB). |
-| `end` | `ReactNode` | - | No | Optional slot rendered at the bottom of the rail (e.g., settings or profile). |
-| `children` | `ReactNode` | - | No | `RailNavigationItem` children. |
-| `className` | `string` | - | No | Custom class name merged onto the root `<aside>` element. |
-| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the rendered `<aside>` element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "defaultValue" \| "onChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export type RailNavigationValue = string | number
-```
+<ApiRef />

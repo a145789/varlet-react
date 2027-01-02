@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/overlay/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/overlay/api.mdx'
+
 # Overlay
 
 `Overlay` 是独立的全屏遮罩层，可承载自定义内容并处理遮罩点击、Escape 关闭与滚动锁定，默认通过 Portal 挂载到最近 Provider 的 portal 容器。
 
-## 快速参考
-
-- **导入**: `import { Overlay } from '@clencat/varlet-react'`
-- **类型导入**: `import type { OverlayProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/overlay.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）
+<QuickRef />
 
 ## 用法示例
 
@@ -93,22 +90,4 @@ export default function OverlayOptionsExample() {
 - 按下 Escape 时调用 `onKeyEscape`，并在 `closeOnKeyEscape` 为 `true` 时关闭；`className` / `style` 作用于遮罩根元素，`style` 会合并并覆盖 `zIndex`。`ref` 指向遮罩根元素。
 - 组件使用 `createPortal` 挂载到最近 `<VarletProvider>` / `<StyleProvider>` 的 portal 容器，没有 Provider 时挂载到 `document.body`。
 
-## API 参考
-
-### OverlayProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | 否 | 受控显示状态 |
-| `defaultOpen` | `boolean` | `false` | 否 | 非受控初始显示状态 |
-| `onOpenChange` | `(open: boolean) => void` | - | 否 | 显示状态变化回调 |
-| `zIndex` | `number` | `1000` | 否 | 层级（`z-index`） |
-| `lockScroll` | `boolean` | `true` | 否 | 打开时是否锁定页面滚动 |
-| `closeOnClick` | `boolean` | `true` | 否 | 点击遮罩是否关闭 |
-| `closeOnKeyEscape` | `boolean` | `true` | 否 | 按下 Esc 键是否关闭 |
-| `onKeyEscape` | `() => void` | - | 否 | 按下 Esc 键时触发 |
-| `children` | `ReactNode` | - | 否 | 遮罩层内部前景内容 |
-| `className` | `string` | - | 否 | 自定义根节点类名 |
-| `style` | `CSSProperties` | - | 否 | 内联样式 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+<ApiRef />

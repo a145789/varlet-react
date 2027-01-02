@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/counter/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/counter/api.mdx'
+
 # Counter
 
 `Counter` is a Material Design 3 pill-shaped numeric stepper built on `@base-ui/react/number-field`, with unified pill styling, steps, bounds, decimals, hold-to-repeat stepping, async change guards, deferred input, and form validation integration.
 
-## Quick Reference
-
-- **Import**: `import { Counter } from '@clencat/varlet-react'`
-- **Types**: `import type { CounterClassNames, CounterColor, CounterProps, CounterSize } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/counter.css';`
-- **Primitive**: `@base-ui/react/number-field`
-- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`); `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -144,60 +141,4 @@ export default function CounterStatesExample() {
 - `errorMessage` renders below the pill and switches it to danger styling (the root gets `data-invalid`). `id` applies to the numeric input and `name` is used for form submission. `classNames` supports `root` / `pill` / `decrement` / `input` / `increment` / `message`. `ref` points to the root `<div>`, and remaining attributes are forwarded to it.
 - `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. Interaction is also disabled while an async `beforeChange` is pending; `readOnly` remains focusable but cannot be modified.
 
-## API Reference
-
-### CounterProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `number \| null` | - | No | Controlled numeric value of the counter. |
-| `defaultValue` | `number` | - | No | Initial numeric value when uncontrolled. |
-| `onValueChange` | `(value: number \| null) => void` | - | No | Event handler called when the numeric value changes. |
-| `min` | `number` | - | No | Minimum allowed value. |
-| `max` | `number` | - | No | Maximum allowed value. |
-| `step` | `number` | `1` | No | Amount to increment or decrement on each step. |
-| `decimalLength` | `number` | - | No | Number of fixed decimal places displayed and rounded to. |
-| `color` | `CounterColor` | `'primary'` | No | Semantic accent color for the unified pill counter. |
-| `size` | `CounterSize` | `'normal'` | No | Pill, button, and input size preset. |
-| `buttonSize` | `number \| string` | - | No | Custom width and height for the circular decrement and increment buttons (e.g. `36` or `'36px'`). |
-| `inputWidth` | `number \| string` | - | No | Custom width for the centered numeric input (e.g. `50` or `'50px'`). |
-| `inputTextSize` | `number \| string` | - | No | Custom font size for the centered numeric input (e.g. `18` or `'18px'`). |
-| `errorMessage` | `ReactNode` | - | No | Validation error message rendered below the pill with danger styling. |
-| `beforeChange` | `(nextValue: number) => boolean \| void \| Promise<boolean \| void>` | - | No | Sync or async guard invoked before committing a numeric change. Return `false` (or a promise resolving to `false`) to cancel the change. |
-| `onIncrement` | `(value: number) => void` | - | No | Callback fired when the increment button is activated. |
-| `onDecrement` | `(value: number) => void` | - | No | Callback fired when the decrement button is activated. |
-| `elevation` | `boolean \| number \| string` | `true` | No | Elevation shadow level applied to the counter pill (`true` maps to level `2`). |
-| `incrementButton` | `boolean` | `true` | No | Whether the increment (`+`) button is rendered. |
-| `decrementButton` | `boolean` | `true` | No | Whether the decrement (`-`) button is rendered. |
-| `press` | `boolean` | `true` | No | Whether holding the increment or decrement button repeats stepping continuously. |
-| `lazyChange` | `boolean` | `false` | No | When `true`, direct text typing only commits on blur or pressing `Enter`. |
-| `disabled` | `boolean` | `false` | No | Whether the entire counter ignores user interaction. |
-| `readOnly` | `boolean` | `false` | No | Whether the entire counter is read-only. |
-| `disableDecrement` | `boolean` | `false` | No | Disables only the decrement button. |
-| `disableIncrement` | `boolean` | `false` | No | Disables only the increment button. |
-| `allowInput` | `boolean` | `true` | No | Whether users can type directly into the numeric input. |
-| `id` | `string` | - | No | HTML id applied to the numeric input element. |
-| `name` | `string` | - | No | Identifies the field when a form is submitted. |
-| `className` | `string` | - | No | Custom class name merged onto the root element via `tailwind-merge`. |
-| `classNames` | `CounterClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`CounterClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the counter root element. |
-| `pill` | Custom class name for the unified pill container. |
-| `decrement` | Custom class name for the decrement button. |
-| `input` | Custom class name for the numeric input element. |
-| `increment` | Custom class name for the increment button. |
-| `message` | Custom class name for the validation error message element. |
-
-### Exported Types
-
-```ts
-export type CounterColor = "primary" | "info" | "success" | "warning" | "danger"
-
-export type CounterSize = "small" | "normal" | "large"
-```
+<ApiRef />

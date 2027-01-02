@@ -1,12 +1,11 @@
+import QuickRef from '@varlet-api/zh/hover/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/hover/api.mdx'
+
 # Hover (useHover)
 
 `useHover` 通过 React 19 ref 清理回调在元素上监听 `mouseenter`/`mouseleave`，返回响应式 `isHovered` 状态与 `ref`，支持禁用与状态变化回调。
 
-## 快速参考
-
-- **导入**: `import { useHover } from '@clencat/varlet-react'`
-- **类型导入**: `import type { UseHoverOptions, UseHoverReturn } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: 无需额外 CSS（纯 JS Hook）
+<QuickRef />
 
 ## 用法示例
 
@@ -79,32 +78,4 @@ export default function HoverRippleMergeExample() {
 - 只监听鼠标进入/离开，不处理触控按下；需要合并其他 ref（如 `useRipple`）时，在回调 ref 中依次调用并返回合并清理函数，符合 React 19 ref cleanup 约定。
 - 无需额外 CSS（纯 JS Hook）。
 
-## API 参考
-
-### `useHover`
-
-```ts
-function useHover(options?: UseHoverOptions): UseHoverReturn
-```
-
-### UseHoverOptions
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用悬停监听并强制 `isHovered` 为 `false` |
-| `onHoverChange` | `(isHovered: boolean) => void` | - | 否 | 悬停状态变化回调 |
-
-### 导出类型
-
-```ts
-export interface UseHoverReturn {
-  /**
-   * React 19 ref cleanup callback to attach to the tracked element.
-   */
-  ref: (el: HTMLElement | null) => () => void;
-  /**
-   * Whether the tracked element is currently hovered.
-   */
-  isHovered: boolean;
-}
-```
+<ApiRef />

@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/count-to/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/count-to/api.mdx'
+
 # CountTo
 
 `CountTo` 用 requestAnimationFrame 在 `from` 与 `to` 之间平滑递增/递减数字，支持精度、千分位分隔符、自定义缓动与命令式 ref 控制。
 
-## 快速参考
-
-- **导入**: `import { CountTo } from '@clencat/varlet-react'`
-- **类型导入**: `import type { CountToHandle, CountToProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/count-to.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **调用模式**: Ref 句柄: `CountToHandle`
+<QuickRef />
 
 ## 用法示例
 
@@ -79,29 +76,4 @@ export default function CountToManualExample() {
 - `children` 可传渲染函数 `(value: number, formatted: string) => ReactNode`，自定义数值格式化或样式；未传时渲染格式化后的字符串。
 - `ref` 暴露 `CountToHandle`：`start()` 开始或继续动画，`pause()` 在当前值暂停，`reset()` 重置回 `from` 并停止；`ref` 也可通过 `autoStart={false}` 配合手动控制。
 
-## API 参考
-
-### CountToProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `from` | `number` | `0` | 否 | 起始数值 |
-| `to` | `number` | - | 是 | 目标数值 |
-| `duration` | `number` | `1000` | 否 | 动画时长（ms） |
-| `precision` | `number` | `0` | 否 | 小数位数 |
-| `autoStart` | `boolean` | `true` | 否 | 是否自动开始 |
-| `separator` | `string` | - | 否 | 千分位分隔符 |
-| `timingFunction` | `(progress: number) => number` | `defaultTiming` | 否 | 自定义缓动函数 |
-| `onEnd` | `() => void` | - | 否 | 动画结束回调 |
-| `children` | `(value: number, formatted: string) => ReactNode` | - | 否 | 自定义渲染函数 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `ref` | `Ref<CountToHandle>` | - | 否 | 原生 React 19 ref（暴露 `CountToHandle`） |
-| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### CountToHandle（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `start` | `() => void` | - | 是 | Starts or resumes the count animation. |
-| `pause` | `() => void` | - | 是 | Pauses the count animation at the current value. |
-| `reset` | `() => void` | - | 是 | Resets the counter back to `from` and stops the animation. |
+<ApiRef />

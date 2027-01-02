@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/paper/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/paper/api.mdx'
+
 # Paper
 
 An MD3 surface container with `standard`/`outlined`/`filled` variants, elevation shadows, surface tones, sizing/radius/round/inline layout, and ripple, hoverable, active, and disabled interaction layers.
 
-## Quick Reference
-
-- **Import**: `import { Paper } from '@clencat/varlet-react'`
-- **Types**: `import type { PaperActiveOptions, PaperHoverableOptions, PaperProps, PaperRippleOptions, PaperSurface, PaperVariant } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/paper.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -107,55 +104,4 @@ export default function InteractivePaperExample() {
 - `ripple` and `hoverable` accept a boolean or an options object `{ disabled?, color? }`. `active` accepts a boolean or `{ color? }`. When `disabled`, all interactions, overlays, and `onClick` are suppressed.
 - The root exposes `data-variant`, `data-active`, `data-disabled`, and `data-hovered`. Active and hover overlays carry `data-slot="active-overlay"` and `data-slot="hover-overlay"`. `ref` points to the root `<div>`.
 
-## API Reference
-
-### PaperProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `elevation` | `boolean \| number \| string` | `false` | No | Elevation shadow level (`0`–`24`). Defaults to `2` when `true`. Applied when `variant="standard"`. |
-| `variant` | `PaperVariant` | `'standard'` | No | Surface visual variant. |
-| `surface` | `PaperSurface` | `'default'` | No | Surface tone level when `variant="standard"`. |
-| `round` | `boolean` | `false` | No | Renders the paper as a circle/pill (`border-radius: 9999px`). |
-| `radius` | `number \| string` | - | No | Custom border radius (`number` values convert to `px`). |
-| `width` | `number \| string` | - | No | Explicit width (`number` values convert to `px`). |
-| `height` | `number \| string` | - | No | Explicit height (`number` values convert to `px`). |
-| `inline` | `boolean` | `false` | No | Displays the paper as `inline-flex` instead of `block`. |
-| `ripple` | `boolean \| PaperRippleOptions` | `false` | No | Enables the MD3 ripple effect via `useRipple`, or passes ripple options. |
-| `hoverable` | `boolean \| PaperHoverableOptions` | `false` | No | Enables a subtle MD3 hover state layer via `useHover`, or passes hover options. |
-| `active` | `boolean \| PaperActiveOptions` | `false` | No | Marks the paper as active with a tinted overlay. |
-| `disabled` | `boolean` | `false` | No | Disables interaction and applies disabled styling. |
-| `onClick` | `(event: MouseEvent<HTMLDivElement>) => void` | - | No | Click handler suppressed when `disabled` is true. |
-| `style` | `CSSProperties` | - | No | Inline styles merged with size/radius styles. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `children` | `ReactNode` | - | No | Content inside the paper surface. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root `<div>`. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "onClick">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### PaperActiveOptions
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `color` | `string` | - | No | Custom CSS color for the active overlay and tint. |
-
-### PaperHoverableOptions
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `disabled` | `boolean` | - | No | Disables the hover overlay. |
-| `color` | `string` | - | No | Custom CSS color for the hover overlay. |
-
-### PaperRippleOptions
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `disabled` | `boolean` | - | No | Disables the ripple wave. |
-| `color` | `string` | - | No | Custom CSS color for the ripple wave. |
-
-### Exported Types
-
-```ts
-export type PaperSurface = "default" | "low"
-
-export type PaperVariant = "standard" | "outlined" | "filled"
-```
+<ApiRef />

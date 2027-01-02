@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/zh/uploader/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/uploader/api.mdx'
+
 # Uploader
 
 `Uploader` 是 Material Design 3 缩略图网格文件上传组件，支持拖放区域、多选、`UploaderFile` 预览与状态徽标、`maxSize` 字节大小校验、`maxLength` 数量上限、多种文件解析模式、上传前/后钩子与命令式预览关闭句柄。
 
-## 快速参考
-
-- **导入**: `import { Uploader } from '@clencat/varlet-react'`
-- **类型导入**: `import type { UploaderClassNames, UploaderFile, UploaderFileFit, UploaderFileState, UploaderHandle, UploaderProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/uploader.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
-- **调用模式**: Ref 句柄: `UploaderHandle`
+<QuickRef />
 
 ## 用法示例
 
@@ -174,113 +170,4 @@ export default function UploaderHandleExample() {
 - 回调顺序与语义：`onBeforeFilter(files)` 在大小/数量校验前同步或异步过滤/转换 `UploaderFile[]`；`onBeforeRead(file)` 在每个已解析文件追加前调用，返回 `false`（或 Promise 解析为 `false`）跳过该文件；`onAfterRead(files)` 在有效文件读取并追加后触发；`onOversize(file)` 针对超过 `maxSize` 的文件；`onBeforeRemove(file, index)` 返回 `false` 可取消移除（支持异步）；`onRemove(file, index)`、`onClickFile(file, index)`、`onPreview(file, index)`、`onClickAction(chooseFile, event)`（调用 `chooseFile()` 打开原生文件选择器）。
 - `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`：`readOnly` 禁止添加/移除但保留预览点击，`disabled` 连同预览点击一起禁用。`classNames` 支持 `root` / `grid` / `item` / `thumbnail` / `removeButton` / `trigger` / `status`；其余根元素属性透传。
 
-## API 参考
-
-### UploaderProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `files` | `readonly UploaderFile[]` | - | 否 | 受控文件列表 |
-| `defaultFiles` | `readonly UploaderFile[]` | `[]` | 否 | 非受控初始文件列表 |
-| `onFilesChange` | `(files: UploaderFile[]) => void` | - | 否 | 文件列表变化回调 |
-| `accept` | `string` | - | 否 | 原生 `accept` 类型限制 |
-| `multiple` | `boolean` | `false` | 否 | 是否允许多选 |
-| `maxSize` | `number` | - | 否 | 单文件最大字节数 |
-| `maxLength` | `number` | - | 否 | 最大文件数量 |
-| `variant` | `UploaderVariant` | `'standard'` | 否 | 外观变体 |
-| `resolveType` | `UploaderResolveType` | `'default'` | 否 | 文件解析模式（`'default'`、`'file'`、`'data-url'`） |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读（可继承 `Form`） |
-| `preview` | `boolean` | `true` | 否 | 是否展示预览缩略图 |
-| `hideList` | `boolean` | `false` | 否 | 是否隐藏已上传文件列表（保留上传触发器） |
-| `preventDefaultPreview` | `boolean` | `false` | 否 | 点击图片缩略图时是否阻止默认打开 `ImagePreview` |
-| `elevation` | `boolean \| number \| string` | `true` | 否 | `standard` 变体阴影层级（`true` 默认为 `2`） |
-| `ripple` | `boolean` | `true` | 否 | 上传触发器是否启用 MD3 涟漪效果 |
-| `removable` | `boolean` | `true` | 否 | 是否显示删除按钮 |
-| `dropzone` | `boolean` | `false` | 否 | 是否使用拖拽上传区域 |
-| `capture` | `"user" \| "environment"` | - | 否 | 移动端相机唤起属性 |
-| `uploadText` | `ReactNode` | - | 否 | 上传按钮辅助文案 |
-| `onBeforeFilter` | `(files: UploaderFile[]) => UploaderFile[] \| Promise<UploaderFile[]>` | - | 否 | 大小/数量校验前过滤或转换选中文件 |
-| `onBeforeRead` | `(file: UploaderFile) => boolean \| void \| Promise<boolean \| void>` | - | 否 | 读取并追加每个文件前触发，返回 `false` 跳过 |
-| `onAfterRead` | `(files: UploaderFile[]) => void` | - | 否 | 文件读取完成回调 |
-| `onOversize` | `(file: UploaderFile) => void` | - | 否 | 文件超出大小回调 |
-| `onBeforeRemove` | `(file: UploaderFile, index: number) => boolean \| void \| Promise<boolean \| void>` | - | 否 | 移除文件前触发，返回 `false` 取消移除 |
-| `onRemove` | `(file: UploaderFile, index: number) => void` | - | 否 | 移除文件回调 |
-| `onClickFile` | `(file: UploaderFile, index: number) => void` | - | 否 | 点击文件缩略图回调 |
-| `onPreview` | `(file: UploaderFile, index: number) => void` | - | 否 | 预览文件时触发（`preview` 开启且未禁用时） |
-| `onClickAction` | `(chooseFile: () => void, event: MouseEvent<HTMLElement>) => void` | - | 否 | 拦截上传触发器点击事件，可调用 `chooseFile()` 打开文件选择器 |
-| `children` | `ReactNode` | - | 否 | 自定义上传触发器内容 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `UploaderClassNames` | - | 否 | 插槽自定义类名 |
-| `actionsRef` | `Ref<UploaderHandle>` | - | 否 | 命令式句柄引用（暴露 `closePreview()`） |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "children" \| "defaultValue">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### UploaderHandle（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `closePreview` | `() => void` | - | 是 | Closes any active image preview opened by the uploader. |
-
-### 插槽类名（`UploaderClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the outer root element. |
-| `grid` | Custom class name for the thumbnail grid container. |
-| `item` | Custom class name for each file preview tile. |
-| `thumbnail` | Custom class name for preview `<img>` thumbnails. |
-| `removeButton` | Custom class name for the remove icon button. |
-| `trigger` | Custom class name for the upload trigger button or dropzone. |
-| `status` | Custom class name for the upload state overlay badge. |
-
-### 导出类型
-
-```ts
-export interface UploaderFile {
-  /**
-   * Optional unique identifier for the file entry. Auto-generated for newly picked files.
-   */
-  id?: string;
-  /**
-   * Underlying browser `File` instance when selected by the user.
-   */
-  file?: File;
-  /**
-   * Display file name.
-   */
-  name?: string;
-  /**
-   * Preview URL for the file (data URL, object URL, or remote URL).
-   */
-  url?: string;
-  /**
-   * Optional custom cover image URL for non-image files.
-   */
-  cover?: string;
-  /**
-   * MIME type of the file.
-   */
-  type?: string;
-  /**
-   * Upload status indicator displayed on the thumbnail badge.
-   */
-  state?: UploaderFileState;
-  /**
-   * Optional upload progress percentage (`0` to `100`).
-   */
-  progress?: number;
-  /**
-   * CSS `object-fit` mode applied to the thumbnail image.
-   */
-  fit?: UploaderFileFit;
-  /**
-   * Optional status message shown next to the status icon.
-   */
-  message?: string;
-}
-
-export type UploaderFileFit = "fill" | "contain" | "cover" | "none" | "scale-down"
-
-export type UploaderFileState = "loading" | "success" | "error"
-```
+<ApiRef />

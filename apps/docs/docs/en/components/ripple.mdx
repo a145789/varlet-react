@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/ripple/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/ripple/api.mdx'
+
 # Ripple (useRipple)
 
 `useRipple` returns a React 19 ref cleanup callback that attaches GPU-accelerated MD3 ripple waves to any `HTMLElement` using Pointer Events, WAAPI, and keyboard `Enter`/`Space`, while honoring the global `<VarletProvider ripple>` switch.
 
-## Quick Reference
-
-- **Import**: `import { useRipple } from '@clencat/varlet-react'`
-- **Types**: `import type { UseRippleOptions } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: uses `var-ripple` utility from `theme.css` / `animations.css` (no separate `styles/<slug>.css`)
-- **Context / Portal**: `useVarletContext()` (reads `<VarletProvider>` theme/locale/ripple/defaults); `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -72,17 +70,4 @@ export default function RippleOptionsExample() {
 - `var-ripple` CSS comes from `theme.css` / `animations.css` (the actual utility class is `var-ripple-wave`; there is no separate `styles/ripple.css`). When importing CSS manually, make sure `theme.css` or `animations.css` is loaded.
 - Interaction details: only primary-button pointer, touch, and pen `pointerdown` events trigger a wave. Keyboard `Enter`/`Space` (non-repeat) spawns a centered wave dismissed on `keyup`/`blur`. Touch movement beyond 10px cancels the wave. On first trigger, `position: static` elements receive `position: relative` and `overflow: visible` elements receive `overflow: hidden`. Enter lasts 250ms, minimum visible time is 250ms, and exit lasts 180ms.
 
-## API Reference
-
-### `useRipple`
-
-```ts
-function useRipple(options?: UseRippleOptions): (el: HTMLElement | null) => () => void
-```
-
-### UseRippleOptions
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `disabled` | `boolean` | `false` | No | Disables the ripple effect for this element. |
-| `color` | `string` | - | No | Custom CSS color for the ripple wave. Defaults to `currentColor`. |
+<ApiRef />

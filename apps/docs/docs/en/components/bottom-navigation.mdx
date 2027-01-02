@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/bottom-navigation/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/bottom-navigation/api.mdx'
+
 # BottomNavigation
 
 `BottomNavigation` is an MD3 bottom navigation bar composed of `BottomNavigation.Root` and `BottomNavigation.Item`, supporting controlled/uncontrolled values, a `beforeChange` guard, pill indicator variant, badges, disabled items, fixed positioning, placeholders, and a centered FAB slot.
 
-## Quick Reference
-
-- **Import**: `import { BottomNavigation } from '@clencat/varlet-react'`
-- **Types**: `import type { BottomNavigationComponent, BottomNavigationItemProps, BottomNavigationRootProps, BottomNavigationValue } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/bottom-navigation.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -169,46 +166,4 @@ export default function BottomNavigationGuardExample() {
 - `BottomNavigation.Item` requires `value` and supports `label` (falls back to `children`), `icon`, `badge` (`true` renders a dot, a number/string renders `<Badge>`, other nodes render custom content), and `disabled`. Items use `useRipple` internally; ripples are suppressed when disabled or when `<VarletProvider ripple={false}>`.
 - `fab` renders a node floating centered on the top edge of the bar. `ref` points to the root `<nav>`, item `ref` points to the `<button>`, and native attributes are forwarded.
 
-## API Reference
-
-### BottomNavigationItemProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `BottomNavigationValue` | - | Yes | Unique value identifying this navigation item. |
-| `label` | `ReactNode` | - | No | Item label displayed below the icon container. Falls back to `children` when omitted. |
-| `icon` | `ReactNode` | - | No | Icon element rendered inside the active pill indicator container. |
-| `badge` | `ReactNode \| boolean \| number` | - | No | Optional badge indicator rendered on the icon. Pass `true` for a dot, a number/string for a `<Badge>`, or any custom `ReactNode`. |
-| `disabled` | `boolean` | `false` | No | Disables user interaction with this item. |
-| `children` | `ReactNode` | - | No | Alternative label content rendered below the icon when `label` is omitted. |
-| `className` | `string` | - | No | Custom class name merged onto the item `<button>` element. |
-| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered `<button>` element. |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "className" \| "children" \| "disabled">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### BottomNavigationRootProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `BottomNavigationValue` | - | No | Controlled value of the currently active navigation item. |
-| `defaultValue` | `BottomNavigationValue` | - | No | Initial active item value when uncontrolled. |
-| `onValueChange` | `(value: BottomNavigationValue) => void` | - | No | Callback fired when the active navigation item changes. |
-| `beforeChange` | `(nextValue: BottomNavigationValue) => boolean \| void \| Promise<boolean \| void>` | - | No | Guard callback invoked before switching active items. Return `false` (or a Promise resolving to `false`) to cancel the change. |
-| `variant` | `boolean` | `false` | No | Enables the MD3 active indicator pill variant (`66px` height with pill highlight behind the active icon). |
-| `animated` | `boolean` | `true` | No | Enables transition animations when switching active items. |
-| `fixed` | `boolean` | `false` | No | Fixes the navigation bar to the bottom of the viewport. |
-| `placeholder` | `boolean` | `false` | No | Renders a spacer element matching the navigation bar height when `fixed` is `true`. |
-| `border` | `boolean` | `false` | No | Renders a top hairline border using the MD3 `outline-variant` token. |
-| `safeArea` | `boolean` | `false` | No | Adds bottom safe-area inset padding (`env(safe-area-inset-bottom)`). |
-| `elevation` | `boolean \| number` | `false` | No | Elevation shadow level. `true` maps to level `3`. |
-| `zIndex` | `number` | - | No | Custom `z-index` applied when provided. |
-| `fab` | `ReactNode` | - | No | Optional floating action button rendered centered along the top edge. |
-| `children` | `ReactNode` | - | No | Navigation item children (`<BottomNavigation.Item>`). |
-| `className` | `string` | - | No | Custom class name merged onto the root `<nav>` element. |
-| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the rendered `<nav>` element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "defaultValue" \| "onChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export type BottomNavigationValue = string | number
-```
+<ApiRef />

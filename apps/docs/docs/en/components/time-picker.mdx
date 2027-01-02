@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/time-picker/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/time-picker/api.mdx'
+
 # TimePicker
 
 `TimePicker` is a clock-face time picker supporting 12-hour AM/PM and 24-hour formats, optional seconds, min/max limits, per-unit filtering, a header banner, and footer actions.
 
-## Quick Reference
-
-- **Import**: `import { TimePicker } from '@clencat/varlet-react'`
-- **Types**: `import type { AllowedTimeConfig, TimePickerClassNames, TimePickerFormat, TimePickerMode, TimePickerProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/time-picker.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useLocale()` (reads `<VarletProvider>` locale)
+<QuickRef />
 
 ## Usage
 
@@ -76,51 +73,4 @@ export default function TimePickerFilterExample() {
 - `showTitle` defaults to `true`. `hint` is a string hint that falls back to the locale `timePickerHint`. `readonly` defaults to `false`, blocking changes while keeping the clock preview visible. `elevation` defaults to `false`, and `true` maps to level 2. `actions` renders a footer action slot. `classNames` supports `root` / `title` / `clock` / `actions` slots, and `ref` points to the root `div`.
 - Interaction details: selecting an hour automatically advances to minute mode, and selecting a minute advances to second mode when `useSeconds={true}`. `format="ampm"` shows AM/PM toggle buttons, while `format="24hr"` shows both outer and inner 24-hour hour rings.
 
-## API Reference
-
-### TimePickerProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `format` | `TimePickerFormat` | `'ampm'` | No | Hour display format. |
-| `useSeconds` | `boolean` | `false` | No | Enables selecting seconds (`HH:mm:ss`). |
-| `value` | `string` | - | No | Controlled time value (`'HH:mm'` or `'HH:mm:ss'`). |
-| `defaultValue` | `string` | `'00:00'` | No | Initial time value when uncontrolled. |
-| `onValueChange` | `(value: string) => void` | - | No | Callback fired whenever the selected time changes. |
-| `min` | `string` | - | No | Minimum selectable time (`'HH:mm'` or `'HH:mm:ss'`). |
-| `max` | `string` | - | No | Maximum selectable time (`'HH:mm'` or `'HH:mm:ss'`). |
-| `allowedTime` | `AllowedTimeConfig` | - | No | Custom per-unit allow-list predicates for hours, minutes, and seconds. |
-| `showTitle` | `boolean` | `true` | No | Whether to show the top colored header banner. |
-| `hint` | `string` | - | No | Custom hint text displayed in the header banner. Defaults to the active locale's `timePickerHint`. |
-| `readonly` | `boolean` | `false` | No | Disables time changes while keeping clock preview visible. |
-| `elevation` | `boolean \| number \| string` | `false` | No | Elevation shadow level (`0–24`) or boolean (`true` maps to level `2`). |
-| `actions` | `ReactNode` | - | No | Optional footer actions rendered below the clock face. |
-| `className` | `string` | - | No | Custom class name merged onto the root container. |
-| `classNames` | `TimePickerClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root container element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### AllowedTimeConfig
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `hours` | `(hour: number) => boolean` | - | No | Returns whether a given hour (`0–23`) is selectable. |
-| `minutes` | `(minute: number) => boolean` | - | No | Returns whether a given minute (`0–59`) is selectable. |
-| `seconds` | `(second: number) => boolean` | - | No | Returns whether a given second (`0–59`) is selectable. |
-
-### Slots (`TimePickerClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the root container. |
-| `title` | Custom class name for the header title banner. |
-| `clock` | Custom class name for the clock face container. |
-| `actions` | Custom class name for the actions slot. |
-
-### Exported Types
-
-```ts
-export type TimePickerFormat = "ampm" | "24hr"
-
-export type TimePickerMode = "hour" | "minute" | "second"
-```
+<ApiRef />

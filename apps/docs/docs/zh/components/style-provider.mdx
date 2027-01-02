@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/style-provider/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/style-provider/api.mdx'
+
 # StyleProvider
 
 `StyleProvider` 通过内联 CSS 变量向子树注入局部主题 token，默认使用 `display: contents` 包裹，并创建内部 portal root，使弹层也能继承 `styleVars`。
 
-## 快速参考
-
-- **导入**: `import { StyleProvider } from '@clencat/varlet-react'`
-- **类型导入**: `import type { StyleProviderProps, StyleVars } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/style-provider.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）
+<QuickRef />
 
 ## 用法示例
 
@@ -100,23 +97,4 @@ export default function ToggleThemeExample() {
 - `displayContents={false}` 时包裹元素是普通布局盒，也不接管 portal 容器；后代弹层继续继承父级 portal container，避免包裹元素上的 `overflow-hidden`、`transform` 或 stacking context 裁剪 fixed 弹层。
 - 它只覆盖 CSS 变量（如 `--color-primary`、`--color-on-primary`、`--radius-shape-md`），不改变组件逻辑；`ref` 指向渲染出的包裹元素。
 
-## API 参考
-
-### StyleProviderProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `styleVars` | `StyleVars \| null` | - | 否 | 需要注入的 CSS 自定义属性映射表 |
-| `tag` | `ElementType` | `'div'` | 否 | 包裹元素的标签或组件 |
-| `displayContents` | `boolean` | `true` | 否 | 是否应用 `display: contents` |
-| `style` | `CSSProperties` | - | 否 | 与 `styleVars` 合并的内联样式 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `children` | `ReactNode` | - | 否 | 子元素 |
-| `ref` | `Ref<HTMLElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "style">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type StyleVars = Partial<Record<VarletTokenName, string | number | null>> & Record<string, string | number | null | undefined>
-```
+<ApiRef />

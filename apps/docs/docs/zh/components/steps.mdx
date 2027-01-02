@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/steps/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/steps/api.mdx'
+
 # Steps
 
 `Steps` 与 `Step` 用于引导多步骤流程，支持水平/垂直布局、自动推导步骤状态、错误状态、自定义图标以及点击步骤切换。
 
-## 快速参考
-
-- **导入**: `import { Step, Steps } from '@clencat/varlet-react'`
-- **类型导入**: `import type { StepClassNames, StepProps, StepStatus, StepsDirection, StepsProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/steps.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -107,54 +105,4 @@ export default function StepsErrorExample() {
 - `onClickStep(index)` 在点击步骤时触发；`activeColor` / `inactiveColor` 接受任意 CSS 颜色字符串。
 - `Step` 的 `classNames` 支持 `root` / `tag` / `line` / `title` / `description` 插槽；`ref` 指向根元素。
 
-## API 参考
-
-### StepProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `status` | `StepStatus` | - | 否 | 覆盖自动推导的状态 |
-| `title` | `ReactNode` | - | 否 | 步骤标题（也可通过 `children` 传入） |
-| `description` | `ReactNode` | - | 否 | 步骤描述文本 |
-| `activeIcon` | `ReactNode` | - | 否 | 已完成状态自定义图标 |
-| `currentIcon` | `ReactNode` | - | 否 | 当前步骤自定义图标 |
-| `inactiveIcon` | `ReactNode` | - | 否 | 未开始状态自定义图标 |
-| `errorIcon` | `ReactNode` | - | 否 | 错误状态自定义图标 |
-| `index` | `number` | - | 否 | 显式指定步骤索引 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `classNames` | `StepClassNames` | - | 否 | 插槽自定义类名 |
-| `children` | `ReactNode` | - | 否 | Label content rendered as the step title when `title` is omitted. |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | Native React 19 ref to the step root element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### StepsProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `active` | `number` | `0` | 否 | 当前激活步骤索引（从 0 开始） |
-| `direction` | `StepsDirection` | `'horizontal'` | 否 | 布局方向 |
-| `activeColor` | `string` | - | 否 | 已完成及当前步骤颜色 |
-| `inactiveColor` | `string` | - | 否 | 未开始步骤颜色 |
-| `onClickStep` | `(index: number) => void` | - | 否 | 点击步骤回调 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `children` | `ReactNode` | - | 否 | Step elements (`<Step />`). |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | Native React 19 ref to the root container element. |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`StepClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the step root container. |
-| `tag` | Custom class name for the circular step badge/icon. |
-| `line` | Custom class name for the connecting line. |
-| `title` | Custom class name for the step title text. |
-| `description` | Custom class name for the step description text. |
-
-### 导出类型
-
-```ts
-export type StepStatus = "wait" | "process" | "finish" | "error"
-
-export type StepsDirection = "horizontal" | "vertical"
-```
+<ApiRef />

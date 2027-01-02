@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/table/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/table/api.mdx'
+
 # Table
 
 `Table` 是语义化 HTML `<table>` 的 MD3 响应式滚动包装器，支持固定表头、边框、表面色调与扁平模式。
 
-## 快速参考
-
-- **导入**: `import { Table } from '@clencat/varlet-react'`
-- **类型导入**: `import type { TableProps, TableSurface } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/table.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -136,26 +134,4 @@ export default function TableScrollExample() {
 - `border` 默认 `false`，绘制外框与单元格发丝边框；`elevation` 默认 `true`（映射 level 1），`plain` 为 `true` 时忽略 `elevation` 并移除圆角、背景与阴影。
 - `surface` 默认 `"default"`，可选 `"default"` / `"low"`；`ref` 指向根容器 `div`。
 
-## API 参考
-
-### TableProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `fullWidth` | `number \| string` | `'100%'` | 否 | 内部表格最小宽度（数字默认为 `px`） |
-| `scrollerHeight` | `number \| string` | - | 否 | 滚动区域最大高度（开启表头吸顶） |
-| `border` | `boolean` | `false` | 否 | 是否显示外边框与单元格边框 |
-| `elevation` | `boolean \| number \| string` | `true` | 否 | 海拔阴影层级（`true` 为层级 1） |
-| `surface` | `TableSurface` | `'default'` | 否 | 背景表面色调 |
-| `plain` | `boolean` | `false` | 否 | 是否移除圆角、背景色和阴影 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `style` | `CSSProperties` | - | 否 | 内联样式 |
-| `children` | `ReactNode` | - | 否 | Semantic HTML `<table>` markup (`<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>`). |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type TableSurface = "default" | "low"
-```
+<ApiRef />

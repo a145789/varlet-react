@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/loading-bar/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/loading-bar/api.mdx'
+
 # LoadingBar
 
 `LoadingBar` is a top progress bar available through declarative `progress` / `status` / `visible` props or the `loadingBar` imperative API for start, finish, error, clear, and configuration.
 
-## Quick Reference
-
-- **Import**: `import { LoadingBar, LoadingBarHost, loadingBar } from '@clencat/varlet-react'`
-- **Types**: `import type { LoadingBarConfig, LoadingBarHostProps, LoadingBarImperativeApi, LoadingBarProps, LoadingBarStatus } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/loading-bar.css';` — imperative calls require `<VarletProvider>` (`styles/provider.css` does not scan on-demand hosts; import this manifest explicitly in manual tree-shaking mode)
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Modes**: Imperative: `loadingBar`
+<QuickRef />
 
 ## Usage
 
@@ -72,59 +69,4 @@ export default function LoadingBarImperativeExample() {
 - `LoadingBarConfig` supports `color` / `errorColor` / `height` (default `3`) / `top` (default `0`) / `finishDelay` (default `0`, delays completion of `finish()`) / `opacity` / `transitionDuration`.
 - `<VarletProvider>` mounts imperative hosts on demand via `host-registry`. In manual CSS tree-shaking mode you MUST import `styles/loading-bar.css` alongside `styles/provider.css`, and do NOT mount duplicate `LoadingBarHost` components.
 
-## API Reference
-
-### LoadingBarHostProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `isFallback` | `boolean` | `false` | No | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
-
-### LoadingBarProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `progress` | `number` | `0` | No | Current progress percentage from `0` to `100`. |
-| `status` | `LoadingBarStatus` | `'idle'` | No | Visual status controlling visibility and semantic bar color. |
-| `visible` | `boolean` | - | No | Controls whether the bar is visible regardless of `status`. |
-| `color` | `string` | - | No | Custom CSS color applied when `status` is not `'error'`. |
-| `errorColor` | `string` | - | No | Custom CSS color applied when `status` is `'error'`. |
-| `height` | `number \| string` | `3` | No | Bar thickness in pixels or any valid CSS length unit. |
-| `top` | `number \| string` | `0` | No | Top viewport offset in pixels or any valid CSS length unit. |
-| `opacity` | `number` | `0` | No | Opacity applied to the bar root. Defaults to `1` while visible and `0` while hidden. |
-| `transitionDuration` | `number` | - | No | Transition duration in milliseconds applied to the bar root. |
-| `className` | `string` | - | No | Custom class name merged onto the root container. |
-| `style` | `CSSProperties` | - | No | Inline styles merged onto the root container. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root container element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### LoadingBarConfig
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `color` | `string` | - | No | Custom CSS color used during normal loading and completion. |
-| `errorColor` | `string` | - | No | Custom CSS color used when `loadingBar.error()` is called. |
-| `height` | `number \| string` | `3` | No | Bar thickness in pixels or CSS length string. |
-| `top` | `number \| string` | `0` | No | Top offset from the viewport edge in pixels or CSS length string. |
-| `finishDelay` | `number` | `0` | No | Delay in milliseconds before `loadingBar.finish()` completes the progress bar. |
-| `opacity` | `number` | - | No | Opacity applied to the bar root. Defaults to `1` while visible and `0` while hidden. |
-| `transitionDuration` | `number` | - | No | Transition duration in milliseconds applied to the bar root. |
-
-### LoadingBarImperativeApi (Imperative API)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `start` | `() => void` | - | Yes | Starts the top progress bar and increments asymptotically toward 95%. |
-| `finish` | `() => void` | - | Yes | Completes the progress bar at 100% and fades it out. |
-| `error` | `() => void` | - | Yes | Marks the progress bar as failed using `errorColor`, advances to 100%, and fades it out. |
-| `setConfig` | `(config: Partial<LoadingBarConfig>) => void` | - | Yes | Updates default visual configuration for imperative loading bar calls. |
-| `clear` | `() => void` | - | Yes | Immediately hides the progress bar and resets its progress back to `0`. |
-| `resetConfig` | `() => void` | - | Yes | Resets visual configuration back to library defaults. |
-| `setDefaultOptions` | `(options: Partial<LoadingBarConfig>) => void` | - | Yes | Alias of `setConfig`. |
-| `resetDefaultOptions` | `() => void` | - | Yes | Alias of `resetConfig`. |
-
-### Exported Types
-
-```ts
-export type LoadingBarStatus = "idle" | "loading" | "success" | "error"
-```
+<ApiRef />

@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/popup/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/popup/api.mdx'
+
 # Popup
 
 `Popup` is a general-purpose popup layer built on `@base-ui/react/dialog`, providing portal mounting, focus management, backdrop, enter/exit animations, five placements, and safe-area support.
 
-## Quick Reference
-
-- **Import**: `import { Popup } from '@clencat/varlet-react'`
-- **Types**: `import type { PopupClassNames, PopupPosition, PopupProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/popup.css';`
-- **Primitive**: `@base-ui/react/dialog`
-- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars)
+<QuickRef />
 
 ## Usage
 
@@ -92,47 +89,4 @@ export default function PopupTopExample() {
 - `container` sets the portal mount element and defaults to the nearest `<VarletProvider>` / `<StyleProvider>` portal container or `document.body`. `className` / `style` apply to the popup surface, `overlayStyle` applies to the backdrop, and `classNames` supports `backdrop` / `popup` slots.
 - `onOpened` / `onClosed` fire after animations finish, and `onOpenChangeComplete(open)` fires whenever open state settles. `onClickOverlay` fires when the backdrop is clicked, and `onKeyEscape` fires on Escape. `ref` points to the popup surface element.
 
-## API Reference
-
-### PopupProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | No | Controlled open state of the popup. |
-| `defaultOpen` | `boolean` | `false` | No | Initial open state when uncontrolled. |
-| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the popup requests to open or close. |
-| `position` | `PopupPosition` | `'center'` | No | Placement position and entrance direction of the popup. |
-| `overlay` | `boolean` | `true` | No | Whether to render the dimmed backdrop overlay behind the popup. |
-| `lockScroll` | `boolean` | `true` | No | Whether to lock document body scrolling while the popup is open. |
-| `defaultStyle` | `boolean` | `true` | No | Whether to apply the default MD3 popup surface background, elevation, and rounded corners. |
-| `container` | `HTMLElement \| null` | - | No | Portal mount container element. Defaults to the nearest `<VarletProvider>` or `<StyleProvider>` portal container (or `document.body` when rendered outside any provider). |
-| `onOpenChangeComplete` | `(open: boolean) => void` | - | No | Fired after enter/exit animations complete when open state changes. |
-| `onOpened` | `() => void` | - | No | Fired after the popup finishes opening. |
-| `onClosed` | `() => void` | - | No | Fired after the popup finishes closing. |
-| `onClickOverlay` | `() => void` | - | No | Fired when the backdrop overlay is clicked. |
-| `onKeyEscape` | `() => void` | - | No | Fired when the Escape key is pressed while the popup is open. |
-| `closeOnClickOverlay` | `boolean` | `true` | No | Whether clicking outside the popup (on the overlay) closes it. |
-| `closeOnEscape` | `boolean` | `true` | No | Whether pressing Escape closes the popup. |
-| `safeArea` | `boolean` | `false` | No | Whether to apply safe-area inset padding matching `position`. |
-| `safeAreaTop` | `boolean` | `false` | No | Whether to apply top safe-area inset padding (`env(safe-area-inset-top)`). |
-| `zIndex` | `number` | - | No | Custom `z-index` applied to the popup surface. |
-| `style` | `CSSProperties` | - | No | Inline styles applied to the popup surface. |
-| `overlayStyle` | `CSSProperties` | - | No | Inline styles applied to the backdrop overlay. |
-| `className` | `string` | - | No | Custom class name merged onto the popup surface. |
-| `classNames` | `PopupClassNames` | - | No | Slot-level class name overrides. |
-| `children` | `ReactNode` | - | No | Content rendered inside the popup surface. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the popup surface element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`PopupClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `backdrop` | Custom class name for the backdrop overlay. |
-| `popup` | Custom class name for the popup surface element. |
-
-### Exported Types
-
-```ts
-export type PopupPosition = "center" | "top" | "bottom" | "left" | "right"
-```
+<ApiRef />

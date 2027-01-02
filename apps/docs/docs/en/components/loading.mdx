@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/loading/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/loading/api.mdx'
+
 # Loading
 
 A loading indicator with six animation types, size/radius/semantic colors, and description text. It can also wrap content and show a translucent overlay while `loading` is true.
 
-## Quick Reference
-
-- **Import**: `import { Loading } from '@clencat/varlet-react'`
-- **Types**: `import type { LoadingClassNames, LoadingColor, LoadingProps, LoadingSize, LoadingType } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/loading.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -84,39 +82,4 @@ export default function LoadingOverlayExample() {
 - Without `children` it renders a standalone indicator with `role="status"` and `aria-live="polite"`. With `children` it renders a wrapper and shows the overlay, indicator, and `aria-busy` only while `loading` is true.
 - `description` renders below the indicator. `classNames` supports `root`/`indicator`/`description`/`overlay` slots. `ref` points to the root container.
 
-## API Reference
-
-### LoadingProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `type` | `LoadingType` | `'circle'` | No | Animation style of the loading indicator. |
-| `size` | `LoadingSize` | `'normal'` | No | Size preset for the indicator and description. |
-| `radius` | `number \| string` | - | No | Radius of the circular indicator. When set, the circle diameter becomes `radius * 2` and takes precedence over the `size` preset. |
-| `color` | `LoadingColor` | `'primary'` | No | Semantic color token or custom CSS color string. |
-| `description` | `ReactNode` | - | No | Optional text or node displayed below the loading indicator. |
-| `loading` | `boolean` | `false` | No | Controls whether the translucent loading overlay is visible when `children` are provided. |
-| `className` | `string` | - | No | Custom class name merged onto the root container. |
-| `classNames` | `LoadingClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root container element. |
-| `children` | `ReactNode` | - | No | Optional content wrapped by a translucent loading overlay when `loading` is true. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`LoadingClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the root container. |
-| `indicator` | Custom class name for the indicator wrapper. |
-| `description` | Custom class name for the description text container. |
-| `overlay` | Custom class name for the overlay element when wrapping `children`. |
-
-### Exported Types
-
-```ts
-export type LoadingColor = LoadingSemanticColor | (string & {})
-
-export type LoadingSize = "mini" | "small" | "normal" | "large"
-
-export type LoadingType = "circle" | "wave" | "dots" | "cube" | "rect" | "disappear"
-```
+<ApiRef />

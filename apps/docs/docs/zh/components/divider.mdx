@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/divider/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/divider/api.mdx'
+
 # Divider
 
 `Divider` 基于 Base UI `Separator`，提供 MD3 风格的水平/垂直分隔线，支持虚线、0.5px 发丝线、内缩、外边距以及描述内容。
 
-## 快速参考
-
-- **导入**: `import { Divider } from '@clencat/varlet-react'`
-- **类型导入**: `import type { DividerClassNames, DividerOrientation, DividerProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/divider.css';`
-- **底层原语**: `@base-ui/react/separator`
+<QuickRef />
 
 ## 用法示例
 
@@ -73,34 +71,4 @@ export default function DividerVerticalExample() {
 - `margin` 直接作为根元素 CSS margin（如 `"8px 16px"`）；`classNames` 支持 `root` / `line` / `description` 插槽。
 - 其余属性透传给 Base UI `Separator`（如 `aria-*`），`ref` 指向分隔线根元素。
 
-## API 参考
-
-### DividerProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `orientation` | `DividerOrientation` | `'horizontal'` | 否 | 分割线方向 |
-| `dashed` | `boolean` | `false` | 否 | 是否为虚线 |
-| `hairline` | `boolean` | `false` | 否 | 是否显示 0.5px 细线 |
-| `inset` | `boolean \| number \| string` | - | 否 | 是否缩进（`true` 时水平默认 `72px`）或指定缩进距离 |
-| `margin` | `string` | - | 否 | 根节点外边距（CSS `margin`） |
-| `description` | `ReactNode` | - | 否 | 水平分割线中间的描述内容 |
-| `children` | `ReactNode` | - | 否 | 水平分割线中间内容的别名 |
-| `className` | `string` | - | 否 | 根节点自定义类名 |
-| `classNames` | `DividerClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<SeparatorProps, "className" \| "orientation" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`DividerClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Class name applied to the root separator element. |
-| `line` | Class name applied to the divider line element(s). |
-| `description` | Class name applied to the description text wrapper when present. |
-
-### 导出类型
-
-```ts
-export type DividerOrientation = "horizontal" | "vertical"
-```
+<ApiRef />

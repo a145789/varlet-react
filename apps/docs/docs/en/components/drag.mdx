@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/drag/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/drag/api.mdx'
+
 # Drag
 
 `Drag` is a lightweight draggable wrapper built on native Pointer Events, with axis constraints, boundary clamping, edge attraction on release, and transition animation.
 
-## Quick Reference
-
-- **Import**: `import { Drag } from '@clencat/varlet-react'`
-- **Types**: `import type { DragAttraction, DragBoundary, DragDirection, DragHandle, DragPosition, DragProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/drag.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Modes**: Ref Handle: `DragHandle`
+<QuickRef />
 
 ## Usage
 
@@ -79,54 +76,4 @@ export default function DragAxisExample() {
 - `attraction` accepts `"x"` / `"y"` / `"xy"` / `"both"` and snaps the element to the nearest edge along the given axis on release. `onEnd` fires after the attraction snap calculation.
 - `onStart` / `onMove` / `onEnd` receive the current `{ x, y }` offset and the original pointer event. `ref` exposes `DragHandle`, whose `reset()` restores the offset to `(0, 0)`. A click that follows actual dragging is suppressed.
 
-## API Reference
-
-### DragProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `direction` | `DragDirection` | `'xy'` | No | Movement axis constraint (`'both'` is kept as a backward-compatible alias for `'xy'`). |
-| `attraction` | `DragAttraction` | - | No | Automatically snaps to the nearest boundary edge along the specified axis on release (`'both'` is kept as a backward-compatible alias for `'xy'`). |
-| `boundary` | `DragBoundary` | - | No | Constrains dragging inside the containing element (or viewport when `fixed`) with optional insets. |
-| `disabled` | `boolean` | `false` | No | Disables dragging interaction. |
-| `fixed` | `boolean` | `false` | No | Uses `fixed` viewport positioning instead of relative offset from flow position. |
-| `zIndex` | `number` | - | No | Custom `z-index` applied to the draggable container. |
-| `onStart` | `(position: DragPosition, event: PointerEvent<HTMLDivElement>) => void` | - | No | Callback fired when dragging begins. |
-| `onMove` | `(position: DragPosition, event: PointerEvent<HTMLDivElement>) => void` | - | No | Callback fired on each pointer movement while dragging. |
-| `onEnd` | `(position: DragPosition, event: PointerEvent<HTMLDivElement>) => void` | - | No | Callback fired when dragging ends (after attraction snap calculation). |
-| `children` | `ReactNode` | - | No | Draggable content. |
-| `className` | `string` | - | No | Custom class name merged onto the root element. |
-| `ref` | `Ref<DragHandle>` | - | No | Native React 19 ref exposing `{ reset }`. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### DragHandle (ref Handle)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `reset` | `() => void` | - | Yes | Resets the element back to its initial `(0, 0)` offset. |
-
-### Exported Types
-
-```ts
-export type DragAttraction = "x" | "y" | "xy" | "both"
-
-export interface DragBoundary {
-  /** Top inset boundary in pixels (or CSS numeric string). */
-  top?: number | string;
-  /** Right inset boundary in pixels (or CSS numeric string). */
-  right?: number | string;
-  /** Bottom inset boundary in pixels (or CSS numeric string). */
-  bottom?: number | string;
-  /** Left inset boundary in pixels (or CSS numeric string). */
-  left?: number | string;
-}
-
-export type DragDirection = "x" | "y" | "xy" | "both"
-
-export interface DragPosition {
-  /** Horizontal translation offset in pixels. */
-  x: number;
-  /** Vertical translation offset in pixels. */
-  y: number;
-}
-```
+<ApiRef />

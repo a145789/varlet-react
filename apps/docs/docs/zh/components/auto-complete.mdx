@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/auto-complete/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/auto-complete/api.mdx'
+
 # AutoComplete
 
 `AutoComplete` 是基于 `@base-ui/react/autocomplete` 与 `FieldDecorator` 的 Material Design 3 自动补全输入框，支持自定义过滤、弹出时机控制、空状态文本、清除按钮与前后缀插槽。
 
-## 快速参考
-
-- **导入**: `import { AutoComplete } from '@clencat/varlet-react'`
-- **类型导入**: `import type { AutoCompleteClassNames, AutoCompleteOption, AutoCompleteProps, AutoCompleteSize, AutoCompleteVariant } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/auto-complete.css';`
-- **底层原语**: `@base-ui/react/autocomplete`
-- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）; `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
+<QuickRef />
 
 ## 用法示例
 
@@ -150,77 +147,4 @@ export default function AutoCompleteStatesExample() {
 - `label` 为浮动标签，`placeholder`、`maxLength`、`hint`、`errorMessage`、`clearable`（默认 `false`）、`prefix`、`suffix`、`required`、`name`、`id`、`onClear` 与 `Input` 语义一致；`ref` 指向原生 `<input>`，其余属性透传到 `<input>`；`classNames` 支持 `root` / `wrapper` / `label` / `input` / `clearButton` / `popup` / `option` / `message`。
 - `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`；禁用或只读时不会打开建议弹层。
 
-## API 参考
-
-### AutoCompleteProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `options` | `readonly AutoCompleteOption[]` | `[]` | 否 | 建议选项列表 |
-| `value` | `string` | - | 否 | 受控输入值 |
-| `defaultValue` | `string` | `''` | 否 | 非受控初始值 |
-| `onValueChange` | `(value: string) => void` | - | 否 | 输入值变化回调 |
-| `onSelect` | `(option: AutoCompleteOption) => void` | - | 否 | 选中建议项回调 |
-| `getShow` | `(value: string) => boolean` | - | 否 | 控制弹层显示的条件函数 |
-| `filter` | `boolean \| ((option: AutoCompleteOption, query: string) => boolean)` | `true` | 否 | 选项过滤逻辑 |
-| `openOnInputClick` | `boolean` | `true` | 否 | 点击输入框时是否打开弹层 |
-| `menuRadius` | `AutoCompleteMenuRadius` | `'normal'` | 否 | 建议弹层圆角（`'normal'`：`4px`，`'large'`：`12px`） |
-| `variant` | `AutoCompleteVariant` | `'standard'` | 否 | 外观变体 |
-| `size` | `AutoCompleteSize` | `'normal'` | 否 | 尺寸预设 |
-| `label` | `ReactNode` | - | 否 | 浮动标签 |
-| `placeholder` | `string` | - | 否 | 占位文本 |
-| `maxLength` | `number` | - | 否 | 最大字符数（透传至底层 `<input>`） |
-| `hint` | `ReactNode` | - | 否 | 底部辅助提示 |
-| `errorMessage` | `ReactNode` | - | 否 | 校验错误文案 |
-| `emptyText` | `ReactNode` | - | 否 | 无匹配项时显示的内容 |
-| `clearable` | `boolean` | `false` | 否 | 是否显示清空按钮 |
-| `prefix` | `ReactNode` | - | 否 | 前缀插槽 |
-| `suffix` | `ReactNode` | - | 否 | 后缀插槽 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读（可继承 `Form`） |
-| `required` | `boolean` | `false` | 否 | 是否必填 |
-| `name` | `string` | - | 否 | 原生表单字段名 |
-| `id` | `string` | - | 否 | 原生元素 id |
-| `onClear` | `() => void` | - | 否 | 点击清空按钮回调 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `AutoCompleteClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLInputElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<InputHTMLAttributes<HTMLInputElement>, "value" \| "defaultValue" \| "size" \| "prefix" \| "placeholder" \| "maxLength" \| "disabled" \| "readOnly" \| "required" \| "name" \| "id" \| "onSelect" \| "className" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`AutoCompleteClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the outer root container. |
-| `wrapper` | Custom class name for the bordered/underlined control wrapper. |
-| `label` | Custom class name for the floating label element. |
-| `input` | Custom class name for the native `<input>` element. |
-| `clearButton` | Custom class name for the clear button element. |
-| `popup` | Custom class name for the suggestions popup container. |
-| `option` | Custom class name for each suggestion item. |
-| `message` | Custom class name for the hint or error message element. |
-
-### 导出类型
-
-```ts
-export interface AutoCompleteOption {
-  /**
-   * String value written into the input when this suggestion is selected.
-   */
-  value: string;
-  /**
-   * Optional custom label rendered inside the suggestion list.
-   * Defaults to `value`.
-   */
-  label?: ReactNode;
-  /**
-   * Disables selection of this option.
-   * @default false
-   */
-  disabled?: boolean;
-}
-
-export type AutoCompleteSize = FieldSize
-
-export type AutoCompleteVariant = FieldVariant
-```
+<ApiRef />

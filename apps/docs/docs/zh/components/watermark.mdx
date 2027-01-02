@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/zh/watermark/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/watermark/api.mdx'
+
 # Watermark
 
 `Watermark` 使用 Canvas 生成平铺水印遮罩，支持文本、多行文本、图片、旋转、间距、偏移、透明度、自定义字体、暗色主题适配与全屏模式。
 
-## 快速参考
-
-- **导入**: `import { Watermark } from '@clencat/varlet-react'`
-- **类型导入**: `import type { WatermarkFont, WatermarkHandle, WatermarkProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/watermark.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useTheme()`（读取 `<VarletProvider>` 当前主题）
-- **调用模式**: Ref 句柄: `WatermarkHandle`
+<QuickRef />
 
 ## 用法示例
 
@@ -101,51 +97,4 @@ export default function WatermarkImageExample() {
 - `fullscreen` 默认 `false`；为 `true` 时遮罩改用 `position: fixed` 覆盖整个视口。`font` 支持 `color` / `fontSize`（默认 `14`）/ `fontVariant` / `fontWeight` / `fontStyle` / `fontFamily`（默认 `sans-serif`）；未指定 `color` 时随主题自动使用 MD3 半透明墨色。`font.color` 会直接传给 Canvas `fillStyle`，应使用十六进制/rgb 等浏览器可识别颜色值。
 - 遮罩层设置 `pointer-events: none`，不会阻断 `children` 交互；内容、尺寸、主题变化会自动重绘。`actionsRef` 暴露 `WatermarkHandle.resize()` 手动重绘 Canvas 瓦片；`ref` 指向根容器。
 
-## API 参考
-
-### WatermarkProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `content` | `string \| readonly string[]` | - | 否 | 水印文字或文字行数组 |
-| `image` | `string` | - | 否 | 图片水印地址（优先级高于 `content`） |
-| `width` | `number` | `120` | 否 | 单个水印内容宽度（px） |
-| `height` | `number` | `64` | 否 | 单个水印内容高度（px） |
-| `rotate` | `number` | `-22` | 否 | 旋转角度（deg） |
-| `gap` | `readonly [number, number]` | `[0, 0]` | 否 | 水印间距 `[gapX, gapY]` |
-| `offset` | `readonly [number, number]` | - | 否 | 起始偏移 `[offsetX, offsetY]` |
-| `opacity` | `number` | `0.5` | 否 | 水印层透明度 |
-| `zIndex` | `number` | `10` | 否 | 水印层层级 |
-| `fullscreen` | `boolean` | `false` | 否 | 是否全屏覆盖视口 |
-| `font` | `WatermarkFont` | - | 否 | 字体配置（颜色默认随明暗主题自动切换） |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `style` | `CSSProperties` | - | 否 | 内联样式 |
-| `children` | `ReactNode` | - | 否 | Protected content rendered beneath the watermark overlay. |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `actionsRef` | `Ref<WatermarkHandle>` | - | 否 | 命令式句柄引用（暴露 `resize()`） |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "content">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### WatermarkHandle（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `resize` | `() => void` | - | 是 | Redraws the watermark canvas tile and refreshes the overlay background image. |
-
-### 导出类型
-
-```ts
-export interface WatermarkFont {
-  /** Text fill color. Defaults to a theme-aware translucent MD3 ink color. */
-  color?: string;
-  /** Font size in pixels. @default 14 */
-  fontSize?: number;
-  /** CSS font-variant. @default 'normal' */
-  fontVariant?: string;
-  /** CSS font-weight. @default 'normal' */
-  fontWeight?: string | number;
-  /** CSS font-style. @default 'normal' */
-  fontStyle?: string;
-  /** CSS font-family. @default 'sans-serif' */
-  fontFamily?: string;
-}
-```
+<ApiRef />

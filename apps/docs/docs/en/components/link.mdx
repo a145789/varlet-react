@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/link/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/link/api.mdx'
+
 # Link
 
 A semantic hyperlink component wrapping a native `<a>`, with MD3 semantic colors, underline modes, disabled state, safe external-link defaults, and leading/trailing icon slots.
 
-## Quick Reference
-
-- **Import**: `import { Link } from '@clencat/varlet-react'`
-- **Types**: `import type { LinkColor, LinkProps, LinkUnderline } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/link.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -82,30 +80,4 @@ export default function DisabledLinkExample() {
 - When `disabled`, it removes `href`, sets `tabIndex={-1}`, `aria-disabled="true"`, and `data-disabled`, and prevents click propagation. `textColor` is ignored while disabled.
 - Numeric `textSize` converts to `px`. `startIcon`/`endIcon` render inside `aria-hidden="true"` wrappers. `ref` points to the `<a>`, and remaining `AnchorHTMLAttributes` are forwarded.
 
-## API Reference
-
-### LinkProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `color` | `LinkColor` | `'primary'` | No | Semantic MD3 text color of the link. |
-| `underline` | `LinkUnderline` | `'hover'` | No | Controls when the link underline is displayed. |
-| `disabled` | `boolean` | `false` | No | Disables link navigation and user interaction. |
-| `external` | `boolean` | `false` | No | Opens the link safely in a new tab (`target="_blank" rel="noopener noreferrer"`). |
-| `startIcon` | `ReactNode` | - | No | Optional icon rendered before the link text. |
-| `endIcon` | `ReactNode` | - | No | Optional icon rendered after the link text. |
-| `textSize` | `number \| string` | - | No | Font size of the link text. Numbers are converted to `px`. |
-| `textColor` | `string` | - | No | Custom CSS text color (ignored while `disabled` is true). |
-| `href` | `string` | - | No | Destination URL. |
-| `children` | `ReactNode` | - | No | Link label content. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `ref` | `Ref<HTMLAnchorElement>` | - | No | Native React 19 ref to the rendered anchor element. |
-| `...rest` | `Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export type LinkColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-
-export type LinkUnderline = "always" | "hover" | "none"
-```
+<ApiRef />

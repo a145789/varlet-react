@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/floating-panel/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/floating-panel/api.mdx'
+
 # FloatingPanel
 
 `FloatingPanel` 是可拖拽的底部浮层面板，可在多个高度锚点之间平滑吸附，适合地图、列表或媒体场景中的常驻抽屉。
 
-## 快速参考
-
-- **导入**: `import { FloatingPanel } from '@clencat/varlet-react'`
-- **类型导入**: `import type { FloatingPanelClassNames, FloatingPanelProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/floating-panel.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -77,33 +75,4 @@ export default function FloatingPanelHeaderExample() {
 - `duration` 默认 `300`（吸附过渡毫秒数）；`contentDraggable` 默认 `true`，允许从内容区域开始拖拽（内容滚动到最大锚点且已滚动时不会触发拖拽）；`safeArea` 默认 `false`；`elevation` 默认 `true` 并映射为等级 3。
 - `header` 可替换默认的胶囊把手；`classNames` 支持 `header` / `handle` / `content` 槽位；`ref` 指向根 `div`。
 
-## API 参考
-
-### FloatingPanelProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `anchors` | `number[]` | `[100, 320]` | 否 | 可吸附的高度锚点数组（px） |
-| `anchor` | `number` | - | 否 | 受控当前锚点高度 |
-| `defaultAnchor` | `number` | - | 否 | 非受控默认锚点高度 |
-| `onAnchorChange` | `(anchor: number) => void` | - | 否 | 释放后吸附锚点变化回调 |
-| `contentDraggable` | `boolean` | `true` | 否 | 是否允许从内容区拖拽面板 |
-| `duration` | `number` | `300` | 否 | 吸附动画时长（ms） |
-| `elevation` | `boolean \| number` | `true` | 否 | 阴影海拔等级（`true` 映射为等级 `3`） |
-| `safeArea` | `boolean` | `false` | 否 | 是否开启底部安全区域内边距 |
-| `fixed` | `boolean` | `true` | 否 | 是否固定在视口底部 |
-| `zIndex` | `number` | `999` | 否 | 层级 |
-| `header` | `ReactNode` | - | 否 | 自定义顶部拖拽把手插槽 |
-| `classNames` | `FloatingPanelClassNames` | - | 否 | 各插槽自定义类名 `{ header, handle, content }` |
-| `children` | `ReactNode` | - | 否 | Panel body content. |
-| `className` | `string` | - | 否 | Custom class name merged onto the root element. |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`FloatingPanelClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `header` | Custom class name for the drag header container. |
-| `handle` | Custom class name for the default pill handle bar. |
-| `content` | Custom class name for the scrollable content area. |
+<ApiRef />

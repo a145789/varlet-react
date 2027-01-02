@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/zh/date-picker/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/date-picker/api.mdx'
+
 # DatePicker
 
 `DatePicker` 是日历/月份/年份选择器，支持单选、多选、范围选择、最小最大日期、自定义可选日期、标题横幅、底部操作区与预览重置句柄。
 
-## 快速参考
-
-- **导入**: `import { DatePicker } from '@clencat/varlet-react'`
-- **类型导入**: `import type { DatePickerClassNames, DatePickerHandle, DatePickerProps, DatePickerType } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/date-picker.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useLocale()`（读取 `<VarletProvider>` 国际化文案）
-- **调用模式**: Ref 句柄: `DatePickerHandle`
+<QuickRef />
 
 ## 用法示例
 
@@ -109,53 +105,4 @@ export default function DatePickerFormatsExample() {
 - `readonly` 默认 `false`（禁止改选但保留日历导航）；`elevation` 默认 `false`，传 `true` 映射为等级 2；`actions` 渲染底部操作插槽；`classNames` 支持 `root` / `title` / `body` / `actions` 槽位；`ref` 指向根 `div`。
 - `actionsRef` 暴露 `DatePickerHandle`：`resetPreview()` 把当前活动视图面板重置为 `type` 对应的初始面板，并把预览年月/日重置为当前 `value`、`fallbackViewDate` 或今天。
 
-## API 参考
-
-### DatePickerProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `type` | `DatePickerType` | `'date'` | 否 | 选择粒度 |
-| `value` | `string \| string[]` | - | 否 | 受控 ISO 日期值 |
-| `defaultValue` | `string \| string[]` | - | 否 | 非受控初始值 |
-| `onValueChange` | `(value: string \| string[]) => void` | - | 否 | 值变化回调 |
-| `multiple` | `boolean` | `false` | 否 | 是否开启多选 |
-| `range` | `boolean` | `false` | 否 | 是否开启范围选择 |
-| `min` | `string` | - | 否 | 最小可选日期 |
-| `max` | `string` | - | 否 | 最大可选日期 |
-| `allowedDates` | `(date: string) => boolean` | - | 否 | 自定义可选过滤函数 |
-| `firstDayOfWeek` | `number` | `0` | 否 | 一周起始日（`0` 为周日） |
-| `showTitle` | `boolean` | `true` | 否 | 是否显示顶部标题栏 |
-| `showCurrent` | `boolean` | `true` | 否 | 是否高亮当前日期/月份/年份 |
-| `fallbackViewDate` | `string` | - | 否 | 当 `value` 为空时用于锚定初始预览面板的回退 ISO 日期（`YYYY`、`YYYY-MM` 或 `YYYY-MM-DD`） |
-| `onPreview` | `(year: number, month: number, dayOfMonth?: number) => void` | - | 否 | 切换预览年/月/日面板时触发 |
-| `actionsRef` | `Ref<DatePickerHandle>` | - | 否 | 命令式句柄引用（暴露 `resetPreview()`） |
-| `hint` | `string` | - | 否 | 顶部标题栏提示文案（所有视图统一使用） |
-| `readonly` | `boolean` | `false` | 否 | 是否只读 |
-| `elevation` | `boolean \| number \| string` | `false` | 否 | 阴影层级 |
-| `actions` | `ReactNode` | - | 否 | 底部操作插槽 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `DatePickerClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### DatePickerHandle（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `resetPreview` | `() => void` | - | 是 | Resets the active view panel and preview year/month back to the current value (or `fallbackViewDate` / today). |
-
-### 插槽类名（`DatePickerClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the root container. |
-| `title` | Custom class name for the header title banner. |
-| `body` | Custom class name for the calendar body container. |
-| `actions` | Custom class name for the bottom actions slot. |
-
-### 导出类型
-
-```ts
-export type DatePickerType = "date" | "month" | "year"
-```
+<ApiRef />

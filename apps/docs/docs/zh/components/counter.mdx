@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/counter/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/counter/api.mdx'
+
 # Counter
 
 `Counter` 是基于 `@base-ui/react/number-field` 的 Material Design 3 胶囊式数字步进器，支持统一药丸样式、步长、范围、小数位、长按连续步进、异步变更拦截、延迟提交与表单校验集成。
 
-## 快速参考
-
-- **导入**: `import { Counter } from '@clencat/varlet-react'`
-- **类型导入**: `import type { CounterClassNames, CounterColor, CounterProps, CounterSize } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/counter.css';`
-- **底层原语**: `@base-ui/react/number-field`
-- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -144,60 +141,4 @@ export default function CounterStatesExample() {
 - `errorMessage` 渲染在胶囊下方并使胶囊切换为 danger 样式（根元素带 `data-invalid`）；`id` 应用于数字输入框，`name` 用于表单提交；`classNames` 支持 `root` / `pill` / `decrement` / `input` / `increment` / `message`；`ref` 指向根 `<div>`；其余属性透传到根元素。
 - `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`；异步 `beforeChange` pending 期间也会禁用交互，`readOnly` 保持可聚焦但不可修改。
 
-## API 参考
-
-### CounterProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `number \| null` | - | 否 | 受控数值 |
-| `defaultValue` | `number` | - | 否 | 非受控初始数值 |
-| `onValueChange` | `(value: number \| null) => void` | - | 否 | 数值变化回调 |
-| `min` | `number` | - | 否 | 最小值 |
-| `max` | `number` | - | 否 | 最大值 |
-| `step` | `number` | `1` | 否 | 步长 |
-| `decimalLength` | `number` | - | 否 | 小数位数（格式化与四舍五入） |
-| `color` | `CounterColor` | `'primary'` | 否 | 语义颜色（作用于整颗胶囊） |
-| `size` | `CounterSize` | `'normal'` | 否 | 计数器尺寸 |
-| `buttonSize` | `number \| string` | - | 否 | 自定义增减按钮宽高 |
-| `inputWidth` | `number \| string` | - | 否 | 自定义输入框宽度 |
-| `inputTextSize` | `number \| string` | - | 否 | 自定义输入框字号 |
-| `errorMessage` | `ReactNode` | - | 否 | 错误提示文案（胶囊切换为 `danger` 色） |
-| `beforeChange` | `(nextValue: number) => boolean \| void \| Promise<boolean \| void>` | - | 否 | 变更前同步/异步拦截钩子 |
-| `onIncrement` | `(value: number) => void` | - | 否 | 点击增加按钮时触发 |
-| `onDecrement` | `(value: number) => void` | - | 否 | 点击减少按钮时触发 |
-| `elevation` | `boolean \| number \| string` | `true` | 否 | 胶囊阴影层级（`true` 映射为 `2`） |
-| `incrementButton` | `boolean` | `true` | 否 | 是否渲染增加（`+`）按钮 |
-| `decrementButton` | `boolean` | `true` | 否 | 是否渲染减少（`-`）按钮 |
-| `press` | `boolean` | `true` | 否 | 长按增减按钮时是否连续步进 |
-| `lazyChange` | `boolean` | `false` | 否 | 开启后直接输入仅在失焦或按 `Enter` 时提交 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读 |
-| `disableDecrement` | `boolean` | `false` | 否 | 是否禁用减少按钮 |
-| `disableIncrement` | `boolean` | `false` | 否 | 是否禁用增加按钮 |
-| `allowInput` | `boolean` | `true` | 否 | 是否允许直接输入 |
-| `id` | `string` | - | 否 | 数值输入框原生 id |
-| `name` | `string` | - | 否 | 原生表单字段名 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `CounterClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`CounterClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the counter root element. |
-| `pill` | Custom class name for the unified pill container. |
-| `decrement` | Custom class name for the decrement button. |
-| `input` | Custom class name for the numeric input element. |
-| `increment` | Custom class name for the increment button. |
-| `message` | Custom class name for the validation error message element. |
-
-### 导出类型
-
-```ts
-export type CounterColor = "primary" | "info" | "success" | "warning" | "danger"
-
-export type CounterSize = "small" | "normal" | "large"
-```
+<ApiRef />

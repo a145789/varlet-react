@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/button-group/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/button-group/api.mdx'
+
 # ButtonGroup
 
 将多个 `<Button>` 组合为带连接圆角与分隔线的按钮组，通过 `ButtonGroupContext` 共享 `variant`/`color`/`size`/`background`/`textColor`，并用 `mode` 控制 MD3 样式形态。
 
-## 快速参考
-
-- **导入**: `import { ButtonGroup, ButtonGroupContext, useButtonGroupContext } from '@clencat/varlet-react'`
-- **类型导入**: `import type { ButtonGroupContextValue, ButtonGroupDirection, ButtonGroupMode, ButtonGroupProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/button-group.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useButtonGroupContext()`（继承 `<ButtonGroup>` 的 `variant`/`color`/`size`/`elevation`）
+<QuickRef />
 
 ## 用法示例
 
@@ -106,49 +103,4 @@ export default function ButtonGroupCustomStyleExample() {
 - `background` 支持颜色或渐变并应用到组容器，同时让子按钮背景透明以无缝透出；`textColor` 通过上下文传给子按钮。
 - `ButtonGroupContext` 与 `useButtonGroupContext()` 可从库中导入用于自定义组合控件；`ref` 指向组根 `<div>`。
 
-## API 参考
-
-### ButtonGroupProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `variant` | `ButtonVariant` | - | 否 | 按钮组视觉变体（子按钮未传时继承） |
-| `color` | `ButtonColor` | - | 否 | 语义色彩（子按钮未传时继承） |
-| `size` | `ButtonSize` | - | 否 | 按钮尺寸（子按钮未传时继承） |
-| `background` | `string` | - | 否 | 自定义背景色或 CSS 渐变（无缝覆盖整组容器） |
-| `textColor` | `string` | - | 否 | 自定义文字与图标颜色（通过上下文传给子按钮） |
-| `mode` | `ButtonGroupMode` | `'normal'` | 否 | 按钮组模式 |
-| `direction` | `ButtonGroupDirection` | `'row'` | 否 | 排列方向 |
-| `elevation` | `boolean \| number \| string` | `true` | 否 | 海拔阴影等级（`mode="normal"` 时生效） |
-| `block` | `boolean` | `false` | 否 | 是否撑满容器宽度 |
-| `children` | `ReactNode` | - | 否 | 子按钮元素 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export interface ButtonGroupContextValue {
-  /** Shared button visual variant. */
-  variant?: ButtonVariant;
-  /** Shared button semantic color. */
-  color?: ButtonColor;
-  /** Shared button size. */
-  size?: ButtonSize;
-  /** Shared custom background or CSS gradient passed to child buttons. */
-  background?: string;
-  /** Shared custom foreground text color passed to child buttons. */
-  textColor?: string;
-  /** Button group layout mode. */
-  mode: ButtonGroupMode;
-  /** Stack direction. */
-  direction: ButtonGroupDirection;
-  /** Group elevation level. */
-  elevation: boolean | number | string;
-}
-
-export type ButtonGroupDirection = "row" | "column"
-
-export type ButtonGroupMode = "normal" | "text" | "outline" | "tonal" | "icon-container"
-```
+<ApiRef />

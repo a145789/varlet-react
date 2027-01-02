@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/image-preview/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/image-preview/api.mdx'
+
 # ImagePreview
 
 `ImagePreview` is a fullscreen image lightbox with swipe navigation, wheel/pinch/double-tap zoom, keyboard shortcuts (Escape, arrow keys), a close button, and custom indicators. It also exposes the imperative `imagePreview` API.
 
-## Quick Reference
-
-- **Import**: `import { ImagePreview, ImagePreviewHost, imagePreview } from '@clencat/varlet-react'`
-- **Types**: `import type { ImagePreviewClassNames, ImagePreviewHostProps, ImagePreviewImperativeApi, ImagePreviewIndicatorInfo, ImagePreviewOptions, ImagePreviewProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/image-preview.css';` — imperative calls require `<VarletProvider>` (`styles/provider.css` does not scan on-demand hosts; import this manifest explicitly in manual tree-shaking mode)
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Modes**: Imperative: `imagePreview`
+<QuickRef />
 
 ## Usage
 
@@ -134,79 +131,4 @@ export default function ImagePreviewCustomIndicatorExample() {
 - Imperative API: `imagePreview.open(options | string[])`, `imagePreview.close()`, `imagePreview.setDefaultOptions(partial)`, and `imagePreview.resetDefaultOptions()`. `options` has the same shape as `ImagePreviewProps` (except `open` / `defaultOpen` / `onOpenChange`) and can include `onClose`.
 - In manual CSS tree-shaking mode, import `@clencat/varlet-react/styles/image-preview.css` alongside `@clencat/varlet-react/styles/provider.css`. `<VarletProvider>` mounts `ImagePreviewHost` on demand via host-registry, so `provider.css` alone does not scan the on-demand host styles.
 
-## API Reference
-
-### ImagePreviewHostProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `isFallback` | `boolean` | `false` | No | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
-
-### ImagePreviewProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | No | Controlled visibility state of the preview modal. |
-| `defaultOpen` | `boolean` | `false` | No | Initial visibility state when uncontrolled. |
-| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when visibility changes. |
-| `images` | `readonly string[]` | `[]` | No | List of image URLs to preview. |
-| `initialIndex` | `number` | `0` | No | Zero-based initial image index when opening. |
-| `zoom` | `number` | `2` | No | Double-tap / double-click zoom scale factor. |
-| `loop` | `boolean` | `true` | No | Enables looping from the last image back to the first (and vice versa). |
-| `indicator` | `boolean \| ((info: ImagePreviewIndicatorInfo) => ReactNode)` | `true` | No | Shows the `index / total` indicator or renders a custom indicator. |
-| `closeable` | `boolean` | `false` | No | Displays a top-right close button. |
-| `closeOnClickOverlay` | `boolean` | `true` | No | Closes the preview when clicking the backdrop outside the image. |
-| `closeOnKeyEscape` | `boolean` | `true` | No | Closes the preview when pressing `Escape`. |
-| `imagePreventDefault` | `boolean` | `false` | No | Prevents default browser behavior (context menu, drag, touch callout) on preview images. |
-| `lockScroll` | `boolean` | `true` | No | Locks body scrolling while open. |
-| `zIndex` | `number` | `1100` | No | CSS `z-index` applied to the overlay. |
-| `onChange` | `(index: number) => void` | - | No | Callback fired when the active image index changes. |
-| `onLongPress` | `(index: number) => void` | - | No | Callback fired after a long press (~500ms) on the active image. |
-| `onOpened` | `() => void` | - | No | Callback fired after the preview finishes opening. |
-| `onClosed` | `() => void` | - | No | Callback fired after the preview finishes closing. |
-| `onKeyEscape` | `() => void` | - | No | Callback fired when the Escape key is pressed while the preview is open. |
-| `onClose` | `() => void` | - | No | Callback fired when the preview closes. |
-| `className` | `string` | - | No | Custom class name merged onto the root container. |
-| `classNames` | `ImagePreviewClassNames` | - | No | Slot-level class name overrides. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "children" \| "onChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### ImagePreviewOptions
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `...rest` | `Omit<ImagePreviewProps, "open" \| "defaultOpen" \| "onOpenChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### ImagePreviewImperativeApi (Imperative API)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `open` | `(options: ImagePreviewOptions \| readonly string[]) => void` | - | Yes | Opens the imperative image preview overlay. Pass an array of URLs as shorthand for `{ images }`. |
-| `close` | `() => void` | - | Yes | Closes the currently active imperative image preview. |
-| `setDefaultOptions` | `(options: Partial<ImagePreviewOptions>) => void` | - | Yes | Merges default options applied to subsequent `imagePreview.open()` calls. |
-| `resetDefaultOptions` | `() => void` | - | Yes | Resets default options back to library defaults. |
-
-### Slots (`ImagePreviewClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the preview root container. |
-| `overlay` | Custom class name for the backdrop overlay. |
-| `track` | Custom class name for the sliding track. |
-| `image` | Custom class name for each rendered `<img>` element. |
-| `indicator` | Custom class name for the bottom indicator badge. |
-| `close` | Custom class name for the close button. |
-
-### Exported Types
-
-```ts
-export interface ImagePreviewIndicatorInfo {
-  /**
-   * Zero-based index of the currently displayed image.
-   */
-  index: number;
-  /**
-   * Total number of images.
-   */
-  total: number;
-}
-```
+<ApiRef />

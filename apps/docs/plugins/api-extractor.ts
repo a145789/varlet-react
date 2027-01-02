@@ -1,20 +1,128 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const repoRoot = path.resolve(__dirname, '..')
+type Lang = 'zh' | 'en'
+
+interface HookSlugMeta {
+  file: string
+  dtsFile: string
+  exportName: string
+  cssNote: string
+  cssNoteZh: string
+}
+
+interface ContextPattern {
+  re: RegExp
+  label: string
+  labelZh: string
+}
+
+interface CleanJsDocResult {
+  description: string
+  defaultVal: string
+}
+
+interface InterfaceProp {
+  name: string
+  optional: boolean
+  typeText: string
+  description: string
+  defaultVal: string
+}
+
+interface InterfaceMethod {
+  name: string
+  optional: boolean
+  signature: string
+  description: string
+}
+
+interface InterfaceDeclaration {
+  kind: 'interface'
+  name: string
+  typeParams: string
+  heritage: string | null
+  props: InterfaceProp[]
+  methods: InterfaceMethod[]
+  rawText: string
+  jsdoc: CleanJsDocResult
+}
+
+interface TypeDeclaration {
+  kind: 'type'
+  name: string
+  rawText: string
+  jsdoc: CleanJsDocResult
+}
+
+interface FunctionDeclaration {
+  kind: 'function'
+  name: string
+  rawText: string
+  jsdoc: CleanJsDocResult
+}
+
+type Declaration = InterfaceDeclaration | TypeDeclaration | FunctionDeclaration
+
+interface SymbolSource {
+  orig: string
+  dtsPath: string
+  rel: string
+}
+
+interface SlugEntry {
+  slug: string
+  valueExports: string[]
+  typeExports: string[]
+  dtsFiles: Set<string>
+  symbolSources: Map<string, SymbolSource>
+}
+
+interface SlugMetadata {
+  primitives: string[]
+  contexts: ContextPattern[]
+  compoundParts: Map<string, string[]>
+}
+
+interface SlugTypeBuckets {
+  propsTypes: string[]
+  optionsTypes: string[]
+  handleTypes: string[]
+  imperativeTypes: string[]
+  classNamesTypes: string[]
+  helperTypes: string[]
+}
+
+interface StyleManifest {
+  sources: Record<string, string[]>
+}
+
+interface ParsedInterfaceBody {
+  props: InterfaceProp[]
+  methods: InterfaceMethod[]
+}
+
+export interface GenerateVarletApiOptions {
+  /** Output directory for generated fragments. @default apps/docs/.rspress/generated-api */
+  outDir?: string
+}
+
+export interface GenerateVarletApiResult {
+  slugs: string[]
+  filesWritten: number
+  totalFiles: number
+}
+
+const repoRoot = path.resolve(import.meta.dirname, '../../..')
 const pkgRoot = path.join(repoRoot, 'packages/varlet-react')
 const srcRoot = path.join(pkgRoot, 'src')
 const distRoot = path.join(pkgRoot, 'dist')
 const distManifestPath = path.join(distRoot, 'style-manifest.json')
-const docsZhDir = path.join(repoRoot, 'apps/docs/docs/zh/components')
-const docsEnDir = path.join(repoRoot, 'apps/docs/docs/en/components')
-const zhDescPath = path.join(__dirname, 'docs-recipes/zh-descriptions.json')
+const distIndexPath = path.join(distRoot, 'index.d.ts')
+const zhDescPath = path.join(import.meta.dirname, 'zh-descriptions.json')
+const defaultOutDir = path.resolve(import.meta.dirname, '../.rspress/generated-api')
 
-const isCheckMode = process.argv.includes('--check')
-
-const HOOK_SLUGS = {
+const HOOK_SLUGS: Record<string, HookSlugMeta> = {
   ripple: {
     file: 'hooks/use-ripple.ts',
     dtsFile: 'hooks/use-ripple.d.ts',
@@ -49,7 +157,7 @@ const IMPERATIVE_HOST_SLUGS = new Set([
   'picker',
 ])
 
-const CONTEXT_PATTERNS = [
+const CONTEXT_PATTERNS: ContextPattern[] = [
   {
     re: /\busePortalContainer\b/,
     label:
@@ -165,43 +273,25 @@ const SKIP_HELPER_TYPES = new Set([
   'VarletTokenName',
 ])
 
-function loadStyleManifest() {
-  if (!fs.existsSync(distManifestPath)) {
-    throw new Error(`Missing ${distManifestPath}. Run "vp run build" first.`)
+function ensureDistFile(filePath: string): void {
+  if (!fs.existsSync(filePath)) {
+    throw new Error(`Missing ${filePath}. Run "vp run build" first.`)
   }
-  return JSON.parse(fs.readFileSync(distManifestPath, 'utf8'))
 }
 
-function loadZhDescriptions() {
+function loadStyleManifest(): StyleManifest {
+  ensureDistFile(distManifestPath)
+  return JSON.parse(fs.readFileSync(distManifestPath, 'utf8')) as StyleManifest
+}
+
+function loadZhDescriptions(): Record<string, Record<string, string>> {
   if (!fs.existsSync(zhDescPath)) {
     return {}
   }
-  return JSON.parse(fs.readFileSync(zhDescPath, 'utf8'))
+  return JSON.parse(fs.readFileSync(zhDescPath, 'utf8')) as Record<string, Record<string, string>>
 }
 
-async function loadRecipes() {
-  const recipeFiles = [
-    'basic.mjs',
-    'display-layout.mjs',
-    'navigation.mjs',
-    'hooks.mjs',
-    'feedback-pickers.mjs',
-    'form.mjs',
-  ]
-  const recipes = {}
-  for (const file of recipeFiles) {
-    const full = path.join(__dirname, 'docs-recipes', file)
-    if (!fs.existsSync(full)) {
-      continue
-    }
-    const mod = await import(`file://${full.replace(/\\/g, '/')}`)
-    const data = mod.default ?? mod.recipes ?? {}
-    Object.assign(recipes, data)
-  }
-  return recipes
-}
-
-function escapeTableCell(str) {
+function escapeTableCell(str: string | null | undefined): string {
   return String(str ?? '')
     .replace(/\r?\n+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -209,7 +299,7 @@ function escapeTableCell(str) {
     .replace(/\|/g, '\\|')
 }
 
-function formatCodeCell(str) {
+function formatCodeCell(str: string | null | undefined): string {
   const cleaned = String(str ?? '')
     .replace(/\r?\n+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -218,7 +308,7 @@ function formatCodeCell(str) {
   return `\`${cleaned.replace(/\|/g, '\\|').replace(/`/g, "'")}\``
 }
 
-function cleanJsDoc(raw) {
+function cleanJsDoc(raw: string): CleanJsDocResult {
   if (!raw) return { description: '', defaultVal: '' }
   const body = raw
     .replace(/^\/\*\*/, '')
@@ -226,7 +316,7 @@ function cleanJsDoc(raw) {
     .split(/\r?\n/)
     .map((line) => line.replace(/^\s*\*\s?/, ''))
 
-  const descLines = []
+  const descLines: string[] = []
   let defaultVal = ''
   for (const line of body) {
     const defMatch = line.match(/^@default\s+(.+)$/)
@@ -247,7 +337,7 @@ function cleanJsDoc(raw) {
  * Finds the matching closing brace index starting at `openIndex` (`{`),
  * skipping strings, line comments, and block comments.
  */
-function findMatchingBrace(text, openIndex) {
+function findMatchingBrace(text: string, openIndex: number): number {
   let depth = 0
   let i = openIndex
   const len = text.length
@@ -294,7 +384,7 @@ function findMatchingBrace(text, openIndex) {
 /**
  * Finds the end of a top-level statement terminated by `;` (at bracket depth 0).
  */
-function findStatementEnd(text, startIndex) {
+function findStatementEnd(text: string, startIndex: number): number {
   let paren = 0
   let brace = 0
   let angle = 0
@@ -350,9 +440,9 @@ function findStatementEnd(text, startIndex) {
 /**
  * Parses members (properties and methods) from an interface body string.
  */
-function parseInterfaceBody(body) {
-  const props = []
-  const methods = []
+function parseInterfaceBody(body: string): ParsedInterfaceBody {
+  const props: InterfaceProp[] = []
+  const methods: InterfaceMethod[] = []
   let i = 0
   const len = body.length
   let pendingJsDoc = ''
@@ -472,7 +562,7 @@ function parseInterfaceBody(body) {
   return { props, methods }
 }
 
-function findMatchingAngle(text, openIndex) {
+function findMatchingAngle(text: string, openIndex: number): number {
   let depth = 0
   let i = openIndex
   const len = text.length
@@ -507,9 +597,9 @@ function findMatchingAngle(text, openIndex) {
 /**
  * Extracts all exported interfaces, type aliases, and functions from a `.d.ts` file.
  */
-function parseDtsFile(filePath) {
+function parseDtsFile(filePath: string): Map<string, Declaration> {
   const text = fs.readFileSync(filePath, 'utf8')
-  const declarations = new Map()
+  const declarations = new Map<string, Declaration>()
   let i = 0
   const len = text.length
   let pendingJsDoc = ''
@@ -551,7 +641,7 @@ function parseDtsFile(filePath) {
         cursor = angleEnd + 1
       }
       while (cursor < len && /\s/.test(text[cursor])) cursor += 1
-      let heritage = null
+      let heritage: string | null = null
       if (text.slice(cursor).startsWith('extends ')) {
         const extStart = cursor + 'extends '.length
         // Scan until top-level `{`
@@ -659,13 +749,13 @@ function parseDtsFile(filePath) {
  * Parses `dist/index.d.ts` to map every slug to its exact value exports, type exports,
  * and source `.d.ts` file paths.
  */
-function parseDistIndex() {
-  const indexPath = path.join(distRoot, 'index.d.ts')
-  const text = fs.readFileSync(indexPath, 'utf8')
+function parseDistIndex(): Map<string, SlugEntry> {
+  ensureDistFile(distIndexPath)
+  const text = fs.readFileSync(distIndexPath, 'utf8')
 
-  const localToSource = new Map()
+  const localToSource = new Map<string, SymbolSource>()
   const importRe = /^import\s+\{([^}]+)\}\s+from\s+"(\.[^"]+)";$/gm
-  let im
+  let im: RegExpExecArray | null
   while ((im = importRe.exec(text)) !== null) {
     const srcRel = im[2].replace(/\.js$/, '.d.ts')
     const abs = path.resolve(distRoot, srcRel)
@@ -679,25 +769,27 @@ function parseDistIndex() {
     }
   }
 
-  const bySlug = new Map()
-  function ensureSlug(slug) {
-    if (!bySlug.has(slug)) {
-      bySlug.set(slug, {
+  const bySlug = new Map<string, SlugEntry>()
+  function ensureSlug(slug: string): SlugEntry {
+    let entry = bySlug.get(slug)
+    if (!entry) {
+      entry = {
         slug,
         valueExports: [],
         typeExports: [],
         dtsFiles: new Set(),
         symbolSources: new Map(),
-      })
+      }
+      bySlug.set(slug, entry)
     }
-    return bySlug.get(slug)
+    return entry
   }
 
-  function recordExport(name, isType) {
+  function recordExport(name: string, isType: boolean): void {
     const info = localToSource.get(name)
     if (!info) return
     const relPosix = info.rel.replace(/^\.\//, '')
-    let slug = null
+    let slug: string | null = null
     if (relPosix.startsWith('components/')) {
       slug = relPosix.split('/')[1]
     } else if (relPosix === 'hooks/use-ripple.d.ts') {
@@ -720,7 +812,7 @@ function parseDistIndex() {
 
   // Match `export { ... };` and `export type { ... };`
   const exportRe = /^export\s+(type\s+)?\{([\s\S]*?)\};$/gm
-  let em
+  let em: RegExpExecArray | null
   while ((em = exportRe.exec(text)) !== null) {
     const isTypeBlock = Boolean(em[1])
     for (const part of em[2].split(',')) {
@@ -738,9 +830,10 @@ function parseDistIndex() {
   return bySlug
 }
 
-function collectSlugSrcFiles(slug) {
-  if (HOOK_SLUGS[slug]) {
-    return [path.join(srcRoot, HOOK_SLUGS[slug].file)]
+function collectSlugSrcFiles(slug: string): string[] {
+  const hookMeta = HOOK_SLUGS[slug]
+  if (hookMeta) {
+    return [path.join(srcRoot, hookMeta.file)]
   }
   const dir = path.join(srcRoot, 'components', slug)
   if (!fs.existsSync(dir)) return []
@@ -757,19 +850,19 @@ function collectSlugSrcFiles(slug) {
     .map((f) => path.join(dir, f))
 }
 
-function extractParamDefaultsFromSrc(slug) {
+function extractParamDefaultsFromSrc(slug: string): Map<string, Map<string, string>> {
   const files = collectSlugSrcFiles(slug)
-  const map = new Map() // fnName -> Map<propName, defaultExpr>
+  const map = new Map<string, Map<string, string>>()
 
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf8')
     const fnRe = /export\s+function\s+([A-Z]\w*)\s*\(\s*\{([\s\S]*?)\}\s*:\s*([A-Za-z0-9_]+)/g
-    let m
+    let m: RegExpExecArray | null
     while ((m = fnRe.exec(content)) !== null) {
       const fnName = m[1]
       const destructured = m[2]
       const propsTypeName = m[3]
-      const defs = new Map()
+      const defs = new Map<string, string>()
       for (const rawPart of destructured.split(',')) {
         const part = rawPart.trim()
         if (!part || part.startsWith('...')) continue
@@ -791,16 +884,16 @@ function extractParamDefaultsFromSrc(slug) {
   return map
 }
 
-function detectMetadata(slug) {
+function detectMetadata(slug: string): SlugMetadata {
   const files = collectSlugSrcFiles(slug)
-  const primitives = new Set()
-  const contexts = new Set()
-  const compoundParts = new Map()
+  const primitives = new Set<string>()
+  const contexts = new Set<ContextPattern>()
+  const compoundParts = new Map<string, string[]>()
 
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf8')
     const baseUiRe = /from\s+['"](@base-ui\/react\/[^'"]+)['"]/g
-    let m
+    let m: RegExpExecArray | null
     while ((m = baseUiRe.exec(content)) !== null) {
       primitives.add(m[1])
     }
@@ -810,13 +903,13 @@ function detectMetadata(slug) {
       }
     }
     const assignRe = /Object\.assign\(\s*([A-Z]\w*)\s*,\s*\{([\s\S]*?)\}\s*\)/g
-    let am
+    let am: RegExpExecArray | null
     while ((am = assignRe.exec(content)) !== null) {
       const compName = am[1]
       const body = am[2]
-      const keys = []
+      const keys: string[] = []
       const keyRe = /^\s*([A-Z]\w*)\s*(?:[:,]|$)/gm
-      let km
+      let km: RegExpExecArray | null
       while ((km = keyRe.exec(body)) !== null) {
         keys.push(km[1])
       }
@@ -833,17 +926,80 @@ function detectMetadata(slug) {
   }
 }
 
-function lookupZhDesc(zhMap, sectionKey, key, fallback, allowGlobalFallback = true) {
-  if (zhMap) {
-    if (sectionKey && zhMap[`${sectionKey}::${key}`]) return zhMap[`${sectionKey}::${key}`]
-    if (sectionKey && zhMap[`${sectionKey} Props::${key}`])
-      return zhMap[`${sectionKey} Props::${key}`]
-    if (allowGlobalFallback && zhMap[key]) return zhMap[key]
+function collectDeclarations(
+  entry: SlugEntry,
+  dtsCache: Map<string, Map<string, Declaration>>,
+): Map<string, Declaration> {
+  const declsByName = new Map<string, Declaration>()
+  for (const dtsPath of entry.dtsFiles) {
+    if (!fs.existsSync(dtsPath)) continue
+    let fileDecls = dtsCache.get(dtsPath)
+    if (!fileDecls) {
+      fileDecls = parseDtsFile(dtsPath)
+      dtsCache.set(dtsPath, fileDecls)
+    }
+    for (const [k, v] of fileDecls) {
+      if (!declsByName.has(k)) declsByName.set(k, v)
+    }
   }
+  return declsByName
+}
+
+function classifySlugTypes(
+  entry: SlugEntry,
+  declsByName: Map<string, Declaration>,
+): SlugTypeBuckets {
+  const propsTypes: string[] = []
+  const optionsTypes: string[] = []
+  const handleTypes: string[] = []
+  const imperativeTypes: string[] = []
+  const classNamesTypes: string[] = []
+  const helperTypes: string[] = []
+
+  for (const typeName of entry.typeExports) {
+    const info = entry.symbolSources.get(typeName)
+    const decl = declsByName.get(info?.orig ?? typeName)
+    if (!decl) continue
+    if (decl.kind === 'interface') {
+      if (typeName.endsWith('Component')) continue
+      if (typeName.endsWith('ClassNames')) classNamesTypes.push(typeName)
+      else if (typeName.endsWith('ImperativeApi')) imperativeTypes.push(typeName)
+      else if (typeName.endsWith('Handle') || typeName.endsWith('Ref')) handleTypes.push(typeName)
+      else if (typeName.endsWith('Props')) propsTypes.push(typeName)
+      else if (typeName.endsWith('Options') || typeName.endsWith('Config'))
+        optionsTypes.push(typeName)
+      else helperTypes.push(typeName)
+    } else if (decl.kind === 'type') {
+      if (typeName.endsWith('Props')) propsTypes.push(typeName)
+      else helperTypes.push(typeName)
+    }
+  }
+
+  return {
+    propsTypes,
+    optionsTypes,
+    handleTypes,
+    imperativeTypes,
+    classNamesTypes,
+    helperTypes,
+  }
+}
+
+function lookupZhDesc(
+  zhMap: Record<string, string>,
+  sectionKey: string,
+  key: string,
+  fallback: string,
+  allowGlobalFallback = true,
+): string {
+  if (sectionKey && zhMap[`${sectionKey}::${key}`]) return zhMap[`${sectionKey}::${key}`]
+  if (sectionKey && zhMap[`${sectionKey} Props::${key}`])
+    return zhMap[`${sectionKey} Props::${key}`]
+  if (allowGlobalFallback && zhMap[key]) return zhMap[key]
   return fallback || '-'
 }
 
-function normalizeDefault(val) {
+function normalizeDefault(val: string): string {
   if (!val) return '-'
   const trimmed = val.trim()
   if (trimmed === '-' || trimmed === 'undefined') return '-'
@@ -852,25 +1008,16 @@ function normalizeDefault(val) {
   return formatCodeCell(trimmed)
 }
 
-function formatComponentName(slug, entry, recipe) {
-  if (recipe?.title) return recipe.title
-  if (HOOK_SLUGS[slug]) return HOOK_SLUGS[slug].exportName
-  const primary = entry.valueExports.find(
-    (v) => /^[A-Z]/.test(v) && !v.endsWith('Host') && !v.endsWith('Context'),
-  )
-  return primary ?? slug
-}
-
 function renderPropsTable(
-  props,
-  heritage,
-  paramDefaults,
-  zhMap,
-  sectionKey,
-  lang,
+  props: InterfaceProp[],
+  heritage: string | null,
+  paramDefaults: Map<string, string> | null,
+  zhMap: Record<string, string>,
+  sectionKey: string,
+  lang: Lang,
   allowGlobalFallback = true,
-) {
-  const lines = []
+): string {
+  const lines: string[] = []
   lines.push(
     lang === 'zh'
       ? '| 参数 | 类型 | 默认值 | 必填 | 说明 |'
@@ -901,8 +1048,13 @@ function renderPropsTable(
   return lines.join('\n')
 }
 
-function renderMethodsTable(methods, zhMap, sectionKey, lang) {
-  const lines = []
+function renderMethodsTable(
+  methods: InterfaceMethod[],
+  zhMap: Record<string, string>,
+  sectionKey: string,
+  lang: Lang,
+): string {
+  const lines: string[] = []
   lines.push(lang === 'zh' ? '| 方法 | 签名 | 说明 |' : '| Method | Signature | Description |')
   lines.push('| --- | --- | --- |')
   for (const m of methods) {
@@ -915,8 +1067,13 @@ function renderMethodsTable(methods, zhMap, sectionKey, lang) {
   return lines.join('\n')
 }
 
-function renderClassNamesTable(props, zhMap, lang, sectionKey) {
-  const lines = []
+function renderClassNamesTable(
+  props: InterfaceProp[],
+  zhMap: Record<string, string>,
+  lang: Lang,
+  sectionKey: string,
+): string {
+  const lines: string[] = []
   lines.push(
     lang === 'zh' ? '| 槽位 (`classNames`) | 说明 |' : '| Slot (`classNames`) | Description |',
   )
@@ -931,63 +1088,16 @@ function renderClassNamesTable(props, zhMap, lang, sectionKey) {
   return lines.join('\n')
 }
 
-function generateDocForSlug({ slug, entry, dtsCache, styleManifest, zhMap, recipe, lang }) {
-  const meta = detectMetadata(slug)
-  const title = formatComponentName(slug, entry, recipe)
-  const hookMeta = HOOK_SLUGS[slug]
-  const paramDefaultsByType = extractParamDefaultsFromSrc(slug)
-
-  // Collect parsed declarations for all exported symbols of this slug
-  const declsByName = new Map()
-  for (const dtsPath of entry.dtsFiles) {
-    if (!fs.existsSync(dtsPath)) continue
-    if (!dtsCache.has(dtsPath)) {
-      dtsCache.set(dtsPath, parseDtsFile(dtsPath))
-    }
-    const fileDecls = dtsCache.get(dtsPath)
-    for (const [k, v] of fileDecls) {
-      if (!declsByName.has(k)) declsByName.set(k, v)
-    }
-  }
-
-  const propsTypes = []
-  const optionsTypes = []
-  const handleTypes = []
-  const imperativeTypes = []
-  const classNamesTypes = []
-  const helperTypes = []
-
-  for (const typeName of entry.typeExports) {
-    const info = entry.symbolSources.get(typeName)
-    const decl = declsByName.get(info?.orig ?? typeName)
-    if (!decl) continue
-    if (decl.kind === 'interface') {
-      if (typeName.endsWith('Component')) continue
-      if (typeName.endsWith('ClassNames')) classNamesTypes.push(typeName)
-      else if (typeName.endsWith('ImperativeApi')) imperativeTypes.push(typeName)
-      else if (typeName.endsWith('Handle') || typeName.endsWith('Ref')) handleTypes.push(typeName)
-      else if (typeName.endsWith('Props')) propsTypes.push(typeName)
-      else if (typeName.endsWith('Options') || typeName.endsWith('Config'))
-        optionsTypes.push(typeName)
-      else helperTypes.push(typeName)
-    } else if (decl.kind === 'type') {
-      if (typeName.endsWith('Props')) propsTypes.push(typeName)
-      else helperTypes.push(typeName)
-    }
-  }
-
-  const lines = []
-  lines.push(`# ${title}`)
-  lines.push('')
-  const summary =
-    recipe?.[lang]?.summary ??
-    (lang === 'zh'
-      ? `\`@clencat/varlet-react\` 导出的 \`${title}\` ${hookMeta ? 'Hook' : '组件'}。`
-      : `\`${title}\` ${hookMeta ? 'hook' : 'component'} exported from \`@clencat/varlet-react\`.`)
-  lines.push(summary)
-  lines.push('')
-
-  // Quick Reference
+function renderQuickRef(
+  slug: string,
+  entry: SlugEntry,
+  meta: SlugMetadata,
+  buckets: SlugTypeBuckets,
+  hookMeta: HookSlugMeta | undefined,
+  styleManifest: StyleManifest,
+  lang: Lang,
+): string {
+  const lines: string[] = []
   lines.push(lang === 'zh' ? '## 快速参考' : '## Quick Reference')
   lines.push('')
   lines.push(
@@ -1006,7 +1116,7 @@ function generateDocForSlug({ slug, entry, dtsCache, styleManifest, zhMap, recip
       `- **${lang === 'zh' ? 'CSS（手动按需引入）' : 'CSS (manual tree-shaking)'}**: ${lang === 'zh' ? hookMeta.cssNoteZh : hookMeta.cssNote}`,
     )
   } else if (styleManifest.sources[slug]) {
-    const extras = []
+    const extras: string[] = []
     if (IMPERATIVE_HOST_SLUGS.has(slug)) {
       extras.push(
         lang === 'zh'
@@ -1043,7 +1153,7 @@ function generateDocForSlug({ slug, entry, dtsCache, styleManifest, zhMap, recip
     )
   }
 
-  const modes = []
+  const modes: string[] = []
   if (meta.compoundParts.size > 0) {
     for (const [comp, parts] of meta.compoundParts) {
       modes.push(
@@ -1051,53 +1161,34 @@ function generateDocForSlug({ slug, entry, dtsCache, styleManifest, zhMap, recip
       )
     }
   }
-  if (imperativeTypes.length > 0) {
+  if (buckets.imperativeTypes.length > 0) {
     const impName = entry.valueExports.find((v) => /^[a-z]/.test(v))
     if (impName) {
       modes.push(`${lang === 'zh' ? '命令式 API' : 'Imperative'}: \`${impName}\``)
     }
   }
-  if (handleTypes.length > 0) {
+  if (buckets.handleTypes.length > 0) {
     modes.push(
-      `${lang === 'zh' ? 'Ref 句柄' : 'Ref Handle'}: ${handleTypes.map((h) => `\`${h}\``).join(', ')}`,
+      `${lang === 'zh' ? 'Ref 句柄' : 'Ref Handle'}: ${buckets.handleTypes.map((h) => `\`${h}\``).join(', ')}`,
     )
   }
   if (modes.length > 0) {
     lines.push(`- **${lang === 'zh' ? '调用模式' : 'Modes'}**: ${modes.join(' | ')}`)
   }
-  lines.push('')
 
-  // Usage Examples
-  const examples = recipe?.[lang]?.examples ?? []
-  if (examples.length > 0) {
-    lines.push(lang === 'zh' ? '## 用法示例' : '## Usage')
-    lines.push('')
-    for (const ex of examples) {
-      lines.push(`### ${ex.title}`)
-      lines.push('')
-      if (ex.description) {
-        lines.push(ex.description)
-        lines.push('')
-      }
-      lines.push(`\`\`\`${ex.lang ?? 'tsx'}`)
-      lines.push(ex.code.trim())
-      lines.push('```')
-      lines.push('')
-    }
-  }
+  return `${lines.join('\n').trimEnd()}\n`
+}
 
-  // Behavior & Pitfalls
-  const notes = recipe?.[lang]?.notes ?? []
-  if (notes.length > 0) {
-    lines.push(lang === 'zh' ? '## 行为说明与避坑' : '## Behavior & Pitfalls')
-    lines.push('')
-    for (const n of notes) {
-      lines.push(`- ${n}`)
-    }
-    lines.push('')
-  }
-
-  // API Reference
+function renderApi(
+  entry: SlugEntry,
+  declsByName: Map<string, Declaration>,
+  buckets: SlugTypeBuckets,
+  paramDefaultsByType: Map<string, Map<string, string>>,
+  zhMap: Record<string, string>,
+  hookMeta: HookSlugMeta | undefined,
+  lang: Lang,
+): string {
+  const lines: string[] = []
   lines.push(lang === 'zh' ? '## API 参考' : '## API Reference')
   lines.push('')
 
@@ -1114,7 +1205,7 @@ function generateDocForSlug({ slug, entry, dtsCache, styleManifest, zhMap, recip
     }
   }
 
-  for (const tName of [...propsTypes, ...optionsTypes]) {
+  for (const tName of [...buckets.propsTypes, ...buckets.optionsTypes]) {
     const decl = declsByName.get(tName)
     if (!decl) continue
     if (decl.kind === 'interface') {
@@ -1148,7 +1239,7 @@ function generateDocForSlug({ slug, entry, dtsCache, styleManifest, zhMap, recip
     }
   }
 
-  for (const tName of imperativeTypes) {
+  for (const tName of buckets.imperativeTypes) {
     const decl = declsByName.get(tName)
     if (!decl || decl.kind !== 'interface') continue
     lines.push(`### ${lang === 'zh' ? `${tName}（命令式 API）` : `${tName} (Imperative API)`}`)
@@ -1163,7 +1254,7 @@ function generateDocForSlug({ slug, entry, dtsCache, styleManifest, zhMap, recip
     }
   }
 
-  for (const tName of handleTypes) {
+  for (const tName of buckets.handleTypes) {
     const decl = declsByName.get(tName)
     if (!decl || decl.kind !== 'interface') continue
     lines.push(`### ${lang === 'zh' ? `${tName}（ref 实例方法）` : `${tName} (ref Handle)`}`)
@@ -1178,7 +1269,7 @@ function generateDocForSlug({ slug, entry, dtsCache, styleManifest, zhMap, recip
     }
   }
 
-  for (const tName of classNamesTypes) {
+  for (const tName of buckets.classNamesTypes) {
     const decl = declsByName.get(tName)
     if (!decl || decl.kind !== 'interface' || decl.props.length === 0) continue
     lines.push(`### ${lang === 'zh' ? `插槽类名（\`${tName}\`）` : `Slots (\`${tName}\`)`}`)
@@ -1187,8 +1278,8 @@ function generateDocForSlug({ slug, entry, dtsCache, styleManifest, zhMap, recip
     lines.push('')
   }
 
-  const helperBlocks = []
-  for (const tName of helperTypes) {
+  const helperBlocks: string[] = []
+  for (const tName of buckets.helperTypes) {
     if (SKIP_HELPER_TYPES.has(tName)) continue
     const decl = declsByName.get(tName)
     if (!decl) continue
@@ -1206,68 +1297,69 @@ function generateDocForSlug({ slug, entry, dtsCache, styleManifest, zhMap, recip
   return `${lines.join('\n').trimEnd()}\n`
 }
 
-async function main() {
+function writeIfChanged(filePath: string, content: string): boolean {
+  const normalized = content.replace(/\r\n/g, '\n')
+  if (fs.existsSync(filePath)) {
+    const existing = fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n')
+    if (existing === normalized) return false
+  }
+  fs.mkdirSync(path.dirname(filePath), { recursive: true })
+  fs.writeFileSync(filePath, normalized, 'utf8')
+  return true
+}
+
+function pruneStaleSlugs(langDir: string, validSlugs: Set<string>): void {
+  if (!fs.existsSync(langDir)) return
+  for (const name of fs.readdirSync(langDir)) {
+    if (validSlugs.has(name)) continue
+    fs.rmSync(path.join(langDir, name), { recursive: true, force: true })
+  }
+}
+
+export function generateVarletApiFragments(
+  options: GenerateVarletApiOptions = {},
+): GenerateVarletApiResult {
+  const outDir = options.outDir ?? defaultOutDir
   const styleManifest = loadStyleManifest()
   const zhDescs = loadZhDescriptions()
-  const recipes = await loadRecipes()
   const bySlug = parseDistIndex()
-  const dtsCache = new Map()
+  const dtsCache = new Map<string, Map<string, Declaration>>()
   const slugs = [...bySlug.keys()].sort()
-
-  const missingRecipes = slugs.filter((s) => !recipes[s])
-  if (missingRecipes.length > 0) {
-    console.warn(
-      `[generate-component-docs] Missing recipes for ${missingRecipes.length} slugs: ${missingRecipes.join(', ')}`,
-    )
-  }
-
-  const outOfSync = []
-  let written = 0
+  const langOutputs: Lang[] = ['zh', 'en']
+  let filesWritten = 0
 
   for (const slug of slugs) {
     const entry = bySlug.get(slug)
-    const recipe = recipes[slug]
+    if (!entry) continue
     const zhMap = zhDescs[slug] ?? {}
+    const meta = detectMetadata(slug)
+    const hookMeta = HOOK_SLUGS[slug]
+    const paramDefaultsByType = extractParamDefaultsFromSrc(slug)
+    const declsByName = collectDeclarations(entry, dtsCache)
+    const buckets = classifySlugTypes(entry, declsByName)
 
-    for (const lang of ['zh', 'en']) {
-      const targetDir = lang === 'zh' ? docsZhDir : docsEnDir
-      const targetPath = path.join(targetDir, `${slug}.mdx`)
-      const content = generateDocForSlug({
-        slug,
-        entry,
-        dtsCache,
-        styleManifest,
-        zhMap,
-        recipe,
-        lang,
-      })
-
-      if (isCheckMode) {
-        const existing = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, 'utf8') : ''
-        if (existing.replace(/\r\n/g, '\n') !== content.replace(/\r\n/g, '\n')) {
-          outOfSync.push(path.relative(repoRoot, targetPath))
-        }
-      } else {
-        fs.mkdirSync(targetDir, { recursive: true })
-        fs.writeFileSync(targetPath, content, 'utf8')
-        written += 1
+    for (const lang of langOutputs) {
+      const quickRef = renderQuickRef(slug, entry, meta, buckets, hookMeta, styleManifest, lang)
+      const api = renderApi(entry, declsByName, buckets, paramDefaultsByType, zhMap, hookMeta, lang)
+      const langDir = path.join(outDir, lang)
+      const slugDir = path.join(langDir, slug)
+      if (writeIfChanged(path.join(slugDir, 'quick-ref.mdx'), quickRef)) {
+        filesWritten += 1
+      }
+      if (writeIfChanged(path.join(slugDir, 'api.mdx'), api)) {
+        filesWritten += 1
       }
     }
   }
 
-  if (isCheckMode) {
-    if (outOfSync.length > 0) {
-      console.error(
-        `[generate-component-docs] Out of sync (${outOfSync.length}):\n  ${outOfSync.join('\n  ')}`,
-      )
-      process.exit(1)
-    }
-    console.log(`[generate-component-docs] All ${slugs.length * 2} component docs are in sync.`)
-  } else {
-    console.log(
-      `[generate-component-docs] Generated ${written} component MDX files for ${slugs.length} slugs.`,
-    )
+  const validSlugs = new Set(slugs)
+  for (const lang of langOutputs) {
+    pruneStaleSlugs(path.join(outDir, lang), validSlugs)
+  }
+
+  return {
+    slugs,
+    filesWritten,
+    totalFiles: slugs.length * langOutputs.length * 2,
   }
 }
-
-await main()

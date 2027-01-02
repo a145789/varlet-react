@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/swipe/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/swipe/api.mdx'
+
 # Swipe
 
 `Swipe` is a touch and pointer-friendly carousel with horizontal/vertical sliding, looping, autoplay, custom indicators, optional navigation buttons, and imperative control through `SwipeHandle`.
 
-## Quick Reference
-
-- **Import**: `import { Swipe, SwipeItem } from '@clencat/varlet-react'`
-- **Types**: `import type { SwipeClassNames, SwipeHandle, SwipeIndicatorRenderProps, SwipeItemProps, SwipeNavigation, SwipeProps, SwipeToOptions } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/swipe.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Modes**: Ref Handle: `SwipeHandle`
+<QuickRef />
 
 ## Usage
 
@@ -129,71 +126,4 @@ export default function SwipeImperativeExample() {
 - `navigation` defaults to `false` and accepts `true` or `"hover"` (shows arrows on hover/focus-within). `classNames` supports `root` / `track` / `indicators` / `indicator` / `navigation` slots.
 - `ref` exposes `SwipeHandle` with `prev(options?)`, `next(options?)`, and `to(index, options?)`. `SwipeToOptions.event` defaults to `true` and controls whether imperative navigation fires `onChange`.
 
-## API Reference
-
-### SwipeIndicatorRenderProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `index` | `number` | - | Yes | Zero-based index of the currently active slide. |
-| `length` | `number` | - | Yes | Total number of slides. |
-| `to` | `(targetIndex: number) => void` | - | Yes | Navigate directly to a slide index. |
-
-### SwipeItemProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `className` | `string` | - | No | Custom class name merged onto the slide item container. |
-| `children` | `ReactNode` | - | No | Content rendered inside this slide. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the slide DOM element. |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### SwipeProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `initialIndex` | `number` | `0` | No | Initial zero-based slide index. |
-| `autoplay` | `number` | - | No | Automatically advance slides at the given interval in milliseconds. |
-| `duration` | `number` | `300` | No | Slide transition duration in milliseconds. |
-| `loop` | `boolean` | `true` | No | Whether navigation wraps from the last slide back to the first (and vice versa). |
-| `vertical` | `boolean` | `false` | No | Enables vertical sliding instead of horizontal sliding. |
-| `indicator` | `boolean \| ((props: SwipeIndicatorRenderProps) => ReactNode)` | `true` | No | Shows default indicator dots or renders a custom indicator. |
-| `indicatorColor` | `string` | - | No | Custom CSS color applied to the active default indicator dot. |
-| `navigation` | `SwipeNavigation` | `false` | No | Displays previous/next arrow buttons (`'hover'` reveals them on hover or focus-within). |
-| `touchable` | `boolean` | `true` | No | Enables touch and pointer drag gestures. |
-| `onChange` | `(index: number) => void` | - | No | Callback invoked whenever the active slide index changes. |
-| `className` | `string` | - | No | Custom class name merged onto the root container. |
-| `classNames` | `SwipeClassNames` | - | No | Slot-level class name overrides. |
-| `children` | `ReactNode` | - | No | Slide items (`<SwipeItem />`). |
-| `ref` | `Ref<SwipeHandle>` | - | No | Native React 19 ref exposing `{ prev, next, to }` imperative methods. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### SwipeToOptions
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `event` | `boolean` | `true` | No | Whether to invoke `onChange` when navigating imperatively. |
-
-### SwipeHandle (ref Handle)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `prev` | `(options?: SwipeToOptions) => void` | - | Yes | Navigate to the previous slide. |
-| `next` | `(options?: SwipeToOptions) => void` | - | Yes | Navigate to the next slide. |
-| `to` | `(index: number, options?: SwipeToOptions) => void` | - | Yes | Navigate to a specific zero-based slide index. |
-
-### Slots (`SwipeClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the outer swipe viewport. |
-| `track` | Custom class name for the sliding track container. |
-| `indicators` | Custom class name for the indicator wrapper. |
-| `indicator` | Custom class name for each default indicator dot. |
-| `navigation` | Custom class name for the previous/next navigation arrow buttons. |
-
-### Exported Types
-
-```ts
-export type SwipeNavigation = boolean | "hover"
-```
+<ApiRef />

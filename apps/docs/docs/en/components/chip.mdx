@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/chip/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/chip/api.mdx'
+
 # Chip
 
 An MD3 chip with `filled`/`tonal`/`outlined` variants, six semantic colors, four sizes, icon slots, a close button, elevation, and optional ripple/click interaction.
 
-## Quick Reference
-
-- **Import**: `import { Chip } from '@clencat/varlet-react'`
-- **Types**: `import type { ChipColor, ChipProps, ChipSize, ChipVariant } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/chip.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+<QuickRef />
 
 ## Usage
 
@@ -100,36 +97,4 @@ export default function ChipIconsExample() {
 - Providing `onClick` or `ripple` enables interactive styling and ripple automatically (disabled when `disabled` is true). `elevation` defaults to `false`, where `true` maps to level 1. `textColor` sets inline text color.
 - `startIcon`/`endIcon` sit around the label (`endIcon` before the close button). The root is a `<span>` with `data-disabled` and `aria-disabled`. `ref` points to that span.
 
-## API Reference
-
-### ChipProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `variant` | `ChipVariant` | `'filled'` | No | Visual variant following Material Design 3 chip styles. |
-| `color` | `ChipColor` | `'default'` | No | Semantic color token from the unified 6-color palette. |
-| `size` | `ChipSize` | `'normal'` | No | Chip height, padding, and typography size. |
-| `round` | `boolean` | `true` | No | Renders pill-shaped rounded corners when `true`, or subtle rounded corners when `false`. |
-| `block` | `boolean` | `false` | No | Whether the chip expands to fill its container width. |
-| `closable` | `boolean` | `false` | No | Renders an inline SVG remove button inside the chip. |
-| `ripple` | `boolean` | `false` | No | Enables the MD3 pointer/keyboard ripple effect (also enabled automatically when `onClick` is provided). |
-| `elevation` | `boolean \| number \| string` | `false` | No | Elevation shadow level (`0–24`) or boolean. `true` maps to level `1`. |
-| `textColor` | `string` | - | No | Custom CSS text color applied to the chip root. |
-| `onClose` | `(e: MouseEvent<HTMLButtonElement>) => void` | - | No | Callback fired when the close button is clicked. |
-| `startIcon` | `ReactNode` | - | No | Optional icon or element rendered before the label. |
-| `endIcon` | `ReactNode` | - | No | Optional icon or element rendered after the label (before the close button). |
-| `disabled` | `boolean` | `false` | No | Disables chip interactions and dims its appearance. |
-| `children` | `ReactNode` | - | No | Chip label content. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
-| `ref` | `Ref<HTMLSpanElement>` | - | No | Native React 19 ref to the rendered span element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "className" \| "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export type ChipColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-
-export type ChipSize = "mini" | "small" | "normal" | "large"
-
-export type ChipVariant = "filled" | "tonal" | "outlined"
-```
+<ApiRef />

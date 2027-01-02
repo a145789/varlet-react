@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/swipe/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/swipe/api.mdx'
+
 # Swipe
 
 `Swipe` 是支持触摸与指针拖拽的轮播组件，提供水平/垂直滑动、循环、自动播放、自定义指示器、可选导航按钮，以及通过 `SwipeHandle` 的命令式切换。
 
-## 快速参考
-
-- **导入**: `import { Swipe, SwipeItem } from '@clencat/varlet-react'`
-- **类型导入**: `import type { SwipeClassNames, SwipeHandle, SwipeIndicatorRenderProps, SwipeItemProps, SwipeNavigation, SwipeProps, SwipeToOptions } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/swipe.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **调用模式**: Ref 句柄: `SwipeHandle`
+<QuickRef />
 
 ## 用法示例
 
@@ -129,71 +126,4 @@ export default function SwipeImperativeExample() {
 - `navigation` 默认 `false`，可设为 `true` 或 `"hover"`（悬停/聚焦时显示左右箭头）；`classNames` 支持 `root` / `track` / `indicators` / `indicator` / `navigation` 插槽。
 - `ref` 暴露 `SwipeHandle`：`prev(options?)`、`next(options?)`、`to(index, options?)`；`SwipeToOptions.event` 默认 `true`，用于控制命令式切换是否触发 `onChange`。
 
-## API 参考
-
-### SwipeIndicatorRenderProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `index` | `number` | - | 是 | Zero-based index of the currently active slide. |
-| `length` | `number` | - | 是 | Total number of slides. |
-| `to` | `(targetIndex: number) => void` | - | 是 | Navigate directly to a slide index. |
-
-### SwipeItemProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `className` | `string` | - | 否 | 根容器自定义类名 |
-| `children` | `ReactNode` | - | 否 | Content rendered inside this slide. |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 暴露 `{ prev, next, to }` 方法的原生 ref |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### SwipeProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `initialIndex` | `number` | `0` | 否 | 初始滑块索引 |
-| `autoplay` | `number` | - | 否 | 自动轮播间隔时间（毫秒） |
-| `duration` | `number` | `300` | 否 | 切换动画时长（毫秒） |
-| `loop` | `boolean` | `true` | 否 | 是否开启循环播放 |
-| `vertical` | `boolean` | `false` | 否 | 是否为垂直方向轮播 |
-| `indicator` | `boolean \| ((props: SwipeIndicatorRenderProps) => ReactNode)` | `true` | 否 | 是否显示指示器或自定义渲染函数 |
-| `indicatorColor` | `string` | - | 否 | 激活态指示器自定义颜色 |
-| `navigation` | `SwipeNavigation` | `false` | 否 | 是否显示前后切换箭头（`'hover'` 在悬停/聚焦时显现） |
-| `touchable` | `boolean` | `true` | 否 | 是否允许触摸/指针拖动 |
-| `onChange` | `(index: number) => void` | - | 否 | 索引变化时触发 |
-| `className` | `string` | - | 否 | 根容器自定义类名 |
-| `classNames` | `SwipeClassNames` | - | 否 | 插槽自定义类名 |
-| `children` | `ReactNode` | - | 否 | Slide items (`<SwipeItem />`). |
-| `ref` | `Ref<SwipeHandle>` | - | 否 | 暴露 `{ prev, next, to }` 方法的原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### SwipeToOptions
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `event` | `boolean` | `true` | 否 | Whether to invoke `onChange` when navigating imperatively. |
-
-### SwipeHandle（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `prev` | `(options?: SwipeToOptions) => void` | - | 是 | Navigate to the previous slide. |
-| `next` | `(options?: SwipeToOptions) => void` | - | 是 | Navigate to the next slide. |
-| `to` | `(index: number, options?: SwipeToOptions) => void` | - | 是 | Navigate to a specific zero-based slide index. |
-
-### 插槽类名（`SwipeClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the outer swipe viewport. |
-| `track` | Custom class name for the sliding track container. |
-| `indicators` | Custom class name for the indicator wrapper. |
-| `indicator` | Custom class name for each default indicator dot. |
-| `navigation` | Custom class name for the previous/next navigation arrow buttons. |
-
-### 导出类型
-
-```ts
-export type SwipeNavigation = boolean | "hover"
-```
+<ApiRef />

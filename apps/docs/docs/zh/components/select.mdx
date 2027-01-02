@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/zh/select/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/select/api.mdx'
+
 # Select
 
 `Select` 是基于 `@base-ui/react/select` 的 Material Design 3 下拉选择器，提供扁平的 `options` 快捷 API 与 `Select.Root`/`Trigger`/`Portal`/`Positioner`/`Popup`/`Option` 复合 API，支持单选、多选、纸片标签、搜索过滤、清空与自定义圆角。
 
-## 快速参考
-
-- **导入**: `import { Select } from '@clencat/varlet-react'`
-- **类型导入**: `import type { SelectClassNames, SelectComponent, SelectOption, SelectOptionProps, SelectPopupProps, SelectPortalProps, SelectPositionerProps, SelectProps, SelectSize, SelectTriggerProps, SelectVariant } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/select.css';`
-- **底层原语**: `@base-ui/react/select`
-- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）; `useLocale()`（读取 `<VarletProvider>` 国际化文案）; `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
-- **调用模式**: 复合组件: `SelectFlat.Root`, `SelectFlat.Trigger`, `SelectFlat.Value`, `SelectFlat.Portal`, `SelectFlat.Positioner`, `SelectFlat.Popup`, `SelectFlat.Option`
+<QuickRef />
 
 ## 用法示例
 
@@ -212,115 +208,4 @@ export default function SelectCompoundMultipleExample() {
 - 复合模式：`Select.Root` 即 Base UI `Select.Root`（支持 `value` / `defaultValue` / `onValueChange` / `multiple` / `disabled` / `readOnly` / `name` / `items` 等 Base UI 属性）；`Select.Trigger` 封装 Base UI 触发器并额外支持 `variant`（默认 `"standard"`）、`size`（默认 `"normal"`）、`textAlign`（默认 `"left"`），自动追加下拉箭头图标；`Select.Value` 为 Base UI `Value`。
 - 复合模式其余部分：`Select.Portal` 在未传 `container` 时默认使用 `usePortalContainer()`；`Select.Positioner` 封装 Base UI Positioner，`sideOffset` 默认 `2`、`alignItemWithTrigger` 默认 `false`；`Select.Popup` 额外支持 `menuRadius`（`"normal"` `4px` / `"large"` `16px`，默认 `"normal"`）与 `largeRadius`；`Select.Option` 封装 Base UI Item，支持 `checkbox`（默认 `false`，左侧 MD3 勾选框，用于多选）与 `textAlign`（默认 `"left"`）。
 
-## API 参考
-
-### SelectOptionProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `checkbox` | `boolean` | `false` | 否 | Shows a left-side MD3 checkbox visual indicator inside the option row (for multiple mode). |
-| `textAlign` | `SelectTextAlign` | `'left'` | 否 | 选中值与选项文本的水平对齐方式 |
-| `...rest` | `SelectItemProps` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### SelectPopupProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `menuRadius` | `SelectMenuRadius` | `'normal'` | 否 | 弹出菜单圆角（`'normal'`：`4px`，`'large'`：`12px`） |
-| `largeRadius` | `boolean` | `false` | 否 | 兼容旧版的大圆角开关（`16px`，推荐使用 `menuRadius`） |
-| `...rest` | `SelectPopupProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### SelectPortalProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `...rest` | `SelectPortalProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### SelectPositionerProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `sideOffset` | `number` | `2` | 否 | Distance in pixels between the trigger and popup. |
-| `...rest` | `SelectPositionerProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### SelectProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `options` | `readonly SelectOption[]` | - | 否 | 选项列表 |
-| `value` | `string \| string[]` | - | 否 | 受控选中值 |
-| `defaultValue` | `string \| string[]` | - | 否 | 非受控初始选中值 |
-| `onValueChange` | `(value: string \| string[]) => void` | - | 否 | 选中值变化回调 |
-| `multiple` | `boolean` | `false` | 否 | 是否开启多选（菜单左侧带复选框） |
-| `chip` | `boolean` | `false` | 否 | 多选模式下是否使用可关闭纸片展示已选项 |
-| `separator` | `string` | `','` | 否 | 多选非纸片模式下选中标签之间的分隔符 |
-| `filterable` | `boolean` | `false` | 否 | 是否在弹出菜单内显示搜索输入框以过滤选项 |
-| `filter` | `(pattern: string, option: SelectOption) => boolean` | - | 否 | `filterable` 开启时的自定义过滤函数 |
-| `onClear` | `() => void` | - | 否 | 点击清空按钮时触发 |
-| `onClose` | `(value: string \| string[]) => void` | - | 否 | 多选纸片模式下移除单个纸片时触发，返回更新后的选中值 |
-| `menuRadius` | `SelectMenuRadius` | `'normal'` | 否 | 弹出菜单圆角（`'normal'`：`4px`，`'large'`：`12px`） |
-| `largeRadius` | `boolean` | `false` | 否 | 兼容旧版的大圆角开关（`16px`，推荐使用 `menuRadius`） |
-| `textAlign` | `SelectTextAlign` | `'left'` | 否 | 选中值与选项文本的水平对齐方式 |
-| `variant` | `SelectVariant` | `'standard'` | 否 | 外观变体 |
-| `size` | `SelectSize` | `'normal'` | 否 | 触发器尺寸 |
-| `label` | `ReactNode` | - | 否 | 浮动标签内容 |
-| `placeholder` | `string` | - | 否 | 占位提示文本 |
-| `prefix` | `ReactNode` | - | 否 | 前缀插槽 |
-| `suffix` | `ReactNode` | - | 否 | 后缀插槽（与清空按钮并排展示） |
-| `hint` | `ReactNode` | - | 否 | 底部辅助提示 |
-| `errorMessage` | `ReactNode` | - | 否 | 校验错误文案 |
-| `clearable` | `boolean` | `false` | 否 | 是否显示清空按钮 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读（可继承 `Form`） |
-| `emptyText` | `ReactNode` | - | 否 | 无选项时展示的文案 |
-| `name` | `string` | - | 否 | 原生表单字段名 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `SelectClassNames` | - | 否 | 插槽自定义类名 |
-| `children` | `ReactNode` | - | 否 | 自定义选项节点（替代 `options`） |
-| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "prefix" \| "disabled" \| "name" \| "className" \| "children" \| "type">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### SelectTriggerProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `variant` | `SelectVariant` | `'standard'` | 否 | 外观变体 |
-| `size` | `SelectSize` | `'normal'` | 否 | 触发器尺寸 |
-| `textAlign` | `SelectTextAlign` | `'left'` | 否 | 选中值与选项文本的水平对齐方式 |
-| `...rest` | `SelectTriggerProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`SelectClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the outer root container. |
-| `trigger` | Custom class name for the trigger button. |
-| `label` | Custom class name for the floating label element. |
-| `popup` | Custom class name for the popup container. |
-| `option` | Custom class name for each option item. |
-| `chip` | Custom class name for selected chip pills when `chip` and `multiple` are enabled. |
-| `message` | Custom class name for the hint or error message element. |
-
-### 导出类型
-
-```ts
-export interface SelectOption {
-  /**
-   * Display label rendered in the popup option and trigger value.
-   */
-  label: ReactNode;
-  /**
-   * Unique string value identifying this option.
-   */
-  value: string;
-  /**
-   * Prevents the user from selecting this option.
-   * @default false
-   */
-  disabled?: boolean;
-}
-
-export type SelectSize = FieldSize
-
-export type SelectVariant = FieldVariant
-```
+<ApiRef />

@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/zh/collapse/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/collapse/api.mdx'
+
 # Collapse
 
 `Collapse` 基于 Base UI Accordion，提供 `Collapse.Root` / `Collapse.Item` / `Collapse.Trigger` / `Collapse.Panel` 复合组件，支持多选展开、单开手风琴、禁用项、样式定制与命令式 `toggleAll`。
 
-## 快速参考
-
-- **导入**: `import { Collapse } from '@clencat/varlet-react'`
-- **类型导入**: `import type { CollapseComponent, CollapseHandle, CollapseItemProps, CollapsePanelProps, CollapseRootProps, CollapseToggleAllOptions, CollapseTriggerProps, CollapseValue } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/collapse.css';`
-- **底层原语**: `@base-ui/react/accordion`
-- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
-- **调用模式**: Ref 句柄: `CollapseHandle`
+<QuickRef />
 
 ## 用法示例
 
@@ -119,73 +115,4 @@ export default function CollapseToggleAllExample() {
 - `elevation` 默认 `true`（映射到 level 2），`divider` 与 `offset` 默认 `true`。
 - `actionsRef` 暴露 `CollapseHandle.toggleAll({ expand, skipDisabled })`，`expand` 可为 `true` / `false` / `"inverse"`；`multiple={false}` 时 `toggleAll` 为空操作。
 
-## API 参考
-
-### CollapseItemProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `CollapseValue` | - | 是 | 受控展开项标识数组 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用全部面板 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `children` | `ReactNode` | - | 否 | `<Collapse.Trigger>` and `<Collapse.Panel>` children. |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### CollapsePanelProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `keepMounted` | `boolean` | `false` | 否 | 收起时是否保留 DOM 挂载 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `children` | `ReactNode` | - | 否 | Collapsible panel body content. |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### CollapseRootProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `readonly CollapseValue[]` | - | 否 | 受控展开项标识数组 |
-| `defaultValue` | `readonly CollapseValue[]` | - | 否 | 非受控初始展开项 |
-| `onValueChange` | `(value: CollapseValue[]) => void` | - | 否 | 展开项变化回调 |
-| `multiple` | `boolean` | `true` | 否 | 是否允许同时展开多个面板 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用全部面板 |
-| `elevation` | `boolean \| number` | `true` | 否 | 阴影层级（`true` 为层级 1） |
-| `divider` | `boolean` | `true` | 否 | 是否显示分割线 |
-| `offset` | `boolean` | `true` | 否 | 展开面板上下是否增加 MD3 间距 |
-| `actionsRef` | `Ref<CollapseHandle>` | - | 否 | 命令式句柄引用（暴露 `toggleAll`） |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `children` | `ReactNode` | - | 否 | `<Collapse.Item>` children. |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### CollapseTriggerProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `icon` | `ReactNode` | - | 否 | 前置图标插槽 |
-| `hideArrow` | `boolean` | `false` | 否 | 是否隐藏右侧展开箭头 |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `children` | `ReactNode` | - | 否 | Trigger title content. |
-| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### CollapseToggleAllOptions
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `expand` | `boolean \| "inverse"` | - | 是 | Expands all items when `true`, collapses all items when `false`, or toggles each item's current expanded state when `'inverse'`. |
-| `skipDisabled` | `boolean` | `false` | 否 | Keeps disabled items in their current expanded state when `true`. |
-
-### CollapseHandle（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `toggleAll` | `(options: CollapseToggleAllOptions) => void` | - | 是 | Expands, collapses, or inverts all registered collapse items. No-op when `multiple` is `false` (single-item accordion mode). |
-
-### 导出类型
-
-```ts
-export type CollapseValue = string | number
-```
+<ApiRef />

@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/zh/signature/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/signature/api.mdx'
+
 # Signature
 
 `Signature` 是基于 Canvas 与 Pointer Events 的手写签名板，支持自定义笔迹颜色/线宽/背景、导出 data URL、空状态查询以及通过 `SignatureRef` 确认和重置。
 
-## 快速参考
-
-- **导入**: `import { Signature } from '@clencat/varlet-react'`
-- **类型导入**: `import type { SignatureClassNames, SignatureProps, SignatureRef } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/signature.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
-- **调用模式**: Ref 句柄: `SignatureRef`
+<QuickRef />
 
 ## 用法示例
 
@@ -110,44 +106,4 @@ export default function SignatureCustomExample() {
 - `SignatureRef` 方法：`confirm()` 按 `dataUrlType` / `dataUrlQuality` 导出 data URL，触发 `onConfirm` 并返回该字符串；`reset()` 清空画布、恢复 `backgroundColor` 并触发 `onReset`；`getDataURL(type?, quality?)` 返回当前画布 data URL（参数省略时使用组件属性默认值）；`isEmpty()` 返回自挂载或上次重置以来是否尚未绘制任何内容。
 - 画布会随容器尺寸变化通过 ResizeObserver 同步像素尺寸并在尺寸变化时保留已绘制内容。
 
-## API 参考
-
-### SignatureProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `strokeColor` | `string` | - | 否 | 画笔颜色（默认跟随当前文字颜色） |
-| `lineWidth` | `number` | `2` | 否 | 线条宽度（px） |
-| `backgroundColor` | `string` | - | 否 | 背景填充色 |
-| `dataUrlType` | `string` | `'image/png'` | 否 | 导出图片 MIME 类型 |
-| `dataUrlQuality` | `number` | - | 否 | 有损图片导出质量（`0`–`1`） |
-| `width` | `number \| string` | `'100%'` | 否 | 容器宽度 |
-| `height` | `number \| string` | `180` | 否 | 容器高度 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
-| `onStart` | `() => void` | - | 否 | 开始书写回调 |
-| `onSigning` | `() => void` | - | 否 | 书写中回调 |
-| `onEnd` | `() => void` | - | 否 | 结束书写回调 |
-| `onConfirm` | `(dataUrl: string) => void` | - | 否 | 调用 `confirm()` 回调 |
-| `onReset` | `() => void` | - | 否 | 调用 `reset()` 回调 |
-| `aria-label` | `string` | `'Signature pad'` | 否 | 无障碍标签 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `SignatureClassNames` | - | 否 | 插槽自定义类名 |
-| `style` | `CSSProperties` | - | 否 | 根元素内联样式 |
-| `ref` | `Ref<SignatureRef>` | - | 否 | React 19 命令式 ref |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### SignatureRef（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `confirm` | `() => string` | - | 是 | 导出 data URL 并触发 `onConfirm` |
-| `reset` | `() => void` | - | 是 | 清空画布并触发 `onReset` |
-| `getDataURL` | `(type?: string, quality?: number) => string` | - | 是 | 获取指定格式的 data URL |
-| `isEmpty` | `() => boolean` | - | 是 | 返回是否尚未绘制 |
-
-### 插槽类名（`SignatureClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the outer signature pad container. |
-| `canvas` | Custom class name for the underlying `<canvas>` element. |
+<ApiRef />

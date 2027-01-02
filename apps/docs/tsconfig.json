@@ -9,7 +9,7 @@
       "@clencat/varlet-react": ["../../packages/varlet-react/src/index.ts"]
     }
   },
-  "include": ["demos", "theme", "rspress.config.ts", "env.d.ts"],
+  "include": ["demos", "plugins", "theme", "rspress.config.ts", "env.d.ts"],
   "exclude": ["doc_build", ".rspress"],
   "references": [{ "path": "../../packages/varlet-react" }]
 }

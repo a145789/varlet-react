@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/result/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/result/api.mdx'
+
 # Result
 
 `Result` 用于展示操作结果页面，内置 `success` / `info` / `warning` / `error` / `question` / `empty` 六种 MD3 插图，支持自定义插图、说明、附加内容与操作区。
 
-## 快速参考
-
-- **导入**: `import { Result } from '@clencat/varlet-react'`
-- **类型导入**: `import type { ResultProps, ResultType } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/result.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -98,27 +96,4 @@ export default function ResultCustomExample() {
 - `animation` 默认 `true`：`success` 播放圆环扫过与对勾绘制动画；其他状态保留静态圆环并播放一次 1200ms 图标动效（`warning` 抖动，`info` / `error` / `empty` 脉冲，`question` 倾斜回正）；设为 `false` 直接显示静态插图。
 - `ref` 指向根元素。
 
-## API 参考
-
-### ResultProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `type` | `ResultType` | `'success'` | 否 | 结果状态类型 |
-| `title` | `ReactNode` | - | 否 | 主标题 |
-| `description` | `ReactNode` | - | 否 | 描述文案 |
-| `image` | `ReactNode` | - | 否 | 自定义插画或图片插槽 |
-| `imageSize` | `number \| string` | `80` | 否 | 内置插画尺寸（数字默认为 `px`） |
-| `footer` | `ReactNode` | - | 否 | 底部操作按钮插槽 |
-| `animation` | `boolean` | `true` | 否 | 是否开启内置插画动画：`success` 为圆环扫光与勾号绘制，其余状态为图标一次性动效（1200ms：`warning` 摇晃、`info`/`error`/`empty` 缩放、`question` 右倾回正） |
-| `className` | `string` | - | 否 | 自定义类名 |
-| `style` | `CSSProperties` | - | 否 | 内联样式 |
-| `children` | `ReactNode` | - | 否 | 描述与底部之间的额外内容 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export type ResultType = "info" | "success" | "warning" | "error" | "question" | "empty"
-```
+<ApiRef />

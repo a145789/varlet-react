@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/zh/tabs/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/tabs/api.mdx'
+
 # Tabs
 
 `Tabs` 基于 `@base-ui/react/tabs` 封装，通过 `Tabs.Root`、`Tabs.List`、`Tabs.Tab`、`Tabs.Indicator`、`Tabs.Panel` 提供可访问的选项卡切换、指示器动画、面板滑动与吸顶能力。
 
-## 快速参考
-
-- **导入**: `import { Tabs } from '@clencat/varlet-react'`
-- **类型导入**: `import type { TabsComponent, TabsDirection, TabsHandle, TabsIndicatorProps, TabsListProps, TabsOrientation, TabsPanelProps, TabsRootProps, TabsScrollable, TabsTabProps, TabsValue } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/tabs.css';`
-- **底层原语**: `@base-ui/react/tabs`
-- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
-- **调用模式**: Ref 句柄: `TabsHandle`
+<QuickRef />
 
 ## 用法示例
 
@@ -162,105 +158,4 @@ export default function TabsIconsDisabledExample() {
 - `canSwipe` 默认 `true`，在 `<Tabs.Panel>` 上水平拖动超过阈值（面板宽度的 20%，限制在 40–80px）可切换标签；`animated` 默认 `true`，`loop` 默认 `false`。面板可用 `canSwipe`/`animated`/`loop` 单独覆盖，`keepMounted` 默认 `false` 控制非激活面板是否保留挂载。
 - `Tabs.Tab` 必填 `value`，支持 `icon`、`disabled`、`ripple`（默认 `true`，遵循 `<VarletProvider ripple>`）；`Tabs.List` 支持 `activateOnFocus`（默认 `false`）与 `loopFocus`（默认 `true`）。可用 `color`、`activeColor`、`inactiveColor`、`disabledColor`、`indicatorColor`、`indicatorSize`、`indicatorPosition`、`elevation`（`true` 映射为 level 4）、`scrollable`（默认 `"auto"`）、`fixedBottom`、`safeArea` 定制外观；根元素输出 `data-tabs-root`、`data-item-direction`、`data-indicator-position`、`data-indicator-variant`、`data-scrollable`，指示器带 `data-short`，面板带 `data-can-swipe`/`data-animated`。
 
-## API 参考
-
-### TabsIndicatorProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `short` | `boolean` | - | 否 | 是否渲染紧凑胶囊短指示条（未传时继承 `Tabs.Root` 的 `indicatorVariant`） |
-| `className` | `string` | - | 否 | 根容器自定义类名 |
-| `ref` | `Ref<HTMLSpanElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### TabsListProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `activateOnFocus` | `boolean` | `false` | 否 | 聚焦时是否自动激活选项卡 |
-| `loopFocus` | `boolean` | `true` | 否 | 键盘导航时是否循环聚焦 |
-| `className` | `string` | - | 否 | 根容器自定义类名 |
-| `children` | `ReactNode` | - | 否 | 标签文案或节点 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### TabsPanelProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `TabsValue` | - | 是 | 受控当前激活选项卡值 |
-| `keepMounted` | `boolean` | `false` | 否 | 未激活时是否保留 DOM |
-| `canSwipe` | `boolean` | - | 否 | 是否允许在 `<Tabs.Panel>` 上左右滑动切换选项卡 |
-| `animated` | `boolean` | - | 否 | 滑动切换或回弹时是否启用过渡动画 |
-| `loop` | `boolean` | - | 否 | 滑动切换时是否循环首尾选项卡 |
-| `className` | `string` | - | 否 | 根容器自定义类名 |
-| `children` | `ReactNode` | - | 否 | 标签文案或节点 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "value" \| "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### TabsRootProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `TabsValue` | - | 否 | 受控当前激活选项卡值 |
-| `defaultValue` | `TabsValue` | `0` | 否 | 非受控初始激活选项卡值 |
-| `onValueChange` | `(value: TabsValue) => void` | - | 否 | 激活选项卡变化回调 |
-| `onTabClick` | `(value: TabsValue, event: MouseEvent<HTMLElement>) => void` | - | 否 | 点击可用选项卡时触发（即使已激活） |
-| `orientation` | `TabsOrientation` | `'horizontal'` | 否 | 选项卡列表排列方向 |
-| `itemDirection` | `TabsDirection` | `'horizontal'` | 否 | 单个选项卡内图标与文案的排列方向 |
-| `color` | `string` | - | 否 | 选项卡条自定义背景色（CSS 颜色） |
-| `activeColor` | `string` | - | 否 | 激活选项卡文字颜色 |
-| `inactiveColor` | `string` | - | 否 | 未激活选项卡文字颜色 |
-| `disabledColor` | `string` | - | 否 | 禁用选项卡文字颜色 |
-| `indicatorColor` | `string` | - | 否 | 指示器颜色（缺省回退到 `activeColor`） |
-| `indicatorSize` | `number \| string` | - | 否 | 指示器厚度（数字默认按 `px` 处理） |
-| `indicatorPosition` | `TabsIndicatorPosition` | `'normal'` | 否 | 指示条位置（`'reverse'` 翻转至顶部或右侧） |
-| `indicatorVariant` | `TabsIndicatorVariant` | `'full'` | 否 | 指示条宽度风格（可被 `Tabs.Indicator` 的 `short` 覆盖） |
-| `sticky` | `boolean` | `false` | 否 | 是否通过 `<Sticky>` 启用吸顶（仅包裹选项卡条） |
-| `stickyCssMode` | `boolean` | `false` | 否 | `sticky` 模式下是否使用原生 CSS `position: sticky` |
-| `stickyZIndex` | `number \| string` | `10` | 否 | 吸顶时的 `z-index` |
-| `offsetTop` | `number \| string` | `0` | 否 | 吸顶时距离顶部的偏移量 |
-| `fixedBottom` | `boolean` | `false` | 否 | 是否固定在视口底部 |
-| `safeArea` | `boolean` | `false` | 否 | 是否添加底部安全区域内边距 |
-| `elevation` | `boolean \| number \| string` | `false` | 否 | 阴影层级（`true` 映射为 `4`） |
-| `scrollable` | `TabsScrollable` | `'auto'` | 否 | 标签条滚动策略 |
-| `canSwipe` | `boolean` | `true` | 否 | 是否允许在 `<Tabs.Panel>` 上左右滑动切换选项卡 |
-| `animated` | `boolean` | `true` | 否 | 滑动切换或回弹时是否启用过渡动画 |
-| `loop` | `boolean` | `false` | 否 | 滑动切换时是否循环首尾选项卡 |
-| `actionsRef` | `Ref<TabsHandle>` | - | 否 | 命令式句柄引用（暴露 `resize()` 与 `resizeSticky()`） |
-| `className` | `string` | - | 否 | 根容器自定义类名 |
-| `children` | `ReactNode` | - | 否 | 标签文案或节点 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "color" \| "onChange" \| "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### TabsTabProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `TabsValue` | - | 是 | 受控当前激活选项卡值 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `icon` | `ReactNode` | - | 否 | 图标插槽 |
-| `ripple` | `boolean` | `true` | 否 | 是否启用水波纹效果 |
-| `className` | `string` | - | 否 | 根容器自定义类名 |
-| `children` | `ReactNode` | - | 否 | 标签文案或节点 |
-| `ref` | `Ref<HTMLButtonElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "disabled" \| "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### TabsHandle（ref 实例方法）
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `resize` | `() => void` | - | 是 | Recalculates the active tab indicator metrics and scrolls the active tab into view. |
-| `resizeSticky` | `() => void` | - | 是 | Recalculates sticky positioning when `sticky` is enabled. |
-
-### 导出类型
-
-```ts
-export type TabsDirection = "horizontal" | "vertical"
-
-export type TabsOrientation = "horizontal" | "vertical"
-
-export type TabsScrollable = "auto" | "always"
-
-export type TabsValue = string | number
-```
+<ApiRef />

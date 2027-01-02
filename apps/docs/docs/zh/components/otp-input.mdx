@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/otp-input/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/otp-input/api.mdx'
+
 # OtpInput
 
 `OtpInput` 是构建在 `@base-ui/react/otp-field` 上的多格一次性验证码输入框，支持粘贴分发、方向键导航、字符遮罩、类型过滤、对齐与自动提交表单。
 
-## 快速参考
-
-- **导入**: `import { OtpInput } from '@clencat/varlet-react'`
-- **类型导入**: `import type { OtpInputClassNames, OtpInputProps, OtpInputSize, OtpInputType, OtpInputVariant } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/otp-input.css';`
-- **底层原语**: `@base-ui/react/otp-field`
-- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
+<QuickRef />
 
 ## 用法示例
 
@@ -147,58 +144,4 @@ export default function OtpInputStatesExample() {
 - `allowPaste` 默认 `true`；`pasteTransform(value)` 在类型过滤和填充前转换剪贴板文本；`onPaste(value, event)` 在粘贴时接收转换并过滤后的值与剪贴板事件；`autoFocus` 默认 `false`；`autoSubmit` 默认 `false`（填满后自动提交所属表单）；`required`、`name`、`id`（首格使用 `id`，后续为 `id-2`、`id-3` ...）透传。
 - `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`。`hint` 在无 `errorMessage` 时显示；`aria-label` 应用于 OTP 组容器；`classNames` 支持 `root` / `group` / `input` / `message`；`ref` 指向 Base UI OTP 组的 `<div>`；其余属性透传到根容器。
 
-## API 参考
-
-### OtpInputProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `length` | `number` | `6` | 否 | 输入格数量 |
-| `value` | `string` | - | 否 | 受控验证码值 |
-| `defaultValue` | `string` | `''` | 否 | 非受控初始值 |
-| `onValueChange` | `(value: string) => void` | - | 否 | 值变化回调 |
-| `onComplete` | `(value: string) => void` | - | 否 | 全部填满时触发回调 |
-| `onValueInvalid` | `(value: string) => void` | - | 否 | 输入被拒绝字符时回调 |
-| `mask` | `boolean` | `false` | 否 | 是否掩码显示 |
-| `maskSymbol` | `string` | `'•'` | 否 | `mask` 开启时显示的自定义掩码符号 |
-| `gutter` | `number \| string` | - | 否 | 格位之间的间距（数字自动转为 `px`） |
-| `allowPaste` | `boolean` | `true` | 否 | 是否允许粘贴填充 |
-| `pasteTransform` | `(value: string) => string` | - | 否 | 粘贴文本进入过滤前执行转换 |
-| `onPaste` | `(value: string, event: ClipboardEvent<HTMLInputElement>) => void` | - | 否 | 粘贴时触发（传入转换过滤后的值与剪贴板事件） |
-| `type` | `OtpInputType` | `'digit'` | 否 | 输入模式（`'number'` 为 `'digit'` 兼容别名） |
-| `align` | `OtpInputAlign` | `'center'` | 否 | 格位与提示文本的水平对齐方式 |
-| `variant` | `OtpInputVariant` | `'outlined'` | 否 | 外观变体 |
-| `size` | `OtpInputSize` | `'normal'` | 否 | 尺寸预设 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读（可继承 `Form`） |
-| `autoFocus` | `boolean` | `false` | 否 | 是否自动聚焦首格 |
-| `autoSubmit` | `boolean` | `false` | 否 | 填满后是否自动提交所属表单 |
-| `required` | `boolean` | `false` | 否 | 是否必填 |
-| `name` | `string` | - | 否 | 原生表单字段名 |
-| `id` | `string` | - | 否 | 首格输入元素 id |
-| `hint` | `ReactNode` | - | 否 | 底部辅助提示 |
-| `errorMessage` | `ReactNode` | - | 否 | 校验错误文案 |
-| `aria-label` | `string` | - | 否 | 无障碍标签 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `OtpInputClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "onPaste" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`OtpInputClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the outer wrapper including the message line. |
-| `group` | Custom class name for the flex row containing all slot inputs. |
-| `input` | Custom class name for each individual slot `<input>`. |
-| `message` | Custom class name for the hint or error message element. |
-
-### 导出类型
-
-```ts
-export type OtpInputSize = "small" | "normal" | "large"
-
-export type OtpInputType = "digit" | "text" | "alphanumeric" | "number"
-
-export type OtpInputVariant = "standard" | "outlined" | "filled"
-```
+<ApiRef />

@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/tree-menu/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/tree-menu/api.mdx'
+
 # TreeMenu
 
 `TreeMenu` 根据 `items` 数据递归渲染可展开的树形导航菜单，支持分组标题、分隔线、受控激活项与展开项、手风琴模式、禁用、缩进、边框与水波纹。
 
-## 快速参考
-
-- **导入**: `import { TreeMenu } from '@clencat/varlet-react'`
-- **类型导入**: `import type { TreeMenuItem, TreeMenuKey, TreeMenuProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/tree-menu.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -168,45 +165,4 @@ export default function TreeMenuAccordionExample() {
 - `indent` 默认 `20`（每层缩进像素），`border` 默认 `false`（启用后根元素带右侧 MD3 描边），`disabled` 默认 `false`（禁用全部菜单项），`ripple` 默认 `false`（开启后菜单项使用 `useRipple` 并遵循 `<VarletProvider ripple>`）。
 - 激活项带 `data-active` 与 `aria-current="page"`，可展开项带 `aria-expanded` 与 `data-expanded`，展开容器带 `data-panel-expanded`，每个按钮带 `data-tree-key`（启用时带 `data-ripple`）；`ref` 指向根 `<nav>` 元素。
 
-## API 参考
-
-### TreeMenuProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `items` | `TreeMenuItem[]` | - | 是 | 树形菜单数据源 |
-| `value` | `TreeMenuKey` | - | 否 | 受控当前选中项 `key` |
-| `defaultValue` | `TreeMenuKey` | - | 否 | 非受控默认选中项 `key` |
-| `onValueChange` | `(key: TreeMenuKey, item: TreeMenuItem) => void` | - | 否 | 选中叶子节点回调 |
-| `expandedKeys` | `TreeMenuKey[]` | - | 否 | 受控展开分支 `key` 列表 |
-| `defaultExpandedKeys` | `TreeMenuKey[]` | `[]` | 否 | 非受控默认展开 `key` 列表 |
-| `onExpandedKeysChange` | `(keys: TreeMenuKey[]) => void` | - | 否 | 展开项变化回调 |
-| `accordion` | `boolean` | `false` | 否 | 是否开启手风琴模式 |
-| `indent` | `number` | `20` | 否 | 每级缩进像素值 |
-| `border` | `boolean` | `false` | 否 | 是否显示外边框 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用整棵菜单 |
-| `ripple` | `boolean` | `false` | 否 | 是否启用菜单项 MD3 涟漪效果 |
-| `className` | `string` | - | 否 | 自定义根元素类名 |
-| `ref` | `Ref<HTMLElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "defaultValue" \| "onChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 导出类型
-
-```ts
-export interface TreeMenuItem {
-  /** Unique identifier for this menu item. */
-  key: TreeMenuKey;
-  /** Display label for this item or group. */
-  label?: ReactNode;
-  /** Optional leading icon element. */
-  icon?: ReactNode;
-  /** Item visual type (`'group'` or `'divider'`). */
-  type?: "group" | "divider";
-  /** Disables interaction on this item (and its toggle). */
-  disabled?: boolean;
-  /** Nested child menu items. */
-  children?: TreeMenuItem[];
-}
-
-export type TreeMenuKey = string | number
-```
+<ApiRef />

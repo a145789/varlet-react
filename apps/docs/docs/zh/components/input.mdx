@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/input/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/input/api.mdx'
+
 # Input
 
 `Input` 是基于 `@base-ui/react/input` 的 Material Design 3 单行/多行文本输入框，支持 `standard` / `outlined` / `filled` 变体、浮动标签、清除按钮、字数统计与前后缀插槽。
 
-## 快速参考
-
-- **导入**: `import { Input } from '@clencat/varlet-react'`
-- **类型导入**: `import type { InputClassNames, InputProps, InputSize, InputVariant } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/input.css';`
-- **底层原语**: `@base-ui/react/input`
-- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
+<QuickRef />
 
 ## 用法示例
 
@@ -107,57 +104,4 @@ export default function InputStatesExample() {
 - `label` 为浮动标签，`placeholder` 在有 `label` 时会等标签浮动后渐显；`hint` 在无 `errorMessage` 时显示，`errorMessage` 以 danger 样式显示；`prefix` / `suffix` 为 `ReactNode` 插槽。`classNames` 支持 `root` / `wrapper` / `label` / `input` / `clearButton` / `message`。
 - `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`（组件自身传 `true` 同样生效）；`required` 在标签上显示必填星号并把原生必填属性传给控件，`name`、`id` 透传用于表单提交与关联。
 
-## API 参考
-
-### InputProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `value` | `string` | - | 否 | 受控输入值 |
-| `defaultValue` | `string` | `''` | 否 | 非受控初始值 |
-| `onValueChange` | `(value: string) => void` | - | 否 | 输入值变化回调 |
-| `variant` | `InputVariant` | `'standard'` | 否 | 外观变体 |
-| `size` | `InputSize` | `'normal'` | 否 | 输入框尺寸 |
-| `type` | `HTMLInputTypeAttribute` | `'text'` | 否 | 原生 input 类型 |
-| `textarea` | `boolean` | `false` | 否 | 是否渲染为多行文本域 |
-| `rows` | `number` | `3` | 否 | 文本域行数 |
-| `resize` | `boolean` | `false` | 否 | `textarea` 模式下是否允许垂直拖拽调整高度 |
-| `autoFocus` | `boolean` | `false` | 否 | 挂载后是否自动聚焦底层 `<input>` 或 `<textarea>` |
-| `label` | `ReactNode` | - | 否 | 标签内容 |
-| `placeholder` | `string` | - | 否 | 占位提示文本 |
-| `hint` | `ReactNode` | - | 否 | 底部辅助提示 |
-| `errorMessage` | `ReactNode` | - | 否 | 校验错误文案 |
-| `clearable` | `boolean` | `false` | 否 | 是否显示清空按钮 |
-| `maxLength` | `number` | - | 否 | 最大字符数 |
-| `showCount` | `boolean` | `false` | 否 | 是否显示字数统计 |
-| `prefix` | `ReactNode` | - | 否 | 前缀插槽 |
-| `suffix` | `ReactNode` | - | 否 | 后缀插槽 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读（可继承 `Form`） |
-| `required` | `boolean` | `false` | 否 | 是否必填 |
-| `name` | `string` | - | 否 | 原生表单字段名 |
-| `id` | `string` | - | 否 | 原生元素 id |
-| `onClear` | `() => void` | - | 否 | 点击清空按钮回调 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `InputClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLInputElement \| HTMLTextAreaElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<InputHTMLAttributes<HTMLInputElement \| HTMLTextAreaElement>, "value" \| "defaultValue" \| "size" \| "prefix" \| "type" \| "placeholder" \| "maxLength" \| "disabled" \| "readOnly" \| "required" \| "name" \| "id" \| "autoFocus" \| "className" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`InputClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the outer root container. |
-| `wrapper` | Custom class name for the bordered/underlined control wrapper. |
-| `label` | Custom class name for the floating label element. |
-| `input` | Custom class name for the native `<input>` or `<textarea>` element. |
-| `clearButton` | Custom class name for the clear button element. |
-| `message` | Custom class name for the hint or error message element. |
-
-### 导出类型
-
-```ts
-export type InputSize = FieldSize
-
-export type InputVariant = FieldVariant
-```
+<ApiRef />

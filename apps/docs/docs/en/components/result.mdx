@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/result/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/result/api.mdx'
+
 # Result
 
 `Result` displays operation result screens with built-in MD3 illustrations for `success` / `info` / `warning` / `error` / `question` / `empty`, plus custom artwork, descriptions, extra body content, and action footers.
 
-## Quick Reference
-
-- **Import**: `import { Result } from '@clencat/varlet-react'`
-- **Types**: `import type { ResultProps, ResultType } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/result.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -98,27 +96,4 @@ export default function ResultCustomExample() {
 - `animation` defaults to `true`: `success` plays the ring sweep and checkmark draw animation; other statuses keep a static ring and run a single 1200 ms icon motion (`warning` shakes, `info` / `error` / `empty` pulse, `question` tilts and returns). Set it to `false` to render the final static illustration immediately.
 - `ref` points to the root element.
 
-## API Reference
-
-### ResultProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `type` | `ResultType` | `'success'` | No | Result status illustration preset. |
-| `title` | `ReactNode` | - | No | Primary heading text or node. |
-| `description` | `ReactNode` | - | No | Secondary explanatory description text or node. |
-| `image` | `ReactNode` | - | No | Custom image or illustration slot replacing the default inline SVG. |
-| `imageSize` | `number \| string` | `80` | No | Width and height of the default illustration container (numbers default to `px`). |
-| `footer` | `ReactNode` | - | No | Action buttons or extra footer content rendered below the description. |
-| `animation` | `boolean` | `true` | No | Enables the built-in illustration animation: ring sweep and checkmark draw for `success`; every other status keeps a static ring and runs one 1200ms icon motion (`warning` shakes, `info`/`error`/`empty` pulse, `question` tilts right and returns). Disabled renders the final static illustration immediately. |
-| `className` | `string` | - | No | Custom class name merged on the root element via `tailwind-merge`. |
-| `style` | `CSSProperties` | - | No | Inline styles applied to the root element. |
-| `children` | `ReactNode` | - | No | Optional body content rendered between description and footer. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Exported Types
-
-```ts
-export type ResultType = "info" | "success" | "warning" | "error" | "question" | "empty"
-```
+<ApiRef />

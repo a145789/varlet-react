@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/rate/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/rate/api.mdx'
+
 # Rate
 
 `Rate` 是可访问的评分组件，内置内联 MD3 星形 SVG，支持半星精度、可清除、自定义图标/颜色/尺寸/间距，以及方向键、`Home`、`End` 键盘操作。
 
-## 快速参考
-
-- **导入**: `import { Rate } from '@clencat/varlet-react'`
-- **类型导入**: `import type { RateClassNames, RateColor, RateProps, RateSemanticColor } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/rate.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -105,46 +102,4 @@ export default function RateStatesExample() {
 - `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`（组件无 `name` 属性，表单值由外部状态与 `Field` 的 `value`/`rules` 管理）。只读时禁止修改但保持可读，交互取消时图标仍可正常显示。
 - 无障碍：根元素 `role="slider"`，带 `aria-valuemin` / `aria-valuemax` / `aria-valuenow`、`aria-label`（默认 `"Rate"`）、`aria-disabled` / `aria-readonly`、`data-disabled` / `data-readonly`，每个星形项带 `data-state="full" | "half" | "empty"`；键盘支持 `ArrowLeft`/`ArrowDown` 减少、`ArrowRight`/`ArrowUp` 增加、`Home` 归零、`End` 设为 `count`。`classNames` 支持 `root` / `item` / `icon`；`ref` 指向根 `<div>`。
 
-## API 参考
-
-### RateProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `count` | `number` | `5` | 否 | 评分总数 |
-| `value` | `number` | - | 否 | 受控评分值 |
-| `defaultValue` | `number` | `0` | 否 | 非受控初始值 |
-| `onValueChange` | `(value: number) => void` | - | 否 | 评分变化回调 |
-| `half` | `boolean` | `false` | 否 | 是否允许半星 |
-| `clearable` | `boolean` | `false` | 否 | 再次点击当前分值是否清零 |
-| `color` | `RateColor` | `'primary'` | 否 | 选中图标颜色（语义色或任意 CSS 颜色） |
-| `emptyColor` | `string` | - | 否 | 未选中图标颜色 |
-| `disabledColor` | `string` | - | 否 | 禁用时所有图标的颜色 |
-| `size` | `number \| string` | `24` | 否 | 图标尺寸 |
-| `gap` | `number \| string` | `4` | 否 | 图标间距 |
-| `icon` | `ReactNode` | - | 否 | 自定义选中图标 |
-| `emptyIcon` | `ReactNode` | - | 否 | 自定义未选中图标 |
-| `halfIcon` | `ReactNode` | - | 否 | 自定义半星图标（省略时自动裁剪 `icon` 叠加展示） |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
-| `readOnly` | `boolean` | `false` | 否 | 是否只读（可继承 `Form`） |
-| `aria-label` | `string` | `'Rate'` | 否 | 无障碍标签 |
-| `className` | `string` | - | 否 | 根元素自定义类名 |
-| `classNames` | `RateClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "color" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`RateClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the outer rating container. |
-| `item` | Custom class name for each individual star item wrapper. |
-| `icon` | Custom class name for the icon element. |
-
-### 导出类型
-
-```ts
-export type RateColor = RateSemanticColor | (string & {})
-
-export type RateSemanticColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-```
+<ApiRef />

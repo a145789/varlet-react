@@ -1,12 +1,11 @@
+import QuickRef from '@varlet-api/zh/lazy/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/lazy/api.mdx'
+
 # Lazy (useInView)
 
 `useInView` 使用 `IntersectionObserver` 与 React 19 ref 清理回调追踪元素是否进入视口，默认只触发一次，适合图片懒加载、按需渲染与骨架占位。
 
-## 快速参考
-
-- **导入**: `import { useInView } from '@clencat/varlet-react'`
-- **类型导入**: `import type { UseInViewOptions, UseInViewReturn } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: 无需额外 CSS（纯 JS Hook）
+<QuickRef />
 
 ## 用法示例
 
@@ -91,33 +90,4 @@ export default function LazyVisibilityExample() {
 - ref 清理回调符合 React 19 约定：重新渲染传入新的回调 ref 时，会先执行旧清理再重新观察；多次渲染不会叠加多个观察器。
 - 无需额外 CSS（纯 JS Hook）。
 
-## API 参考
-
-### `useInView`
-
-```ts
-function useInView(options?: UseInViewOptions): UseInViewReturn
-```
-
-### UseInViewOptions
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `rootMargin` | `string` | - | 否 | `IntersectionObserver` 的 `rootMargin` |
-| `threshold` | `number \| number[]` | - | 否 | 触发回调的交叉比例阈值 |
-| `once` | `boolean` | `true` | 否 | 首次进入视口后是否停止观察 |
-
-### 导出类型
-
-```ts
-export interface UseInViewReturn {
-  /**
-   * React 19 ref cleanup callback to attach to the observed element.
-   */
-  ref: (el: HTMLElement | null) => () => void;
-  /**
-   * Whether the observed element is currently (or has been, when `once` is true) in view.
-   */
-  isInView: boolean;
-}
-```
+<ApiRef />

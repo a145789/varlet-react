@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/image/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/image/api.mdx'
+
 # Image
 
 图片组件，在原生 `<img>` 外包裹容器，支持尺寸/圆角/`object-fit` 定位、懒加载、ripple、加载占位与失败回退插槽。
 
-## 快速参考
-
-- **导入**: `import { Image } from '@clencat/varlet-react'`
-- **类型导入**: `import type { ImageClassNames, ImageFit, ImageProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/image.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -112,40 +109,4 @@ export default function LazyRippleImageExample() {
 - `errorSlot` 仅在 `src` 加载失败或 `src` 为空时显示并隐藏 `<img>`；切换 `src` 会重置错误状态重新尝试；`onLoad`/`onError` 转发原生事件。
 - 根容器带 `data-loading` 与 `data-error` 状态；`ripple` 在根容器上启用 MD3 水波纹。
 
-## API 参考
-
-### ImageProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `src` | `string` | - | 否 | 图片地址 |
-| `alt` | `string` | `''` | 否 | 替代文本 |
-| `width` | `number \| string` | - | 否 | 容器宽度 |
-| `height` | `number \| string` | - | 否 | 容器高度 |
-| `radius` | `number \| string` | - | 否 | 圆角大小 |
-| `fit` | `ImageFit` | `'fill'` | 否 | CSS `object-fit` 模式 |
-| `position` | `string` | `'50% 50%'` | 否 | CSS `object-position` 位置 |
-| `lazy` | `boolean` | `false` | 否 | 是否开启懒加载 |
-| `ripple` | `boolean` | `false` | 否 | 是否开启水波纹效果 |
-| `block` | `boolean` | `true` | 否 | 是否以块级容器渲染 |
-| `loadingSlot` | `ReactNode` | - | 否 | 加载中自定义内容 |
-| `errorSlot` | `ReactNode` | - | 否 | 加载失败自定义内容 |
-| `onLoad` | `ReactEventHandler<HTMLImageElement>` | - | 否 | 图片加载完成回调 |
-| `onError` | `ReactEventHandler<HTMLImageElement>` | - | 否 | 图片加载失败回调 |
-| `className` | `string` | - | 否 | 自定义根节点类名 |
-| `classNames` | `ImageClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLImageElement>` | - | 否 | 指向 `<img>` 元素的原生 React 19 ref |
-| `...rest` | `Omit<ImgHTMLAttributes<HTMLImageElement>, "src" \| "alt" \| "width" \| "height" \| "className" \| "onLoad" \| "onError" \| "loading">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`ImageClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the root wrapper container. |
-| `img` | Custom class name for the inner `<img>` element. |
-
-### 导出类型
-
-```ts
-export type ImageFit = "fill" | "contain" | "cover" | "none" | "scale-down"
-```
+<ApiRef />

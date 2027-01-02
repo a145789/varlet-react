@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/zh/fab/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/fab/api.mdx'
+
 # Fab
 
 自定义实现的 MD3 Floating Action Button，支持固定定位、可展开 speed-dial 动作栈、click/hover 触发、拖动（内部使用 `<Drag>`）与安全区偏移。
 
-## 快速参考
-
-- **导入**: `import { Fab } from '@clencat/varlet-react'`
-- **类型导入**: `import type { FabClassNames, FabColor, FabDirection, FabDrag, FabPosition, FabProps, FabTrigger } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/fab.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
-- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+<QuickRef />
 
 ## 用法示例
 
@@ -97,57 +94,4 @@ export default function DraggableFabExample() {
 - `drag` 可传 `true` 或对象 `{ direction, attraction, boundary }`（透传给 `<Drag>`）；`visible` 独立控制显示，隐藏时设置 `aria-hidden` 与 `inert`；`disabled` 时阻止交互与 ripple。
 - 根元素输出 `data-open`、`data-disabled`、`data-hidden`（拖动模式额外输出 `data-draggable`）。click 触发仅在存在动作且事件未被 `preventDefault()` 时切换 open；hover 触发在根元素 mouseenter/mouseleave 时开关。
 
-## API 参考
-
-### FabProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | 否 | 受控展开状态 |
-| `defaultOpen` | `boolean` | `false` | 否 | 非受控初始展开状态 |
-| `onOpenChange` | `(open: boolean) => void` | - | 否 | 展开状态变化回调 |
-| `visible` | `boolean` | `true` | 否 | 独立控制悬浮按钮本身是否可见 |
-| `drag` | `FabDrag` | `false` | 否 | 是否可拖拽，或传入 `Drag` 配置（`direction` / `attraction` / `boundary`） |
-| `color` | `FabColor` | `'primary'` | 否 | 语义颜色 |
-| `position` | `FabPosition` | `'right-bottom'` | 否 | `fixed` 为 `true` 时的停靠角落位置 |
-| `direction` | `FabDirection` | `'top'` | 否 | 操作栈展开方向 |
-| `trigger` | `FabTrigger` | `'click'` | 否 | 展开触发方式 |
-| `fixed` | `boolean` | `true` | 否 | 是否使用 `fixed` 定位 |
-| `top` | `number \| string` | - | 否 | Custom CSS `top` offset overriding the vertical corner position. |
-| `bottom` | `number \| string` | - | 否 | Custom CSS `bottom` offset overriding the vertical corner position. |
-| `left` | `number \| string` | - | 否 | Custom CSS `left` offset overriding the horizontal corner position. |
-| `right` | `number \| string` | - | 否 | Custom CSS `right` offset overriding the horizontal corner position. |
-| `zIndex` | `number \| string` | - | 否 | 自定义 `z-index` |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `inactiveIcon` | `ReactNode` | - | 否 | 收起状态图标 |
-| `activeIcon` | `ReactNode` | - | 否 | 展开状态图标 |
-| `elevation` | `boolean \| number` | `true` | 否 | 阴影层级（`true` 为层级 3） |
-| `safeArea` | `boolean` | `true` | 否 | `fixed` 为 `true` 时是否开启安全区域偏移 |
-| `onClick` | `MouseEventHandler<HTMLButtonElement>` | - | 否 | 点击主按钮回调 |
-| `children` | `ReactNode` | - | 否 | 展开操作项 |
-| `className` | `string` | - | 否 | 根节点自定义类名 |
-| `classNames` | `FabClassNames` | - | 否 | 插槽自定义类名 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "color" \| "onClick">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### 插槽类名（`FabClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name applied to the root wrapper element. |
-| `trigger` | Custom class name applied to the primary trigger button. |
-| `actions` | Custom class name applied to the expandable actions container. |
-
-### 导出类型
-
-```ts
-export type FabColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-
-export type FabDirection = "top" | "bottom" | "left" | "right"
-
-export type FabDrag = boolean | Pick<DragProps, "direction" | "attraction" | "boundary">
-
-export type FabPosition = "left-top" | "right-top" | "left-bottom" | "right-bottom"
-
-export type FabTrigger = "click" | "hover"
-```
+<ApiRef />

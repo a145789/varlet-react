@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/code/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/code/api.mdx'
+
 # Code
 
 `Code` 是 MD3 代码块展示组件，支持语言徽标、行号、自动换行、最大高度滚动、复制按钮，以及通过 `HighlighterProvider` 或 `highlight` 属性接入可插拔语法高亮。
 
-## 快速参考
-
-- **导入**: `import { Code, HighlighterProvider, useHighlighter } from '@clencat/varlet-react'`
-- **类型导入**: `import type { CodeClassNames, CodeHighlighter, CodeProps, HighlighterContextValue, HighlighterProviderProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/code.css';`
-- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+<QuickRef />
 
 ## 用法示例
 
@@ -118,63 +116,4 @@ export default function CodeProviderExample() {
 - `showLineNumbers` 默认 `false`；`copyable` 默认 `true`（复制显示文本并在成功后触发 `onCopy(displayCode)`）；`wordWrap` 默认 `false`；`maxHeight` 数值按 px 限制滚动区域高度；`headerExtra` 渲染在头部复制按钮旁。
 - `useHighlighter()` 可读取最近的 `HighlighterProvider` 配置（`{ highlight, theme }`）；`classNames` 支持 `root` / `header` / `language` / `copyButton` / `pre` / `code` / `lineNumbers` / `lineNumber` 插槽；`ref` 指向根容器。
 
-## API 参考
-
-### CodeProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `code` | `string` | - | 否 | 代码字符串（也可通过 `children` 传入） |
-| `language` | `string` | - | 否 | 语言标识徽章 |
-| `theme` | `string` | - | 否 | 传递给 `highlight` 的主题名（覆盖 `HighlighterProvider`） |
-| `highlight` | `CodeHighlighter` | - | 否 | 自定义语法高亮函数（覆盖 `HighlighterProvider`） |
-| `showLineNumbers` | `boolean` | `false` | 否 | 是否显示行号 |
-| `copyable` | `boolean` | `true` | 否 | 是否显示复制按钮 |
-| `maxHeight` | `string \| number` | - | 否 | 最大滚动高度 |
-| `wordWrap` | `boolean` | `false` | 否 | 是否自动换行 |
-| `trim` | `boolean` | `true` | 否 | 是否去除首尾空白 |
-| `headerExtra` | `ReactNode` | - | 否 | 头部右侧附加内容 |
-| `onCopy` | `(code: string) => void` | - | 否 | 点击复制回调 |
-| `className` | `string` | - | 否 | 根容器自定义类名 |
-| `classNames` | `CodeClassNames` | - | 否 | 插槽自定义类名 |
-| `children` | `string` | - | 否 | 子树节点 |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "children" \| "onCopy">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
-
-### HighlighterProviderProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `highlight` | `CodeHighlighter` | - | 是 | 全局语法高亮函数 |
-| `theme` | `string` | - | 否 | 默认主题名称 |
-| `children` | `ReactNode` | - | 否 | 子树节点 |
-
-### 插槽类名（`CodeClassNames`）
-
-| 槽位 (`classNames`) | 说明 |
-| --- | --- |
-| `root` | Custom class name for the outer container. |
-| `header` | Custom class name for the optional header bar. |
-| `language` | Custom class name for the language badge. |
-| `copyButton` | Custom class name for the copy button. |
-| `pre` | Custom class name for the `<pre>` element. |
-| `code` | Custom class name for the `<code>` element. |
-| `lineNumbers` | Custom class name for the line numbers column. |
-| `lineNumber` | Custom class name for each line number item. |
-
-### 导出类型
-
-```ts
-export type CodeHighlighter = (code: string, language?: string, theme?: string) => ReactNode
-
-export interface HighlighterContextValue {
-  /**
-   * Syntax highlighter function provided by `<HighlighterProvider>`.
-   */
-  highlight?: CodeHighlighter;
-  /**
-   * Default syntax theme name provided by `<HighlighterProvider>`.
-   */
-  theme?: string;
-}
-```
+<ApiRef />

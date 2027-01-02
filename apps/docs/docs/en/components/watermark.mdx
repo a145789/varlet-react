@@ -1,15 +1,11 @@
+import QuickRef from '@varlet-api/en/watermark/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/watermark/api.mdx'
+
 # Watermark
 
 `Watermark` uses Canvas to generate a tiled watermark overlay with text, multi-line text, images, rotation, gaps, offsets, opacity, custom fonts, dark mode support, and fullscreen mode.
 
-## Quick Reference
-
-- **Import**: `import { Watermark } from '@clencat/varlet-react'`
-- **Types**: `import type { WatermarkFont, WatermarkHandle, WatermarkProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/watermark.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Context / Portal**: `useTheme()` (reads `<VarletProvider>` resolved theme)
-- **Modes**: Ref Handle: `WatermarkHandle`
+<QuickRef />
 
 ## Usage
 
@@ -101,51 +97,4 @@ export default function WatermarkImageExample() {
 - `fullscreen` defaults to `false`; when `true`, the overlay uses `position: fixed` to cover the viewport. `font` supports `color` / `fontSize` (default `14`) / `fontVariant` / `fontWeight` / `fontStyle` / `fontFamily` (default `sans-serif`). Without `color`, it uses a theme-aware translucent MD3 ink color. `font.color` is assigned directly to Canvas `fillStyle`, so use a browser-recognized color such as hex or rgb.
 - The overlay uses `pointer-events: none` and does not block `children` interaction. Content, size, and theme changes redraw automatically. `actionsRef` exposes `WatermarkHandle.resize()` to manually redraw the canvas tile, and `ref` points to the root container.
 
-## API Reference
-
-### WatermarkProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `content` | `string \| readonly string[]` | - | No | Watermark text string or array of lines. |
-| `image` | `string` | - | No | Optional watermark image URL (takes precedence over `content` when provided). |
-| `width` | `number` | `120` | No | Width of a single watermark tile content box in pixels. |
-| `height` | `number` | `64` | No | Height of a single watermark tile content box in pixels. |
-| `rotate` | `number` | `-22` | No | Rotation angle in degrees. |
-| `gap` | `readonly [number, number]` | `[0, 0]` | No | Horizontal and vertical spacing `[gapX, gapY]` between repeated watermarks in pixels. |
-| `offset` | `readonly [number, number]` | - | No | Starting background offset `[offsetX, offsetY]` in pixels. |
-| `opacity` | `number` | `0.5` | No | Opacity of the watermark overlay layer (`0` to `1`). |
-| `zIndex` | `number` | `10` | No | CSS `z-index` of the watermark overlay layer. |
-| `fullscreen` | `boolean` | `false` | No | Covers the full viewport using `position: fixed` instead of the wrapper container. |
-| `font` | `WatermarkFont` | - | No | Typography options for text watermarks. |
-| `className` | `string` | - | No | Custom class name merged on the root container via `tailwind-merge`. |
-| `style` | `CSSProperties` | - | No | Inline styles applied to the root container. |
-| `children` | `ReactNode` | - | No | Protected content rendered beneath the watermark overlay. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
-| `actionsRef` | `Ref<WatermarkHandle>` | - | No | Imperative actions ref exposing `{ resize }`. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "content">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### WatermarkHandle (ref Handle)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `resize` | `() => void` | - | Yes | Redraws the watermark canvas tile and refreshes the overlay background image. |
-
-### Exported Types
-
-```ts
-export interface WatermarkFont {
-  /** Text fill color. Defaults to a theme-aware translucent MD3 ink color. */
-  color?: string;
-  /** Font size in pixels. @default 14 */
-  fontSize?: number;
-  /** CSS font-variant. @default 'normal' */
-  fontVariant?: string;
-  /** CSS font-weight. @default 'normal' */
-  fontWeight?: string | number;
-  /** CSS font-style. @default 'normal' */
-  fontStyle?: string;
-  /** CSS font-family. @default 'sans-serif' */
-  fontFamily?: string;
-}
-```
+<ApiRef />

@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/slider/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/slider/api.mdx'
+
 # Slider
 
 `Slider` is a Material Design 3 slider built on `@base-ui/react/slider`, supporting single-value and range (multi-thumb) modes, horizontal and vertical directions, semantic colors, floating value bubbles, and custom label formatting.
 
-## Quick Reference
-
-- **Import**: `import { Slider } from '@clencat/varlet-react'`
-- **Types**: `import type { SliderClassNames, SliderColor, SliderLabelVisible, SliderProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/slider.css';`
-- **Primitive**: `@base-ui/react/slider`
-- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`)
+<QuickRef />
 
 ## Usage
 
@@ -138,48 +135,4 @@ export default function SliderFormContextExample() {
 - `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. Read-only sets `aria-readonly` and `data-readonly` and cancels value changes; disabled is passed to the underlying slider. `name` is used for form submission.
 - `classNames` supports `root` / `control` / `track` / `indicator` / `thumb` / `label`. `ref` points to the root `<div>`, and remaining attributes are forwarded to it (native `value` / `defaultValue` / `onChange` / `color` / `dir` are omitted).
 
-## API Reference
-
-### SliderProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `number \| readonly number[]` | - | No | Controlled value of the slider. Pass a number array for a range slider. |
-| `defaultValue` | `number \| readonly number[]` | - | No | Initial value when uncontrolled. Pass a number array for a range slider. |
-| `onValueChange` | `(value: number \| readonly number[]) => void` | - | No | Event handler called when the slider value changes. |
-| `onValueCommitted` | `(value: number \| readonly number[]) => void` | - | No | Event handler called when a slider value change is committed. |
-| `onStart` | `() => void` | - | No | Event handler called when a pointer/drag gesture starts on the slider. |
-| `min` | `number` | `0` | No | Minimum allowed value. |
-| `max` | `number` | `100` | No | Maximum allowed value. |
-| `step` | `number` | `1` | No | Step increment between selectable values. |
-| `color` | `SliderColor` | `'primary'` | No | Semantic accent color of the active track, thumb, and value label. |
-| `direction` | `SliderDirection` | `'horizontal'` | No | Layout direction of the slider track. |
-| `disabled` | `boolean` | `false` | No | Whether the slider ignores user interaction. |
-| `readOnly` | `boolean` | `false` | No | Whether the slider is read-only and cannot be modified by user interaction. |
-| `labelVisible` | `SliderLabelVisible` | `'normal'` | No | Controls visibility of the floating value label above each thumb. - `'never'`: never display the value label - `'normal'`: display while hovered, focused, or dragging - `'always'`: always display the value label |
-| `formatLabel` | `(value: number) => ReactNode` | - | No | Custom formatter for the floating value label content. |
-| `name` | `string` | - | No | Identifies the field when a form is submitted. |
-| `aria-label` | `string` | - | No | Accessible label applied to single-thumb slider inputs or as a fallback. |
-| `className` | `string` | - | No | Custom class name merged onto the root element via `tailwind-merge`. |
-| `classNames` | `SliderClassNames` | - | No | Slot-level class name overrides. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "value" \| "defaultValue" \| "onChange" \| "color" \| "dir">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`SliderClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Custom class name for the slider root element. |
-| `control` | Custom class name for the interactive slider control wrapper. |
-| `track` | Custom class name for the slider background track. |
-| `indicator` | Custom class name for the active value indicator bar. |
-| `thumb` | Custom class name for each draggable thumb. |
-| `label` | Custom class name for the floating value label bubble. |
-
-### Exported Types
-
-```ts
-export type SliderColor = "primary" | "info" | "success" | "warning" | "danger"
-
-export type SliderLabelVisible = "never" | "normal" | "always"
-```
+<ApiRef />

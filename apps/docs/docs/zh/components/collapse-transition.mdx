@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/zh/collapse-transition/quick-ref.mdx'
+import ApiRef from '@varlet-api/zh/collapse-transition/api.mdx'
+
 # CollapseTransition
 
 `CollapseTransition` 基于 Base UI Collapsible，提供高度与透明度平滑过渡的折叠面板容器。
 
-## 快速参考
-
-- **导入**: `import { CollapseTransition } from '@clencat/varlet-react'`
-- **类型导入**: `import type { CollapseTransitionProps } from '@clencat/varlet-react'`
-- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/collapse-transition.css';`
-- **底层原语**: `@base-ui/react/collapsible`
+<QuickRef />
 
 ## 用法示例
 
@@ -69,21 +67,4 @@ export default function CollapseTransitionKeepMountedExample() {
 - 组件只渲染可折叠面板本体（内部 `Collapsible.Panel`），不带内置触发器；通常由外部按钮或开关更新 `open` / `expand`。
 - `disabled` 默认 `false`；`keepMounted` 默认 `false`（折叠后卸载内容）；`panelClassName` 作用于内部面板，`className` / `style` / `ref` 作用于根元素。
 
-## API 参考
-
-### CollapseTransitionProps
-
-| 参数 | 类型 | 默认值 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| `open` | `boolean` | - | 否 | 受控展开状态（优先级高于 `expand`） |
-| `expand` | `boolean` | - | 否 | 受控展开状态（Varlet 别名） |
-| `defaultOpen` | `boolean` | `false` | 否 | 非受控初始展开状态 |
-| `onOpenChange` | `(open: boolean) => void` | - | 否 | 展开状态变化回调 |
-| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
-| `keepMounted` | `boolean` | `false` | 否 | 收起时是否保留 DOM 挂载 |
-| `className` | `string` | - | 否 | 根节点自定义类名 |
-| `panelClassName` | `string` | - | 否 | 面板节点自定义类名 |
-| `style` | `CSSProperties` | - | 否 | 根节点内联样式 |
-| `children` | `ReactNode` | - | 否 | Content revealed and hidden by the collapse transition. |
-| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
-| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+<ApiRef />

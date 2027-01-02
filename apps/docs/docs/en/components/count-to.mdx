@@ -1,14 +1,11 @@
+import QuickRef from '@varlet-api/en/count-to/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/count-to/api.mdx'
+
 # CountTo
 
 `CountTo` animates a number between `from` and `to` with requestAnimationFrame, supporting precision, thousands separators, custom easing, and imperative ref control.
 
-## Quick Reference
-
-- **Import**: `import { CountTo } from '@clencat/varlet-react'`
-- **Types**: `import type { CountToHandle, CountToProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/count-to.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
-- **Modes**: Ref Handle: `CountToHandle`
+<QuickRef />
 
 ## Usage
 
@@ -79,29 +76,4 @@ export default function CountToManualExample() {
 - `children` may be a render function `(value: number, formatted: string) => ReactNode` for custom formatting or styling. When omitted, the formatted string is rendered.
 - `ref` exposes `CountToHandle`: `start()` starts or resumes, `pause()` pauses at the current value, and `reset()` resets to `from` and stops. Use `autoStart={false}` with the ref for manual control.
 
-## API Reference
-
-### CountToProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `from` | `number` | `0` | No | Starting numeric value. |
-| `to` | `number` | - | Yes | Target numeric value. |
-| `duration` | `number` | `1000` | No | Animation duration in milliseconds. |
-| `precision` | `number` | `0` | No | Number of decimal places to display. |
-| `autoStart` | `boolean` | `true` | No | Automatically starts the animation on mount and when `to` changes. |
-| `separator` | `string` | - | No | Optional thousands separator inserted into the integer portion (e.g. `','`). |
-| `timingFunction` | `(progress: number) => number` | `defaultTiming` | No | Custom easing function mapping normalized progress `[0, 1]` to eased progress. Defaults to linear interpolation. |
-| `onEnd` | `() => void` | - | No | Callback invoked when the animation reaches `to`. |
-| `children` | `(value: number, formatted: string) => ReactNode` | - | No | Optional render prop for custom numeric formatting/styling. |
-| `className` | `string` | - | No | Custom class name merged onto the root span element. |
-| `ref` | `Ref<CountToHandle>` | - | No | Native React 19 ref exposing `{ start, pause, reset }`. |
-| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### CountToHandle (ref Handle)
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `start` | `() => void` | - | Yes | Starts or resumes the count animation. |
-| `pause` | `() => void` | - | Yes | Pauses the count animation at the current value. |
-| `reset` | `() => void` | - | Yes | Resets the counter back to `from` and stops the animation. |
+<ApiRef />

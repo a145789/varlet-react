@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/badge/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/badge/api.mdx'
+
 # Badge
 
 A badge that renders standalone or wraps a target element at one of four corners, with numeric `+` capping, status dots, icons, hidden state, and custom offsets.
 
-## Quick Reference
-
-- **Import**: `import { Badge } from '@clencat/varlet-react'`
-- **Types**: `import type { BadgeClassNames, BadgeColor, BadgePosition, BadgeProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/badge.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -89,38 +87,4 @@ export default function BadgeCustomExample() {
 - `color` defaults to `danger` and accepts `default`/`primary`/`info`/`success`/`warning`/`danger`. Numeric `offsetX`/`offsetY` convert to px: positioned badges adjust CSS variables `--badge-offset-x`/`--badge-offset-y`, standalone badges use translate.
 - The root exposes `data-hidden`, and the indicator exposes `data-dot`/`data-icon`/`data-position`. `classNames.root`/`classNames.content` customize slots. `ref` points to the root `<div>`.
 
-## API Reference
-
-### BadgeProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `number \| string` | - | No | Numeric or text content displayed inside the badge. When numeric and greater than `maxValue`, renders `${maxValue}+`. |
-| `maxValue` | `number` | `99` | No | Maximum numeric value before truncating with a `+` suffix. |
-| `dot` | `boolean` | `false` | No | Displays a compact status dot instead of text content. |
-| `icon` | `ReactNode` | - | No | Icon element rendered inside the badge when `dot` is false and `value` is empty. |
-| `hidden` | `boolean` | `false` | No | Hides the badge indicator while keeping wrapped `children` visible. |
-| `color` | `BadgeColor` | `'danger'` | No | Semantic color token from the unified 6-color palette. |
-| `position` | `BadgePosition` | `'right-top'` | No | Corner position of the badge when wrapping `children`. |
-| `offsetX` | `number \| string` | - | No | Horizontal offset applied to the badge indicator. Numbers are converted to `px`. |
-| `offsetY` | `number \| string` | - | No | Vertical offset applied to the badge indicator. Numbers are converted to `px`. |
-| `children` | `ReactNode` | - | No | Target element the badge attaches to. When omitted, renders inline as a standalone pill or dot. |
-| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
-| `classNames` | `BadgeClassNames` | - | No | Custom class names for individual badge slots. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`BadgeClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `root` | Class name applied to the root badge wrapper. |
-| `content` | Class name applied to the badge pill or dot element. |
-
-### Exported Types
-
-```ts
-export type BadgeColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
-
-export type BadgePosition = "right-top" | "right-bottom" | "left-top" | "left-bottom"
-```
+<ApiRef />

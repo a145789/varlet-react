@@ -1,12 +1,11 @@
+import QuickRef from '@varlet-api/en/lazy/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/lazy/api.mdx'
+
 # Lazy (useInView)
 
 `useInView` tracks whether an element enters the viewport with `IntersectionObserver` and a React 19 ref cleanup callback. It triggers once by default, making it suitable for lazy images, deferred rendering, and skeleton placeholders.
 
-## Quick Reference
-
-- **Import**: `import { useInView } from '@clencat/varlet-react'`
-- **Types**: `import type { UseInViewOptions, UseInViewReturn } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: none (pure JS hook, no CSS required)
+<QuickRef />
 
 ## Usage
 
@@ -91,33 +90,4 @@ export default function LazyVisibilityExample() {
 - The ref cleanup callback follows React 19 conventions: when a new callback ref is passed on re-render, the previous cleanup runs before re-observing, so observers are never duplicated.
 - No extra CSS is required (pure JS hook).
 
-## API Reference
-
-### `useInView`
-
-```ts
-function useInView(options?: UseInViewOptions): UseInViewReturn
-```
-
-### UseInViewOptions
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `rootMargin` | `string` | - | No | Margin around the root element passed to `IntersectionObserver`. |
-| `threshold` | `number \| number[]` | - | No | Intersection threshold(s) at which the callback should trigger. |
-| `once` | `boolean` | `true` | No | Stops observing after the element enters the viewport for the first time. |
-
-### Exported Types
-
-```ts
-export interface UseInViewReturn {
-  /**
-   * React 19 ref cleanup callback to attach to the observed element.
-   */
-  ref: (el: HTMLElement | null) => () => void;
-  /**
-   * Whether the observed element is currently (or has been, when `once` is true) in view.
-   */
-  isInView: boolean;
-}
-```
+<ApiRef />

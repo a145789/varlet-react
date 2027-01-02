@@ -1,13 +1,11 @@
+import QuickRef from '@varlet-api/en/floating-panel/quick-ref.mdx'
+import ApiRef from '@varlet-api/en/floating-panel/api.mdx'
+
 # FloatingPanel
 
 `FloatingPanel` is a draggable bottom panel that smoothly snaps between configured height anchors, useful for persistent drawers in maps, lists, or media views.
 
-## Quick Reference
-
-- **Import**: `import { FloatingPanel } from '@clencat/varlet-react'`
-- **Types**: `import type { FloatingPanelClassNames, FloatingPanelProps } from '@clencat/varlet-react'`
-- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/floating-panel.css';`
-- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+<QuickRef />
 
 ## Usage
 
@@ -77,33 +75,4 @@ export default function FloatingPanelHeaderExample() {
 - `duration` defaults to `300` (snap transition in milliseconds). `contentDraggable` defaults to `true`, allowing drags to start inside the content area (when scrolled at the largest anchor, scrolling content takes precedence). `safeArea` defaults to `false`. `elevation` defaults to `true` and maps to level 3.
 - `header` replaces the default pill handle. `classNames` supports the `header` / `handle` / `content` slots, and `ref` points to the root `div`.
 
-## API Reference
-
-### FloatingPanelProps
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `anchors` | `number[]` | `[100, 320]` | No | Snap heights in pixels (from the bottom edge). |
-| `anchor` | `number` | - | No | Controlled current anchor height in pixels. |
-| `defaultAnchor` | `number` | - | No | Initial anchor height when uncontrolled. |
-| `onAnchorChange` | `(anchor: number) => void` | - | No | Callback fired when the panel snaps to a different anchor on release. |
-| `contentDraggable` | `boolean` | `true` | No | Allows dragging the panel from inside the scrollable content area. |
-| `duration` | `number` | `300` | No | Snap transition duration in milliseconds. |
-| `elevation` | `boolean \| number` | `true` | No | Elevation shadow level (`true` maps to level `3`). |
-| `safeArea` | `boolean` | `false` | No | Adds bottom safe-area inset padding to the content area. |
-| `fixed` | `boolean` | `true` | No | Uses `fixed` viewport positioning (`false` renders `absolute` for embedded containers). |
-| `zIndex` | `number` | `999` | No | Stacking order (`z-index`) for the panel. |
-| `header` | `ReactNode` | - | No | Custom header content replacing the default pill handle. |
-| `classNames` | `FloatingPanelClassNames` | - | No | Per-slot custom class names. |
-| `children` | `ReactNode` | - | No | Panel body content. |
-| `className` | `string` | - | No | Custom class name merged onto the root element. |
-| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root `<div>` element. |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
-
-### Slots (`FloatingPanelClassNames`)
-
-| Slot (`classNames`) | Description |
-| --- | --- |
-| `header` | Custom class name for the drag header container. |
-| `handle` | Custom class name for the default pill handle bar. |
-| `content` | Custom class name for the scrollable content area. |
+<ApiRef />
