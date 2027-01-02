@@ -1,50 +1,185 @@
 # SegmentedButtons
 
-Material Design 3 connected segmented buttons built on `@base-ui/react/toggle-group` and `@base-ui/react/toggle`, with an inline check icon for pressed states and MD3 ripple feedback.
+`SegmentedButtons` is a Material Design 3 connected button group built on `@base-ui/react/toggle-group` and `@base-ui/react/toggle`, with single and multiple selection, inline check icons, direction, size, semantic colors, and looping keyboard focus.
 
-## Single & Multiple Selection
+## Quick Reference
 
-Operates in single-select mode by default; pass `multiple` for multi-selection:
+- **Import**: `import { SegmentedButton, SegmentedButtons } from '@clencat/varlet-react'`
+- **Types**: `import type { SegmentedButtonProps, SegmentedButtonsColor, SegmentedButtonsDirection, SegmentedButtonsProps, SegmentedButtonsSize } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/segmented-buttons.css';`
+- **Primitive**: `@base-ui/react/toggle`, `@base-ui/react/toggle-group`
+- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`); `useRipple()` (honors `<VarletProvider ripple>`)
 
-```tsx file="../../../demos/segmented-buttons/basic.tsx"
+## Usage
+
+### Single and Multiple Selection
+
+```tsx
+import { useState } from 'react'
+import { SegmentedButton, SegmentedButtons } from '@clencat/varlet-react'
+
+export default function SegmentedButtonsSelectionExample() {
+  const [period, setPeriod] = useState('day')
+  const [days, setDays] = useState<string[]>(['mon', 'fri'])
+
+  return (
+    <div className="flex flex-col gap-6">
+      <SegmentedButtons
+        value={period}
+        onValueChange={(next) => {
+          if (typeof next === 'string') setPeriod(next)
+        }}
+        aria-label="Period"
+      >
+        <SegmentedButton value="day">Day</SegmentedButton>
+        <SegmentedButton value="week">Week</SegmentedButton>
+        <SegmentedButton value="month">Month</SegmentedButton>
+      </SegmentedButtons>
+      <SegmentedButtons
+        multiple
+        value={days}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) setDays(next)
+        }}
+        color="success"
+        aria-label="Weekdays"
+      >
+        <SegmentedButton value="mon">Mon</SegmentedButton>
+        <SegmentedButton value="wed">Wed</SegmentedButton>
+        <SegmentedButton value="fri">Fri</SegmentedButton>
+      </SegmentedButtons>
+      <span className="text-sm text-on-surface-variant">
+        Current: {period} | {days.join(', ')}
+      </span>
+    </div>
+  )
+}
 ```
 
-## Sizes, Colors & Direction
+### Direction, Size, Color, and Check Icons
 
-Supports the 6-color semantic palette, `small` / `normal` / `large` sizes, and `horizontal` / `vertical` layouts:
+```tsx
+import { SegmentedButtons, SegmentedButton } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/segmented-buttons/variants.tsx"
+export default function SegmentedButtonsVariantsExample() {
+  return (
+    <div className="flex flex-col gap-6">
+      <SegmentedButtons defaultValue="list" color="primary" size="large" aria-label="View">
+        <SegmentedButton value="list">List</SegmentedButton>
+        <SegmentedButton value="grid" showCheckIcon={false}>
+          Grid
+        </SegmentedButton>
+        <SegmentedButton value="map" disabled>
+          Map
+        </SegmentedButton>
+      </SegmentedButtons>
+      <SegmentedButtons
+        defaultValue={['wifi', 'bluetooth']}
+        multiple
+        direction="vertical"
+        color="info"
+        size="small"
+        aria-label="Connections"
+      >
+        <SegmentedButton value="wifi">Wi-Fi</SegmentedButton>
+        <SegmentedButton value="bluetooth">Bluetooth</SegmentedButton>
+        <SegmentedButton value="nfc">NFC</SegmentedButton>
+      </SegmentedButtons>
+      <SegmentedButtons
+        defaultValue="left"
+        direction="vertical"
+        color="warning"
+        showCheckIcon={false}
+        loopFocus={false}
+        aria-label="Alignment"
+      >
+        <SegmentedButton value="left">Left</SegmentedButton>
+        <SegmentedButton value="center">Center</SegmentedButton>
+        <SegmentedButton value="right">Right</SegmentedButton>
+      </SegmentedButtons>
+    </div>
+  )
+}
 ```
 
-## API
+### Disabled and Inherited ReadOnly States
 
-### SegmentedButtons Props
+```tsx
+import { Form, SegmentedButtons, SegmentedButton } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Controlled selected value | `string \| string[]` | - |
-| `defaultValue` | Initial uncontrolled value | `string \| string[]` | - |
-| `onValueChange` | Fired when selection changes | `(value: string \| string[]) => void` | - |
-| `multiple` | Allow multiple pressed buttons | `boolean` | `false` |
-| `color` | Semantic MD3 color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
-| `size` | Size preset | `'small' \| 'normal' \| 'large'` | `'normal'` |
-| `direction` | Layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `disabled` | Disable group (inherits from `Form`) | `boolean` | `false` |
-| `loopFocus` | Loop arrow key focus | `boolean` | `true` |
-| `showCheckIcon` | Show check icon when pressed | `boolean` | `true` |
-| `aria-label` | Accessible label for the group | `string` | - |
-| `className` | Group container class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'color'>` | - |
+export default function SegmentedButtonsStatesExample() {
+  return (
+    <div className="flex flex-col gap-6">
+      <SegmentedButtons defaultValue="a" disabled aria-label="Disabled group">
+        <SegmentedButton value="a">Option A</SegmentedButton>
+        <SegmentedButton value="b">Option B</SegmentedButton>
+      </SegmentedButtons>
+      <Form disabled>
+        <SegmentedButtons defaultValue="a" aria-label="Form disabled">
+          <SegmentedButton value="a">Inherited A</SegmentedButton>
+          <SegmentedButton value="b">Inherited B</SegmentedButton>
+        </SegmentedButtons>
+      </Form>
+      <Form readOnly>
+        <SegmentedButtons defaultValue="a" aria-label="Form readOnly">
+          <SegmentedButton value="a">ReadOnly A</SegmentedButton>
+          <SegmentedButton value="b">ReadOnly B</SegmentedButton>
+        </SegmentedButtons>
+      </Form>
+    </div>
+  )
+}
+```
 
-### SegmentedButton Props
+## Behavior & Pitfalls
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Unique button value | `string` | - |
-| `disabled` | Disable this button | `boolean` | `false` |
-| `icon` | Leading icon slot | `ReactNode` | - |
-| `showCheckIcon` | Overrides group `showCheckIcon` | `boolean` | - |
-| `className` | Button class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value'>` | - |
+- `value` / `defaultValue` (`string` for single, `string[]` when `multiple`; defaults are `""` for single and `[]` for multiple) / `onValueChange(value: string | string[])`. `multiple` defaults to `false`; when enabled, each button can be pressed independently.
+- `color` accepts `"default"` / `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"` and defaults to `"primary"`. `size` accepts `"small"` / `"normal"` / `"large"` (default `"normal"`). `direction` accepts `"horizontal"` / `"vertical"` (default `"horizontal"`). `showCheckIcon` defaults to `true`. `loopFocus` defaults to `true` (arrow-key focus wraps at the ends). `aria-label` labels the group element.
+- `SegmentedButton` props: `value` (required unique string), `disabled` (default `false`), `icon?: ReactNode` (leading icon), `showCheckIcon?: boolean` (overrides the group setting), `className`, and `children` label content. `ref` points to the `<button>`, and remaining button attributes are forwarded.
+- `SegmentedButtons` cascades `color` / `size` / `direction` / `disabled` / `showCheckIcon` to child `SegmentedButton` items through internal context. The group `ref` points to the `<div>`, and remaining attributes are forwarded to the group element.
+- `disabled` and the read-only state are inherited from the parent `<Form>` through `useFormContext()` (the component only has a `disabled` prop, no `readOnly` prop; `<Form readOnly>` prevents selection changes).
+
+## API Reference
+
+### SegmentedButtonProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `string` | - | Yes | Unique string identifier matching the group's `value`. |
+| `disabled` | `boolean` | `false` | No | Disables this button individually. |
+| `icon` | `ReactNode` | - | No | Optional icon rendered before the label. |
+| `showCheckIcon` | `boolean` | - | No | Overrides the group's `showCheckIcon` setting for this button. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the `<button>` element. |
+| `children` | `ReactNode` | - | No | Button label content. |
+| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered `<button>` element. |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### SegmentedButtonsProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `string \| string[]` | - | No | Controlled selected value (`string` in single mode, `string[]` when `multiple` is `true`). |
+| `defaultValue` | `string \| string[]` | - | No | Initial selected value when uncontrolled. |
+| `onValueChange` | `(value: string \| string[]) => void` | - | No | Callback fired when the selection changes. |
+| `multiple` | `boolean` | `false` | No | Allows multiple buttons to be pressed simultaneously. |
+| `color` | `SegmentedButtonsColor` | `'primary'` | No | Semantic MD3 color applied to pressed buttons. |
+| `size` | `SegmentedButtonsSize` | `'normal'` | No | Height and padding preset for buttons in the group. |
+| `direction` | `SegmentedButtonsDirection` | `'horizontal'` | No | Layout direction of the button group. |
+| `disabled` | `boolean` | `false` | No | Disables all buttons inside the group. Also inherited from parent `<Form disabled>`. |
+| `loopFocus` | `boolean` | `true` | No | Loops keyboard arrow navigation back to the start/end of the group. |
+| `showCheckIcon` | `boolean` | `true` | No | Displays an inline check icon inside pressed buttons. |
+| `aria-label` | `string` | - | No | Accessible label applied to the group element. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the group element. |
+| `children` | `ReactNode` | - | No | `<SegmentedButton>` items rendered inside the group. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the group `<div>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type SegmentedButtonsColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+
+export type SegmentedButtonsDirection = "horizontal" | "vertical"
+
+export type SegmentedButtonsSize = "small" | "normal" | "large"
+```

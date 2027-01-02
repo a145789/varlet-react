@@ -1,132 +1,519 @@
-# DataTable 数据表格
+# DataTable
 
-MD3 风格的数据表格组件，支持列排序、多选复选框、固定表头/高度、加载态、国际化空状态及分页插槽。
+`DataTable` 是功能完整的 MD3 数据表格，支持类型化列、分组表头、单元格合并、单列/多列排序、多选/单选/树级联选择、展开行、树形数据、汇总行、固定列与表头、列宽拖拽、加载/空状态以及内置/自定义分页。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/data-table/basic.tsx"
+- **导入**: `import { DataTable } from '@clencat/varlet-react'`
+- **类型导入**: `import type { DataTableAlign, DataTableBaseColumn, DataTableCellSpan, DataTableClassNames, DataTableColumn, DataTableColumnCellProps, DataTableColumnFixed, DataTableColumnSelectable, DataTableExpandColumn, DataTableFieldColumn, DataTablePaginationConfig, DataTableProps, DataTableRowBaseContext, DataTableRowClass, ... } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/data-table.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useLocale()`（读取 `<VarletProvider>` 国际化文案）
+
+## 用法示例
+
+### 基础列与单列排序
+
+```tsx
+import { useState } from 'react'
+import { DataTable } from '@clencat/varlet-react'
+import type { DataTableColumn, DataTableSortState } from '@clencat/varlet-react'
+
+interface Project extends Record<string, unknown> {
+  id: number
+  name: string
+  owner: string
+  score: number
+}
+
+const DATA: Project[] = [
+  { id: 1, name: 'Apollo', owner: 'Ada', score: 92 },
+  { id: 2, name: 'Gemini', owner: 'Linus', score: 78 },
+  { id: 3, name: 'Nova', owner: 'Taylor', score: 88 },
+  { id: 4, name: 'Orbit', owner: 'Evan', score: 95 },
+]
+
+const COLUMNS: DataTableColumn<Project>[] = [
+  { key: 'name', title: '项目', sortable: true },
+  { key: 'owner', title: '负责人' },
+  {
+    key: 'score',
+    title: '评分',
+    align: 'right',
+    sortable: (a, b) => a.score - b.score,
+    render: (value) => <span className="font-medium text-primary">{String(value)}</span>,
+  },
+]
+
+export default function DataTableSortExample() {
+  const [sort, setSort] = useState<DataTableSortState | null>(null)
+
+  return (
+    <DataTable
+      columns={COLUMNS}
+      data={DATA}
+      sort={sort}
+      onSortChange={setSort}
+      bordered
+      striped
+    />
+  )
+}
 ```
 
-## 排序与列对齐
+### 选择、展开行与内置分页
 
-支持单列排序（`sortMode="single"`）与多列优先级排序（`sortMode="multiple"` + `sorters` / `onSortersChange`），以及列级 `align` 对齐：
+```tsx
+import { useState } from 'react'
+import { DataTable } from '@clencat/varlet-react'
+import type { DataTableColumn } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/data-table/sorting.tsx"
+interface Order extends Record<string, unknown> {
+  id: number
+  orderNo: string
+  customer: string
+  amount: number
+  note: string
+}
+
+const ORDERS: Order[] = Array.from({ length: 12 }, (_, index) => ({
+  id: index + 1,
+  orderNo: 'SO-' + String(1001 + index),
+  customer: '客户 ' + (index + 1),
+  amount: (index + 1) * 120,
+  note: '备注信息 ' + (index + 1),
+}))
+
+const COLUMNS: DataTableColumn<Order>[] = [
+  { type: 'selection', multiple: true },
+  {
+    type: 'expand',
+    expandable: ({ row }) => row.amount > 500,
+    renderExpand: ({ row }) => (
+      <div className="text-sm text-on-surface-variant">订单备注：{row.note}</div>
+    ),
+  },
+  { key: 'orderNo', title: '订单号', width: 140 },
+  { key: 'customer', title: '客户' },
+  { key: 'amount', title: '金额', align: 'right' },
+]
+
+export default function DataTableSelectionExample() {
+  const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>([])
+  const [expandedKeys, setExpandedKeys] = useState<(string | number)[]>([])
+
+  return (
+    <div className="flex flex-col gap-3">
+      <DataTable
+        columns={COLUMNS}
+        data={ORDERS}
+        rowKey="id"
+        selectedRowKeys={selectedKeys}
+        onSelectedRowKeysChange={(keys) => setSelectedKeys(keys)}
+        expandedRowKeys={expandedKeys}
+        onExpandedRowKeysChange={setExpandedKeys}
+        pagination={{
+          showSizeChanger: true,
+          sizeOption: [5, 10],
+          showTotal: (total, range) =>
+            '第 ' + range[0] + '-' + range[1] + ' 条 / 共 ' + total + ' 条',
+        }}
+        defaultPageSize={5}
+      />
+      <div className="text-xs text-on-surface-variant">
+        已选 {selectedKeys.length} 行，已展开 {expandedKeys.length} 行
+      </div>
+    </div>
+  )
+}
 ```
 
-## 表格布局与固定列
+### 树形数据、固定列与汇总行
 
-通过 `tableLayout="auto" | "fixed"` 控制列宽算法，配合 `fixedHeader` / `height` 固定表头，并使用 `column.fixed` 实现左右固定列：
+```tsx
+import { DataTable } from '@clencat/varlet-react'
+import type { DataTableColumn } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/data-table/layout-and-fixed.tsx"
+interface BudgetRow extends Record<string, unknown> {
+  id: number
+  department: string
+  owner: string
+  region: string
+  budget: number
+  children?: BudgetRow[]
+}
+
+const BUDGET_ROWS: BudgetRow[] = [
+  {
+    id: 1,
+    department: '产品研发',
+    owner: 'Ada',
+    region: '华东',
+    budget: 120,
+    children: [
+      { id: 11, department: '前端组', owner: 'Linus', region: '上海', budget: 50 },
+      { id: 12, department: '后端组', owner: 'Taylor', region: '杭州', budget: 70 },
+    ],
+  },
+  {
+    id: 2,
+    department: '设计中心',
+    owner: 'Evan',
+    region: '华南',
+    budget: 80,
+    children: [
+      { id: 21, department: '品牌组', owner: 'Mia', region: '深圳', budget: 30 },
+    ],
+  },
+]
+
+const COLUMNS: DataTableColumn<BudgetRow>[] = [
+  { key: 'department', title: '部门', fixed: 'left', width: 160 },
+  { key: 'owner', title: '负责人', width: 120 },
+  { key: 'region', title: '地区', width: 100 },
+  { key: 'budget', title: '预算（万）', align: 'right', fixed: 'right', width: 120 },
+]
+
+function sumBudget(rows: readonly BudgetRow[]): number {
+  return rows.reduce(
+    (total, row) => total + row.budget + (row.children ? sumBudget(row.children) : 0),
+    0,
+  )
+}
+
+export default function DataTableTreeSummaryExample() {
+  return (
+    <DataTable
+      columns={COLUMNS}
+      data={BUDGET_ROWS}
+      tree
+      defaultExpandedTreeRowKeys={[1]}
+      summary={({ data }) => ({
+        department: { value: '合计' },
+        budget: { value: sumBudget(data) },
+      })}
+      scrollX={640}
+      maxHeight={300}
+      fixedHeader
+      tableLayout="fixed"
+    />
+  )
+}
 ```
 
-## 加载态、空状态与密度
+## 行为说明与避坑
 
-支持半透明加载遮罩、自定义空态文案、三种密度预设与斑马纹样式：
+- `columns` 与 `data` 必填；`rowKey` 默认 `"id"`，可传字段名或 `(row, index) => string | number`。字段列支持 `key` / `title` / `dataIndex` / `render(value, record, index)` / `align` / `titleAlign` / `width` / `minWidth` / `maxWidth` / `fixed`（`"left"` / `"right"`）/ `resizable` / `colSpan` / `rowSpan` / `cellProps` / `titleColSpan` / `children`（分组表头）/ `sortable`（`true` 或自定义比较器）。
+- 选择列使用 `{ type: "selection", multiple?, selectable? }`（`multiple` 默认 `true` 为 checkbox，`false` 为单选 radio）；顶层 `selectable` 在未定义选择列时自动前置多选列。受控属性：`selectedRowKeys` / `defaultSelectedRowKeys` / `onSelectedRowKeysChange(keys, rows)`。展开列使用 `{ type: "expand", expandable?, renderExpand? }`，配合 `expandedRowKeys` / `defaultExpandedRowKeys` / `onExpandedRowKeysChange(keys)`。
+- 排序：`sortMode` 默认 `"single"`，使用 `sort` / `defaultSort` / `onSortChange`；`sortMode="multiple"` 使用 `sorters` / `defaultSorters` / `onSortersChange` 按优先级叠加多列排序。
+- 树形：`tree` 启用层级行，`childrenKey` 默认 `"children"`；`expandedTreeRowKeys` / `defaultExpandedTreeRowKeys` / `onExpandedTreeRowKeysChange` 控制展开；`cascade` 默认 `true`，在 `tree` 且多选时级联选择父子节点。汇总：`summary={({ data }) => record | record[]}` 渲染在 `<tfoot>`，`data` 为当前页顶层数据，单元格支持 `value` / `colSpan` / `rowSpan`，key 对应列 `key`。
+- 分页：`pagination` 可为 `true`、配置对象（`simple` / `elevation` / `disabled` / `showSizeChanger` / `showQuickJumper` / `maxPagerCount` / `sizeOption` / `showTotal`）或自定义 `ReactNode`；受控 `page` / `pageSize` 配合 `defaultPage`（默认 `1`）/ `defaultPageSize`（默认 `10`）、`onPageChange` / `onPageSizeChange`；`remote` 为 `true` 时禁用前端排序与切片并使用 `total` 作为分页总数。
+- 布局与外观：`fixedHeader`、`height`、`maxHeight`（优先于 `height`）、`scrollX`、`tableLayout`（`"auto"` / `"fixed"`）、`plain`、`bordered`、`cellBordered`、`striped`、`hoverable`（默认 `true`）、`size`（`"small"` / `"normal"` / `"large"`，默认 `"normal"`）、`surface="low"`、`elevation`（默认 `true`）、`loading`、`emptyText`、`rowProps`、`rowClass`、`onRowClick(row, index)`。`classNames` 支持 `root` / `wrapper` / `table` / `header` / `body` / `footer` / `row` / `cell` / `expandRow` / `empty` / `loading` / `pagination` 插槽。`ref` 指向根容器。
 
-```tsx file="../../../demos/data-table/states.tsx"
+## API 参考
+
+### DataTableColumnCellProps
+
+```ts
+export type DataTableColumnCellProps<T extends Record<string, unknown> = Record<string, unknown>> = TdHTMLAttributes<HTMLTableCellElement> | ((context: DataTableRowBaseContext<T>) => TdHTMLAttributes<HTMLTableCellElement> | undefined)
 ```
 
-## API
+### DataTableProps
 
-### DataTable Props
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `columns` | `readonly DataTableColumn<T>[]` | - | 是 | 列配置数组 |
+| `data` | `readonly T[]` | - | 是 | 行数据数组 |
+| `rowKey` | `(keyof T & string) \| ((row: T, index: number) => string \| number)` | `'id'` | 否 | 行唯一键字段或函数 |
+| `rowProps` | `DataTableRowProps<T>` | - | 否 | 透传至每行 `<tr>` 的 HTML 属性（对象或函数） |
+| `rowClass` | `DataTableRowClass<T>` | - | 否 | 每行 `<tr>` 的额外类名（字符串或函数） |
+| `selectable` | `boolean` | `false` | 否 | 是否显示多选列（未配置 `type: 'selection'` 列时生效） |
+| `selectedRowKeys` | `readonly (string \| number)[]` | - | 否 | 受控选中行键数组 |
+| `defaultSelectedRowKeys` | `readonly (string \| number)[]` | `[]` | 否 | 非受控默认选中行键 |
+| `onSelectedRowKeysChange` | `(keys: (string \| number)[], rows: T[]) => void` | - | 否 | 选中变化回调 |
+| `expandedRowKeys` | `readonly (string \| number)[]` | - | 否 | 受控展开行键数组（配合 `type: 'expand'` 列） |
+| `defaultExpandedRowKeys` | `readonly (string \| number)[]` | `[]` | 否 | 非受控初始展开行键 |
+| `onExpandedRowKeysChange` | `(keys: (string \| number)[]) => void` | - | 否 | 展开行变化回调 |
+| `tree` | `boolean` | `false` | 否 | 是否开启树形表格模式 |
+| `cascade` | `boolean` | `true` | 否 | 树形多选模式下是否父子级联选中 |
+| `childrenKey` | `string` | `'children'` | 否 | 树形模式下的子节点字段名 |
+| `expandedTreeRowKeys` | `readonly (string \| number)[]` | - | 否 | 受控树节点展开键数组 |
+| `defaultExpandedTreeRowKeys` | `readonly (string \| number)[]` | `[]` | 否 | 非受控初始树节点展开键 |
+| `onExpandedTreeRowKeysChange` | `(keys: (string \| number)[]) => void` | - | 否 | 树节点展开键变化回调 |
+| `summary` | `DataTableSummary<T>` | - | 否 | 渲染在 `<tfoot>` 中的合计行（支持单行或多行） |
+| `sort` | `DataTableSortState \| null` | - | 否 | 受控排序状态 |
+| `defaultSort` | `DataTableSortState \| null` | `null` | 否 | 默认排序状态 |
+| `onSortChange` | `(sort: DataTableSortState \| null) => void` | - | 否 | 主排序变化回调 |
+| `sorters` | `readonly DataTableSortState[]` | - | 否 | 受控多列排序优先级数组 |
+| `defaultSorters` | `readonly DataTableSortState[]` | `[]` | 否 | 非受控初始排序数组 |
+| `onSortersChange` | `(sorters: DataTableSortState[]) => void` | - | 否 | 排序数组变化回调 |
+| `sortMode` | `DataTableSortMode` | `'single'` | 否 | 单列或多列排序模式 |
+| `tableLayout` | `DataTableTableLayout` | `'auto'` | 否 | CSS 表格布局算法 |
+| `remote` | `boolean` | `false` | 否 | 是否禁用前端排序与前端分页切片 |
+| `fixedHeader` | `boolean` | `false` | 否 | 是否固定表头 |
+| `height` | `string \| number` | - | 否 | 表格滚动容器高度 |
+| `maxHeight` | `string \| number` | - | 否 | 表格滚动容器最大高度（优先于 `height`） |
+| `scrollX` | `string \| number` | - | 否 | `<table>` 最小宽度，用于开启横向滚动 |
+| `surface` | `DataTableSurface` | - | 否 | MD3 表面预设 |
+| `plain` | `boolean` | `false` | 否 | 是否使用透明无边框扁平表格样式 |
+| `loading` | `boolean` | `false` | 否 | 是否显示加载遮罩 |
+| `emptyText` | `ReactNode` | - | 否 | 自定义空状态内容（默认取 `useLocale().dataTableEmptyText`） |
+| `bordered` | `boolean` | `false` | 否 | 是否显示外边框 |
+| `cellBordered` | `boolean` | `false` | 否 | 是否显示单元格垂直边框 |
+| `striped` | `boolean` | `false` | 否 | 是否启用斑马纹 |
+| `hoverable` | `boolean` | `true` | 否 | 悬停高亮行 |
+| `size` | `DataTableSize` | `'normal'` | 否 | 表格密度 |
+| `elevation` | `boolean \| number` | `true` | 否 | 阴影层级（`plain` 时默认关闭） |
+| `pagination` | `boolean \| DataTablePaginationConfig \| ReactNode` | - | 否 | 内置分页（`true` 或配置对象）或自定义分页 `ReactNode` |
+| `page` | `number` | - | 否 | 受控当前页码（从 `1` 开始） |
+| `defaultPage` | `number` | `1` | 否 | 非受控初始页码 |
+| `onPageChange` | `(page: number) => void` | - | 否 | 页码变化回调 |
+| `pageSize` | `number` | - | 否 | 受控每页条数 |
+| `defaultPageSize` | `number` | `10` | 否 | 非受控初始每页条数 |
+| `onPageSizeChange` | `(pageSize: number) => void` | - | 否 | 每页条数变化回调 |
+| `total` | `number` | - | 否 | 服务端分页模式（`remote`）下的总条数 |
+| `onRowClick` | `(row: T, index: number) => void` | - | 否 | 行点击回调 |
+| `className` | `string` | - | 否 | 根容器自定义类名 |
+| `classNames` | `DataTableClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `columns` | 列配置数组 | `readonly DataTableColumn<T>[]` | - |
-| `data` | 行数据数组 | `readonly T[]` | - |
-| `rowKey` | 行唯一键字段或函数 | `(keyof T & string) \| ((row: T, index: number) => string \| number)` | `'id'` |
-| `rowProps` | 透传至每行 `<tr>` 的 HTML 属性（对象或函数） | `DataTableRowProps<T>` | - |
-| `rowClass` | 每行 `<tr>` 的额外类名（字符串或函数） | `DataTableRowClass<T>` | - |
-| `selectable` | 是否显示多选列（未配置 `type: 'selection'` 列时生效） | `boolean` | `false` |
-| `selectedRowKeys` | 受控选中行键数组 | `readonly (string \| number)[]` | - |
-| `defaultSelectedRowKeys` | 非受控默认选中行键 | `readonly (string \| number)[]` | `[]` |
-| `onSelectedRowKeysChange` | 选中变化回调 | `(keys: (string \| number)[], rows: T[]) => void` | - |
-| `expandedRowKeys` | 受控展开行键数组（配合 `type: 'expand'` 列） | `readonly (string \| number)[]` | - |
-| `defaultExpandedRowKeys` | 非受控初始展开行键 | `readonly (string \| number)[]` | `[]` |
-| `onExpandedRowKeysChange` | 展开行变化回调 | `(keys: (string \| number)[]) => void` | - |
-| `tree` | 是否开启树形表格模式 | `boolean` | `false` |
-| `cascade` | 树形多选模式下是否父子级联选中 | `boolean` | `true` |
-| `childrenKey` | 树形模式下的子节点字段名 | `string` | `'children'` |
-| `expandedTreeRowKeys` | 受控树节点展开键数组 | `readonly (string \| number)[]` | - |
-| `defaultExpandedTreeRowKeys` | 非受控初始树节点展开键 | `readonly (string \| number)[]` | `[]` |
-| `onExpandedTreeRowKeysChange` | 树节点展开键变化回调 | `(keys: (string \| number)[]) => void` | - |
-| `summary` | 渲染在 `<tfoot>` 中的合计行（支持单行或多行） | `DataTableSummary<T>` | - |
-| `sort` | 受控排序状态 | `DataTableSortState \| null` | - |
-| `defaultSort` | 默认排序状态 | `DataTableSortState \| null` | `null` |
-| `onSortChange` | 主排序变化回调 | `(sort: DataTableSortState \| null) => void` | - |
-| `sorters` | 受控多列排序优先级数组 | `readonly DataTableSortState[]` | - |
-| `defaultSorters` | 非受控初始排序数组 | `readonly DataTableSortState[]` | `[]` |
-| `onSortersChange` | 排序数组变化回调 | `(sorters: DataTableSortState[]) => void` | - |
-| `sortMode` | 单列或多列排序模式 | `'single' \| 'multiple'` | `'single'` |
-| `tableLayout` | CSS 表格布局算法 | `'auto' \| 'fixed'` | `'auto'` |
-| `remote` | 是否禁用前端排序与前端分页切片 | `boolean` | `false` |
-| `fixedHeader` | 是否固定表头 | `boolean` | `false` |
-| `height` | 表格滚动容器高度 | `string \| number` | - |
-| `maxHeight` | 表格滚动容器最大高度（优先于 `height`） | `string \| number` | - |
-| `scrollX` | `<table>` 最小宽度，用于开启横向滚动 | `string \| number` | - |
-| `surface` | MD3 表面预设 | `'low'` | - |
-| `plain` | 是否使用透明无边框扁平表格样式 | `boolean` | `false` |
-| `loading` | 是否显示加载遮罩 | `boolean` | `false` |
-| `emptyText` | 自定义空状态内容（默认取 `useLocale().dataTableEmptyText`） | `ReactNode` | - |
-| `bordered` | 是否显示外边框 | `boolean` | `false` |
-| `cellBordered` | 是否显示单元格垂直边框 | `boolean` | `false` |
-| `striped` | 是否启用斑马纹 | `boolean` | `false` |
-| `hoverable` | 悬停高亮行 | `boolean` | `true` |
-| `size` | 表格密度 | `'small' \| 'normal' \| 'large'` | `'normal'` |
-| `elevation` | 阴影层级（`plain` 时默认关闭） | `boolean \| number` | `true` |
-| `pagination` | 内置分页（`true` 或配置对象）或自定义分页 `ReactNode` | `boolean \| DataTablePaginationConfig \| ReactNode` | - |
-| `page` | 受控当前页码（从 `1` 开始） | `number` | - |
-| `defaultPage` | 非受控初始页码 | `number` | `1` |
-| `onPageChange` | 页码变化回调 | `(page: number) => void` | - |
-| `pageSize` | 受控每页条数 | `number` | - |
-| `defaultPageSize` | 非受控初始每页条数 | `number` | `10` |
-| `onPageSizeChange` | 每页条数变化回调 | `(pageSize: number) => void` | - |
-| `total` | 服务端分页模式（`remote`）下的总条数 | `number` | - |
-| `onRowClick` | 行点击回调 | `(row: T, index: number) => void` | - |
-| `className` | 根容器自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `DataTableClassNames` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, 'children'>` | - |
+### DataTableRowProps
 
-### DataTableColumn（公共与列类型）
-
-| 字段 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `type` | 列类型：普通数据列省略，选择列为 `'selection'`，展开列为 `'expand'` | `'selection' \| 'expand'` | - |
-| `key` | 列唯一标识（普通列必填） | `string` | - |
-| `title` | 表头内容（普通列必填） | `ReactNode` | - |
-| `dataIndex` | 行数据字段名（默认取 `key`） | `keyof T & string` | - |
-| `children` | 多级分组表头子列配置 | `readonly DataTableColumn<T>[]` | - |
-| `width` / `minWidth` / `maxWidth` | 固定/最小/最大列宽（数字自动转为 `px`） | `string \| number` | - |
-| `align` | 单元格水平对齐方式 | `'left' \| 'center' \| 'right'` | `'left'` |
-| `titleAlign` | 表头单元格水平对齐覆写 | `'left' \| 'center' \| 'right'` | - |
-| `titleColSpan` | 叶子表头跨列数 | `number` | `1` |
-| `colSpan` / `rowSpan` | 表体单元格跨列/跨行数（静态值或函数） | `DataTableCellSpan<T>` | `1` |
-| `cellProps` | 透传至表体 `<td>` 的 HTML 属性（对象或函数） | `DataTableColumnCellProps<T>` | - |
-| `fixed` | 左右固定列 | `'left' \| 'right'` | - |
-| `resizable` | 是否在表头右侧显示拖拽调整列宽手柄（Pointer Events） | `boolean` | `false` |
-| `sortable` | 是否支持排序（普通列） | `boolean \| ((a: T, b: T) => number)` | `false` |
-| `render` | 单元格自定义渲染（普通列） | `(value: unknown, record: T, index: number) => ReactNode` | - |
-| `multiple` | 选择列是否多选（`false` 为单选框，`type: 'selection'`） | `boolean` | `true` |
-| `selectable` | 选择列行可选控制（`type: 'selection'`） | `boolean \| ((ctx: DataTableRowBaseContext<T>) => boolean)` | `true` |
-| `expandable` | 展开列是否显示展开按钮（`type: 'expand'`） | `(ctx: DataTableRowBaseContext<T>) => boolean` | - |
-| `renderExpand` | 展开行面板渲染函数（`type: 'expand'`） | `(ctx: DataTableRowBaseContext<T>) => ReactNode` | - |
+```ts
+export type DataTableRowProps<T extends Record<string, unknown> = Record<string, unknown>> = HTMLAttributes<HTMLTableRowElement> | ((context: DataTableRowBaseContext<T>) => HTMLAttributes<HTMLTableRowElement> | undefined)
+```
 
 ### DataTablePaginationConfig
 
-| 字段 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `simple` | 紧凑移动端分页布局 | `boolean` | `false` |
-| `elevation` | 分页条阴影层级 | `boolean \| number` | `false` |
-| `disabled` | 是否禁用分页控件 | `boolean` | `false` |
-| `showSizeChanger` | 是否显示每页条数选择器 | `boolean` | `false` |
-| `showQuickJumper` | 是否显示快速跳转输入框 | `boolean` | `false` |
-| `maxPagerCount` | 最多显示的页码按钮数 | `number` | `5` |
-| `sizeOption` | 每页条数候选项 | `readonly number[]` | `[10, 20, 50, 100]` |
-| `showTotal` | 自定义总数与范围文案 | `(total: number, range: readonly [number, number]) => ReactNode` | - |
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `simple` | `boolean` | `false` | 否 | 紧凑移动端分页布局 |
+| `elevation` | `boolean \| number` | `false` | 否 | 分页条阴影层级 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用分页控件 |
+| `showSizeChanger` | `boolean` | `false` | 否 | 是否显示每页条数选择器 |
+| `showQuickJumper` | `boolean` | `false` | 否 | 是否显示快速跳转输入框 |
+| `maxPagerCount` | `number` | `5` | 否 | 最多显示的页码按钮数 |
+| `sizeOption` | `readonly number[]` | `[10, 20, 50, 100]` | 否 | 每页条数候选项 |
+| `showTotal` | `(total: number, range: readonly [number, number]) => ReactNode` | - | 否 | 自定义总数与范围文案 |
 
-### DataTableClassNames
+### 插槽类名（`DataTableClassNames`）
 
-包含 `root`、`wrapper`、`table`、`header`、`body`、`footer`、`row`、`cell`、`expandRow`、`empty`、`loading`、`pagination`。
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the outer container. |
+| `wrapper` | Custom class name for the horizontal/vertical scroll wrapper. |
+| `table` | Custom class name for the `<table>` element. |
+| `header` | Custom class name for the `<thead>` element. |
+| `body` | Custom class name for the `<tbody>` element. |
+| `footer` | Custom class name for the `<tfoot>` element. |
+| `row` | Custom class name for each body `<tr>`. |
+| `cell` | Custom class name for each body `<td>`. |
+| `expandRow` | Custom class name for expanded detail rows. |
+| `empty` | Custom class name for the empty state cell. |
+| `loading` | Custom class name for the loading overlay. |
+| `pagination` | Custom class name for the pagination slot container. |
+
+### 导出类型
+
+```ts
+export type DataTableAlign = "left" | "center" | "right"
+
+export interface DataTableBaseColumn<T extends Record<string, unknown> = Record<string, unknown>> {
+  /**
+   * Fixed column width (number treated as pixels).
+   */
+  width?: string | number;
+  /**
+   * Minimum column width (number treated as pixels).
+   */
+  minWidth?: string | number;
+  /**
+   * Maximum column width (number treated as pixels).
+   */
+  maxWidth?: string | number;
+  /**
+   * Horizontal text alignment for body cells (and header cells if `titleAlign` is omitted).
+   * @default 'left'
+   */
+  align?: DataTableAlign;
+  /**
+   * Horizontal text alignment override for header cells.
+   */
+  titleAlign?: DataTableAlign;
+  /**
+   * Header column span for leaf header cells.
+   * @default 1
+   */
+  titleColSpan?: number;
+  /**
+   * Pins the column to the left or right edge while horizontally scrolling.
+   */
+  fixed?: DataTableColumnFixed;
+  /**
+   * Enables pointer drag resizing via a handle on the right edge of the header cell.
+   * @default false
+   */
+  resizable?: boolean;
+  /**
+   * Column span for body cells (static number or resolver function).
+   * @default 1
+   */
+  colSpan?: DataTableCellSpan<T>;
+  /**
+   * Row span for body cells (static number or resolver function).
+   * @default 1
+   */
+  rowSpan?: DataTableCellSpan<T>;
+  /**
+   * Extra HTML attributes applied to each body `<td>` for this column.
+   */
+  cellProps?: DataTableColumnCellProps<T>;
+}
+
+export type DataTableCellSpan<T extends Record<string, unknown> = Record<string, unknown>> = number | ((context: DataTableRowBaseContext<T>) => number)
+
+export type DataTableColumn<T extends Record<string, unknown> = Record<string, unknown>> = DataTableFieldColumn<T> | DataTableSelectionColumn<T> | DataTableExpandColumn<T>
+
+export type DataTableColumnFixed = "left" | "right"
+
+export type DataTableColumnSelectable<T extends Record<string, unknown> = Record<string, unknown>> = boolean | ((context: DataTableRowBaseContext<T>) => boolean)
+
+export interface DataTableExpandColumn<T extends Record<string, unknown> = Record<string, unknown>> extends DataTableBaseColumn<T> {
+  /**
+   * Identifies an expandable row toggle column.
+   */
+  type: "expand";
+  /**
+   * Optional unique key for the expand column.
+   */
+  key?: string;
+  /**
+   * Optional header content rendered above the expand toggle buttons.
+   */
+  title?: ReactNode;
+  /**
+   * Determines whether a given row shows an expand toggle.
+   */
+  expandable?: (context: DataTableRowBaseContext<T>) => boolean;
+  /**
+   * Renders the content displayed inside the expanded row panel.
+   */
+  renderExpand?: (context: DataTableRowBaseContext<T>) => ReactNode;
+}
+
+export interface DataTableFieldColumn<T extends Record<string, unknown> = Record<string, unknown>> extends DataTableBaseColumn<T> {
+  /**
+   * Column kind omitted for regular field and grouped header columns.
+   */
+  type?: undefined;
+  /**
+   * Header label rendered in `<thead>`.
+   */
+  title: ReactNode;
+  /**
+   * Unique key identifying this column (also used as the field name if `dataIndex` is omitted).
+   */
+  key: string;
+  /**
+   * Optional property name on each row object when different from `key`.
+   */
+  dataIndex?: keyof T & string;
+  /**
+   * Nested child columns for multi-level grouped headers.
+   */
+  children?: readonly DataTableColumn<T>[];
+  /**
+   * Enables sorting on this column (`true` for default comparator, or pass a custom comparator).
+   * @default false
+   */
+  sortable?: boolean | ((a: T, b: T) => number);
+  /**
+   * Custom renderer for cell contents.
+   */
+  render?: (value: unknown, record: T, index: number) => ReactNode;
+}
+
+export interface DataTableRowBaseContext<T extends Record<string, unknown> = Record<string, unknown>> {
+  /**
+   * Row data record.
+   */
+  row: T;
+  /**
+   * Row index within the flattened data source.
+   */
+  rowIndex: number;
+}
+
+export type DataTableRowClass<T extends Record<string, unknown> = Record<string, unknown>> = string | ((context: DataTableRowBaseContext<T>) => string | undefined)
+
+export interface DataTableSelectionColumn<T extends Record<string, unknown> = Record<string, unknown>> extends DataTableBaseColumn<T> {
+  /**
+   * Identifies a selection checkbox/radio column.
+   */
+  type: "selection";
+  /**
+   * Optional unique key for the selection column.
+   */
+  key?: string;
+  /**
+   * Optional header content (used instead of default select-all checkbox when single-select).
+   */
+  title?: ReactNode;
+  /**
+   * When `true`, renders checkboxes with select-all; when `false`, renders single-row radios.
+   * @default true
+   */
+  multiple?: boolean;
+  /**
+   * Controls whether rows (or specific rows) can be selected.
+   * @default true
+   */
+  selectable?: DataTableColumnSelectable<T>;
+}
+
+export type DataTableSize = "small" | "normal" | "large"
+
+export type DataTableSortOrder = "asc" | "desc"
+
+export interface DataTableSortState {
+  /**
+   * Key of the sorted column.
+   */
+  key: string;
+  /**
+   * Active sort direction.
+   */
+  order: DataTableSortOrder;
+}
+
+export type DataTableSummary<T extends Record<string, unknown> = Record<string, unknown>> = (context: DataTableSummaryContext<T>) => Record<string, DataTableSummaryCell | undefined> | Array<Record<string, DataTableSummaryCell | undefined>>
+
+export interface DataTableSummaryCell {
+  /**
+   * Content rendered inside the summary cell.
+   */
+  value?: ReactNode;
+  /**
+   * Number of columns spanned by this summary cell.
+   * @default 1
+   */
+  colSpan?: number;
+  /**
+   * Number of rows spanned by this summary cell.
+   * @default 1
+   */
+  rowSpan?: number;
+}
+
+export interface DataTableSummaryContext<T extends Record<string, unknown> = Record<string, unknown>> {
+  /**
+   * Active rows currently displayed by the table.
+   */
+  data: T[];
+}
+
+export type DataTableSurface = "low"
+
+export type DataTableTableLayout = "auto" | "fixed"
+```

@@ -1,52 +1,111 @@
 # Link
 
-Accessible anchor link component supporting the 6-color MD3 semantic palette, underline modes, leading/trailing icons, safe external link attributes, and disabled state.
+A semantic hyperlink component wrapping a native `<a>`, with MD3 semantic colors, underline modes, disabled state, safe external-link defaults, and leading/trailing icon slots.
 
-## Colors
+## Quick Reference
 
-Supports `default`, `primary`, `info`, `success`, `warning`, and `danger`:
+- **Import**: `import { Link } from '@clencat/varlet-react'`
+- **Types**: `import type { LinkColor, LinkProps, LinkUnderline } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/link.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
 
-```tsx file="../../../demos/link/colors.tsx"
+## Usage
+
+### Colors & Underlines
+
+```tsx
+import { Link } from '@clencat/varlet-react'
+
+export default function LinkVariantsExample() {
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Link href="#docs">Default primary link</Link>
+      <Link href="#docs" color="info" underline="always">Always underlined</Link>
+      <Link href="#docs" color="success" underline="none">No underline</Link>
+      <Link href="#docs" color="danger" textSize={18}>18px danger link</Link>
+    </div>
+  )
+}
 ```
 
-## Underline Modes
+### External Links & Icons
 
-Choose from `always`, `hover`, or `none`:
+```tsx
+import { Icon, Link } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/link/underline.tsx"
+export default function ExternalLinkExample() {
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Link
+        href="https://example.com/docs"
+        external
+        startIcon={<Icon name="bookmark-outline" size={16} />}
+      >
+        Open docs in a new tab
+      </Link>
+      <Link
+        href="https://example.com/download"
+        external
+        endIcon={<Icon name="arrow-right" size={16} />}
+      >
+        Go to download page
+      </Link>
+    </div>
+  )
+}
 ```
 
-## Icons & External Links
+### Disabled & Custom Color
 
-Add icons with `startIcon` and `endIcon`. Set `external` to automatically apply `target="_blank" rel="noopener noreferrer"`:
+```tsx
+import { Link } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/link/icons-and-external.tsx"
+export default function DisabledLinkExample() {
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Link href="#account" textColor="var(--color-warning)">
+        Custom text color
+      </Link>
+      <Link href="#account" disabled>
+        Disabled link
+      </Link>
+      <Link disabled>Disabled link without href</Link>
+    </div>
+  )
+}
 ```
 
-## Disabled
+## Behavior & Pitfalls
 
-Use `disabled` to prevent navigation and apply disabled styling:
+- `color` defaults to `primary` and accepts `default`/`primary`/`info`/`success`/`warning`/`danger`. `underline` defaults to `hover` and accepts `always`/`hover`/`none`.
+- When `external` is `true`, it defaults `target="_blank"` and `rel="noopener noreferrer"`. Explicit `target`/`rel` props take precedence.
+- When `disabled`, it removes `href`, sets `tabIndex={-1}`, `aria-disabled="true"`, and `data-disabled`, and prevents click propagation. `textColor` is ignored while disabled.
+- Numeric `textSize` converts to `px`. `startIcon`/`endIcon` render inside `aria-hidden="true"` wrappers. `ref` points to the `<a>`, and remaining `AnchorHTMLAttributes` are forwarded.
 
-```tsx file="../../../demos/link/disabled.tsx"
+## API Reference
+
+### LinkProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `color` | `LinkColor` | `'primary'` | No | Semantic MD3 text color of the link. |
+| `underline` | `LinkUnderline` | `'hover'` | No | Controls when the link underline is displayed. |
+| `disabled` | `boolean` | `false` | No | Disables link navigation and user interaction. |
+| `external` | `boolean` | `false` | No | Opens the link safely in a new tab (`target="_blank" rel="noopener noreferrer"`). |
+| `startIcon` | `ReactNode` | - | No | Optional icon rendered before the link text. |
+| `endIcon` | `ReactNode` | - | No | Optional icon rendered after the link text. |
+| `textSize` | `number \| string` | - | No | Font size of the link text. Numbers are converted to `px`. |
+| `textColor` | `string` | - | No | Custom CSS text color (ignored while `disabled` is true). |
+| `href` | `string` | - | No | Destination URL. |
+| `children` | `ReactNode` | - | No | Link label content. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `ref` | `Ref<HTMLAnchorElement>` | - | No | Native React 19 ref to the rendered anchor element. |
+| `...rest` | `Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type LinkColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+
+export type LinkUnderline = "always" | "hover" | "none"
 ```
-
-## API
-
-### Link Props
-
-Also accepts standard `AnchorHTMLAttributes<HTMLAnchorElement>`:
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `color` | Semantic color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
-| `underline` | Underline visibility mode | `'always' \| 'hover' \| 'none'` | `'hover'` |
-| `disabled` | Disable interaction and navigation | `boolean` | `false` |
-| `external` | Open in a new tab with `rel="noopener noreferrer"` | `boolean` | `false` |
-| `startIcon` | Leading icon slot | `ReactNode` | - |
-| `endIcon` | Trailing icon slot | `ReactNode` | - |
-| `textSize` | Font size of the link text; numbers are converted to `px` | `number \| string` | - |
-| `textColor` | Custom CSS text color (ignored when `disabled`) | `string` | - |
-| `href` | Destination URL | `string` | - |
-| `children` | Link content | `ReactNode` | - |
-| `className` | Custom class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLAnchorElement>` | - |

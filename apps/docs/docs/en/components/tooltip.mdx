@@ -1,72 +1,146 @@
 # Tooltip
 
-A hover/focus tooltip built on `@base-ui/react/tooltip`. Supports both **flat shorthand (`<Tooltip content="...">`)** and **compound subcomponents** (`Tooltip.Provider`, `Root`, `Trigger`, `Portal`, `Positioner`, `Popup`, `Arrow`).
+`Tooltip` offers both a flat shortcut mode (`<Tooltip content="...">trigger</Tooltip>`) and a Base UI compound mode (`Tooltip.Provider` / `Root` / `Trigger` / `Portal` / `Positioner` / `Popup` / `Arrow`).
 
-## Basic Usage
+## Quick Reference
 
-Pass `content` for standalone usage (wrapped internally in `Tooltip.Provider`). No arrow is rendered by default; opt in with `arrow`. Use `disabled` to disable the tooltip:
+- **Import**: `import { Tooltip } from '@clencat/varlet-react'`
+- **Types**: `import type { TooltipAlign, TooltipArrowProps, TooltipClassNames, TooltipColor, TooltipComponent, TooltipPopupProps, TooltipPortalProps, TooltipPositionerProps, TooltipProps, TooltipSide } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/tooltip.css';`
+- **Primitive**: `@base-ui/react/tooltip`
+- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars)
+- **Modes**: Compound: `TooltipFlat.Provider`, `TooltipFlat.Root`, `TooltipFlat.Trigger`, `TooltipFlat.Portal`, `TooltipFlat.Positioner`, `TooltipFlat.Popup`, `TooltipFlat.Arrow`
 
-```tsx file="../../../demos/tooltip/basic.tsx"
+## Usage
+
+### Flat Shortcut Mode
+
+```tsx
+import { Button, Tooltip } from '@clencat/varlet-react'
+
+export default function TooltipFlatExample() {
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Tooltip content="Save current changes" side="top" arrow>
+        <Button color="primary">Save</Button>
+      </Tooltip>
+      <Tooltip content="This cannot be undone" side="right" align="start" color="danger" delay={100} arrow>
+        <Button color="danger" variant="tonal">
+          Delete
+        </Button>
+      </Tooltip>
+    </div>
+  )
+}
 ```
 
-## Placement & Alignment
+### Compound Mode with Provider and Subparts
 
-Control placement via `side` and alignment via `align`:
+```tsx
+import { Button, Tooltip } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/tooltip/placement.tsx"
+export default function TooltipCompoundExample() {
+  return (
+    <Tooltip.Provider delay={150}>
+      <div className="flex flex-wrap items-center gap-4">
+        <Tooltip.Root>
+          <Tooltip.Trigger render={<Button variant="tonal">Shared delay</Button>} />
+          <Tooltip.Portal>
+            <Tooltip.Positioner side="top" align="center" sideOffset={8}>
+              <Tooltip.Popup color="primary">
+                <Tooltip.Arrow />
+                Uses Tooltip.Provider for a shared delay
+              </Tooltip.Popup>
+            </Tooltip.Positioner>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+
+        <Tooltip.Root>
+          <Tooltip.Trigger render={<Button variant="outlined">Info tip</Button>} />
+          <Tooltip.Portal>
+            <Tooltip.Positioner side="bottom" align="start">
+              <Tooltip.Popup color="info">
+                <Tooltip.Arrow color="info" />
+                Arrow color can be overridden explicitly
+              </Tooltip.Popup>
+            </Tooltip.Positioner>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+      </div>
+    </Tooltip.Provider>
+  )
+}
 ```
 
-## Colors
+## Behavior & Pitfalls
 
-Supports all 6 MD3 semantic colors (`default` uses `inverse-surface`):
+- Flat mode props: `content` is the popup content (when empty, `null`, or `false`, `children` is returned unwrapped without a trigger wrapper). `side` accepts `"top"` / `"bottom"` / `"left"` / `"right"` and defaults to `"top"`; `align` accepts `"start"` / `"center"` / `"end"` and defaults to `"center"`; `sideOffset` defaults to `10`; `delay` defaults to `200`; `disabled` defaults to `false`; `arrow` defaults to `false`.
+- `color` accepts `"default"` / `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"` and defaults to `"default"`. `open` / `defaultOpen` (default `false`) / `onOpenChange` support controlled usage. `className` applies to the popup surface, and `classNames` supports `popup` / `arrow` slots. Flat mode wraps the trigger in an `inline-flex` `span`.
+- Compound mode: `Tooltip.Provider` forwards Base UI Provider props (such as a shared `delay`); `Tooltip.Root` forwards Base UI Root props; `Tooltip.Trigger` composes trigger elements through `render`; `Tooltip.Portal` mounts into the nearest provider portal container by default and accepts a `container` override.
+- Compound mode: `Tooltip.Positioner` defaults `sideOffset` to `10`. `Tooltip.Popup` defaults `color` to `"default"` and provides the color context to its arrow. `Tooltip.Arrow` inherits the nearest `Tooltip.Popup` color when `color` is omitted and can also override it.
 
-```tsx file="../../../demos/tooltip/colors.tsx"
-```
+## API Reference
 
-## Delay & Controlled
+### TooltipArrowProps
 
-Customize open delay in milliseconds with `delay`, or control visibility via `open` and `onOpenChange`:
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `color` | `TooltipColor` | - | No | Semantic MD3 color palette for the tooltip arrow. Inherits the nearest `<Tooltip.Popup>` color when omitted. |
+| `...rest` | `TooltipArrowProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-```tsx file="../../../demos/tooltip/delay-and-controlled.tsx"
-```
+### TooltipPopupProps
 
-## Compound Components
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `color` | `TooltipColor` | `'default'` | No | Semantic MD3 color palette for the tooltip popup. |
+| `...rest` | `TooltipPopupProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-Use the compound namespace when you need custom trigger or popup composition:
+### TooltipPortalProps
 
-```tsx file="../../../demos/tooltip/compound.tsx"
-```
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `...rest` | `TooltipPortalProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-## API
+### TooltipPositionerProps
 
-### Tooltip Props (Flat Shorthand)
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `sideOffset` | `number` | `10` | No | Distance in pixels between the trigger and the tooltip popup. |
+| `...rest` | `TooltipPositionerProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `content` | Tooltip content | `ReactNode` | - |
-| `side` | Preferred side relative to trigger | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |
-| `align` | Alignment along the side axis | `'start' \| 'center' \| 'end'` | `'center'` |
-| `sideOffset` | Distance from trigger (px) | `number` | `10` |
-| `color` | Semantic color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
-| `open` | Controlled open state | `boolean` | - |
-| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
-| `onOpenChange` | Fired when open state changes | `(open: boolean) => void` | - |
-| `delay` | Hover delay before opening (ms) | `number` | `200` |
-| `disabled` | Disable tooltip | `boolean` | `false` |
-| `arrow` | Show directional arrow | `boolean` | `false` |
-| `className` | Custom popup class name | `string` | - |
-| `classNames` | Slot class overrides | `{ popup?: string; arrow?: string }` | - |
-| `children` | Trigger content | `ReactNode` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLSpanElement>` on the trigger wrapper | `Omit<HTMLAttributes<HTMLSpanElement>, 'content' \| 'color'>` | - |
+### TooltipProps
 
-### Compound Subcomponents
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `content` | `ReactNode` | - | No | Content displayed inside the tooltip popup. |
+| `side` | `TooltipSide` | `'top'` | No | Preferred side of the trigger element where the tooltip appears. |
+| `align` | `TooltipAlign` | `'center'` | No | Alignment of the tooltip relative to the trigger along the chosen side. |
+| `sideOffset` | `number` | `10` | No | Distance in pixels between the trigger and the tooltip popup. |
+| `color` | `TooltipColor` | `'default'` | No | Semantic MD3 color palette for the tooltip popup and arrow. |
+| `open` | `boolean` | - | No | Controlled open state of the tooltip. |
+| `defaultOpen` | `boolean` | `false` | No | Initial open state when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the tooltip requests to open or close. |
+| `delay` | `number` | `200` | No | Delay in milliseconds before opening the tooltip on hover. |
+| `disabled` | `boolean` | `false` | No | Whether the tooltip is disabled and prevented from opening. |
+| `arrow` | `boolean` | `false` | No | Whether to display the arrow pointing at the trigger element. |
+| `className` | `string` | - | No | Custom class name applied to the tooltip popup surface. |
+| `classNames` | `TooltipClassNames` | - | No | Slot-level class name overrides for the popup and arrow. |
+| `children` | `ReactNode` | - | No | Trigger element that activates the tooltip on hover or focus. |
+| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "content" \| "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-| Subcomponent | Description |
+### Slots (`TooltipClassNames`)
+
+| Slot (`classNames`) | Description |
 | --- | --- |
-| `Tooltip.Provider` | Provides shared delay context (e.g. `delay`) |
-| `Tooltip.Root` | Holds open state for a single tooltip |
-| `Tooltip.Trigger` | Element that opens the tooltip; supports `render` |
-| `Tooltip.Portal` | Portals popup outside overflow containers |
-| `Tooltip.Positioner` | Controls placement (`side`, `align`, `sideOffset`) |
-| `Tooltip.Popup` | MD3-styled tooltip surface supporting `color` |
-| `Tooltip.Arrow` | Directional arrow supporting `color` |
+| `popup` | Custom class name for the tooltip popup surface. |
+| `arrow` | Custom class name for the tooltip arrow indicator. |
+
+### Exported Types
+
+```ts
+export type TooltipAlign = "start" | "center" | "end"
+
+export type TooltipColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+
+export type TooltipSide = "top" | "bottom" | "left" | "right"
+```

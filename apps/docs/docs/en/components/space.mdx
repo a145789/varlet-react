@@ -1,48 +1,99 @@
 # Space
 
-Space distributes consistent gaps between sibling elements without manual margins, supporting row/column layout, wrapping, and flex alignment.
+`Space` is a flex spacing container that applies consistent gaps, direction, wrapping, and alignment to sibling elements such as buttons and chips.
 
-## Basic Usage
+## Quick Reference
 
-Items lay out horizontally and wrap automatically by default:
+- **Import**: `import { Space } from '@clencat/varlet-react'`
+- **Types**: `import type { SpaceAlign, SpaceDirection, SpaceJustify, SpacePresetSize, SpaceProps, SpaceSize } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/space.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
 
-```tsx file="../../../demos/space/basic.tsx"
+## Usage
+
+### Basic Layout
+
+```tsx
+import { Button, Space } from '@clencat/varlet-react'
+
+export default function SpaceBasicExample() {
+  return (
+    <Space size="large">
+      <Button>Save</Button>
+      <Button variant="tonal">Preview</Button>
+      <Button variant="outlined">Cancel</Button>
+    </Space>
+  )
+}
 ```
 
-## Sizes & Tuple Gap
+### Tuple Gap & Space Between
 
-Use presets (`mini`, `small`, `normal`, `large`), a custom number/string, or a `[rowGap, columnGap]` tuple:
+```tsx
+import { Chip, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/space/sizes.tsx"
+export default function SpaceTupleGapExample() {
+  return (
+    <Space size={[16, 8]} justify="space-between" className="w-full">
+      <Chip color="primary" variant="tonal">Design</Chip>
+      <Chip color="success" variant="tonal">Develop</Chip>
+      <Chip color="warning" variant="tonal">Test</Chip>
+    </Space>
+  )
+}
 ```
 
-## Direction & Inline
+### Vertical Layout & Stretch Alignment
 
-Switch to vertical stacks with `direction="column"` or use `inline` for `inline-flex` containers:
+```tsx
+import { Button, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/space/direction.tsx"
+export default function SpaceColumnExample() {
+  return (
+    <Space direction="column" size="small" align="stretch" className="w-48">
+      <Button block>First</Button>
+      <Button block variant="tonal">Second</Button>
+      <Button block variant="outlined">Third</Button>
+    </Space>
+  )
+}
 ```
 
-## Align & Justify
+## Behavior & Pitfalls
 
-Control cross-axis and main-axis alignment with `align` and `justify`:
+- `direction` defaults to `"row"` and accepts `"row"` / `"column"`. `wrap` defaults to `true`; `inline` defaults to `false` and switches the container to `inline-flex`.
+- `size` defaults to `"normal"` and accepts presets `"mini"` / `"small"` / `"normal"` / `"large"`, a number/string gap (numbers become px), or a `[rowGap, columnGap]` tuple.
+- `align` accepts `"start"` / `"center"` / `"end"` / `"stretch"` / `"baseline"`. `justify` accepts `"start"` / `"center"` / `"end"` / `"space-around"` / `"space-between"` / `"space-evenly"`.
+- `className` is merged with `tailwind-merge`, and `style` is merged after the computed gap styles. `ref` points to the rendered container `div`.
 
-```tsx file="../../../demos/space/align-and-justify.tsx"
+## API Reference
+
+### SpaceProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `direction` | `SpaceDirection` | `'row'` | No | Main axis direction of the flex container. |
+| `size` | `SpaceSize` | `'normal'` | No | Spacing between items. Accepts a preset name, a single CSS/pixel value, or a `[rowGap, columnGap]` tuple. |
+| `align` | `SpaceAlign` | - | No | Cross-axis alignment (`align-items`). |
+| `justify` | `SpaceJustify` | - | No | Main-axis distribution (`justify-content`). |
+| `wrap` | `boolean` | `true` | No | Whether items wrap onto multiple lines. |
+| `inline` | `boolean` | `false` | No | Whether to render as `inline-flex` instead of `flex`. |
+| `children` | `ReactNode` | - | No | Content laid out inside the space container. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `style` | `CSSProperties` | - | No | Inline styles merged on top of computed gap styles. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered container element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type SpaceAlign = "start" | "center" | "end" | "stretch" | "baseline"
+
+export type SpaceDirection = "row" | "column"
+
+export type SpaceJustify = "start" | "center" | "end" | "space-around" | "space-between" | "space-evenly"
+
+export type SpacePresetSize = "mini" | "small" | "normal" | "large"
+
+export type SpaceSize = SpacePresetSize | number | string | readonly [number | string, number | string]
 ```
-
-## API
-
-### Space Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `direction` | Flex layout direction | `'row' \| 'column'` | `'row'` |
-| `size` | Gap size or `[rowGap, columnGap]` tuple | `'mini' \| 'small' \| 'normal' \| 'large' \| number \| string \| readonly [number \| string, number \| string]` | `'normal'` |
-| `align` | Cross-axis alignment | `'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'` | - |
-| `justify` | Main-axis distribution | `'start' \| 'center' \| 'end' \| 'space-around' \| 'space-between' \| 'space-evenly'` | - |
-| `wrap` | Allow items to wrap across lines | `boolean` | `true` |
-| `inline` | Render as `inline-flex` | `boolean` | `false` |
-| `children` | Flex children | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `style` | Inline root styles | `CSSProperties` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

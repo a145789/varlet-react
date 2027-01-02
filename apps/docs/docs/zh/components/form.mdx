@@ -1,86 +1,413 @@
-# Form 表单
+# Form
 
-基于 `@base-ui/react/form` 与 `@base-ui/react/field` 封装的表单与字段组件，通过 `FormHandle` ref 提供命令式校验与重置，并原生支持同步/异步函数规则与 **Standard Schema v1（`~standard`）**（零依赖直连 Zod、Valibot、ArkType 等）。
+`Form` 与 `Field` 基于 Base UI `Form`/`Field` 构建，提供 `FormHandle` 命令式校验与重置、同步/异步规则、零依赖 Standard Schema v1（`~standard.validate`，兼容 Zod 等），并通过 `FormContext` 向子控件传播 `disabled`/`readOnly`。
 
-## 同步与异步校验
+## 快速参考
 
-使用 `ref.current.validate()`、`resetValidation()` 和 `reset()` 控制表单状态，`rules` 支持函数或数组形式的同步/异步校验规则：
+- **导入**: `import { Field, Form, FormContext, useFormContext } from '@clencat/varlet-react'`
+- **类型导入**: `import type { FieldClassNames, FieldProps, FieldRegistration, FormContextValue, FormHandle, FormProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/form.css';`
+- **底层原语**: `@base-ui/react/field`, `@base-ui/react/form`
+- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
+- **调用模式**: Ref 句柄: `FormHandle`
 
-```tsx file="../../../demos/form/basic.tsx"
+## 用法示例
+
+### 命令式校验、同步/异步规则与重置
+
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Field, Form, Input } from '@clencat/varlet-react'
+import type { FormHandle } from '@clencat/varlet-react'
+
+export default function FormHandleExample() {
+  const formRef = useRef<FormHandle>(null)
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [status, setStatus] = useState('')
+
+  return (
+    <Form
+      ref={formRef}
+      className="flex flex-col gap-4"
+      scrollToError="start"
+      scrollToErrorOffsetY={16}
+      onValidationSubmit={(valid) => setStatus(valid ? '校验通过' : '请修正错误')}
+    >
+      <Field
+        name="username"
+        label="用户名"
+        required
+        value={username}
+        rules={(value) => (String(value).trim() ? true : '请输入用户名')}
+        onReset={() => setUsername('')}
+      >
+        <Input
+          variant="outlined"
+          value={username}
+          onValueChange={setUsername}
+          clearable
+        />
+      </Field>
+      <Field
+        name="email"
+        label="邮箱"
+        value={email}
+        rules={[
+          async (value) => {
+            await Promise.resolve()
+            return String(value).includes('@') ? true : '邮箱格式不正确'
+          },
+        ]}
+        onReset={() => setEmail('')}
+      >
+        <Input
+          variant="outlined"
+          type="email"
+          value={email}
+          onValueChange={setEmail}
+        />
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" color="primary">
+          提交
+        </Button>
+        <Button type="button" variant="outlined" onClick={() => formRef.current?.reset()}>
+          重置
+        </Button>
+        <Button
+          type="button"
+          variant="text"
+          onClick={() => formRef.current?.resetValidation()}
+        >
+          清除校验
+        </Button>
+      </div>
+      {status ? <span className="text-sm text-on-surface-variant">{status}</span> : null}
+    </Form>
+  )
+}
 ```
 
-## Standard Schema 零依赖校验
+### 零依赖 Standard Schema v1（~standard.validate）
 
-任何实现了 Standard Schema v1（`~standard.validate`）协议的对象都可以直接传给 `Field` 的 `rules` 属性。下面的示例内联实现了一个零依赖校验器：
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Field, Form, Input } from '@clencat/varlet-react'
+import type { FormHandle, StandardSchemaV1 } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/form/standard-schema.tsx"
+const emailSchema: StandardSchemaV1<string> = {
+  '~standard': {
+    version: 1,
+    vendor: 'inline-example',
+    validate(value) {
+      const text = typeof value === 'string' ? value.trim() : ''
+      if (!text) {
+        return { issues: [{ message: '请输入邮箱' }] }
+      }
+      if (!text.includes('@')) {
+        return { issues: [{ message: '邮箱格式不正确' }] }
+      }
+      return { value: text }
+    },
+  },
+}
+
+export default function FormStandardSchemaExample() {
+  const formRef = useRef<FormHandle>(null)
+  const [email, setEmail] = useState('')
+  const [result, setResult] = useState('')
+
+  return (
+    <Form
+      ref={formRef}
+      className="flex flex-col gap-4"
+      onValidationSubmit={(valid) => setResult(valid ? '通过' : '失败')}
+    >
+      <Field
+        name="email"
+        label="邮箱"
+        value={email}
+        rules={emailSchema}
+        description="校验规则来自 Standard Schema v1 的 ~standard.validate"
+        onReset={() => setEmail('')}
+      >
+        <Input
+          variant="outlined"
+          type="email"
+          value={email}
+          onValueChange={setEmail}
+          clearable
+        />
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" color="primary">
+          提交
+        </Button>
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={() => {
+            void formRef.current?.validate()
+          }}
+        >
+          手动校验
+        </Button>
+      </div>
+      {result ? <span className="text-sm text-on-surface-variant">{result}</span> : null}
+    </Form>
+  )
+}
 ```
 
-在实际项目中，你可以直接传入 Zod / Valibot / ArkType schema：
+### Zod Standard Schema 校验
 
-```tsx pure
+```tsx
+import { useState } from 'react'
+import { Button, Field, Form, Input } from '@clencat/varlet-react'
 import { z } from 'zod'
-import { Field, Form, Input } from '@clencat/varlet-react'
 
-const emailSchema = z.string().email('请输入有效邮箱')
+const emailSchema = z.string().email('邮箱格式不正确')
+const passwordSchema = z.string().min(8, '密码至少需要 8 个字符')
 
-<Form>
-  <Field name="email" label="邮箱" value={email} rules={emailSchema}>
-    <Input variant="outlined" value={email} onValueChange={setEmail} />
-  </Field>
-</Form>
+export default function FormZodExample() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [status, setStatus] = useState('')
+
+  return (
+    <Form
+      className="flex flex-col gap-4"
+      onValidationSubmit={(valid) => setStatus(valid ? '登录信息有效' : '请检查表单')}
+    >
+      <Field
+        name="email"
+        label="邮箱"
+        value={email}
+        rules={emailSchema}
+        required
+        onReset={() => setEmail('')}
+      >
+        <Input
+          variant="outlined"
+          type="email"
+          value={email}
+          onValueChange={setEmail}
+        />
+      </Field>
+      <Field
+        name="password"
+        label="密码"
+        value={password}
+        rules={passwordSchema}
+        required
+        onReset={() => setPassword('')}
+      >
+        <Input
+          variant="outlined"
+          type="password"
+          value={password}
+          onValueChange={setPassword}
+          clearable
+        />
+      </Field>
+      <Button type="submit" color="primary">
+        提交
+      </Button>
+      {status ? <span className="text-sm text-on-surface-variant">{status}</span> : null}
+    </Form>
+  )
+}
 ```
 
-## 表单级禁用与只读
+### Form 上下文的 disabled / readOnly 继承
 
-在 `Form` 上设置 `disabled` 或 `readOnly` 会通过 React 19 Context 自动透传给内部的 `Input`、`Select` 等表单控件：
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Field, Form, Input, Select, Switch } from '@clencat/varlet-react'
+import type { FormHandle } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/form/states.tsx"
+const regionOptions = [
+  { label: '华东', value: 'east' },
+  { label: '华北', value: 'north' },
+  { label: '华南', value: 'south' },
+]
+
+export default function FormContextStatesExample() {
+  const formRef = useRef<FormHandle>(null)
+  const [company, setCompany] = useState('')
+  const [region, setRegion] = useState('')
+  const [enabled, setEnabled] = useState(true)
+  const [disabled, setDisabled] = useState(false)
+  const [readOnly, setReadOnly] = useState(false)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Form
+        ref={formRef}
+        disabled={disabled}
+        readOnly={readOnly}
+        scrollToError="end"
+        scrollToErrorOffsetY={24}
+        className="flex flex-col gap-4"
+      >
+        <Field
+          name="company"
+          label="公司"
+          value={company}
+          rules={(value) => (String(value).trim() ? true : '请输入公司名称')}
+          onReset={() => setCompany('')}
+        >
+          <Input
+            variant="outlined"
+            value={company}
+            onValueChange={setCompany}
+            clearable
+          />
+        </Field>
+        <Field
+          name="region"
+          label="地区"
+          value={region}
+          rules={(value) => (value ? true : '请选择地区')}
+          onReset={() => setRegion('')}
+        >
+          <Select
+            variant="outlined"
+            options={regionOptions}
+            value={region}
+            onValueChange={(next) => {
+              if (typeof next === 'string') setRegion(next)
+            }}
+          />
+        </Field>
+        <Field name="enabled" label="启用通知" value={enabled}>
+          <Switch checked={enabled} onCheckedChange={setEnabled} />
+        </Field>
+      </Form>
+      <div className="flex gap-2">
+        <Button type="button" variant="outlined" onClick={() => setDisabled((value) => !value)}>
+          切换禁用
+        </Button>
+        <Button type="button" variant="outlined" onClick={() => setReadOnly((value) => !value)}>
+          切换只读
+        </Button>
+        <Button
+          type="button"
+          color="primary"
+          onClick={() => {
+            void formRef.current?.validate()
+          }}
+        >
+          校验并滚动到错误
+        </Button>
+      </div>
+    </div>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### FormHandle（`ref` 实例方法）
+- `Form` 属性：`disabled`（默认 `false`）、`readOnly`（默认 `false`）、`scrollToError`（`"start"`/`"end"`）、`scrollToErrorOffsetY`（数字 px 或 CSS 单位字符串，默认 `0`）、`onSubmit`、`onReset`、`onValidationSubmit`、`className`、`children`、`ref`（`FormHandle`），其余属性透传到原生 `<form>`。
+- `FormHandle` 通过 `ref` 暴露：`validate(): Promise<boolean>` 并行校验所有已注册 `Field`；`reset(): void` 调用每个 `Field` 的 `onReset` 并清空错误；`resetValidation(): void` 仅清空错误、不改值。
+- `Field` 属性：`name`、`label`、`description`、`value`、`rules`（单个或数组：返回 `true` 或错误字符串的同步/异步函数，或 Standard Schema v1 对象）、`errorMessage`（优先于内部校验错误）、`extraMessage`、`disabled`（默认 `false`，与父级 `Form` 的禁用态合并）、`readOnly`（与父级 `Form` 的只读态合并）、`required`、`onReset`、`classNames`（`root`/`label`/`control`/`description`/`error`/`extraMessage`）、`ref`（根 `<div>`）。
+- Standard Schema v1 只需实现 `~standard`：`version: 1`、`vendor` 与 `validate(value)`，返回 `{ value }` 或 `{ issues: [{ message, path? }] }`（可为 Promise），Zod / Valibot / ArkType schema 可直接传给 `rules`。
+- 提交与滚动：提供 `onValidationSubmit` 时 `Form` 自动阻止原生提交（仍调用 `onSubmit`）并在校验后回调 `onValidationSubmit(valid)`；原生 reset 会调用 `reset()` 与 `onReset`。`scrollToError="start"` 滚动到第一个无效字段，`"end"` 滚动到最后一个，`scrollToErrorOffsetY` 从目标位置中减去该偏移。
+- `Form` 通过 `<FormContext value>` 提供 `disabled`/`readOnly`/`register`，所有读取 `useFormContext()` 的子控件（`Input`、`DateInput`、`OtpInput`、`AutoComplete`、`Select`、`SegmentedButtons`、`Radio`/`RadioGroup`、`Checkbox`/`CheckboxGroup`、`Counter`、`Switch`、`Slider`、`Rate`、`Uploader`）都会继承 `Form` 的 `disabled`/`readOnly`；`Field` 自身也会合并上下文状态。
 
-| 方法 | 说明 | 类型 |
-| --- | --- | --- |
-| `validate` | 校验所有已注册 `Field` 并返回是否通过 | `() => Promise<boolean>` |
-| `reset` | 重置所有字段（触发各字段 `onReset`）并清除校验状态 | `() => void` |
-| `resetValidation` | 仅清除校验错误状态 | `() => void` |
+## API 参考
 
-### Form Props
+### FieldProps
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `disabled` | 禁用表单内支持继承的控件 | `boolean` | `false` |
-| `readOnly` | 将表单内支持继承的控件设为只读 | `boolean` | `false` |
-| `scrollToError` | 校验失败时自动滚动至首个（`'start'`）或最后一个（`'end'`）错误字段 | `'start' \| 'end'` | - |
-| `scrollToErrorOffsetY` | 滚动定位至错误字段时的垂直偏移量（数字默认 `px`） | `number \| string` | `0` |
-| `onSubmit` | 原生表单提交回调 | `FormEventHandler<HTMLFormElement>` | - |
-| `onReset` | 调用表单重置时触发 | `() => void` | - |
-| `onValidationSubmit` | 提交并完成校验后的回调 | `(valid: boolean) => void` | - |
-| `className` | 自定义类名 | `string` | - |
-| `children` | 表单内容 | `ReactNode` | - |
-| `ref` | React 19 原生 ref（暴露 `FormHandle`） | `Ref<FormHandle>` | - |
-| `...rest` | 其余原生 `<form>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLFormElement>, 'onSubmit' \| 'onReset' \| 'children'>` | - |
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | - | 否 | 字段名 |
+| `label` | `ReactNode` | - | 否 | 字段标签 |
+| `description` | `ReactNode` | - | 否 | 辅助描述文本 |
+| `value` | `unknown` | - | 否 | 传给校验规则的当前值 |
+| `rules` | `ValidationRule \| readonly ValidationRule[]` | - | 否 | 同步/异步规则函数或 Standard Schema v1 |
+| `errorMessage` | `ReactNode` | - | 否 | 外部受控错误文案 |
+| `extraMessage` | `ReactNode` | - | 否 | 额外辅助提示文案（展示在错误消息旁或下方） |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `readOnly` | `boolean` | `false` | 否 | 是否只读 |
+| `required` | `boolean` | `false` | 否 | 是否必填（展示必填标记） |
+| `onReset` | `() => void` | - | 否 | 调用 `form.reset()` 时触发的回调 |
+| `children` | `ReactNode` | - | 是 | 表单控件 |
+| `className` | `string` | - | 否 | 根元素自定义类名 |
+| `classNames` | `FieldClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onReset" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
 
-### Field Props
+### FormProps
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `name` | 字段名 | `string` | - |
-| `label` | 字段标签 | `ReactNode` | - |
-| `description` | 辅助描述文本 | `ReactNode` | - |
-| `value` | 传给校验规则的当前值 | `unknown` | - |
-| `rules` | 同步/异步规则函数或 Standard Schema v1 | `ValidationRule \| readonly ValidationRule[]` | - |
-| `errorMessage` | 外部受控错误文案 | `ReactNode` | - |
-| `extraMessage` | 额外辅助提示文案（展示在错误消息旁或下方） | `ReactNode` | - |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `readOnly` | 是否只读 | `boolean` | `false` |
-| `required` | 是否必填（展示必填标记） | `boolean` | `false` |
-| `onReset` | 调用 `form.reset()` 时触发的回调 | `() => void` | - |
-| `children` | 表单控件 | `ReactNode` | - |
-| `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, label?, control?, description?, error?, extraMessage? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'onReset' \| 'children'>` | - |
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `disabled` | `boolean` | `false` | 否 | 禁用表单内支持继承的控件 |
+| `readOnly` | `boolean` | `false` | 否 | 将表单内支持继承的控件设为只读 |
+| `scrollToError` | `"start" \| "end"` | - | 否 | 校验失败时自动滚动至首个（`'start'`）或最后一个（`'end'`）错误字段 |
+| `scrollToErrorOffsetY` | `number \| string` | `0` | 否 | 滚动定位至错误字段时的垂直偏移量（数字默认 `px`） |
+| `onSubmit` | `FormEventHandler<HTMLFormElement>` | - | 否 | 原生表单提交回调 |
+| `onReset` | `() => void` | - | 否 | 调用表单重置时触发 |
+| `onValidationSubmit` | `(valid: boolean) => void` | - | 否 | 提交并完成校验后的回调 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `children` | `ReactNode` | - | 否 | 表单内容 |
+| `ref` | `Ref<FormHandle>` | - | 否 | React 19 原生 ref（暴露 `FormHandle`） |
+| `...rest` | `Omit<HTMLAttributes<HTMLFormElement>, "onSubmit" \| "onReset" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### FormHandle（ref 实例方法）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `validate` | `() => Promise<boolean>` | - | 是 | Validates all registered `<Field>` items and resolves to `true` if every field passes. |
+| `reset` | `() => void` | - | 是 | Resets all registered `<Field>` items and clears their validation messages. |
+| `resetValidation` | `() => void` | - | 是 | Clears validation messages on all registered `<Field>` items without resetting values. |
+
+### 插槽类名（`FieldClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the root field container. |
+| `label` | Custom class name for the field label element. |
+| `control` | Custom class name for the control wrapper element. |
+| `description` | Custom class name for the helper description element. |
+| `error` | Custom class name for the validation error message element. |
+| `extraMessage` | Custom class name for the secondary extra message element. |
+
+### 导出类型
+
+```ts
+export interface FieldRegistration {
+  /**
+   * Validates the field against its rules and returns whether it passed.
+   */
+  validate: () => Promise<boolean>;
+  /**
+   * Returns the field root DOM element for scrolling to validation errors.
+   */
+  getElement: () => HTMLElement | null;
+  /**
+   * Resets the field value via `onReset` and clears its validation error.
+   */
+  reset: () => void;
+  /**
+   * Clears the field's validation error without changing its value.
+   */
+  resetValidation: () => void;
+}
+
+export interface FormContextValue {
+  /**
+   * Whether descendant form controls should be disabled.
+   */
+  disabled: boolean;
+  /**
+   * Whether descendant form controls should be read-only.
+   */
+  readOnly: boolean;
+  /**
+   * Registers a `<Field>` with the parent `<Form>` and returns an unregister cleanup function.
+   */
+  register: (field: FieldRegistration) => () => void;
+}
+```

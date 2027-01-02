@@ -1,0 +1,122 @@
+# Best Practices
+
+Recommended patterns and common pitfalls for consuming `@clencat/varlet-react` in production apps and AI/LLM-generated code.
+
+## 1. React 19 Idioms
+
+- **Native `ref` prop**: Every component and hook accepts `ref` directly. **Never** use `forwardRef`.
+- **Ref cleanup callbacks**: `useRipple`, `useInView`, and `useHover` return `(el: HTMLElement | null) => () => void` to pass directly as `ref`.
+- **Polymorphic rendering via Base UI `render`**: **Never** use `asChild` or `cloneElement`:
+
+```tsx
+import { Button, Dialog } from '@clencat/varlet-react'
+
+export function OpenDialogButton() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger render={<Button variant="filled" color="primary">Open</Button>} />
+      <Dialog.Portal>
+        <Dialog.Backdrop />
+        <Dialog.Popup>
+          <Dialog.Title>Confirm Action</Dialog.Title>
+          <Dialog.Close render={<Button variant="text">Close</Button>} />
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+```
+
+- **No manual memoization required**: Library builds are pre-compiled with Oxc React Compiler.
+- **No nested `<button>`**: Render interactive children inside buttons as `<span role="button" tabIndex={0}>` and stop propagation.
+
+## 2. Controlled / Uncontrolled State Conventions
+
+Every stateful component uses uniform pairs:
+
+| State Kind | Controlled Prop | Uncontrolled Default | Change Callback |
+| --- | --- | --- | --- |
+| Value / Input | `value` | `defaultValue` | `onValueChange` |
+| Overlay Visibility | `open` | `defaultOpen` | `onOpenChange` |
+| Boolean Toggle | `checked` | `defaultChecked` | `onCheckedChange` |
+
+Reuse the exported `useControllableState({ value, defaultValue, onChange })` hook when building wrappers.
+
+## 3. Composition Patterns
+
+- **Flat shortcut props** (concise default): `Dialog`, `Card`, `Alert`, `Cell`, `Select` (via `options`), and `Tooltip` (via `content`) render standard MD3 layouts directly.
+- **Compound parts** (full markup control): `Dialog.Root`, `Select.Root`, `Tabs.Root`, `Menu.Root`, `Collapse.Root`, `Tooltip.Root`, `Card.Header`/`Body`/`Footer`, `BottomNavigation.Root`/`Item`.
+- **Imperative APIs** (lowercase): `dialog.open()`, `snackbar.open()`/`success()`/`info()`/`warning()`/`danger()`/`loading()`, `actionSheet.open()`, `imagePreview.open()`, `loadingBar.start()`/`finish()`/`error()`, `picker.open()`.
+  - Wrap the root in `<VarletProvider>`; **do not** mount duplicate `*Host` components.
+  - In manual CSS tree-shaking mode, **always** import both `styles/provider.css` and the specific `styles/<slug>.css` for each imperative API called.
+
+## 4. Forms & Standard Schema v1 Validation
+
+- Use `<Form ref={formRef}>` with `FormHandle` (`validate()`, `reset()`, `resetValidation()`).
+- `<Form disabled readOnly>` propagates automatically via `useFormContext()` to form controls (`Input`, `Select`, `DateInput`, `OtpInput`, `AutoComplete`, `Checkbox`, `Radio`, `Switch`, `Slider`, `Counter`, `Rate`, `Uploader`, `SegmentedButtons`).
+- `<Field rules={...}>` supports sync functions, async Promise functions, and any **Standard Schema v1** (`~standard.validate`) validator (zero-dependency Zod, Valibot, ArkType):
+
+```tsx
+import { useRef, useState } from 'react'
+import { z } from 'zod'
+import { Button, Field, Form, Input } from '@clencat/varlet-react'
+import type { FormHandle } from '@clencat/varlet-react'
+
+const emailSchema = z.string().email('Enter a valid email')
+
+export function ProfileForm() {
+  const formRef = useRef<FormHandle>(null)
+  const [email, setEmail] = useState('')
+
+  async function handleSubmit(): Promise<void> {
+    const valid = await formRef.current?.validate()
+    if (!valid) return
+    // Submit email
+  }
+
+  return (
+    <Form ref={formRef} scrollToError="start">
+      <Field name="email" label="Email" value={email} rules={emailSchema} required>
+        <Input variant="outlined" value={email} onValueChange={setEmail} />
+      </Field>
+      <Button color="primary" onClick={() => void handleSubmit()}>Submit</Button>
+    </Form>
+  )
+}
+```
+
+## 5. Styling Overrides
+
+- Root element: `className`. Internal slots: `classNames={{ slot }}` (e.g. `<Dialog classNames={{ popup: 'rounded-shape-md', title: 'text-base' }} />`).
+- Always merge classes with exported `cn()` (`tailwind-merge` pre-extended with `text-2xs`, `rounded-shape-*`, `shadow-elevation-*`, and `ease-*`).
+- Use `color="danger"` (never `error`; form validation retains `errorMessage`).
+- Prefer Tailwind `/N` opacity modifiers (e.g. `bg-primary/20`) over raw `rgba(...)` colors.
+- **Tailwind v4 transition pitfall**: `scale-*` and `translate-*` write standalone `scale` / `translate` properties (not `transform`); list them explicitly in `transition-[...]`.
+
+## 6. SSR & Next.js App Router
+
+- Interactive components and `<VarletProvider>` emit `'use client';` boundaries compatible with RSC.
+- In Next.js App Router, wrap `children` with `<VarletProvider>` inside a client component (e.g. `app/providers.tsx`).
+- Import stylesheets in `app/globals.css` after Tailwind CSS v4:
+
+```css
+@import 'tailwindcss';
+@import '@clencat/varlet-react/theme.css';
+@import '@clencat/varlet-react/styles/provider.css';
+@import '@clencat/varlet-react/styles/button.css';
+```
+
+  Or use the zero-config `@import '@clencat/varlet-react/styles.css';`.
+
+## 7. Do / Don't Checklist
+
+| Do | Don't |
+| --- | --- |
+| Import `@clencat/varlet-react` CSS **after** `@import 'tailwindcss';` | Import library CSS before Tailwind |
+| Use `@clencat/varlet-react/vite` in Vite apps for automatic tree-shaking | Hand-maintain dozens of `styles/<slug>.css` lines in Vite |
+| In manual non-Vite tree-shaking, import `styles/<slug>.css` for imperative APIs | Assume `styles/provider.css` includes `dialog`/`snackbar`/etc. |
+| Override light brand tokens in `@theme` or `:root` | Use `@theme inline` for themable tokens |
+| Keep `<StyleProvider displayContents={true}>` when portals must inherit local vars | Expect portals inside `displayContents={false}` to inherit `styleVars` |
+| Use `color="danger"` | Use `color="error"` |
+| Compose triggers with Base UI `render` | Use `asChild` / `cloneElement` |
+| Let `<VarletProvider>` mount imperative hosts on demand | Mount duplicate `<DialogHost />` inside `<VarletProvider>` |

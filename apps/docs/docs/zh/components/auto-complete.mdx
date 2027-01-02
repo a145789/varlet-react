@@ -1,76 +1,226 @@
-# AutoComplete 自动完成
+# AutoComplete
 
-复用 `FieldDecorator` 并基于 `@base-ui/react/autocomplete` 封装的自动补全输入框，支持 MD3 三种外观变体、浮动标签、一键清空与自定义弹层显示条件。
+`AutoComplete` 是基于 `@base-ui/react/autocomplete` 与 `FieldDecorator` 的 Material Design 3 自动补全输入框，支持自定义过滤、弹出时机控制、空状态文本、清除按钮与前后缀插槽。
 
-## 标准外观
+## 快速参考
 
-通过 `label` 启用 MD3 浮动标签，默认使用 `standard` 外观，输入时自动过滤 `options`：
+- **导入**: `import { AutoComplete } from '@clencat/varlet-react'`
+- **类型导入**: `import type { AutoCompleteClassNames, AutoCompleteOption, AutoCompleteProps, AutoCompleteSize, AutoCompleteVariant } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/auto-complete.css';`
+- **底层原语**: `@base-ui/react/autocomplete`
+- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）; `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
 
-```tsx file="../../../demos/auto-complete/standard.tsx"
+## 用法示例
+
+### 基础建议列表与选择回调
+
+```tsx
+import { useState } from 'react'
+import { AutoComplete } from '@clencat/varlet-react'
+import type { AutoCompleteOption } from '@clencat/varlet-react'
+
+const fruits: AutoCompleteOption[] = [
+  { value: 'apple', label: '苹果' },
+  { value: 'banana', label: '香蕉' },
+  { value: 'cherry', label: '樱桃' },
+  { value: 'durian', label: '榴莲', disabled: true },
+]
+
+export default function AutoCompleteBasicExample() {
+  const [value, setValue] = useState('')
+  const [selected, setSelected] = useState('')
+
+  return (
+    <div className="flex flex-col gap-4">
+      <AutoComplete
+        variant="outlined"
+        label="选择水果"
+        placeholder="输入关键词"
+        options={fruits}
+        value={value}
+        onValueChange={setValue}
+        onSelect={(option) => setSelected(option.value)}
+        clearable
+        emptyText="没有匹配的水果"
+      />
+      {selected ? (
+        <span className="text-sm text-on-surface-variant">已选择: {selected}</span>
+      ) : null}
+    </div>
+  )
+}
 ```
 
-## 外边框外观
+### 自定义过滤、显示时机与菜单圆角
 
-设置 `variant="outlined"` 使用描边容器与动态 `<fieldset>/<legend>` 缺口：
+```tsx
+import { useState } from 'react'
+import { AutoComplete } from '@clencat/varlet-react'
+import type { AutoCompleteOption } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/auto-complete/outlined.tsx"
+const domains = [
+  { value: '@gmail.com', label: 'Gmail' },
+  { value: '@qq.com', label: 'QQ 邮箱' },
+  { value: '@163.com', label: '163 邮箱' },
+]
+
+export default function AutoCompleteFilterExample() {
+  const [value, setValue] = useState('user@')
+  const [prefix = ''] = value.split('@')
+  const options: AutoCompleteOption[] = domains.map((domain) => ({
+    value: prefix + domain.value,
+    label: domain.label,
+  }))
+
+  return (
+    <div className="flex flex-col gap-4">
+      <AutoComplete
+        variant="filled"
+        label="邮箱"
+        placeholder="输入邮箱前缀"
+        options={options}
+        value={value}
+        onValueChange={setValue}
+        getShow={(current) => current.includes('@')}
+        menuRadius="large"
+        emptyText="请输入完整邮箱"
+        hint="只有包含 @ 时才显示建议"
+      />
+      <AutoComplete
+        variant="outlined"
+        label="显示全部选项"
+        placeholder="点击输入框查看全部"
+        options={[
+          { value: 'one', label: '选项一' },
+          { value: 'two', label: '选项二' },
+          { value: 'three', label: '选项三' },
+        ]}
+        filter={false}
+        openOnInputClick
+        clearable
+      />
+    </div>
+  )
+}
 ```
 
-## 填充外观
+### 禁用、只读与错误状态
 
-设置 `variant="filled"` 使用填充容器外观：
+```tsx
+import { AutoComplete } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/auto-complete/filled.tsx"
+const options = [
+  { value: 'react', label: 'React' },
+  { value: 'vue', label: 'Vue' },
+]
+
+export default function AutoCompleteStatesExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <AutoComplete variant="outlined" label="禁用" options={options} disabled />
+      <AutoComplete variant="outlined" label="只读" options={options} readOnly defaultValue="react" />
+      <AutoComplete
+        variant="outlined"
+        label="校验错误"
+        options={options}
+        defaultValue="x"
+        errorMessage="请选择列表中的选项"
+        hint="仅在无错误时显示"
+        clearable
+        maxLength={20}
+      />
+      <AutoComplete
+        variant="outlined"
+        label="小尺寸"
+        size="small"
+        options={options}
+        prefix={<span className="text-sm">#</span>}
+        suffix={<span className="text-sm">?</span>}
+      />
+    </div>
+  )
+}
 ```
 
-## 菜单圆角
+## 行为说明与避坑
 
-通过 `menuRadius` 控制建议弹层的圆角大小（`'normal'` 为 `4px`，`'large'` 为 `12px`）：
+- `options`（默认 `[]`）为 `AutoCompleteOption` 数组：`value: string`（选中后写入输入框的值）、`label?: ReactNode`（默认显示 `value`）、`disabled?: boolean`（默认 `false`）。`value` / `defaultValue`（默认 `""`）/ `onValueChange(value: string)` 控制输入文本；`onSelect(option)` 在点击某个建议项时触发。
+- `filter` 默认 `true`：`true` 对 `option.value` 与字符串 `option.label` 做大小写不敏感子串匹配；`false` 显示全部选项；也可传 `(option, query) => boolean` 自定义过滤。`getShow(value)` 控制当前输入值下弹出层是否允许显示；`openOnInputClick` 默认 `true`（点击输入框立即打开弹层）。
+- `menuRadius` 可选 `"normal"`（`4px`）/ `"large"`（`12px`），默认 `"normal"`；`variant` 可选 `"standard"` / `"outlined"` / `"filled"`，默认 `"standard"`；`size` 可选 `"small"` / `"normal"`，默认 `"normal"`；`emptyText` 在有内容且无匹配选项时渲染空状态，未提供且无匹配时不显示弹层。
+- `label` 为浮动标签，`placeholder`、`maxLength`、`hint`、`errorMessage`、`clearable`（默认 `false`）、`prefix`、`suffix`、`required`、`name`、`id`、`onClear` 与 `Input` 语义一致；`ref` 指向原生 `<input>`，其余属性透传到 `<input>`；`classNames` 支持 `root` / `wrapper` / `label` / `input` / `clearButton` / `popup` / `option` / `message`。
+- `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`；禁用或只读时不会打开建议弹层。
 
-```tsx file="../../../demos/auto-complete/menu-radius.tsx"
+## API 参考
+
+### AutoCompleteProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `options` | `readonly AutoCompleteOption[]` | `[]` | 否 | 建议选项列表 |
+| `value` | `string` | - | 否 | 受控输入值 |
+| `defaultValue` | `string` | `''` | 否 | 非受控初始值 |
+| `onValueChange` | `(value: string) => void` | - | 否 | 输入值变化回调 |
+| `onSelect` | `(option: AutoCompleteOption) => void` | - | 否 | 选中建议项回调 |
+| `getShow` | `(value: string) => boolean` | - | 否 | 控制弹层显示的条件函数 |
+| `filter` | `boolean \| ((option: AutoCompleteOption, query: string) => boolean)` | `true` | 否 | 选项过滤逻辑 |
+| `openOnInputClick` | `boolean` | `true` | 否 | 点击输入框时是否打开弹层 |
+| `menuRadius` | `AutoCompleteMenuRadius` | `'normal'` | 否 | 建议弹层圆角（`'normal'`：`4px`，`'large'`：`12px`） |
+| `variant` | `AutoCompleteVariant` | `'standard'` | 否 | 外观变体 |
+| `size` | `AutoCompleteSize` | `'normal'` | 否 | 尺寸预设 |
+| `label` | `ReactNode` | - | 否 | 浮动标签 |
+| `placeholder` | `string` | - | 否 | 占位文本 |
+| `maxLength` | `number` | - | 否 | 最大字符数（透传至底层 `<input>`） |
+| `hint` | `ReactNode` | - | 否 | 底部辅助提示 |
+| `errorMessage` | `ReactNode` | - | 否 | 校验错误文案 |
+| `emptyText` | `ReactNode` | - | 否 | 无匹配项时显示的内容 |
+| `clearable` | `boolean` | `false` | 否 | 是否显示清空按钮 |
+| `prefix` | `ReactNode` | - | 否 | 前缀插槽 |
+| `suffix` | `ReactNode` | - | 否 | 后缀插槽 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
+| `readOnly` | `boolean` | `false` | 否 | 是否只读（可继承 `Form`） |
+| `required` | `boolean` | `false` | 否 | 是否必填 |
+| `name` | `string` | - | 否 | 原生表单字段名 |
+| `id` | `string` | - | 否 | 原生元素 id |
+| `onClear` | `() => void` | - | 否 | 点击清空按钮回调 |
+| `className` | `string` | - | 否 | 根元素自定义类名 |
+| `classNames` | `AutoCompleteClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLInputElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<InputHTMLAttributes<HTMLInputElement>, "value" \| "defaultValue" \| "size" \| "prefix" \| "placeholder" \| "maxLength" \| "disabled" \| "readOnly" \| "required" \| "name" \| "id" \| "onSelect" \| "className" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`AutoCompleteClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the outer root container. |
+| `wrapper` | Custom class name for the bordered/underlined control wrapper. |
+| `label` | Custom class name for the floating label element. |
+| `input` | Custom class name for the native `<input>` element. |
+| `clearButton` | Custom class name for the clear button element. |
+| `popup` | Custom class name for the suggestions popup container. |
+| `option` | Custom class name for each suggestion item. |
+| `message` | Custom class name for the hint or error message element. |
+
+### 导出类型
+
+```ts
+export interface AutoCompleteOption {
+  /**
+   * String value written into the input when this suggestion is selected.
+   */
+  value: string;
+  /**
+   * Optional custom label rendered inside the suggestion list.
+   * Defaults to `value`.
+   */
+  label?: ReactNode;
+  /**
+   * Disables selection of this option.
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+export type AutoCompleteSize = FieldSize
+
+export type AutoCompleteVariant = FieldVariant
 ```
-
-## API
-
-### AutoComplete Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `options` | 建议选项列表 | `readonly AutoCompleteOption[]` | `[]` |
-| `value` | 受控输入值 | `string` | - |
-| `defaultValue` | 非受控初始值 | `string` | `''` |
-| `onValueChange` | 输入值变化回调 | `(value: string) => void` | - |
-| `onSelect` | 选中建议项回调 | `(option: AutoCompleteOption) => void` | - |
-| `getShow` | 控制弹层显示的条件函数 | `(value: string) => boolean` | - |
-| `filter` | 选项过滤逻辑 | `boolean \| ((option: AutoCompleteOption, query: string) => boolean)` | `true` |
-| `openOnInputClick` | 点击输入框时是否打开弹层 | `boolean` | `true` |
-| `menuRadius` | 建议弹层圆角（`'normal'`：`4px`，`'large'`：`12px`） | `'normal' \| 'large'` | `'normal'` |
-| `variant` | 外观变体 | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
-| `size` | 尺寸预设 | `'small' \| 'normal'` | `'normal'` |
-| `label` | 浮动标签 | `ReactNode` | - |
-| `placeholder` | 占位文本 | `string` | - |
-| `maxLength` | 最大字符数（透传至底层 `<input>`） | `number` | - |
-| `hint` | 底部辅助提示 | `ReactNode` | - |
-| `errorMessage` | 校验错误文案 | `ReactNode` | - |
-| `emptyText` | 无匹配项时显示的内容 | `ReactNode` | - |
-| `clearable` | 是否显示清空按钮 | `boolean` | `false` |
-| `prefix` | 前缀插槽 | `ReactNode` | - |
-| `suffix` | 后缀插槽 | `ReactNode` | - |
-| `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
-| `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
-| `required` | 是否必填 | `boolean` | `false` |
-| `name` | 原生表单字段名 | `string` | - |
-| `id` | 原生元素 id | `string` | - |
-| `onClear` | 点击清空按钮回调 | `() => void` | - |
-| `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, wrapper?, label?, input?, clearButton?, popup?, option?, message? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLInputElement>` | - |
-| `...rest` | 其余原生 `<input>` HTML 属性透传（如 `onFocus`、`onBlur`、`onInput`、`onKeyDown`、`tabIndex`、`enterKeyHint`、`aria-*`、`data-*`） | `Omit<InputHTMLAttributes<HTMLInputElement>, ...>` | - |
-
-### AutoCompleteOption
-
-| 字段 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 选中后填入输入框的值 | `string` | - |
-| `label` | 弹层中展示的自定义标签（默认回退为 `value`） | `ReactNode` | - |
-| `disabled` | 是否禁用该选项 | `boolean` | `false` |

@@ -1,49 +1,150 @@
 # Layout (Row / Col)
 
-A 24-column responsive flexbox grid built with static Tailwind CSS v4 breakpoint utilities for SSR-safe layout.
+`Row` and `Col` provide a 24-column responsive flexbox grid with gutters, offsets, alignment, and `xs` / `sm` / `md` / `lg` / `xl` breakpoint props.
 
-## Basic Grid & Gutter
+## Quick Reference
 
-Use `span` for column width, `offset` for left spacing, and `gutter` for single-axis or `[horizontal, vertical]` gaps:
+- **Import**: `import { Col, Row } from '@clencat/varlet-react'`
+- **Types**: `import type { ColAlign, ColBreakpoint, ColDirection, ColJustify, ColProps, ColSizeDescriptor, RowAlign, RowGutter, RowJustify, RowProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/layout.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
 
-```tsx file="../../../demos/layout/basic.tsx"
+## Usage
+
+### Basic Grid & Offset
+
+```tsx
+import { Col, Row } from '@clencat/varlet-react'
+
+export default function LayoutBasicExample() {
+  return (
+    <Row gutter={[12, 12]}>
+      <Col span={8}>
+        <div className="rounded-shape-sm bg-primary p-3 text-center text-xs text-on-primary">span 8</div>
+      </Col>
+      <Col span={8}>
+        <div className="rounded-shape-sm bg-primary p-3 text-center text-xs text-on-primary">span 8</div>
+      </Col>
+      <Col span={8}>
+        <div className="rounded-shape-sm bg-primary p-3 text-center text-xs text-on-primary">span 8</div>
+      </Col>
+      <Col span={16} offset={8}>
+        <div className="rounded-shape-sm bg-primary-container p-3 text-center text-xs text-on-primary-container">
+          offset 8 / span 16
+        </div>
+      </Col>
+    </Row>
+  )
+}
 ```
 
-## Responsive Breakpoints & Alignment
+### Responsive Breakpoints
 
-Configure `xs` / `sm` / `md` / `lg` / `xl` breakpoints alongside `justify` and `align`:
+```tsx
+import { Col, Row } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/layout/responsive.tsx"
+export default function LayoutResponsiveExample() {
+  return (
+    <Row gutter={[12, 12]}>
+      {['A', 'B', 'C', 'D'].map((label) => (
+        <Col key={label} xs={12} sm={8} md={6} lg={4}>
+          <div className="rounded-shape-sm bg-surface-container-high p-3 text-center text-sm font-medium">
+            {label}
+          </div>
+        </Col>
+      ))}
+    </Row>
+  )
+}
 ```
 
-## API
+### Row/Col Alignment & Column Layout
 
-### Row Props
+```tsx
+import { Col, Row } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `gutter` | Column spacing (`x` or `[x, y]`) | `number \| string \| readonly [number \| string, number \| string]` | `0` |
-| `justify` | Main-axis justification | `'start' \| 'end' \| 'center' \| 'space-between' \| 'space-around' \| 'flex-start' \| 'flex-end'` | `'flex-start'` |
-| `align` | Cross-axis alignment | `'start' \| 'end' \| 'center' \| 'stretch' \| 'baseline' \| 'flex-start' \| 'flex-end'` | `'flex-start'` |
-| `wrap` | Whether columns wrap onto new rows | `boolean` | `true` |
-| `onClick` | Click event handler | `MouseEventHandler<HTMLDivElement>` | - |
-| `className` | Custom class name | `string` | - |
-| `style` | Inline styles | `CSSProperties` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `HTMLAttributes<HTMLDivElement>` | - |
+export default function LayoutAlignmentExample() {
+  return (
+    <Row justify="space-between" align="center" gutter={12}>
+      <Col span={12}>
+        <div className="rounded-shape-sm bg-primary p-3 text-center text-xs text-on-primary">Left 12 columns</div>
+      </Col>
+      <Col span={6} direction="column" justify="center" align="end" className="gap-1">
+        <span className="text-xs text-on-surface-variant">Column top</span>
+        <span className="text-xs text-on-surface-variant">Column bottom</span>
+      </Col>
+    </Row>
+  )
+}
+```
 
-### Col Props
+## Behavior & Pitfalls
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `span` | Columns spanned out of 24 (`0` hides the column) | `number \| string` | `24` |
-| `offset` | Columns shifted from the left (0–24) | `number \| string` | `0` |
-| `direction` | Inner flex direction | `'row' \| 'column'` | `'row'` |
-| `justify` | Inner main-axis justification | `ColJustify` | - |
-| `align` | Inner cross-axis alignment | `ColAlign` | - |
-| `xs` / `sm` / `md` / `lg` / `xl` | Responsive span or `{ span, offset }` descriptor | `ColBreakpoint` | - |
-| `onClick` | Click event handler | `MouseEventHandler<HTMLDivElement>` | - |
-| `className` | Custom class name | `string` | - |
-| `style` | Inline styles | `CSSProperties` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `HTMLAttributes<HTMLDivElement>` | - |
+- `Row` `gutter` defaults to `0`. A single value sets horizontal spacing, while a `[horizontal, vertical]` tuple sets both axes. `justify` / `align` default to `"flex-start"` and `wrap` defaults to `true`.
+- `Col` `span` defaults to `24` and `offset` defaults to `0` (24-column grid; `span={0}` hides the column). It also supports `direction` (`"row"` / `"column"`), `justify`, and `align` for content inside the column.
+- Breakpoints: `xs` (`< 640px`), `sm` (`>= 640px`), `md` (`>= 768px`), `lg` (`>= 1024px`), `xl` (`>= 1280px`). Each breakpoint accepts a number/string span or a `{ span, offset }` descriptor.
+- `Row` `justify` / `align` accept both `start`/`end` and `flex-start`/`flex-end` values. `Col` `align` additionally supports `"initial"` and `"inherit"`.
+- `ref` on both `Row` and `Col` points to the rendered root `div`.
+
+## API Reference
+
+### ColProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `span` | `number \| string` | `24` | No | Number of columns the cell spans out of 24 (`0` hides the column). |
+| `offset` | `number \| string` | `0` | No | Number of empty columns to shift the cell to the right. |
+| `direction` | `ColDirection` | `'row'` | No | Flex direction for content inside the column. |
+| `justify` | `ColJustify` | - | No | Main-axis flex justification for content inside the column. |
+| `align` | `ColAlign` | - | No | Cross-axis flex alignment for content inside the column. |
+| `xs` | `ColBreakpoint` | - | No | Responsive span/offset for base mobile screens (`< 640px`). |
+| `sm` | `ColBreakpoint` | - | No | Responsive span/offset at the `sm` breakpoint (`>= 640px`). |
+| `md` | `ColBreakpoint` | - | No | Responsive span/offset at the `md` breakpoint (`>= 768px`). |
+| `lg` | `ColBreakpoint` | - | No | Responsive span/offset at the `lg` breakpoint (`>= 1024px`). |
+| `xl` | `ColBreakpoint` | - | No | Responsive span/offset at the `xl` breakpoint (`>= 1280px`). |
+| `onClick` | `MouseEventHandler<HTMLDivElement>` | - | No | Click handler fired on the column element. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `style` | `CSSProperties` | - | No | Inline style overrides. |
+| `children` | `ReactNode` | - | No | Column content. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered column element. |
+| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### RowProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `gutter` | `RowGutter` | `0` | No | Spacing between columns. Pass a single value for horizontal gutter or `[horizontal, vertical]`. |
+| `justify` | `RowJustify` | `'flex-start'` | No | Horizontal flex justification of child columns. |
+| `align` | `RowAlign` | `'flex-start'` | No | Cross-axis flex alignment of child columns. |
+| `wrap` | `boolean` | `true` | No | Whether columns wrap onto multiple lines. |
+| `onClick` | `MouseEventHandler<HTMLDivElement>` | - | No | Click handler fired on the row element. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `style` | `CSSProperties` | - | No | Inline style overrides. |
+| `children` | `ReactNode` | - | No | `<Col />` children. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered row element. |
+| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type ColAlign = RowAlign | "initial" | "inherit"
+
+export type ColBreakpoint = number | string | ColSizeDescriptor
+
+export type ColDirection = "row" | "column"
+
+export type ColJustify = RowJustify
+
+export interface ColSizeDescriptor {
+  /** Number of grid columns (0–24) at this breakpoint. */
+  span?: number | string;
+  /** Number of columns (0–24) to offset from the left at this breakpoint. */
+  offset?: number | string;
+}
+
+export type RowAlign = "start" | "end" | "center" | "stretch" | "baseline" | "flex-start" | "flex-end"
+
+export type RowGutter = number | string | readonly [number | string, number | string]
+
+export type RowJustify = "start" | "end" | "center" | "space-around" | "space-between" | "flex-start" | "flex-end"
+```

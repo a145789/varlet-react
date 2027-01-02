@@ -1,52 +1,111 @@
-# Link 链接
+# Link
 
-文字超链接组件，支持 MD3 6 色语义色板、下划线显示模式、前置/后置图标、外部链接安全属性与禁用状态。
+语义化超链接组件，封装原生 `<a>`，提供 MD3 语义色、下划线模式、禁用态、安全外链属性与首尾图标插槽。
 
-## 语义色彩
+## 快速参考
 
-支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种颜色：
+- **导入**: `import { Link } from '@clencat/varlet-react'`
+- **类型导入**: `import type { LinkColor, LinkProps, LinkUnderline } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/link.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
 
-```tsx file="../../../demos/link/colors.tsx"
+## 用法示例
+
+### 颜色与下划线
+
+```tsx
+import { Link } from '@clencat/varlet-react'
+
+export default function LinkVariantsExample() {
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Link href="#docs">默认主色链接</Link>
+      <Link href="#docs" color="info" underline="always">始终显示下划线</Link>
+      <Link href="#docs" color="success" underline="none">不显示下划线</Link>
+      <Link href="#docs" color="danger" textSize={18}>18px 危险操作链接</Link>
+    </div>
+  )
+}
 ```
 
-## 下划线模式
+### 外链与图标
 
-通过 `underline` 设置 `always`、`hover` 或 `none`：
+```tsx
+import { Icon, Link } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/link/underline.tsx"
+export default function ExternalLinkExample() {
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Link
+        href="https://example.com/docs"
+        external
+        startIcon={<Icon name="bookmark-outline" size={16} />}
+      >
+        在新标签页打开文档
+      </Link>
+      <Link
+        href="https://example.com/download"
+        external
+        endIcon={<Icon name="arrow-right" size={16} />}
+      >
+        前往下载页
+      </Link>
+    </div>
+  )
+}
 ```
 
-## 图标与外部链接
+### 禁用与自定义颜色
 
-通过 `startIcon`、`endIcon` 添加图标；开启 `external` 自动添加 `target="_blank" rel="noopener noreferrer"`：
+```tsx
+import { Link } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/link/icons-and-external.tsx"
+export default function DisabledLinkExample() {
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Link href="#account" textColor="var(--color-warning)">
+        自定义文字颜色
+      </Link>
+      <Link href="#account" disabled>
+        已禁用链接
+      </Link>
+      <Link disabled>无地址禁用链接</Link>
+    </div>
+  )
+}
 ```
 
-## 禁用状态
+## 行为说明与避坑
 
-设置 `disabled` 禁用链接交互并应用禁用样式：
+- `color` 默认 `primary`，可选 `default`/`primary`/`info`/`success`/`warning`/`danger`；`underline` 默认 `hover`，可选 `always`/`hover`/`none`。
+- `external` 为 `true` 时自动设置 `target="_blank"` 与 `rel="noopener noreferrer"`；显式传入的 `target`/`rel` 优先。
+- `disabled` 时移除 `href`、设置 `tabIndex={-1}`、`aria-disabled="true"` 与 `data-disabled`，并阻止 click 及其冒泡；`textColor` 在禁用时被忽略。
+- `textSize` 数字会转换为 `px`；`startIcon`/`endIcon` 渲染在带 `aria-hidden="true"` 的包装元素中；`ref` 指向 `<a>`，其余 `AnchorHTMLAttributes` 透传。
 
-```tsx file="../../../demos/link/disabled.tsx"
+## API 参考
+
+### LinkProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `color` | `LinkColor` | `'primary'` | 否 | 语义颜色 |
+| `underline` | `LinkUnderline` | `'hover'` | 否 | 下划线显示模式 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `external` | `boolean` | `false` | 否 | 是否为外部链接（自动添加 `target="_blank" rel="noopener noreferrer"`） |
+| `startIcon` | `ReactNode` | - | 否 | 前置图标插槽 |
+| `endIcon` | `ReactNode` | - | 否 | 后置图标插槽 |
+| `textSize` | `number \| string` | - | 否 | 文字大小，数字自动转为 `px` |
+| `textColor` | `string` | - | 否 | 自定义文字颜色（`disabled` 时忽略） |
+| `href` | `string` | - | 否 | 链接地址 |
+| `children` | `ReactNode` | - | 否 | 链接内容 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `ref` | `Ref<HTMLAnchorElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type LinkColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+
+export type LinkUnderline = "always" | "hover" | "none"
 ```
-
-## API
-
-### Link Props
-
-除以下属性外，还支持标准 `AnchorHTMLAttributes<HTMLAnchorElement>`：
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
-| `underline` | 下划线显示模式 | `'always' \| 'hover' \| 'none'` | `'hover'` |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `external` | 是否为外部链接（自动添加 `target="_blank" rel="noopener noreferrer"`） | `boolean` | `false` |
-| `startIcon` | 前置图标插槽 | `ReactNode` | - |
-| `endIcon` | 后置图标插槽 | `ReactNode` | - |
-| `textSize` | 文字大小，数字自动转为 `px` | `number \| string` | - |
-| `textColor` | 自定义文字颜色（`disabled` 时忽略） | `string` | - |
-| `href` | 链接地址 | `string` | - |
-| `children` | 链接内容 | `ReactNode` | - |
-| `className` | 自定义类名 | `string` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLAnchorElement>` | - |

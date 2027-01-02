@@ -1,44 +1,161 @@
 # Paper
 
-`Paper` is a Material Design 3 surface container supporting elevation shadows, dimensions/radius, hover/active state layers, and `useRipple`.
+An MD3 surface container with `standard`/`outlined`/`filled` variants, elevation shadows, surface tones, sizing/radius/round/inline layout, and ripple, hoverable, active, and disabled interaction layers.
 
-## Elevation & Shapes
+## Quick Reference
 
-```tsx file="../../../demos/paper/basic.tsx"
+- **Import**: `import { Paper } from '@clencat/varlet-react'`
+- **Types**: `import type { PaperActiveOptions, PaperHoverableOptions, PaperProps, PaperRippleOptions, PaperSurface, PaperVariant } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/paper.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+
+## Usage
+
+### Variants & Elevation
+
+```tsx
+import { Paper } from '@clencat/varlet-react'
+
+export default function PaperVariantsExample() {
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      <Paper elevation={2} width={120} height={88} className="p-3">
+        Standard Surface
+      </Paper>
+      <Paper elevation={4} surface="low" width={120} height={88} className="p-3">
+        Low Surface
+      </Paper>
+      <Paper variant="outlined" width={120} height={88} className="p-3">
+        Outlined
+      </Paper>
+      <Paper variant="filled" width={120} height={88} className="p-3">
+        Filled
+      </Paper>
+    </div>
+  )
+}
 ```
 
-## Variants & Container
+### Round, Sizing & Inline Layout
 
-```tsx file="../../../demos/paper/variants.tsx"
+```tsx
+import { Icon, Paper } from '@clencat/varlet-react'
+
+export default function PaperShapesExample() {
+  return (
+    <div className="flex items-center gap-4">
+      <Paper round elevation={2} width={56} height={56} inline className="items-center justify-center">
+        <Icon name="heart" size={22} />
+      </Paper>
+      <Paper radius={8} elevation={1} width={120} height={56} inline className="items-center justify-center text-sm">
+        Radius 8px
+      </Paper>
+      <Paper radius="16px" width={160} inline className="items-center gap-2 px-4 py-2 text-sm">
+        <Icon name="information" size={16} />
+        Inline Info Bar
+      </Paper>
+    </div>
+  )
+}
 ```
 
-## Interactions
+### Interaction States & Disabled
 
-Combine `ripple`, `hoverable`, and `active` for interactive MD3 surfaces:
+```tsx
+import { useState } from 'react'
+import { Paper } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/paper/interactions.tsx"
+export default function InteractivePaperExample() {
+  const [selected, setSelected] = useState(false)
+  const [disabled, setDisabled] = useState(false)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Paper
+        elevation={2}
+        width={240}
+        radius={12}
+        hoverable
+        ripple
+        active={selected}
+        disabled={disabled}
+        onClick={() => setSelected((value) => !value)}
+        className="p-4"
+      >
+        <div className="text-base font-medium text-on-surface">Selectable Card</div>
+        <div className="text-sm text-on-surface-variant">
+          {selected ? 'Selected' : 'Click to toggle selection'}
+        </div>
+      </Paper>
+      <button
+        type="button"
+        className="text-sm text-primary"
+        onClick={() => setDisabled((value) => !value)}
+      >
+        {disabled ? 'Enable interaction' : 'Disable card'}
+      </button>
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### Paper Props
+- `variant` accepts `standard`/`outlined`/`filled` (default `standard`). `surface` accepts `default`/`low` (default `default`) and applies only to `standard`. `elevation` defaults to `false`, where `true` maps to level 2, and only applies to `standard`.
+- `round` sets a `9999px` radius. Numeric `radius`/`width`/`height` convert to px. `inline` defaults to `false`; when `true` the paper uses `inline-flex`. `style` merges after size and radius styles.
+- `ripple` and `hoverable` accept a boolean or an options object `{ disabled?, color? }`. `active` accepts a boolean or `{ color? }`. When `disabled`, all interactions, overlays, and `onClick` are suppressed.
+- The root exposes `data-variant`, `data-active`, `data-disabled`, and `data-hovered`. Active and hover overlays carry `data-slot="active-overlay"` and `data-slot="hover-overlay"`. `ref` points to the root `<div>`.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `elevation` | Elevation shadow level (`0`–`24`) | `boolean \| number \| string` | `false` |
-| `variant` | Surface visual variant | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
-| `surface` | Surface tone level | `'default' \| 'low'` | `'default'` |
-| `round` | Pill/circle border radius | `boolean` | `false` |
-| `radius` | Custom border radius | `number \| string` | - |
-| `width` | Width | `number \| string` | - |
-| `height` | Height | `number \| string` | - |
-| `inline` | Render as `inline-flex` | `boolean` | `false` |
-| `ripple` | Enable ripple effect via `useRipple` | `boolean \| PaperRippleOptions` | `false` |
-| `hoverable` | Enable hover state layer via `useHover` | `boolean \| PaperHoverableOptions` | `false` |
-| `active` | Show active overlay tint | `boolean \| PaperActiveOptions` | `false` |
-| `disabled` | Disable interaction | `boolean` | `false` |
-| `onClick` | Click callback | `(event: MouseEvent<HTMLDivElement>) => void` | - |
-| `className` | Custom class name | `string` | - |
-| `style` | Inline styles | `CSSProperties` | - |
-| `children` | Surface content | `ReactNode` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+## API Reference
+
+### PaperProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `elevation` | `boolean \| number \| string` | `false` | No | Elevation shadow level (`0`–`24`). Defaults to `2` when `true`. Applied when `variant="standard"`. |
+| `variant` | `PaperVariant` | `'standard'` | No | Surface visual variant. |
+| `surface` | `PaperSurface` | `'default'` | No | Surface tone level when `variant="standard"`. |
+| `round` | `boolean` | `false` | No | Renders the paper as a circle/pill (`border-radius: 9999px`). |
+| `radius` | `number \| string` | - | No | Custom border radius (`number` values convert to `px`). |
+| `width` | `number \| string` | - | No | Explicit width (`number` values convert to `px`). |
+| `height` | `number \| string` | - | No | Explicit height (`number` values convert to `px`). |
+| `inline` | `boolean` | `false` | No | Displays the paper as `inline-flex` instead of `block`. |
+| `ripple` | `boolean \| PaperRippleOptions` | `false` | No | Enables the MD3 ripple effect via `useRipple`, or passes ripple options. |
+| `hoverable` | `boolean \| PaperHoverableOptions` | `false` | No | Enables a subtle MD3 hover state layer via `useHover`, or passes hover options. |
+| `active` | `boolean \| PaperActiveOptions` | `false` | No | Marks the paper as active with a tinted overlay. |
+| `disabled` | `boolean` | `false` | No | Disables interaction and applies disabled styling. |
+| `onClick` | `(event: MouseEvent<HTMLDivElement>) => void` | - | No | Click handler suppressed when `disabled` is true. |
+| `style` | `CSSProperties` | - | No | Inline styles merged with size/radius styles. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `children` | `ReactNode` | - | No | Content inside the paper surface. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root `<div>`. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "onClick">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### PaperActiveOptions
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `color` | `string` | - | No | Custom CSS color for the active overlay and tint. |
+
+### PaperHoverableOptions
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `disabled` | `boolean` | - | No | Disables the hover overlay. |
+| `color` | `string` | - | No | Custom CSS color for the hover overlay. |
+
+### PaperRippleOptions
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `disabled` | `boolean` | - | No | Disables the ripple wave. |
+| `color` | `string` | - | No | Custom CSS color for the ripple wave. |
+
+### Exported Types
+
+```ts
+export type PaperSurface = "default" | "low"
+
+export type PaperVariant = "standard" | "outlined" | "filled"
+```

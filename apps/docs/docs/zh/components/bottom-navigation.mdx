@@ -1,69 +1,214 @@
-# BottomNavigation 底部导航栏
+# BottomNavigation
 
-遵循 Material Design 3 规范的底部导航栏，采用命名空间风格组合：`BottomNavigation.Root` 与 `BottomNavigation.Item`。
+`BottomNavigation` 是 MD3 底部导航栏，由 `BottomNavigation.Root` 与 `BottomNavigation.Item` 组成，支持受控/非受控值、切换前守卫、胶囊指示器、徽标、禁用项、固定定位、占位与居中 FAB。
 
-## 基础用法与名称匹配
+## 快速参考
 
-支持受控（`value` / `onValueChange`）、非受控（`defaultValue`）以及数字索引或字符串名称匹配：
+- **导入**: `import { BottomNavigation } from '@clencat/varlet-react'`
+- **类型导入**: `import type { BottomNavigationComponent, BottomNavigationItemProps, BottomNavigationRootProps, BottomNavigationValue } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/bottom-navigation.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
 
-```tsx file="../../../demos/bottom-navigation/basic.tsx"
+## 用法示例
+
+### 基础受控导航
+
+```tsx
+import { useState } from 'react'
+import { BottomNavigation, Icon } from '@clencat/varlet-react'
+import type { BottomNavigationValue } from '@clencat/varlet-react'
+
+export default function BottomNavigationBasicExample() {
+  const [value, setValue] = useState<BottomNavigationValue>('home')
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="rounded-shape-md bg-surface-container-low p-4 text-sm text-on-surface">
+        当前页面：{String(value)}
+      </div>
+      <BottomNavigation.Root value={value} onValueChange={setValue} border elevation>
+        <BottomNavigation.Item
+          value="home"
+          label="首页"
+          icon={<Icon name="home" size={22} />}
+        />
+        <BottomNavigation.Item
+          value="search"
+          label="搜索"
+          icon={<Icon name="magnify" size={22} />}
+        />
+        <BottomNavigation.Item
+          value="account"
+          label="我的"
+          icon={<Icon name="account-circle" size={22} />}
+        />
+      </BottomNavigation.Root>
+    </div>
+  )
+}
 ```
 
-## 徽标与禁用态
+### 胶囊指示器、徽标与 FAB
 
-向 `BottomNavigation.Item` 的 `badge` 传入 `true` 显示红点，或传入数字/自定义 `<Badge>` 节点；通过 `disabled` 禁用选项：
+```tsx
+import { useState } from 'react'
+import { BottomNavigation, Button, Icon } from '@clencat/varlet-react'
+import type { BottomNavigationValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/bottom-navigation/badge-and-disabled.tsx"
+export default function BottomNavigationVariantExample() {
+  const [value, setValue] = useState<BottomNavigationValue>('home')
+  const [created, setCreated] = useState(0)
+
+  return (
+    <div className="flex flex-col gap-3 pt-4">
+      <BottomNavigation.Root
+        value={value}
+        onValueChange={setValue}
+        variant
+        border
+        safeArea
+        fab={
+          <Button
+            shape="fab"
+            color="primary"
+            aria-label="新建"
+            onClick={() => setCreated((count) => count + 1)}
+          >
+            <Icon name="plus" size={24} />
+          </Button>
+        }
+      >
+        <BottomNavigation.Item
+          value="home"
+          label="首页"
+          icon={<Icon name="home" size={22} />}
+        />
+        <BottomNavigation.Item
+          value="search"
+          label="搜索"
+          icon={<Icon name="magnify" size={22} />}
+          badge={3}
+        />
+        <BottomNavigation.Item
+          value="favorite"
+          label="收藏"
+          icon={<Icon name="heart" size={22} />}
+          badge
+        />
+        <BottomNavigation.Item
+          value="account"
+          label="我的"
+          icon={<Icon name="account-circle" size={22} />}
+          disabled
+        />
+      </BottomNavigation.Root>
+      <span className="text-xs text-on-surface-variant">
+        当前值：{String(value)}，已新建 {created} 次
+      </span>
+    </div>
+  )
+}
 ```
 
-## 切换与点击事件
+### 切换前守卫 beforeChange
 
-通过 `onValueChange` 监听激活项切换，通过子项的 `onClick` 监听点击：
+```tsx
+import { useState } from 'react'
+import { BottomNavigation, Button, Icon } from '@clencat/varlet-react'
+import type { BottomNavigationValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/bottom-navigation/events.tsx"
+export default function BottomNavigationGuardExample() {
+  const [value, setValue] = useState<BottomNavigationValue>('home')
+  const [locked, setLocked] = useState(true)
+  const [message, setMessage] = useState('点击“我的”查看守卫拦截')
+
+  async function guard(next: BottomNavigationValue) {
+    if (next === 'account' && locked) {
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      setMessage('已拦截切换到“我的”，请先解锁')
+      return false
+    }
+    return true
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm text-on-surface">{message}</span>
+        <Button size="small" variant="tonal" onClick={() => setLocked((prev) => !prev)}>
+          {locked ? '解锁“我的”' : '锁定“我的”'}
+        </Button>
+      </div>
+      <BottomNavigation.Root value={value} onValueChange={setValue} beforeChange={guard} border>
+        <BottomNavigation.Item
+          value="home"
+          label="首页"
+          icon={<Icon name="home" size={22} />}
+        />
+        <BottomNavigation.Item
+          value="search"
+          label="搜索"
+          icon={<Icon name="magnify" size={22} />}
+        />
+        <BottomNavigation.Item
+          value="account"
+          label="我的"
+          icon={<Icon name="account-circle" size={22} />}
+        />
+      </BottomNavigation.Root>
+    </div>
+  )
+}
 ```
 
-## 自定义配色、边框阴影与悬浮按钮
+## 行为说明与避坑
 
-支持通过 `className` 与 `data-[active]` 定制激活态配色，使用 `border` / `elevation` 控制边框与阴影，并通过 `fab` 插入悬浮操作按钮：
+- `BottomNavigation.Root` 的 `value`/`defaultValue` 为 `string | number`，`onValueChange(value)` 在切换时触发；`beforeChange(nextValue)` 可返回 `false`（或 resolve 为 `false` 的 Promise）阻止切换，返回其他值或 `void` 则允许切换。
+- `variant` 默认 `false`，设为 `true` 启用 MD3 胶囊指示器（最小高度 66px）；`animated` 默认 `true`；`fixed` 与 `placeholder` 默认 `false`（仅两者同时为 true 时渲染等高占位元素）；`border` 与 `safeArea` 默认 `false`；`elevation` 默认 `false`（`true` 映射为 level 3）；`zIndex` 可覆盖层级。根 `<nav>` 输出 `data-variant`/`data-animated`/`data-fixed`/`data-border`，Item 输出 `data-active`/`data-disabled` 及 `data-variant`/`data-animated`（激活项附 `aria-current="page"`），占位元素带 `data-placeholder`。
+- `BottomNavigation.Item` 必填 `value`，支持 `label`（未提供时回退 `children`）、`icon`、`badge`（`true` 渲染圆点、数字/字符串渲染 `<Badge>`、其他节点自定义）以及 `disabled`。菜单项内置 `useRipple`，禁用项或 `<VarletProvider ripple={false}>` 时不会出现波纹。
+- `fab` 渲染为居中悬浮在导航栏顶部边缘的节点；`ref` 指向根 `<nav>`，Item 的 `ref` 指向 `<button>`，其余原生属性透传。
 
-```tsx file="../../../demos/bottom-navigation/style-and-fab.tsx"
+## API 参考
+
+### BottomNavigationItemProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `BottomNavigationValue` | - | 是 | 受控当前激活项的值 |
+| `label` | `ReactNode` | - | 否 | 标签文案或节点 |
+| `icon` | `ReactNode` | - | 否 | 图标插槽 |
+| `badge` | `ReactNode \| boolean \| number` | - | 否 | 红点（`true`）、数字或自定义徽标节点 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `children` | `ReactNode` | - | 否 | `BottomNavigation.Item` 子项 |
+| `className` | `string` | - | 否 | 自定义根节点类名 |
+| `ref` | `Ref<HTMLButtonElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "className" \| "children" \| "disabled">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### BottomNavigationRootProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `BottomNavigationValue` | - | 否 | 受控当前激活项的值 |
+| `defaultValue` | `BottomNavigationValue` | - | 否 | 非受控默认激活项的值 |
+| `onValueChange` | `(value: BottomNavigationValue) => void` | - | 否 | 激活项变化回调 |
+| `beforeChange` | `(nextValue: BottomNavigationValue) => boolean \| void \| Promise<boolean \| void>` | - | 否 | 切换激活项前触发，返回 `false` 取消切换 |
+| `variant` | `boolean` | `false` | 否 | 是否启用 MD3 激活胶囊指示器变体（`66px` 高） |
+| `animated` | `boolean` | `true` | 否 | 切换激活项时是否启用过渡动画 |
+| `fixed` | `boolean` | `false` | 否 | 是否固定在底部 |
+| `placeholder` | `boolean` | `false` | 否 | `fixed` 为 `true` 时是否渲染等高占位元素 |
+| `border` | `boolean` | `false` | 否 | 是否显示顶部边框 |
+| `safeArea` | `boolean` | `false` | 否 | 是否开启底部安全区域内边距 |
+| `elevation` | `boolean \| number` | `false` | 否 | 阴影海拔等级（`true` 对应等级 `3`） |
+| `zIndex` | `number` | - | 否 | 层级（`z-index`） |
+| `fab` | `ReactNode` | - | 否 | 悬浮按钮插槽 |
+| `children` | `ReactNode` | - | 否 | `BottomNavigation.Item` 子项 |
+| `className` | `string` | - | 否 | 自定义根节点类名 |
+| `ref` | `Ref<HTMLElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "defaultValue" \| "onChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type BottomNavigationValue = string | number
 ```
-
-## API
-
-### BottomNavigation.Root Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 受控当前激活项的值 | `string \| number` | - |
-| `defaultValue` | 非受控默认激活项的值 | `string \| number` | - |
-| `onValueChange` | 激活项变化回调 | `(value: string \| number) => void` | - |
-| `beforeChange` | 切换激活项前触发，返回 `false` 取消切换 | `(nextValue: BottomNavigationValue) => boolean \| void \| Promise<boolean \| void>` | - |
-| `variant` | 是否启用 MD3 激活胶囊指示器变体（`66px` 高） | `boolean` | `false` |
-| `animated` | 切换激活项时是否启用过渡动画 | `boolean` | `true` |
-| `fixed` | 是否固定在底部 | `boolean` | `false` |
-| `placeholder` | `fixed` 为 `true` 时是否渲染等高占位元素 | `boolean` | `false` |
-| `border` | 是否显示顶部边框 | `boolean` | `false` |
-| `safeArea` | 是否开启底部安全区域内边距 | `boolean` | `false` |
-| `elevation` | 阴影海拔等级（`true` 对应等级 `3`） | `boolean \| number` | `false` |
-| `zIndex` | 层级（`z-index`） | `number` | - |
-| `fab` | 悬浮按钮插槽 | `ReactNode` | - |
-| `children` | `BottomNavigation.Item` 子项 | `ReactNode` | - |
-| `className` | 自定义根节点类名 | `string` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLElement>` | - |
-| `...rest` | 其余原生 `<nav>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLElement>, ...>` | - |
-
-### BottomNavigation.Item Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 唯一标识 | `string \| number` | - |
-| `label` | 标签文案或节点 | `ReactNode` | - |
-| `icon` | 图标插槽 | `ReactNode` | - |
-| `badge` | 红点（`true`）、数字或自定义徽标节点 | `ReactNode \| boolean \| number` | - |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `children` | 自定义选项内容 | `ReactNode` | - |
-| `className` | 自定义选项类名 | `string` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |

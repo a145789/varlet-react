@@ -1,41 +1,199 @@
-# Swipe 轮播
+# Swipe
 
-支持触摸/指针拖拽、自动轮播、循环播放、垂直方向、自定义指示器及 `ref` 命令式控制的轮播组件。
+`Swipe` 是支持触摸与指针拖拽的轮播组件，提供水平/垂直滑动、循环、自动播放、自定义指示器、可选导航按钮，以及通过 `SwipeHandle` 的命令式切换。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/swipe/basic.tsx"
+- **导入**: `import { Swipe, SwipeItem } from '@clencat/varlet-react'`
+- **类型导入**: `import type { SwipeClassNames, SwipeHandle, SwipeIndicatorRenderProps, SwipeItemProps, SwipeNavigation, SwipeProps, SwipeToOptions } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/swipe.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **调用模式**: Ref 句柄: `SwipeHandle`
+
+## 用法示例
+
+### 基础轮播与自动播放
+
+```tsx
+import { Swipe, SwipeItem } from '@clencat/varlet-react'
+
+const SLIDES = [
+  { title: '第一页', className: 'bg-primary text-on-primary' },
+  { title: '第二页', className: 'bg-success text-on-success' },
+  { title: '第三页', className: 'bg-warning text-on-warning' },
+]
+
+export default function SwipeBasicExample() {
+  return (
+    <Swipe className="h-48 w-full max-w-md rounded-shape-lg" autoplay={3000} navigation="hover">
+      {SLIDES.map((slide) => (
+        <SwipeItem key={slide.title}>
+          <div className={'flex h-full items-center justify-center text-lg font-medium ' + slide.className}>
+            {slide.title}
+          </div>
+        </SwipeItem>
+      ))}
+    </Swipe>
+  )
+}
 ```
 
-## API
+### 垂直滑动与自定义指示器
 
-### Swipe Props
+```tsx
+import { Swipe, SwipeItem } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `initialIndex` | 初始滑块索引 | `number` | `0` |
-| `autoplay` | 自动轮播间隔时间（毫秒） | `number` | - |
-| `duration` | 切换动画时长（毫秒） | `number` | `300` |
-| `loop` | 是否开启循环播放 | `boolean` | `true` |
-| `vertical` | 是否为垂直方向轮播 | `boolean` | `false` |
-| `indicator` | 是否显示指示器或自定义渲染函数 | `boolean \| ((props: SwipeIndicatorRenderProps) => ReactNode)` | `true` |
-| `indicatorColor` | 激活态指示器自定义颜色 | `string` | - |
-| `navigation` | 是否显示前后切换箭头（`'hover'` 在悬停/聚焦时显现） | `boolean \| 'hover'` | `false` |
-| `touchable` | 是否允许触摸/指针拖动 | `boolean` | `true` |
-| `onChange` | 索引变化时触发 | `(index: number) => void` | - |
-| `className` | 根容器自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, track?, indicators?, indicator?, navigation? }` | - |
-| `ref` | 暴露 `{ prev, next, to }` 方法的原生 ref | `Ref<SwipeHandle>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>` | - |
+const SLIDES = ['A', 'B', 'C', 'D']
 
-### SwipeHandle（`ref`）
+export default function SwipeCustomIndicatorExample() {
+  return (
+    <Swipe
+      vertical
+      className="h-56 w-full max-w-sm rounded-shape-lg border border-outline-variant"
+      indicator={({ index, length, to }) => (
+        <div className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-2">
+          {Array.from({ length }, (_, item) => (
+            <button
+              key={item}
+              type="button"
+              aria-label={'第 ' + (item + 1) + ' 页'}
+              onClick={() => to(item)}
+              className={
+                item === index
+                  ? 'size-2.5 rounded-shape-full border-0 bg-primary p-0'
+                  : 'size-2.5 rounded-shape-full border-0 bg-outline-variant p-0'
+              }
+            />
+          ))}
+        </div>
+      )}
+    >
+      {SLIDES.map((item) => (
+        <SwipeItem key={item}>
+          <div className="flex h-full items-center justify-center bg-surface-container-high text-2xl font-semibold">
+            {item}
+          </div>
+        </SwipeItem>
+      ))}
+    </Swipe>
+  )
+}
+```
 
-| 方法 | 说明 |
+### 命令式切换（SwipeHandle）
+
+```tsx
+import { useRef } from 'react'
+import { Button, Space, Swipe, SwipeItem } from '@clencat/varlet-react'
+import type { SwipeHandle } from '@clencat/varlet-react'
+
+export default function SwipeImperativeExample() {
+  const swipeRef = useRef<SwipeHandle>(null)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Swipe ref={swipeRef} initialIndex={1} className="h-40 w-full max-w-md rounded-shape-lg">
+        {['A', 'B', 'C'].map((item) => (
+          <SwipeItem key={item}>
+            <div className="flex h-full items-center justify-center bg-surface-container-high text-2xl font-semibold">
+              {item}
+            </div>
+          </SwipeItem>
+        ))}
+      </Swipe>
+      <Space size="small">
+        <Button size="small" onClick={() => swipeRef.current?.prev()}>
+          上一页
+        </Button>
+        <Button size="small" color="primary" onClick={() => swipeRef.current?.next()}>
+          下一页
+        </Button>
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => swipeRef.current?.to(2, { event: false })}
+        >
+          跳到第三页（不触发 onChange）
+        </Button>
+      </Space>
+    </div>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- 由 `Swipe` 包裹多个 `SwipeItem` 使用；`initialIndex` 默认 `0`，`duration` 默认 `300`（ms），`loop` 默认 `true`，`vertical` 默认 `false`，`touchable` 默认 `true`。
+- `autoplay` 传入自动播放间隔毫秒数，不传则不自动播放；`onChange(index)` 在活动项索引变化时触发。
+- `indicator` 默认 `true` 渲染默认圆点，也可传函数 `({ index, length, to }) => ReactNode` 自定义；`indicatorColor` 自定义默认激活圆点的颜色。
+- `navigation` 默认 `false`，可设为 `true` 或 `"hover"`（悬停/聚焦时显示左右箭头）；`classNames` 支持 `root` / `track` / `indicators` / `indicator` / `navigation` 插槽。
+- `ref` 暴露 `SwipeHandle`：`prev(options?)`、`next(options?)`、`to(index, options?)`；`SwipeToOptions.event` 默认 `true`，用于控制命令式切换是否触发 `onChange`。
+
+## API 参考
+
+### SwipeIndicatorRenderProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `index` | `number` | - | 是 | Zero-based index of the currently active slide. |
+| `length` | `number` | - | 是 | Total number of slides. |
+| `to` | `(targetIndex: number) => void` | - | 是 | Navigate directly to a slide index. |
+
+### SwipeItemProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `className` | `string` | - | 否 | 根容器自定义类名 |
+| `children` | `ReactNode` | - | 否 | Content rendered inside this slide. |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | 暴露 `{ prev, next, to }` 方法的原生 ref |
+| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### SwipeProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `initialIndex` | `number` | `0` | 否 | 初始滑块索引 |
+| `autoplay` | `number` | - | 否 | 自动轮播间隔时间（毫秒） |
+| `duration` | `number` | `300` | 否 | 切换动画时长（毫秒） |
+| `loop` | `boolean` | `true` | 否 | 是否开启循环播放 |
+| `vertical` | `boolean` | `false` | 否 | 是否为垂直方向轮播 |
+| `indicator` | `boolean \| ((props: SwipeIndicatorRenderProps) => ReactNode)` | `true` | 否 | 是否显示指示器或自定义渲染函数 |
+| `indicatorColor` | `string` | - | 否 | 激活态指示器自定义颜色 |
+| `navigation` | `SwipeNavigation` | `false` | 否 | 是否显示前后切换箭头（`'hover'` 在悬停/聚焦时显现） |
+| `touchable` | `boolean` | `true` | 否 | 是否允许触摸/指针拖动 |
+| `onChange` | `(index: number) => void` | - | 否 | 索引变化时触发 |
+| `className` | `string` | - | 否 | 根容器自定义类名 |
+| `classNames` | `SwipeClassNames` | - | 否 | 插槽自定义类名 |
+| `children` | `ReactNode` | - | 否 | Slide items (`<SwipeItem />`). |
+| `ref` | `Ref<SwipeHandle>` | - | 否 | 暴露 `{ prev, next, to }` 方法的原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### SwipeToOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `event` | `boolean` | `true` | 否 | Whether to invoke `onChange` when navigating imperatively. |
+
+### SwipeHandle（ref 实例方法）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `prev` | `(options?: SwipeToOptions) => void` | - | 是 | Navigate to the previous slide. |
+| `next` | `(options?: SwipeToOptions) => void` | - | 是 | Navigate to the next slide. |
+| `to` | `(index: number, options?: SwipeToOptions) => void` | - | 是 | Navigate to a specific zero-based slide index. |
+
+### 插槽类名（`SwipeClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
 | --- | --- |
-| `prev(options?: { event?: boolean })` | 切换至上一张 |
-| `next(options?: { event?: boolean })` | 切换至下一张 |
-| `to(index: number, options?: { event?: boolean })` | 跳转至指定索引（`event: false` 时不触发 `onChange`） |
+| `root` | Custom class name for the outer swipe viewport. |
+| `track` | Custom class name for the sliding track container. |
+| `indicators` | Custom class name for the indicator wrapper. |
+| `indicator` | Custom class name for each default indicator dot. |
+| `navigation` | Custom class name for the previous/next navigation arrow buttons. |
 
-### SwipeItem Props
+### 导出类型
 
-透传全部标准 `HTMLAttributes<HTMLDivElement>` 与 `ref`。
+```ts
+export type SwipeNavigation = boolean | "hover"
+```

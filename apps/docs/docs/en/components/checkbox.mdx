@@ -1,82 +1,229 @@
 # Checkbox
 
-Material Design 3 checkbox and group components built on `@base-ui/react/checkbox` and `@base-ui/react/checkbox-group`.
+`Checkbox` and `CheckboxGroup` are Material Design 3 checkbox controls built on `@base-ui/react/checkbox` and `@base-ui/react/checkbox-group`, supporting controlled/uncontrolled state, indeterminate state, group coordination, max selection, select-all linking, and semantic color/size cascading.
 
-## Basic Usage
+## Quick Reference
 
-Supports controlled (`checked` / `onCheckedChange`), uncontrolled (`defaultChecked`), `disabled`, and `readOnly`:
+- **Import**: `import { Checkbox, CheckboxGroup } from '@clencat/varlet-react'`
+- **Types**: `import type { CheckboxClassNames, CheckboxColor, CheckboxGroupDirection, CheckboxGroupOption, CheckboxGroupProps, CheckboxProps, CheckboxSize } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/checkbox.css';`
+- **Primitive**: `@base-ui/react/checkbox`, `@base-ui/react/checkbox-group`
+- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`); `useRipple()` (honors `<VarletProvider ripple>`)
 
-```tsx file="../../../demos/checkbox/basic.tsx"
+## Usage
+
+### Controlled Checkbox, Indeterminate State, and Group Selection
+
+```tsx
+import { useState } from 'react'
+import { Checkbox, CheckboxGroup } from '@clencat/varlet-react'
+
+const options = [
+  { label: 'Reading', value: 'read' },
+  { label: 'Sports', value: 'sport' },
+  { label: 'Music', value: 'music' },
+]
+
+export default function CheckboxBasicExample() {
+  const [checked, setChecked] = useState(false)
+  const [indeterminate, setIndeterminate] = useState(true)
+  const [selected, setSelected] = useState<string[]>(['read'])
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Checkbox checked={checked} onCheckedChange={setChecked} color="primary">
+        Agree to the terms
+      </Checkbox>
+      <Checkbox
+        checked={checked}
+        indeterminate={indeterminate}
+        onCheckedChange={(next) => {
+          setIndeterminate(false)
+          setChecked(next)
+        }}
+        color="warning"
+      >
+        Indeterminate example
+      </Checkbox>
+      <CheckboxGroup
+        value={selected}
+        onValueChange={setSelected}
+        options={options}
+        direction="vertical"
+        color="success"
+        size="large"
+      />
+      <span className="text-sm text-on-surface-variant">Current values: {selected.join(', ')}</span>
+    </div>
+  )
+}
 ```
 
-## Colors & Sizes
+### Select All and Indeterminate (allValues / indeterminate / max)
 
-Choose from 5 semantic colors and `small`, `normal`, or `large` sizes:
+```tsx
+import { useState } from 'react'
+import { Checkbox, CheckboxGroup } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/checkbox/colors.tsx"
+const ALL_ITEMS = ['eat', 'sleep', 'game']
+
+export default function CheckboxSelectAllExample() {
+  const [selected, setSelected] = useState<string[]>(['eat'])
+  const allChecked = selected.length === ALL_ITEMS.length
+  const indeterminate = selected.length > 0 && selected.length < ALL_ITEMS.length
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Checkbox
+        checked={allChecked}
+        indeterminate={indeterminate}
+        onCheckedChange={(next) => setSelected(next ? ALL_ITEMS : [])}
+      >
+        Select all
+      </Checkbox>
+      <CheckboxGroup
+        value={selected}
+        onValueChange={setSelected}
+        allValues={ALL_ITEMS}
+        max={2}
+        direction="horizontal"
+        color="primary"
+      >
+        <Checkbox value="eat">Eat</Checkbox>
+        <Checkbox value="sleep">Sleep</Checkbox>
+        <Checkbox value="game">Game</Checkbox>
+      </CheckboxGroup>
+      <span className="text-sm text-on-surface-variant">
+        Up to 2 items, currently selected: {selected.length}
+      </span>
+    </div>
+  )
+}
 ```
 
-## Indeterminate (Select All)
+### Direction, Color, Disabled, and ReadOnly States
 
-Pair `indeterminate` with `CheckboxGroup`'s `allValues` to implement select-all controls cleanly:
+```tsx
+import { Checkbox, CheckboxGroup, Form } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/checkbox/indeterminate.tsx"
+export default function CheckboxStatesExample() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CheckboxGroup
+        defaultValue={['a']}
+        options={[
+          { label: 'Option A', value: 'a' },
+          { label: 'Option B', value: 'b' },
+          { label: 'Option C', value: 'c', disabled: true },
+        ]}
+        direction="vertical"
+        color="info"
+        size="small"
+      />
+      <Checkbox defaultChecked disabled>
+        Disabled checkbox
+      </Checkbox>
+      <Checkbox readOnly defaultChecked>
+        ReadOnly checkbox
+      </Checkbox>
+      <Checkbox required name="terms" value="accepted">
+        Required agreement
+      </Checkbox>
+      <Form disabled>
+        <CheckboxGroup defaultValue={['x']} options={[{ label: 'Inherited disabled', value: 'x' }]} />
+      </Form>
+      <Form readOnly>
+        <CheckboxGroup defaultValue={['y']} options={[{ label: 'Inherited readOnly', value: 'y' }]} />
+      </Form>
+    </div>
+  )
+}
 ```
 
-## Checkbox Group
+## Behavior & Pitfalls
 
-Use `CheckboxGroup` to coordinate multiple `<Checkbox value="..." />` items:
+- `Checkbox` props: `checked` / `defaultChecked` (default `false`) / `onCheckedChange(checked: boolean)`, `indeterminate` (default `false`, mixed state), `value` (group identifier or submitted value), `name`, `color` accepting `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"` (inherits `<CheckboxGroup>`, otherwise defaults to `"primary"`), `size` accepting `"small"` / `"normal"` / `"large"` (inherits `<CheckboxGroup>`, otherwise defaults to `"normal"`), `disabled` / `readOnly` / `required` (all default `false`), `id`, `aria-label`, `aria-labelledby`, `children`, `classNames` (`root` / `control` / `indicator` / `label`), `ref` (checkbox `<button>`), with remaining button attributes forwarded.
+- `CheckboxGroup` props: `value` / `defaultValue` (`string[]`, default `[]`), `onValueChange(value: string[])`, `allValues?: string[]` (passed to the Base UI group for parent checkbox coordination), `max?: number` (maximum checked items; blocks additional selections when reached), `options?: readonly CheckboxGroupOption[]` (`label: ReactNode`, `value: string`, `disabled?: boolean`), `color`, `size`, `disabled` (default `false`), `direction` accepting `"horizontal"` / `"vertical"` (default `"horizontal"`), `className`, `ref` (group `<div>`), with remaining attributes forwarded.
+- `CheckboxGroup` cascades `color` / `size` / `disabled` / `readOnly` through internal context. Explicit `Checkbox` props override color and size, while `disabled` / `readOnly` combine with group/form state using logical OR. `allValues` does not change the group value itself; it helps a parent checkbox compute checked/indeterminate state.
+- `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. `Checkbox` merges form state with group state directly; `CheckboxGroup` reads `disabled` and `readOnly` from form context (the group component itself has no `readOnly` prop) and cascades them downward.
+- `Checkbox` `required` and `name` support native form validation/submission. Provide `aria-label` or `aria-labelledby` when there is no visible `children`. With `children`, a `<label>` wraps the label content (`classNames` `root` / `label` apply).
 
-```tsx file="../../../demos/checkbox/group.tsx"
+## API Reference
+
+### CheckboxGroupProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `string[]` | - | No | Controlled array of checked checkbox values. |
+| `defaultValue` | `string[]` | - | No | Initial checked checkbox values when uncontrolled. |
+| `onValueChange` | `(value: string[]) => void` | - | No | Event handler called when a checkbox in the group changes. |
+| `allValues` | `string[]` | - | No | Values of all checkboxes in the group (used with parent checkboxes). |
+| `max` | `number` | - | No | Maximum number of checkboxes that can be checked simultaneously. |
+| `options` | `readonly CheckboxGroupOption[]` | - | No | Data-driven list of checkbox options rendered inside the group. |
+| `color` | `CheckboxColor` | - | No | Default semantic accent color cascaded to child checkboxes. |
+| `size` | `CheckboxSize` | - | No | Default size cascaded to child checkboxes. |
+| `disabled` | `boolean` | `false` | No | Disables all checkboxes within the group. |
+| `direction` | `CheckboxGroupDirection` | `'horizontal'` | No | Layout direction of the checkbox items. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `children` | `ReactNode` | - | No | Checkbox items rendered inside the group. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered group element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "color" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### CheckboxProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `checked` | `boolean` | - | No | Controlled checked state of the checkbox. |
+| `defaultChecked` | `boolean` | `false` | No | Initial checked state when uncontrolled. |
+| `onCheckedChange` | `(checked: boolean) => void` | - | No | Event handler called when the checkbox is toggled. |
+| `indeterminate` | `boolean` | `false` | No | Whether the checkbox is in an indeterminate (mixed) state. |
+| `value` | `string` | - | No | Value identifying this checkbox inside a `<CheckboxGroup>` or form submission. |
+| `name` | `string` | - | No | Identifies the field when a form is submitted. |
+| `color` | `CheckboxColor` | - | No | Semantic accent color when checked or indeterminate. Inherits from `<CheckboxGroup>` if omitted, otherwise defaults to `'primary'`. |
+| `size` | `CheckboxSize` | - | No | Checkbox box and label size preset. Inherits from `<CheckboxGroup>` if omitted, otherwise defaults to `'normal'`. |
+| `disabled` | `boolean` | `false` | No | Whether the checkbox ignores user interaction. |
+| `readOnly` | `boolean` | `false` | No | Whether the checkbox is read-only. |
+| `required` | `boolean` | `false` | No | Whether the checkbox must be checked before submitting a form. |
+| `id` | `string` | - | No | HTML id applied to the checkbox button element. |
+| `aria-label` | `string` | - | No | Accessible label when no visible `children` label is rendered. |
+| `aria-labelledby` | `string` | - | No | Id of an element that labels this checkbox. |
+| `className` | `string` | - | No | Custom class name applied to the wrapping `<label>` (when `children` is provided) or to the control box (when standalone). |
+| `classNames` | `CheckboxClassNames` | - | No | Slot-level class name overrides. |
+| `children` | `ReactNode` | - | No | Optional label content rendered beside the checkbox control inside a `<label>`. |
+| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered checkbox button element. |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "checked" \| "defaultChecked" \| "onChange" \| "color" \| "size" \| "children" \| "type">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`CheckboxClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the wrapping `<label>` element when `children` is provided. |
+| `control` | Custom class name for the checkbox button control box. |
+| `indicator` | Custom class name for the checked/indeterminate indicator wrapper. |
+| `label` | Custom class name for the label text span when `children` is provided. |
+
+### Exported Types
+
+```ts
+export type CheckboxColor = "primary" | "info" | "success" | "warning" | "danger"
+
+export type CheckboxGroupDirection = "horizontal" | "vertical"
+
+export interface CheckboxGroupOption {
+  /**
+   * Visible label content rendered for the option.
+   */
+  label: ReactNode;
+  /**
+   * Unique option value added to the group's checked array.
+   */
+  value: string;
+  /**
+   * Disables this individual option.
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+export type CheckboxSize = "small" | "normal" | "large"
 ```
-
-## API
-
-### Checkbox Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `checked` | Controlled checked state | `boolean` | - |
-| `defaultChecked` | Initial uncontrolled checked state | `boolean` | `false` |
-| `onCheckedChange` | Change callback | `(checked: boolean) => void` | - |
-| `indeterminate` | Show indeterminate state | `boolean` | `false` |
-| `value` | Item value when inside `CheckboxGroup` | `string` | - |
-| `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
-| `size` | Checkbox size | `'small' \| 'normal' \| 'large'` | `'normal'` |
-| `disabled` | Disable interaction | `boolean` | `false` |
-| `readOnly` | Prevent changes while focusable | `boolean` | `false` |
-| `required` | Require checkbox to be checked before form submission | `boolean` | `false` |
-| `name` | Native form field name | `string` | - |
-| `id` | HTML id applied to the button element | `string` | - |
-| `children` | Label content | `ReactNode` | - |
-| `className` | Custom class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, control?, indicator?, label? }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
-
-### CheckboxGroup Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Controlled array of selected values | `string[]` | - |
-| `defaultValue` | Initial uncontrolled selected values | `string[]` | - |
-| `onValueChange` | Selection change callback | `(value: string[]) => void` | - |
-| `allValues` | Full list of values for select-all coordination | `string[]` | - |
-| `max` | Maximum number of checkboxes selectable simultaneously | `number` | - |
-| `options` | Data-driven list of checkbox options | `readonly CheckboxGroupOption[]` | - |
-| `color` | Default semantic color cascaded to items | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | - |
-| `size` | Default size cascaded to items | `'small' \| 'normal' \| 'large'` | - |
-| `disabled` | Disable all checkboxes in the group | `boolean` | `false` |
-| `direction` | Layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `className` | Custom class name | `string` | - |
-| `children` | Checkbox children | `ReactNode` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onChange' \| 'color' \| 'children'>` | - |
-
-### CheckboxGroupOption
-
-| Field | Description | Type | Default |
-| --- | --- | --- | --- |
-| `label` | Visible option label | `ReactNode` | - |
-| `value` | Unique option value | `string` | - |
-| `disabled` | Disable this option | `boolean` | `false` |

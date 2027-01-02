@@ -1,44 +1,161 @@
 # DatePicker
 
-A Material Design 3 calendar date picker supporting `date`, `month`, and `year` views, single/multiple/range selection, min/max constraints, `allowedDates`, and full localization.
+`DatePicker` is a calendar, month, and year picker supporting single, multiple, and range selection, min/max limits, custom allowed dates, a header banner, footer actions, and a preview reset handle.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/date-picker/basic.tsx"
+- **Import**: `import { DatePicker } from '@clencat/varlet-react'`
+- **Types**: `import type { DatePickerClassNames, DatePickerHandle, DatePickerProps, DatePickerType } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/date-picker.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useLocale()` (reads `<VarletProvider>` locale)
+- **Modes**: Ref Handle: `DatePickerHandle`
+
+## Usage
+
+### Controlled Date, Limits, and Reset Preview
+
+```tsx
+import { useRef, useState } from 'react'
+import { Button, DatePicker } from '@clencat/varlet-react'
+import type { DatePickerHandle } from '@clencat/varlet-react'
+
+export default function DatePickerPreviewExample() {
+  const [value, setValue] = useState('2026-03-17')
+  const actionsRef = useRef<DatePickerHandle | null>(null)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <DatePicker
+        value={value}
+        onValueChange={(next) => {
+          if (typeof next === 'string') {
+            setValue(next)
+          }
+        }}
+        min="2026-01-01"
+        max="2026-12-31"
+        allowedDates={(iso) => Number(iso.slice(8, 10)) % 2 === 1}
+        actionsRef={actionsRef}
+        actions={
+          <Button
+            variant="tonal"
+            size="small"
+            onClick={() => actionsRef.current?.resetPreview()}
+          >
+            Reset preview
+          </Button>
+        }
+      />
+      <span className="text-sm text-on-surface-variant">YYYY-MM-DD: {value}</span>
+    </div>
+  )
+}
 ```
 
-## API
+### Range, Multiple, Month, and Year Formats
 
-### DatePicker Props
+```tsx
+import { useState } from 'react'
+import { DatePicker } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `type` | Granularity mode | `'date' \| 'month' \| 'year'` | `'date'` |
-| `value` | Controlled ISO value | `string \| string[]` | - |
-| `defaultValue` | Initial uncontrolled value | `string \| string[]` | - |
-| `onValueChange` | Value change callback | `(value: string \| string[]) => void` | - |
-| `multiple` | Enable multiple selection | `boolean` | `false` |
-| `range` | Enable range selection | `boolean` | `false` |
-| `min` | Minimum selectable ISO date | `string` | - |
-| `max` | Maximum selectable ISO date | `string` | - |
-| `allowedDates` | Custom allow predicate | `(date: string) => boolean` | - |
-| `firstDayOfWeek` | Week start day (`0` = Sun) | `number` | `0` |
-| `showTitle` | Show colored MD3 header | `boolean` | `true` |
-| `showCurrent` | Highlight the current day, month, and year | `boolean` | `true` |
-| `fallbackViewDate` | Fallback ISO date string (`YYYY`, `YYYY-MM`, or `YYYY-MM-DD`) anchoring the initial preview when `value` is empty | `string` | - |
-| `onPreview` | Fired when the user switches the previewed year, month, or day panel | `(year: number, month: number, dayOfMonth?: number) => void` | - |
-| `hint` | Custom hint text in the header (used across all views) | `string` | Locale default |
-| `readonly` | Disable selection changes | `boolean` | `false` |
-| `elevation` | Elevation shadow level | `boolean \| number \| string` | `false` |
-| `actions` | Optional footer actions | `ReactNode` | - |
-| `className` | Custom class name merged onto the root container | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, title?, body?, actions? }` | - |
-| `actionsRef` | Imperative handle ref exposing `resetPreview()` | `Ref<DatePickerHandle>` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'>` | - |
+export default function DatePickerFormatsExample() {
+  const [range, setRange] = useState<string[]>(['2026-01-05', '2026-01-20'])
+  const [months, setMonths] = useState<string[]>(['2026-02', '2026-06'])
+  const [year, setYear] = useState('2026')
 
-### DatePickerHandle (`actionsRef`)
+  return (
+    <div className="flex flex-wrap gap-4">
+      <DatePicker
+        type="date"
+        range
+        value={range}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) {
+            setRange(next)
+          }
+        }}
+      />
+      <DatePicker
+        type="month"
+        multiple
+        value={months}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) {
+            setMonths(next)
+          }
+        }}
+      />
+      <DatePicker
+        type="year"
+        value={year}
+        onValueChange={(next) => {
+          if (typeof next === 'string') {
+            setYear(next)
+          }
+        }}
+      />
+    </div>
+  )
+}
+```
 
-| Method | Description | Type |
-| --- | --- | --- |
-| `resetPreview` | Reset the active view panel and preview year/month back to the current value (or `fallbackViewDate` / today) | `() => void` |
+## Behavior & Pitfalls
+
+- `type` accepts `"date"` / `"month"` / `"year"` and defaults to `"date"`. Value formats are strict ISO strings: `type="date"` uses `YYYY-MM-DD`, `type="month"` uses `YYYY-MM`, and `type="year"` uses `YYYY`. With `multiple` or `range`, `value` / `defaultValue` is `string[]` using the same format per item; range mode resolves to a sorted `[start, end]` pair.
+- `value` / `defaultValue` accept `string | string[]` (single mode defaults to `""`, array mode to `[]`), and `onValueChange(value)` fires when the value changes. `multiple` and `range` both default to `false`; if both are enabled, the internal order applies, so normally use only one.
+- `min` / `max` are inclusive ISO bounds and their format should match `type` (`YYYY-MM-DD` / `YYYY-MM` / `YYYY`). `allowedDates(iso)` receives the ISO string at the current granularity (date, month, or year) and returns whether it is selectable. `firstDayOfWeek` ranges from `0` (Sunday) to `6` (Saturday) and defaults to `0`; `showTitle` and `showCurrent` default to `true`; `hint` is a string hint that falls back to the locale hint for the active view.
+- `fallbackViewDate` anchors the initial preview year and month when `value` is empty and accepts `YYYY` / `YYYY-MM` / `YYYY-MM-DD`. `onPreview(year, month, dayOfMonth)` fires when the preview year, month, or day panel changes; `dayOfMonth` is `undefined` for non-date types or array modes.
+- `readonly` defaults to `false` (selection changes are blocked while navigation stays usable). `elevation` defaults to `false`, and `true` maps to level 2. `actions` renders a footer action slot. `classNames` supports `root` / `title` / `body` / `actions` slots, and `ref` points to the root `div`.
+- `actionsRef` exposes `DatePickerHandle`: `resetPreview()` resets the active view panel back to the panel for `type` and resets the preview year/month/day to the current `value`, `fallbackViewDate`, or today.
+
+## API Reference
+
+### DatePickerProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `type` | `DatePickerType` | `'date'` | No | Selection granularity mode. |
+| `value` | `string \| string[]` | - | No | Controlled ISO string value (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`), or `string[]` for `multiple`/`range`. |
+| `defaultValue` | `string \| string[]` | - | No | Initial uncontrolled value. |
+| `onValueChange` | `(value: string \| string[]) => void` | - | No | Callback fired whenever the selected value changes. |
+| `multiple` | `boolean` | `false` | No | Enables selecting multiple dates/months/years. |
+| `range` | `boolean` | `false` | No | Enables selecting a `[start, end]` range. |
+| `min` | `string` | - | No | Minimum selectable ISO date/month/year string (inclusive). |
+| `max` | `string` | - | No | Maximum selectable ISO date/month/year string (inclusive). |
+| `allowedDates` | `(date: string) => boolean` | - | No | Custom predicate controlling whether a given ISO string is selectable. |
+| `firstDayOfWeek` | `number` | `0` | No | First day of week (`0` for Sunday through `6` for Saturday). |
+| `showTitle` | `boolean` | `true` | No | Whether to show the top colored MD3 header title banner. |
+| `showCurrent` | `boolean` | `true` | No | Whether to highlight the current day, month, and year. |
+| `fallbackViewDate` | `string` | - | No | Fallback ISO date string (`YYYY`, `YYYY-MM`, or `YYYY-MM-DD`) used to anchor the initial preview when `value` is empty. |
+| `onPreview` | `(year: number, month: number, dayOfMonth?: number) => void` | - | No | Callback fired when the user switches the previewed year, month, or day panel. |
+| `actionsRef` | `Ref<DatePickerHandle>` | - | No | Imperative actions ref exposing `resetPreview()`. |
+| `hint` | `string` | - | No | Custom hint text displayed in the header banner across all views. Defaults to the active locale's date picker hints. |
+| `readonly` | `boolean` | `false` | No | Disables selection changes while keeping calendar navigation usable. |
+| `elevation` | `boolean \| number \| string` | `false` | No | Elevation shadow level (`0–24`) or boolean. |
+| `actions` | `ReactNode` | - | No | Optional footer actions rendered below the calendar grid. |
+| `className` | `string` | - | No | Custom class name merged onto the root container. |
+| `classNames` | `DatePickerClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root container element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### DatePickerHandle (ref Handle)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `resetPreview` | `() => void` | - | Yes | Resets the active view panel and preview year/month back to the current value (or `fallbackViewDate` / today). |
+
+### Slots (`DatePickerClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the root container. |
+| `title` | Custom class name for the header title banner. |
+| `body` | Custom class name for the calendar body container. |
+| `actions` | Custom class name for the bottom actions slot. |
+
+### Exported Types
+
+```ts
+export type DatePickerType = "date" | "month" | "year"
+```

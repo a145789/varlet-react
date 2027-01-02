@@ -3,30 +3,34 @@
 > React 19 + Base UI + Tailwind CSS v4 Material Design 3 component library (Light & Dark themes).
 
 - Docs: https://a145789.github.io/varlet-react/
-- Online LLM index: https://a145789.github.io/varlet-react/llms.txt
+- Online LLM index: https://a145789.github.io/varlet-react/llms.txt (EN: `/en/llms.txt`)
+- Full LLM bundle: https://a145789.github.io/varlet-react/llms-full.txt (EN: `/en/llms-full.txt`)
 - Repository: https://github.com/a145789/varlet-react
 
 ---
 
-## 1. CSS Setup & Tree-Shaking
+## 1. Install & CSS Tree-Shaking
 
-Always import `@import 'tailwindcss';` **before** any `@clencat/varlet-react` stylesheet.
+Peers: `react ^19.0.0`, `react-dom ^19.0.0`, `tailwindcss ^4.0.0`. Optional icon font: `@varlet/icons` (only needed for `<Icon name="..." />`; internal icons are inline SVGs).
 
-### Default Zero-Config (Recommended for AI/LLM Workflows)
+```bash
+pnpm add @clencat/varlet-react
+```
+
+Always place `@clencat/varlet-react` CSS **after** `@import 'tailwindcss';`.
+
+### A. Default Zero-Config
 
 ```css
 @import 'tailwindcss';
 @import '@clencat/varlet-react/styles.css';
-/* Optional: only needed when rendering <Icon name="..." /> from @varlet/icons */
+/* Optional: only for <Icon name="..." /> */
 @import '@clencat/varlet-react/icons.css';
 ```
 
-- `styles.css` includes scoped `@source` directives (`./components`, `./provider`, `./hooks`, `./utils`) plus `theme.css` and `animations.css`. Tailwind v4 scans all built components and emits utilities automatically—no manual per-component CSS imports to maintain.
-- Internal component icons (close buttons, spinners, arrows) use inline SVGs, so `icons.css` is optional.
+`styles.css` emits scoped `@source` (`./components`, `./provider`, `./hooks`, `./utils`) plus `theme.css` and `animations.css`.
 
-### Automatic CSS Tree-Shaking (Vite Plugin, Recommended)
-
-Add `@clencat/varlet-react/vite` to `vite.config.ts`; plugin order relative to `@tailwindcss/vite` does not matter:
+### B. Automatic CSS Tree-Shaking (Vite Plugin, Recommended)
 
 ```ts
 import { defineConfig } from 'vite'
@@ -38,147 +42,169 @@ export default defineConfig({
 })
 ```
 
-- Keep the CSS entry as `@import 'tailwindcss';` + `@import '@clencat/varlet-react/styles.css';`. The plugin rewrites the library import into `theme.css` plus `@source` entries only for components and imperative APIs actually imported.
-- Dev mode supports incremental scanning and CSS HMR.
-- Fallback options for re-export wrappers or dynamic usage: `packageName`, `include` (component slugs like `'dialog'` or export names like `'Button'`), `scanDirs`, `mode: 'auto' | 'full'`, and `enabled`.
+Keep `@import '@clencat/varlet-react/styles.css';`. Order relative to `@tailwindcss/vite` does not matter; dev mode supports incremental scanning and CSS HMR. Wildcard/default imports fall back to full `styles.css`.
+Options (`VarletVitePluginOptions`):
+- `packageName?: string | readonly string[]` (`'@clencat/varlet-react'`)
+- `include?: readonly string[]` (`[]`) — extra slugs (e.g. `'dialog'`) or export names (e.g. `'Button'`) for wrappers/dynamic usage
+- `scanDirs?: readonly string[]` (`['src']`)
+- `extensions?: readonly string[]` (`['.ts','.tsx','.js','.jsx','.mts','.mjs','.cts','.cjs','.mdx']`)
+- `cacheFile?: string` (`'<root>/node_modules/.cache/varlet-react/styles.css'`)
+- `mode?: 'auto' | 'full'` (`'auto'`)
+- `enabled?: boolean` (`true`)
 
-### Manual Per-Component CSS Tree-Shaking (Non-Vite Bundlers)
-
-For Rspack, Next.js, PostCSS-only, or other non-Vite bundlers, replace `styles.css` with `theme.css` (no global `@source`) and import only the manifests for the components your app uses:
+### C. Manual Per-Component CSS Tree-Shaking (Non-Vite Bundlers)
 
 ```css
 @import 'tailwindcss';
 @import '@clencat/varlet-react/theme.css';
 @import '@clencat/varlet-react/styles/provider.css'; /* if using <VarletProvider> */
 @import '@clencat/varlet-react/styles/button.css';
-@import '@clencat/varlet-react/styles/dialog.css';
+@import '@clencat/varlet-react/styles/dialog.css'; /* required for dialog.open() */
 ```
 
-- **Note on `styles/provider.css`**: `<VarletProvider>` mounts imperative hosts on demand via `host-registry` — hosts for `dialog`, `snackbar`, `actionSheet`, `imagePreview`, `loadingBar`, and `picker` mount only when their imperative API is first called. Unused hosts stay out of the JS main bundle and are not scanned into CSS by `provider.css`.
-- **All 77 valid `<slug>` manifests** (`@clencat/varlet-react/styles/<slug>.css`):
-  `action-sheet`, `alert`, `app-bar`, `auto-complete`, `avatar`, `back-top`, `badge`, `bottom-navigation`, `breadcrumbs`, `button`, `button-group`, `card`, `cell`, `checkbox`, `chip`, `code`, `collapse`, `collapse-transition`, `count-to`, `countdown`, `counter`, `data-table`, `date-input`, `date-picker`, `dialog`, `divider`, `drag`, `ellipsis`, `fab`, `field-decorator`, `floating-panel`, `form`, `icon`, `image`, `image-preview`, `index-bar`, `input`, `layout`, `link`, `list`, `loading`, `loading-bar`, `menu`, `menu-select`, `otp-input`, `overlay`, `pagination`, `paper`, `picker`, `popup`, `progress`, `provider`, `pull-refresh`, `radio`, `rail-navigation`, `rate`, `result`, `segmented-buttons`, `select`, `shimmer-text`, `signature`, `skeleton`, `slider`, `snackbar`, `space`, `steps`, `sticky`, `style-provider`, `swipe`, `switch`, `table`, `tabs`, `time-picker`, `tooltip`, `tree-menu`, `uploader`, `watermark`.
+- **CRITICAL (`styles/provider.css`)**: `<VarletProvider>` mounts imperative hosts on demand via `host-registry`, so `dist/styles/provider.css` does **NOT** scan `dialog`/`snackbar`/`action-sheet`/`image-preview`/`loading-bar`/`picker`. Import each imperative API's `styles/<slug>.css` explicitly in manual mode.
 
 ---
 
-## 2. Theming & Dark Mode
-
-### Root Provider
+## 2. Provider, Theming & Tokens
 
 ```tsx
-import { Button, enUS, VarletProvider } from '@clencat/varlet-react'
+import { Button, VarletProvider, enUS } from '@clencat/varlet-react'
 
 export function App() {
   return (
-    <VarletProvider theme="system" locale={enUS} ripple>
-      <Button variant="filled" color="primary">
-        Save
-      </Button>
+    <VarletProvider theme="system" locale={enUS} ripple defaults={{ button: { variant: 'filled', color: 'primary' } }}>
+      <Button>Save</Button>
     </VarletProvider>
   )
 }
 ```
 
-- `theme`: `'light' | 'dark' | 'system'` (default `'light'`).
-- Locales: `zhCN`, `enUS`, `zhTW`, `zhHK`, `jaJP`, `arEG`, `faIR`.
-- `<VarletProvider>` registers and mounts imperative hosts on demand via `host-registry`: `dialog`, `snackbar`, `actionSheet`, `imagePreview`, `loadingBar`, and `picker` hosts mount only the first time their imperative API is called. Unused hosts stay out of the JS main bundle and are not scanned into CSS by `styles/provider.css`. Do not mount duplicate `*Host` components.
+- `theme`: `'light' | 'dark' | 'system'` (default `'light'`). Locales: `zhCN` (default), `enUS`, `zhTW`, `zhHK`, `jaJP`, `arEG`, `faIR`.
+- Hooks: `useVarletContext()`, `useTheme()`, `useLocale()`, `usePortalContainer()`, `useControllableState()`.
+- Do **not** mount duplicate `*Host` components inside `<VarletProvider>`.
 
-### Global Theme Overrides (Light & Dark)
-
-Put overrides **after** importing `@clencat/varlet-react/styles.css` (or `theme.css`):
+Global overrides **after** `styles.css` / `theme.css` (**never use `@theme inline`** for themable tokens):
 
 ```css
-/* Light overrides work directly in @theme or :root — no need to duplicate [data-theme='light'] */
 @theme {
   --color-primary: #0b73da;
   --color-primary-container: #d7ebfe;
   --color-on-primary-container: #002b52;
 }
-
-/* Dark overrides */
-[data-theme='dark'],
-.dark {
+[data-theme='dark'], .dark {
   --color-primary: #92c7fc;
   --color-primary-container: #1f4d7a;
   --color-on-primary-container: #d7ebfe;
 }
 ```
 
-- Nested light resets in the library target `:where([data-theme='dark'], .dark) [data-theme='light']` only, so root `@theme` / `:root` overrides are never shadowed by `<VarletProvider theme="light">`.
-- **Never use `@theme inline`** for themable tokens (it bakes static values into utilities and breaks runtime dark mode).
-- Translucent colors use Tailwind opacity modifiers (e.g., `bg-primary/20`, `border-outline/50`) rather than HSL channel variables.
-
-### Scoped Subtree Overrides & Portals
-
-```tsx
-import { Button, StyleProvider, md3DarkTokens } from '@clencat/varlet-react'
-
-export function BrandSection() {
-  return (
-    <StyleProvider styleVars={{ '--color-primary': '#0b73da' }}>
-      <Button color="primary">Scoped Brand</Button>
-    </StyleProvider>
-  )
-}
-
-export function DarkSection() {
-  return (
-    <StyleProvider styleVars={md3DarkTokens} displayContents={false} className="bg-surface p-4">
-      <Button color="primary">Scoped Dark</Button>
-    </StyleProvider>
-  )
-}
-```
-
-- **`displayContents={true}` (default)**: renders a `display: contents` wrapper and portal root so portaled overlays opened inside inherit `styleVars`.
-- **`displayContents={false}`**: renders a real box element; portals keep inheriting the parent portal container so `overflow-hidden`, `transform`, or stacking contexts cannot clip fixed overlays.
-- **Portals**: `Dialog`, `Popup`, `Menu`, `MenuSelect`, `Select`, `Tooltip`, `AutoComplete`, `DateInput`, `Overlay`, and imperative hosts automatically inherit `<VarletProvider>` theme and `<StyleProvider displayContents>` tokens via `usePortalContainer()`.
-
-### Complete Semantic Token Reference
-
-- **Surfaces (7)**: `--color-surface`, `--color-surface-container-lowest`, `--color-surface-container-low`, `--color-surface-container`, `--color-surface-container-high`, `--color-surface-container-highest`, `--color-inverse-surface`
-- **Ink / Text (5)**: `--color-on-surface`, `--color-on-surface-ink`, `--color-on-surface-variant`, `--color-inverse-on-surface`, `--color-text-disabled`
-- **Outlines, States & Scrim (6)**: `--color-outline`, `--color-outline-variant`, `--color-disabled`, `--color-state-hover`, `--color-state-pressed`, `--color-scrim`
-- **Semantic Accents (20)** — 5 palettes (`primary`, `info`, `success`, `warning`, `danger`) × `{base, on-*, *-container, on-*-container}`:
-  - `--color-{primary,info,success,warning,danger}`
-  - `--color-on-{primary,info,success,warning,danger}`
-  - `--color-{primary,info,success,warning,danger}-container`
-  - `--color-on-{primary,info,success,warning,danger}-container`
-- **Media Overlays (7)**: `--color-media-backdrop`, `--color-media-control-bg`, `--color-media-control-hover-bg`, `--color-media-control-subtle-bg`, `--color-media-control-text`, `--color-media-control-muted`, `--color-media-indicator-text`
-- **Gradients (2)**: `--gradient-picker-mask` (auto-adapts via `color-mix()` with `--color-surface`), `--gradient-skeleton-shimmer`
-- **Shape (9)**: `rounded-shape-{none,xs,sm,md,lg,picker,2xl,xl,full}` → `0`, `4`, `8`, `12`, `16`, `20`, `24`, `28`, `9999` px
-- **Elevation (25)**: `shadow-elevation-0` .. `shadow-elevation-24` (or `formatElevation(level)`)
-- **Motion (4 curves + durations)**: `ease-standard`, `ease-material-standard`, `ease-ripple`, `ease-snappy`; canonical durations `duration-{150,200,250,300}`
-- **Typography**: `text-2xs` (`10px`), plus Tailwind defaults (`text-xs` 12px, `text-sm` 14px, `text-base` 16px)
-- **Z-Index (6)**: `--z-base` (`1`), `--z-sticky` (`10`), `--z-nav` (`40`), `--z-overlay` (`50`), `--z-popover` (`60`), `--z-toast` (`70`) — use `z-[var(--z-overlay)]`, etc.
-- **Opacity (4)**: `--opacity-disabled` (`0.6`), `--opacity-hover` (`0.12`), `--opacity-focus` (`0.2`), `--opacity-pressed` (`0.1`)
-
-Typed maps `md3LightTokens`, `md3DarkTokens`, and `VarletTokenName` are exported from `@clencat/varlet-react`.
+- Nested light resets target `:where([data-theme='dark'], .dark) [data-theme='light']` only, so root `@theme`/`:root` overrides are never shadowed. Library CSS does **not** emit `@custom-variant dark`.
+- Scoped overrides: `<StyleProvider styleVars={{ '--color-primary': '#0b73da' }}>` (`displayContents={true}` default lets portals inherit `styleVars`; `displayContents={false}` prevents clipping but portals use parent container).
+- Semantic tokens (45 `--color-*`):
+  - Surfaces (7): `surface`, `surface-container-{lowest,low,,high,highest}`, `inverse-surface`
+  - Ink (5): `on-surface`, `on-surface-ink`, `on-surface-variant`, `inverse-on-surface`, `text-disabled`
+  - Outlines & States (6): `outline`, `outline-variant`, `disabled`, `state-hover`, `state-pressed`, `scrim`
+  - Accents (20): `{primary,info,success,warning,danger}` × `{base, on-*, *-container, on-*-container}`
+  - Media (7): `media-{backdrop,control-bg,control-hover-bg,control-subtle-bg,control-text,control-muted,indicator-text}`
+- Gradients: `--gradient-picker-mask`, `--gradient-skeleton-shimmer`.
+- Shape: `rounded-shape-{none,xs,sm,md,lg,picker,2xl,xl,full}` (`0/4/8/12/16/20/24/28/9999px`).
+- Elevation: `shadow-elevation-0..24` (`formatElevation(level)`).
+- Motion: `ease-{standard,material-standard,ripple,snappy}`, `duration-{150,200,250,300}`.
+- Type & Z: `text-2xs` (`10px`) + Tailwind defaults; `--z-{base:1,sticky:10,nav:40,overlay:50,popover:60,toast:70}`; `--opacity-{disabled:0.6,hover:0.12,focus:0.2,pressed:0.1}`.
+- Utilities: `cn`, `formatElevation`, `toSizeUnit`, `validateRule`, `validateRules`, `md3LightTokens`, `md3DarkTokens`, `VarletTokenName`.
 
 ---
 
-## 3. Component Styling Overrides
+## 3. React 19 & Best Practices
 
-- Root element: `className`
-- Internal slots: `classNames={{ slot }}` (e.g., `<Dialog classNames={{ popup: 'rounded-shape-md', title: 'text-base' }} />`)
-- Merged via `cn()` (`tailwind-merge` pre-extended with `text-2xs`, `rounded-shape-*`, `shadow-elevation-*`, and `ease-*` generated from `theme.css`), so overriding `rounded-shape-md` or `shadow-elevation-2` deduplicates cleanly.
-- Use `danger` (never `error`) for semantic color props; form validation keeps `errorMessage`.
-
----
-
-## 4. React 19 & API Conventions
-
-- React 19 native `ref` prop (no `forwardRef`).
-- Controlled / uncontrolled pairs: `value`/`defaultValue`/`onValueChange`, `open`/`defaultOpen`/`onOpenChange`, `checked`/`defaultChecked`/`onCheckedChange`.
-- Compound parts: `Dialog.Root`, `Select.Root`, `Tabs.Root`, `Menu.Root`, `Collapse.Root`, `Tooltip.Root`. `Dialog`, `Card`, `Alert`, and `Cell` also accept flat props.
-- Imperative APIs (lowercase): `dialog.open()`, `snackbar.open()`, `actionSheet.open()`, `imagePreview.open()`, `loadingBar.start()`, `picker.open()`.
+- Native `ref` prop (no `forwardRef`); Base UI `render` prop (no `asChild`/`cloneElement`).
+- Controlled pairs: `value`/`defaultValue`/`onValueChange`, `open`/`defaultOpen`/`onOpenChange`, `checked`/`defaultChecked`/`onCheckedChange`.
+- Styling overrides: `className` (root), `classNames={{ slot }}` (slots), merged with exported `cn()`.
+- Semantic colors use `danger` (never `error`; form validation retains `errorMessage`).
+- Forms: `<Form ref={formRef}>` (`FormHandle`: `validate`, `reset`, `resetValidation`), `<Field rules={...}>` supports sync/async functions & Standard Schema v1 (Zod, Valibot, ArkType); `disabled`/`readOnly` propagate via `useFormContext()`.
+- Tailwind v4: `scale-*`/`translate-*` are standalone CSS properties — list them explicitly in `transition-[...]`.
+- RSC / Next.js App Router: wrap `<VarletProvider>` in a `'use client'` component.
 
 ---
 
-## 5. Common Pitfalls (Do / Don't)
+## 4. Complete 78-Component & Hook Cheat Sheet
 
-- **DO** place `@import '@clencat/varlet-react/styles.css';` (or `theme.css`) **after** `@import 'tailwindcss';`.
-- **DO** use `styles.css` by default; in Vite apps add `@clencat/varlet-react/vite` for automatic CSS tree-shaking, and switch to manual `theme.css` + `styles/<slug>.css` only for non-Vite bundlers.
-- **DON'T** use `@theme inline` for themable tokens.
-- **DON'T** mount duplicate `*Host` components inside `<VarletProvider>`.
-- **DON'T** rely on `<StyleProvider displayContents={false}>` to theme portaled children; use the default `displayContents={true}` or apply styling to a child container inside `StyleProvider`.
-- **Good to know**: Library CSS does **not** emit `@custom-variant dark` and will not hijack your app's Tailwind `dark:` variant.
+- `style-provider` (StyleProvider) — CSS: styles/style-provider.css
+- `button` (Button) — CSS: styles/button.css
+- `button-group` (ButtonGroup, ButtonGroupContext, useButtonGroupContext) — CSS: styles/button-group.css
+- `fab` (Fab) — CSS: styles/fab.css
+- `breadcrumbs` (Breadcrumb, Breadcrumbs) — CSS: styles/breadcrumbs.css
+- `link` (Link) — CSS: styles/link.css
+- `cell` (Cell) — CSS: styles/cell.css
+- `icon` (Icon) — CSS: styles/icon.css (font icons also need icons.css)
+- `image` (Image) — CSS: styles/image.css
+- `avatar` (Avatar, AvatarGroup) — CSS: styles/avatar.css
+- `loading` (Loading) — CSS: styles/loading.css
+- `chip` (Chip) — CSS: styles/chip.css
+- `badge` (Badge) — CSS: styles/badge.css
+- `ellipsis` (Ellipsis) — CSS: styles/ellipsis.css
+- `shimmer-text` (ShimmerText) — CSS: styles/shimmer-text.css
+- `paper` (Paper) — CSS: styles/paper.css
+- `space` (Space) — CSS: styles/space.css
+- `layout` (Col, Row) — CSS: styles/layout.css
+- `sticky` (Sticky) — CSS: styles/sticky.css
+- `divider` (Divider) — CSS: styles/divider.css
+- `card` (Card) — CSS: styles/card.css
+- `skeleton` (Skeleton) — CSS: styles/skeleton.css
+- `collapse` (Collapse) — CSS: styles/collapse.css
+- `collapse-transition` (CollapseTransition) — CSS: styles/collapse-transition.css
+- `progress` (Progress) — CSS: styles/progress.css
+- `list` (List) — CSS: styles/list.css
+- `swipe` (Swipe, SwipeItem) — CSS: styles/swipe.css
+- `steps` (Step, Steps) — CSS: styles/steps.css
+- `image-preview` (ImagePreview, ImagePreviewHost, imagePreview) — CSS: styles/image-preview.css
+- `result` (Result) — CSS: styles/result.css
+- `table` (Table) — CSS: styles/table.css
+- `data-table` (DataTable) — CSS: styles/data-table.css
+- `pagination` (Pagination) — CSS: styles/pagination.css
+- `watermark` (Watermark) — CSS: styles/watermark.css
+- `code` (Code, HighlighterProvider, useHighlighter) — CSS: styles/code.css
+- `tabs` (Tabs) — CSS: styles/tabs.css
+- `index-bar` (IndexAnchor, IndexBar) — CSS: styles/index-bar.css
+- `app-bar` (AppBar) — CSS: styles/app-bar.css
+- `bottom-navigation` (BottomNavigation) — CSS: styles/bottom-navigation.css
+- `rail-navigation` (RailNavigation, RailNavigationItem) — CSS: styles/rail-navigation.css
+- `tree-menu` (TreeMenu) — CSS: styles/tree-menu.css
+- `ripple` (useRipple) — CSS: theme.css (`var-ripple`)
+- `lazy` (useInView) — CSS: none
+- `hover` (useHover) — CSS: none
+- `alert` (Alert) — CSS: styles/alert.css
+- `drag` (Drag) — CSS: styles/drag.css
+- `snackbar` (Snackbar, SnackbarHost, snackbar) — CSS: styles/snackbar.css
+- `action-sheet` (ActionSheet, ActionSheetHost, actionSheet) — CSS: styles/action-sheet.css
+- `floating-panel` (FloatingPanel) — CSS: styles/floating-panel.css
+- `dialog` (Dialog, DialogHost, dialog) — CSS: styles/dialog.css
+- `pull-refresh` (PullRefresh) — CSS: styles/pull-refresh.css
+- `overlay` (Overlay) — CSS: styles/overlay.css
+- `popup` (Popup) — CSS: styles/popup.css
+- `menu` (Menu) — CSS: styles/menu.css
+- `menu-select` (MenuOption, MenuSelect) — CSS: styles/menu-select.css
+- `tooltip` (Tooltip) — CSS: styles/tooltip.css
+- `back-top` (BackTop) — CSS: styles/back-top.css
+- `loading-bar` (LoadingBar, LoadingBarHost, loadingBar) — CSS: styles/loading-bar.css
+- `count-to` (CountTo) — CSS: styles/count-to.css
+- `countdown` (Countdown) — CSS: styles/countdown.css
+- `picker` (Picker, PickerHost, picker) — CSS: styles/picker.css
+- `date-picker` (DatePicker) — CSS: styles/date-picker.css
+- `time-picker` (TimePicker) — CSS: styles/time-picker.css
+- `signature` (Signature) — CSS: styles/signature.css
+- `form` (Field, Form, FormContext, useFormContext) — CSS: styles/form.css
+- `input` (Input) — CSS: styles/input.css
+- `date-input` (DateInput) — CSS: styles/date-input.css
+- `otp-input` (OtpInput) — CSS: styles/otp-input.css
+- `auto-complete` (AutoComplete) — CSS: styles/auto-complete.css
+- `select` (Select) — CSS: styles/select.css
+- `segmented-buttons` (SegmentedButton, SegmentedButtons) — CSS: styles/segmented-buttons.css
+- `radio` (Radio, RadioGroup) — CSS: styles/radio.css
+- `checkbox` (Checkbox, CheckboxGroup) — CSS: styles/checkbox.css
+- `counter` (Counter) — CSS: styles/counter.css
+- `switch` (Switch) — CSS: styles/switch.css
+- `slider` (Slider) — CSS: styles/slider.css
+- `rate` (Rate) — CSS: styles/rate.css
+- `uploader` (Uploader) — CSS: styles/uploader.css

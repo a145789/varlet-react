@@ -1,32 +1,161 @@
-# Table 表格
+# Table
 
-MD3 风格的响应式滚动表格包装器，直接包裹语义化的 HTML `<table>` / `<thead>` / `<tbody>` 即可获得统一视觉样式。
+`Table` 是语义化 HTML `<table>` 的 MD3 响应式滚动包装器，支持固定表头、边框、表面色调与扁平模式。
 
-## 基础用法与变体
+## 快速参考
 
-```tsx file="../../../demos/table/basic.tsx"
+- **导入**: `import { Table } from '@clencat/varlet-react'`
+- **类型导入**: `import type { TableProps, TableSurface } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/table.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+
+## 用法示例
+
+### 基础表格
+
+```tsx
+import { Table } from '@clencat/varlet-react'
+
+const ROWS = [
+  { name: 'Jerry', math: 124, english: 38 },
+  { name: 'Tom', math: 100, english: 135 },
+]
+
+export default function TableBasicExample() {
+  return (
+    <Table>
+      <table>
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>数学</th>
+            <th>英语</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ROWS.map((row) => (
+            <tr key={row.name}>
+              <td>{row.name}</td>
+              <td>{row.math}</td>
+              <td>{row.english}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Table>
+  )
+}
 ```
 
-## 尾部插槽与固定表头
+### 扁平、边框与表面色调
 
-使用 `<tfoot>` 放置分页控件，设置 `scrollerHeight` 后开启纵向滚动与表头吸顶：
+```tsx
+import { Table } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/table/scroll-border.tsx"
+function SampleTable() {
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th>姓名</th>
+          <th>数学</th>
+          <th>英语</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Jerry</td>
+          <td>124</td>
+          <td>38</td>
+        </tr>
+        <tr>
+          <td>Tom</td>
+          <td>100</td>
+          <td>135</td>
+        </tr>
+      </tbody>
+    </table>
+  )
+}
+
+export default function TableVariantsExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Table plain border>
+        <SampleTable />
+      </Table>
+      <Table surface="low" elevation={2}>
+        <SampleTable />
+      </Table>
+    </div>
+  )
+}
 ```
 
-## API
+### 固定表头与滚动
 
-### Table Props
+```tsx
+import { Table } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `fullWidth` | 内部表格最小宽度（数字默认为 `px`） | `number \| string` | `'100%'` |
-| `scrollerHeight` | 滚动区域最大高度（开启表头吸顶） | `number \| string` | - |
-| `border` | 是否显示外边框与单元格边框 | `boolean` | `false` |
-| `elevation` | 海拔阴影层级（`true` 为层级 1） | `boolean \| number \| string` | `true` |
-| `surface` | 背景表面色调 | `'default' \| 'low'` | `'default'` |
-| `plain` | 是否移除圆角、背景色和阴影 | `boolean` | `false` |
-| `className` | 自定义类名 | `string` | - |
-| `style` | 内联样式 | `CSSProperties` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `HTMLAttributes<HTMLDivElement>` | - |
+const ROWS = Array.from({ length: 12 }, (_, index) => ({
+  name: '姓名 ' + (index + 1),
+  math: 80 + index,
+  english: 90 - index,
+}))
+
+export default function TableScrollExample() {
+  return (
+    <Table scrollerHeight={260} fullWidth={560} border>
+      <table>
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>数学</th>
+            <th>英语</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ROWS.map((row) => (
+            <tr key={row.name}>
+              <td>{row.name}</td>
+              <td>{row.math}</td>
+              <td>{row.english}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Table>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- `children` 必须是语义化 `<table>` 标记（`<thead>` / `<tbody>` / `<tfoot>` / `<tr>` / `<th>` / `<td>` 等），组件只负责外层容器与滚动样式。
+- `fullWidth` 默认 `"100%"`，设置内部 `table` 的最小宽度（数字转 px）；`scrollerHeight` 设置滚动区最大高度并自动让 `thead` 单元格吸顶。
+- `border` 默认 `false`，绘制外框与单元格发丝边框；`elevation` 默认 `true`（映射 level 1），`plain` 为 `true` 时忽略 `elevation` 并移除圆角、背景与阴影。
+- `surface` 默认 `"default"`，可选 `"default"` / `"low"`；`ref` 指向根容器 `div`。
+
+## API 参考
+
+### TableProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `fullWidth` | `number \| string` | `'100%'` | 否 | 内部表格最小宽度（数字默认为 `px`） |
+| `scrollerHeight` | `number \| string` | - | 否 | 滚动区域最大高度（开启表头吸顶） |
+| `border` | `boolean` | `false` | 否 | 是否显示外边框与单元格边框 |
+| `elevation` | `boolean \| number \| string` | `true` | 否 | 海拔阴影层级（`true` 为层级 1） |
+| `surface` | `TableSurface` | `'default'` | 否 | 背景表面色调 |
+| `plain` | `boolean` | `false` | 否 | 是否移除圆角、背景色和阴影 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `style` | `CSSProperties` | - | 否 | 内联样式 |
+| `children` | `ReactNode` | - | 否 | Semantic HTML `<table>` markup (`<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>`). |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type TableSurface = "default" | "low"
+```

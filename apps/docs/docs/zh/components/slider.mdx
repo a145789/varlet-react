@@ -1,65 +1,185 @@
-# Slider 滑块
+# Slider
 
-基于 `@base-ui/react/slider` 封装的 Material Design 3 滑块组件，同时支持单值与范围双滑块模式。
+`Slider` 是基于 `@base-ui/react/slider` 的 Material Design 3 滑块，支持单值与范围（多拇指）、水平/垂直方向、语义色、悬浮值气泡与环境格式化。
 
-## 基础用法
+## 快速参考
 
-传入 `number` 即可使用单滑块模式，同时支持 `disabled` 与 `readOnly`：
+- **导入**: `import { Slider } from '@clencat/varlet-react'`
+- **类型导入**: `import type { SliderClassNames, SliderColor, SliderLabelVisible, SliderProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/slider.css';`
+- **底层原语**: `@base-ui/react/slider`
+- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
 
-```tsx file="../../../demos/slider/basic.tsx"
+## 用法示例
+
+### 受控单值、范围与标签格式化
+
+```tsx
+import { useState } from 'react'
+import { Slider } from '@clencat/varlet-react'
+
+export default function SliderBasicExample() {
+  const [volume, setVolume] = useState(50)
+  const [range, setRange] = useState<readonly number[]>([20, 70])
+  const [committed, setCommitted] = useState('')
+
+  return (
+    <div className="flex flex-col gap-8">
+      <Slider
+        value={volume}
+        onValueChange={(next) => {
+          if (typeof next === 'number') setVolume(next)
+        }}
+        onValueCommitted={(next) => {
+          if (typeof next === 'number') setCommitted(String(next))
+        }}
+        onStart={() => setCommitted('开始拖动')}
+        min={0}
+        max={100}
+        step={5}
+        labelVisible="always"
+        formatLabel={(value) => value + '%'}
+        aria-label="音量"
+      />
+      <Slider
+        value={range}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) setRange([...next])
+        }}
+        min={0}
+        max={100}
+        step={10}
+        color="success"
+        labelVisible="always"
+        aria-label="价格区间"
+      />
+      <Slider defaultValue={35} color="warning" labelVisible="never" aria-label="隐藏标签" />
+      <span className="text-sm text-on-surface-variant">
+        音量: {volume}，范围: {range.join(' - ')}，状态: {committed}
+      </span>
+    </div>
+  )
+}
 ```
 
-## 范围选择
+### 垂直方向、颜色与禁用/只读
 
-将 `value` 或 `defaultValue` 设为数组即可开启范围双滑块模式：
+```tsx
+import { Slider } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/slider/range.tsx"
+export default function SliderVerticalExample() {
+  return (
+    <div className="flex items-center justify-around py-4">
+      <div className="h-[220px]">
+        <Slider
+          direction="vertical"
+          defaultValue={45}
+          color="primary"
+          labelVisible="always"
+          aria-label="主音量"
+        />
+      </div>
+      <div className="h-[220px]">
+        <Slider
+          direction="vertical"
+          defaultValue={65}
+          color="info"
+          step={5}
+          aria-label="信息色"
+        />
+      </div>
+      <div className="h-[220px]">
+        <Slider direction="vertical" defaultValue={30} color="danger" disabled aria-label="禁用" />
+      </div>
+      <div className="h-[220px]">
+        <Slider direction="vertical" defaultValue={30} color="warning" readOnly aria-label="只读" />
+      </div>
+    </div>
+  )
+}
 ```
 
-## 步长与标签格式
+### Form 上下文继承与受控范围更新
 
-使用 `min`、`max`、`step` 控制取值区间与步进；通过 `labelVisible` 控制浮动数值气泡的显示时机，并用 `formatLabel` 自定义显示格式：
+```tsx
+import { useState } from 'react'
+import { Form, Slider } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/slider/step-and-label.tsx"
+export default function SliderFormContextExample() {
+  const [value, setValue] = useState<number>(40)
+
+  return (
+    <div className="flex flex-col gap-8">
+      <Slider
+        value={value}
+        onValueChange={(next) => {
+          if (typeof next === 'number') setValue(next)
+        }}
+        labelVisible="always"
+        formatLabel={(current) => String(current) + 'px'}
+        aria-label="尺寸"
+      />
+      <Form disabled>
+        <Slider defaultValue={55} aria-label="表单禁用" />
+      </Form>
+      <Form readOnly>
+        <Slider defaultValue={55} aria-label="表单只读" />
+      </Form>
+    </div>
+  )
+}
 ```
 
-## 垂直方向
+## 行为说明与避坑
 
-设置 `direction="vertical"` 可开启垂直滑块模式，支持单值与范围双滑块（需为父容器提供明确高度）：
+- `value` / `defaultValue` 为 `number`（单拇指）或 `readonly number[]`（范围滑块，数组长度决定拇指数量）；`onValueChange(value: number | readonly number[])` 在拖动过程中持续触发，`onValueCommitted(value)` 在值提交时触发，`onStart()` 在指针/拖动开始时触发。
+- `min` 默认 `0`，`max` 默认 `100`，`step` 默认 `1`；`color` 可选 `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"`，默认 `"primary"`；`direction` 可选 `"horizontal"` / `"vertical"`，默认 `"horizontal"`（垂直模式需给父容器显式高度）。
+- `labelVisible` 控制悬浮值气泡：`"never"` 从不显示、`"normal"`（默认）在悬停/聚焦/拖动时显示、`"always"` 始终显示；`formatLabel(value)` 自定义气泡内容（返回 `ReactNode`）；`aria-label` 应用于单拇指输入或作为回退。
+- `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`；只读态设置 `aria-readonly` 与 `data-readonly` 并取消值变更，禁用态传递给底层滑块。`name` 用于表单提交。
+- `classNames` 支持 `root` / `control` / `track` / `indicator` / `thumb` / `label`；`ref` 指向根 `<div>`；其余属性透传到根元素（已省略原生 `value` / `defaultValue` / `onChange` / `color` / `dir`）。
 
-```tsx file="../../../demos/slider/vertical.tsx"
+## API 参考
+
+### SliderProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `number \| readonly number[]` | - | 否 | 受控值（数组启用范围模式） |
+| `defaultValue` | `number \| readonly number[]` | - | 否 | 非受控初始值 |
+| `onValueChange` | `(value: number \| readonly number[]) => void` | - | 否 | 滑动过程中变化回调 |
+| `onValueCommitted` | `(value: number \| readonly number[]) => void` | - | 否 | 滑动结束提交回调 |
+| `onStart` | `() => void` | - | 否 | 指针/拖拽手势开始时触发 |
+| `min` | `number` | `0` | 否 | 最小值 |
+| `max` | `number` | `100` | 否 | 最大值 |
+| `step` | `number` | `1` | 否 | 步长 |
+| `color` | `SliderColor` | `'primary'` | 否 | 语义颜色 |
+| `direction` | `SliderDirection` | `'horizontal'` | 否 | 滑块方向 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `readOnly` | `boolean` | `false` | 否 | 是否只读 |
+| `labelVisible` | `SliderLabelVisible` | `'normal'` | 否 | 数值气泡显示策略 |
+| `formatLabel` | `(value: number) => ReactNode` | - | 否 | 数值气泡格式化函数 |
+| `name` | `string` | - | 否 | 原生表单字段名 |
+| `aria-label` | `string` | - | 否 | 无障碍标签 |
+| `className` | `string` | - | 否 | 根元素自定义类名 |
+| `classNames` | `SliderClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "value" \| "defaultValue" \| "onChange" \| "color" \| "dir">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`SliderClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the slider root element. |
+| `control` | Custom class name for the interactive slider control wrapper. |
+| `track` | Custom class name for the slider background track. |
+| `indicator` | Custom class name for the active value indicator bar. |
+| `thumb` | Custom class name for each draggable thumb. |
+| `label` | Custom class name for the floating value label bubble. |
+
+### 导出类型
+
+```ts
+export type SliderColor = "primary" | "info" | "success" | "warning" | "danger"
+
+export type SliderLabelVisible = "never" | "normal" | "always"
 ```
-
-## 颜色
-
-支持 5 种 MD3 语义颜色：
-
-```tsx file="../../../demos/slider/colors.tsx"
-```
-
-## API
-
-### Slider Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 受控值（数组启用范围模式） | `number \| readonly number[]` | - |
-| `defaultValue` | 非受控初始值 | `number \| readonly number[]` | - |
-| `onValueChange` | 滑动过程中变化回调 | `(value: number \| readonly number[]) => void` | - |
-| `onValueCommitted` | 滑动结束提交回调 | `(value: number \| readonly number[]) => void` | - |
-| `onStart` | 指针/拖拽手势开始时触发 | `() => void` | - |
-| `min` | 最小值 | `number` | `0` |
-| `max` | 最大值 | `number` | `100` |
-| `step` | 步长 | `number` | `1` |
-| `color` | 语义颜色 | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
-| `direction` | 滑块方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `readOnly` | 是否只读 | `boolean` | `false` |
-| `labelVisible` | 数值气泡显示策略 | `'never' \| 'normal' \| 'always'` | `'normal'` |
-| `formatLabel` | 数值气泡格式化函数 | `(value: number) => ReactNode` | - |
-| `name` | 原生表单字段名 | `string` | - |
-| `aria-label` | 无障碍标签 | `string` | - |
-| `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, control?, track?, indicator?, thumb?, label? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |

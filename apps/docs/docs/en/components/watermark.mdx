@@ -1,42 +1,151 @@
 # Watermark
 
-Canvas-based repeating watermark overlay supporting text, multi-line arrays, images, fullscreen mode, and automatic MD3 light/dark ink adaptation.
+`Watermark` uses Canvas to generate a tiled watermark overlay with text, multi-line text, images, rotation, gaps, offsets, opacity, custom fonts, dark mode support, and fullscreen mode.
 
-## Text Watermark, Gap, Offset & Rotate
+## Quick Reference
 
-```tsx file="../../../demos/watermark/basic.tsx"
+- **Import**: `import { Watermark } from '@clencat/varlet-react'`
+- **Types**: `import type { WatermarkFont, WatermarkHandle, WatermarkProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/watermark.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useTheme()` (reads `<VarletProvider>` resolved theme)
+- **Modes**: Ref Handle: `WatermarkHandle`
+
+## Usage
+
+### Text Watermark & Custom Gap
+
+```tsx
+import { Watermark } from '@clencat/varlet-react'
+
+export default function WatermarkTextExample() {
+  return (
+    <Watermark content="CONFIDENTIAL" gap={[32, 32]} rotate={-22}>
+      <div className="flex h-48 items-center justify-center rounded-shape-md bg-surface-container-low text-sm text-on-surface-variant">
+        Protected content area
+      </div>
+    </Watermark>
+  )
+}
 ```
 
-## Image Watermark, Fullscreen & Custom Font
+### Multi-line Text & Custom Font
 
-```tsx file="../../../demos/watermark/image-and-style.tsx"
+```tsx
+import { Watermark } from '@clencat/varlet-react'
+
+export default function WatermarkFontExample() {
+  return (
+    <Watermark
+      content={['Varlet UI', 'CONFIDENTIAL']}
+      opacity={0.35}
+      offset={[12, 12]}
+      font={{ color: '#6750a4', fontSize: 16, fontWeight: 600 }}
+    >
+      <div className="h-48 rounded-shape-md bg-surface-container" />
+    </Watermark>
+  )
+}
 ```
 
-## API
+### Image Watermark, Fullscreen & Manual Redraw
 
-### Watermark Props
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Space, Watermark } from '@clencat/varlet-react'
+import type { WatermarkHandle } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `content` | Watermark text string or array of lines | `string \| readonly string[]` | - |
-| `image` | Image URL watermark (overrides `content`) | `string` | - |
-| `width` | Single tile width in `px` | `number` | `120` |
-| `height` | Single tile height in `px` | `number` | `64` |
-| `rotate` | Rotation angle in degrees | `number` | `-22` |
-| `gap` | Spacing `[gapX, gapY]` between repeated tiles | `readonly [number, number]` | `[0, 0]` |
-| `offset` | Background position offset `[offsetX, offsetY]` | `readonly [number, number]` | - |
-| `opacity` | Overlay opacity (`0`–`1`) | `number` | `0.5` |
-| `zIndex` | Overlay `z-index` | `number` | `10` |
-| `fullscreen` | Covers the viewport using `position: fixed` | `boolean` | `false` |
-| `font` | Font style options (`color` adapts to theme by default) | `WatermarkFont` | - |
-| `className` | Custom class name | `string` | - |
-| `style` | Inline styles | `CSSProperties` | - |
-| `actionsRef` | Imperative handle ref exposing `resize()` | `Ref<WatermarkHandle>` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'content'>` | - |
+const LOGO =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><circle cx="24" cy="24" r="20" fill="#6750a4" /></svg>',
+  )
 
-### WatermarkHandle (`actionsRef`)
+export default function WatermarkImageExample() {
+  const watermarkRef = useRef<WatermarkHandle>(null)
+  const [fullscreen, setFullscreen] = useState(false)
 
-| Method | Description | Type |
-| --- | --- | --- |
-| `resize` | Redraw the watermark canvas tile and refresh the overlay background image | `() => void` |
+  return (
+    <div className="flex flex-col gap-3">
+      <Space size="small">
+        <Button size="small" onClick={() => setFullscreen((value) => !value)}>
+          {fullscreen ? 'Disable fullscreen watermark' : 'Enable fullscreen watermark'}
+        </Button>
+        <Button size="small" variant="tonal" onClick={() => watermarkRef.current?.resize()}>
+          Redraw
+        </Button>
+      </Space>
+      <Watermark
+        image={LOGO}
+        width={48}
+        height={48}
+        gap={[40, 40]}
+        offset={[8, 8]}
+        fullscreen={fullscreen}
+        zIndex={99}
+        actionsRef={watermarkRef}
+      >
+        <div className="flex h-48 items-center justify-center rounded-shape-md bg-surface-container-low text-sm text-on-surface-variant">
+          Image watermark overlays the content
+        </div>
+      </Watermark>
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `content` accepts a string or an array of strings (multi-line). `image` is a watermark image URL and takes precedence over `content` when provided (loaded with anonymous CORS by default).
+- `width` / `height` define a single watermark content box (defaults `120` / `64`). `gap` is `[gapX, gapY]` (default `[0, 0]`), `offset` is the starting background offset `[offsetX, offsetY]`, `rotate` defaults to `-22`, `opacity` to `0.5`, and `zIndex` to `10`.
+- `fullscreen` defaults to `false`; when `true`, the overlay uses `position: fixed` to cover the viewport. `font` supports `color` / `fontSize` (default `14`) / `fontVariant` / `fontWeight` / `fontStyle` / `fontFamily` (default `sans-serif`). Without `color`, it uses a theme-aware translucent MD3 ink color. `font.color` is assigned directly to Canvas `fillStyle`, so use a browser-recognized color such as hex or rgb.
+- The overlay uses `pointer-events: none` and does not block `children` interaction. Content, size, and theme changes redraw automatically. `actionsRef` exposes `WatermarkHandle.resize()` to manually redraw the canvas tile, and `ref` points to the root container.
+
+## API Reference
+
+### WatermarkProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `content` | `string \| readonly string[]` | - | No | Watermark text string or array of lines. |
+| `image` | `string` | - | No | Optional watermark image URL (takes precedence over `content` when provided). |
+| `width` | `number` | `120` | No | Width of a single watermark tile content box in pixels. |
+| `height` | `number` | `64` | No | Height of a single watermark tile content box in pixels. |
+| `rotate` | `number` | `-22` | No | Rotation angle in degrees. |
+| `gap` | `readonly [number, number]` | `[0, 0]` | No | Horizontal and vertical spacing `[gapX, gapY]` between repeated watermarks in pixels. |
+| `offset` | `readonly [number, number]` | - | No | Starting background offset `[offsetX, offsetY]` in pixels. |
+| `opacity` | `number` | `0.5` | No | Opacity of the watermark overlay layer (`0` to `1`). |
+| `zIndex` | `number` | `10` | No | CSS `z-index` of the watermark overlay layer. |
+| `fullscreen` | `boolean` | `false` | No | Covers the full viewport using `position: fixed` instead of the wrapper container. |
+| `font` | `WatermarkFont` | - | No | Typography options for text watermarks. |
+| `className` | `string` | - | No | Custom class name merged on the root container via `tailwind-merge`. |
+| `style` | `CSSProperties` | - | No | Inline styles applied to the root container. |
+| `children` | `ReactNode` | - | No | Protected content rendered beneath the watermark overlay. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
+| `actionsRef` | `Ref<WatermarkHandle>` | - | No | Imperative actions ref exposing `{ resize }`. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "content">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### WatermarkHandle (ref Handle)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `resize` | `() => void` | - | Yes | Redraws the watermark canvas tile and refreshes the overlay background image. |
+
+### Exported Types
+
+```ts
+export interface WatermarkFont {
+  /** Text fill color. Defaults to a theme-aware translucent MD3 ink color. */
+  color?: string;
+  /** Font size in pixels. @default 14 */
+  fontSize?: number;
+  /** CSS font-variant. @default 'normal' */
+  fontVariant?: string;
+  /** CSS font-weight. @default 'normal' */
+  fontWeight?: string | number;
+  /** CSS font-style. @default 'normal' */
+  fontStyle?: string;
+  /** CSS font-family. @default 'sans-serif' */
+  fontFamily?: string;
+}
+```

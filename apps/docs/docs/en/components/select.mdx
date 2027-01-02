@@ -1,109 +1,326 @@
 # Select
 
-A Material Design 3 select component built on `@base-ui/react/select`, featuring full-row ripple, `bg-primary/20` selection highlight, left checkbox indicators in multiple mode, and closable chip pills.
+`Select` is a Material Design 3 dropdown built on `@base-ui/react/select`. It offers a flat `options` shortcut API and a compound `Select.Root` / `Trigger` / `Portal` / `Positioner` / `Popup` / `Option` API, with single and multiple selection, chip pills, search filtering, clearing, and configurable radius.
 
-## Standard Variant
+## Quick Reference
 
-Uses the `standard` underline variant by default with `label` for the MD3 floating label:
+- **Import**: `import { Select } from '@clencat/varlet-react'`
+- **Types**: `import type { SelectClassNames, SelectComponent, SelectOption, SelectOptionProps, SelectPopupProps, SelectPortalProps, SelectPositionerProps, SelectProps, SelectSize, SelectTriggerProps, SelectVariant } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/select.css';`
+- **Primitive**: `@base-ui/react/select`
+- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars); `useLocale()` (reads `<VarletProvider>` locale); `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`); `useRipple()` (honors `<VarletProvider ripple>`)
+- **Modes**: Compound: `SelectFlat.Root`, `SelectFlat.Trigger`, `SelectFlat.Value`, `SelectFlat.Portal`, `SelectFlat.Positioner`, `SelectFlat.Popup`, `SelectFlat.Option`
 
-```tsx file="../../../demos/select/standard.tsx"
+## Usage
+
+### Flat options Single Select with Search
+
+```tsx
+import { useState } from 'react'
+import { Select } from '@clencat/varlet-react'
+import type { SelectOption } from '@clencat/varlet-react'
+
+const cityOptions: SelectOption[] = [
+  { label: 'Hangzhou', value: 'hangzhou' },
+  { label: 'Shanghai', value: 'shanghai' },
+  { label: 'Beijing', value: 'beijing' },
+  { label: 'Shenzhen', value: 'shenzhen' },
+  { label: 'Chengdu', value: 'chengdu', disabled: true },
+]
+
+export default function SelectFlatExample() {
+  const [city, setCity] = useState('')
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Select
+        variant="outlined"
+        label="City"
+        placeholder="Select a city"
+        options={cityOptions}
+        value={city}
+        onValueChange={(next) => {
+          if (typeof next === 'string') setCity(next)
+        }}
+        filterable
+        clearable
+        onClear={() => setCity('')}
+        menuRadius="large"
+        textAlign="left"
+        hint="Type a keyword to filter options"
+      />
+      <Select
+        variant="filled"
+        label="Validation example"
+        options={cityOptions}
+        defaultValue=""
+        errorMessage="Please select a city"
+        size="small"
+        required
+        name="city"
+      />
+    </div>
+  )
+}
 ```
 
-## Outlined Variant
+### Flat Multiple Mode with Chip Pills
 
-Set `variant="outlined"` for a bordered container with a dynamic `<fieldset>/<legend>` notch:
+```tsx
+import { useState } from 'react'
+import { Select } from '@clencat/varlet-react'
+import type { SelectOption } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/select/outlined.tsx"
+const fruitOptions: SelectOption[] = [
+  { label: 'Apple', value: 'apple' },
+  { label: 'Banana', value: 'banana' },
+  { label: 'Cherry', value: 'cherry' },
+  { label: 'Melon', value: 'melon' },
+]
+
+export default function SelectMultipleExample() {
+  const [chips, setChips] = useState<string[]>(['apple'])
+  const [plain, setPlain] = useState<string[]>(['banana', 'cherry'])
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Select
+        variant="outlined"
+        multiple
+        chip
+        label="Chip multiple"
+        placeholder="Select fruits"
+        options={fruitOptions}
+        value={chips}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) setChips(next)
+        }}
+        onClose={(next) => {
+          if (Array.isArray(next)) setChips(next)
+        }}
+        clearable
+        onClear={() => setChips([])}
+        filterable
+        emptyText="No fruits available"
+      />
+      <Select
+        variant="outlined"
+        multiple
+        separator=" / "
+        label="Plain multiple"
+        options={fruitOptions}
+        value={plain}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) setPlain(next)
+        }}
+        clearable
+        onClear={() => setPlain([])}
+      />
+      <span className="text-sm text-on-surface-variant">
+        Current values: {chips.join(', ')} | {plain.join(', ')}
+      </span>
+    </div>
+  )
+}
 ```
 
-## Filled Variant
+### Compound Mode: Select.Root / Trigger / Portal / Positioner / Popup / Option
 
-Set `variant="filled"` for a tinted surface container appearance:
+```tsx
+import { Select } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/select/filled.tsx"
+const items = [
+  { label: 'Apple', value: 'apple' },
+  { label: 'Banana', value: 'banana' },
+  { label: 'Cherry', value: 'cherry' },
+]
+
+export default function SelectCompoundExample() {
+  return (
+    <Select.Root defaultValue="apple" items={items}>
+      <Select.Trigger variant="outlined" aria-label="Fruit">
+        <Select.Value />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner sideOffset={4}>
+          <Select.Popup menuRadius="large">
+            {items.map((item) => (
+              <Select.Option key={item.value} value={item.value}>
+                {item.label}
+              </Select.Option>
+            ))}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
 ```
 
-## Menu Radius
+### Compound Multiple Mode with checkbox Indicator
 
-Use `menuRadius="normal"` (`4px`) or `menuRadius="large"` (`12px`) to control popup corner radius:
+```tsx
+import { useState } from 'react'
+import { Select } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/select/radius.tsx"
+const items = [
+  { label: 'Apple', value: 'apple' },
+  { label: 'Banana', value: 'banana' },
+  { label: 'Cherry', value: 'cherry', disabled: true },
+]
+
+export default function SelectCompoundMultipleExample() {
+  const [value, setValue] = useState<string[]>(['apple'])
+
+  return (
+    <Select.Root
+      multiple
+      value={value}
+      onValueChange={(next) => setValue(next)}
+      items={items}
+    >
+      <Select.Trigger variant="filled" size="small" aria-label="Fruits">
+        <Select.Value />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner>
+          <Select.Popup menuRadius="large">
+            {items.map((item) => (
+              <Select.Option
+                key={item.value}
+                value={item.value}
+                disabled={item.disabled}
+                checkbox
+              >
+                {item.label}
+              </Select.Option>
+            ))}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
 ```
 
-## Compound API
+## Behavior & Pitfalls
 
-Compose `Select.Root`, `Select.Trigger`, `Select.Value`, `Select.Portal`, `Select.Positioner`, `Select.Popup`, and `Select.Option` for full rendering control:
+- Flat mode props: `options?: readonly SelectOption[]` (`label: ReactNode`, `value: string`, `disabled?: boolean`), `value` / `defaultValue` (`string` for single, `string[]` when `multiple`), `onValueChange(value: string | string[])`, `multiple` (default `false`), `chip` (default `false`; renders selected values as closable MD3 chips in the trigger when `multiple`), `separator` (separator for non-chip multiple mode, default `","`), and `onClose(value)` (fires only when a chip is removed in multiple chip mode with the updated value).
+- `filterable` defaults to `false` (renders a search input inside the popup). `filter?: (pattern: string, option: SelectOption) => boolean` customizes filtering; the default matches `value` and string `label` case-insensitively. `clearable` defaults to `false`; clearing emits `""` for single or `[]` for multiple and fires `onClear`. `emptyText` is shown when there are no options and defaults to the active locale `selectEmptyText`.
+- Appearance and interaction: `menuRadius` accepts `"normal"` (`4px`) / `"large"` (`16px`), defaults to `"normal"`, and takes precedence over the legacy `largeRadius` (default `false`). `textAlign` accepts `"left"` / `"center"` / `"right"` (default `"left"`). `variant` accepts `"standard"` / `"outlined"` / `"filled"` (default `"standard"`). `size` accepts `"small"` / `"normal"` (default `"normal"`). `label` is a floating label, alongside `placeholder`, `prefix`, `suffix`, `hint`, `errorMessage`, and `name`.
+- `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. Flat mode `classNames` supports `root` / `trigger` / `label` / `popup` / `option` / `chip` / `message`. `children` can replace the default options nodes inside the popup. `ref` points to the trigger `<button>`, and remaining props are forwarded to it.
+- Compound mode: `Select.Root` is Base UI `Select.Root` (supporting Base UI props such as `value` / `defaultValue` / `onValueChange` / `multiple` / `disabled` / `readOnly` / `name` / `items`). `Select.Trigger` wraps the Base UI trigger and adds `variant` (default `"standard"`), `size` (default `"normal"`), and `textAlign` (default `"left"`), appending the chevron icon automatically. `Select.Value` is Base UI `Value`.
+- Other compound parts: `Select.Portal` defaults `container` to `usePortalContainer()`. `Select.Positioner` wraps Base UI Positioner with `sideOffset` defaulting to `2` and `alignItemWithTrigger` defaulting to `false`. `Select.Popup` adds `menuRadius` (`"normal"` `4px` / `"large"` `16px`, default `"normal"`) and `largeRadius`. `Select.Option` wraps Base UI Item with `checkbox` (default `false`, left MD3 check indicator for multiple mode) and `textAlign` (default `"left"`).
 
-```tsx pure
-<Select.Root defaultValue="apple">
-  <Select.Trigger variant="outlined" aria-label="Fruit">
-    <Select.Value />
-  </Select.Trigger>
-  <Select.Portal>
-    <Select.Positioner>
-      <Select.Popup menuRadius="large">
-        <Select.Option value="apple">Apple</Select.Option>
-        <Select.Option value="banana">Banana</Select.Option>
-      </Select.Popup>
-    </Select.Positioner>
-  </Select.Portal>
-</Select.Root>
-```
+## API Reference
 
-## API
+### SelectOptionProps
 
-### Select Props (Shorthand)
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `checkbox` | `boolean` | `false` | No | Shows a left-side MD3 checkbox visual indicator inside the option row (for multiple mode). |
+| `textAlign` | `SelectTextAlign` | `'left'` | No | Horizontal text alignment of the option label. |
+| `...rest` | `SelectItemProps` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `options` | Flat list of options | `readonly SelectOption[]` | - |
-| `value` | Controlled selected value(s) | `string \| string[]` | - |
-| `defaultValue` | Initial uncontrolled value(s) | `string \| string[]` | - |
-| `onValueChange` | Selection change callback | `(value: string \| string[]) => void` | - |
-| `multiple` | Enable multiple selection (with left checkboxes) | `boolean` | `false` |
-| `chip` | Render selected items as closable chips when `multiple` | `boolean` | `false` |
-| `separator` | Separator inserted between selected labels in multiple non-chip mode | `string` | `','` |
-| `filterable` | Enable option filtering via a search input inside the popup | `boolean` | `false` |
-| `filter` | Custom predicate used to filter options when `filterable` is `true` | `(pattern: string, option: SelectOption) => boolean` | - |
-| `onClear` | Callback fired when the clear button is clicked | `() => void` | - |
-| `onClose` | Callback fired when a selected chip is removed in multiple chip mode | `(value: string \| string[]) => void` | - |
-| `menuRadius` | Popup menu corner radius (`'normal'`: `4px`, `'large'`: `12px`) | `'normal' \| 'large'` | `'normal'` |
-| `largeRadius` | Legacy alias using `16px` popup radius (prefer `menuRadius`) | `boolean` | `false` |
-| `textAlign` | Horizontal text alignment of value and options | `'left' \| 'center' \| 'right'` | `'left'` |
-| `variant` | Visual variant | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
-| `size` | Trigger size | `'small' \| 'normal'` | `'normal'` |
-| `label` | Floating label content | `ReactNode` | - |
-| `placeholder` | Placeholder text | `string` | - |
-| `prefix` | Leading adornment slot | `ReactNode` | - |
-| `suffix` | Trailing adornment slot (beside clear button) | `ReactNode` | - |
-| `hint` | Helper text below the trigger | `ReactNode` | - |
-| `errorMessage` | Validation error message | `ReactNode` | - |
-| `clearable` | Show clear button when value is present | `boolean` | `false` |
-| `emptyText` | Empty state message | `ReactNode` | Active locale `selectEmptyText` |
-| `disabled` | Disable interaction (inherits from `Form`) | `boolean` | `false` |
-| `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
-| `name` | Native form field name | `string` | - |
-| `className` | Root element class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, trigger?, label?, popup?, option?, chip?, message? }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | Forwarded native `ButtonHTMLAttributes` on the trigger button | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
+### SelectPopupProps
 
-### SelectOption
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `menuRadius` | `SelectMenuRadius` | `'normal'` | No | Corner radius preset for the dropdown popup menu (`'normal'`: `4px`, `'large'`: `16px`). Takes precedence over `largeRadius` when provided. |
+| `largeRadius` | `boolean` | `false` | No | Uses a larger MD3 corner radius (`16px`) for the dropdown popup menu instead of `4px`. |
+| `...rest` | `SelectPopupProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-| Field | Description | Type | Default |
-| --- | --- | --- | --- |
-| `label` | Display label | `ReactNode` | - |
-| `value` | Unique option value | `string` | - |
-| `disabled` | Disable this option | `boolean` | `false` |
+### SelectPortalProps
 
-### Compound Subcomponents
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `...rest` | `SelectPortalProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-| Subcomponent | Description |
+### SelectPositionerProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `sideOffset` | `number` | `2` | No | Distance in pixels between the trigger and popup. |
+| `...rest` | `SelectPositionerProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### SelectProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `options` | `readonly SelectOption[]` | - | No | Flat list of options rendered inside the select popup. |
+| `value` | `string \| string[]` | - | No | Controlled selected value (string for single select, `string[]` when `multiple` is `true`). |
+| `defaultValue` | `string \| string[]` | - | No | Initial selected value when uncontrolled. |
+| `onValueChange` | `(value: string \| string[]) => void` | - | No | Callback fired when the selected value changes. |
+| `multiple` | `boolean` | `false` | No | Enables selecting multiple options simultaneously. |
+| `chip` | `boolean` | `false` | No | Renders selected values as closable MD3 chip pills inside the trigger when `multiple` is `true`. |
+| `separator` | `string` | `','` | No | Separator string inserted between selected labels in multiple non-chip mode. |
+| `filterable` | `boolean` | `false` | No | Enables filtering options via a search input rendered inside the select popup. |
+| `filter` | `(pattern: string, option: SelectOption) => boolean` | - | No | Custom predicate used to filter options when `filterable` is `true`. |
+| `onClear` | `() => void` | - | No | Callback fired when the clear button is clicked. |
+| `onClose` | `(value: string \| string[]) => void` | - | No | Callback fired when a selected chip is removed in multiple chip mode, receiving the updated value. |
+| `menuRadius` | `SelectMenuRadius` | `'normal'` | No | Corner radius preset for the dropdown popup menu (`'normal'`: `4px`, `'large'`: `16px`). Takes precedence over `largeRadius` when provided. |
+| `largeRadius` | `boolean` | `false` | No | Uses a larger MD3 corner radius (`16px`) for the dropdown popup menu instead of `4px`. Preserved for backward compatibility; prefer `menuRadius`. |
+| `textAlign` | `SelectTextAlign` | `'left'` | No | Horizontal text alignment of the selected value and option labels. |
+| `variant` | `SelectVariant` | `'standard'` | No | Material Design 3 trigger visual style. |
+| `size` | `SelectSize` | `'normal'` | No | Height and font-size preset for the trigger. |
+| `label` | `ReactNode` | - | No | Floating MD3 label rendered inside the control and animated upward when open, focused, or filled. |
+| `placeholder` | `string` | - | No | Placeholder displayed when no option is selected (waits for `label` to float when both are set). |
+| `prefix` | `ReactNode` | - | No | Content rendered before the select value inside the control wrapper. |
+| `suffix` | `ReactNode` | - | No | Content rendered after the select value (alongside the clear button when visible). |
+| `hint` | `ReactNode` | - | No | Helper text rendered below the select when there is no `errorMessage`. |
+| `errorMessage` | `ReactNode` | - | No | Validation error message rendered below the select with danger styling. |
+| `clearable` | `boolean` | `false` | No | Shows an inline clear button when a value is selected and the select is interactive. |
+| `disabled` | `boolean` | `false` | No | Disables user interaction. Also inherited from parent `<Form disabled>`. |
+| `readOnly` | `boolean` | `false` | No | Makes the select read-only. Also inherited from parent `<Form readOnly>`. |
+| `emptyText` | `ReactNode` | - | No | Content shown in the popup when `options` is empty. Defaults to the active locale's `selectEmptyText`. |
+| `name` | `string` | - | No | Identifies the control when submitting a form. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
+| `classNames` | `SelectClassNames` | - | No | Slot-level class name overrides. |
+| `children` | `ReactNode` | - | No | Custom option nodes rendered inside the popup list instead of `options`. |
+| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered trigger `<button>` element. |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "prefix" \| "disabled" \| "name" \| "className" \| "children" \| "type">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### SelectTriggerProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `variant` | `SelectVariant` | `'standard'` | No | Material Design 3 trigger visual style. |
+| `size` | `SelectSize` | `'normal'` | No | Height and font-size preset for the trigger. |
+| `textAlign` | `SelectTextAlign` | `'left'` | No | Horizontal text alignment inside the trigger button. |
+| `...rest` | `SelectTriggerProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`SelectClassNames`)
+
+| Slot (`classNames`) | Description |
 | --- | --- |
-| `Select.Root` | State management root |
-| `Select.Trigger` | Dropdown trigger button (supports `variant`, `size`) |
-| `Select.Value` | Renders the selected value or `placeholder` inside the trigger |
-| `Select.Portal` | Renders popup in a portal |
-| `Select.Positioner` | Positioning wrapper (default `sideOffset={2}`) |
-| `Select.Popup` | MD3 elevated option popup (supports `menuRadius`, `largeRadius`) |
-| `Select.Option` | Individual selectable option (ripple + optional `checkbox`) |
+| `root` | Custom class name for the outer root container. |
+| `trigger` | Custom class name for the trigger button. |
+| `label` | Custom class name for the floating label element. |
+| `popup` | Custom class name for the popup container. |
+| `option` | Custom class name for each option item. |
+| `chip` | Custom class name for selected chip pills when `chip` and `multiple` are enabled. |
+| `message` | Custom class name for the hint or error message element. |
+
+### Exported Types
+
+```ts
+export interface SelectOption {
+  /**
+   * Display label rendered in the popup option and trigger value.
+   */
+  label: ReactNode;
+  /**
+   * Unique string value identifying this option.
+   */
+  value: string;
+  /**
+   * Prevents the user from selecting this option.
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+export type SelectSize = FieldSize
+
+export type SelectVariant = FieldVariant
+```

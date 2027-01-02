@@ -1,68 +1,157 @@
-# Avatar 头像
+# Avatar
 
-头像用于展示用户图片、文字缩写或回退图标，并提供 `AvatarGroup` 组件实现堆叠与最大数量折叠。
+头像组件与 `AvatarGroup` 组合：支持图片、文字/图标回退、预设或数值尺寸、懒加载、边框与悬停放大；组上下文级联尺寸并支持层叠与 `+N` 溢出。
 
-## 基础用法与回退
+## 快速参考
 
-支持图片、文字与自定义 `fallback`；当图片加载失败时自动展示回退内容：
+- **导入**: `import { Avatar, AvatarGroup } from '@clencat/varlet-react'`
+- **类型导入**: `import type { AvatarFit, AvatarGroupContextValue, AvatarGroupProps, AvatarPresetSize, AvatarProps, AvatarSize } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/avatar.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
 
-```tsx file="../../../demos/avatar/basic.tsx"
+## 用法示例
+
+### 基础头像与预设尺寸
+
+```tsx
+import { Avatar } from '@clencat/varlet-react'
+
+export default function BasicAvatarExample() {
+  return (
+    <div className="flex items-center gap-4">
+      <Avatar
+        src="https://i.pravatar.cc/96?img=12"
+        alt="李明"
+        size="mini"
+      />
+      <Avatar
+        src="https://i.pravatar.cc/96?img=32"
+        alt="王芳"
+        size="small"
+        bordered
+      />
+      <Avatar
+        src="https://i.pravatar.cc/96?img=45"
+        alt="张伟"
+        size="large"
+        bordered
+        borderColor="var(--color-primary)"
+        hoverable
+      />
+      <Avatar size={56} round={false} color="var(--color-primary)">
+        团队
+      </Avatar>
+    </div>
+  )
+}
 ```
 
-## 尺寸、形状与填充模式
+### 文字回退与错误重试
 
-内置 `mini`、`small`、`normal`、`large` 四档尺寸，也支持传入像素数值；通过 `round` 与 `fit` 控制圆角和图片裁切方式：
+```tsx
+import { Avatar, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/avatar/sizes-and-shapes.tsx"
+export default function AvatarFallbackExample() {
+  return (
+    <div className="flex items-center gap-4">
+      <Avatar alt="alice" />
+      <Avatar fallback={<Icon name="account-circle" size={28} />} />
+      <Avatar src="https://example.invalid/avatar.png" alt="Bob" fallback="B" />
+      <Avatar size="large" color="var(--color-success)">
+        前端
+      </Avatar>
+    </div>
+  )
+}
 ```
 
-## 边框
+### 头像组与溢出计数
 
-开启 `bordered` 显示描边，并可通过 `borderColor` 自定义边框颜色：
+```tsx
+import { Avatar, AvatarGroup } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/avatar/bordered.tsx"
+const MEMBERS = [
+  'https://i.pravatar.cc/96?img=1',
+  'https://i.pravatar.cc/96?img=2',
+  'https://i.pravatar.cc/96?img=3',
+  'https://i.pravatar.cc/96?img=4',
+  'https://i.pravatar.cc/96?img=5',
+]
+
+export default function AvatarGroupExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <AvatarGroup size="small" max={3} offset={-8}>
+        {MEMBERS.map((src, index) => (
+          <Avatar key={src} src={src} alt={'成员 ' + (index + 1)} />
+        ))}
+      </AvatarGroup>
+      <AvatarGroup size="mini" vertical offset={-6}>
+        <Avatar src={MEMBERS[0]} alt="成员 A" />
+        <Avatar src={MEMBERS[1]} alt="成员 B" />
+        <Avatar src={MEMBERS[2]} alt="成员 C" />
+      </AvatarGroup>
+    </div>
+  )
+}
 ```
 
-## 头像组
+## 行为说明与避坑
 
-使用 `AvatarGroup` 组合多个头像，支持 `max` 折叠为 `+N`、`offset` 偏移、统一 `size` 与 `vertical` 纵向堆叠：
+- 回退优先级：`children` > `fallback` > `alt` 首字母大写 > 默认用户 SVG；图片加载失败或 `src` 为空时显示回退，切换 `src` 会重新尝试加载；`onLoad`/`onError` 转发原生事件。
+- `size` 支持预设 `mini`(28px)/`small`(36px)/`normal`(48px)/`large`(64px) 或数字(px)，默认 `normal`；在 `AvatarGroup` 内省略时继承组 `size`。`round` 默认 `true`，`fit` 默认 `cover`，`bordered`/`hoverable` 默认 `false`。
+- 传入 `borderColor` 会自动启用边框；`color` 设置文字/回退头像背景色；文字内容使用 ResizeObserver 自动缩放以适配容器。
+- `lazy` 使用 IntersectionObserver（仅触发一次）延迟加载图片，根元素带 `data-lazy`；`ref` 指向头像根 `<div>`。
+- `AvatarGroup`：`offset` 默认 `-10`（数字转 px），`vertical` 默认 `false`，`max` 超出时截断并追加 `+N` 溢出头像；`ref` 指向组根 `<div>`。
 
-```tsx file="../../../demos/avatar/group.tsx"
+## API 参考
+
+### AvatarGroupProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `size` | `AvatarSize` | - | 否 | 统一子头像尺寸 |
+| `offset` | `number \| string` | `-10` | 否 | 相邻头像间距偏移量 |
+| `vertical` | `boolean` | `false` | 否 | 是否纵向排列 |
+| `max` | `number` | - | 否 | 最大显示数量，超出显示 `+N` |
+| `children` | `ReactNode` | - | 否 | `Avatar` 子元素列表 |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### AvatarProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `src` | `string` | - | 否 | 图片地址 |
+| `alt` | `string` | - | 否 | 图片替代文本 |
+| `size` | `AvatarSize` | `'normal'` | 否 | 头像尺寸 |
+| `round` | `boolean` | `true` | 否 | 是否为圆形头像 |
+| `fit` | `AvatarFit` | `'cover'` | 否 | 图片适应模式 |
+| `lazy` | `boolean` | `false` | 否 | 是否通过 `IntersectionObserver` 延迟加载图片 |
+| `bordered` | `boolean` | `false` | 否 | 是否显示边框 |
+| `hoverable` | `boolean` | `false` | 否 | 悬停时是否放大并显示手型光标 |
+| `borderColor` | `string` | - | 否 | 边框颜色 |
+| `color` | `string` | - | 否 | 背景颜色 |
+| `fallback` | `ReactNode` | - | 否 | 图片加载失败或无图时的回退内容 |
+| `children` | `ReactNode` | - | 否 | 文字或自定义内容 |
+| `onError` | `ReactEventHandler<HTMLImageElement>` | - | 否 | 图片加载失败回调 |
+| `onLoad` | `ReactEventHandler<HTMLImageElement>` | - | 否 | 图片加载完成回调 |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "color" \| "onError" \| "onLoad">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type AvatarFit = "fill" | "contain" | "cover" | "none" | "scale-down"
+
+export interface AvatarGroupContextValue {
+  /** Default avatar size cascaded to descendant `<Avatar />` elements. */
+  size?: AvatarSize;
+}
+
+export type AvatarPresetSize = "mini" | "small" | "normal" | "large"
+
+export type AvatarSize = AvatarPresetSize | number
 ```
-
-## API
-
-### Avatar Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `src` | 图片地址 | `string` | - |
-| `alt` | 图片替代文本 | `string` | - |
-| `size` | 头像尺寸 | `'mini' \| 'small' \| 'normal' \| 'large' \| number` | `'normal'` |
-| `round` | 是否为圆形头像 | `boolean` | `true` |
-| `fit` | 图片适应模式 | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'cover'` |
-| `lazy` | 是否通过 `IntersectionObserver` 延迟加载图片 | `boolean` | `false` |
-| `bordered` | 是否显示边框 | `boolean` | `false` |
-| `hoverable` | 悬停时是否放大并显示手型光标 | `boolean` | `false` |
-| `borderColor` | 边框颜色 | `string` | - |
-| `color` | 背景颜色 | `string` | - |
-| `fallback` | 图片加载失败或无图时的回退内容 | `ReactNode` | - |
-| `onError` | 图片加载失败回调 | `ReactEventHandler<HTMLImageElement>` | - |
-| `onLoad` | 图片加载完成回调 | `ReactEventHandler<HTMLImageElement>` | - |
-| `children` | 文字或自定义内容 | `ReactNode` | - |
-| `className` | 根节点自定义类名 | `string` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'color' \| 'onError' \| 'onLoad'>` | - |
-
-### AvatarGroup Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `size` | 统一子头像尺寸 | `AvatarSize` | - |
-| `offset` | 相邻头像间距偏移量 | `number \| string` | `-10` |
-| `vertical` | 是否纵向排列 | `boolean` | `false` |
-| `max` | 最大显示数量，超出显示 `+N` | `number` | - |
-| `children` | `Avatar` 子元素列表 | `ReactNode` | - |
-| `className` | 根节点自定义类名 | `string` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |

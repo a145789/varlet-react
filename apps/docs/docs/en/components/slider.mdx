@@ -1,65 +1,185 @@
 # Slider
 
-A Material Design 3 slider built on `@base-ui/react/slider` supporting both single-value and range modes.
+`Slider` is a Material Design 3 slider built on `@base-ui/react/slider`, supporting single-value and range (multi-thumb) modes, horizontal and vertical directions, semantic colors, floating value bubbles, and custom label formatting.
 
-## Basic Usage
+## Quick Reference
 
-Pass a `number` for single-thumb selection, with built-in `disabled` and `readOnly` states:
+- **Import**: `import { Slider } from '@clencat/varlet-react'`
+- **Types**: `import type { SliderClassNames, SliderColor, SliderLabelVisible, SliderProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/slider.css';`
+- **Primitive**: `@base-ui/react/slider`
+- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`)
 
-```tsx file="../../../demos/slider/basic.tsx"
+## Usage
+
+### Controlled Single Value, Range, and Label Formatting
+
+```tsx
+import { useState } from 'react'
+import { Slider } from '@clencat/varlet-react'
+
+export default function SliderBasicExample() {
+  const [volume, setVolume] = useState(50)
+  const [range, setRange] = useState<readonly number[]>([20, 70])
+  const [committed, setCommitted] = useState('')
+
+  return (
+    <div className="flex flex-col gap-8">
+      <Slider
+        value={volume}
+        onValueChange={(next) => {
+          if (typeof next === 'number') setVolume(next)
+        }}
+        onValueCommitted={(next) => {
+          if (typeof next === 'number') setCommitted(String(next))
+        }}
+        onStart={() => setCommitted('Drag started')}
+        min={0}
+        max={100}
+        step={5}
+        labelVisible="always"
+        formatLabel={(value) => value + '%'}
+        aria-label="Volume"
+      />
+      <Slider
+        value={range}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) setRange([...next])
+        }}
+        min={0}
+        max={100}
+        step={10}
+        color="success"
+        labelVisible="always"
+        aria-label="Price range"
+      />
+      <Slider defaultValue={35} color="warning" labelVisible="never" aria-label="Hidden label" />
+      <span className="text-sm text-on-surface-variant">
+        Volume: {volume}, range: {range.join(' - ')}, status: {committed}
+      </span>
+    </div>
+  )
+}
 ```
 
-## Range Selection
+### Vertical Direction, Colors, and Disabled/ReadOnly
 
-Pass an array to `value` or `defaultValue` to enable dual-thumb range selection:
+```tsx
+import { Slider } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/slider/range.tsx"
+export default function SliderVerticalExample() {
+  return (
+    <div className="flex items-center justify-around py-4">
+      <div className="h-[220px]">
+        <Slider
+          direction="vertical"
+          defaultValue={45}
+          color="primary"
+          labelVisible="always"
+          aria-label="Main volume"
+        />
+      </div>
+      <div className="h-[220px]">
+        <Slider
+          direction="vertical"
+          defaultValue={65}
+          color="info"
+          step={5}
+          aria-label="Info color"
+        />
+      </div>
+      <div className="h-[220px]">
+        <Slider direction="vertical" defaultValue={30} color="danger" disabled aria-label="Disabled" />
+      </div>
+      <div className="h-[220px]">
+        <Slider direction="vertical" defaultValue={30} color="warning" readOnly aria-label="ReadOnly" />
+      </div>
+    </div>
+  )
+}
 ```
 
-## Step & Label Formatting
+### Inherited Form Context and Controlled Range Updates
 
-Control bounds and increment via `min`, `max`, and `step`. Use `labelVisible` to control floating value bubble visibility and `formatLabel` to format the displayed value:
+```tsx
+import { useState } from 'react'
+import { Form, Slider } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/slider/step-and-label.tsx"
+export default function SliderFormContextExample() {
+  const [value, setValue] = useState<number>(40)
+
+  return (
+    <div className="flex flex-col gap-8">
+      <Slider
+        value={value}
+        onValueChange={(next) => {
+          if (typeof next === 'number') setValue(next)
+        }}
+        labelVisible="always"
+        formatLabel={(current) => String(current) + 'px'}
+        aria-label="Size"
+      />
+      <Form disabled>
+        <Slider defaultValue={55} aria-label="Form disabled" />
+      </Form>
+      <Form readOnly>
+        <Slider defaultValue={55} aria-label="Form readOnly" />
+      </Form>
+    </div>
+  )
+}
 ```
 
-## Vertical Direction
+## Behavior & Pitfalls
 
-Set `direction="vertical"` to render a vertical slider track in single or range mode (ensure the parent container defines an explicit height):
+- `value` / `defaultValue` accept `number` (single thumb) or `readonly number[]` (range slider; array length determines the number of thumbs). `onValueChange(value: number | readonly number[])` fires continuously while dragging, `onValueCommitted(value)` fires when the value is committed, and `onStart()` fires when a pointer/drag gesture starts.
+- `min` defaults to `0`, `max` to `100`, and `step` to `1`. `color` accepts `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"` (default `"primary"`). `direction` accepts `"horizontal"` / `"vertical"` (default `"horizontal"`; vertical mode needs an explicit parent height).
+- `labelVisible` controls the floating value bubble: `"never"` never shows it, `"normal"` (default) shows it on hover/focus/drag, and `"always"` always shows it. `formatLabel(value)` customizes the bubble content (returns `ReactNode`). `aria-label` labels single-thumb inputs or acts as a fallback.
+- `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. Read-only sets `aria-readonly` and `data-readonly` and cancels value changes; disabled is passed to the underlying slider. `name` is used for form submission.
+- `classNames` supports `root` / `control` / `track` / `indicator` / `thumb` / `label`. `ref` points to the root `<div>`, and remaining attributes are forwarded to it (native `value` / `defaultValue` / `onChange` / `color` / `dir` are omitted).
 
-```tsx file="../../../demos/slider/vertical.tsx"
+## API Reference
+
+### SliderProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `number \| readonly number[]` | - | No | Controlled value of the slider. Pass a number array for a range slider. |
+| `defaultValue` | `number \| readonly number[]` | - | No | Initial value when uncontrolled. Pass a number array for a range slider. |
+| `onValueChange` | `(value: number \| readonly number[]) => void` | - | No | Event handler called when the slider value changes. |
+| `onValueCommitted` | `(value: number \| readonly number[]) => void` | - | No | Event handler called when a slider value change is committed. |
+| `onStart` | `() => void` | - | No | Event handler called when a pointer/drag gesture starts on the slider. |
+| `min` | `number` | `0` | No | Minimum allowed value. |
+| `max` | `number` | `100` | No | Maximum allowed value. |
+| `step` | `number` | `1` | No | Step increment between selectable values. |
+| `color` | `SliderColor` | `'primary'` | No | Semantic accent color of the active track, thumb, and value label. |
+| `direction` | `SliderDirection` | `'horizontal'` | No | Layout direction of the slider track. |
+| `disabled` | `boolean` | `false` | No | Whether the slider ignores user interaction. |
+| `readOnly` | `boolean` | `false` | No | Whether the slider is read-only and cannot be modified by user interaction. |
+| `labelVisible` | `SliderLabelVisible` | `'normal'` | No | Controls visibility of the floating value label above each thumb. - `'never'`: never display the value label - `'normal'`: display while hovered, focused, or dragging - `'always'`: always display the value label |
+| `formatLabel` | `(value: number) => ReactNode` | - | No | Custom formatter for the floating value label content. |
+| `name` | `string` | - | No | Identifies the field when a form is submitted. |
+| `aria-label` | `string` | - | No | Accessible label applied to single-thumb slider inputs or as a fallback. |
+| `className` | `string` | - | No | Custom class name merged onto the root element via `tailwind-merge`. |
+| `classNames` | `SliderClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "value" \| "defaultValue" \| "onChange" \| "color" \| "dir">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`SliderClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the slider root element. |
+| `control` | Custom class name for the interactive slider control wrapper. |
+| `track` | Custom class name for the slider background track. |
+| `indicator` | Custom class name for the active value indicator bar. |
+| `thumb` | Custom class name for each draggable thumb. |
+| `label` | Custom class name for the floating value label bubble. |
+
+### Exported Types
+
+```ts
+export type SliderColor = "primary" | "info" | "success" | "warning" | "danger"
+
+export type SliderLabelVisible = "never" | "normal" | "always"
 ```
-
-## Colors
-
-Supports all 5 MD3 semantic accent colors:
-
-```tsx file="../../../demos/slider/colors.tsx"
-```
-
-## API
-
-### Slider Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Controlled value (array enables range mode) | `number \| readonly number[]` | - |
-| `defaultValue` | Initial uncontrolled value | `number \| readonly number[]` | - |
-| `onValueChange` | Callback fired continuously during dragging | `(value: number \| readonly number[]) => void` | - |
-| `onValueCommitted` | Callback fired when dragging commits | `(value: number \| readonly number[]) => void` | - |
-| `onStart` | Callback fired when a pointer/drag gesture starts | `() => void` | - |
-| `min` | Minimum value | `number` | `0` |
-| `max` | Maximum value | `number` | `100` |
-| `step` | Step increment | `number` | `1` |
-| `color` | Semantic color token | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
-| `direction` | Layout orientation of the slider track | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `disabled` | Disable interaction | `boolean` | `false` |
-| `readOnly` | Prevent changes while focusable | `boolean` | `false` |
-| `labelVisible` | Value bubble visibility mode | `'never' \| 'normal' \| 'always'` | `'normal'` |
-| `formatLabel` | Custom value bubble formatter | `(value: number) => ReactNode` | - |
-| `name` | Native form field name | `string` | - |
-| `aria-label` | Accessible label for single-thumb slider | `string` | - |
-| `className` | Root element class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, control?, track?, indicator?, thumb?, label? }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'value' \| 'defaultValue' \| 'onChange' \| 'color' \| 'dir'>` | - |

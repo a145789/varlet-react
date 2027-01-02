@@ -1,43 +1,114 @@
 # Overlay
 
-Overlay renders a full-viewport dimmed backdrop via a portal to emphasize foreground content, with optional scroll locking and click-to-dismiss behavior.
+`Overlay` is a standalone full-screen backdrop that can host custom content and handle backdrop clicks, Escape dismissal, and scroll locking. It portals into the nearest provider portal container by default.
 
-## Basic Overlay
+## Quick Reference
 
-Control visibility with `open` / `onOpenChange`. Clicking the backdrop closes the overlay by default:
+- **Import**: `import { Overlay } from '@clencat/varlet-react'`
+- **Types**: `import type { OverlayProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/overlay.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars)
 
-```tsx file="../../../demos/overlay/basic.tsx"
+## Usage
+
+### Controlled Overlay with Content Card
+
+```tsx
+import { useState } from 'react'
+import { Button, Overlay } from '@clencat/varlet-react'
+
+export default function OverlayContentExample() {
+  const [open, setOpen] = useState(false)
+  const [clicks, setClicks] = useState(0)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button color="primary" onClick={() => setOpen(true)}>
+        Open overlay
+      </Button>
+      <span className="text-sm text-on-surface-variant">Backdrop clicks: {clicks}</span>
+      <Overlay
+        open={open}
+        onOpenChange={setOpen}
+        zIndex={1200}
+        onClick={() => setClicks((count) => count + 1)}
+      >
+        <div className="w-72 rounded-shape-lg bg-surface-container-high p-5 shadow-elevation-3">
+          <h3 className="text-base font-medium text-on-surface-ink">Notice</h3>
+          <p className="mt-1 text-sm text-on-surface-variant">
+            Click the empty backdrop to close; clicking the card content does not close it.
+          </p>
+          <Button className="mt-4" variant="tonal" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </div>
+      </Overlay>
+    </div>
+  )
+}
 ```
 
-## Embedded Content
+### Disable Backdrop Click and Handle Escape
 
-Render custom content inside `<Overlay>`. Clicks on child content stop propagation so only backdrop clicks dismiss the overlay:
+```tsx
+import { useState } from 'react'
+import { Button, Overlay } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/overlay/content.tsx"
+export default function OverlayOptionsExample() {
+  const [open, setOpen] = useState(false)
+  const [escaped, setEscaped] = useState(0)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button variant="tonal" onClick={() => setOpen(true)}>
+        Open overlay
+      </Button>
+      <span className="text-sm text-on-surface-variant">
+        Escape key count: {escaped}
+      </span>
+      <Overlay
+        open={open}
+        onOpenChange={setOpen}
+        closeOnClick={false}
+        lockScroll={false}
+        onKeyEscape={() => setEscaped((count) => count + 1)}
+      >
+        <div className="rounded-shape-lg bg-surface-container-high p-5 shadow-elevation-3">
+          <p className="text-sm text-on-surface">This overlay cannot close by clicking the backdrop.</p>
+          <Button className="mt-4" size="small" variant="tonal" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </div>
+      </Overlay>
+    </div>
+  )
+}
 ```
 
-## Close, Scroll Lock & zIndex
+## Behavior & Pitfalls
 
-Disable backdrop dismissal with `closeOnClick={false}`, unlock background scroll with `lockScroll={false}`, or customize stacking order with `zIndex`:
+- `open` / `defaultOpen` (default `false`) / `onOpenChange` control visibility. `zIndex` defaults to `1000`, `lockScroll` to `true`, `closeOnClick` to `true`, and `closeOnKeyEscape` to `true`.
+- Clicking the backdrop calls `onClick` first; if the event is not `preventDefault()`ed and `closeOnClick` is `true`, the overlay closes. `children` renders inside an internal content wrapper that stops click propagation, so clicking the content does not close the overlay.
+- Pressing Escape calls `onKeyEscape` and closes when `closeOnKeyEscape` is `true`. `className` / `style` apply to the backdrop root, and `style` merges over `zIndex`. `ref` points to the backdrop root element.
+- The component uses `createPortal` to mount into the nearest `<VarletProvider>` / `<StyleProvider>` portal container, or `document.body` when outside any provider.
 
-```tsx file="../../../demos/overlay/options.tsx"
-```
+## API Reference
 
-## API
+### OverlayProps
 
-### Overlay Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `open` | Controlled visibility state | `boolean` | - |
-| `defaultOpen` | Initial uncontrolled visibility state | `boolean` | `false` |
-| `onOpenChange` | Visibility change callback | `(open: boolean) => void` | - |
-| `zIndex` | Stacking order (`z-index`) | `number` | `1000` |
-| `lockScroll` | Lock body scrolling while open | `boolean` | `true` |
-| `closeOnClick` | Close when clicking the backdrop | `boolean` | `true` |
-| `closeOnKeyEscape` | Close when pressing Escape | `boolean` | `true` |
-| `onKeyEscape` | Callback fired when Escape is pressed | `() => void` | - |
-| `children` | Foreground content rendered inside the overlay | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `style` | Inline root styles | `CSSProperties` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | - | No | Controlled visibility state of the overlay. |
+| `defaultOpen` | `boolean` | `false` | No | Initial visibility state when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | - | No | Callback invoked when the overlay requests to open or close. |
+| `zIndex` | `number` | `1000` | No | CSS `z-index` applied to the overlay backdrop. |
+| `lockScroll` | `boolean` | `true` | No | Locks `document.body` scrolling while the overlay is open. |
+| `closeOnClick` | `boolean` | `true` | No | Calls `onOpenChange(false)` (and closes uncontrolled state) when clicking the backdrop. |
+| `closeOnKeyEscape` | `boolean` | `true` | No | Whether pressing the Escape key closes the overlay. |
+| `onKeyEscape` | `() => void` | - | No | Callback invoked when the Escape key is pressed while the overlay is open. |
+| `children` | `ReactNode` | - | No | Content rendered inside the overlay. Clicks on content stop propagation to the backdrop. |
+| `className` | `string` | - | No | Custom class name merged onto the overlay backdrop element. |
+| `style` | `CSSProperties` | - | No | Inline styles applied to the overlay backdrop element. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the overlay backdrop element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |

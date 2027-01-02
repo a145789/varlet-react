@@ -1,72 +1,184 @@
-# Switch 开关
+# Switch
 
-基于 `@base-ui/react/switch` 封装的开关组件。默认采用 `classic` 细轨凸起滑块风格，同时支持 `md3` 完整胶囊风格，内置按压涟漪与内联 SVG 加载指示器。
+`Switch` 是基于 `@base-ui/react/switch` 的 Material Design 3 开关，默认使用 `classic` 细轨道加凸起拇指样式，也支持完整 MD3 胶囊样式的 `md3` 变体，并内置水波纹、加载指示器与异步变更拦截。
 
-## 基础用法与异步变更
+## 快速参考
 
-支持受控（`checked` / `onCheckedChange`）、非受控（`defaultChecked`）与 `beforeChange` 同步/异步切换拦截：
+- **导入**: `import { Switch } from '@clencat/varlet-react'`
+- **类型导入**: `import type { SwitchClassNames, SwitchColor, SwitchProps, SwitchSize, SwitchVariant } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/switch.css';`
+- **底层原语**: `@base-ui/react/switch`
+- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
 
-```tsx file="../../../demos/switch/basic.tsx"
+## 用法示例
+
+### 受控切换、异步 beforeChange 与 lazyChange
+
+```tsx
+import { useState } from 'react'
+import { Switch } from '@clencat/varlet-react'
+
+export default function SwitchControlledExample() {
+  const [enabled, setEnabled] = useState(false)
+  const [status, setStatus] = useState('')
+  const [lazyValue, setLazyValue] = useState(false)
+
+  async function handleBeforeChange(nextChecked: boolean): Promise<boolean> {
+    setStatus('正在提交 ' + String(nextChecked))
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    if (nextChecked === false) {
+      setStatus('不允许关闭')
+      return false
+    }
+    setStatus('已开启')
+    return true
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Switch
+        checked={enabled}
+        onCheckedChange={setEnabled}
+        beforeChange={handleBeforeChange}
+        aria-label="启用通知"
+      />
+      <span className="text-sm text-on-surface-variant">{status}</span>
+      <Switch
+        checked={lazyValue}
+        onCheckedChange={setLazyValue}
+        lazyChange
+        aria-label="异步切换"
+      />
+      <Switch
+        defaultChecked
+        onCheckedChange={(next) => console.log('checked', next)}
+        aria-label="非受控切换"
+      />
+    </div>
+  )
+}
 ```
 
-## 语义色彩与自定义颜色
+### classic / md3 变体、尺寸与自定义颜色
 
-支持 `primary`、`info`、`success`、`warning`、`danger` 五种语义颜色，也可通过 `activeColor` / `inactiveColor` 指定任意 CSS 颜色：
+```tsx
+import { Switch } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/switch/colors.tsx"
+export default function SwitchVariantsExample() {
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-4">
+        <Switch defaultChecked variant="classic" aria-label="classic 默认" />
+        <Switch defaultChecked variant="classic" size="small" color="success" aria-label="classic 小号" />
+        <Switch defaultChecked variant="classic" size="large" color="warning" aria-label="classic 大号" />
+      </div>
+      <div className="flex items-center gap-4">
+        <Switch defaultChecked variant="md3" aria-label="md3 默认" />
+        <Switch defaultChecked variant="md3" color="info" aria-label="md3 信息色" />
+        <Switch defaultChecked variant="md3" color="danger" aria-label="md3 危险色" />
+      </div>
+      <div className="flex items-center gap-4">
+        <Switch
+          defaultChecked
+          activeColor="#7c3aed"
+          inactiveColor="#94a3b8"
+          aria-label="自定义颜色"
+        />
+        <Switch
+          defaultChecked={false}
+          closeColor="#f97316"
+          buttonElevation={false}
+          aria-label="别名颜色"
+        />
+      </div>
+    </div>
+  )
+}
 ```
 
-## 开关尺寸
+### 加载、错误、禁用与只读状态
 
-支持 `small`、`normal`、`large` 三种尺寸：
+```tsx
+import { Form, Switch } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/switch/sizes.tsx"
+export default function SwitchStatesExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Switch defaultChecked loading loadingColor="#ffffff" aria-label="加载中" />
+      <Switch defaultChecked errorMessage="必须开启此选项" aria-label="错误状态" />
+      <Switch disabled aria-label="禁用" />
+      <Switch readOnly defaultChecked aria-label="只读" />
+      <Switch required name="notifications" value="on" aria-label="必填开关" />
+      <div className="flex items-center gap-4">
+        <Form disabled>
+          <Switch defaultChecked aria-label="表单禁用继承" />
+        </Form>
+        <Form readOnly>
+          <Switch defaultChecked aria-label="表单只读继承" />
+        </Form>
+      </div>
+    </div>
+  )
+}
 ```
 
-## 加载、禁用、只读与校验
+## 行为说明与避坑
 
-内置内联 SVG 加载指示器，支持 `loading`、`disabled`、`readOnly`、`errorMessage` 以及结合 `Form` / `Field` 的规则函数与 Standard Schema 校验：
+- `variant` 可选 `"classic"` / `"md3"`（源码与 `.d.ts` 均确认默认 `"classic"`，`"md3"` 为完整胶囊样式）；`checked` / `defaultChecked`（默认 `false`）/ `onCheckedChange(checked: boolean)`。`color` 可选 `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"`，默认 `"primary"`；`size` 可选 `"small"` / `"normal"` / `"large"`，默认 `"normal"`。
+- `activeColor` 与 `inactiveColor` 为任意 CSS 颜色字符串（`closeColor` 是 `inactiveColor` 的别名，两者同时设置时 `inactiveColor` 优先）；`errorMessage` 存在时轨道与拇指使用 danger 样式并渲染错误文本（此时自定义颜色不覆盖错误样式）；`buttonElevation` 默认 `true`（映射到 2 级阴影）；`loadingColor` 设置加载旋转器颜色。
+- `beforeChange(nextChecked)` 在提交切换前同步或异步调用，返回 `false` 或 Promise 解析为 `false` 会取消切换（等待期间进入 pending 加载态）；`lazyChange` 默认 `false`，为 `true` 时延迟内部状态更新直到 `beforeChange` 确认或父级受控更新；若同时没有 `beforeChange`，则只调用 `onCheckedChange` 而不改变内部状态。
+- `loading` 默认 `false`：在拇指内显示内联 SVG 旋转器并阻止切换（根元素带 `data-loading` 与 `aria-busy`）；`disabled`、`readOnly`、`required` 默认 `false`；`name` 为表单字段名，`value` 为选中时提交的字符串值，`id` 应用于按钮，`aria-label` / `aria-labelledby` 提供无障碍名称；根元素带 `data-variant` 与 `data-invalid`。
+- `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`；加载态期间也会被视为禁用并阻止切换。`classNames` 支持 `root` / `track` / `ripple` / `thumb`；`ref` 指向渲染的 `<button>`；其余属性透传到按钮。
 
-```tsx file="../../../demos/switch/states.tsx"
+## API 参考
+
+### SwitchProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `checked` | `boolean` | - | 否 | 受控选中状态 |
+| `defaultChecked` | `boolean` | `false` | 否 | 非受控初始选中状态 |
+| `onCheckedChange` | `(checked: boolean) => void` | - | 否 | 选中状态变化回调 |
+| `variant` | `SwitchVariant` | `'classic'` | 否 | 开关风格变体 |
+| `color` | `SwitchColor` | `'primary'` | 否 | 语义颜色 |
+| `size` | `SwitchSize` | `'normal'` | 否 | 开关尺寸 |
+| `activeColor` | `string` | - | 否 | 开启状态自定义颜色 |
+| `inactiveColor` | `string` | - | 否 | 关闭状态自定义颜色 |
+| `closeColor` | `string` | - | 否 | 关闭状态自定义颜色（`inactiveColor` 的别名） |
+| `buttonElevation` | `boolean \| number \| string` | `true` | 否 | 滑块阴影等级（`true` 映射为 `2`） |
+| `loadingColor` | `string` | - | 否 | 加载指示器颜色 |
+| `errorMessage` | `ReactNode` | - | 否 | 校验错误提示（触发危险色） |
+| `beforeChange` | `(nextChecked: boolean) => boolean \| void \| Promise<boolean \| void>` | - | 否 | 切换前同步/异步拦截钩子 |
+| `lazyChange` | `boolean` | `false` | 否 | 延迟内部状态变更，等待 `beforeChange` 或受控父组件确认 |
+| `loading` | `boolean` | `false` | 否 | 是否显示加载状态 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `readOnly` | `boolean` | `false` | 否 | 是否只读 |
+| `name` | `string` | - | 否 | 原生表单字段名 |
+| `value` | `string` | - | 否 | 选中时随表单提交的值 |
+| `required` | `boolean` | `false` | 否 | 是否必填 |
+| `id` | `string` | - | 否 | 原生按钮 id |
+| `aria-label` | `string` | - | 否 | 无障碍标签 |
+| `aria-labelledby` | `string` | - | 否 | 关联标签元素 id |
+| `className` | `string` | - | 否 | 根按钮自定义类名 |
+| `classNames` | `SwitchClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "checked" \| "defaultChecked" \| "onChange" \| "color" \| "size" \| "children" \| "type">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`SwitchClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the switch interactive button root element. |
+| `track` | Custom class name for the switch track background element. |
+| `ripple` | Custom class name for the circular ripple halo element around the handle. |
+| `thumb` | Custom class name for the movable switch thumb element. |
+
+### 导出类型
+
+```ts
+export type SwitchColor = "primary" | "info" | "success" | "warning" | "danger"
+
+export type SwitchSize = "small" | "normal" | "large"
+
+export type SwitchVariant = "classic" | "md3"
 ```
-
-## 风格变体
-
-默认使用 `variant="classic"`，可切换至 `variant="md3"` 渲染标准 Material Design 3 胶囊开关：
-
-```tsx file="../../../demos/switch/variants.tsx"
-```
-
-## API
-
-### Switch Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `checked` | 受控选中状态 | `boolean` | - |
-| `defaultChecked` | 非受控初始选中状态 | `boolean` | `false` |
-| `onCheckedChange` | 选中状态变化回调 | `(checked: boolean) => void` | - |
-| `variant` | 开关风格变体 | `'classic' \| 'md3'` | `'classic'` |
-| `color` | 语义颜色 | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
-| `size` | 开关尺寸 | `'small' \| 'normal' \| 'large'` | `'normal'` |
-| `activeColor` | 开启状态自定义颜色 | `string` | - |
-| `inactiveColor` | 关闭状态自定义颜色 | `string` | - |
-| `closeColor` | 关闭状态自定义颜色（`inactiveColor` 的别名） | `string` | - |
-| `buttonElevation` | 滑块阴影等级（`true` 映射为 `2`） | `boolean \| number \| string` | `true` |
-| `loadingColor` | 加载指示器颜色 | `string` | - |
-| `errorMessage` | 校验错误提示（触发危险色） | `ReactNode` | - |
-| `beforeChange` | 切换前同步/异步拦截钩子 | `(nextChecked: boolean) => boolean \| void \| Promise<boolean \| void>` | - |
-| `lazyChange` | 延迟内部状态变更，等待 `beforeChange` 或受控父组件确认 | `boolean` | `false` |
-| `loading` | 是否显示加载状态 | `boolean` | `false` |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `readOnly` | 是否只读 | `boolean` | `false` |
-| `name` | 原生表单字段名 | `string` | - |
-| `value` | 选中时随表单提交的值 | `string` | - |
-| `required` | 是否必填 | `boolean` | `false` |
-| `id` | 原生按钮 id | `string` | - |
-| `aria-label` | 无障碍标签 | `string` | - |
-| `aria-labelledby` | 关联标签元素 id | `string` | - |
-| `className` | 根按钮自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, track?, ripple?, thumb? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |

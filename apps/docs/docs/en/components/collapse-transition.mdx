@@ -1,28 +1,89 @@
 # CollapseTransition
 
-A smooth height and opacity expand/collapse container built on `@base-ui/react/collapsible`.
+`CollapseTransition` is built on Base UI Collapsible and provides a smooth height and opacity expand/collapse panel container.
 
-## Basic Usage
+## Quick Reference
 
-Control visibility with Base UI `open` or the Varlet alias `expand`:
+- **Import**: `import { CollapseTransition } from '@clencat/varlet-react'`
+- **Types**: `import type { CollapseTransitionProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/collapse-transition.css';`
+- **Primitive**: `@base-ui/react/collapsible`
 
-```tsx file="../../../demos/collapse-transition/basic.tsx"
+## Usage
+
+### Controlled Collapse
+
+```tsx
+import { useState } from 'react'
+import { Button, CollapseTransition } from '@clencat/varlet-react'
+
+export default function CollapseTransitionBasicExample() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Button size="small" onClick={() => setOpen((value) => !value)}>
+        {open ? 'Collapse' : 'Expand'}
+      </Button>
+      <CollapseTransition open={open} className="rounded-shape-md bg-surface-container-low">
+        <div className="p-4 text-sm leading-relaxed text-on-surface-variant">
+          Smoothly animates height and opacity for collapsible content.
+        </div>
+      </CollapseTransition>
+    </div>
+  )
+}
 ```
 
-## API
+### keepMounted & panelClassName
 
-### CollapseTransition Props
+```tsx
+import { useState } from 'react'
+import { CollapseTransition, Divider, Switch } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `open` | Controlled open state (takes precedence over `expand`) | `boolean` | - |
-| `expand` | Controlled expanded state (Varlet alias) | `boolean` | - |
-| `defaultOpen` | Initial open state when uncontrolled | `boolean` | `false` |
-| `onOpenChange` | Fired when open state changes | `(open: boolean) => void` | - |
-| `disabled` | Disables interaction | `boolean` | `false` |
-| `keepMounted` | Keeps panel mounted when collapsed | `boolean` | `false` |
-| `className` | Custom root class name | `string` | - |
-| `panelClassName` | Custom panel class name | `string` | - |
-| `style` | Root inline styles | `CSSProperties` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `HTMLAttributes<HTMLDivElement>` | - |
+export default function CollapseTransitionKeepMountedExample() {
+  const [expand, setExpand] = useState(true)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Switch checked={expand} onCheckedChange={setExpand} />
+      <Divider />
+      <CollapseTransition
+        expand={expand}
+        keepMounted
+        panelClassName="border-l-2 border-primary pl-3"
+      >
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" />
+          Form controls stay mounted in the DOM while collapsed
+        </label>
+      </CollapseTransition>
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- Both `open` and `expand` are controlled props, with `open` taking precedence when both are provided. Use `defaultOpen` (default `false`) for uncontrolled initial state, and listen with `onOpenChange(open)`.
+- The component renders only the collapsible panel body (an internal `Collapsible.Panel`) without a built-in trigger. Toggle it from an external button or switch by updating `open` / `expand`.
+- `disabled` defaults to `false`, and `keepMounted` defaults to `false` (content unmounts when collapsed). `panelClassName` styles the inner panel, while `className` / `style` / `ref` apply to the root element.
+
+## API Reference
+
+### CollapseTransitionProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | - | No | Controlled open state (Base UI naming). Takes precedence over `expand` when both are provided. |
+| `expand` | `boolean` | - | No | Controlled expanded state (Varlet alias for `open`). |
+| `defaultOpen` | `boolean` | `false` | No | Initial open state when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the open state changes. |
+| `disabled` | `boolean` | `false` | No | Disables interaction and state transitions initiated by triggers. |
+| `keepMounted` | `boolean` | `false` | No | Keeps the panel mounted in the DOM while collapsed. |
+| `className` | `string` | - | No | Custom class name merged on the root element via `tailwind-merge`. |
+| `panelClassName` | `string` | - | No | Custom class name merged on the collapsible panel element. |
+| `style` | `CSSProperties` | - | No | Inline styles applied to the root element. |
+| `children` | `ReactNode` | - | No | Content revealed and hidden by the collapse transition. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
+| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |

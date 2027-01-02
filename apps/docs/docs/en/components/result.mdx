@@ -1,36 +1,124 @@
 # Result
 
-Status and empty-state feedback view featuring built-in MD3 illustrations for all 6 types (`success`, `warning`, `info`, `error`, `question`, `empty`), adapting automatically to light and dark themes. The `success` state animates a ring sweep and checkmark draw (760ms / 770ms / 4250ms); every other status keeps a static ring and runs a one-shot 1200ms icon motion: `warning` shakes left and right, `info`/`error`/`empty` pulse in and out, and `question` tilts right and returns.
+`Result` displays operation result screens with built-in MD3 illustrations for `success` / `info` / `warning` / `error` / `question` / `empty`, plus custom artwork, descriptions, extra body content, and action footers.
 
-## Basic Usage & All Types
+## Quick Reference
 
-Render results inline or inside a `<Popup>` across all 6 status types:
+- **Import**: `import { Result } from '@clencat/varlet-react'`
+- **Types**: `import type { ResultProps, ResultType } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/result.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
 
-```tsx file="../../../demos/result/basic.tsx"
+## Usage
+
+### Basic Success Result
+
+```tsx
+import { Button, Result } from '@clencat/varlet-react'
+
+export default function ResultSuccessExample() {
+  return (
+    <Result
+      type="success"
+      title="Submitted"
+      description="Your request has been submitted and will be processed soon."
+      footer={<Button color="success">Back to home</Button>}
+    />
+  )
+}
 ```
 
-## Custom Image & Animation
+### Switch Result Types
 
-Replace the default illustration with `image`, adjust the built-in illustration size via `imageSize`, and control the `success` ring sweep, checkmark draw and the icon motion of the other statuses with `animation`. Disabling it renders the final static illustration immediately, and `prefers-reduced-motion` also turns the animations off:
+```tsx
+import { useState } from 'react'
+import { Button, Result, Space } from '@clencat/varlet-react'
+import type { ResultType } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/result/custom.tsx"
+const TYPES: ResultType[] = ['success', 'info', 'warning', 'error', 'question', 'empty']
+
+export default function ResultTypesExample() {
+  const [type, setType] = useState<ResultType>('success')
+
+  return (
+    <Space direction="column" size={16} className="w-full">
+      <Space size="small" wrap>
+        {TYPES.map((item) => (
+          <Button
+            key={item}
+            size="small"
+            variant={type === item ? 'filled' : 'outlined'}
+            onClick={() => setType(item)}
+          >
+            {item}
+          </Button>
+        ))}
+      </Space>
+      <Result type={type} title={type} description="Switch the buttons above to preview each status illustration." />
+    </Space>
+  )
+}
 ```
 
-## API
+### Custom Image, No Animation & Extra Content
 
-### Result Props
+```tsx
+import { Button, Result } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `type` | Illustration status type | `'info' \| 'success' \| 'warning' \| 'error' \| 'question' \| 'empty'` | `'success'` |
-| `title` | Primary heading | `ReactNode` | - |
-| `description` | Explanatory description | `ReactNode` | - |
-| `image` | Custom illustration or image slot | `ReactNode` | - |
-| `imageSize` | Built-in illustration size (numbers default to `px`) | `number \| string` | `80` |
-| `footer` | Action buttons slot | `ReactNode` | - |
-| `animation` | Enables the built-in illustration animations: ring sweep and checkmark draw for `success`, and a one-shot 1200ms icon motion for other statuses (`warning` shake, `info`/`error`/`empty` pulse, `question` tilt right and return) | `boolean` | `true` |
-| `children` | Extra content rendered between description and footer | `ReactNode` | - |
-| `className` | Custom class name | `string` | - |
-| `style` | Inline styles | `CSSProperties` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'title'>` | - |
+export default function ResultCustomExample() {
+  return (
+    <Result
+      title="Custom artwork"
+      description="Replace the default illustration with the image slot and disable animation."
+      image={
+        <div className="flex size-20 items-center justify-center rounded-shape-full bg-primary-container text-2xl text-on-primary-container">
+          ★
+        </div>
+      }
+      animation={false}
+      footer={
+        <Button variant="tonal" color="primary">
+          Explore
+        </Button>
+      }
+    >
+      <div className="rounded-shape-md bg-surface-container-low px-3 py-2 text-xs text-on-surface-variant">
+        Additional details
+      </div>
+    </Result>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `type` defaults to `"success"` and accepts `"info"` / `"success"` / `"warning"` / `"error"` / `"question"` / `"empty"`.
+- `title` / `description` accept `ReactNode`. `image` replaces the default SVG illustration, and `imageSize` controls the default illustration size (default `80`, numbers become px).
+- `footer` renders the action area, while `children` renders between `description` and `footer`.
+- `animation` defaults to `true`: `success` plays the ring sweep and checkmark draw animation; other statuses keep a static ring and run a single 1200 ms icon motion (`warning` shakes, `info` / `error` / `empty` pulse, `question` tilts and returns). Set it to `false` to render the final static illustration immediately.
+- `ref` points to the root element.
+
+## API Reference
+
+### ResultProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `type` | `ResultType` | `'success'` | No | Result status illustration preset. |
+| `title` | `ReactNode` | - | No | Primary heading text or node. |
+| `description` | `ReactNode` | - | No | Secondary explanatory description text or node. |
+| `image` | `ReactNode` | - | No | Custom image or illustration slot replacing the default inline SVG. |
+| `imageSize` | `number \| string` | `80` | No | Width and height of the default illustration container (numbers default to `px`). |
+| `footer` | `ReactNode` | - | No | Action buttons or extra footer content rendered below the description. |
+| `animation` | `boolean` | `true` | No | Enables the built-in illustration animation: ring sweep and checkmark draw for `success`; every other status keeps a static ring and runs one 1200ms icon motion (`warning` shakes, `info`/`error`/`empty` pulse, `question` tilts right and returns). Disabled renders the final static illustration immediately. |
+| `className` | `string` | - | No | Custom class name merged on the root element via `tailwind-merge`. |
+| `style` | `CSSProperties` | - | No | Inline styles applied to the root element. |
+| `children` | `ReactNode` | - | No | Optional body content rendered between description and footer. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type ResultType = "info" | "success" | "warning" | "error" | "question" | "empty"
+```

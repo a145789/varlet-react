@@ -1,28 +1,89 @@
-# CollapseTransition 折叠过渡
+# CollapseTransition
 
-基于 `@base-ui/react/collapsible` 封装的平滑高度与透明度折叠过渡容器。
+`CollapseTransition` 基于 Base UI Collapsible，提供高度与透明度平滑过渡的折叠面板容器。
 
-## 基础用法
+## 快速参考
 
-支持 Varlet 风格的 `expand` 或 Base UI 风格的 `open` 属性控制展开状态：
+- **导入**: `import { CollapseTransition } from '@clencat/varlet-react'`
+- **类型导入**: `import type { CollapseTransitionProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/collapse-transition.css';`
+- **底层原语**: `@base-ui/react/collapsible`
 
-```tsx file="../../../demos/collapse-transition/basic.tsx"
+## 用法示例
+
+### 受控折叠
+
+```tsx
+import { useState } from 'react'
+import { Button, CollapseTransition } from '@clencat/varlet-react'
+
+export default function CollapseTransitionBasicExample() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Button size="small" onClick={() => setOpen((value) => !value)}>
+        {open ? '收起' : '展开'}
+      </Button>
+      <CollapseTransition open={open} className="rounded-shape-md bg-surface-container-low">
+        <div className="p-4 text-sm leading-relaxed text-on-surface-variant">
+          平滑切换高度与透明度，适合展示折叠区域内容。
+        </div>
+      </CollapseTransition>
+    </div>
+  )
+}
 ```
 
-## API
+### keepMounted 与 panelClassName
 
-### CollapseTransition Props
+```tsx
+import { useState } from 'react'
+import { CollapseTransition, Divider, Switch } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `open` | 受控展开状态（优先级高于 `expand`） | `boolean` | - |
-| `expand` | 受控展开状态（Varlet 别名） | `boolean` | - |
-| `defaultOpen` | 非受控初始展开状态 | `boolean` | `false` |
-| `onOpenChange` | 展开状态变化回调 | `(open: boolean) => void` | - |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `keepMounted` | 收起时是否保留 DOM 挂载 | `boolean` | `false` |
-| `className` | 根节点自定义类名 | `string` | - |
-| `panelClassName` | 面板节点自定义类名 | `string` | - |
-| `style` | 根节点内联样式 | `CSSProperties` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `HTMLAttributes<HTMLDivElement>` | - |
+export default function CollapseTransitionKeepMountedExample() {
+  const [expand, setExpand] = useState(true)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Switch checked={expand} onCheckedChange={setExpand} />
+      <Divider />
+      <CollapseTransition
+        expand={expand}
+        keepMounted
+        panelClassName="border-l-2 border-primary pl-3"
+      >
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" />
+          收起后表单控件仍保留在 DOM 中
+        </label>
+      </CollapseTransition>
+    </div>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- `open` 与 `expand` 都是受控属性，同时传入时 `open` 优先；非受控初始状态用 `defaultOpen`（默认 `false`）；状态变化通过 `onOpenChange(open)` 通知。
+- 组件只渲染可折叠面板本体（内部 `Collapsible.Panel`），不带内置触发器；通常由外部按钮或开关更新 `open` / `expand`。
+- `disabled` 默认 `false`；`keepMounted` 默认 `false`（折叠后卸载内容）；`panelClassName` 作用于内部面板，`className` / `style` / `ref` 作用于根元素。
+
+## API 参考
+
+### CollapseTransitionProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | - | 否 | 受控展开状态（优先级高于 `expand`） |
+| `expand` | `boolean` | - | 否 | 受控展开状态（Varlet 别名） |
+| `defaultOpen` | `boolean` | `false` | 否 | 非受控初始展开状态 |
+| `onOpenChange` | `(open: boolean) => void` | - | 否 | 展开状态变化回调 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `keepMounted` | `boolean` | `false` | 否 | 收起时是否保留 DOM 挂载 |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `panelClassName` | `string` | - | 否 | 面板节点自定义类名 |
+| `style` | `CSSProperties` | - | 否 | 根节点内联样式 |
+| `children` | `ReactNode` | - | 否 | Content revealed and hidden by the collapse transition. |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |

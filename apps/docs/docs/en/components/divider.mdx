@@ -1,41 +1,106 @@
 # Divider
 
-Dividers separate lists, content sections, or inline elements. Built on `@base-ui/react/separator`, `<Divider>` supports horizontal/vertical orientation, dashed and hairline styles, inset offsets, and inline descriptions.
+`Divider` builds on Base UI `Separator` to provide MD3 horizontal and vertical dividers with dashed, 0.5px hairline, inset, margin, and description support.
 
-## Basic Usage
+## Quick Reference
 
-Render a horizontal divider or insert text/nodes via `description` or `children`:
+- **Import**: `import { Divider } from '@clencat/varlet-react'`
+- **Types**: `import type { DividerClassNames, DividerOrientation, DividerProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/divider.css';`
+- **Primitive**: `@base-ui/react/separator`
 
-```tsx file="../../../demos/divider/basic.tsx"
+## Usage
+
+### Basic & Description Content
+
+```tsx
+import { Divider, Icon } from '@clencat/varlet-react'
+
+export default function DividerBasicExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Divider />
+      <Divider description="Section title" />
+      <Divider>
+        <Icon name="heart-outline" className="mx-3 text-danger" />
+      </Divider>
+    </div>
+  )
+}
 ```
 
-## Dashed, Hairline & Inset
+### Styles & Inset
 
-Customize divider appearance with `dashed`, `hairline` (`0.5px`), and `inset` (boolean or size value):
+```tsx
+import { Divider } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/divider/styles.tsx"
+export default function DividerStyleExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Divider dashed />
+      <Divider hairline />
+      <Divider inset />
+      <Divider inset={36} />
+      <Divider inset="-36px" />
+      <Divider margin="8px 16px" />
+    </div>
+  )
+}
 ```
 
-## Vertical
+### Vertical Divider
 
-Set `orientation="vertical"` to divide inline elements inside a flex row:
+```tsx
+import { Divider } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/divider/vertical.tsx"
+export default function DividerVerticalExample() {
+  return (
+    <div className="flex h-8 items-center gap-4 text-sm text-on-surface-variant">
+      <span>Overview</span>
+      <Divider orientation="vertical" />
+      <span>Details</span>
+      <Divider orientation="vertical" dashed />
+      <span>Settings</span>
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### Divider Props
+- `orientation` defaults to `"horizontal"` and accepts `"horizontal"` / `"vertical"`. Only horizontal dividers render `description` or `children` content (`description` takes precedence over `children`); vertical dividers render only the lines.
+- `dashed` and `hairline` default to `false`. `inset={true}` applies the MD3 default horizontal inset of `72px`; numbers are treated as px and strings are used as-is, including negative values.
+- `margin` is applied directly as root CSS margin (for example `"8px 16px"`). `classNames` supports `root` / `line` / `description` slots.
+- Other props are forwarded to Base UI `Separator` (such as `aria-*`), and `ref` points to the root separator element.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `orientation` | Divider direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `dashed` | Use dashed border style | `boolean` | `false` |
-| `hairline` | Render a `0.5px` hairline | `boolean` | `false` |
-| `inset` | Apply leading inset (`72px` horizontal when `true`) or custom offset | `boolean \| number \| string` | `false` |
-| `margin` | CSS `margin` applied to the root element | `string` | - |
-| `description` | Centered description content for horizontal dividers | `ReactNode` | - |
-| `children` | Alias for centered description content | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `classNames` | Slot class names | `{ root?: string; line?: string; description?: string }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+## API Reference
+
+### DividerProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `orientation` | `DividerOrientation` | `'horizontal'` | No | Orientation of the divider. |
+| `dashed` | `boolean` | `false` | No | Whether to render a dashed divider line. |
+| `hairline` | `boolean` | `false` | No | Whether to render a 0.5px physical hairline divider via CSS scale transform. |
+| `inset` | `boolean \| number \| string` | - | No | Indents the divider. `true` applies the MD3 default horizontal inset (`72px`). Numbers are converted to `px`. |
+| `margin` | `string` | - | No | CSS margin applied to the divider root element (e.g. `'8px 16px'`). |
+| `description` | `ReactNode` | - | No | Optional text or node displayed inside a horizontal divider. |
+| `children` | `ReactNode` | - | No | Alias for `description` displayed inside a horizontal divider. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
+| `classNames` | `DividerClassNames` | - | No | Custom class names for individual divider slots. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered separator element. |
+| `...rest` | `Omit<SeparatorProps, "className" \| "orientation" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`DividerClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Class name applied to the root separator element. |
+| `line` | Class name applied to the divider line element(s). |
+| `description` | Class name applied to the description text wrapper when present. |
+
+### Exported Types
+
+```ts
+export type DividerOrientation = "horizontal" | "vertical"
+```

@@ -1,34 +1,128 @@
 # Sticky
 
-Pins content to the top or bottom edge of the viewport or nearest scrollable ancestor, supporting both native CSS `sticky` mode and scroll-measured `fixed` mode.
+`Sticky` pins content to the top or bottom edge of the viewport or nearest scrollable ancestor, using either a scroll-listener fixed mode or native CSS `position: sticky`.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/sticky/basic.tsx"
+- **Import**: `import { Sticky } from '@clencat/varlet-react'`
+- **Types**: `import type { StickyHandle, StickyPosition, StickyProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/sticky.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Modes**: Ref Handle: `StickyHandle`
+
+## Usage
+
+### Top Sticky with Resize Handle
+
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Sticky } from '@clencat/varlet-react'
+import type { StickyHandle } from '@clencat/varlet-react'
+
+export default function StickyTopExample() {
+  const stickyRef = useRef<StickyHandle>(null)
+  const [fixed, setFixed] = useState(false)
+
+  return (
+    <div className="flex min-h-[120vh] flex-col gap-3">
+      <Sticky offsetTop={16} onChange={setFixed} actionsRef={stickyRef}>
+        <div className="flex items-center gap-3 rounded-shape-md bg-surface-container-high p-3 shadow-elevation-2">
+          <span className="text-sm font-medium">Top Sticky</span>
+          <span className="text-xs text-on-surface-variant">{fixed ? 'Fixed' : 'Not fixed'}</span>
+          <Button size="small" variant="tonal" onClick={() => stickyRef.current?.resize()}>
+            Recalculate
+          </Button>
+        </div>
+      </Sticky>
+      <div className="h-[120vh] rounded-shape-lg bg-surface-container-low p-4 text-sm text-on-surface-variant">
+        Scroll down to see the sticky behavior
+      </div>
+    </div>
+  )
+}
 ```
 
-## API
+### Local Scroll Container (CSS Sticky)
 
-### Sticky Props
+```tsx
+import { Sticky } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `offsetTop` | Top offset when `position="top"` (numbers default to `px`) | `number \| string` | `0` |
-| `offsetBottom` | Bottom offset when `position="bottom"` (numbers default to `px`) | `number \| string` | `0` |
-| `position` | Sticky edge alignment | `'top' \| 'bottom'` | `'top'` |
-| `zIndex` | CSS `z-index` while sticky/fixed | `number \| string` | `10` |
-| `disabled` | Disables sticky behavior | `boolean` | `false` |
-| `cssMode` | Uses native CSS `position: sticky` | `boolean` | `false` |
-| `onChange` | Fired when fixed state toggles | `(isFixed: boolean) => void` | - |
-| `onScroll` | Fired on scroll with offset and fixed state | `(offset: number, isFixed: boolean) => void` | - |
-| `className` | Custom class name | `string` | - |
-| `style` | Inline styles | `CSSProperties` | - |
-| `actionsRef` | Imperative handle ref exposing `resize()` | `Ref<StickyHandle>` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'onChange' \| 'onScroll'>` | - |
+export default function StickyLocalExample() {
+  return (
+    <div className="h-64 overflow-y-auto rounded-shape-md border border-outline-variant">
+      <Sticky cssMode offsetTop={8} className="p-2">
+        <div className="rounded-shape-sm bg-primary px-3 py-1.5 text-xs font-medium text-on-primary">
+          Local sticky header
+        </div>
+      </Sticky>
+      <div className="space-y-3 p-3">
+        {Array.from({ length: 12 }, (_, index) => (
+          <div key={index} className="h-16 rounded-shape-sm bg-surface-container p-3 text-sm">
+            Row {index + 1}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+```
 
-### StickyHandle (`actionsRef`)
+### Bottom Sticky
 
-| Method | Description | Type |
-| --- | --- | --- |
-| `resize` | Recalculate sticky positioning and dimensions against the scroll container | `() => void` |
+```tsx
+import { Button, Sticky } from '@clencat/varlet-react'
+
+export default function StickyBottomExample() {
+  return (
+    <div className="flex min-h-[120vh] flex-col justify-end gap-4">
+      <div className="h-64 rounded-shape-lg bg-surface-container-low p-4 text-sm text-on-surface-variant">
+        Page content
+      </div>
+      <Sticky position="bottom" offsetBottom={16} className="self-center">
+        <Button color="primary">Floating bottom action</Button>
+      </Sticky>
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `position` defaults to `"top"` and accepts `"top"` / `"bottom"`. `offsetTop` / `offsetBottom` default to `0` (numbers become px), and `zIndex` defaults to `10`.
+- By default, stickiness is simulated with scroll listeners and `position: fixed`. Set `cssMode` to `true` for native `position: sticky`, or `disabled` to `true` to disable pinning.
+- The nearest ancestor with `overflow-y` set to `auto` / `scroll` / `overlay` is used as the scroll container; otherwise it listens to `window` scroll and resize.
+- `onChange(isFixed)` fires when the fixed state changes. `onScroll(offset, isFixed)` fires on scroll with the distance from the edge. `actionsRef` exposes `StickyHandle.resize()` to recalculate position and size manually.
+- `ref` points to the root placeholder element, while `actionsRef` is a separate imperative handle.
+
+## API Reference
+
+### StickyProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `offsetTop` | `number \| string` | `0` | No | Distance from the top edge when `position="top"` (numbers default to `px`). |
+| `offsetBottom` | `number \| string` | `0` | No | Distance from the bottom edge when `position="bottom"` (numbers default to `px`). |
+| `position` | `StickyPosition` | `'top'` | No | Sticky edge alignment. |
+| `zIndex` | `number \| string` | `10` | No | CSS `z-index` applied while sticky/fixed. |
+| `disabled` | `boolean` | `false` | No | Disables sticky positioning when `true`. |
+| `cssMode` | `boolean` | `false` | No | Uses native CSS `position: sticky` instead of scroll-listener `position: fixed`. |
+| `onChange` | `(isFixed: boolean) => void` | - | No | Callback fired whenever the sticky fixed state changes. |
+| `onScroll` | `(offset: number, isFixed: boolean) => void` | - | No | Callback fired on scroll with the measured distance from the viewport/container edge and fixed state. |
+| `className` | `string` | - | No | Custom class name merged on the root placeholder element via `tailwind-merge`. |
+| `style` | `CSSProperties` | - | No | Inline styles applied to the root element. |
+| `children` | `ReactNode` | - | No | Content pinned to the viewport or scroll container. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
+| `actionsRef` | `Ref<StickyHandle>` | - | No | Imperative actions ref exposing `{ resize }`. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \| "onScroll">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### StickyHandle (ref Handle)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `resize` | `() => void` | - | Yes | Recalculates sticky positioning and dimensions against the scroll container. |
+
+### Exported Types
+
+```ts
+export type StickyPosition = "top" | "bottom"
+```

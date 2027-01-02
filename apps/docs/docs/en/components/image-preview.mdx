@@ -1,53 +1,212 @@
 # ImagePreview
 
-A full-screen image lightbox supporting both declarative and imperative (`imagePreview.open` / `imagePreview.close`) usage with pinch/double-tap/wheel zoom, swipe navigation, and keyboard shortcuts (`Esc`, `ArrowLeft`, `ArrowRight`).
+`ImagePreview` is a fullscreen image lightbox with swipe navigation, wheel/pinch/double-tap zoom, keyboard shortcuts (Escape, arrow keys), a close button, and custom indicators. It also exposes the imperative `imagePreview` API.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/image-preview/basic.tsx"
+- **Import**: `import { ImagePreview, ImagePreviewHost, imagePreview } from '@clencat/varlet-react'`
+- **Types**: `import type { ImagePreviewClassNames, ImagePreviewHostProps, ImagePreviewImperativeApi, ImagePreviewIndicatorInfo, ImagePreviewOptions, ImagePreviewProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/image-preview.css';` — imperative calls require `<VarletProvider>` (`styles/provider.css` does not scan on-demand hosts; import this manifest explicitly in manual tree-shaking mode)
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Modes**: Imperative: `imagePreview`
+
+## Usage
+
+### Declarative Usage
+
+```tsx
+import { useState } from 'react'
+import { Button, ImagePreview } from '@clencat/varlet-react'
+
+const IMAGES = [
+  'https://varletjs.org/varlet/cat.jpg',
+  'https://varletjs.org/varlet/cat2.jpg',
+]
+
+export default function ImagePreviewDeclarativeExample() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button color="primary" onClick={() => setOpen(true)}>
+        Open image preview
+      </Button>
+      <ImagePreview
+        open={open}
+        onOpenChange={setOpen}
+        images={IMAGES}
+        initialIndex={1}
+        closeable
+        closeOnClickOverlay
+        closeOnKeyEscape
+      />
+    </>
+  )
+}
 ```
 
-## API
+### Imperative imagePreview.open()
 
-### ImagePreview Props
+```tsx
+import { useState } from 'react'
+import { Button, Space, imagePreview } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `open` | Controlled visibility state | `boolean` | - |
-| `defaultOpen` | Initial uncontrolled visibility | `boolean` | `false` |
-| `onOpenChange` | Fired when visibility changes | `(open: boolean) => void` | - |
-| `images` | Array of image URLs | `readonly string[]` | `[]` |
-| `initialIndex` | Initial zero-based image index | `number` | `0` |
-| `zoom` | Double-tap zoom scale factor | `number` | `2` |
-| `loop` | Loop navigation across ends | `boolean` | `true` |
-| `indicator` | Show index badge or custom renderer | `boolean \| ((info: ImagePreviewIndicatorInfo) => ReactNode)` | `true` |
-| `closeable` | Show top-right close button | `boolean` | `false` |
-| `closeOnClickOverlay` | Close when clicking backdrop | `boolean` | `true` |
-| `closeOnKeyEscape` | Close when pressing `Escape` | `boolean` | `true` |
-| `imagePreventDefault` | Prevent default browser context menu, drag, and callout on images | `boolean` | `false` |
-| `lockScroll` | Lock body scrolling while open | `boolean` | `true` |
-| `zIndex` | Overlay `z-index` | `number` | `1100` |
-| `onChange` | Fired when active image changes | `(index: number) => void` | - |
-| `onLongPress` | Fired after a long press (~500ms) on the active image | `(index: number) => void` | - |
-| `onOpened` | Fired after preview finishes opening | `() => void` | - |
-| `onClosed` | Fired after preview finishes closing | `() => void` | - |
-| `onKeyEscape` | Fired when `Escape` is pressed while open | `() => void` | - |
-| `onClose` | Fired when closed | `() => void` | - |
-| `className` | Custom class name merged onto the root container | `string` | - |
-| `classNames` | Slot-level class overrides (`root`, `overlay`, `track`, `image`, `indicator`, `close`) | `ImagePreviewClassNames` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'style' \| 'children' \| 'onChange'>` | - |
+const IMAGES = [
+  'https://varletjs.org/varlet/cat.jpg',
+  'https://varletjs.org/varlet/cat2.jpg',
+]
 
-### Imperative API
+export default function ImagePreviewImperativeExample() {
+  const [current, setCurrent] = useState(0)
 
-| Method | Description | Return Type |
-| --- | --- | --- |
-| `imagePreview.open(options \| readonly string[])` | Open the image preview overlay | `void` |
-| `imagePreview.close()` | Close the active imperative preview | `void` |
-| `imagePreview.setDefaultOptions(options)` | Merge default options for subsequent `imagePreview.open()` calls | `void` |
-| `imagePreview.resetDefaultOptions()` | Reset default options back to library defaults | `void` |
+  return (
+    <Space direction="column" size={12} align="start">
+      <Space size="small">
+        <Button
+          color="primary"
+          onClick={() =>
+            imagePreview.open({
+              images: IMAGES,
+              closeable: true,
+              onChange: (index) => setCurrent(index),
+            })
+          }
+        >
+          imagePreview.open(options)
+        </Button>
+        <Button variant="tonal" onClick={() => imagePreview.open(IMAGES)}>
+          imagePreview.open(array)
+        </Button>
+        <Button variant="outlined" onClick={() => imagePreview.close()}>
+          imagePreview.close()
+        </Button>
+      </Space>
+      <span className="text-sm text-on-surface-variant">Current index: {current}</span>
+    </Space>
+  )
+}
+```
 
-```tsx pure
-imagePreview.open(['https://example.com/1.jpg', 'https://example.com/2.jpg'])
-imagePreview.open({ images, initialIndex: 1, closeable: true })
-imagePreview.close()
+### Custom Indicator & Loop Disabled
+
+```tsx
+import { useState } from 'react'
+import { Button, ImagePreview } from '@clencat/varlet-react'
+
+const IMAGES = [
+  'https://varletjs.org/varlet/cat.jpg',
+  'https://varletjs.org/varlet/cat2.jpg',
+]
+
+export default function ImagePreviewCustomIndicatorExample() {
+  const [open, setOpen] = useState(false)
+  const [index, setIndex] = useState(0)
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Preview with custom indicator</Button>
+      <ImagePreview
+        open={open}
+        onOpenChange={setOpen}
+        images={IMAGES}
+        zoom={3}
+        loop={false}
+        closeable
+        imagePreventDefault
+        onChange={setIndex}
+        indicator={({ index: current, total }) => (
+          <div className="rounded-shape-full bg-scrim px-3 py-1 text-xs text-inverse-on-surface">
+            {current + 1} / {total}
+          </div>
+        )}
+      />
+      <span className="ml-2 text-sm text-on-surface-variant">Last index: {index}</span>
+    </>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- Declarative usage controls visibility with `open` / `defaultOpen` / `onOpenChange`. `images` is an array of image URLs (default `[]`), `initialIndex` defaults to `0`, `loop` to `true`, and `zoom` (double-tap zoom scale) to `2`.
+- `indicator` defaults to `true` and shows `index / total`, or accepts `({ index, total }) => ReactNode`. `closeable` defaults to `false`; `closeOnClickOverlay` and `closeOnKeyEscape` default to `true`; `lockScroll` defaults to `true`; `zIndex` defaults to `1100`; `imagePreventDefault` defaults to `false`.
+- Events: `onChange(index)`, `onLongPress(index)` (about 500 ms long press), `onOpened()`, `onClosed()`, `onKeyEscape()`, and `onClose()`. `classNames` supports `root` / `overlay` / `track` / `image` / `indicator` / `close` slots.
+- Imperative API: `imagePreview.open(options | string[])`, `imagePreview.close()`, `imagePreview.setDefaultOptions(partial)`, and `imagePreview.resetDefaultOptions()`. `options` has the same shape as `ImagePreviewProps` (except `open` / `defaultOpen` / `onOpenChange`) and can include `onClose`.
+- In manual CSS tree-shaking mode, import `@clencat/varlet-react/styles/image-preview.css` alongside `@clencat/varlet-react/styles/provider.css`. `<VarletProvider>` mounts `ImagePreviewHost` on demand via host-registry, so `provider.css` alone does not scan the on-demand host styles.
+
+## API Reference
+
+### ImagePreviewHostProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `isFallback` | `boolean` | `false` | No | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
+
+### ImagePreviewProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | - | No | Controlled visibility state of the preview modal. |
+| `defaultOpen` | `boolean` | `false` | No | Initial visibility state when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when visibility changes. |
+| `images` | `readonly string[]` | `[]` | No | List of image URLs to preview. |
+| `initialIndex` | `number` | `0` | No | Zero-based initial image index when opening. |
+| `zoom` | `number` | `2` | No | Double-tap / double-click zoom scale factor. |
+| `loop` | `boolean` | `true` | No | Enables looping from the last image back to the first (and vice versa). |
+| `indicator` | `boolean \| ((info: ImagePreviewIndicatorInfo) => ReactNode)` | `true` | No | Shows the `index / total` indicator or renders a custom indicator. |
+| `closeable` | `boolean` | `false` | No | Displays a top-right close button. |
+| `closeOnClickOverlay` | `boolean` | `true` | No | Closes the preview when clicking the backdrop outside the image. |
+| `closeOnKeyEscape` | `boolean` | `true` | No | Closes the preview when pressing `Escape`. |
+| `imagePreventDefault` | `boolean` | `false` | No | Prevents default browser behavior (context menu, drag, touch callout) on preview images. |
+| `lockScroll` | `boolean` | `true` | No | Locks body scrolling while open. |
+| `zIndex` | `number` | `1100` | No | CSS `z-index` applied to the overlay. |
+| `onChange` | `(index: number) => void` | - | No | Callback fired when the active image index changes. |
+| `onLongPress` | `(index: number) => void` | - | No | Callback fired after a long press (~500ms) on the active image. |
+| `onOpened` | `() => void` | - | No | Callback fired after the preview finishes opening. |
+| `onClosed` | `() => void` | - | No | Callback fired after the preview finishes closing. |
+| `onKeyEscape` | `() => void` | - | No | Callback fired when the Escape key is pressed while the preview is open. |
+| `onClose` | `() => void` | - | No | Callback fired when the preview closes. |
+| `className` | `string` | - | No | Custom class name merged onto the root container. |
+| `classNames` | `ImagePreviewClassNames` | - | No | Slot-level class name overrides. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "children" \| "onChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### ImagePreviewOptions
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `...rest` | `Omit<ImagePreviewProps, "open" \| "defaultOpen" \| "onOpenChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### ImagePreviewImperativeApi (Imperative API)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `(options: ImagePreviewOptions \| readonly string[]) => void` | - | Yes | Opens the imperative image preview overlay. Pass an array of URLs as shorthand for `{ images }`. |
+| `close` | `() => void` | - | Yes | Closes the currently active imperative image preview. |
+| `setDefaultOptions` | `(options: Partial<ImagePreviewOptions>) => void` | - | Yes | Merges default options applied to subsequent `imagePreview.open()` calls. |
+| `resetDefaultOptions` | `() => void` | - | Yes | Resets default options back to library defaults. |
+
+### Slots (`ImagePreviewClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the preview root container. |
+| `overlay` | Custom class name for the backdrop overlay. |
+| `track` | Custom class name for the sliding track. |
+| `image` | Custom class name for each rendered `<img>` element. |
+| `indicator` | Custom class name for the bottom indicator badge. |
+| `close` | Custom class name for the close button. |
+
+### Exported Types
+
+```ts
+export interface ImagePreviewIndicatorInfo {
+  /**
+   * Zero-based index of the currently displayed image.
+   */
+  index: number;
+  /**
+   * Total number of images.
+   */
+  total: number;
+}
 ```

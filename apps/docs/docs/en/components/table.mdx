@@ -1,32 +1,161 @@
 # Table
 
-MD3-styled responsive scroll wrapper for semantic HTML `<table>`, `<thead>`, and `<tbody>` markup.
+`Table` is an MD3 responsive scroll wrapper for semantic HTML `<table>` markup, with sticky header, borders, surface tones, and a plain mode.
 
-## Basic Usage & Variants
+## Quick Reference
 
-```tsx file="../../../demos/table/basic.tsx"
+- **Import**: `import { Table } from '@clencat/varlet-react'`
+- **Types**: `import type { TableProps, TableSurface } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/table.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+
+## Usage
+
+### Basic Table
+
+```tsx
+import { Table } from '@clencat/varlet-react'
+
+const ROWS = [
+  { name: 'Jerry', math: 124, english: 38 },
+  { name: 'Tom', math: 100, english: 135 },
+]
+
+export default function TableBasicExample() {
+  return (
+    <Table>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Math</th>
+            <th>English</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ROWS.map((row) => (
+            <tr key={row.name}>
+              <td>{row.name}</td>
+              <td>{row.math}</td>
+              <td>{row.english}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Table>
+  )
+}
 ```
 
-## Footer Slot & Fixed Header
+### Plain, Bordered & Surface Tone
 
-Place pagination inside `<tfoot>`, and set `scrollerHeight` for vertical scrolling with a sticky header:
+```tsx
+import { Table } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/table/scroll-border.tsx"
+function SampleTable() {
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Math</th>
+          <th>English</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Jerry</td>
+          <td>124</td>
+          <td>38</td>
+        </tr>
+        <tr>
+          <td>Tom</td>
+          <td>100</td>
+          <td>135</td>
+        </tr>
+      </tbody>
+    </table>
+  )
+}
+
+export default function TableVariantsExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Table plain border>
+        <SampleTable />
+      </Table>
+      <Table surface="low" elevation={2}>
+        <SampleTable />
+      </Table>
+    </div>
+  )
+}
 ```
 
-## API
+### Fixed Header & Scrolling
 
-### Table Props
+```tsx
+import { Table } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `fullWidth` | Minimum inner table width (numbers default to `px`) | `number \| string` | `'100%'` |
-| `scrollerHeight` | Maximum scrollable height (enables sticky `<thead>`) | `number \| string` | - |
-| `border` | Shows outer and cell borders | `boolean` | `false` |
-| `elevation` | Shadow elevation level (`true` maps to `1`) | `boolean \| number \| string` | `true` |
-| `surface` | Background surface tone | `'default' \| 'low'` | `'default'` |
-| `plain` | Strips rounded corners, surface fill, and shadow | `boolean` | `false` |
-| `className` | Custom class name | `string` | - |
-| `style` | Inline styles | `CSSProperties` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `HTMLAttributes<HTMLDivElement>` | - |
+const ROWS = Array.from({ length: 12 }, (_, index) => ({
+  name: 'Name ' + (index + 1),
+  math: 80 + index,
+  english: 90 - index,
+}))
+
+export default function TableScrollExample() {
+  return (
+    <Table scrollerHeight={260} fullWidth={560} border>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Math</th>
+            <th>English</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ROWS.map((row) => (
+            <tr key={row.name}>
+              <td>{row.name}</td>
+              <td>{row.math}</td>
+              <td>{row.english}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Table>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `children` must be semantic `<table>` markup (`<thead>` / `<tbody>` / `<tfoot>` / `<tr>` / `<th>` / `<td>`, etc.). The component only provides the outer container and scroll styling.
+- `fullWidth` defaults to `"100%"` and sets the minimum width of the inner `table` (numbers become px). `scrollerHeight` sets the max height of the scroll area and pins `thead` cells to the top.
+- `border` defaults to `false` and draws outer and cell hairline borders. `elevation` defaults to `true` (level 1); when `plain` is `true`, `elevation` is ignored and rounded corners, surface background, and shadow are removed.
+- `surface` defaults to `"default"` and accepts `"default"` / `"low"`. `ref` points to the root container `div`.
+
+## API Reference
+
+### TableProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `fullWidth` | `number \| string` | `'100%'` | No | Minimum/target width applied to the inner `<table>` element (numbers default to `px`). |
+| `scrollerHeight` | `number \| string` | - | No | Fixed/max height for the scrollable table body area; also pins `<thead>` cells at the top. |
+| `border` | `boolean` | `false` | No | Draws outer and cell hairline borders using the MD3 `outline` color. |
+| `elevation` | `boolean \| number \| string` | `true` | No | MD3 elevation shadow level (`true` maps to level `1`). Ignored when `plain` is `true`. |
+| `surface` | `TableSurface` | `'default'` | No | Surface background tone. |
+| `plain` | `boolean` | `false` | No | Removes rounded corners, background surface, and elevation shadow. |
+| `className` | `string` | - | No | Custom class name merged on the root element via `tailwind-merge`. |
+| `style` | `CSSProperties` | - | No | Inline styles applied to the root element. |
+| `children` | `ReactNode` | - | No | Semantic HTML `<table>` markup (`<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>`). |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
+| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type TableSurface = "default" | "low"
+```

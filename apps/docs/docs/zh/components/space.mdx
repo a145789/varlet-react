@@ -1,48 +1,99 @@
-# Space 间隔
+# Space
 
-间隔组件用于控制子元素之间的统一间距，避免手动维护外边距，并支持横向/纵向排列、换行与弹性对齐。
+`Space` 是 flex 布局间距容器，为子元素提供统一的间距、方向、换行与对齐控制，适合快速排列按钮、标签等同级元素。
 
-## 基础用法
+## 快速参考
 
-默认横向排列并自动换行：
+- **导入**: `import { Space } from '@clencat/varlet-react'`
+- **类型导入**: `import type { SpaceAlign, SpaceDirection, SpaceJustify, SpacePresetSize, SpaceProps, SpaceSize } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/space.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
 
-```tsx file="../../../demos/space/basic.tsx"
+## 用法示例
+
+### 基础排列
+
+```tsx
+import { Button, Space } from '@clencat/varlet-react'
+
+export default function SpaceBasicExample() {
+  return (
+    <Space size="large">
+      <Button>保存</Button>
+      <Button variant="tonal">预览</Button>
+      <Button variant="outlined">取消</Button>
+    </Space>
+  )
+}
 ```
 
-## 间距尺寸
+### 元组间距与两端对齐
 
-支持预设 `mini`、`small`、`normal`、`large`，也可传入自定义数值/字符串或 `[rowGap, columnGap]` 二元组：
+```tsx
+import { Chip, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/space/sizes.tsx"
+export default function SpaceTupleGapExample() {
+  return (
+    <Space size={[16, 8]} justify="space-between" className="w-full">
+      <Chip color="primary" variant="tonal">设计</Chip>
+      <Chip color="success" variant="tonal">开发</Chip>
+      <Chip color="warning" variant="tonal">测试</Chip>
+    </Space>
+  )
+}
 ```
 
-## 排列方向与行内模式
+### 垂直布局与拉伸对齐
 
-通过 `direction="column"` 切换为纵向堆叠，设置 `inline` 渲染为 `inline-flex`：
+```tsx
+import { Button, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/space/direction.tsx"
+export default function SpaceColumnExample() {
+  return (
+    <Space direction="column" size="small" align="stretch" className="w-48">
+      <Button block>第一项</Button>
+      <Button block variant="tonal">第二项</Button>
+      <Button block variant="outlined">第三项</Button>
+    </Space>
+  )
+}
 ```
 
-## 对齐与分布
+## 行为说明与避坑
 
-支持 `align` 与 `justify` 属性控制交叉轴对齐与主轴分布：
+- `direction` 默认 `"row"`，可选 `"row"` / `"column"`；`wrap` 默认 `true`，`inline` 默认 `false`（设为 `true` 时使用 `inline-flex`）。
+- `size` 默认 `"normal"`，支持预设 `"mini"` / `"small"` / `"normal"` / `"large"`、数字/字符串间距（数字转为 px），或 `[rowGap, columnGap]` 元组（顺序为行间距、列间距）。
+- `align` 支持 `"start"` / `"center"` / `"end"` / `"stretch"` / `"baseline"`；`justify` 支持 `"start"` / `"center"` / `"end"` / `"space-around"` / `"space-between"` / `"space-evenly"`。
+- `className` 通过 `tailwind-merge` 合并，`style` 会合并在计算出的 gap 样式之后；`ref` 指向渲染出的容器 `div`。
 
-```tsx file="../../../demos/space/align-and-justify.tsx"
+## API 参考
+
+### SpaceProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `direction` | `SpaceDirection` | `'row'` | 否 | 排列方向 |
+| `size` | `SpaceSize` | `'normal'` | 否 | 间距大小，元组依次为行间距与列间距 |
+| `align` | `SpaceAlign` | - | 否 | 交叉轴对齐方式 |
+| `justify` | `SpaceJustify` | - | 否 | 主轴排列方式 |
+| `wrap` | `boolean` | `true` | 否 | 是否自动换行 |
+| `inline` | `boolean` | `false` | 否 | 是否为行内弹性容器 |
+| `children` | `ReactNode` | - | 否 | 子元素 |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `style` | `CSSProperties` | - | 否 | 根节点内联样式 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type SpaceAlign = "start" | "center" | "end" | "stretch" | "baseline"
+
+export type SpaceDirection = "row" | "column"
+
+export type SpaceJustify = "start" | "center" | "end" | "space-around" | "space-between" | "space-evenly"
+
+export type SpacePresetSize = "mini" | "small" | "normal" | "large"
+
+export type SpaceSize = SpacePresetSize | number | string | readonly [number | string, number | string]
 ```
-
-## API
-
-### Space Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `direction` | 排列方向 | `'row' \| 'column'` | `'row'` |
-| `size` | 间距大小，元组依次为行间距与列间距 | `'mini' \| 'small' \| 'normal' \| 'large' \| number \| string \| readonly [number \| string, number \| string]` | `'normal'` |
-| `align` | 交叉轴对齐方式 | `'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'` | - |
-| `justify` | 主轴排列方式 | `'start' \| 'center' \| 'end' \| 'space-around' \| 'space-between' \| 'space-evenly'` | - |
-| `wrap` | 是否自动换行 | `boolean` | `true` |
-| `inline` | 是否为行内弹性容器 | `boolean` | `false` |
-| `children` | 子元素 | `ReactNode` | - |
-| `className` | 根节点自定义类名 | `string` | - |
-| `style` | 根节点内联样式 | `CSSProperties` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

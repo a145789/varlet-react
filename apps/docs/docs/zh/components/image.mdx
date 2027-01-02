@@ -1,55 +1,151 @@
-# Image 图片
+# Image
 
-增强型图片组件，支持尺寸、圆角、`object-fit` 填充模式、MD3 水波纹反馈、懒加载以及自定义加载中/失败插槽。
+图片组件，在原生 `<img>` 外包裹容器，支持尺寸/圆角/`object-fit` 定位、懒加载、ripple、加载占位与失败回退插槽。
 
-## 基础用法、圆角与水波纹
+## 快速参考
 
-通过 `width`、`height` 控制尺寸，`radius` 设置圆角，开启 `ripple` 获得点击水波纹反馈：
+- **导入**: `import { Image } from '@clencat/varlet-react'`
+- **类型导入**: `import type { ImageClassNames, ImageFit, ImageProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/image.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
 
-```tsx file="../../../demos/image/basic.tsx"
+## 用法示例
+
+### 尺寸、圆角与裁剪
+
+```tsx
+import { Image } from '@clencat/varlet-react'
+
+export default function BasicImageExample() {
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      <Image
+        src="https://picsum.photos/seed/varlet-a/320/200"
+        alt="山景缩略图"
+        width={320}
+        height={200}
+        radius={12}
+        fit="cover"
+      />
+      <Image
+        src="https://picsum.photos/seed/varlet-b/160/160"
+        alt="方形封面"
+        width={160}
+        height={160}
+        radius={16}
+        fit="contain"
+        position="center"
+        className="bg-surface-container-low"
+      />
+    </div>
+  )
+}
 ```
 
-## 填充模式
+### 加载占位与失败回退
 
-通过 `fit` 设置图片在容器中的适配方式：`fill`、`contain`、`cover`、`none`、`scale-down`：
+```tsx
+import { Icon, Image, Loading } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/image/fit.tsx"
+export default function ImageSlotsExample() {
+  return (
+    <div className="flex flex-wrap gap-4">
+      <Image
+        src="https://picsum.photos/seed/varlet-slow/240/160"
+        alt="带加载占位"
+        width={240}
+        height={160}
+        radius={12}
+        loadingSlot={<Loading size="small" description="图片加载中" />}
+      />
+      <Image
+        src="https://example.invalid/missing.png"
+        alt="加载失败的图片"
+        width={240}
+        height={160}
+        radius={12}
+        errorSlot={
+          <div className="flex flex-col items-center gap-1 text-on-surface-variant">
+            <Icon name="alert-circle-outline" size={24} />
+            <span className="text-xs">图片加载失败</span>
+          </div>
+        }
+      />
+    </div>
+  )
+}
 ```
 
-## 懒加载
+### 懒加载与波纹
 
-开启 `lazy` 后结合 `IntersectionObserver` 与原生 `loading="lazy"` 实现视口懒加载：
+```tsx
+import { Image } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/image/lazy.tsx"
+export default function LazyRippleImageExample() {
+  return (
+    <div className="flex flex-col gap-3">
+      <Image
+        src="https://picsum.photos/seed/varlet-lazy/600/320"
+        alt="懒加载图片"
+        width="100%"
+        height={200}
+        radius={16}
+        lazy
+        ripple
+        fit="cover"
+        classNames={{ root: 'overflow-hidden bg-surface-container-low' }}
+      />
+      <span className="text-xs text-on-surface-variant">
+        滚动到视口附近后才开始加载
+      </span>
+    </div>
+  )
+}
 ```
 
-## 加载与失败插槽
+## 行为说明与避坑
 
-通过 `loadingSlot` 与 `errorSlot` 自定义加载中和加载失败时的展示内容：
+- 根元素是 `<div>`，`ref` 指向内部 `<img>`；`className` 作用于根容器，`classNames.root`/`classNames.img` 分别定制槽位。
+- 默认 `fit="fill"`、`position="50% 50%"`、`block=true`、`lazy=false`、`ripple=false`、`alt=""`；`width`/`height`/`radius` 数字转为 px 应用于根容器。
+- `lazy` 同时设置原生 `loading="lazy"` 并通过 `useInView`（IntersectionObserver）延迟渲染图片；未进入视口或尚未加载完成时显示 `loadingSlot`，加载后图片淡入。
+- `errorSlot` 仅在 `src` 加载失败或 `src` 为空时显示并隐藏 `<img>`；切换 `src` 会重置错误状态重新尝试；`onLoad`/`onError` 转发原生事件。
+- 根容器带 `data-loading` 与 `data-error` 状态；`ripple` 在根容器上启用 MD3 水波纹。
 
-```tsx file="../../../demos/image/slots.tsx"
+## API 参考
+
+### ImageProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `src` | `string` | - | 否 | 图片地址 |
+| `alt` | `string` | `''` | 否 | 替代文本 |
+| `width` | `number \| string` | - | 否 | 容器宽度 |
+| `height` | `number \| string` | - | 否 | 容器高度 |
+| `radius` | `number \| string` | - | 否 | 圆角大小 |
+| `fit` | `ImageFit` | `'fill'` | 否 | CSS `object-fit` 模式 |
+| `position` | `string` | `'50% 50%'` | 否 | CSS `object-position` 位置 |
+| `lazy` | `boolean` | `false` | 否 | 是否开启懒加载 |
+| `ripple` | `boolean` | `false` | 否 | 是否开启水波纹效果 |
+| `block` | `boolean` | `true` | 否 | 是否以块级容器渲染 |
+| `loadingSlot` | `ReactNode` | - | 否 | 加载中自定义内容 |
+| `errorSlot` | `ReactNode` | - | 否 | 加载失败自定义内容 |
+| `onLoad` | `ReactEventHandler<HTMLImageElement>` | - | 否 | 图片加载完成回调 |
+| `onError` | `ReactEventHandler<HTMLImageElement>` | - | 否 | 图片加载失败回调 |
+| `className` | `string` | - | 否 | 自定义根节点类名 |
+| `classNames` | `ImageClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLImageElement>` | - | 否 | 指向 `<img>` 元素的原生 React 19 ref |
+| `...rest` | `Omit<ImgHTMLAttributes<HTMLImageElement>, "src" \| "alt" \| "width" \| "height" \| "className" \| "onLoad" \| "onError" \| "loading">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`ImageClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the root wrapper container. |
+| `img` | Custom class name for the inner `<img>` element. |
+
+### 导出类型
+
+```ts
+export type ImageFit = "fill" | "contain" | "cover" | "none" | "scale-down"
 ```
-
-## API
-
-### Image Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `src` | 图片地址 | `string` | - |
-| `alt` | 替代文本 | `string` | - |
-| `width` | 容器宽度 | `number \| string` | - |
-| `height` | 容器高度 | `number \| string` | - |
-| `radius` | 圆角大小 | `number \| string` | - |
-| `fit` | CSS `object-fit` 模式 | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'fill'` |
-| `position` | CSS `object-position` 位置 | `string` | `'50% 50%'` |
-| `lazy` | 是否开启懒加载 | `boolean` | `false` |
-| `ripple` | 是否开启水波纹效果 | `boolean` | `false` |
-| `block` | 是否以块级容器渲染 | `boolean` | `true` |
-| `loadingSlot` | 加载中自定义内容 | `ReactNode` | - |
-| `errorSlot` | 加载失败自定义内容 | `ReactNode` | - |
-| `onLoad` | 图片加载完成回调 | `ReactEventHandler<HTMLImageElement>` | - |
-| `onError` | 图片加载失败回调 | `ReactEventHandler<HTMLImageElement>` | - |
-| `className` | 自定义根节点类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?: string; img?: string }` | - |
-| `ref` | 指向 `<img>` 元素的原生 React 19 ref | `Ref<HTMLImageElement>` | - |

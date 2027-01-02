@@ -1,53 +1,194 @@
 # AppBar
 
-AppBar displays top-level navigation, page titles, and quick actions following Material Design 3 styling.
+`AppBar` is an MD3 top app bar supporting title alignment, toolbar sizes, leading/trailing slots, preset or custom colors, background images with gradients, borders/round corners/elevation, fixed positioning, and an extension content area.
 
-## Basic, Title Position & Large Size
+## Quick Reference
 
-Use `left` and `right` for leading/trailing actions, `titlePosition` to align the title `'left'`, `'center'`, or `'right'`, and `size="large"` for the MD3 Large Top App Bar height (`64px`):
+- **Import**: `import { AppBar } from '@clencat/varlet-react'`
+- **Types**: `import type { AppBarClassNames, AppBarPresetColor, AppBarProps, AppBarTitlePosition } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/app-bar.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
 
-```tsx file="../../../demos/app-bar/basic.tsx"
+## Usage
+
+### Title Alignment, Slots & Sizes
+
+```tsx
+import { AppBar, Button, Icon } from '@clencat/varlet-react'
+
+export default function AppBarSlotsExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <AppBar
+        title="Workspace"
+        titlePosition="center"
+        left={
+          <Button
+            variant="text"
+            shape="round"
+            size="small"
+            className="text-inherit"
+            aria-label="Back"
+          >
+            <Icon name="arrow-left" size={22} />
+          </Button>
+        }
+        right={
+          <Button
+            variant="text"
+            shape="round"
+            size="small"
+            className="text-inherit"
+            aria-label="More"
+          >
+            <Icon name="dots-vertical" size={20} />
+          </Button>
+        }
+      />
+      <AppBar
+        size="large"
+        title="Large Title"
+        color="surface"
+        elevation={false}
+        border
+        left={
+          <Button
+            variant="text"
+            shape="round"
+            size="small"
+            className="text-inherit"
+            aria-label="Menu"
+          >
+            <Icon name="menu" size={20} />
+          </Button>
+        }
+      />
+      <AppBar title="Right Aligned" titlePosition="right" color="default" />
+    </div>
+  )
+}
 ```
 
-## Colors, Round & Elevation
+### Round Corners, Background Image & Gradients
 
-Choose from `default`, `primary`, `surface`, or any custom CSS color/gradient string paired with `textColor`, `round`, and `elevation`:
+```tsx
+import { AppBar } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/app-bar/colors-and-style.tsx"
+const COVER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="240"><rect width="800" height="240" fill="#3a7afe"/></svg>')
+
+export default function AppBarBackgroundExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <AppBar
+        title="Image Background App Bar"
+        color="primary"
+        image={COVER}
+        imageLinearGradient="to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0.1)"
+        textColor="#ffffff"
+        round
+      />
+      <AppBar
+        title="Custom Gradient"
+        color="linear-gradient(to right top, rgba(29, 68, 147, 0.9), rgba(74, 198, 170, 0.9))"
+        textColor="#ffffff"
+        round
+        elevation={2}
+      />
+      <AppBar title="Surface Without Shadow" color="surface" elevation={false} border />
+    </div>
+  )
+}
 ```
 
-## Extended Content & Safe Area
+### Fixed Positioning, Placeholder & Extension Content
 
-Pass additional elements as `children` (for example `<Tabs.Root>`) to extend the bar, and enable `safeAreaTop` for notched mobile screens:
+```tsx
+import { AppBar, Button, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/app-bar/with-content.tsx"
+export default function AppBarFixedContentExample() {
+  return (
+    <div className="h-64 overflow-y-auto rounded-shape-md bg-surface">
+      <AppBar
+        fixed
+        placeholder
+        border
+        safeAreaTop
+        title="Fixed App Bar"
+        classNames={{ content: 'border-t border-outline-variant' }}
+        left={
+          <Button
+            variant="text"
+            shape="round"
+            size="small"
+            className="text-inherit"
+            aria-label="Back"
+          >
+            <Icon name="arrow-left" size={22} />
+          </Button>
+        }
+      >
+        <div className="px-4 py-2 text-xs text-on-surface-variant">Extension content</div>
+      </AppBar>
+      <div className="flex flex-col gap-3 p-4 text-sm text-on-surface">
+        <div>A placeholder spacer is rendered after a fixed app bar to prevent content overlap.</div>
+        <div>The spacer height stays in sync when the app bar height changes.</div>
+      </div>
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### AppBar Props
+- `title`, `left`, and `right` render the toolbar title and side slots. `titlePosition` defaults to `"left"` and accepts `"left"`/`"center"`/`"right"`. `size` defaults to `"normal"` (54px); `"large"` is 64px.
+- `color` defaults to `"primary"` and accepts presets `"default"`/`"primary"`/`"surface"` or any CSS color. `textColor` overrides text color. `image` with `imageLinearGradient` (for example `"to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0.2)"`) renders a cover background image with a gradient overlay. `border` defaults to `false`, `round` defaults to `false`, and `elevation` defaults to `true` (`true` maps to level 3).
+- `fixed` and `placeholder` default to `false`. Only when both are enabled is a spacer rendered after the `<header>` with its height synced through `ResizeObserver`. `sticky` defaults to `false`, `safeAreaTop` defaults to `false`, and `zIndex` can override stacking. The root `<header>` emits `data-title-position`, `data-size`, and conditional `data-fixed`/`data-sticky`/`data-round`/`data-border`, while the spacer carries `data-placeholder`.
+- `children` renders below the toolbar as extension content. `classNames` supports `root`/`left`/`title`/`right`/`content`/`placeholder` slots. `ref` points to the `<header>` element and native attributes are forwarded.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `title` | Bar title | `ReactNode` | - |
-| `titlePosition` | Title alignment | `'left' \| 'center' \| 'right'` | `'left'` |
-| `size` | Toolbar height preset (`'normal'` = `54px`, `'large'` = `64px`) | `'normal' \| 'large'` | `'normal'` |
-| `left` | Leading action slot | `ReactNode` | - |
-| `right` | Trailing action slot | `ReactNode` | - |
-| `color` | Color preset or custom CSS background | `'default' \| 'primary' \| 'surface' \| (string & {})` | `'primary'` |
-| `textColor` | Custom text and icon color | `string` | - |
-| `image` | Background image URL with `cover` sizing | `string` | - |
-| `imageLinearGradient` | CSS linear-gradient layered over `image` | `string` | - |
-| `border` | Render bottom hairline border using `outline-variant` | `boolean` | `false` |
-| `placeholder` | Render spacer matching app bar height when `fixed` is `true` | `boolean` | `false` |
-| `elevation` | Shadow level (`true` maps to level `3`) | `boolean \| number` | `true` |
-| `round` | Rounded bottom corners | `boolean` | `false` |
-| `fixed` | Fixed positioning at the top | `boolean` | `false` |
-| `sticky` | Sticky positioning at the top | `boolean` | `false` |
-| `safeAreaTop` | Add top safe-area inset padding | `boolean` | `false` |
-| `zIndex` | Stacking order (`z-index`) | `number` | - |
-| `children` | Extended content area below the bar | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, left?, title?, right?, content?, placeholder? }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLElement>` | `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'color' \| 'className'>` | - |
+## API Reference
+
+### AppBarProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `ReactNode` | - | No | Heading text or node displayed in the toolbar. |
+| `titlePosition` | `AppBarTitlePosition` | `'left'` | No | Horizontal alignment of the title within the toolbar. |
+| `size` | `AppBarSize` | `'normal'` | No | Height size preset of the toolbar (`'normal'` = `54px`, `'large'` = `64px`). |
+| `left` | `ReactNode` | - | No | Slot rendered on the leading (left) side of the toolbar. |
+| `right` | `ReactNode` | - | No | Slot rendered on the trailing (right) side of the toolbar. |
+| `color` | `AppBarPresetColor \| (string & {})` | `'primary'` | No | Background color preset (`'default' \| 'primary' \| 'surface'`) or any CSS color string. |
+| `textColor` | `string` | - | No | Custom CSS text color applied to the app bar. |
+| `image` | `string` | - | No | Background image URL rendered across the app bar with `cover` sizing. |
+| `imageLinearGradient` | `string` | - | No | CSS linear-gradient value layered over `image` (e.g. `'to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0.2)'`). |
+| `border` | `boolean` | `false` | No | Renders a bottom hairline border using the MD3 `outline-variant` token. |
+| `placeholder` | `boolean` | `false` | No | Renders a spacer element matching the app bar height when `fixed` is `true`. |
+| `elevation` | `boolean \| number` | `true` | No | Elevation shadow level. `true` maps to level `3`. |
+| `round` | `boolean` | `false` | No | Applies rounded corners to the app bar. |
+| `fixed` | `boolean` | `false` | No | Fixes the app bar to the top of the viewport. |
+| `sticky` | `boolean` | `false` | No | Makes the app bar stick to the top of its scrolling container. |
+| `safeAreaTop` | `boolean` | `false` | No | Adds top safe-area inset padding (`env(safe-area-inset-top)`). |
+| `zIndex` | `number` | - | No | Custom `z-index` applied when provided. |
+| `children` | `ReactNode` | - | No | Optional extension content rendered below the toolbar row. |
+| `className` | `string` | - | No | Custom class name merged onto the root element. |
+| `classNames` | `AppBarClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the rendered `<header>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "title" \| "color" \| "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`AppBarClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the root `<header>` element. |
+| `left` | Custom class name for the left action container. |
+| `title` | Custom class name for the title element. |
+| `right` | Custom class name for the right action container. |
+| `content` | Custom class name for the extension content wrapper rendered below the toolbar. |
+| `placeholder` | Custom class name for the placeholder spacer rendered when `fixed` and `placeholder` are enabled. |
+
+### Exported Types
+
+```ts
+export type AppBarPresetColor = "default" | "primary" | "surface"
+
+export type AppBarTitlePosition = "left" | "center" | "right"
+```

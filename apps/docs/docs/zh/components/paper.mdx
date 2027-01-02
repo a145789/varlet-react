@@ -1,44 +1,161 @@
-# Paper 纸张
+# Paper
 
-`Paper` 是符合 Material Design 3 规范的表面容器，支持海拔阴影、圆角与尺寸控制、悬停/激活状态层以及 `useRipple` 水波纹交互。
+MD3 表面容器组件，支持 `standard`/`outlined`/`filled` 变体、elevation 阴影、surface 色调、尺寸/圆角/圆形/内联布局，以及 ripple、hoverable、active、disabled 交互层。
 
-## 海拔阴影与形状
+## 快速参考
 
-```tsx file="../../../demos/paper/basic.tsx"
+- **导入**: `import { Paper } from '@clencat/varlet-react'`
+- **类型导入**: `import type { PaperActiveOptions, PaperHoverableOptions, PaperProps, PaperRippleOptions, PaperSurface, PaperVariant } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/paper.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+
+## 用法示例
+
+### 变体与阴影
+
+```tsx
+import { Paper } from '@clencat/varlet-react'
+
+export default function PaperVariantsExample() {
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      <Paper elevation={2} width={120} height={88} className="p-3">
+        标准表面
+      </Paper>
+      <Paper elevation={4} surface="low" width={120} height={88} className="p-3">
+        低色调表面
+      </Paper>
+      <Paper variant="outlined" width={120} height={88} className="p-3">
+        描边表面
+      </Paper>
+      <Paper variant="filled" width={120} height={88} className="p-3">
+        填充表面
+      </Paper>
+    </div>
+  )
+}
 ```
 
-## 变体与容器
+### 圆形、尺寸与内联布局
 
-```tsx file="../../../demos/paper/variants.tsx"
+```tsx
+import { Icon, Paper } from '@clencat/varlet-react'
+
+export default function PaperShapesExample() {
+  return (
+    <div className="flex items-center gap-4">
+      <Paper round elevation={2} width={56} height={56} inline className="items-center justify-center">
+        <Icon name="heart" size={22} />
+      </Paper>
+      <Paper radius={8} elevation={1} width={120} height={56} inline className="items-center justify-center text-sm">
+        圆角 8px
+      </Paper>
+      <Paper radius="16px" width={160} inline className="items-center gap-2 px-4 py-2 text-sm">
+        <Icon name="information" size={16} />
+        内联信息条
+      </Paper>
+    </div>
+  )
+}
 ```
 
-## 交互状态
+### 交互状态与点击禁用
 
-结合 `ripple`、`hoverable` 与 `active` 属性提供丰富的反馈效果：
+```tsx
+import { useState } from 'react'
+import { Paper } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/paper/interactions.tsx"
+export default function InteractivePaperExample() {
+  const [selected, setSelected] = useState(false)
+  const [disabled, setDisabled] = useState(false)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Paper
+        elevation={2}
+        width={240}
+        radius={12}
+        hoverable
+        ripple
+        active={selected}
+        disabled={disabled}
+        onClick={() => setSelected((value) => !value)}
+        className="p-4"
+      >
+        <div className="text-base font-medium text-on-surface">可选择卡片</div>
+        <div className="text-sm text-on-surface-variant">
+          {selected ? '已选中' : '点击切换选中状态'}
+        </div>
+      </Paper>
+      <button
+        type="button"
+        className="text-sm text-primary"
+        onClick={() => setDisabled((value) => !value)}
+      >
+        {disabled ? '恢复交互' : '禁用卡片'}
+      </button>
+    </div>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### Paper Props
+- `variant` 可选 `standard`/`outlined`/`filled`（默认 `standard`）；`surface` 可选 `default`/`low`（默认 `default`），仅 `standard` 生效；`elevation` 默认 `false`，`true` 映射到 2 级阴影，且仅 `standard` 应用阴影。
+- `round` 设置 `9999px` 圆角；`radius`/`width`/`height` 数字转为 px；`inline` 默认 `false`，为 `true` 时使用 `inline-flex` 布局；`style` 在尺寸与圆角样式之后合并。
+- `ripple` 与 `hoverable` 可传布尔值或配置对象 `{ disabled?, color? }`；`active` 可传布尔值或 `{ color? }`；`disabled` 时所有交互、覆盖层与 `onClick` 都会被禁用。
+- 根元素输出 `data-variant`、`data-active`、`data-disabled`、`data-hovered`；激活与悬停覆盖层分别带 `data-slot="active-overlay"` 与 `data-slot="hover-overlay"`；`ref` 指向根 `<div>`。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `elevation` | 海拔阴影等级（`0`–`24`） | `boolean \| number \| string` | `false` |
-| `variant` | 表面变体 | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
-| `surface` | 表面层级 | `'default' \| 'low'` | `'default'` |
-| `round` | 是否为圆形/胶囊 | `boolean` | `false` |
-| `radius` | 自定义圆角 | `number \| string` | - |
-| `width` | 宽度 | `number \| string` | - |
-| `height` | 高度 | `number \| string` | - |
-| `inline` | 是否使用 `inline-flex` | `boolean` | `false` |
-| `ripple` | 是否开启水波纹 | `boolean \| PaperRippleOptions` | `false` |
-| `hoverable` | 是否开启悬停层 | `boolean \| PaperHoverableOptions` | `false` |
-| `active` | 是否显示激活态覆盖层 | `boolean \| PaperActiveOptions` | `false` |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `onClick` | 点击回调 | `(event: MouseEvent<HTMLDivElement>) => void` | - |
-| `className` | 自定义类名 | `string` | - |
-| `style` | 内联样式 | `CSSProperties` | - |
-| `children` | 内容 | `ReactNode` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+## API 参考
+
+### PaperProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `elevation` | `boolean \| number \| string` | `false` | 否 | 海拔阴影等级（`0`–`24`） |
+| `variant` | `PaperVariant` | `'standard'` | 否 | 表面变体 |
+| `surface` | `PaperSurface` | `'default'` | 否 | 表面层级 |
+| `round` | `boolean` | `false` | 否 | 是否为圆形/胶囊 |
+| `radius` | `number \| string` | - | 否 | 自定义圆角 |
+| `width` | `number \| string` | - | 否 | 宽度 |
+| `height` | `number \| string` | - | 否 | 高度 |
+| `inline` | `boolean` | `false` | 否 | 是否使用 `inline-flex` |
+| `ripple` | `boolean \| PaperRippleOptions` | `false` | 否 | 是否开启水波纹 |
+| `hoverable` | `boolean \| PaperHoverableOptions` | `false` | 否 | 是否开启悬停层 |
+| `active` | `boolean \| PaperActiveOptions` | `false` | 否 | 是否显示激活态覆盖层 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `onClick` | `(event: MouseEvent<HTMLDivElement>) => void` | - | 否 | 点击回调 |
+| `style` | `CSSProperties` | - | 否 | 内联样式 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `children` | `ReactNode` | - | 否 | 内容 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "onClick">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### PaperActiveOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `color` | `string` | - | 否 | Custom CSS color for the active overlay and tint. |
+
+### PaperHoverableOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `disabled` | `boolean` | - | 否 | 是否禁用 |
+| `color` | `string` | - | 否 | Custom CSS color for the hover overlay. |
+
+### PaperRippleOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `disabled` | `boolean` | - | 否 | 是否禁用 |
+| `color` | `string` | - | 否 | Custom CSS color for the ripple wave. |
+
+### 导出类型
+
+```ts
+export type PaperSurface = "default" | "low"
+
+export type PaperVariant = "standard" | "outlined" | "filled"
+```

@@ -1,63 +1,203 @@
-# Counter 计数器
+# Counter
 
-基于 `@base-ui/react/number-field` 封装的一体化 MD3 实心胶囊数值步进计数器。
+`Counter` 是基于 `@base-ui/react/number-field` 的 Material Design 3 胶囊式数字步进器，支持统一药丸样式、步长、范围、小数位、长按连续步进、异步变更拦截、延迟提交与表单校验集成。
 
-## 基础用法
+## 快速参考
 
-支持受控（`value` / `onValueChange`）、非受控（`defaultValue`），以及 `min`、`max`、`step` 与 `decimalLength` 约束：
+- **导入**: `import { Counter } from '@clencat/varlet-react'`
+- **类型导入**: `import type { CounterClassNames, CounterColor, CounterProps, CounterSize } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/counter.css';`
+- **底层原语**: `@base-ui/react/number-field`
+- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
 
-```tsx file="../../../demos/counter/basic.tsx"
+## 用法示例
+
+### 受控计数、范围与步长
+
+```tsx
+import { useState } from 'react'
+import { Counter } from '@clencat/varlet-react'
+
+export default function CounterBasicExample() {
+  const [quantity, setQuantity] = useState<number | null>(1)
+  const [price, setPrice] = useState<number | null>(9.99)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Counter
+        value={quantity}
+        onValueChange={setQuantity}
+        min={0}
+        max={10}
+        step={1}
+        color="primary"
+        size="large"
+        onIncrement={(value) => console.log('increment', value)}
+        onDecrement={(value) => console.log('decrement', value)}
+      />
+      <Counter
+        value={price}
+        onValueChange={setPrice}
+        min={0}
+        max={99.99}
+        step={0.5}
+        decimalLength={2}
+        color="success"
+        buttonSize={36}
+        inputWidth={72}
+      />
+      <span className="text-sm text-on-surface-variant">
+        数量: {String(quantity)}，价格: {String(price)}
+      </span>
+    </div>
+  )
+}
 ```
 
-## 颜色与尺寸
+### 异步 beforeChange 与 lazyChange
 
-支持 5 种语义颜色、`small` / `normal` / `large` 预设尺寸，以及 `buttonSize`、`inputWidth`、`inputTextSize` 自定义尺寸：
+```tsx
+import { useState } from 'react'
+import { Counter } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/counter/colors-and-sizes.tsx"
+export default function CounterBeforeChangeExample() {
+  const [value, setValue] = useState<number | null>(5)
+  const [status, setStatus] = useState('')
+
+  async function handleBeforeChange(nextValue: number): Promise<boolean> {
+    setStatus('正在校验 ' + nextValue)
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    if (nextValue > 15) {
+      setStatus('不能超过 15')
+      return false
+    }
+    setStatus('已接受 ' + nextValue)
+    return true
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Counter
+        value={value}
+        onValueChange={setValue}
+        min={0}
+        max={20}
+        beforeChange={handleBeforeChange}
+      />
+      <Counter
+        defaultValue={2}
+        min={0}
+        max={10}
+        lazyChange
+        allowInput
+        inputTextSize={18}
+        errorMessage="纯输入模式：失焦或回车提交"
+      />
+      {status ? <span className="text-sm text-on-surface-variant">{status}</span> : null}
+    </div>
+  )
+}
 ```
 
-## 状态、异步变更与校验
+### 按钮显隐、禁用与只读状态
 
-支持 `disabled`、`readOnly`、`allowInput={false}`、`beforeChange` 异步拦截、`errorMessage` 危险态提示，以及规则函数和 Standard Schema 校验：
+```tsx
+import { Counter, Form } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/counter/states.tsx"
+export default function CounterStatesExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Counter defaultValue={5} min={1} max={10} allowInput={false} />
+      <Counter defaultValue={3} disableDecrement />
+      <Counter defaultValue={3} disableIncrement />
+      <Counter
+        defaultValue={6}
+        decrementButton={false}
+        color="warning"
+        elevation={false}
+      />
+      <Counter defaultValue={7} press={false} color="info" />
+      <Counter defaultValue={8} disabled />
+      <Counter defaultValue={9} readOnly />
+      <Counter
+        defaultValue={2}
+        errorMessage="数量不足"
+        color="danger"
+        classNames={{ message: 'mt-1' }}
+      />
+      <Form disabled>
+        <Counter defaultValue={4} />
+      </Form>
+      <Form readOnly>
+        <Counter defaultValue={4} />
+      </Form>
+    </div>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### Counter Props
+- `value`（`number | null`）/ `defaultValue`（`number`）/ `onValueChange(value: number | null)`；`min`、`max`、`step`（默认 `1`）、`decimalLength`（按固定小数位显示与四舍五入）；`color` 可选 `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"`（默认 `"primary"`）；`size` 可选 `"small"` / `"normal"` / `"large"`（默认 `"normal"`）。
+- `buttonSize`（圆形加减按钮宽高）、`inputWidth`（数字输入框宽度）、`inputTextSize`（数字输入框字号）接受数字（px）或 CSS 尺寸字符串；`elevation` 默认 `true`（映射到 2 级阴影）；`incrementButton` / `decrementButton` 默认 `true`；`disableDecrement` / `disableIncrement` 默认 `false`；`allowInput` 默认 `true`（为 `false` 时数字输入框只读）。
+- `beforeChange(nextValue)` 在提交变更前同步或异步调用，返回 `false` 或 Promise 解析为 `false` 会取消变更（等待期间控件进入 pending 禁用态并带 `data-pending`）；`onIncrement(value)` / `onDecrement(value)` 在加减按钮触发时调用；`lazyChange` 默认 `false`，为 `true` 时直接键盘输入仅在失焦或按 `Enter` 时提交；`press` 默认 `true`，长按按钮连续步进（600ms 后每 100ms 一次）。
+- `errorMessage` 渲染在胶囊下方并使胶囊切换为 danger 样式（根元素带 `data-invalid`）；`id` 应用于数字输入框，`name` 用于表单提交；`classNames` 支持 `root` / `pill` / `decrement` / `input` / `increment` / `message`；`ref` 指向根 `<div>`；其余属性透传到根元素。
+- `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`；异步 `beforeChange` pending 期间也会禁用交互，`readOnly` 保持可聚焦但不可修改。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 受控数值 | `number \| null` | - |
-| `defaultValue` | 非受控初始数值 | `number` | - |
-| `onValueChange` | 数值变化回调 | `(value: number \| null) => void` | - |
-| `min` | 最小值 | `number` | - |
-| `max` | 最大值 | `number` | - |
-| `step` | 步长 | `number` | `1` |
-| `decimalLength` | 小数位数（格式化与四舍五入） | `number` | - |
-| `color` | 语义颜色（作用于整颗胶囊） | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
-| `size` | 计数器尺寸 | `'small' \| 'normal' \| 'large'` | `'normal'` |
-| `buttonSize` | 自定义增减按钮宽高 | `number \| string` | - |
-| `inputWidth` | 自定义输入框宽度 | `number \| string` | - |
-| `inputTextSize` | 自定义输入框字号 | `number \| string` | - |
-| `errorMessage` | 错误提示文案（胶囊切换为 `danger` 色） | `ReactNode` | - |
-| `beforeChange` | 变更前同步/异步拦截钩子 | `(nextValue: number) => boolean \| void \| Promise<boolean \| void>` | - |
-| `onIncrement` | 点击增加按钮时触发 | `(value: number) => void` | - |
-| `onDecrement` | 点击减少按钮时触发 | `(value: number) => void` | - |
-| `elevation` | 胶囊阴影层级（`true` 映射为 `2`） | `boolean \| number \| string` | `true` |
-| `incrementButton` | 是否渲染增加（`+`）按钮 | `boolean` | `true` |
-| `decrementButton` | 是否渲染减少（`-`）按钮 | `boolean` | `true` |
-| `press` | 长按增减按钮时是否连续步进 | `boolean` | `true` |
-| `lazyChange` | 开启后直接输入仅在失焦或按 `Enter` 时提交 | `boolean` | `false` |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `readOnly` | 是否只读 | `boolean` | `false` |
-| `disableDecrement` | 是否禁用减少按钮 | `boolean` | `false` |
-| `disableIncrement` | 是否禁用增加按钮 | `boolean` | `false` |
-| `allowInput` | 是否允许直接输入 | `boolean` | `true` |
-| `id` | 数值输入框原生 id | `string` | - |
-| `name` | 原生表单字段名 | `string` | - |
-| `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, pill?, decrement?, input?, increment?, message? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onChange' \| 'color'>` | - |
+## API 参考
+
+### CounterProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `number \| null` | - | 否 | 受控数值 |
+| `defaultValue` | `number` | - | 否 | 非受控初始数值 |
+| `onValueChange` | `(value: number \| null) => void` | - | 否 | 数值变化回调 |
+| `min` | `number` | - | 否 | 最小值 |
+| `max` | `number` | - | 否 | 最大值 |
+| `step` | `number` | `1` | 否 | 步长 |
+| `decimalLength` | `number` | - | 否 | 小数位数（格式化与四舍五入） |
+| `color` | `CounterColor` | `'primary'` | 否 | 语义颜色（作用于整颗胶囊） |
+| `size` | `CounterSize` | `'normal'` | 否 | 计数器尺寸 |
+| `buttonSize` | `number \| string` | - | 否 | 自定义增减按钮宽高 |
+| `inputWidth` | `number \| string` | - | 否 | 自定义输入框宽度 |
+| `inputTextSize` | `number \| string` | - | 否 | 自定义输入框字号 |
+| `errorMessage` | `ReactNode` | - | 否 | 错误提示文案（胶囊切换为 `danger` 色） |
+| `beforeChange` | `(nextValue: number) => boolean \| void \| Promise<boolean \| void>` | - | 否 | 变更前同步/异步拦截钩子 |
+| `onIncrement` | `(value: number) => void` | - | 否 | 点击增加按钮时触发 |
+| `onDecrement` | `(value: number) => void` | - | 否 | 点击减少按钮时触发 |
+| `elevation` | `boolean \| number \| string` | `true` | 否 | 胶囊阴影层级（`true` 映射为 `2`） |
+| `incrementButton` | `boolean` | `true` | 否 | 是否渲染增加（`+`）按钮 |
+| `decrementButton` | `boolean` | `true` | 否 | 是否渲染减少（`-`）按钮 |
+| `press` | `boolean` | `true` | 否 | 长按增减按钮时是否连续步进 |
+| `lazyChange` | `boolean` | `false` | 否 | 开启后直接输入仅在失焦或按 `Enter` 时提交 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `readOnly` | `boolean` | `false` | 否 | 是否只读 |
+| `disableDecrement` | `boolean` | `false` | 否 | 是否禁用减少按钮 |
+| `disableIncrement` | `boolean` | `false` | 否 | 是否禁用增加按钮 |
+| `allowInput` | `boolean` | `true` | 否 | 是否允许直接输入 |
+| `id` | `string` | - | 否 | 数值输入框原生 id |
+| `name` | `string` | - | 否 | 原生表单字段名 |
+| `className` | `string` | - | 否 | 根元素自定义类名 |
+| `classNames` | `CounterClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`CounterClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the counter root element. |
+| `pill` | Custom class name for the unified pill container. |
+| `decrement` | Custom class name for the decrement button. |
+| `input` | Custom class name for the numeric input element. |
+| `increment` | Custom class name for the increment button. |
+| `message` | Custom class name for the validation error message element. |
+
+### 导出类型
+
+```ts
+export type CounterColor = "primary" | "info" | "success" | "warning" | "danger"
+
+export type CounterSize = "small" | "normal" | "large"
+```

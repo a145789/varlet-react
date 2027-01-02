@@ -1,66 +1,214 @@
-# Card 卡片
+# Card
 
-卡片用于聚合相关内容与操作，遵循 Material Design 3 卡片变体规范，同时支持 **扁平 Props** 与 **复合子组件 `Card.Header` / `Card.Body` / `Card.Footer`**。
+`Card` 提供 MD3 `elevated` / `filled` / `outlined` 三种变体，既支持 title、subtitle、description、src 等扁平属性，也支持 `Card.Header` / `Card.Body` / `Card.Footer` 复合结构、波纹、悬浮覆盖层与全屏浮动预览。
 
-## 卡片变体
+## 快速参考
 
-提供 `elevated`、`filled`、`outlined` 三种 MD3 视觉变体：
+- **导入**: `import { Card } from '@clencat/varlet-react'`
+- **类型导入**: `import type { CardBodyProps, CardClassNames, CardComponent, CardFit, CardFooterProps, CardHeaderProps, CardHoverable, CardLayout, CardProps, CardVariant } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/card.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+- **调用模式**: 复合组件: `CardFlat.Header`, `CardFlat.Body`, `CardFlat.Footer`
 
-```tsx file="../../../demos/card/variants.tsx"
+## 用法示例
+
+### 扁平属性与变体
+
+```tsx
+import { Button, Card } from '@clencat/varlet-react'
+
+export default function CardVariantsExample() {
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      <Card
+        variant="elevated"
+        title="Elevated"
+        subtitle="默认变体"
+        description="通过扁平属性快速渲染标题、副标题和描述。"
+        extra={<Button size="small">查看</Button>}
+      />
+      <Card
+        variant="filled"
+        title="Filled"
+        description="使用填充表面，无默认阴影。"
+      />
+      <Card
+        variant="outlined"
+        title="Outlined"
+        description="使用描边分隔，适合密集布局。"
+      />
+    </div>
+  )
+}
 ```
 
-## 图片与操作栏
+### 复合结构
 
-通过 `src`、`alt`、`imageHeight` 展示顶部媒体图，并在 `extra` 中放置操作按钮：
+```tsx
+import { Button, Card, Divider } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/card/media.tsx"
+export default function CardCompoundExample() {
+  return (
+    <Card variant="outlined" className="max-w-sm">
+      <Card.Header>
+        <div className="text-base font-medium text-on-surface">账户信息</div>
+        <div className="text-xs text-on-surface-variant">更新于 2026-01-02</div>
+      </Card.Header>
+      <Divider />
+      <Card.Body>
+        <p className="text-sm leading-relaxed text-on-surface-variant">
+          使用 Card.Header、Card.Body 与 Card.Footer 组合更复杂的卡片结构。
+        </p>
+      </Card.Body>
+      <Card.Footer>
+        <Button size="small" variant="text">取消</Button>
+        <Button size="small" color="primary">保存</Button>
+      </Card.Footer>
+    </Card>
+  )
+}
 ```
 
-## 横向布局与水波纹
+### 横向媒体与浮动预览
 
-设置 `layout="row"` 切换为图文并排布局，开启 `ripple` 提供点击水波纹反馈：
+```tsx
+import { useState } from 'react'
+import { Button, Card } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/card/horizontal.tsx"
+const COVER =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="#6750a4"/></svg>',
+  )
+
+export default function CardFloatingExample() {
+  const [floating, setFloating] = useState(false)
+
+  return (
+    <Card
+      layout="row"
+      src={COVER}
+      alt="Card cover"
+      title="悬浮预览"
+      subtitle="hoverable + ripple"
+      description="点击全屏查看进入浮动层。"
+      ripple
+      hoverable
+      floating={floating}
+      onFloatingChange={setFloating}
+      floatingContent={
+        <Button size="small" color="primary" onClick={() => setFloating(false)}>
+          关闭浮层
+        </Button>
+      }
+      extra={
+        <Button size="small" variant="tonal" color="primary" onClick={() => setFloating(true)}>
+          全屏查看
+        </Button>
+      }
+      className="max-w-xl"
+    />
+  )
+}
 ```
 
-## 复合组件模式
+## 行为说明与避坑
 
-使用 `Card.Header`、`Card.Body`、`Card.Footer` 自由编排卡片内部结构：
+- `variant` 默认 `"elevated"`（默认阴影等级 1），可选 `"elevated"` / `"filled"` / `"outlined"`；`elevation` 可传 boolean 或 0–24 数值覆盖阴影等级。
+- 扁平模式支持 `title` / `subtitle` / `description` / `extra` / `src` / `alt`；`layout` 默认 `"column"`，可选 `"row"`；`fit` 默认 `"cover"`，可选 `"fill"` / `"contain"` / `"cover"` / `"none"` / `"scale-down"`；`imageHeight` / `imageWidth` 数字按 px 处理。
+- 使用 `Card.Header` / `Card.Body` / `Card.Footer` 复合结构时不要再传 `title` / `subtitle` / `description` / `extra` / `src` 等扁平内容，否则 children 会落入扁平内容容器；无扁平内容和图片时 children 直接渲染到卡片主体。
+- `ripple` 默认 `false`；`hoverable` 默认 `false`，可传 boolean 或 `{ disabled, color }` 自定义悬浮覆盖层；`classNames` 支持 `root` / `image` / `container` / `title` / `subtitle` / `description` / `extra` / `floatingOverlay` / `floatingContent` / `closeButton` 插槽。
+- 浮动预览由 `floating` / `defaultFloating` / `onFloatingChange` 控制，按 Escape 或内置关闭按钮关闭；`floatingDuration` 默认 `250`（ms），`floatingContent` 渲染额外浮层内容。`ref` 指向卡片根元素。
 
-```tsx file="../../../demos/card/compound.tsx"
+## API 参考
+
+### CardBodyProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### CardFooterProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### CardHeaderProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### CardProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `variant` | `CardVariant` | `'elevated'` | 否 | 卡片变体 |
+| `title` | `ReactNode` | - | 否 | 标题 |
+| `subtitle` | `ReactNode` | - | 否 | 副标题 |
+| `description` | `ReactNode` | - | 否 | 描述内容 |
+| `src` | `string` | - | 否 | 封面图片地址 |
+| `alt` | `string` | - | 否 | 封面图片替代文本 |
+| `imageHeight` | `number \| string` | - | 否 | 图片高度 |
+| `imageWidth` | `number \| string` | - | 否 | 图片宽度 |
+| `fit` | `CardFit` | `'cover'` | 否 | 图片填充模式 |
+| `layout` | `CardLayout` | `'column'` | 否 | 内容排列方向 |
+| `extra` | `ReactNode` | - | 否 | 操作区域插槽 |
+| `ripple` | `boolean` | `false` | 否 | 是否启用水波纹效果 |
+| `hoverable` | `boolean \| CardHoverable` | `false` | 否 | 是否启用悬停浮层效果，或传 `{ disabled?, color? }` 配置 |
+| `floating` | `boolean` | - | 否 | 受控全屏浮动展开状态 |
+| `defaultFloating` | `boolean` | `false` | 否 | 非受控初始浮动状态 |
+| `onFloatingChange` | `(floating: boolean) => void` | - | 否 | 浮动展开状态变化回调 |
+| `floatingDuration` | `number` | `250` | 否 | 浮动层过渡时长（ms） |
+| `floatingContent` | `ReactNode` | - | 否 | 浮动展开时渲染的附加内容 |
+| `elevation` | `boolean \| number` | - | 否 | 阴影层级（`0`–`24`），`elevated` 默认为 `1` |
+| `children` | `ReactNode` | - | 否 | 子元素 |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `classNames` | `CardClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`CardClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the root card element. |
+| `image` | Custom class name for the card image element. |
+| `container` | Custom class name for the content container alongside the image. |
+| `title` | Custom class name for the flat title element. |
+| `subtitle` | Custom class name for the flat subtitle element. |
+| `description` | Custom class name for the flat description element. |
+| `extra` | Custom class name for the flat extra footer slot. |
+| `floatingOverlay` | Custom class name for the floating overlay container. |
+| `floatingContent` | Custom class name for the floating content region. |
+| `closeButton` | Custom class name for the floating close button. |
+
+### 导出类型
+
+```ts
+export type CardFit = "fill" | "contain" | "cover" | "none" | "scale-down"
+
+export interface CardHoverable {
+  /**
+   * Disables the hover overlay effect.
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * Custom CSS background color for the hover overlay layer.
+   */
+  color?: string;
+}
+
+export type CardLayout = "column" | "row"
+
+export type CardVariant = "elevated" | "filled" | "outlined"
 ```
-
-## API
-
-### Card Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `variant` | 卡片变体 | `'elevated' \| 'filled' \| 'outlined'` | `'elevated'` |
-| `title` | 标题 | `ReactNode` | - |
-| `subtitle` | 副标题 | `ReactNode` | - |
-| `description` | 描述内容 | `ReactNode` | - |
-| `src` | 封面图片地址 | `string` | - |
-| `alt` | 封面图片替代文本 | `string` | - |
-| `imageHeight` | 图片高度 | `number \| string` | - |
-| `imageWidth` | 图片宽度 | `number \| string` | - |
-| `fit` | 图片填充模式 | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'cover'` |
-| `layout` | 内容排列方向 | `'column' \| 'row'` | `'column'` |
-| `extra` | 操作区域插槽 | `ReactNode` | - |
-| `ripple` | 是否启用水波纹效果 | `boolean` | `false` |
-| `hoverable` | 是否启用悬停浮层效果，或传 `{ disabled?, color? }` 配置 | `boolean \| CardHoverable` | `false` |
-| `floating` | 受控全屏浮动展开状态 | `boolean` | - |
-| `defaultFloating` | 非受控初始浮动状态 | `boolean` | `false` |
-| `onFloatingChange` | 浮动展开状态变化回调 | `(floating: boolean) => void` | - |
-| `floatingDuration` | 浮动层过渡时长（ms） | `number` | `250` |
-| `floatingContent` | 浮动展开时渲染的附加内容 | `ReactNode` | - |
-| `elevation` | 阴影层级（`0`–`24`），`elevated` 默认为 `1` | `boolean \| number` | - |
-| `children` | 子元素 | `ReactNode` | - |
-| `className` | 根节点自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, image?, container?, title?, subtitle?, description?, extra?, floatingOverlay?, floatingContent?, closeButton? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'className'>` | - |
-
-### 复合子组件
-
-`Card.Header`、`Card.Body`、`Card.Footer` 均支持标准 `HTMLAttributes<HTMLDivElement>` 与 React 19 原生 `ref`。

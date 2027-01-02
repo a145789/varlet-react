@@ -1,66 +1,124 @@
-# Menu 菜单
+# Menu
 
-基于 `@base-ui/react/menu` 封装的下拉操作菜单，采用命名空间复合组件结构：`Menu.Root`、`Menu.Trigger`、`Menu.Portal`、`Menu.Positioner`、`Menu.Popup`、`Menu.Item`、`Menu.Separator`、`Menu.Group` 与 `Menu.GroupLabel`。
+`Menu` 基于 `@base-ui/react/menu` 封装，只提供复合模式：`Menu.Root` / `Menu.Trigger` / `Menu.Portal` / `Menu.Positioner` / `Menu.Popup` / `Menu.Item` / `Menu.Separator` / `Menu.Group` / `Menu.GroupLabel`。
 
-## 基础用法
+## 快速参考
 
-组合触发器、定位层与菜单项即可构建无障碍键盘导航菜单：
+- **导入**: `import { Menu } from '@clencat/varlet-react'`
+- **类型导入**: `import type { MenuComponent, MenuGroupLabelProps, MenuGroupProps, MenuItemProps, MenuPopupProps, MenuPortalProps, MenuPositionerProps, MenuSeparatorProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/menu.css';`
+- **底层原语**: `@base-ui/react/menu`, `@base-ui/react/separator`
+- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）
 
-```tsx file="../../../demos/menu/basic.tsx"
+## 用法示例
+
+### 基础菜单、图标与危险项
+
+```tsx
+import { Button, Menu } from '@clencat/varlet-react'
+
+export default function MenuBasicExample() {
+  return (
+    <Menu.Root>
+      <Menu.Trigger render={<Button color="primary">操作菜单</Button>} />
+      <Menu.Portal>
+        <Menu.Positioner side="bottom" align="start" sideOffset={8}>
+          <Menu.Popup radius="large">
+            <Menu.Item icon={<span aria-hidden="true">★</span>}>收藏</Menu.Item>
+            <Menu.Item>复制</Menu.Item>
+            <Menu.Separator />
+            <Menu.Item danger>删除</Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  )
+}
 ```
 
-## 图标、禁用与危险操作
+### 分组与受控打开状态
 
-`Menu.Item` 支持 `icon`、`disabled` 与 `danger` 属性，配合 `Menu.Separator` 分隔危险操作：
+```tsx
+import { useState } from 'react'
+import { Button, Menu } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/menu/icons-and-states.tsx"
+export default function MenuGroupedExample() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <Menu.Root open={open} onOpenChange={setOpen}>
+      <Menu.Trigger render={<Button variant="tonal">偏好设置</Button>} />
+      <Menu.Portal>
+        <Menu.Positioner align="end">
+          <Menu.Popup>
+            <Menu.Group>
+              <Menu.GroupLabel>账户</Menu.GroupLabel>
+              <Menu.Item onClick={() => setOpen(false)}>个人资料</Menu.Item>
+              <Menu.Item onClick={() => setOpen(false)}>设置</Menu.Item>
+            </Menu.Group>
+            <Menu.Separator />
+            <Menu.Item danger onClick={() => setOpen(false)}>
+              退出登录
+            </Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  )
+}
 ```
 
-## 菜单分组
+## 行为说明与避坑
 
-使用 `Menu.Group` 与 `Menu.GroupLabel` 对相关选项进行语义分组：
+- `Menu.Positioner` 的 `sideOffset` 默认 `6`，其余 `side` / `align` 等属性透传 Base UI Positioner；`Menu.Popup` 的 `radius` 可选 `"normal"`（4px）或 `"large"`（16px），默认 `"normal"`，其余属性透传 Base UI Popup。
+- `Menu.Item` 在 Base UI MenuItem 基础上支持 `icon`（标签前的可选图标节点）与 `danger`（默认 `false`，危险操作样式）；`disabled` / `onClick` 等 Base UI 属性透传。
+- `Menu.Root` / `Menu.Trigger` 直接使用 Base UI 原语：`Root` 支持 `open` / `defaultOpen` / `onOpenChange` / `disabled` 等受控属性，`Trigger` 通过 `render` 组合自定义触发元素。`Menu.Portal` 支持 `container` 覆盖，默认挂载到最近 Provider 的 portal 容器。
+- `Menu.Separator` / `Menu.Group` / `Menu.GroupLabel` 分别封装 Base UI Separator、Group 与 GroupLabel，便于分组与分隔菜单项。
 
-```tsx file="../../../demos/menu/groups.tsx"
-```
+## API 参考
 
-## 圆角规格、偏移与状态
+### MenuGroupLabelProps
 
-通过 `Menu.Popup` 的 `radius` 属性在常规（`4px`）与大圆角（`16px`）之间切换，并结合 `sideOffset`、`disabled`、`onOpenChange` 使用：
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `...rest` | `MenuGroupLabelProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
 
-```tsx file="../../../demos/menu/radius.tsx"
-```
+### MenuGroupProps
 
-## API
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `...rest` | `MenuGroupProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
 
-### 复合子组件
+### MenuItemProps
 
-| 子组件 | 说明 |
-| --- | --- |
-| `Menu.Root` | 管理菜单开关状态 |
-| `Menu.Trigger` | 菜单触发器，推荐使用 `render` 传入 `Button` 等元素 |
-| `Menu.Portal` | 将菜单弹出层渲染至 Portal |
-| `Menu.Positioner` | 定位容器，默认 `sideOffset={6}` |
-| `Menu.Popup` | MD3 浮层容器（`surface-container` + `shadow-elevation-3`） |
-| `Menu.Item` | 菜单选项 |
-| `Menu.Separator` | 水平分割线 |
-| `Menu.Group` | 菜单分组容器 |
-| `Menu.GroupLabel` | 分组标题 |
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `icon` | `ReactNode` | - | 否 | 前置图标插槽 |
+| `danger` | `boolean` | `false` | 否 | 危险操作样式（`text-danger`） |
+| `...rest` | `MenuItemProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
 
-### Menu.Popup Props
+### MenuPopupProps
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `radius` | 弹出层圆角规格（`'normal'` = `4px`，`'large'` = `16px`） | `'normal' \| 'large'` | `'normal'` |
-| `className` | 自定义类名 | `string` | - |
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `radius` | `MenuRadius` | `'normal'` | 否 | 弹出层圆角规格（`'normal'` = `4px`，`'large'` = `16px`） |
+| `...rest` | `MenuPopupProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
 
-### Menu.Item Props
+### MenuPortalProps
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `icon` | 前置图标插槽 | `ReactNode` | - |
-| `danger` | 危险操作样式（`text-danger`） | `boolean` | `false` |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `onClick` | 点击选项回调 | `MouseEventHandler` | - |
-| `className` | 自定义类名 | `string` | - |
-| `children` | 选项文案或内容 | `ReactNode` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `...rest` | `MenuPortalProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### MenuPositionerProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `sideOffset` | `number` | `6` | 否 | Distance in pixels between the trigger and the menu popup. |
+| `...rest` | `MenuPositionerProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### MenuSeparatorProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `...rest` | `SeparatorProps` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |

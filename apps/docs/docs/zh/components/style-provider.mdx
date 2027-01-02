@@ -1,33 +1,122 @@
-# StyleProvider 样式提供者
+# StyleProvider
 
-`StyleProvider` 通过内联 `style` 对象向子树注入局部 CSS 自定义属性（主题变量），默认使用 `display: contents` 避免破坏 flex / grid 布局，且内部打开的 Portal 浮层也会自动继承局部 `styleVars` 变量覆写。
+`StyleProvider` 通过内联 CSS 变量向子树注入局部主题 token，默认使用 `display: contents` 包裹，并创建内部 portal root，使弹层也能继承 `styleVars`。
 
-## 基础用法
+## 快速参考
 
-动态切换 `styleVars` 实现局部主题覆盖：
+- **导入**: `import { StyleProvider } from '@clencat/varlet-react'`
+- **类型导入**: `import type { StyleProviderProps, StyleVars } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/style-provider.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）
 
-```tsx file="../../../demos/style-provider/basic.tsx"
+## 用法示例
+
+### 局部主题覆盖
+
+```tsx
+import { Button, Chip, StyleProvider } from '@clencat/varlet-react'
+
+export default function ScopedThemeExample() {
+  return (
+    <StyleProvider
+      styleVars={{
+        '--color-primary': 'var(--color-success)',
+        '--color-on-primary': 'var(--color-on-success)',
+        '--color-primary-container': 'var(--color-success-container)',
+        '--color-on-primary-container': 'var(--color-on-success-container)',
+      }}
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <Button color="primary">确认提交</Button>
+        <Button variant="tonal" color="primary">保存草稿</Button>
+        <Chip color="primary" variant="tonal">已完成</Chip>
+      </div>
+    </StyleProvider>
+  )
+}
 ```
 
-`styleVars` 的键就是 `theme.css` 中声明的 CSS 自定义属性名（如 `--color-primary`）；`md3LightTokens` / `md3DarkTokens` 由 `theme.css` 生成，可直接作为局部主题的变量表传入。
+### 自定义标签与样式合并
 
-## 自定义标签与局部容器
+```tsx
+import { Icon, StyleProvider } from '@clencat/varlet-react'
 
-通过 `tag` 与 `displayContents={false}` 将其渲染为语义化容器元素；不带 `--` 前缀的键名会自动补全 `--`：
-
-```tsx file="../../../demos/style-provider/custom-tag.tsx"
+export default function CustomTagExample() {
+  return (
+    <StyleProvider
+      tag="section"
+      displayContents={false}
+      styleVars={{
+        'color-primary': 'var(--color-info)',
+        'radius-shape-md': '4px',
+      }}
+      style={{ padding: '12px 16px' }}
+      className="rounded-shape-md bg-surface-container-low"
+    >
+      <div className="flex items-center gap-2 text-primary">
+        <Icon name="information" size={18} />
+        <span>此区域内的主色被覆盖为信息色</span>
+      </div>
+    </StyleProvider>
+  )
+}
 ```
 
-## API
+### 动态切换到默认主题
 
-### StyleProvider Props
+```tsx
+import { useState } from 'react'
+import { Button, StyleProvider } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `styleVars` | 需要注入的 CSS 自定义属性映射表 | `Record<string, string \| number \| null \| undefined> \| null` | - |
-| `tag` | 包裹元素的标签或组件 | `ElementType` | `'div'` |
-| `displayContents` | 是否应用 `display: contents` | `boolean` | `true` |
-| `style` | 与 `styleVars` 合并的内联样式 | `CSSProperties` | - |
-| `className` | 自定义类名 | `string` | - |
-| `children` | 子元素 | `ReactNode` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLElement>` | - |
+const CUSTOM_THEME = {
+  '--color-primary': 'var(--color-warning)',
+  '--color-on-primary': 'var(--color-on-warning)',
+}
+
+export default function ToggleThemeExample() {
+  const [enabled, setEnabled] = useState(true)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <StyleProvider styleVars={enabled ? CUSTOM_THEME : null}>
+        <Button color="primary" onClick={() => setEnabled((value) => !value)}>
+          {enabled ? '关闭自定义主题' : '开启自定义主题'}
+        </Button>
+      </StyleProvider>
+      <span className="text-sm text-on-surface-variant">
+        点击按钮实时切换包裹范围的主色
+      </span>
+    </div>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- `styleVars` 接收 CSS 自定义属性映射，键名不带 `--` 会自动补齐前缀，值为 `null`/`undefined` 的项会被忽略；`style` 会在 `styleVars` 之后合并并拥有更高优先级。
+- `tag` 默认 `"div"`，可传任意 HTML 标签或组件；`displayContents` 默认 `true`，包裹元素设置 `display: contents`，不会打断 flex/grid 布局。
+- `displayContents={true}` 时内部额外挂载带 `data-varlet-portal-root` 且 `display: contents` 的节点，并通过 `PortalContainerContext` 重定向后代弹层（Popup/Dialog/Tooltip 等），因此弹层可以继承局部 `styleVars`。
+- `displayContents={false}` 时包裹元素是普通布局盒，也不接管 portal 容器；后代弹层继续继承父级 portal container，避免包裹元素上的 `overflow-hidden`、`transform` 或 stacking context 裁剪 fixed 弹层。
+- 它只覆盖 CSS 变量（如 `--color-primary`、`--color-on-primary`、`--radius-shape-md`），不改变组件逻辑；`ref` 指向渲染出的包裹元素。
+
+## API 参考
+
+### StyleProviderProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `styleVars` | `StyleVars \| null` | - | 否 | 需要注入的 CSS 自定义属性映射表 |
+| `tag` | `ElementType` | `'div'` | 否 | 包裹元素的标签或组件 |
+| `displayContents` | `boolean` | `true` | 否 | 是否应用 `display: contents` |
+| `style` | `CSSProperties` | - | 否 | 与 `styleVars` 合并的内联样式 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `children` | `ReactNode` | - | 否 | 子元素 |
+| `ref` | `Ref<HTMLElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "style">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type StyleVars = Partial<Record<VarletTokenName, string | number | null>> & Record<string, string | number | null | undefined>
+```

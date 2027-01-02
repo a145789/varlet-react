@@ -1,56 +1,228 @@
-# RailNavigation 侧边导航栏
+# RailNavigation
 
-遵循 Material Design 3 规范的垂直导航栏，支持紧凑与展开模式、选中图标切换、水波纹开关、标签显隐、徽标提示及顶部/底部插槽。
+`RailNavigation` 是 MD3 侧边导航栏，配合独立导出的 `RailNavigationItem` 使用，支持紧凑与展开两种布局、图标/激活图标、徽标、标签显隐、水波纹以及顶部/底部插槽。
 
-## 基础用法、水波纹与标签显隐
+## 快速参考
 
-覆盖紧凑/展开切换（含 `activeIcon` 激活图标）、`ripple` 控制以及结合 `<Switch>` 与 `<Tooltip>` 的 `showLabel` 交互：
+- **导入**: `import { RailNavigation, RailNavigationItem } from '@clencat/varlet-react'`
+- **类型导入**: `import type { RailNavigationItemProps, RailNavigationProps, RailNavigationValue } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/rail-navigation.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
 
-```tsx file="../../../demos/rail-navigation/basic.tsx"
+## 用法示例
+
+### 基础受控导航
+
+```tsx
+import { useState } from 'react'
+import { Icon, RailNavigation, RailNavigationItem } from '@clencat/varlet-react'
+import type { RailNavigationValue } from '@clencat/varlet-react'
+
+export default function RailNavigationBasicExample() {
+  const [value, setValue] = useState<RailNavigationValue>('home')
+
+  return (
+    <div className="flex gap-4">
+      <RailNavigation
+        value={value}
+        onValueChange={setValue}
+        border
+        className="h-72 rounded-shape-md"
+      >
+        <RailNavigationItem
+          value="home"
+          label="首页"
+          icon={<Icon name="home" size={20} />}
+        />
+        <RailNavigationItem
+          value="search"
+          label="搜索"
+          icon={<Icon name="magnify" size={20} />}
+        />
+        <RailNavigationItem
+          value="favorite"
+          label="收藏"
+          icon={<Icon name="heart" size={20} />}
+        />
+        <RailNavigationItem
+          value="account"
+          label="我的"
+          icon={<Icon name="account-circle" size={20} />}
+        />
+      </RailNavigation>
+      <div className="flex-1 rounded-shape-md bg-surface-container-low p-4 text-sm text-on-surface">
+        当前目的地：{String(value)}
+      </div>
+    </div>
+  )
+}
 ```
 
-## 名称匹配、禁用态与徽标
+### 展开模式、激活图标、徽标与水波纹
 
-支持字符串 `value` 匹配、禁用单个导航项，以及红点、数字与自定义 `<Badge>` 徽标：
+```tsx
+import { useState } from 'react'
+import { Icon, RailNavigation, RailNavigationItem, Switch } from '@clencat/varlet-react'
+import type { RailNavigationValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/rail-navigation/states-and-badges.tsx"
+export default function RailNavigationExpandedExample() {
+  const [expanded, setExpanded] = useState(true)
+  const [value, setValue] = useState<RailNavigationValue>('home')
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <div className="flex items-center gap-2 text-sm text-on-surface">
+        <Switch checked={expanded} onCheckedChange={setExpanded} variant="md3" />
+        <span>展开导航栏</span>
+      </div>
+      <RailNavigation
+        value={value}
+        onValueChange={setValue}
+        expanded={expanded}
+        showLabel
+        ripple
+        border
+        className="h-80 rounded-shape-md"
+      >
+        <RailNavigationItem
+          value="home"
+          label="首页"
+          icon={<Icon name="home" size={20} />}
+          activeIcon={<Icon name="home" size={20} className="text-primary" />}
+        />
+        <RailNavigationItem
+          value="search"
+          label="搜索"
+          icon={<Icon name="magnify" size={20} />}
+          badge={3}
+        />
+        <RailNavigationItem
+          value="favorite"
+          label="收藏"
+          icon={<Icon name="heart" size={20} />}
+          badge
+        />
+        <RailNavigationItem
+          value="account"
+          label="我的"
+          icon={<Icon name="account-circle" size={20} />}
+          disabled
+        />
+      </RailNavigation>
+    </div>
+  )
+}
 ```
 
-## 事件处理、插槽与自定义导航
+### 顶部/底部插槽与收起切换
 
-监听 `onValueChange` 与 `onClick`，通过 `start` / `end` 放置 FAB 与设置按钮，或搭配 `<Tooltip>` 与外部链接使用：
+```tsx
+import { useState } from 'react'
+import { Button, Icon, RailNavigation, RailNavigationItem, Tooltip } from '@clencat/varlet-react'
+import type { RailNavigationValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/rail-navigation/events-and-slots.tsx"
+export default function RailNavigationSlotsExample() {
+  const [expanded, setExpanded] = useState(false)
+  const [value, setValue] = useState<RailNavigationValue>('home')
+
+  return (
+    <RailNavigation
+      value={value}
+      onValueChange={setValue}
+      expanded={expanded}
+      showLabel={expanded}
+      border
+      className="h-80 rounded-shape-md"
+      start={
+        <Button
+          variant="tonal"
+          color="primary"
+          shape="round"
+          aria-label="切换展开状态"
+          onClick={() => setExpanded((prev) => !prev)}
+        >
+          <Icon name="menu" size={20} />
+        </Button>
+      }
+      end={
+        <Button variant="text" shape="round" aria-label="设置">
+          <Icon name="cog" size={20} />
+        </Button>
+      }
+    >
+      <Tooltip content="首页" side="right" disabled={expanded}>
+        <RailNavigationItem
+          value="home"
+          label="首页"
+          icon={<Icon name="home" size={20} />}
+        />
+      </Tooltip>
+      <Tooltip content="搜索" side="right" disabled={expanded}>
+        <RailNavigationItem
+          value="search"
+          label="搜索"
+          icon={<Icon name="magnify" size={20} />}
+        />
+      </Tooltip>
+      <Tooltip content="收藏" side="right" disabled={expanded}>
+        <RailNavigationItem
+          value="favorite"
+          label="收藏"
+          icon={<Icon name="heart" size={20} />}
+        />
+      </Tooltip>
+    </RailNavigation>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### RailNavigation Props
+- 导出的是 `RailNavigation` 与 `RailNavigationItem` 两个独立组件（不是 `RailNavigation.Item`）。`value`/`defaultValue` 为 `string | number`，`onValueChange(value)` 在选中变化时触发。
+- `expanded` 默认 `false`（紧凑垂直模式；`true` 为展开水平模式，根宽度 220px）；`showLabel` 默认 `true`；`ripple` 默认 `false`；`border` 与 `safeArea` 默认 `false`；`start`/`end` 渲染在顶部与底部插槽。
+- `RailNavigationItem` 必填 `value`，支持 `label`（缺省回退 `children`）、`icon`、`activeIcon`（激活时替换 `icon`，未提供时继续使用 `icon`）、`badge`（紧凑模式叠加在图标上，展开模式显示为右侧尾随徽标）以及 `disabled`。
+- 水波纹需在 `RailNavigation` 上显式设置 `ripple` 开启；禁用项不显示波纹，且 `useRipple` 同时遵循 `<VarletProvider ripple>` 全局开关。根 `<aside>` 输出 `data-expanded`/`data-border`，Item 输出 `data-active`/`data-disabled`（激活项附 `aria-current="page"`），圆点徽标带 `data-dot`。
+- `ref` 指向根 `<aside>` 元素，Item `ref` 指向 `<button>`，其余原生属性透传。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 受控当前激活项值 | `string \| number` | - |
-| `defaultValue` | 非受控默认激活项值 | `string \| number` | - |
-| `onValueChange` | 激活项变化回调 | `(value: string \| number) => void` | - |
-| `expanded` | 是否展开为横向标签模式 | `boolean` | `false` |
-| `showLabel` | 是否显示文字标签 | `boolean` | `true` |
-| `ripple` | 是否启用水波纹反馈 | `boolean` | `false` |
-| `border` | 是否显示右侧分割线 | `boolean` | `false` |
-| `safeArea` | 是否开启安全区域内边距 | `boolean` | `false` |
-| `start` | 顶部插槽内容 | `ReactNode` | - |
-| `end` | 底部插槽内容 | `ReactNode` | - |
-| `className` | 自定义根节点类名 | `string` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLElement>` | - |
+## API 参考
 
-### RailNavigationItem Props
+### RailNavigationItemProps
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 唯一标识 | `string \| number` | - |
-| `label` | 标签文本或节点 | `ReactNode` | - |
-| `icon` | 默认图标 | `ReactNode` | - |
-| `activeIcon` | 激活态图标 | `ReactNode` | - |
-| `badge` | 红点（`true`）、数字或自定义徽标 | `ReactNode \| boolean \| number` | - |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `className` | 自定义选项类名 | `string` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLButtonElement>` | - |
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `RailNavigationValue` | - | 是 | 唯一标识 |
+| `label` | `ReactNode` | - | 否 | 标签文本或节点 |
+| `icon` | `ReactNode` | - | 否 | 默认图标 |
+| `activeIcon` | `ReactNode` | - | 否 | 激活态图标 |
+| `badge` | `ReactNode \| boolean \| number` | - | 否 | 红点（`true`）、数字或自定义徽标 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `children` | `ReactNode` | - | 否 | Alternative label content when `label` is omitted. |
+| `className` | `string` | - | 否 | 自定义选项类名 |
+| `ref` | `Ref<HTMLButtonElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "className" \| "children" \| "disabled">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### RailNavigationProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `RailNavigationValue` | - | 否 | 受控当前激活项值 |
+| `defaultValue` | `RailNavigationValue` | - | 否 | 非受控默认激活项值 |
+| `onValueChange` | `(value: RailNavigationValue) => void` | - | 否 | 激活项变化回调 |
+| `expanded` | `boolean` | `false` | 否 | 是否展开为横向标签模式 |
+| `showLabel` | `boolean` | `true` | 否 | 是否显示文字标签 |
+| `ripple` | `boolean` | `false` | 否 | 是否启用水波纹反馈 |
+| `border` | `boolean` | `false` | 否 | 是否显示右侧分割线 |
+| `safeArea` | `boolean` | `false` | 否 | 是否开启安全区域内边距 |
+| `start` | `ReactNode` | - | 否 | 顶部插槽内容 |
+| `end` | `ReactNode` | - | 否 | 底部插槽内容 |
+| `children` | `ReactNode` | - | 否 | `RailNavigationItem` children. |
+| `className` | `string` | - | 否 | 自定义根节点类名 |
+| `ref` | `Ref<HTMLElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "defaultValue" \| "onChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type RailNavigationValue = string | number
+```

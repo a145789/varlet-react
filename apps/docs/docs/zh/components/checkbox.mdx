@@ -1,84 +1,229 @@
-# Checkbox 复选框
+# Checkbox
 
-基于 `@base-ui/react/checkbox` 与 `@base-ui/react/checkbox-group` 封装的 Material Design 3 复选框与复选框组。
+`Checkbox` 与 `CheckboxGroup` 是基于 `@base-ui/react/checkbox` 与 `@base-ui/react/checkbox-group` 的 Material Design 3 复选框组件，支持受控/非受控、半选状态、组协调、最大选择数量、全选联动与语义色/尺寸级联。
 
-## 基础用法
+## 快速参考
 
-支持受控（`checked` / `onCheckedChange`）、非受控（`defaultChecked`）、`disabled` 与 `readOnly`：
+- **导入**: `import { Checkbox, CheckboxGroup } from '@clencat/varlet-react'`
+- **类型导入**: `import type { CheckboxClassNames, CheckboxColor, CheckboxGroupDirection, CheckboxGroupOption, CheckboxGroupProps, CheckboxProps, CheckboxSize } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/checkbox.css';`
+- **底层原语**: `@base-ui/react/checkbox`, `@base-ui/react/checkbox-group`
+- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
 
-```tsx file="../../../demos/checkbox/basic.tsx"
+## 用法示例
+
+### 受控复选、半选状态与组选择
+
+```tsx
+import { useState } from 'react'
+import { Checkbox, CheckboxGroup } from '@clencat/varlet-react'
+
+const options = [
+  { label: '阅读', value: 'read' },
+  { label: '运动', value: 'sport' },
+  { label: '音乐', value: 'music' },
+]
+
+export default function CheckboxBasicExample() {
+  const [checked, setChecked] = useState(false)
+  const [indeterminate, setIndeterminate] = useState(true)
+  const [selected, setSelected] = useState<string[]>(['read'])
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Checkbox checked={checked} onCheckedChange={setChecked} color="primary">
+        同意服务条款
+      </Checkbox>
+      <Checkbox
+        checked={checked}
+        indeterminate={indeterminate}
+        onCheckedChange={(next) => {
+          setIndeterminate(false)
+          setChecked(next)
+        }}
+        color="warning"
+      >
+        半选状态示例
+      </Checkbox>
+      <CheckboxGroup
+        value={selected}
+        onValueChange={setSelected}
+        options={options}
+        direction="vertical"
+        color="success"
+        size="large"
+      />
+      <span className="text-sm text-on-surface-variant">当前值: {selected.join(', ')}</span>
+    </div>
+  )
+}
 ```
 
-## 颜色与尺寸
+### 全选与半选（allValues / indeterminate / max）
 
-支持 5 种语义颜色以及 `small`、`normal`、`large` 三种尺寸：
+```tsx
+import { useState } from 'react'
+import { Checkbox, CheckboxGroup } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/checkbox/colors.tsx"
+const ALL_ITEMS = ['eat', 'sleep', 'game']
+
+export default function CheckboxSelectAllExample() {
+  const [selected, setSelected] = useState<string[]>(['eat'])
+  const allChecked = selected.length === ALL_ITEMS.length
+  const indeterminate = selected.length > 0 && selected.length < ALL_ITEMS.length
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Checkbox
+        checked={allChecked}
+        indeterminate={indeterminate}
+        onCheckedChange={(next) => setSelected(next ? ALL_ITEMS : [])}
+      >
+        全选
+      </Checkbox>
+      <CheckboxGroup
+        value={selected}
+        onValueChange={setSelected}
+        allValues={ALL_ITEMS}
+        max={2}
+        direction="horizontal"
+        color="primary"
+      >
+        <Checkbox value="eat">吃饭</Checkbox>
+        <Checkbox value="sleep">睡觉</Checkbox>
+        <Checkbox value="game">游戏</Checkbox>
+      </CheckboxGroup>
+      <span className="text-sm text-on-surface-variant">
+        最多选择 2 项，当前 {selected.length} 项
+      </span>
+    </div>
+  )
+}
 ```
 
-## 半选状态（全选联动）
+### 方向、颜色、禁用与只读状态
 
-结合 `indeterminate` 与 `CheckboxGroup` 的 `allValues` 可轻松实现全选/反选联动：
+```tsx
+import { Checkbox, CheckboxGroup, Form } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/checkbox/indeterminate.tsx"
+export default function CheckboxStatesExample() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CheckboxGroup
+        defaultValue={['a']}
+        options={[
+          { label: '选项 A', value: 'a' },
+          { label: '选项 B', value: 'b' },
+          { label: '选项 C', value: 'c', disabled: true },
+        ]}
+        direction="vertical"
+        color="info"
+        size="small"
+      />
+      <Checkbox defaultChecked disabled>
+        禁用复选框
+      </Checkbox>
+      <Checkbox readOnly defaultChecked>
+        只读复选框
+      </Checkbox>
+      <Checkbox required name="terms" value="accepted">
+        必填协议
+      </Checkbox>
+      <Form disabled>
+        <CheckboxGroup defaultValue={['x']} options={[{ label: '继承禁用', value: 'x' }]} />
+      </Form>
+      <Form readOnly>
+        <CheckboxGroup defaultValue={['y']} options={[{ label: '继承只读', value: 'y' }]} />
+      </Form>
+    </div>
+  )
+}
 ```
 
-## 复选框组
+## 行为说明与避坑
 
-使用 `CheckboxGroup` 统一管理多个 `<Checkbox value="..." />` 的值与排列方向：
+- `Checkbox` 属性：`checked` / `defaultChecked`（默认 `false`）/ `onCheckedChange(checked: boolean)`、`indeterminate`（默认 `false`，半选状态）、`value`（组内标识或表单提交值）、`name`、`color` 可选 `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"`（继承 `<CheckboxGroup>`，否则默认 `"primary"`）、`size` 可选 `"small"` / `"normal"` / `"large"`（继承 `<CheckboxGroup>`，否则默认 `"normal"`）、`disabled` / `readOnly` / `required`（均默认 `false`）、`id`、`aria-label`、`aria-labelledby`、`children`、`classNames`（`root` / `control` / `indicator` / `label`）、`ref`（复选框 `<button>`），其余按钮属性透传。
+- `CheckboxGroup` 属性：`value` / `defaultValue`（`string[]`，默认 `[]`）、`onValueChange(value: string[])`、`allValues?: string[]`（传给 Base UI 组，用于父级复选框协调）、`max?: number`（最大可选数量，超出时阻止新增选择）、`options?: readonly CheckboxGroupOption[]`（`label: ReactNode`、`value: string`、`disabled?: boolean`）、`color`、`size`、`disabled`（默认 `false`）、`direction` 可选 `"horizontal"` / `"vertical"`（默认 `"horizontal"`）、`className`、`ref`（组 `<div>`），其余属性透传。
+- `CheckboxGroup` 通过内部上下文级联 `color` / `size` / `disabled` / `readOnly`；`Checkbox` 显式属性可覆盖颜色与尺寸，`disabled` / `readOnly` 与组/表单状态以逻辑或合并。`allValues` 本身不改变组值，仅辅助父级复选框计算全选/半选状态。
+- `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`：`Checkbox` 直接合并表单状态与组状态；`CheckboxGroup` 读取表单上下文的 `disabled` 与 `readOnly`（组件本身无 `readOnly` 属性）并向下级联。
+- `Checkbox` 的 `required` 与 `name` 用于原生表单校验/提交；无可见 `children` 时应提供 `aria-label` 或 `aria-labelledby`；有 `children` 时渲染为 `<label>` 包裹的标签（`classNames` 的 `root` / `label` 生效）。
 
-```tsx file="../../../demos/checkbox/group.tsx"
+## API 参考
+
+### CheckboxGroupProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `string[]` | - | 否 | 受控选中值数组 |
+| `defaultValue` | `string[]` | - | 否 | 非受控初始选中值数组 |
+| `onValueChange` | `(value: string[]) => void` | - | 否 | 选中值变化回调 |
+| `allValues` | `string[]` | - | 否 | 全选联动时的所有可选值列表 |
+| `max` | `number` | - | 否 | 最多可同时选中的数量 |
+| `options` | `readonly CheckboxGroupOption[]` | - | 否 | 数据驱动的选项列表（`CheckboxGroupOption[]`） |
+| `color` | `CheckboxColor` | - | 否 | 组内默认语义色（可被子项覆盖） |
+| `size` | `CheckboxSize` | - | 否 | 组内默认尺寸（可被子项覆盖） |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用组内全部复选框 |
+| `direction` | `CheckboxGroupDirection` | `'horizontal'` | 否 | 排列方向 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `children` | `ReactNode` | - | 否 | 子元素 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "color" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### CheckboxProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `checked` | `boolean` | - | 否 | 受控选中状态 |
+| `defaultChecked` | `boolean` | `false` | 否 | 非受控初始选中状态 |
+| `onCheckedChange` | `(checked: boolean) => void` | - | 否 | 选中状态变化回调 |
+| `indeterminate` | `boolean` | `false` | 否 | 是否为半选状态 |
+| `value` | `string` | - | 否 | 在 `CheckboxGroup` 中的标识值 |
+| `name` | `string` | - | 否 | 原生表单字段名 |
+| `color` | `CheckboxColor` | - | 否 | 语义颜色 |
+| `size` | `CheckboxSize` | - | 否 | 复选框尺寸 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `readOnly` | `boolean` | `false` | 否 | 是否只读 |
+| `required` | `boolean` | `false` | 否 | 是否必填 |
+| `id` | `string` | - | 否 | 原生元素 id |
+| `aria-label` | `string` | - | 否 | 无可见标签时的无障碍标签 |
+| `aria-labelledby` | `string` | - | 否 | 关联标签元素 id |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `classNames` | `CheckboxClassNames` | - | 否 | 插槽自定义类名 |
+| `children` | `ReactNode` | - | 否 | 标签内容 |
+| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "checked" \| "defaultChecked" \| "onChange" \| "color" \| "size" \| "children" \| "type">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`CheckboxClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the wrapping `<label>` element when `children` is provided. |
+| `control` | Custom class name for the checkbox button control box. |
+| `indicator` | Custom class name for the checked/indeterminate indicator wrapper. |
+| `label` | Custom class name for the label text span when `children` is provided. |
+
+### 导出类型
+
+```ts
+export type CheckboxColor = "primary" | "info" | "success" | "warning" | "danger"
+
+export type CheckboxGroupDirection = "horizontal" | "vertical"
+
+export interface CheckboxGroupOption {
+  /**
+   * Visible label content rendered for the option.
+   */
+  label: ReactNode;
+  /**
+   * Unique option value added to the group's checked array.
+   */
+  value: string;
+  /**
+   * Disables this individual option.
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+export type CheckboxSize = "small" | "normal" | "large"
 ```
-
-## API
-
-### Checkbox Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `checked` | 受控选中状态 | `boolean` | - |
-| `defaultChecked` | 非受控初始选中状态 | `boolean` | `false` |
-| `onCheckedChange` | 选中状态变化回调 | `(checked: boolean) => void` | - |
-| `indeterminate` | 是否为半选状态 | `boolean` | `false` |
-| `value` | 在 `CheckboxGroup` 中的标识值 | `string` | - |
-| `name` | 原生表单字段名 | `string` | - |
-| `color` | 语义颜色 | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
-| `size` | 复选框尺寸 | `'small' \| 'normal' \| 'large'` | `'normal'` |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `readOnly` | 是否只读 | `boolean` | `false` |
-| `required` | 是否必填 | `boolean` | `false` |
-| `id` | 原生元素 id | `string` | - |
-| `aria-label` | 无可见标签时的无障碍标签 | `string` | - |
-| `aria-labelledby` | 关联标签元素 id | `string` | - |
-| `children` | 标签内容 | `ReactNode` | - |
-| `className` | 自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, control?, indicator?, label? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
-
-### CheckboxGroup Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 受控选中值数组 | `string[]` | - |
-| `defaultValue` | 非受控初始选中值数组 | `string[]` | - |
-| `onValueChange` | 选中值变化回调 | `(value: string[]) => void` | - |
-| `allValues` | 全选联动时的所有可选值列表 | `string[]` | - |
-| `max` | 最多可同时选中的数量 | `number` | - |
-| `options` | 数据驱动的选项列表（`CheckboxGroupOption[]`） | `readonly CheckboxGroupOption[]` | - |
-| `color` | 组内默认语义色（可被子项覆盖） | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | - |
-| `size` | 组内默认尺寸（可被子项覆盖） | `'small' \| 'normal' \| 'large'` | - |
-| `disabled` | 是否禁用组内全部复选框 | `boolean` | `false` |
-| `direction` | 排列方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `className` | 自定义类名 | `string` | - |
-| `children` | 子元素 | `ReactNode` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
-
-### CheckboxGroupOption
-
-| 字段 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `label` | 选项显示文案 | `ReactNode` | - |
-| `value` | 选项唯一值 | `string` | - |
-| `disabled` | 是否单独禁用该选项 | `boolean` | `false` |

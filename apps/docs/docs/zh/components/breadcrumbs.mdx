@@ -1,47 +1,133 @@
-# Breadcrumbs 面包屑
+# Breadcrumbs
 
-面包屑用于显示当前页面的层级路径，基于无障碍 `<nav aria-label="Breadcrumb"><ol>` 结构实现，支持自定义分隔符、点击事件与禁用态。
+自定义无障碍面包屑导航，由 `<Breadcrumbs>`（渲染 `<nav aria-label><ol>`）与 `<Breadcrumb>` 组合，支持全局或单条分隔符、链接/按钮/当前页形态与禁用态。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/breadcrumbs/basic.tsx"
+- **导入**: `import { Breadcrumb, Breadcrumbs } from '@clencat/varlet-react'`
+- **类型导入**: `import type { BreadcrumbClassNames, BreadcrumbProps, BreadcrumbsClassNames, BreadcrumbsProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/breadcrumbs.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+
+## 用法示例
+
+### 基础导航路径
+
+```tsx
+import { Breadcrumb, Breadcrumbs } from '@clencat/varlet-react'
+
+export default function BasicBreadcrumbsExample() {
+  return (
+    <Breadcrumbs>
+      <Breadcrumb href="#home">首页</Breadcrumb>
+      <Breadcrumb href="#products">商品列表</Breadcrumb>
+      <Breadcrumb current>详情页</Breadcrumb>
+    </Breadcrumbs>
+  )
+}
 ```
 
-## 自定义分隔符
+### 自定义分隔符与点击导航
 
-支持全局分隔符、单项覆盖以及图标节点分隔符：
+```tsx
+import { useState } from 'react'
+import { Breadcrumb, Breadcrumbs, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/breadcrumbs/separator.tsx"
+const PATHS = ['工作台', '项目', '设置']
+
+export default function CustomSeparatorExample() {
+  const [active, setActive] = useState(2)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Breadcrumbs separator={<Icon name="arrow-right" size={14} />}>
+        {PATHS.map((label, index) => (
+          <Breadcrumb
+            key={label}
+            current={index === active}
+            disabled={index > active}
+            onClick={index === active ? undefined : () => setActive(index)}
+          >
+            {label}
+          </Breadcrumb>
+        ))}
+      </Breadcrumbs>
+      <span className="text-sm text-on-surface-variant">当前层级：{PATHS[active]}</span>
+    </div>
+  )
+}
 ```
 
-## 点击事件与禁用项
+### 插槽样式与禁用项
 
-```tsx file="../../../demos/breadcrumbs/events.tsx"
+```tsx
+import { Breadcrumb, Breadcrumbs } from '@clencat/varlet-react'
+
+export default function BreadcrumbsSlotsExample() {
+  return (
+    <Breadcrumbs
+      separator=">"
+      ariaLabel="页面路径"
+      classNames={{ list: 'gap-0' }}
+    >
+      <Breadcrumb href="#dashboard" classNames={{ content: 'font-medium' }}>
+        仪表盘
+      </Breadcrumb>
+      <Breadcrumb disabled>归档项目</Breadcrumb>
+      <Breadcrumb current classNames={{ separator: 'text-primary' }}>
+        订单 #1024
+      </Breadcrumb>
+    </Breadcrumbs>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### Breadcrumbs Props
+- 根 `<nav>` 默认 `aria-label="Breadcrumb"`，可通过 `aria-label` 或 `ariaLabel` 覆盖；`separator` 默认 `"/"`，`<Breadcrumb separator>` 可覆盖父级值，最后一个条目的分隔符由样式自动隐藏。
+- `<Breadcrumb>` 根据 props 决定内容元素：有 `href`（且未 disabled/current）渲染 `<a>`；仅传 `onClick` 渲染 `<button type="button">`；否则渲染 `<span>`。
+- `current` 设置 `aria-current="page"` 并禁用交互；`disabled` 设置 `aria-disabled="true"` 与 `data-disabled`；两者均会阻止 `onClick` 并 `preventDefault`，且不会渲染为链接。
+- `<li>` 输出 `data-disabled` / `data-current`，末尾分隔符带 `data-slot="separator"`；`classNames` 在 Breadcrumbs 支持 `list`，在 Breadcrumb 支持 `content`/`separator`。
+- `ref` 分别指向 `<nav>` 与 `<li>`；其余 HTML 属性透传到对应元素。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `separator` | 默认分隔符内容 | `ReactNode` | `'/'` |
-| `ariaLabel` | `<nav>` 地标的无障碍标签 | `string` | `'Breadcrumb'` |
-| `classNames` | 插槽类名覆盖 `{ list?: string }` | `BreadcrumbsClassNames` | - |
-| `className` | 根节点自定义类名 | `string` | - |
-| `children` | `<Breadcrumb />` 节点 | `ReactNode` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLElement>` | - |
+## API 参考
 
-### Breadcrumb Props
+### BreadcrumbProps
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `separator` | 覆盖父级分隔符 | `ReactNode` | - |
-| `href` | 链接地址（未禁用且非当前项时渲染 `<a>`） | `string` | - |
-| `current` | 标记为当前页（`aria-current="page"`） | `boolean` | `false` |
-| `disabled` | 是否禁用点击 | `boolean` | `false` |
-| `onClick` | 点击回调 | `(event: MouseEvent<HTMLElement>) => void` | - |
-| `classNames` | 插槽类名覆盖 `{ content?: string; separator?: string }` | `BreadcrumbClassNames` | - |
-| `className` | `<li>` 自定义类名 | `string` | - |
-| `children` | 标签内容 | `ReactNode` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLLIElement>` | - |
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `separator` | `ReactNode` | - | 否 | 覆盖父级分隔符 |
+| `href` | `string` | - | 否 | 链接地址（未禁用且非当前项时渲染 `<a>`） |
+| `current` | `boolean` | `false` | 否 | 标记为当前页（`aria-current="page"`） |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用点击 |
+| `onClick` | `(event: MouseEvent<HTMLElement>) => void` | - | 否 | 点击回调 |
+| `className` | `string` | - | 否 | `<li>` 自定义类名 |
+| `classNames` | `BreadcrumbClassNames` | - | 否 | 插槽类名覆盖 `{ content?: string; separator?: string }` |
+| `children` | `ReactNode` | - | 否 | 标签内容 |
+| `ref` | `Ref<HTMLLIElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<LiHTMLAttributes<HTMLLIElement>, "className" \| "onClick">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### BreadcrumbsProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `separator` | `ReactNode` | `'/'` | 否 | 默认分隔符内容 |
+| `ariaLabel` | `string` | `'Breadcrumb'` | 否 | `<nav>` 地标的无障碍标签 |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `classNames` | `BreadcrumbsClassNames` | - | 否 | 插槽类名覆盖 `{ list?: string }` |
+| `children` | `ReactNode` | - | 否 | `<Breadcrumb />` 节点 |
+| `ref` | `Ref<HTMLElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`BreadcrumbClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `content` | Custom class name for the item content element. |
+| `separator` | Custom class name for the separator element. |
+
+### 插槽类名（`BreadcrumbsClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `list` | Custom class name for the inner `<ol>` list element. |

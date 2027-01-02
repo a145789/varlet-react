@@ -1,36 +1,104 @@
-# ShimmerText 流光文字
+# ShimmerText
 
-使用平滑 CSS 关键帧实现的流光渐变文字效果，遵循 `prefers-reduced-motion` 并内置 MD3 6 色语义体系。
+流光文字组件，使用共享 `var-shimmer-text` keyframe 与 MD3 语义色 token 扫过文字高光，支持自定义颜色、周期、展开宽度与 reduced-motion 适配。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/shimmer-text/basic.tsx"
+- **导入**: `import { ShimmerText } from '@clencat/varlet-react'`
+- **类型导入**: `import type { ShimmerTextColor, ShimmerTextProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/shimmer-text.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+
+## 用法示例
+
+### 基础流光文字与语义色
+
+```tsx
+import { ShimmerText } from '@clencat/varlet-react'
+
+export default function BasicShimmerExample() {
+  return (
+    <div className="flex flex-col gap-2">
+      <ShimmerText className="text-base font-medium">正在生成回答</ShimmerText>
+      <ShimmerText color="primary" className="text-sm">主色流光文本</ShimmerText>
+      <ShimmerText color="success" className="text-sm">任务处理中</ShimmerText>
+    </div>
+  )
+}
 ```
 
-## 语义色彩
+### 自定义周期、宽度与高光色
 
-支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 及任意自定义 CSS 颜色：
+```tsx
+import { ShimmerText } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/shimmer-text/colors.tsx"
+export default function CustomShimmerExample() {
+  return (
+    <div className="flex flex-col gap-2">
+      <ShimmerText duration={2.2} spread="180%" className="text-lg font-semibold">
+        深度思考中
+      </ShimmerText>
+      <ShimmerText
+        color="var(--color-info)"
+        shimmerColor="var(--color-info-container)"
+        duration="1s"
+        className="text-sm"
+      >
+        正在同步数据
+      </ShimmerText>
+    </div>
+  )
+}
 ```
 
-## 速度控制与禁用
+### 禁用动画的纯色文本
 
-```tsx file="../../../demos/shimmer-text/controls.tsx"
+```tsx
+import { useState } from 'react'
+import { Button, ShimmerText } from '@clencat/varlet-react'
+
+export default function DisabledShimmerExample() {
+  const [animated, setAnimated] = useState(true)
+
+  return (
+    <div className="flex items-center gap-3">
+      <ShimmerText color="primary" disabled={!animated} className="text-base font-medium">
+        {animated ? '正在加载内容' : '内容已就绪'}
+      </ShimmerText>
+      <Button size="small" variant="tonal" onClick={() => setAnimated((v) => !v)}>
+        切换动画
+      </Button>
+    </div>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### ShimmerText Props
+- `color` 默认 `default`（映射 `--color-on-surface-variant`），可选 `primary`/`info`/`success`/`warning`/`danger` 或任意 CSS 颜色字符串；`shimmerColor` 默认 `--color-surface-container-lowest`。
+- `duration` 数字按秒解释（默认 `1.4`），字符串原样作为 CSS 时间；`spread` 数字按百分比解释（默认 `"200%"`）；`children` 为文字内容。
+- `disabled` 默认 `false`，设为 `true` 时关闭动画并渲染纯色文本，根元素带 `data-disabled`；组件使用 `prefers-reduced-motion` 感知的共享动画。
+- 根元素为 `<span>`，`ref` 指向它；`style` 在内部 shimmer 变量之后合并，可用于覆盖局部 CSS 变量。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `color` | 基础文字颜色（语义色或 CSS 颜色） | `ShimmerTextColor \| string` | `'default'` |
-| `shimmerColor` | 高光扫描颜色（默认跟随主题色 `--color-surface-container-lowest`） | `string` | 亮色 `'#ffffff'` / 暗色 `'#0e0d12'` |
-| `duration` | 单次流光周期（数字单位为秒） | `number \| string` | `1.4` |
-| `spread` | 高光渐变宽度 | `number \| string` | `'200%'` |
-| `disabled` | 是否禁用流光动画 | `boolean` | `false` |
-| `className` | 自定义类名 | `string` | - |
-| `style` | 内联样式 | `CSSProperties` | - |
-| `children` | 文字内容 | `ReactNode` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLSpanElement>` | - |
+## API 参考
+
+### ShimmerTextProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `color` | `ShimmerTextColor \| (string & {})` | `'default'` | 否 | 基础文字颜色（语义色或 CSS 颜色） |
+| `shimmerColor` | `string` | - | 否 | 高光扫描颜色（默认跟随主题色 `--color-surface-container-lowest`） |
+| `duration` | `number \| string` | `1.4` | 否 | 单次流光周期（数字单位为秒） |
+| `spread` | `number \| string` | `'200%'` | 否 | 高光渐变宽度 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用流光动画 |
+| `style` | `CSSProperties` | - | 否 | 内联样式 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `children` | `ReactNode` | - | 否 | 文字内容 |
+| `ref` | `Ref<HTMLSpanElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "className" \| "color" \| "style">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type ShimmerTextColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+```

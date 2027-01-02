@@ -1,68 +1,178 @@
 # MenuSelect
 
-A dropdown selection menu built on `@base-ui/react/menu`, supporting single and multiple selection, 4 option sizes, value mapping, disabled options, scrollable lists, placement, and controlled open state.
+`MenuSelect` is a trigger-based selection menu supporting single and multiple selection, value mapping, the `options` shorthand, `MenuOption` children, cascading submenus, scrollable long lists, and controlled open state.
 
-## Basic Usage & Events
+## Quick Reference
 
-Covers basic selection, `onSelect` callbacks, numeric value mapping, disabled options, and keeping the popup open with `closeOnSelect={false}`:
+- **Import**: `import { MenuOption, MenuSelect } from '@clencat/varlet-react'`
+- **Types**: `import type { MenuOptionProps, MenuSelectClassNames, MenuSelectOptionItem, MenuSelectPlacement, MenuSelectProps, MenuSelectSize, MenuSelectValue } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/menu-select.css';`
+- **Primitive**: `@base-ui/react/menu`
+- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars); `useRipple()` (honors `<VarletProvider ripple>`)
 
-```tsx file="../../../demos/menu-select/basic.tsx"
+## Usage
+
+### Options Shorthand and Controlled Single Selection
+
+```tsx
+import { useState } from 'react'
+import { Button, MenuSelect } from '@clencat/varlet-react'
+import type { MenuSelectValue } from '@clencat/varlet-react'
+
+const OPTIONS = [
+  { label: 'Small', value: 'sm' },
+  { label: 'Medium', value: 'md' },
+  { label: 'Large', value: 'lg' },
+]
+
+export default function MenuSelectOptionsExample() {
+  const [value, setValue] = useState<MenuSelectValue>('md')
+  const [selected, setSelected] = useState('')
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <MenuSelect
+        options={OPTIONS}
+        value={value}
+        onValueChange={(next) => {
+          if (typeof next === 'string' || typeof next === 'number') {
+            setValue(next)
+          }
+        }}
+        onSelect={(next) => setSelected(String(next))}
+        trigger={<Button color="primary">Current: {String(value)}</Button>}
+      />
+      {selected ? (
+        <span className="text-sm text-on-surface-variant">Last selected: {selected}</span>
+      ) : null}
+    </div>
+  )
+}
 ```
 
-## Sizes, Multiple Selection & Options
+### MenuOption Multiple Selection and Disabled Item
 
-Showcases all 4 sizes (`mini`, `small`, `normal`, `large`), `multiple` mode, the shorthand `options` array, and leading icons:
+```tsx
+import { useState } from 'react'
+import { Button, MenuOption, MenuSelect } from '@clencat/varlet-react'
+import type { MenuSelectValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/menu-select/sizes-and-options.tsx"
+export default function MenuSelectMultipleExample() {
+  const [values, setValues] = useState<MenuSelectValue[]>(['email'])
+
+  return (
+    <MenuSelect
+      multiple
+      closeOnSelect={false}
+      scrollable
+      value={values}
+      onValueChange={(next) => {
+        if (Array.isArray(next)) {
+          setValues(next)
+        }
+      }}
+      trigger={
+        <Button variant="tonal">
+          {values.length > 0 ? values.join(', ') : 'Notification channels'}
+        </Button>
+      }
+    >
+      <MenuOption label="Email" value="email" />
+      <MenuOption label="SMS" value="sms" />
+      <MenuOption label="Push" value="push" disabled />
+      <MenuOption label="Inbox" value="inbox" />
+    </MenuSelect>
+  )
+}
 ```
 
-## Scrollable, Placement & Controlled Open
+## Behavior & Pitfalls
 
-Demonstrates a 30-item scrollable list, popup `placement`, disabled trigger state, and controlled `open` / `onOpenChange`:
+- `trigger` is required and toggles the menu. `options` is a list of `MenuSelectOptionItem`: `label` (required), `value` (falls back to `label` when `label` is a string or number), `disabled` (default `false`), `icon`, and `children` (nested submenu items). When `children` is provided it renders `MenuOption` items and ignores `options`.
+- In single mode, `value` / `defaultValue` is a `MenuSelectValue` (`string | number`); in multiple mode it is `MenuSelectValue[]`. `onValueChange(value | value[])` fires when the value changes, and `onSelect(value)` fires whenever an option is selected. `multiple` defaults to `false`; `closeOnSelect` defaults to `true` in single mode and `false` in multiple mode.
+- `placement` accepts `"bottom"` / `"bottom-start"` / `"bottom-end"` / `"top"` / `"top-start"` / `"top-end"` / `"left"` / `"right"` and defaults to `"bottom-start"`. `sideOffset` defaults to `6`, `scrollable` to `false`, `size` accepts `"mini"` / `"small"` / `"normal"` / `"large"` and defaults to `"normal"`, `radius` accepts `"normal"` / `"large"` and defaults to `"normal"`, `elevation` defaults to `true` and maps to level 3, and `disabled` defaults to `false`.
+- `open` / `defaultOpen` (default `false`) / `onOpenChange` control the menu. `className` applies to the popup menu container, and `classNames` supports `popup` / `option` slots.
+- `MenuOption` supports `label` (required), `value`, `disabled` (default `false`), `icon`, `className`, `children` (custom content overriding `label`), and `ref`.
 
-```tsx file="../../../demos/menu-select/advanced.tsx"
+## API Reference
+
+### MenuOptionProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `ReactNode` | - | Yes | Display label rendered inside the option. |
+| `value` | `MenuSelectValue` | - | No | Option value used for selection. Defaults to `label` when `label` is a string or number. |
+| `disabled` | `boolean` | `false` | No | Disables this option. |
+| `icon` | `ReactNode` | - | No | Optional leading icon rendered before the label. |
+| `className` | `string` | - | No | Custom class name merged onto the option element. |
+| `children` | `ReactNode` | - | No | Optional custom content overriding `label`. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the option element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### MenuSelectProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `trigger` | `ReactNode` | - | Yes | Trigger element that toggles the selection menu. |
+| `value` | `MenuSelectValue \| MenuSelectValue[]` | - | No | Controlled selected value (`MenuSelectValue` in single mode, `MenuSelectValue[]` in multiple mode). |
+| `defaultValue` | `MenuSelectValue \| MenuSelectValue[]` | - | No | Initial selected value when uncontrolled. |
+| `onValueChange` | `(value: MenuSelectValue \| MenuSelectValue[]) => void` | - | No | Callback fired when the selected value changes. |
+| `onSelect` | `(value: MenuSelectValue) => void` | - | No | Callback fired whenever an option is selected. |
+| `multiple` | `boolean` | `false` | No | Allows selecting multiple options simultaneously. |
+| `closeOnSelect` | `boolean` | - | No | Whether selecting an option closes the menu popup. Defaults to `true` in single mode and `false` in multiple mode. |
+| `placement` | `MenuSelectPlacement` | `'bottom-start'` | No | Popup placement relative to the trigger element. |
+| `sideOffset` | `number` | `6` | No | Offset distance in pixels between the trigger and popup. |
+| `scrollable` | `boolean` | `false` | No | Constrains popup height and enables vertical scrolling for long lists. |
+| `size` | `MenuSelectSize` | `'normal'` | No | Option row size preset. |
+| `radius` | `MenuSelectRadius` | `'normal'` | No | Popup corner radius preset. |
+| `elevation` | `boolean \| number \| string` | `true` | No | Popup elevation shadow level (`true` maps to level `3`). |
+| `disabled` | `boolean` | `false` | No | Disables opening the menu. |
+| `open` | `boolean` | - | No | Controlled open state of the menu popup. |
+| `defaultOpen` | `boolean` | `false` | No | Initial open state when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the menu open state changes. |
+| `options` | `readonly MenuSelectOptionItem[]` | - | No | Shorthand options list rendered when `children` is omitted. |
+| `className` | `string` | - | No | Custom class name merged onto the popup container. |
+| `classNames` | `MenuSelectClassNames` | - | No | Slot-level class name overrides. |
+| `children` | `ReactNode` | - | No | `<MenuOption>` items rendered inside the menu popup. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onSelect" \| "className" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`MenuSelectClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `popup` | Custom class name for the popup menu container. |
+| `option` | Custom class name for each menu option item. |
+
+### Exported Types
+
+```ts
+export interface MenuSelectOptionItem {
+  /**
+   * Display label shown in the option row.
+   */
+  label: ReactNode;
+  /**
+   * Selection value for this option. Defaults to `label` when string or number.
+   */
+  value?: MenuSelectValue;
+  /**
+   * Disables selection for this option.
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * Optional leading icon element.
+   */
+  icon?: ReactNode;
+  /**
+   * Nested submenu option items rendered as a cascading submenu.
+   */
+  children?: readonly MenuSelectOptionItem[];
+}
+
+export type MenuSelectPlacement = "bottom" | "bottom-start" | "bottom-end" | "top" | "top-start" | "top-end" | "left" | "right"
+
+export type MenuSelectSize = "mini" | "small" | "normal" | "large"
+
+export type MenuSelectValue = string | number
 ```
-
-## API
-
-### MenuSelect Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `trigger` | Element that opens the menu | `ReactNode` | - |
-| `value` | Controlled selected value | `MenuSelectValue \| MenuSelectValue[]` | - |
-| `defaultValue` | Initial uncontrolled value | `MenuSelectValue \| MenuSelectValue[]` | - |
-| `onValueChange` | Value change callback | `(value) => void` | - |
-| `onSelect` | Fired when an option is clicked | `(value) => void` | - |
-| `multiple` | Enable multiple selection | `boolean` | `false` |
-| `closeOnSelect` | Close popup after selecting | `boolean` | `!multiple` |
-| `placement` | Popup placement | `'bottom' \| 'bottom-start' \| 'bottom-end' \| 'top' \| 'top-start' \| 'top-end' \| 'left' \| 'right'` | `'bottom-start'` |
-| `sideOffset` | Offset distance in pixels | `number` | `6` |
-| `scrollable` | Constrain popup height and scroll | `boolean` | `false` |
-| `size` | Option row size | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
-| `radius` | Popup corner radius preset | `'normal' \| 'large'` | `'normal'` |
-| `elevation` | Popup elevation shadow level (`true` maps to `3`) | `boolean \| number \| string` | `true` |
-| `options` | Shorthand options array | `MenuSelectOptionItem[]` | - |
-| `disabled` | Disable trigger | `boolean` | `false` |
-| `open` | Controlled open state | `boolean` | - |
-| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
-| `onOpenChange` | Open state change callback | `(open: boolean) => void` | - |
-| `className` | Custom popup class name | `string` | - |
-| `classNames` | Slot class overrides | `{ popup?, option? }` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onSelect' \| 'className' \| 'children'>` | - |
-
-### MenuSelectOptionItem
-
-Supports nested cascading submenus via `children?: readonly MenuSelectOptionItem[]`, plus `label`, `value`, `icon`, and `disabled`.
-
-### MenuOption Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `label` | Display label | `ReactNode` | - |
-| `value` | Selection value | `string \| number` | `label` |
-| `icon` | Leading icon slot | `ReactNode` | - |
-| `disabled` | Disable option | `boolean` | `false` |
-| `className` | Custom option class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'children'>` | - |

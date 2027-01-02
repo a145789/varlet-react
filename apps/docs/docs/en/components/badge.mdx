@@ -1,51 +1,126 @@
 # Badge
 
-Badges display notification counts or status dots on top of buttons, icons, and other elements, or render standalone inline.
+A badge that renders standalone or wraps a target element at one of four corners, with numeric `+` capping, status dots, icons, hidden state, and custom offsets.
 
-## Basic & Max Value
+## Quick Reference
 
-Omitting `children` renders an inline badge. Numeric values exceeding `maxValue` display as `${maxValue}+`:
+- **Import**: `import { Badge } from '@clencat/varlet-react'`
+- **Types**: `import type { BadgeClassNames, BadgeColor, BadgePosition, BadgeProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/badge.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
 
-```tsx file="../../../demos/badge/basic.tsx"
+## Usage
+
+### Values, Capping & Dots
+
+```tsx
+import { Badge } from '@clencat/varlet-react'
+
+export default function BadgeValuesExample() {
+  return (
+    <div className="flex items-center gap-5">
+      <Badge value={8} />
+      <Badge value={188} maxValue={99} />
+      <Badge value="NEW" color="primary" />
+      <Badge dot color="success" />
+      <Badge value={0} color="warning" />
+    </div>
+  )
+}
 ```
 
-## Colors
+### Wrapping Targets & Positions
 
-Supports `default`, `primary`, `info`, `success`, `warning`, and `danger`:
+```tsx
+import { Badge, Button, Chip, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/badge/colors.tsx"
+export default function BadgePositionExample() {
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      <Badge value={12}>
+        <Button variant="outlined" color="primary">Messages</Button>
+      </Badge>
+      <Badge value="99+" position="right-bottom" offsetX={4} offsetY={4}>
+        <Chip variant="tonal" color="primary">Inbox</Chip>
+      </Badge>
+      <Badge
+        icon={<Icon name="check" size={10} />}
+        color="success"
+        position="left-top"
+      >
+        <Button variant="tonal" color="success">Synced</Button>
+      </Badge>
+    </div>
+  )
+}
 ```
 
-## Dot & Hidden
+### Hidden, Colors & Slot Styling
 
-Use `dot` for compact status indicators and `hidden` to toggle visibility:
+```tsx
+import { Badge, Button, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/badge/dot-and-hidden.tsx"
+export default function BadgeCustomExample() {
+  return (
+    <div className="flex items-center gap-6">
+      <Badge value={5} hidden>
+        <Button variant="outlined">Hidden Badge</Button>
+      </Badge>
+      <Badge
+        value={3}
+        color="info"
+        position="left-bottom"
+        classNames={{ content: 'ring-2 ring-surface' }}
+      >
+        <Button variant="tonal" color="info">
+          <Icon name="bell" size={16} />
+        </Button>
+      </Badge>
+      <Badge value="HOT" color="danger" />
+    </div>
+  )
+}
 ```
 
-## Position & Offset
+## Behavior & Pitfalls
 
-Choose any corner with `position` and fine-tune placement with `offsetX` / `offsetY`:
+- When `value` is a number greater than `maxValue` (default `99`), it displays `${maxValue}+`. Strings render as-is. `dot` defaults to `false` and renders a compact dot. `icon` renders only when not a dot and `value` is empty.
+- With `children`, the badge is absolutely positioned at `position` (default `right-top`, accepting `right-top`/`right-bottom`/`left-top`/`left-bottom`). Without `children` it renders inline standalone. `hidden` hides only the indicator while keeping children visible.
+- `color` defaults to `danger` and accepts `default`/`primary`/`info`/`success`/`warning`/`danger`. Numeric `offsetX`/`offsetY` convert to px: positioned badges adjust CSS variables `--badge-offset-x`/`--badge-offset-y`, standalone badges use translate.
+- The root exposes `data-hidden`, and the indicator exposes `data-dot`/`data-icon`/`data-position`. `classNames.root`/`classNames.content` customize slots. `ref` points to the root `<div>`.
 
-```tsx file="../../../demos/badge/position.tsx"
+## API Reference
+
+### BadgeProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `number \| string` | - | No | Numeric or text content displayed inside the badge. When numeric and greater than `maxValue`, renders `${maxValue}+`. |
+| `maxValue` | `number` | `99` | No | Maximum numeric value before truncating with a `+` suffix. |
+| `dot` | `boolean` | `false` | No | Displays a compact status dot instead of text content. |
+| `icon` | `ReactNode` | - | No | Icon element rendered inside the badge when `dot` is false and `value` is empty. |
+| `hidden` | `boolean` | `false` | No | Hides the badge indicator while keeping wrapped `children` visible. |
+| `color` | `BadgeColor` | `'danger'` | No | Semantic color token from the unified 6-color palette. |
+| `position` | `BadgePosition` | `'right-top'` | No | Corner position of the badge when wrapping `children`. |
+| `offsetX` | `number \| string` | - | No | Horizontal offset applied to the badge indicator. Numbers are converted to `px`. |
+| `offsetY` | `number \| string` | - | No | Vertical offset applied to the badge indicator. Numbers are converted to `px`. |
+| `children` | `ReactNode` | - | No | Target element the badge attaches to. When omitted, renders inline as a standalone pill or dot. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
+| `classNames` | `BadgeClassNames` | - | No | Custom class names for individual badge slots. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`BadgeClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Class name applied to the root badge wrapper. |
+| `content` | Class name applied to the badge pill or dot element. |
+
+### Exported Types
+
+```ts
+export type BadgeColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+
+export type BadgePosition = "right-top" | "right-bottom" | "left-top" | "left-bottom"
 ```
-
-## API
-
-### Badge Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Badge text or number | `number \| string` | - |
-| `maxValue` | Max numeric value before displaying `${maxValue}+` | `number` | `99` |
-| `dot` | Render as a compact status dot | `boolean` | `false` |
-| `icon` | Icon content rendered when `dot` is false and `value` is empty | `ReactNode` | - |
-| `hidden` | Hide the badge indicator | `boolean` | `false` |
-| `color` | Semantic color token | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'danger'` |
-| `position` | Anchor corner relative to children | `'right-top' \| 'right-bottom' \| 'left-top' \| 'left-bottom'` | `'right-top'` |
-| `offsetX` | Horizontal offset | `number \| string` | - |
-| `offsetY` | Vertical offset | `number \| string` | - |
-| `children` | Wrapped target element | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `classNames` | Slot class names | `{ root?: string; content?: string }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

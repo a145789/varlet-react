@@ -1,51 +1,119 @@
-# Alert 警告提示
+# Alert
 
-警告提示用于在页面内展示重要的状态、通知或错误反馈。`danger` 与 `warning` 会自动使用 `role="alert"`，其余颜色使用 `role="status"`。
+`Alert` 用于在页面内展示需要用户关注的状态、提示或警告信息，支持 MD3 `filled` / `tonal` / `outlined` 三种视觉变体与统一 6 色语义色板。
 
-## 变体
+## 快速参考
 
-提供 `filled`、`tonal`（默认）、`outlined` 三种 MD3 视觉变体：
+- **导入**: `import { Alert } from '@clencat/varlet-react'`
+- **类型导入**: `import type { AlertClassNames, AlertColor, AlertProps, AlertVariant } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/alert.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
 
-```tsx file="../../../demos/alert/variants.tsx"
+## 用法示例
+
+### 语义颜色与视觉变体
+
+```tsx
+import { Alert } from '@clencat/varlet-react'
+
+export default function AlertVariantsExample() {
+  return (
+    <div className="flex flex-col gap-3">
+      <Alert
+        variant="filled"
+        color="primary"
+        title="有可用更新"
+        message="新版本已准备好，可以立即安装。"
+      />
+      <Alert variant="tonal" color="success" message="个人资料已保存。" />
+      <Alert
+        variant="outlined"
+        color="warning"
+        title="存储空间即将用尽"
+        message="清理一些空间后可以继续同步。"
+      />
+      <Alert variant="outlined" color="danger" message="网络连接失败，请重试。" />
+    </div>
+  )
+}
 ```
 
-## 语义色彩
+### 关闭按钮、操作区与隐藏图标
 
-支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义颜色，默认根据语义色自动渲染对应的内联 SVG 图标：
+```tsx
+import { useState } from 'react'
+import { Alert, Button } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/alert/colors.tsx"
+export default function AlertClosableExample() {
+  const [closedCount, setClosedCount] = useState(0)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Alert
+        variant="tonal"
+        color="info"
+        icon={false}
+        title="新评论"
+        message="有人回复了你的帖子。"
+        action={
+          <Button size="mini" variant="text" color="primary">
+            查看
+          </Button>
+        }
+        closable
+        onClose={() => setClosedCount((count) => count + 1)}
+      >
+        <span className="ml-1 text-primary">刚刚</span>
+      </Alert>
+      <span className="text-sm text-on-surface-variant">已关闭次数：{closedCount}</span>
+    </div>
+  )
+}
 ```
 
-## 自定义图标与操作
+## 行为说明与避坑
 
-`icon` 支持传入任意 `ReactNode` 或 `false` 隐藏图标；`action` 用于放置右侧快捷操作按钮：
+- `variant` 可选 `"filled"` / `"tonal"` / `"outlined"`，默认 `"tonal"`；`color` 可选 `"default"` / `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"`，默认 `"info"`。
+- `icon` 默认 `true`，按 `color` 渲染内置语义 SVG；传 `false` 隐藏图标，传任意 `ReactNode` 可自定义图标。`title` 与 `message` 均为可选 `ReactNode`，`children` 会追加渲染在消息区域内，`action` 渲染在内容右侧、关闭按钮之前。
+- `closable` 默认 `false`；开启后点击关闭按钮会先在内部标记关闭、播放退出过渡并在约 220ms 后卸载，同时调用一次 `onClose`。`role` 未显式传入时，`color="danger"` 或 `"warning"` 使用 `"alert"`，其余使用 `"status"`。
+- `elevation` 支持布尔值或 `0`–`24` 的阴影等级；`classNames` 支持 `root` / `icon` / `content` / `title` / `message` / `closeButton` 槽位；`ref` 指向根 `div`。
 
-```tsx file="../../../demos/alert/icons-and-actions.tsx"
+## API 参考
+
+### AlertProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `variant` | `AlertVariant` | `'tonal'` | 否 | 视觉变体 |
+| `color` | `AlertColor` | `'info'` | 否 | 语义颜色 |
+| `title` | `ReactNode` | - | 否 | 标题 |
+| `message` | `ReactNode` | - | 否 | 提示内容 |
+| `icon` | `ReactNode \| boolean` | `true` | 否 | 图标插槽，`true` 使用默认内联 SVG，`false` 隐藏 |
+| `closable` | `boolean` | `false` | 否 | 是否显示关闭按钮 |
+| `onClose` | `() => void` | - | 否 | 点击关闭按钮回调 |
+| `elevation` | `boolean \| number` | - | 否 | 阴影层级（`0`–`24`） |
+| `action` | `ReactNode` | - | 否 | 右侧操作插槽 |
+| `children` | `ReactNode` | - | 否 | 内容别名 |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `classNames` | `AlertClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "color" \| "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`AlertClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the root alert surface. |
+| `icon` | Custom class name for the leading icon container. |
+| `content` | Custom class name for the content container wrapping title and message. |
+| `title` | Custom class name for the title element. |
+| `message` | Custom class name for the message element. |
+| `closeButton` | Custom class name for the dismiss close button. |
+
+### 导出类型
+
+```ts
+export type AlertColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+
+export type AlertVariant = "filled" | "tonal" | "outlined"
 ```
-
-## 可关闭
-
-开启 `closable` 后显示关闭按钮，点击时内部隐藏并触发 `onClose` 回调：
-
-```tsx file="../../../demos/alert/closable.tsx"
-```
-
-## API
-
-### Alert Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `variant` | 视觉变体 | `'filled' \| 'tonal' \| 'outlined'` | `'tonal'` |
-| `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'info'` |
-| `title` | 标题 | `ReactNode` | - |
-| `message` | 提示内容 | `ReactNode` | - |
-| `icon` | 图标插槽，`true` 使用默认内联 SVG，`false` 隐藏 | `ReactNode \| boolean` | `true` |
-| `closable` | 是否显示关闭按钮 | `boolean` | `false` |
-| `onClose` | 点击关闭按钮回调 | `() => void` | - |
-| `elevation` | 阴影层级（`0`–`24`） | `boolean \| number` | - |
-| `action` | 右侧操作插槽 | `ReactNode` | - |
-| `children` | 内容别名 | `ReactNode` | - |
-| `className` | 根节点自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?: string; icon?: string; content?: string; title?: string; message?: string; closeButton?: string }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

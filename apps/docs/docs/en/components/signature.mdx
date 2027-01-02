@@ -1,52 +1,153 @@
 # Signature
 
-An HTML5 `<canvas>` drawing pad driven by Pointer Events with automatic DPR scaling, customizable stroke/background colors, and a React 19 imperative `ref` for exporting and resetting signatures.
+`Signature` is a Canvas and Pointer Events signature pad supporting custom stroke color, line width, background, data URL export, empty-state checks, and `SignatureRef` confirmation and reset.
 
-## Basic Usage
+## Quick Reference
 
-Draw inside the canvas and invoke `ref.current.confirm()` to export a data URL or `reset()` to clear:
+- **Import**: `import { Signature } from '@clencat/varlet-react'`
+- **Types**: `import type { SignatureClassNames, SignatureProps, SignatureRef } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/signature.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`)
+- **Modes**: Ref Handle: `SignatureRef`
 
-```tsx file="../../../demos/signature/basic.tsx"
+## Usage
+
+### Sign, Confirm, and Reset
+
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Signature } from '@clencat/varlet-react'
+import type { SignatureRef } from '@clencat/varlet-react'
+
+export default function SignatureBasicExample() {
+  const signatureRef = useRef<SignatureRef | null>(null)
+  const [dataUrl, setDataUrl] = useState('')
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Signature
+        ref={signatureRef}
+        width="100%"
+        height={180}
+        onConfirm={setDataUrl}
+        onReset={() => setDataUrl('')}
+      />
+      <div className="flex gap-2">
+        <Button color="primary" onClick={() => signatureRef.current?.confirm()}>
+          Confirm signature
+        </Button>
+        <Button variant="tonal" onClick={() => signatureRef.current?.reset()}>
+          Reset
+        </Button>
+      </div>
+      {dataUrl ? (
+        <img src={dataUrl} alt="Signature preview" className="max-w-full rounded-shape-sm" />
+      ) : null}
+    </div>
+  )
+}
 ```
 
-## Custom Style
+### Custom Style, getDataURL, and isEmpty
 
-Customize stroke color and width with `strokeColor` and `lineWidth`:
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Signature } from '@clencat/varlet-react'
+import type { SignatureRef } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/signature/custom.tsx"
+export default function SignatureCustomExample() {
+  const signatureRef = useRef<SignatureRef | null>(null)
+  const [status, setStatus] = useState('')
+
+  function checkEmpty(): void {
+    setStatus(signatureRef.current?.isEmpty() ? 'Canvas is empty' : 'Signature present')
+  }
+
+  function exportJpeg(): void {
+    const url = signatureRef.current?.getDataURL('image/jpeg', 0.85) ?? ''
+    setStatus(url ? 'Exported JPEG data URL' : 'Export failed')
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Signature
+        ref={signatureRef}
+        strokeColor="var(--color-primary)"
+        lineWidth={4}
+        backgroundColor="var(--color-surface)"
+        dataUrlType="image/png"
+        dataUrlQuality={0.9}
+        width="100%"
+        height={200}
+        onStart={() => setStatus('Stroke started')}
+        onEnd={() => setStatus('Stroke ended')}
+        onConfirm={() => setStatus('Confirmed')}
+        onReset={() => setStatus('Reset')}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button size="small" onClick={checkEmpty}>
+          Check if empty
+        </Button>
+        <Button size="small" variant="tonal" onClick={exportJpeg}>
+          Export JPEG
+        </Button>
+        <Button size="small" variant="tonal" onClick={() => signatureRef.current?.reset()}>
+          Reset
+        </Button>
+      </div>
+      {status ? <span className="text-sm text-on-surface-variant">{status}</span> : null}
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### Signature Props
+- Appearance props: when `strokeColor` is omitted it uses the computed Canvas `currentColor` (resolving `var(...)` chains). `lineWidth` defaults to `2`; `backgroundColor` fills the canvas and exported image; `dataUrlType` defaults to `"image/png"`; `dataUrlQuality` sets lossy image quality; `width` defaults to `"100%"` and `height` to `180` (numbers become px).
+- `disabled` defaults to `false`, disables drawing interactions, and is also inherited from a parent `<Form disabled>`. Callbacks: `onStart`, `onSigning` (continuous during stroke drawing), and `onEnd` fire at stroke start, move, and end; `onConfirm(dataUrl)` fires when `confirm()` is called; `onReset` fires when `reset()` is called.
+- `aria-label` defaults to `"Signature pad"` and is applied to the internal `<canvas role="img">`. `classNames` supports `root` / `canvas` slots, `style` merges onto the root container, and `ref` points to `SignatureRef`.
+- `SignatureRef` methods: `confirm()` exports a data URL using `dataUrlType` / `dataUrlQuality`, calls `onConfirm`, and returns the string; `reset()` clears the canvas, restores `backgroundColor`, and calls `onReset`; `getDataURL(type?, quality?)` returns the current canvas data URL (falling back to the component props when arguments are omitted); `isEmpty()` returns whether nothing has been drawn since mount or the last reset.
+- The canvas syncs its pixel size to the container with ResizeObserver and preserves drawn content when the size changes.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `strokeColor` | Stroke color (defaults to computed `currentColor`) | `string` | - |
-| `lineWidth` | Stroke width in CSS pixels | `number` | `2` |
-| `backgroundColor` | Optional background fill color | `string` | - |
-| `dataUrlType` | Exported image MIME type | `string` | `'image/png'` |
-| `dataUrlQuality` | Encoder quality (`0`–`1`) for lossy formats | `number` | - |
-| `width` | Container width | `number \| string` | `'100%'` |
-| `height` | Container height | `number \| string` | `180` |
-| `disabled` | Disable drawing (inherits from `Form`) | `boolean` | `false` |
-| `onStart` | Fired when a stroke starts | `() => void` | - |
-| `onSigning` | Fired continuously while drawing | `() => void` | - |
-| `onEnd` | Fired when a stroke finishes | `() => void` | - |
-| `onConfirm` | Fired when `confirm()` is called | `(dataUrl: string) => void` | - |
-| `onReset` | Fired when `reset()` is called | `() => void` | - |
-| `aria-label` | Accessible label for the canvas | `string` | `'Signature pad'` |
-| `className` | Root container class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, canvas? }` | - |
-| `style` | Inline styles for the root container | `CSSProperties` | - |
-| `ref` | React 19 imperative ref | `Ref<SignatureRef>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `HTMLAttributes<HTMLDivElement>` | - |
+## API Reference
 
-### SignatureRef
+### SignatureProps
 
-| Method | Description | Type |
-| --- | --- | --- |
-| `confirm` | Exports a data URL and triggers `onConfirm` | `() => string` |
-| `reset` | Clears the canvas and triggers `onReset` | `() => void` |
-| `getDataURL` | Returns the encoded data URL string | `(type?: string, quality?: number) => string` |
-| `isEmpty` | Returns whether nothing has been drawn | `() => boolean` |
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `strokeColor` | `string` | - | No | Stroke color used when drawing on the canvas. Defaults to the computed text color (`currentColor`). |
+| `lineWidth` | `number` | `2` | No | Width of the drawn stroke in CSS pixels. |
+| `backgroundColor` | `string` | - | No | Optional background fill color applied to the canvas and exported image. |
+| `dataUrlType` | `string` | `'image/png'` | No | MIME type used by `confirm()` and default `getDataURL()` calls. |
+| `dataUrlQuality` | `number` | - | No | Optional encoder quality (`0` to `1`) for lossy image MIME types. |
+| `width` | `number \| string` | `'100%'` | No | Width of the signature pad container. |
+| `height` | `number \| string` | `180` | No | Height of the signature pad container. |
+| `disabled` | `boolean` | `false` | No | Disables drawing interactions. Also inherited from parent `<Form disabled>`. |
+| `onStart` | `() => void` | - | No | Fired when the user starts a stroke. |
+| `onSigning` | `() => void` | - | No | Fired continuously while the user draws a stroke. |
+| `onEnd` | `() => void` | - | No | Fired when the user finishes a stroke. |
+| `onConfirm` | `(dataUrl: string) => void` | - | No | Fired when `confirm()` is called via the imperative ref. |
+| `onReset` | `() => void` | - | No | Fired when `reset()` is called via the imperative ref. |
+| `aria-label` | `string` | `'Signature pad'` | No | Accessible label applied to the canvas element. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
+| `classNames` | `SignatureClassNames` | - | No | Slot-level class name overrides. |
+| `style` | `CSSProperties` | - | No | Inline styles applied to the root container. |
+| `ref` | `Ref<SignatureRef>` | - | No | Native React 19 imperative ref exposing `{ confirm, reset, getDataURL, isEmpty }`. |
+| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### SignatureRef (ref Handle)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `confirm` | `() => string` | - | Yes | Exports the current signature as a data URL and triggers `onConfirm`. |
+| `reset` | `() => void` | - | Yes | Clears the canvas, restores `backgroundColor` if set, and triggers `onReset`. |
+| `getDataURL` | `(type?: string, quality?: number) => string` | - | Yes | Returns the canvas image encoded as a data URL string. |
+| `isEmpty` | `() => boolean` | - | Yes | Returns whether nothing has been drawn since mount or the last reset. |
+
+### Slots (`SignatureClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the outer signature pad container. |
+| `canvas` | Custom class name for the underlying `<canvas>` element. |

@@ -1,25 +1,98 @@
 # BackTop
 
-A floating scroll-to-top button that appears after scrolling past a threshold, featuring an inline SVG arrow icon, MD3 ripple feedback, and smooth scrolling.
+`BackTop` reveals a floating button after scrolling past a threshold and smoothly scrolls back to the top. It supports the default circular MD3 button or custom content and works with local scroll containers.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/back-top/basic.tsx"
+- **Import**: `import { BackTop } from '@clencat/varlet-react'`
+- **Types**: `import type { BackTopProps, BackTopTarget } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/back-top.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+
+## Usage
+
+### Page Scroll Back to Top
+
+```tsx
+import { BackTop } from '@clencat/varlet-react'
+
+export default function BackTopBasicExample() {
+  return (
+    <div className="flex flex-col gap-2 text-sm text-on-surface-variant">
+      <span>Scroll the page down more than 200px to reveal the back-to-top button.</span>
+      <BackTop visibilityHeight={200} right={24} bottom={24} duration={300} elevation={3} size={48} />
+    </div>
+  )
+}
 ```
 
-## API
+### Local Scroll Container and Custom Target
 
-### BackTop Props
+```tsx
+import { useRef } from 'react'
+import { BackTop } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `visibilityHeight` | Scroll offset in px before the button appears | `number` | `200` |
-| `right` | Distance from right edge | `number \| string` | `24` |
-| `bottom` | Distance from bottom edge | `number \| string` | `24` |
-| `duration` | Smooth scroll duration in ms | `number` | `300` |
-| `elevation` | Elevation shadow level for default button | `boolean \| number` | `true` |
-| `size` | Size of the default circular button; numbers are converted to `px` | `number \| string` | - |
-| `target` | Scroll container target (selector, element, `window`, or resolver) | `BackTopTarget` | Nearest scroller |
-| `fixed` | Uses `fixed` positioning (`false` renders `sticky`) | `boolean` | `true` |
-| `children` | Custom button content | `ReactNode` | Default circular button |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+export default function BackTopLocalExample() {
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+
+  return (
+    <div
+      ref={scrollRef}
+      className="relative h-64 overflow-y-auto rounded-shape-md bg-surface-container-low"
+    >
+      <div className="flex flex-col gap-2 p-4">
+        {Array.from({ length: 30 }, (_, index) => (
+          <div
+            key={index}
+            className="rounded-shape-sm bg-surface-container-high px-3 py-2 text-sm text-on-surface"
+          >
+            Item {index + 1}
+          </div>
+        ))}
+      </div>
+      <BackTop
+        fixed={false}
+        target={() => scrollRef.current}
+        visibilityHeight={120}
+        right={16}
+        bottom={16}
+        size={40}
+        duration={200}
+      />
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `visibilityHeight` defaults to `200` (the button appears once scroll distance reaches it). `duration` defaults to `300` (smooth scroll animation in milliseconds; pass `0` to jump immediately). `right` / `bottom` default to `40` (provided by the default `right-10` / `bottom-10` classes; passing a number or CSS length overrides via inline style).
+- `fixed` defaults to `true` for fixed viewport positioning. For local scroll containers pass `fixed={false}` to use sticky positioning. `elevation` defaults to `true` and maps to level 3; `size` sets the default circular button width and height (numbers become px).
+- `target` accepts a CSS selector, `HTMLElement`, `window`, or a function returning `HTMLElement | Window | null`. When omitted, the nearest scrollable ancestor is used, falling back to `window`.
+- Clicking the root container calls `onClick` and, unless `preventDefault()` is called, smoothly scrolls to the top. `children` replaces the default circular button while the whole root remains clickable. The root has a `data-active` attribute when visible, and `ref` points to the root `div`.
+
+## API Reference
+
+### BackTopProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `visibilityHeight` | `number` | `200` | No | Scroll distance in pixels after which the button becomes visible. |
+| `right` | `number \| string` | `40` | No | Distance from the right edge of the viewport or container. |
+| `bottom` | `number \| string` | `40` | No | Distance from the bottom edge of the viewport or container. |
+| `duration` | `number` | `300` | No | Smooth scroll-to-top animation duration in milliseconds. |
+| `elevation` | `boolean \| number` | `true` | No | Elevation shadow level for the default button (`true` maps to level `3`). |
+| `size` | `number \| string` | - | No | Size (width and height) of the default circular button. Numbers are converted to `px`. |
+| `target` | `BackTopTarget` | - | No | Custom scroll container target (CSS selector, element, `window`, or resolver function). |
+| `fixed` | `boolean` | `true` | No | Uses `fixed` viewport positioning (`false` renders `sticky` for local scroll containers). |
+| `children` | `ReactNode` | - | No | Custom button content replacing the default circular MD3 arrow-up button. |
+| `className` | `string` | - | No | Custom class name merged onto the root wrapper. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root wrapper `<div>`. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type BackTopTarget = string | HTMLElement | Window | (() => HTMLElement | Window | null)
+```

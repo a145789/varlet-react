@@ -1,55 +1,151 @@
 # Image
 
-Enhanced image component with sizing, border radius, `object-fit` modes, MD3 ripple feedback, lazy loading, and custom loading/error slots.
+A wrapped native `<img>` with container sizing/radius, `object-fit` positioning, lazy viewport loading, ripple, and dedicated loading/error fallback slots.
 
-## Basic, Radius & Ripple
+## Quick Reference
 
-Control dimensions with `width` and `height`, round corners with `radius`, and enable interactive feedback with `ripple`:
+- **Import**: `import { Image } from '@clencat/varlet-react'`
+- **Types**: `import type { ImageClassNames, ImageFit, ImageProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/image.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
 
-```tsx file="../../../demos/image/basic.tsx"
+## Usage
+
+### Sizing, Radius & Fit
+
+```tsx
+import { Image } from '@clencat/varlet-react'
+
+export default function BasicImageExample() {
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      <Image
+        src="https://picsum.photos/seed/varlet-a/320/200"
+        alt="Landscape thumbnail"
+        width={320}
+        height={200}
+        radius={12}
+        fit="cover"
+      />
+      <Image
+        src="https://picsum.photos/seed/varlet-b/160/160"
+        alt="Square cover"
+        width={160}
+        height={160}
+        radius={16}
+        fit="contain"
+        position="center"
+        className="bg-surface-container-low"
+      />
+    </div>
+  )
+}
 ```
 
-## Object Fit Modes
+### Loading & Error Slots
 
-Choose how the image fits inside its container with `fit`: `fill`, `contain`, `cover`, `none`, or `scale-down`:
+```tsx
+import { Icon, Image, Loading } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/image/fit.tsx"
+export default function ImageSlotsExample() {
+  return (
+    <div className="flex flex-wrap gap-4">
+      <Image
+        src="https://picsum.photos/seed/varlet-slow/240/160"
+        alt="With loading placeholder"
+        width={240}
+        height={160}
+        radius={12}
+        loadingSlot={<Loading size="small" description="Loading image" />}
+      />
+      <Image
+        src="https://example.invalid/missing.png"
+        alt="Broken image"
+        width={240}
+        height={160}
+        radius={12}
+        errorSlot={
+          <div className="flex flex-col items-center gap-1 text-on-surface-variant">
+            <Icon name="alert-circle-outline" size={24} />
+            <span className="text-xs">Image failed to load</span>
+          </div>
+        }
+      />
+    </div>
+  )
+}
 ```
 
-## Lazy Loading
+### Lazy Loading & Ripple
 
-Set `lazy` to defer loading until the image enters the viewport via `IntersectionObserver` and native `loading="lazy"`:
+```tsx
+import { Image } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/image/lazy.tsx"
+export default function LazyRippleImageExample() {
+  return (
+    <div className="flex flex-col gap-3">
+      <Image
+        src="https://picsum.photos/seed/varlet-lazy/600/320"
+        alt="Lazy loaded image"
+        width="100%"
+        height={200}
+        radius={16}
+        lazy
+        ripple
+        fit="cover"
+        classNames={{ root: 'overflow-hidden bg-surface-container-low' }}
+      />
+      <span className="text-xs text-on-surface-variant">
+        Image loading starts when it approaches the viewport
+      </span>
+    </div>
+  )
+}
 ```
 
-## Loading & Error Slots
+## Behavior & Pitfalls
 
-Customize the loading and error states with `loadingSlot` and `errorSlot`:
+- The root is a `<div>` and `ref` points to the inner `<img>`. `className` applies to the root container, while `classNames.root`/`classNames.img` style each slot.
+- Defaults are `fit="fill"`, `position="50% 50%"`, `block=true`, `lazy=false`, `ripple=false`, and `alt=""`. Numeric `width`/`height`/`radius` convert to px on the root container.
+- `lazy` sets native `loading="lazy"` and defers rendering through `useInView` (IntersectionObserver). `loadingSlot` covers the image before it loads or enters the viewport, then the image fades in.
+- `errorSlot` appears only when `src` is empty or fails to load, removing the `<img>` while shown. Changing `src` resets the error state and retries loading. `onLoad`/`onError` forward native events.
+- The root exposes `data-loading` and `data-error`. `ripple` enables the MD3 ripple on the root container.
 
-```tsx file="../../../demos/image/slots.tsx"
+## API Reference
+
+### ImageProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `src` | `string` | - | No | Source URL of the image. |
+| `alt` | `string` | `''` | No | Alternative text describing the image. |
+| `width` | `number \| string` | - | No | Width of the image container. Numbers are converted to `px`. |
+| `height` | `number \| string` | - | No | Height of the image container. Numbers are converted to `px`. |
+| `radius` | `number \| string` | - | No | Border radius of the image container. Numbers are converted to `px`. |
+| `fit` | `ImageFit` | `'fill'` | No | CSS `object-fit` mode applied to the image. |
+| `position` | `string` | `'50% 50%'` | No | CSS `object-position` applied to the image. |
+| `lazy` | `boolean` | `false` | No | Defers image loading using native `loading="lazy"` and `useInView`. |
+| `ripple` | `boolean` | `false` | No | Enables the MD3 ripple effect on the image container. |
+| `block` | `boolean` | `true` | No | Renders the container as a block element when `true`, or inline-block when `false`. |
+| `loadingSlot` | `ReactNode` | - | No | Placeholder content rendered while the image is loading. |
+| `errorSlot` | `ReactNode` | - | No | Fallback content rendered when the image fails to load or `src` is empty. |
+| `onLoad` | `ReactEventHandler<HTMLImageElement>` | - | No | Callback fired when the image finishes loading. |
+| `onError` | `ReactEventHandler<HTMLImageElement>` | - | No | Callback fired when the image fails to load. |
+| `className` | `string` | - | No | Custom class name merged onto the root container. |
+| `classNames` | `ImageClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLImageElement>` | - | No | Native React 19 ref to the inner `<img>` element. |
+| `...rest` | `Omit<ImgHTMLAttributes<HTMLImageElement>, "src" \| "alt" \| "width" \| "height" \| "className" \| "onLoad" \| "onError" \| "loading">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`ImageClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the root wrapper container. |
+| `img` | Custom class name for the inner `<img>` element. |
+
+### Exported Types
+
+```ts
+export type ImageFit = "fill" | "contain" | "cover" | "none" | "scale-down"
 ```
-
-## API
-
-### Image Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `src` | Image source URL | `string` | - |
-| `alt` | Alternative text | `string` | - |
-| `width` | Container width | `number \| string` | - |
-| `height` | Container height | `number \| string` | - |
-| `radius` | Border radius | `number \| string` | - |
-| `fit` | CSS `object-fit` mode | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'fill'` |
-| `position` | CSS `object-position` value | `string` | `'50% 50%'` |
-| `lazy` | Enable lazy loading via `IntersectionObserver` | `boolean` | `false` |
-| `ripple` | Enable MD3 ripple effect | `boolean` | `false` |
-| `block` | Render container as block-level element | `boolean` | `true` |
-| `loadingSlot` | Custom content displayed while loading | `ReactNode` | - |
-| `errorSlot` | Custom content displayed on load error | `ReactNode` | - |
-| `onLoad` | Image load event handler | `ReactEventHandler<HTMLImageElement>` | - |
-| `onError` | Image error event handler | `ReactEventHandler<HTMLImageElement>` | - |
-| `className` | Custom root class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?: string; img?: string }` | - |
-| `ref` | Native React 19 ref to the `<img>` element | `Ref<HTMLImageElement>` | - |

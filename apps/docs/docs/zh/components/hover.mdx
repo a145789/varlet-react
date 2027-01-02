@@ -1,24 +1,110 @@
-# Hover 悬停（useHover）
+# Hover (useHover)
 
-`useHover` 用于追踪元素的指针悬停状态，通过 React 19 ref 清理回调安全管理 `mouseenter` / `mouseleave` 事件监听器。
+`useHover` 通过 React 19 ref 清理回调在元素上监听 `mouseenter`/`mouseleave`，返回响应式 `isHovered` 状态与 `ref`，支持禁用与状态变化回调。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/hover/basic.tsx"
+- **导入**: `import { useHover } from '@clencat/varlet-react'`
+- **类型导入**: `import type { UseHoverOptions, UseHoverReturn } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: 无需额外 CSS（纯 JS Hook）
+
+## 用法示例
+
+### 样式绑定
+
+```tsx
+import { cn, useHover } from '@clencat/varlet-react'
+
+export default function HoverStyleExample() {
+  const { ref, isHovered } = useHover()
+
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        'flex h-28 w-56 cursor-pointer select-none items-center justify-center rounded-shape-md text-sm transition-colors duration-250',
+        isHovered ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface',
+      )}
+    >
+      {isHovered ? '悬停中' : '移入查看效果'}
+    </div>
+  )
+}
 ```
 
-## 悬停遮罩动画
+### 与 useRipple 合并 ref 并动态禁用
 
-```tsx file="../../../demos/hover/overlay.tsx"
+```tsx
+import { useState } from 'react'
+import { Button, cn, useHover, useRipple } from '@clencat/varlet-react'
+
+export default function HoverRippleMergeExample() {
+  const [disabled, setDisabled] = useState(false)
+  const { ref: hoverRef, isHovered } = useHover({ disabled })
+  const rippleRef = useRipple({ disabled })
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <div
+        ref={(element) => {
+          const cleanupHover = hoverRef(element)
+          const cleanupRipple = rippleRef(element)
+          return () => {
+            cleanupHover()
+            cleanupRipple()
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-disabled={disabled}
+        className={cn(
+          'flex h-24 w-56 cursor-pointer select-none items-center justify-center rounded-shape-md text-sm transition-colors duration-250',
+          isHovered ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface',
+        )}
+      >
+        {disabled ? '已禁用交互' : '悬停并点击'}
+      </div>
+      <Button size="small" variant="tonal" onClick={() => setDisabled((value) => !value)}>
+        {disabled ? '启用' : '禁用'}
+      </Button>
+    </div>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### useHover(options?)
+- 返回 `{ ref, isHovered }`；`ref` 直接绑定到目标 `HTMLElement`，清理回调会移除 `mouseenter`/`mouseleave` 监听。
+- 选项：`disabled` 默认 `false`，设为 `true` 时不绑定监听并强制 `isHovered` 为 `false`；`onHoverChange(isHovered)` 在悬停状态变化时触发。
+- 只监听鼠标进入/离开，不处理触控按下；需要合并其他 ref（如 `useRipple`）时，在回调 ref 中依次调用并返回合并清理函数，符合 React 19 ref cleanup 约定。
+- 无需额外 CSS（纯 JS Hook）。
 
-返回值：`{ ref: (el: HTMLElement | null) => () => void; isHovered: boolean }`。
+## API 参考
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `disabled` | 是否禁用悬停监听并强制 `isHovered` 为 `false` | `boolean` | `false` |
-| `onHoverChange` | 悬停状态变化回调 | `(isHovered: boolean) => void` | - |
+### `useHover`
+
+```ts
+function useHover(options?: UseHoverOptions): UseHoverReturn
+```
+
+### UseHoverOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用悬停监听并强制 `isHovered` 为 `false` |
+| `onHoverChange` | `(isHovered: boolean) => void` | - | 否 | 悬停状态变化回调 |
+
+### 导出类型
+
+```ts
+export interface UseHoverReturn {
+  /**
+   * React 19 ref cleanup callback to attach to the tracked element.
+   */
+  ref: (el: HTMLElement | null) => () => void;
+  /**
+   * Whether the tracked element is currently hovered.
+   */
+  isHovered: boolean;
+}
+```

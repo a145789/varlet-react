@@ -3,7 +3,7 @@ pageType: home
 
 hero:
   name: Varlet React
-  tagline: An independent, AI-agent-first Material Design 3 component library built with React 19, Oxc Rust React Compiler, Base UI, and Tailwind CSS v4 — 75 component families, 4 hooks, and 7 locales, inspired by Varlet UI.
+  tagline: LLM-first documentation for a React 19 + Base UI + Tailwind CSS v4 Material Design 3 component library (75 component families, 3 core interaction hooks, 7 locales). Complete API contracts and exported types emitted to /llms.txt and /llms-full.txt, paired with live interactive mobile previews on desktop and mobile.
   image:
     src: /logo.svg
     alt: Varlet React
@@ -12,35 +12,26 @@ hero:
       text: Quick Start
       link: /en/guide/quick-start
     - theme: alt
+      text: AI Agent Guide
+      link: /en/guide/ai-guide
+    - theme: alt
       text: Components
       link: /en/components/button
     - theme: alt
-      text: Theme Guide
-      link: /en/guide/theme
+      text: Best Practices
+      link: /en/guide/best-practices
 
 features:
-  - title: Rich Components
-    details: 75 component families and 4 interaction hooks crafted for Material Design 3.
+  - title: Zero Source Guessing
+    details: All 78 component/hook docs are generated from dist .d.ts with complete props, defaults, handles, slots, and exported types — zero demo scaffolding noise.
+    link: /en/llms-full.txt
+  - title: Native llms.txt
+    details: Ships offline @clencat/varlet-react/llms.txt inside npm plus clean /en/llms.txt, /en/llms-full.txt, and per-page .md endpoints.
+    link: /en/guide/ai-guide
+  - title: Auto & Manual CSS Pruning
+    details: Zero-config styles.css, automatic Vite plugin (@clencat/varlet-react/vite), and 77 manual styles/<slug>.css manifests for non-Vite bundlers.
+    link: /en/guide/quick-start
+  - title: Mobile Preview First
+    details: Desktop keeps the right-side phone simulator; real mobile viewports open directly into interactive component previews with a one-tap toggle to LLM Docs.
     link: /en/components/button
-  - title: React 19 Native
-    details: Native ref props, Oxc Rust React Compiler, and accessible Base UI primitives with zero Babel.
-    link: /en/guide/quick-start
-  - title: MD3 Theming
-    details: Built-in Material Design 3 light & dark themes with a unified 6-color semantic palette.
-    link: /en/guide/theme
-  - title: Tailwind CSS v4
-    details: Styled with native @theme and tailwind-variants for zero-conflict class overrides.
-    link: /en/components/style-provider
-  - title: TypeScript 7 Friendly
-    details: Strict isolatedDeclarations with full declaration output and JSDoc prop contracts.
-    link: /en/guide/quick-start
-  - title: Internationalization
-    details: 7 built-in locale packs (zhCN, zhTW, zhHK, enUS, jaJP, arEG, faIR) ready out of the box.
-    link: /en/components/style-provider
-  - title: Interactive Docs
-    details: Single-source demo code synced with a fixed mobile preview iframe and touch emulation.
-    link: /en/components/dialog
-  - title: AI-Agent Friendly
-    details: Flat, explicit file architecture with native llms.txt and llms-full.txt output.
-    link: /en/guide/quick-start
 ---

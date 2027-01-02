@@ -1,39 +1,154 @@
 # ButtonGroup
 
-`ButtonGroup` joins multiple `Button` elements with connected Material Design 3 corner radii, crisp inner dividers, continuous gradient backgrounds, and shared `ButtonGroupContext` defaults (explicit child `<Button>` props always win).
+Groups multiple `<Button>` elements with connected MD3 corner radii and dividers, sharing `variant`/`color`/`size`/`background`/`textColor` through `ButtonGroupContext`, with `mode` selecting the group treatment.
 
-## Theme Color, Split Button & Custom Gradient
+## Quick Reference
 
-```tsx file="../../../demos/button-group/basic.tsx"
+- **Import**: `import { ButtonGroup, ButtonGroupContext, useButtonGroupContext } from '@clencat/varlet-react'`
+- **Types**: `import type { ButtonGroupContextValue, ButtonGroupDirection, ButtonGroupMode, ButtonGroupProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/button-group.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useButtonGroupContext()` (inherits `variant`/`color`/`size`/`elevation` from `<ButtonGroup>`)
+
+## Usage
+
+### Basic Button Group
+
+```tsx
+import { Button, ButtonGroup } from '@clencat/varlet-react'
+
+export default function BasicButtonGroupExample() {
+  return (
+    <div className="flex flex-wrap gap-4">
+      <ButtonGroup color="primary" elevation={2}>
+        <Button>Yesterday</Button>
+        <Button>Today</Button>
+        <Button>Tomorrow</Button>
+      </ButtonGroup>
+      <ButtonGroup color="success">
+        <Button>Save</Button>
+        <Button>Publish</Button>
+      </ButtonGroup>
+    </div>
+  )
+}
 ```
 
-## Modes
+### Modes & Direction
 
-Choose from `normal`, `text`, `outline`, `tonal`, and `icon-container`:
+```tsx
+import { Button, ButtonGroup, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/button-group/modes.tsx"
+export default function ButtonGroupModesExample() {
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <ButtonGroup color="primary" mode="text">
+        <Button>Edit</Button>
+        <Button>Copy</Button>
+        <Button>Share</Button>
+      </ButtonGroup>
+      <ButtonGroup color="primary" mode="outline">
+        <Button>Left</Button>
+        <Button>Center</Button>
+        <Button>Right</Button>
+      </ButtonGroup>
+      <ButtonGroup mode="tonal">
+        <Button color="warning" aria-label="Warning">
+          <Icon name="warning" />
+        </Button>
+        <Button color="info" aria-label="Information">
+          <Icon name="information" />
+        </Button>
+        <Button color="success" aria-label="Check">
+          <Icon name="check" />
+        </Button>
+      </ButtonGroup>
+      <ButtonGroup color="primary" direction="column">
+        <Button>Export PDF</Button>
+        <Button>Export CSV</Button>
+      </ButtonGroup>
+    </div>
+  )
+}
 ```
 
-## Sizes & Vertical Group
+### Gradient Background & Block Group
 
-```tsx file="../../../demos/button-group/direction-and-size.tsx"
+```tsx
+import { Button, ButtonGroup } from '@clencat/varlet-react'
+
+export default function ButtonGroupCustomStyleExample() {
+  return (
+    <div className="flex w-72 flex-col gap-4">
+      <ButtonGroup
+        color="primary"
+        background="linear-gradient(to bottom right, #6750A4, #D0BCFF)"
+        textColor="#ffffff"
+      >
+        <Button>Overview</Button>
+        <Button>Stats</Button>
+        <Button>Settings</Button>
+      </ButtonGroup>
+      <ButtonGroup color="primary" block direction="row">
+        <Button>Cancel</Button>
+        <Button>Confirm</Button>
+      </ButtonGroup>
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### ButtonGroup Props
+- Explicit props on child `<Button>` elements always win over group context. Modes `text`/`outline`/`tonal`/`icon-container` automatically derive the child `variant` as `text`/`outlined`/`tonal`/`tonal`, respectively.
+- `mode` defaults to `normal`. In `normal` mode, `elevation` defaults to `true` (level 2 shadow) and the child variant defaults to `elevated` unless a variant is provided. Set `elevation={false}` to remove the shadow. Non-normal modes ignore group elevation.
+- `direction` accepts `row`/`column` (default `row`). `block` stretches the group to full width. The root defaults to `role="group"` and exposes `data-mode` and `data-direction`.
+- `background` accepts a color or gradient and is applied to the group container while child buttons become transparent so the gradient shows through seamlessly. `textColor` cascades to child buttons via context.
+- `ButtonGroupContext` and `useButtonGroupContext()` are exported for building custom grouped controls. `ref` points to the group `<div>`.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `variant` | Visual variant default passed to child buttons | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | - |
-| `color` | Semantic color default passed to child buttons | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | - |
-| `size` | Size default passed to child buttons | `'mini' \| 'small' \| 'normal' \| 'large'` | - |
-| `background` | Custom background color or CSS gradient across the whole group | `string` | - |
-| `textColor` | Custom foreground color default passed to child buttons | `string` | - |
-| `mode` | Display mode and corner joining | `'normal' \| 'text' \| 'outline' \| 'tonal' \| 'icon-container'` | `'normal'` |
-| `direction` | Layout direction | `'row' \| 'column'` | `'row'` |
-| `elevation` | Shadow level (`mode="normal"` only) | `boolean \| number \| string` | `true` |
-| `block` | Stretch group to container width | `boolean` | `false` |
-| `className` | Custom class name | `string` | - |
-| `children` | Child button elements | `ReactNode` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+## API Reference
+
+### ButtonGroupProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `variant` | `ButtonVariant` | - | No | Visual variant applied to child buttons via context. Derived automatically from `mode` for `'text'`, `'outline'`, `'tonal'`, and `'icon-container'`. |
+| `color` | `ButtonColor` | - | No | Semantic MD3 color token applied to child buttons via context. |
+| `size` | `ButtonSize` | - | No | Size applied to child buttons via context. |
+| `background` | `string` | - | No | Custom background color or CSS gradient (e.g. `'linear-gradient(...)'`) applied seamlessly across the group container. |
+| `textColor` | `string` | - | No | Custom foreground text and icon color applied to child buttons via context. |
+| `mode` | `ButtonGroupMode` | `'normal'` | No | Group display mode controlling dividers and MD3 connected corner radii. |
+| `direction` | `ButtonGroupDirection` | `'row'` | No | Layout direction of the button group. |
+| `elevation` | `boolean \| number \| string` | `true` | No | Elevation shadow level (`0`–`24`) applied when `mode="normal"`. |
+| `block` | `boolean` | `false` | No | Stretches the button group to fill the container width. |
+| `children` | `ReactNode` | - | No | Button elements rendered inside the group. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the group container element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export interface ButtonGroupContextValue {
+  /** Shared button visual variant. */
+  variant?: ButtonVariant;
+  /** Shared button semantic color. */
+  color?: ButtonColor;
+  /** Shared button size. */
+  size?: ButtonSize;
+  /** Shared custom background or CSS gradient passed to child buttons. */
+  background?: string;
+  /** Shared custom foreground text color passed to child buttons. */
+  textColor?: string;
+  /** Button group layout mode. */
+  mode: ButtonGroupMode;
+  /** Stack direction. */
+  direction: ButtonGroupDirection;
+  /** Group elevation level. */
+  elevation: boolean | number | string;
+}
+
+export type ButtonGroupDirection = "row" | "column"
+
+export type ButtonGroupMode = "normal" | "text" | "outline" | "tonal" | "icon-container"
+```

@@ -1,41 +1,180 @@
 # Code
 
-An MD3 code block display featuring a language badge, copy-to-clipboard button with inline SVG icons, optional line numbers, max-height scrolling, and word wrapping.
+`Code` is an MD3 code block display component with a language badge, line numbers, word wrap, max-height scrolling, copy button, and pluggable syntax highlighting through `HighlighterProvider` or the `highlight` prop.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/code/basic.tsx"
+- **Import**: `import { Code, HighlighterProvider, useHighlighter } from '@clencat/varlet-react'`
+- **Types**: `import type { CodeClassNames, CodeHighlighter, CodeProps, HighlighterContextValue, HighlighterProviderProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/code.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+
+## Usage
+
+### Basic Code Block & Copy Callback
+
+```tsx
+import { useState } from 'react'
+import { Code } from '@clencat/varlet-react'
+
+const SAMPLE = [
+  "import { Button } from '@clencat/varlet-react'",
+  '',
+  'export default function App() {',
+  "  return <Button color='primary'>Click</Button>",
+  '}',
+].join('\n')
+
+export default function CodeBasicExample() {
+  const [copied, setCopied] = useState(false)
+
+  return (
+    <Code
+      language="tsx"
+      code={SAMPLE}
+      showLineNumbers
+      maxHeight={220}
+      onCopy={() => setCopied(true)}
+      headerExtra={
+        <span className="text-xs text-on-surface-variant">
+          {copied ? 'Copied' : 'Use the copy button'}
+        </span>
+      }
+    />
+  )
+}
 ```
 
-## API
+### Custom highlight Function Prop
 
-### Code Props
+```tsx
+import { Code } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `code` | Source code string (falls back to `children`) | `string` | - |
-| `language` | Language badge label | `string` | - |
-| `theme` | Syntax highlighting theme name passed to `highlight` (overrides `<HighlighterProvider>`) | `string` | - |
-| `highlight` | Custom syntax highlighter function (overrides `<HighlighterProvider>`) | `CodeHighlighter` (`(code: string, language?: string, theme?: string) => ReactNode`) | - |
-| `showLineNumbers` | Display line numbers | `boolean` | `false` |
-| `copyable` | Show copy button | `boolean` | `true` |
-| `maxHeight` | Max height of scroll area | `string \| number` | - |
-| `wordWrap` | Wrap long lines | `boolean` | `false` |
-| `trim` | Trim leading/trailing whitespace | `boolean` | `true` |
-| `headerExtra` | Extra content in header bar | `ReactNode` | - |
-| `onCopy` | Fired after copy button click | `(code: string) => void` | - |
-| `className` | Custom root class name | `string` | - |
-| `classNames` | Slot-level class overrides (`root`, `header`, `language`, `copyButton`, `pre`, `code`, `lineNumbers`, `lineNumber`) | `CodeClassNames` | - |
-| `children` | Alternative plain code string | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'onCopy'>` | - |
+function highlight(code: string, language?: string, theme?: string) {
+  return (
+    <span data-language={language} data-theme={theme} className="font-medium text-primary">
+      {code}
+    </span>
+  )
+}
 
-### HighlighterProvider Props
+export default function CodeHighlightExample() {
+  return (
+    <Code
+      language="ts"
+      code="const answer = 42"
+      highlight={highlight}
+      theme="md3"
+      wordWrap
+      maxHeight={160}
+    />
+  )
+}
+```
 
-Provide a shared syntax highlighter (e.g. Shiki or Prism) via React Context using `<HighlighterProvider>` and read it with `useHighlighter()`:
+### HighlighterProvider & Theme Override
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `highlight` | Custom highlighter function for descendant `<Code />` components | `CodeHighlighter` | - |
-| `theme` | Default theme name passed to `highlight` | `string` | - |
-| `children` | Descendant elements | `ReactNode` | - |
+```tsx
+import { Code, HighlighterProvider } from '@clencat/varlet-react'
+
+function highlight(code: string, language?: string, theme?: string) {
+  return (
+    <span
+      data-language={language}
+      data-theme={theme}
+      className={theme === 'dark' ? 'text-warning' : 'text-primary'}
+    >
+      {code}
+    </span>
+  )
+}
+
+export default function CodeProviderExample() {
+  return (
+    <HighlighterProvider highlight={highlight} theme="dark">
+      <div className="flex flex-col gap-3">
+        <Code
+          language="json"
+          code={'{\n  "name": "varlet-react",\n  "private": false\n}'}
+          showLineNumbers
+        />
+        <Code
+          language="json"
+          code={'{\n  "theme": "light"\n}'}
+          theme="light"
+          trim={false}
+          copyable={false}
+        />
+      </div>
+    </HighlighterProvider>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `code` is the source code string, falling back to `children` (string) when omitted. `trim` defaults to `true` and removes leading/trailing whitespace and newlines. `language` renders the language badge and is passed to the highlighter.
+- The highlighter type is `CodeHighlighter = (code, language?, theme?) => ReactNode`. Precedence: the `Code` `highlight` prop overrides the nearest `HighlighterProvider`, and `Code` `theme` overrides the provider `theme`. The library is zero-dependency and does not bundle Shiki, Prism, or highlight.js.
+- `showLineNumbers` defaults to `false`. `copyable` defaults to `true` (copies the displayed text and fires `onCopy(displayCode)` after success). `wordWrap` defaults to `false`. `maxHeight` limits the scroll viewport height (numbers become px). `headerExtra` renders beside the copy button in the header.
+- `useHighlighter()` reads the nearest `HighlighterProvider` config (`{ highlight, theme }`). `classNames` supports `root` / `header` / `language` / `copyButton` / `pre` / `code` / `lineNumbers` / `lineNumber` slots, and `ref` points to the root container.
+
+## API Reference
+
+### CodeProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `code` | `string` | - | No | Source code string to display. Falls back to `children` if omitted. |
+| `language` | `string` | - | No | Optional language label shown as a badge in the header. |
+| `theme` | `string` | - | No | Optional syntax highlighting theme name passed to `highlight` (overrides `<HighlighterProvider>` theme). |
+| `highlight` | `CodeHighlighter` | - | No | Custom syntax highlighter function (overrides `<HighlighterProvider>` highlighter). |
+| `showLineNumbers` | `boolean` | `false` | No | Displays line numbers along the left edge. |
+| `copyable` | `boolean` | `true` | No | Displays a copy-to-clipboard button in the header. |
+| `maxHeight` | `string \| number` | - | No | Maximum height of the scrollable code viewport (number treated as pixels). |
+| `wordWrap` | `boolean` | `false` | No | Wraps long lines instead of enabling horizontal scrolling. |
+| `trim` | `boolean` | `true` | No | Trims leading and trailing whitespace/newlines from the displayed code. |
+| `headerExtra` | `ReactNode` | - | No | Extra content rendered on the right side of the header beside the copy button. |
+| `onCopy` | `(code: string) => void` | - | No | Callback fired with the copied code text after a successful copy click. |
+| `className` | `string` | - | No | Custom class name merged onto the root container. |
+| `classNames` | `CodeClassNames` | - | No | Slot-level class name overrides. |
+| `children` | `string` | - | No | Alternative way to pass a plain code string as children. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root container element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "children" \| "onCopy">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### HighlighterProviderProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `highlight` | `CodeHighlighter` | - | Yes | Custom highlighter function applied to descendant `<Code />` components. |
+| `theme` | `string` | - | No | Default theme name passed to the highlighter when `<Code />` omits `theme`. |
+| `children` | `ReactNode` | - | No | Descendant elements that inherit this highlighter configuration. |
+
+### Slots (`CodeClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the outer container. |
+| `header` | Custom class name for the optional header bar. |
+| `language` | Custom class name for the language badge. |
+| `copyButton` | Custom class name for the copy button. |
+| `pre` | Custom class name for the `<pre>` element. |
+| `code` | Custom class name for the `<code>` element. |
+| `lineNumbers` | Custom class name for the line numbers column. |
+| `lineNumber` | Custom class name for each line number item. |
+
+### Exported Types
+
+```ts
+export type CodeHighlighter = (code: string, language?: string, theme?: string) => ReactNode
+
+export interface HighlighterContextValue {
+  /**
+   * Syntax highlighter function provided by `<HighlighterProvider>`.
+   */
+  highlight?: CodeHighlighter;
+  /**
+   * Default syntax theme name provided by `<HighlighterProvider>`.
+   */
+  theme?: string;
+}
+```

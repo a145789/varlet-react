@@ -1,87 +1,286 @@
 # Uploader
 
-A Material Design 3 thumbnail-grid file uploader with inline SVG icons, status badges (`loading` / `success` / `error`), size & count limits, and an optional drag-and-drop zone.
+`Uploader` is a Material Design 3 thumbnail-grid file uploader with a drag-and-drop zone, multiple selection, `UploaderFile` previews and status badges, `maxSize` byte validation, `maxLength` count limits, multiple resolution modes, before/after hooks, and an imperative preview-close handle.
 
-## Basic Upload & Preview
+## Quick Reference
 
-Supports multiple selection, `maxLength` capping, and image/file preview tiles:
+- **Import**: `import { Uploader } from '@clencat/varlet-react'`
+- **Types**: `import type { UploaderClassNames, UploaderFile, UploaderFileFit, UploaderFileState, UploaderHandle, UploaderProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/uploader.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`); `useRipple()` (honors `<VarletProvider ripple>`)
+- **Modes**: Ref Handle: `UploaderHandle`
 
-```tsx file="../../../demos/uploader/basic.tsx"
+## Usage
+
+### Controlled File List, Multiple Selection, and Count Limit
+
+```tsx
+import { useState } from 'react'
+import { Uploader } from '@clencat/varlet-react'
+import type { UploaderFile } from '@clencat/varlet-react'
+
+const initialFiles: UploaderFile[] = [
+  {
+    id: 'doc-1',
+    name: 'report.pdf',
+    type: 'application/pdf',
+    state: 'success',
+    message: 'Uploaded',
+  },
+  {
+    id: 'img-1',
+    name: 'cover.svg',
+    type: 'image/svg+xml',
+    url: 'https://example.com/cover.svg',
+    state: 'success',
+  },
+]
+
+export default function UploaderBasicExample() {
+  const [files, setFiles] = useState<UploaderFile[]>(initialFiles)
+  const [removed, setRemoved] = useState('')
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Uploader
+        variant="outlined"
+        multiple
+        maxLength={4}
+        accept="image/*,.pdf"
+        files={files}
+        onFilesChange={setFiles}
+        removable
+        preview
+        uploadText="Upload files"
+        onRemove={(file, index) => setRemoved('Removed ' + String(file.name) + ' (#' + String(index) + ')')}
+      />
+      <span className="text-sm text-on-surface-variant">
+        Files: {files.length} / 4, {removed}
+      </span>
+    </div>
+  )
+}
 ```
 
-## Dropzone & Max Size
+### Dropzone, maxSize, onBeforeRead, and onAfterRead
 
-Enable `dropzone` for a full-width drag-and-drop zone, paired with `maxSize` and `onOversize`:
+```tsx
+import { useState } from 'react'
+import { Uploader } from '@clencat/varlet-react'
+import type { UploaderFile } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/uploader/dropzone.tsx"
+export default function UploaderDropzoneExample() {
+  const [files, setFiles] = useState<UploaderFile[]>([])
+  const [log, setLog] = useState('')
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Uploader
+        dropzone
+        multiple
+        maxSize={500 * 1024}
+        maxLength={3}
+        files={files}
+        onFilesChange={setFiles}
+        uploadText="Click or drop files here"
+        onBeforeFilter={(selected) => selected.filter((item) => item.name !== 'skip.txt')}
+        onBeforeRead={(file) => {
+          if (file.name === 'blocked.txt') {
+            setLog('Skipped ' + String(file.name))
+            return false
+          }
+          return true
+        }}
+        onAfterRead={(accepted) => setLog('Added ' + String(accepted.length) + ' file(s)')}
+        onOversize={(file) => setLog('File too large: ' + String(file.name))}
+        onBeforeRemove={(file) => file.name !== 'locked.txt'}
+        onClickFile={(file, index) => setLog('Clicked ' + String(file.name) + ' #' + String(index))}
+      />
+      {log ? <span className="text-sm text-on-surface-variant">{log}</span> : null}
+    </div>
+  )
+}
 ```
 
-## Variants, Resolve Type & States
+### resolveType, UploaderHandle, and Custom Trigger
 
-Switch between `standard`, `outlined`, and `filled` appearances with `variant`, choose file resolution strategy with `resolveType` (`'default'`, `'file'`, or `'data-url'`), and showcase upload states, disabled/read-only modes, and custom triggers:
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Uploader } from '@clencat/varlet-react'
+import type { UploaderFile, UploaderHandle } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/uploader/variants-and-states.tsx"
+export default function UploaderHandleExample() {
+  const actionsRef = useRef<UploaderHandle>(null)
+  const [files, setFiles] = useState<UploaderFile[]>([])
+  const [previewing, setPreviewing] = useState('')
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Uploader
+        actionsRef={actionsRef}
+        resolveType="data-url"
+        variant="filled"
+        multiple
+        files={files}
+        onFilesChange={setFiles}
+        onPreview={(file, index) => setPreviewing('Preview ' + String(file.name) + ' #' + String(index))}
+        onRemove={(file) => setPreviewing('Removed ' + String(file.name))}
+        onClickAction={(chooseFile) => {
+          setPreviewing('Opening file picker')
+          chooseFile()
+        }}
+        uploadText="Upload images"
+        classNames={{ trigger: 'rounded-shape-lg' }}
+      >
+        <span className="text-sm">Custom upload trigger</span>
+      </Uploader>
+      <Button
+        type="button"
+        variant="outlined"
+        onClick={() => actionsRef.current?.closePreview()}
+      >
+        Close image preview
+      </Button>
+      <Uploader
+        variant="standard"
+        dropzone={false}
+        disabled
+        defaultFiles={[
+          {
+            id: 'state-1',
+            name: 'loading.png',
+            url: 'https://example.com/loading.png',
+            state: 'loading',
+            progress: 60,
+            fit: 'cover',
+          },
+        ]}
+        uploadText="Disabled uploader"
+      />
+      {previewing ? <span className="text-sm text-on-surface-variant">{previewing}</span> : null}
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### Uploader Props
+- `UploaderFile` fields: `id?: string` (auto-generated for newly picked files), `file?: File` (raw browser file), `name?: string`, `url?: string` (data URL / object URL / remote URL preview), `cover?: string` (custom cover for non-image files), `type?: string` (MIME type), `state?: "loading" | "success" | "error"` (thumbnail status badge), `progress?: number` (upload progress `0` to `100`), `fit?: "fill" | "contain" | "cover" | "none" | "scale-down"` (thumbnail `object-fit`), and `message?: string` (text beside the status icon).
+- `files?: readonly UploaderFile[]` (controlled) / `defaultFiles` (default `[]`) / `onFilesChange(files: UploaderFile[])`. `UploaderHandle` is passed via `actionsRef` and only exposes `closePreview()`, which closes the image preview overlay opened by the uploader. `ref` points to the root `<div>`.
+- `accept` is passed to the native `<input type="file">`. `multiple` defaults to `false`. `maxSize` is the maximum file size in bytes; oversized files fire `onOversize(file)` and are excluded. `maxLength` is the maximum total file count; extra selected files are truncated and the upload trigger is hidden once the limit is reached (`showTrigger = !reachedMaxLength`). Size and count checks run after `onBeforeFilter` and before `resolveType` / `onBeforeRead`.
+- `resolveType` controls how selected files resolve into `UploaderFile`: `"default"` (default) synchronously creates an object URL as `url` for preview (revoked on unmount/removal); `"file"` keeps only the raw `file` without generating `url`/`cover`; `"data-url"` asynchronously reads each file as a Base64 data URL into `url` (and also sets `cover` for images).
+- `variant` accepts `"standard"` / `"outlined"` / `"filled"` (default `"standard"`). `preview` defaults to `true`; `hideList` defaults to `false`; `preventDefaultPreview` defaults to `false`; `elevation` defaults to `true` (maps to level 2 shadow in `standard`); `ripple` defaults to `true`; `removable` defaults to `true`; `dropzone` defaults to `false`; `capture` is `"user" | "environment"`; `uploadText?: ReactNode` is the helper label inside the trigger; `children` provides custom trigger content (used only when `dropzone` is `false`).
+- Callback order and semantics: `onBeforeFilter(files)` filters/transforms the `UploaderFile[]` before size/count validation (sync or async). `onBeforeRead(file)` runs before each resolved file is appended and returning `false` (or a Promise resolving to `false`) skips it. `onAfterRead(files)` fires after valid files have been read and appended. `onOversize(file)` fires for each file exceeding `maxSize`. `onBeforeRemove(file, index)` returning `false` cancels removal (async supported). `onRemove(file, index)`, `onClickFile(file, index)`, `onPreview(file, index)`, and `onClickAction(chooseFile, event)` (call `chooseFile()` to open the native file picker) are also available.
+- `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. `readOnly` blocks adding/removing files while preserving preview clicks; `disabled` also blocks preview clicks. `classNames` supports `root` / `grid` / `item` / `thumbnail` / `removeButton` / `trigger` / `status`. Remaining root attributes are forwarded.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `files` | Controlled file list | `readonly UploaderFile[]` | - |
-| `defaultFiles` | Initial uncontrolled file list | `readonly UploaderFile[]` | `[]` |
-| `onFilesChange` | Fired when files are added or removed | `(files: UploaderFile[]) => void` | - |
-| `accept` | Native input `accept` filter | `string` | - |
-| `multiple` | Allow multiple file selection | `boolean` | `false` |
-| `maxSize` | Maximum file size in bytes | `number` | - |
-| `maxLength` | Maximum number of files | `number` | - |
-| `variant` | Visual style for tiles and trigger | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
-| `resolveType` | File resolution mode (`'default'`, `'file'`, `'data-url'`) | `'default' \| 'file' \| 'data-url'` | `'default'` |
-| `disabled` | Disable interaction (inherits from `Form`) | `boolean` | `false` |
-| `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
-| `preview` | Render file preview thumbnails | `boolean` | `true` |
-| `hideList` | Hide rendered file list while keeping the upload trigger visible | `boolean` | `false` |
-| `preventDefaultPreview` | Prevent opening default image preview overlay on thumbnail click | `boolean` | `false` |
-| `elevation` | Elevation shadow level (`0`–`24`) for `standard` variant (`true` uses level `2`) | `boolean \| number \| string` | `true` |
-| `ripple` | Enable MD3 ripple effect on the upload trigger | `boolean` | `true` |
-| `removable` | Show remove button on tiles | `boolean` | `true` |
-| `dropzone` | Render a drag-and-drop zone trigger | `boolean` | `false` |
-| `capture` | Mobile camera capture hint | `'user' \| 'environment'` | - |
-| `uploadText` | Helper label inside upload trigger | `ReactNode` | - |
-| `onBeforeFilter` | Filter or transform selected files before validation | `(files: UploaderFile[]) => UploaderFile[] \| Promise<UploaderFile[]>` | - |
-| `onBeforeRead` | Hook before appending each file; return `false` to skip | `(file: UploaderFile) => boolean \| void \| Promise<boolean \| void>` | - |
-| `onAfterRead` | Fired after valid files are read | `(files: UploaderFile[]) => void` | - |
-| `onOversize` | Fired for files exceeding `maxSize` | `(file: UploaderFile) => void` | - |
-| `onBeforeRemove` | Hook before removing a file; return `false` to cancel | `(file: UploaderFile, index: number) => boolean \| void \| Promise<boolean \| void>` | - |
-| `onRemove` | Fired when a file is removed | `(file: UploaderFile, index: number) => void` | - |
-| `onClickFile` | Fired when a file preview is clicked | `(file: UploaderFile, index: number) => void` | - |
-| `onPreview` | Fired when a file is previewed | `(file: UploaderFile, index: number) => void` | - |
-| `onClickAction` | Intercept trigger clicks; call `chooseFile()` to open native picker | `(chooseFile: () => void, event: MouseEvent<HTMLElement>) => void` | - |
-| `children` | Custom trigger content | `ReactNode` | - |
-| `className` | Root container class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, grid?, item?, thumbnail?, removeButton?, trigger?, status? }` | - |
-| `actionsRef` | Imperative handle ref exposing `closePreview()` | `Ref<UploaderHandle>` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` on the root element | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'children' \| 'defaultValue'>` | - |
+## API Reference
 
-### UploaderFile
+### UploaderProps
 
-| Field | Description | Type | Default |
-| --- | --- | --- | --- |
-| `id` | Optional unique identifier (auto-generated for picked files) | `string` | - |
-| `file` | Underlying browser `File` instance | `File` | - |
-| `name` | Display file name | `string` | - |
-| `url` | Preview URL (data URL, object URL, or remote URL) | `string` | - |
-| `cover` | Custom cover image URL for non-image files | `string` | - |
-| `type` | MIME type | `string` | - |
-| `state` | Upload status badge | `'loading' \| 'success' \| 'error'` | - |
-| `progress` | Upload progress percentage (`0` to `100`) | `number` | - |
-| `fit` | CSS `object-fit` mode for thumbnail images | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | - |
-| `message` | Status message shown beside status icon | `string` | - |
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `files` | `readonly UploaderFile[]` | - | No | Controlled list of uploaded/selected files. |
+| `defaultFiles` | `readonly UploaderFile[]` | `[]` | No | Initial list of files when uncontrolled. |
+| `onFilesChange` | `(files: UploaderFile[]) => void` | - | No | Callback fired whenever files are added or removed. |
+| `accept` | `string` | - | No | Native `accept` attribute passed to `<input type="file">`. |
+| `multiple` | `boolean` | `false` | No | Allows selecting multiple files at once. |
+| `maxSize` | `number` | - | No | Maximum allowed file size in bytes. Oversized files trigger `onOversize` and are excluded. |
+| `maxLength` | `number` | - | No | Maximum total number of files allowed. |
+| `variant` | `UploaderVariant` | `'standard'` | No | Material Design 3 visual style for preview tiles and the upload trigger. |
+| `resolveType` | `UploaderResolveType` | `'default'` | No | Controls how selected browser `File` objects are resolved into `UploaderFile` entries. |
+| `disabled` | `boolean` | `false` | No | Disables file picking and removal. Also inherited from parent `<Form disabled>`. |
+| `readOnly` | `boolean` | `false` | No | Prevents adding or removing files while preserving preview clicks. Also inherited from parent `<Form readOnly>`. |
+| `preview` | `boolean` | `true` | No | Renders preview thumbnails for selected files. |
+| `hideList` | `boolean` | `false` | No | Hides the rendered uploaded file list while keeping the upload trigger visible. |
+| `preventDefaultPreview` | `boolean` | `false` | No | Prevents the default image preview overlay from opening when clicking an image thumbnail. |
+| `elevation` | `boolean \| number \| string` | `true` | No | Elevation shadow level (`0`–`24`) for the `standard` variant. Defaults to level `2` when `true`. |
+| `ripple` | `boolean` | `true` | No | Enables the MD3 ripple effect on the upload trigger. |
+| `removable` | `boolean` | `true` | No | Displays a remove button on each preview tile. |
+| `dropzone` | `boolean` | `false` | No | Renders a full-width drag-and-drop zone instead of a compact tile trigger. |
+| `capture` | `"user" \| "environment"` | - | No | Mobile camera capture hint passed to the file input. |
+| `uploadText` | `ReactNode` | - | No | Optional helper label rendered inside the upload trigger/dropzone. |
+| `onBeforeFilter` | `(files: UploaderFile[]) => UploaderFile[] \| Promise<UploaderFile[]>` | - | No | Callback fired before size/length validation to filter or transform selected files. |
+| `onBeforeRead` | `(file: UploaderFile) => boolean \| void \| Promise<boolean \| void>` | - | No | Callback fired before each resolved file is appended. Return `false` (or a promise resolving to `false`) to skip it. |
+| `onAfterRead` | `(files: UploaderFile[]) => void` | - | No | Callback fired after valid files have been read and appended. |
+| `onOversize` | `(file: UploaderFile) => void` | - | No | Callback fired for each file exceeding `maxSize`. |
+| `onBeforeRemove` | `(file: UploaderFile, index: number) => boolean \| void \| Promise<boolean \| void>` | - | No | Callback fired before removing a file. Return `false` (or a promise resolving to `false`) to cancel removal. |
+| `onRemove` | `(file: UploaderFile, index: number) => void` | - | No | Callback fired when a file is removed. |
+| `onClickFile` | `(file: UploaderFile, index: number) => void` | - | No | Callback fired when a file thumbnail or placeholder is clicked. |
+| `onPreview` | `(file: UploaderFile, index: number) => void` | - | No | Callback fired when a file is previewed (when `preview` is enabled and not disabled). |
+| `onClickAction` | `(chooseFile: () => void, event: MouseEvent<HTMLElement>) => void` | - | No | Callback intercepting clicks on the upload trigger button/dropzone. Call `chooseFile()` to open the native file picker. |
+| `children` | `ReactNode` | - | No | Custom upload trigger content rendered inside the clickable trigger container. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
+| `classNames` | `UploaderClassNames` | - | No | Slot-level class name overrides. |
+| `actionsRef` | `Ref<UploaderHandle>` | - | No | Imperative handle ref exposing `closePreview()`. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root `<div>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "children" \| "defaultValue">` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-### UploaderHandle (`actionsRef`)
+### UploaderHandle (ref Handle)
 
-| Method | Description | Type |
-| --- | --- | --- |
-| `closePreview` | Close any active image preview opened by the uploader | `() => void` |
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `closePreview` | `() => void` | - | Yes | Closes any active image preview opened by the uploader. |
+
+### Slots (`UploaderClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the outer root element. |
+| `grid` | Custom class name for the thumbnail grid container. |
+| `item` | Custom class name for each file preview tile. |
+| `thumbnail` | Custom class name for preview `<img>` thumbnails. |
+| `removeButton` | Custom class name for the remove icon button. |
+| `trigger` | Custom class name for the upload trigger button or dropzone. |
+| `status` | Custom class name for the upload state overlay badge. |
+
+### Exported Types
+
+```ts
+export interface UploaderFile {
+  /**
+   * Optional unique identifier for the file entry. Auto-generated for newly picked files.
+   */
+  id?: string;
+  /**
+   * Underlying browser `File` instance when selected by the user.
+   */
+  file?: File;
+  /**
+   * Display file name.
+   */
+  name?: string;
+  /**
+   * Preview URL for the file (data URL, object URL, or remote URL).
+   */
+  url?: string;
+  /**
+   * Optional custom cover image URL for non-image files.
+   */
+  cover?: string;
+  /**
+   * MIME type of the file.
+   */
+  type?: string;
+  /**
+   * Upload status indicator displayed on the thumbnail badge.
+   */
+  state?: UploaderFileState;
+  /**
+   * Optional upload progress percentage (`0` to `100`).
+   */
+  progress?: number;
+  /**
+   * CSS `object-fit` mode applied to the thumbnail image.
+   */
+  fit?: UploaderFileFit;
+  /**
+   * Optional status message shown next to the status icon.
+   */
+  message?: string;
+}
+
+export type UploaderFileFit = "fill" | "contain" | "cover" | "none" | "scale-down"
+
+export type UploaderFileState = "loading" | "success" | "error"
+```

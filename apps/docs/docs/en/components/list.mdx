@@ -1,41 +1,185 @@
 # List
 
-Infinite-scroll list container with loading spinner, finished state, clickable error retry, and automatic `useLocale()` messages.
+`List` is an infinite-scroll list container that invokes `onLoad` near the bottom and provides built-in loading, finished, and retryable error states.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/list/basic.tsx"
+- **Import**: `import { List } from '@clencat/varlet-react'`
+- **Types**: `import type { ListHandle, ListProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/list.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useLocale()` (reads `<VarletProvider>` locale); `useRipple()` (honors `<VarletProvider ripple>`)
+- **Modes**: Ref Handle: `ListHandle`
+
+## Usage
+
+### Basic Infinite Loading
+
+```tsx
+import { useState } from 'react'
+import { Cell, List } from '@clencat/varlet-react'
+
+export default function ListInfiniteExample() {
+  const [items, setItems] = useState<number[]>([1, 2, 3, 4, 5])
+  const [loading, setLoading] = useState(false)
+  const [finished, setFinished] = useState(false)
+
+  function handleLoad(): void {
+    if (loading || finished) return
+    setLoading(true)
+    window.setTimeout(() => {
+      const next = [...items, ...Array.from({ length: 4 }, (_, index) => items.length + index + 1)]
+      setItems(next)
+      if (next.length >= 17) setFinished(true)
+      setLoading(false)
+    }, 500)
+  }
+
+  return (
+    <div className="h-64 overflow-y-auto rounded-shape-md border border-outline-variant">
+      <List
+        loading={loading}
+        finished={finished}
+        offset={40}
+        finishedText="No more items"
+        onLoad={handleLoad}
+      >
+        {items.map((item) => (
+          <Cell key={item} title={'List item ' + item} border />
+        ))}
+      </List>
+    </div>
+  )
+}
 ```
 
-## Error Retry
+### Load Error & Retry
 
-```tsx file="../../../demos/list/error-retry.tsx"
+```tsx
+import { useState } from 'react'
+import { Cell, List } from '@clencat/varlet-react'
+
+export default function ListErrorRetryExample() {
+  const [items, setItems] = useState([1, 2, 3, 4])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const [failedOnce, setFailedOnce] = useState(false)
+
+  function handleLoad(): void {
+    if (loading || finished) return
+    setLoading(true)
+    window.setTimeout(() => {
+      if (!failedOnce) {
+        setFailedOnce(true)
+        setError(true)
+        setLoading(false)
+        return
+      }
+      setItems([1, 2, 3, 4, 5, 6, 7, 8])
+      setFinished(true)
+      setLoading(false)
+    }, 500)
+  }
+
+  function handleRetry(): void {
+    setError(false)
+    handleLoad()
+  }
+
+  return (
+    <div className="h-56 overflow-y-auto rounded-shape-md border border-outline-variant">
+      <List
+        loading={loading}
+        error={error}
+        finished={finished}
+        loadingText="Loading..."
+        errorText="Failed to load, click to retry"
+        finishedText="All items loaded"
+        onLoad={handleLoad}
+        onErrorRetry={handleRetry}
+      >
+        {items.map((item) => (
+          <Cell key={item} title={'List item ' + item} border />
+        ))}
+      </List>
+    </div>
+  )
+}
 ```
 
-## API
+### Manual Bottom Check
 
-### List Props
+```tsx
+import { useRef, useState } from 'react'
+import { Button, List } from '@clencat/varlet-react'
+import type { ListHandle } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `loading` | Whether the next page is currently loading | `boolean` | `false` |
-| `finished` | Whether all items have been loaded | `boolean` | `false` |
-| `error` | Whether the last load failed | `boolean` | `false` |
-| `offset` | Distance threshold from the bottom (in `px`) | `number \| string` | `0` |
-| `immediateCheck` | Checks scroll position immediately on mount | `boolean` | `true` |
-| `loadingText` | Custom loading message or node | `ReactNode` | `locale.listLoadingText` |
-| `finishedText` | Custom finished message or node | `ReactNode` | `locale.listFinishedText` |
-| `errorText` | Custom error retry message or node | `ReactNode` | `locale.listErrorText` |
-| `onLoad` | Fired when reaching the bottom threshold | `() => void` | - |
-| `onErrorRetry` | Fired when clicking the error retry button | `() => void` | - |
-| `className` | Custom class name | `string` | - |
-| `style` | Inline styles | `CSSProperties` | - |
-| `actionsRef` | Imperative handle ref exposing `check()` | `Ref<ListHandle>` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'onLoad'>` | - |
+export default function ListManualCheckExample() {
+  const listRef = useRef<ListHandle>(null)
+  const [count, setCount] = useState(5)
 
-### ListHandle (`actionsRef`)
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-2">
+        <Button size="small" onClick={() => listRef.current?.check()}>
+          Check bottom
+        </Button>
+        <Button size="small" variant="tonal" onClick={() => setCount((value) => value + 5)}>
+          Add items
+        </Button>
+      </div>
+      <div className="h-48 overflow-y-auto rounded-shape-md border border-outline-variant">
+        <List
+          actionsRef={listRef}
+          immediateCheck={false}
+          onLoad={() => setCount((value) => value + 5)}
+        >
+          {Array.from({ length: count }, (_, index) => (
+            <div key={index} className="border-b border-outline-variant px-4 py-3 text-sm">
+              Item {index + 1}
+            </div>
+          ))}
+        </List>
+      </div>
+    </div>
+  )
+}
+```
 
-| Method | Description | Type |
-| --- | --- | --- |
-| `check` | Manually check scroll position against bottom threshold and trigger `onLoad` if eligible | `() => void` |
+## Behavior & Pitfalls
+
+- `List` is not itself a scroll container. It finds the nearest ancestor with `overflow-y` set to `auto` / `scroll` / `overlay`, falling back to `window`. Place it inside a fixed-height scrollable element.
+- `loading` / `finished` / `error` default to `false`. While any of them is `true`, `onLoad` is not triggered.
+- `offset` defaults to `0` and is the distance in px from the bottom that triggers loading (number or string). `immediateCheck` defaults to `true` and checks the bottom position immediately on mount and state changes.
+- Default text comes from `useLocale()` and can be overridden with `loadingText` / `finishedText` / `errorText`. Clicking the error prompt triggers `onErrorRetry`.
+- `actionsRef` exposes `ListHandle.check()` to manually check the bottom and fire `onLoad`. `ref` points to the component root element.
+
+## API Reference
+
+### ListProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `loading` | `boolean` | `false` | No | Whether the list is currently fetching the next page. When `true`, scroll checks will not trigger `onLoad`. |
+| `finished` | `boolean` | `false` | No | Whether all data has been loaded. Displays `finishedText` when `true`. |
+| `error` | `boolean` | `false` | No | Whether the last load failed. Displays clickable `errorText` to retry. |
+| `offset` | `number \| string` | `0` | No | Distance (in px) from the bottom edge that triggers `onLoad`. |
+| `immediateCheck` | `boolean` | `true` | No | Whether to check scroll position immediately after mount. |
+| `loadingText` | `ReactNode` | - | No | Custom loading indicator text or node. Defaults to `useLocale().listLoadingText`. |
+| `finishedText` | `ReactNode` | - | No | Custom finished message text or node. Defaults to `useLocale().listFinishedText`. |
+| `errorText` | `ReactNode` | - | No | Custom error retry message text or node. Defaults to `useLocale().listErrorText`. |
+| `onLoad` | `() => void` | - | No | Callback fired when the scroll position reaches the bottom threshold. |
+| `onErrorRetry` | `() => void` | - | No | Callback fired when the user clicks the error prompt to retry loading. |
+| `className` | `string` | - | No | Custom class name merged on the root element via `tailwind-merge`. |
+| `style` | `CSSProperties` | - | No | Inline styles applied to the root element. |
+| `children` | `ReactNode` | - | No | Rendered list items. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
+| `actionsRef` | `Ref<ListHandle>` | - | No | Imperative actions ref exposing `{ check }`. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onLoad">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### ListHandle (ref Handle)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `check` | `() => void` | - | Yes | Manually checks whether the scroll position has reached the bottom threshold and triggers `onLoad` if eligible. |

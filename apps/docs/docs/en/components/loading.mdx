@@ -1,48 +1,122 @@
 # Loading
 
-Displays loading indicators across 5 built-in animation types (`circle`, `cube`, `wave`, `rect`, `disappear`, plus `'dots'` as an alias of `'disappear'`) using pure CSS and inline SVG with zero dependency on external icon fonts.
+A loading indicator with six animation types, size/radius/semantic colors, and description text. It can also wrap content and show a translucent overlay while `loading` is true.
 
-## Types
+## Quick Reference
 
-Choose from `circle`, `cube`, `wave`, `rect`, and `disappear` animations (`dots` is supported as an alias of `disappear`):
+- **Import**: `import { Loading } from '@clencat/varlet-react'`
+- **Types**: `import type { LoadingClassNames, LoadingColor, LoadingProps, LoadingSize, LoadingType } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/loading.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
 
-```tsx file="../../../demos/loading/types.tsx"
+## Usage
+
+### Types & Sizes
+
+```tsx
+import { Loading } from '@clencat/varlet-react'
+
+export default function LoadingTypesExample() {
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      <Loading type="circle" size="small" />
+      <Loading type="wave" size="small" />
+      <Loading type="dots" size="small" />
+      <Loading type="cube" size="small" />
+      <Loading type="rect" size="small" />
+      <Loading type="disappear" size="small" />
+      <Loading type="circle" size="large" description="Loading" />
+    </div>
+  )
+}
 ```
 
-## Colors
+### Custom Radius & Colors
 
-Customize colors across all 5 types with any CSS color value or the unified 6-color semantic palette:
+```tsx
+import { Loading } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/loading/colors.tsx"
+export default function CustomLoadingExample() {
+  return (
+    <div className="flex items-center gap-6">
+      <Loading type="circle" radius={18} color="var(--color-info)" description="Syncing" />
+      <Loading type="wave" size="large" color="success" description="Submitted" />
+      <Loading type="dots" color="danger" description="Connection failed" />
+    </div>
+  )
+}
 ```
 
-## Sizes
+### Overlay Over Content
 
-All 5 indicator types support `mini`, `small`, `normal`, and `large` presets:
+```tsx
+import { useState } from 'react'
+import { Button, Loading } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/loading/sizes.tsx"
+export default function LoadingOverlayExample() {
+  const [loading, setLoading] = useState(false)
+
+  function refresh() {
+    setLoading(true)
+    window.setTimeout(() => setLoading(false), 1500)
+  }
+
+  return (
+    <div className="flex w-80 flex-col gap-3">
+      <Loading loading={loading} description="Refreshing">
+        <div className="rounded-shape-md bg-surface-container-low p-4">
+          <h3 className="text-base font-medium text-on-surface">Monthly Overview</h3>
+          <p className="text-sm text-on-surface-variant">1,280 active users · 356 orders</p>
+        </div>
+      </Loading>
+      <Button color="primary" onClick={refresh}>
+        Refresh Data
+      </Button>
+    </div>
+  )
+}
 ```
 
-## Content Overlay
+## Behavior & Pitfalls
 
-Wrap any content with `children` and toggle `loading` with `type` and an optional `description` to display a centered overlay:
+- `type` accepts `circle`/`wave`/`dots`/`cube`/`rect`/`disappear` (default `circle`). `size` accepts `mini`/`small`/`normal`/`large` (default `normal`). `radius` applies only to `circle`, setting diameter to `radius * 2` and taking precedence over `size`.
+- `color` defaults to `primary` and accepts semantic values `default`/`primary`/`info`/`success`/`warning`/`danger` or any CSS color string (custom colors apply through inline `color`).
+- Without `children` it renders a standalone indicator with `role="status"` and `aria-live="polite"`. With `children` it renders a wrapper and shows the overlay, indicator, and `aria-busy` only while `loading` is true.
+- `description` renders below the indicator. `classNames` supports `root`/`indicator`/`description`/`overlay` slots. `ref` points to the root container.
 
-```tsx file="../../../demos/loading/overlay.tsx"
+## API Reference
+
+### LoadingProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `type` | `LoadingType` | `'circle'` | No | Animation style of the loading indicator. |
+| `size` | `LoadingSize` | `'normal'` | No | Size preset for the indicator and description. |
+| `radius` | `number \| string` | - | No | Radius of the circular indicator. When set, the circle diameter becomes `radius * 2` and takes precedence over the `size` preset. |
+| `color` | `LoadingColor` | `'primary'` | No | Semantic color token or custom CSS color string. |
+| `description` | `ReactNode` | - | No | Optional text or node displayed below the loading indicator. |
+| `loading` | `boolean` | `false` | No | Controls whether the translucent loading overlay is visible when `children` are provided. |
+| `className` | `string` | - | No | Custom class name merged onto the root container. |
+| `classNames` | `LoadingClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root container element. |
+| `children` | `ReactNode` | - | No | Optional content wrapped by a translucent loading overlay when `loading` is true. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`LoadingClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the root container. |
+| `indicator` | Custom class name for the indicator wrapper. |
+| `description` | Custom class name for the description text container. |
+| `overlay` | Custom class name for the overlay element when wrapping `children`. |
+
+### Exported Types
+
+```ts
+export type LoadingColor = LoadingSemanticColor | (string & {})
+
+export type LoadingSize = "mini" | "small" | "normal" | "large"
+
+export type LoadingType = "circle" | "wave" | "dots" | "cube" | "rect" | "disappear"
 ```
-
-## API
-
-### Loading Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `type` | Animation type (`'dots'` is an alias of `'disappear'`) | `'circle' \| 'cube' \| 'wave' \| 'rect' \| 'disappear' \| 'dots'` | `'circle'` |
-| `size` | Indicator size | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
-| `radius` | Radius of the circular indicator; diameter becomes `radius * 2` and overrides `size` | `number \| string` | - |
-| `color` | Semantic color token or custom CSS color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger' \| (string & {})` | `'primary'` |
-| `description` | Optional description text or node | `ReactNode` | - |
-| `loading` | Show overlay when wrapping `children` | `boolean` | `false` |
-| `children` | Wrapped content area | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, indicator?, description?, overlay? }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |

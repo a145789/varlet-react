@@ -1,41 +1,188 @@
 # IndexBar
 
-An alphabet or section anchor jump list with sticky section headers, active index highlighting, and pointer drag scrubbing along the right index rail.
+`IndexBar` is a section anchor jump list that pairs with `IndexAnchor` to build a right-side index rail automatically, with sticky headers, pointer drag scrubbing, custom anchor rendering, and imperative scrolling through `ref`.
 
-## Basic Usage
+## Quick Reference
 
-Use `listPosition="absolute"` when embedding inside a local scrollable container. Scroll the list or scrub the right index rail to jump between sections:
+- **Import**: `import { IndexAnchor, IndexBar } from '@clencat/varlet-react'`
+- **Types**: `import type { IndexAnchorProps, IndexBarHandle, IndexBarProps, IndexBarValue } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/index-bar.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Modes**: Ref Handle: `IndexBarHandle`
 
-```tsx file="../../../demos/index-bar/basic.tsx"
+## Usage
+
+### Index Bar in a Local Scroll Container
+
+```tsx
+import { Cell, IndexAnchor, IndexBar } from '@clencat/varlet-react'
+
+const LETTERS = Array.from({ length: 12 }, (_, index) => String.fromCharCode(65 + index))
+
+export default function IndexBarLocalScrollExample() {
+  return (
+    <div className="relative h-72 overflow-y-auto rounded-shape-md bg-surface">
+      <IndexBar listPosition="absolute" duration={240}>
+        {LETTERS.map((letter) => (
+          <div key={letter}>
+            <IndexAnchor
+              index={letter}
+              className="flex h-10 items-center bg-primary-container px-3 text-sm text-on-primary-container"
+            >
+              Group {letter}
+            </IndexAnchor>
+            <Cell title={letter + ' item one'} />
+            <Cell title={letter + ' item two'} />
+            <Cell title={letter + ' item three'} />
+          </div>
+        ))}
+      </IndexBar>
+    </div>
+  )
+}
 ```
 
-## API
+### Imperative scrollTo & Controlled Callbacks
 
-### IndexBar Props
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Cell, IndexAnchor, IndexBar } from '@clencat/varlet-react'
+import type { IndexBarHandle, IndexBarValue } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `sticky` | Keeps the active section header sticky | `boolean` | `true` |
-| `stickyCssMode` | Use native CSS `position: sticky` instead of JS `position: fixed` | `boolean` | `false` |
-| `stickyOffsetTop` | Top offset for sticky headers | `number \| string` | `0` |
-| `hideList` | Hides the right index rail | `boolean` | `false` |
-| `highlightColor` | Custom active highlight color | `string` | - |
-| `zIndex` | Base `z-index` (rail uses `zIndex + 2`) | `number` | `1` |
-| `duration` | Smooth scroll duration in milliseconds | `number` | `0` |
-| `listPosition` | Positioning mode for the index rail | `'fixed' \| 'absolute'` | `'fixed'` |
-| `renderAnchorName` | Custom renderer for rail labels | `(index: IndexBarValue) => ReactNode` | - |
-| `onChange` | Fired when the active anchor changes | `(value: IndexBarValue) => void` | - |
-| `onClick` | Fired when a rail anchor is clicked or pressed | `(value: IndexBarValue) => void` | - |
-| `className` | Custom class name merged onto root container | `string` | - |
-| `ref` | Native React 19 ref exposing `{ scrollTo }` | `Ref<IndexBarHandle>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'onChange' \| 'onClick'>` | - |
+const SECTIONS = [
+  { index: 'A', title: 'Alpha' },
+  { index: 'B', title: 'Beta' },
+  { index: 'C', title: 'Gamma' },
+  { index: 'D', title: 'Delta' },
+]
 
-### IndexAnchor Props
+export default function IndexBarHandleExample() {
+  const indexBarRef = useRef<IndexBarHandle | null>(null)
+  const [active, setActive] = useState<IndexBarValue>('A')
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `index` | Unique anchor identifier | `string \| number` | - |
-| `children` | Custom header content (defaults to `index`) | `ReactNode` | - |
-| `className` | Custom header class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap gap-2">
+        {SECTIONS.map((section) => (
+          <Button
+            key={section.index}
+            size="small"
+            color="primary"
+            variant={active === section.index ? 'filled' : 'outlined'}
+            onClick={() => indexBarRef.current?.scrollTo(section.index)}
+          >
+            {section.index}
+          </Button>
+        ))}
+      </div>
+      <div className="relative h-64 overflow-y-auto rounded-shape-md bg-surface">
+        <IndexBar
+          ref={indexBarRef}
+          listPosition="absolute"
+          duration={300}
+          highlightColor="var(--color-primary)"
+          renderAnchorName={(index) => '#' + String(index)}
+          onChange={setActive}
+          onClick={(value) => setActive(value)}
+        >
+          {SECTIONS.map((section) => (
+            <div key={section.index}>
+              <IndexAnchor index={section.index}>{section.title}</IndexAnchor>
+              <Cell title={section.title + ' content 1'} />
+              <Cell title={section.title + ' content 2'} />
+              <Cell title={section.title + ' content 3'} />
+            </div>
+          ))}
+        </IndexBar>
+      </div>
+      <span className="text-xs text-on-surface-variant">Active section: {String(active)}</span>
+    </div>
+  )
+}
+```
+
+### Native CSS Sticky Headers
+
+```tsx
+import { Cell, IndexAnchor, IndexBar } from '@clencat/varlet-react'
+
+const SECTIONS = ['A', 'B', 'C', 'D']
+
+export default function IndexBarCssStickyExample() {
+  return (
+    <div className="relative h-72 overflow-y-auto rounded-shape-md bg-surface">
+      <IndexBar
+        listPosition="absolute"
+        stickyCssMode
+        stickyOffsetTop={0}
+        duration={200}
+        highlightColor="var(--color-primary)"
+      >
+        {SECTIONS.map((letter) => (
+          <div key={letter}>
+            <IndexAnchor index={letter} className="flex h-10 items-center px-3 text-sm">
+              Group {letter}
+            </IndexAnchor>
+            <Cell title={letter + ' content one'} />
+            <Cell title={letter + ' content two'} />
+            <Cell title={letter + ' content three'} />
+            <Cell title={letter + ' content four'} />
+          </div>
+        ))}
+      </IndexBar>
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `IndexBar` collects nested `IndexAnchor` elements in DOM order and builds the right-side index rail. `sticky` defaults to `true` (JS-managed `position: fixed` headers); `stickyCssMode` defaults to `false` and switches to native CSS `position: sticky`; `stickyOffsetTop` defaults to `0`.
+- `listPosition` defaults to `"fixed"`. When embedding inside a local scroll container, set it to `"absolute"` and make the outer container `relative`. `hideList` defaults to `false` to hide the rail. `zIndex` defaults to `1`; headers use this value and the rail uses `zIndex + 2`.
+- `duration` defaults to `0` (instant jump); a millisecond value enables eased scrolling. `renderAnchorName(index)` customizes rail labels. `onChange(value)` fires when the active anchor changes while scrolling or scrubbing, and `onClick(value)` fires when a rail anchor is pressed or selected.
+- `ref` is an `IndexBarHandle` exposing `scrollTo(index)`, not a DOM element. `IndexAnchor` `ref` points to the section root `div`; `index` is required and `children` overrides the default header content (which falls back to `index`).
+- The right-side rail supports pointer drag scrubbing: pointer down triggers `onClick` and jumps, while dragging across other anchors jumps in real time without repeating `onClick`. `highlightColor` applies to both the active rail item and active header text. The root and anchors emit `data-sticky-mode` (`"fixed"`/`"css"`), the rail emits `data-index-rail`, rail items emit `data-index-item`/`data-active` (with `aria-current`), and anchors emit `data-index-anchor`.
+
+## API Reference
+
+### IndexAnchorProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `index` | `IndexBarValue` | - | Yes | Unique index identifier shown in the rail and default header. |
+| `children` | `ReactNode` | - | No | Custom header content rendered inside the section anchor bar. Falls back to `index`. |
+| `className` | `string` | - | No | Custom class name merged onto the anchor header element. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the anchor root `<div>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### IndexBarProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `sticky` | `boolean` | `true` | No | Keeps the current section header sticky while scrolling. |
+| `stickyCssMode` | `boolean` | `false` | No | Uses native CSS `position: sticky` instead of JS-managed `position: fixed` for sticky headers. |
+| `stickyOffsetTop` | `number \| string` | `0` | No | Top offset for sticky section headers (in px or CSS unit). |
+| `hideList` | `boolean` | `false` | No | Hides the right-side index anchor rail. |
+| `highlightColor` | `string` | - | No | Custom highlight color applied to the active anchor item and header. |
+| `zIndex` | `number` | `1` | No | Base `z-index` for sticky headers and the anchor rail (`zIndex + 2`). |
+| `duration` | `number` | `0` | No | Smooth scroll animation duration in milliseconds when jumping to an anchor. |
+| `listPosition` | `"fixed" \| "absolute"` | `'fixed'` | No | Custom positioning for the right-side index rail. Use `'absolute'` when embedding `IndexBar` inside a local scroll box. |
+| `renderAnchorName` | `(index: IndexBarValue) => ReactNode` | - | No | Custom renderer for each index label in the right-side rail. |
+| `onChange` | `(value: IndexBarValue) => void` | - | No | Callback fired when the active anchor changes during scrolling or scrubbing. |
+| `onClick` | `(value: IndexBarValue) => void` | - | No | Callback fired when an anchor in the right-side rail is clicked or selected. |
+| `children` | `ReactNode` | - | No | `IndexAnchor` section elements. |
+| `className` | `string` | - | No | Custom class name merged onto the root container. |
+| `ref` | `Ref<IndexBarHandle>` | - | No | Native React 19 ref exposing `{ scrollTo }`. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \| "onClick">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### IndexBarHandle (ref Handle)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `scrollTo` | `(index: IndexBarValue) => void` | - | Yes | Scrolls the container smoothly to the specified anchor index. |
+
+### Exported Types
+
+```ts
+export type IndexBarValue = string | number
+```

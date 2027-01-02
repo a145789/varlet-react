@@ -1,75 +1,176 @@
-# MenuSelect 菜单选择器
+# MenuSelect
 
-基于 `@base-ui/react/menu` 构建的下拉菜单选择器，支持单选、多选、四种尺寸、值映射、禁用选项、长列表滚动、弹出位置与受控展开状态。
+`MenuSelect` 是带触发器的下拉选择菜单，支持单选/多选、值映射、`options` 简写、`MenuOption` 子元素、级联子菜单、滚动长列表与受控开关状态。
 
-## 基础用法与事件
+## 快速参考
 
-覆盖基本使用、`onSelect` 回调、值映射、选项禁用以及 `closeOnSelect={false}` 保持展开：
+- **导入**: `import { MenuOption, MenuSelect } from '@clencat/varlet-react'`
+- **类型导入**: `import type { MenuOptionProps, MenuSelectClassNames, MenuSelectOptionItem, MenuSelectPlacement, MenuSelectProps, MenuSelectSize, MenuSelectValue } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/menu-select.css';`
+- **底层原语**: `@base-ui/react/menu`
+- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
 
-```tsx file="../../../demos/menu-select/basic.tsx"
+## 用法示例
+
+### options 简写与受控单选
+
+```tsx
+import { useState } from 'react'
+import { Button, MenuSelect } from '@clencat/varlet-react'
+import type { MenuSelectValue } from '@clencat/varlet-react'
+
+const OPTIONS = [
+  { label: '小号', value: 'sm' },
+  { label: '中号', value: 'md' },
+  { label: '大号', value: 'lg' },
+]
+
+export default function MenuSelectOptionsExample() {
+  const [value, setValue] = useState<MenuSelectValue>('md')
+  const [selected, setSelected] = useState('')
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <MenuSelect
+        options={OPTIONS}
+        value={value}
+        onValueChange={(next) => {
+          if (typeof next === 'string' || typeof next === 'number') {
+            setValue(next)
+          }
+        }}
+        onSelect={(next) => setSelected(String(next))}
+        trigger={<Button color="primary">当前值：{String(value)}</Button>}
+      />
+      {selected ? <span className="text-sm text-on-surface-variant">最近选择：{selected}</span> : null}
+    </div>
+  )
+}
 ```
 
-## 尺寸、多选与选项配置
+### MenuOption 多选与禁用项
 
-支持 `mini`、`small`、`normal`、`large` 四种选项尺寸，多选模式，`options` 简写数组以及前置图标：
+```tsx
+import { useState } from 'react'
+import { Button, MenuOption, MenuSelect } from '@clencat/varlet-react'
+import type { MenuSelectValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/menu-select/sizes-and-options.tsx"
+export default function MenuSelectMultipleExample() {
+  const [values, setValues] = useState<MenuSelectValue[]>(['email'])
+
+  return (
+    <MenuSelect
+      multiple
+      closeOnSelect={false}
+      scrollable
+      value={values}
+      onValueChange={(next) => {
+        if (Array.isArray(next)) {
+          setValues(next)
+        }
+      }}
+      trigger={
+        <Button variant="tonal">
+          {values.length > 0 ? values.join(', ') : '选择通知方式'}
+        </Button>
+      }
+    >
+      <MenuOption label="邮件" value="email" />
+      <MenuOption label="短信" value="sms" />
+      <MenuOption label="推送" value="push" disabled />
+      <MenuOption label="站内信" value="inbox" />
+    </MenuSelect>
+  )
+}
 ```
 
-## 滚动、定位与受控状态
+## 行为说明与避坑
 
-覆盖 30 项长列表滚动（`scrollable`）、弹出方向（`placement`）、禁用触发器与受控 `open`：
+- `trigger` 必填，作为切换菜单的触发元素；`options` 为 `MenuSelectOptionItem[]`：`label`（必填）、`value`（未传且 `label` 为字符串/数字时回退为 `label`）、`disabled`（默认 `false`）、`icon`、`children`（嵌套子菜单项）。提供 `children` 时优先渲染 `MenuOption`，忽略 `options`。
+- `value` / `defaultValue` 在单选模式为 `MenuSelectValue`（`string | number`），多选模式为 `MenuSelectValue[]`；`onValueChange(value | value[])` 在值变化时触发，`onSelect(value)` 每次选中项时触发。`multiple` 默认 `false`；`closeOnSelect` 单选默认 `true`、多选默认 `false`。
+- `placement` 可选 `"bottom"` / `"bottom-start"` / `"bottom-end"` / `"top"` / `"top-start"` / `"top-end"` / `"left"` / `"right"`，默认 `"bottom-start"`；`sideOffset` 默认 `6`；`scrollable` 默认 `false`；`size` 可选 `"mini"` / `"small"` / `"normal"` / `"large"`，默认 `"normal"`；`radius` 可选 `"normal"` / `"large"`，默认 `"normal"`；`elevation` 默认 `true` 并映射为等级 3；`disabled` 默认 `false`。
+- `open` / `defaultOpen`（默认 `false`）/ `onOpenChange` 控制菜单开关。`className` 应用于弹出菜单容器，`classNames` 支持 `popup` / `option` 槽位。
+- `MenuOption` 支持 `label`（必填）、`value`、`disabled`（默认 `false`）、`icon`、`className`、`children`（覆盖 `label` 的自定义内容）与 `ref`。
 
-```tsx file="../../../demos/menu-select/advanced.tsx"
+## API 参考
+
+### MenuOptionProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `label` | `ReactNode` | - | 是 | 选项标签 |
+| `value` | `MenuSelectValue` | - | 否 | 选项值 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用该选项 |
+| `icon` | `ReactNode` | - | 否 | 前置图标插槽 |
+| `className` | `string` | - | 否 | 自定义选项类名 |
+| `children` | `ReactNode` | - | 否 | 自定义选项内容 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### MenuSelectProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `trigger` | `ReactNode` | - | 是 | 触发下拉菜单的元素 |
+| `value` | `MenuSelectValue \| MenuSelectValue[]` | - | 否 | 受控选中值 |
+| `defaultValue` | `MenuSelectValue \| MenuSelectValue[]` | - | 否 | 非受控初始选中值 |
+| `onValueChange` | `(value: MenuSelectValue \| MenuSelectValue[]) => void` | - | 否 | 选中值变化回调 |
+| `onSelect` | `(value: MenuSelectValue) => void` | - | 否 | 点击选项时触发 |
+| `multiple` | `boolean` | `false` | 否 | 是否开启多选 |
+| `closeOnSelect` | `boolean` | - | 否 | 选中后是否关闭菜单 |
+| `placement` | `MenuSelectPlacement` | `'bottom-start'` | 否 | 弹出位置 |
+| `sideOffset` | `number` | `6` | 否 | 触发器与菜单的间距（`px`） |
+| `scrollable` | `boolean` | `false` | 否 | 是否启用滚动容器 |
+| `size` | `MenuSelectSize` | `'normal'` | 否 | 选项尺寸 |
+| `radius` | `MenuSelectRadius` | `'normal'` | 否 | 弹出层圆角预设 |
+| `elevation` | `boolean \| number \| string` | `true` | 否 | 弹出层阴影等级（`true` 映射为 `3`） |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用触发器 |
+| `open` | `boolean` | - | 否 | 受控展开状态 |
+| `defaultOpen` | `boolean` | `false` | 否 | 非受控初始展开状态 |
+| `onOpenChange` | `(open: boolean) => void` | - | 否 | 展开状态变化回调 |
+| `options` | `readonly MenuSelectOptionItem[]` | - | 否 | 快捷选项数组 |
+| `className` | `string` | - | 否 | 自定义弹出容器类名 |
+| `classNames` | `MenuSelectClassNames` | - | 否 | 插槽类名覆盖 |
+| `children` | `ReactNode` | - | 否 | 嵌套子菜单项（支持级联子菜单） |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onSelect" \| "className" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`MenuSelectClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `popup` | Custom class name for the popup menu container. |
+| `option` | Custom class name for each menu option item. |
+
+### 导出类型
+
+```ts
+export interface MenuSelectOptionItem {
+  /**
+   * Display label shown in the option row.
+   */
+  label: ReactNode;
+  /**
+   * Selection value for this option. Defaults to `label` when string or number.
+   */
+  value?: MenuSelectValue;
+  /**
+   * Disables selection for this option.
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * Optional leading icon element.
+   */
+  icon?: ReactNode;
+  /**
+   * Nested submenu option items rendered as a cascading submenu.
+   */
+  children?: readonly MenuSelectOptionItem[];
+}
+
+export type MenuSelectPlacement = "bottom" | "bottom-start" | "bottom-end" | "top" | "top-start" | "top-end" | "left" | "right"
+
+export type MenuSelectSize = "mini" | "small" | "normal" | "large"
+
+export type MenuSelectValue = string | number
 ```
-
-## API
-
-### MenuSelect Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `trigger` | 触发下拉菜单的元素 | `ReactNode` | - |
-| `value` | 受控选中值 | `MenuSelectValue \| MenuSelectValue[]` | - |
-| `defaultValue` | 非受控初始选中值 | `MenuSelectValue \| MenuSelectValue[]` | - |
-| `onValueChange` | 选中值变化回调 | `(value) => void` | - |
-| `onSelect` | 点击选项时触发 | `(value) => void` | - |
-| `multiple` | 是否开启多选 | `boolean` | `false` |
-| `closeOnSelect` | 选中后是否关闭菜单 | `boolean` | `!multiple` |
-| `placement` | 弹出位置 | `'bottom' \| 'bottom-start' \| 'bottom-end' \| 'top' \| 'top-start' \| 'top-end' \| 'left' \| 'right'` | `'bottom-start'` |
-| `sideOffset` | 触发器与菜单的间距（`px`） | `number` | `6` |
-| `scrollable` | 是否启用滚动容器 | `boolean` | `false` |
-| `size` | 选项尺寸 | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
-| `radius` | 弹出层圆角预设 | `'normal' \| 'large'` | `'normal'` |
-| `elevation` | 弹出层阴影等级（`true` 映射为 `3`） | `boolean \| number \| string` | `true` |
-| `options` | 快捷选项数组 | `MenuSelectOptionItem[]` | - |
-| `disabled` | 是否禁用触发器 | `boolean` | `false` |
-| `open` | 受控展开状态 | `boolean` | - |
-| `defaultOpen` | 非受控初始展开状态 | `boolean` | `false` |
-| `onOpenChange` | 展开状态变化回调 | `(open: boolean) => void` | - |
-| `className` | 自定义弹出容器类名 | `string` | - |
-| `classNames` | 插槽类名覆盖 | `{ popup?, option? }` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传至弹出容器 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
-
-### MenuSelectOptionItem
-
-| 字段 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `label` | 选项标签 | `ReactNode` | - |
-| `value` | 选项值（默认回退为字符串/数字 `label`） | `MenuSelectValue` | - |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `icon` | 前置图标 | `ReactNode` | - |
-| `children` | 嵌套子菜单项（支持级联子菜单） | `readonly MenuSelectOptionItem[]` | - |
-
-### MenuOption Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `label` | 选项标签 | `ReactNode` | - |
-| `value` | 选项值 | `string \| number` | `label` |
-| `icon` | 前置图标插槽 | `ReactNode` | - |
-| `disabled` | 是否禁用该选项 | `boolean` | `false` |
-| `className` | 自定义选项类名 | `string` | - |
-| `children` | 自定义选项内容 | `ReactNode` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'children'>` | - |

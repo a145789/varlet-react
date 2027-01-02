@@ -1,35 +1,107 @@
-# CountTo 数字滚动
+# CountTo
 
-基于 `requestAnimationFrame` 的数字滚动动画组件，支持小数精度、千分位分隔符、自定义缓动曲线、渲染属性与命令式控制。
+`CountTo` 用 requestAnimationFrame 在 `from` 与 `to` 之间平滑递增/递减数字，支持精度、千分位分隔符、自定义缓动与命令式 ref 控制。
 
-## 基本使用
+## 快速参考
 
-```tsx file="../../../demos/count-to/basic.tsx"
+- **导入**: `import { CountTo } from '@clencat/varlet-react'`
+- **类型导入**: `import type { CountToHandle, CountToProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/count-to.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **调用模式**: Ref 句柄: `CountToHandle`
+
+## 用法示例
+
+### 精度、千分位与完成回调
+
+```tsx
+import { useState } from 'react'
+import { CountTo } from '@clencat/varlet-react'
+
+export default function CountToFormatExample() {
+  const [done, setDone] = useState(false)
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <div className="text-2xl font-medium text-on-surface">
+        <CountTo
+          from={0}
+          to={1234567}
+          duration={1500}
+          precision={2}
+          separator=","
+          onEnd={() => setDone(true)}
+        />
+      </div>
+      <span className="text-sm text-on-surface-variant">{done ? '动画完成' : '动画进行中'}</span>
+    </div>
+  )
+}
 ```
 
-## API
+### ref 手动控制与自定义渲染
 
-### CountTo Props
+```tsx
+import { useRef } from 'react'
+import { Button, CountTo } from '@clencat/varlet-react'
+import type { CountToHandle } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `from` | 起始数值 | `number` | `0` |
-| `to` | 目标数值 | `number` | - |
-| `duration` | 动画时长（ms） | `number` | `1000` |
-| `precision` | 小数位数 | `number` | `0` |
-| `autoStart` | 是否自动开始 | `boolean` | `true` |
-| `separator` | 千分位分隔符 | `string` | - |
-| `timingFunction` | 自定义缓动函数 | `(progress: number) => number` | linear |
-| `onEnd` | 动画结束回调 | `() => void` | - |
-| `children` | 自定义渲染函数 | `(value: number, formatted: string) => ReactNode` | - |
-| `className` | 自定义类名 | `string` | - |
-| `ref` | 原生 React 19 ref（暴露 `CountToHandle`） | `Ref<CountToHandle>` | - |
-| `...rest` | 其余原生 `<span>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLSpanElement>, 'children'>` | - |
+export default function CountToManualExample() {
+  const countRef = useRef<CountToHandle | null>(null)
 
-### Ref 方法
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <div className="text-2xl font-medium text-on-surface">
+        <CountTo ref={countRef} to={5000} duration={2000} autoStart={false}>
+          {(value, formatted) => <span>{formatted}（原始值 {Math.round(value)}）</span>}
+        </CountTo>
+      </div>
+      <div className="flex gap-2">
+        <Button size="small" color="primary" onClick={() => countRef.current?.start()}>
+          开始
+        </Button>
+        <Button size="small" onClick={() => countRef.current?.pause()}>
+          暂停
+        </Button>
+        <Button size="small" variant="tonal" onClick={() => countRef.current?.reset()}>
+          重置
+        </Button>
+      </div>
+    </div>
+  )
+}
+```
 
-| 方法 | 说明 |
-| --- | --- |
-| `start()` | 开始或继续动画 |
-| `pause()` | 暂停动画 |
-| `reset()` | 重置回 `from` |
+## 行为说明与避坑
+
+- `to` 必填；`from` 默认 `0`；`duration` 默认 `1000`（毫秒）；`precision` 默认 `0`（小数位数）；`autoStart` 默认 `true`，会在挂载以及 `from` / `to` / `duration` / `autoStart` 变化时自动重启动画。
+- `separator` 可选，如 `","`，仅作用于整数部分；`timingFunction` 接收归一化进度 `[0, 1]` 并返回缓动进度，默认线性插值；`onEnd` 在到达 `to` 时触发。
+- `children` 可传渲染函数 `(value: number, formatted: string) => ReactNode`，自定义数值格式化或样式；未传时渲染格式化后的字符串。
+- `ref` 暴露 `CountToHandle`：`start()` 开始或继续动画，`pause()` 在当前值暂停，`reset()` 重置回 `from` 并停止；`ref` 也可通过 `autoStart={false}` 配合手动控制。
+
+## API 参考
+
+### CountToProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `from` | `number` | `0` | 否 | 起始数值 |
+| `to` | `number` | - | 是 | 目标数值 |
+| `duration` | `number` | `1000` | 否 | 动画时长（ms） |
+| `precision` | `number` | `0` | 否 | 小数位数 |
+| `autoStart` | `boolean` | `true` | 否 | 是否自动开始 |
+| `separator` | `string` | - | 否 | 千分位分隔符 |
+| `timingFunction` | `(progress: number) => number` | `defaultTiming` | 否 | 自定义缓动函数 |
+| `onEnd` | `() => void` | - | 否 | 动画结束回调 |
+| `children` | `(value: number, formatted: string) => ReactNode` | - | 否 | 自定义渲染函数 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `ref` | `Ref<CountToHandle>` | - | 否 | 原生 React 19 ref（暴露 `CountToHandle`） |
+| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### CountToHandle（ref 实例方法）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `start` | `() => void` | - | 是 | Starts or resumes the count animation. |
+| `pause` | `() => void` | - | 是 | Pauses the count animation at the current value. |
+| `reset` | `() => void` | - | 是 | Resets the counter back to `from` and stops the animation. |

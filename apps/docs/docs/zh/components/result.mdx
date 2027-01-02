@@ -1,36 +1,124 @@
-# Result 结果
+# Result
 
-用于展示操作反馈或空状态的结果页组件，内置全部 6 种状态的 MD3 插画（`success`、`warning`、`info`、`error`、`question`、`empty`），自适应浅色与深色模式。`success` 带有圆环扫光与勾号描画动效（760ms / 770ms / 4250ms）；其余状态圆环保持静止，仅图标做一次 1200ms 状态动效：`warning` 左右摇晃，`info`、`error`、`empty` 放大缩小，`question` 向右倾斜后回正。
+`Result` 用于展示操作结果页面，内置 `success` / `info` / `warning` / `error` / `question` / `empty` 六种 MD3 插图，支持自定义插图、说明、附加内容与操作区。
 
-## 基础用法与全部类型
+## 快速参考
 
-支持内联展示与弹窗展示全部 6 种状态类型：
+- **导入**: `import { Result } from '@clencat/varlet-react'`
+- **类型导入**: `import type { ResultProps, ResultType } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/result.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
 
-```tsx file="../../../demos/result/basic.tsx"
+## 用法示例
+
+### 基础成功结果
+
+```tsx
+import { Button, Result } from '@clencat/varlet-react'
+
+export default function ResultSuccessExample() {
+  return (
+    <Result
+      type="success"
+      title="提交成功"
+      description="您的申请已提交，我们会尽快处理。"
+      footer={<Button color="success">返回首页</Button>}
+    />
+  )
+}
 ```
 
-## 自定义插画与动画
+### 切换状态类型
 
-通过 `image` 替换默认插画，使用 `imageSize` 调整内置插画尺寸，并通过 `animation` 控制 `success` 的圆环扫光与勾号绘制，以及其余状态的图标动效；关闭时立即呈现最终静态插画，系统开启“减少动态效果”时也会自动禁用动画：
+```tsx
+import { useState } from 'react'
+import { Button, Result, Space } from '@clencat/varlet-react'
+import type { ResultType } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/result/custom.tsx"
+const TYPES: ResultType[] = ['success', 'info', 'warning', 'error', 'question', 'empty']
+
+export default function ResultTypesExample() {
+  const [type, setType] = useState<ResultType>('success')
+
+  return (
+    <Space direction="column" size={16} className="w-full">
+      <Space size="small" wrap>
+        {TYPES.map((item) => (
+          <Button
+            key={item}
+            size="small"
+            variant={type === item ? 'filled' : 'outlined'}
+            onClick={() => setType(item)}
+          >
+            {item}
+          </Button>
+        ))}
+      </Space>
+      <Result type={type} title={type} description="切换上方按钮查看不同状态插图。" />
+    </Space>
+  )
+}
 ```
 
-## API
+### 自定义插图、关闭动画与附加内容
 
-### Result Props
+```tsx
+import { Button, Result } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `type` | 结果状态类型 | `'info' \| 'success' \| 'warning' \| 'error' \| 'question' \| 'empty'` | `'success'` |
-| `title` | 主标题 | `ReactNode` | - |
-| `description` | 描述文案 | `ReactNode` | - |
-| `image` | 自定义插画或图片插槽 | `ReactNode` | - |
-| `imageSize` | 内置插画尺寸（数字默认为 `px`） | `number \| string` | `80` |
-| `footer` | 底部操作按钮插槽 | `ReactNode` | - |
-| `animation` | 是否开启内置插画动画：`success` 为圆环扫光与勾号绘制，其余状态为图标一次性动效（1200ms：`warning` 摇晃、`info`/`error`/`empty` 缩放、`question` 右倾回正） | `boolean` | `true` |
-| `children` | 描述与底部之间的额外内容 | `ReactNode` | - |
-| `className` | 自定义类名 | `string` | - |
-| `style` | 内联样式 | `CSSProperties` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'title'>` | - |
+export default function ResultCustomExample() {
+  return (
+    <Result
+      title="自定义插图"
+      description="使用 image 插槽替换默认插图，并关闭动画。"
+      image={
+        <div className="flex size-20 items-center justify-center rounded-shape-full bg-primary-container text-2xl text-on-primary-container">
+          ★
+        </div>
+      }
+      animation={false}
+      footer={
+        <Button variant="tonal" color="primary">
+          去逛逛
+        </Button>
+      }
+    >
+      <div className="rounded-shape-md bg-surface-container-low px-3 py-2 text-xs text-on-surface-variant">
+        额外说明内容
+      </div>
+    </Result>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- `type` 默认 `"success"`，可选 `"info"` / `"success"` / `"warning"` / `"error"` / `"question"` / `"empty"`。
+- `title` / `description` 支持 `ReactNode`；`image` 自定义插图会替换默认 SVG，`imageSize` 控制默认插图尺寸（默认 `80`，数字转 px）。
+- `footer` 渲染操作区，`children` 渲染在 `description` 与 `footer` 之间。
+- `animation` 默认 `true`：`success` 播放圆环扫过与对勾绘制动画；其他状态保留静态圆环并播放一次 1200ms 图标动效（`warning` 抖动，`info` / `error` / `empty` 脉冲，`question` 倾斜回正）；设为 `false` 直接显示静态插图。
+- `ref` 指向根元素。
+
+## API 参考
+
+### ResultProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `type` | `ResultType` | `'success'` | 否 | 结果状态类型 |
+| `title` | `ReactNode` | - | 否 | 主标题 |
+| `description` | `ReactNode` | - | 否 | 描述文案 |
+| `image` | `ReactNode` | - | 否 | 自定义插画或图片插槽 |
+| `imageSize` | `number \| string` | `80` | 否 | 内置插画尺寸（数字默认为 `px`） |
+| `footer` | `ReactNode` | - | 否 | 底部操作按钮插槽 |
+| `animation` | `boolean` | `true` | 否 | 是否开启内置插画动画：`success` 为圆环扫光与勾号绘制，其余状态为图标一次性动效（1200ms：`warning` 摇晃、`info`/`error`/`empty` 缩放、`question` 右倾回正） |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `style` | `CSSProperties` | - | 否 | 内联样式 |
+| `children` | `ReactNode` | - | 否 | 描述与底部之间的额外内容 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type ResultType = "info" | "success" | "warning" | "error" | "question" | "empty"
+```

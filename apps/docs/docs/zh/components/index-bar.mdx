@@ -1,41 +1,188 @@
-# IndexBar 索引栏
+# IndexBar
 
-用于列表的字母或分组索引导航，支持吸顶分组标题、当前索引高亮以及右侧索引栏指针拖拽快滑定位。
+`IndexBar` 是基于分区锚点的索引跳转组件，配合 `IndexAnchor` 自动生成右侧索引栏，支持吸顶表头、指针拖动 scrub、自定义标签渲染以及通过 `ref` 命令式滚动。
 
-## 基础用法
+## 快速参考
 
-在局部滚动容器中可设置 `listPosition="absolute"`，滚动或拖拽右侧索引栏即可跳转至对应分组：
+- **导入**: `import { IndexAnchor, IndexBar } from '@clencat/varlet-react'`
+- **类型导入**: `import type { IndexAnchorProps, IndexBarHandle, IndexBarProps, IndexBarValue } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/index-bar.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **调用模式**: Ref 句柄: `IndexBarHandle`
 
-```tsx file="../../../demos/index-bar/basic.tsx"
+## 用法示例
+
+### 局部滚动容器中的索引栏
+
+```tsx
+import { Cell, IndexAnchor, IndexBar } from '@clencat/varlet-react'
+
+const LETTERS = Array.from({ length: 12 }, (_, index) => String.fromCharCode(65 + index))
+
+export default function IndexBarLocalScrollExample() {
+  return (
+    <div className="relative h-72 overflow-y-auto rounded-shape-md bg-surface">
+      <IndexBar listPosition="absolute" duration={240}>
+        {LETTERS.map((letter) => (
+          <div key={letter}>
+            <IndexAnchor
+              index={letter}
+              className="flex h-10 items-center bg-primary-container px-3 text-sm text-on-primary-container"
+            >
+              {letter} 分组
+            </IndexAnchor>
+            <Cell title={letter + ' 条目一'} />
+            <Cell title={letter + ' 条目二'} />
+            <Cell title={letter + ' 条目三'} />
+          </div>
+        ))}
+      </IndexBar>
+    </div>
+  )
+}
 ```
 
-## API
+### 命令式 scrollTo 与受控回调
 
-### IndexBar Props
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Cell, IndexAnchor, IndexBar } from '@clencat/varlet-react'
+import type { IndexBarHandle, IndexBarValue } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `sticky` | 是否开启分组标题吸顶 | `boolean` | `true` |
-| `stickyCssMode` | 是否使用原生 CSS `position: sticky` 吸顶 | `boolean` | `false` |
-| `stickyOffsetTop` | 吸顶标题距顶部偏移量 | `number \| string` | `0` |
-| `hideList` | 是否隐藏右侧索引栏 | `boolean` | `false` |
-| `highlightColor` | 自定义激活索引高亮颜色 | `string` | - |
-| `zIndex` | 基础层级（索引栏为 `zIndex + 2`） | `number` | `1` |
-| `duration` | 跳转滚动动画时长（ms） | `number` | `0` |
-| `listPosition` | 右侧索引栏定位方式 | `'fixed' \| 'absolute'` | `'fixed'` |
-| `renderAnchorName` | 自定义右侧索引项渲染函数 | `(index: IndexBarValue) => ReactNode` | - |
-| `onChange` | 激活索引变化时触发 | `(value: IndexBarValue) => void` | - |
-| `onClick` | 点击或按下索引项时触发 | `(value: IndexBarValue) => void` | - |
-| `className` | 自定义根容器类名 | `string` | - |
-| `ref` | 原生 React 19 ref（暴露 `scrollTo` 方法） | `Ref<IndexBarHandle>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'onChange' \| 'onClick'>` | - |
+const SECTIONS = [
+  { index: 'A', title: 'Alpha' },
+  { index: 'B', title: 'Beta' },
+  { index: 'C', title: 'Gamma' },
+  { index: 'D', title: 'Delta' },
+]
 
-### IndexAnchor Props
+export default function IndexBarHandleExample() {
+  const indexBarRef = useRef<IndexBarHandle | null>(null)
+  const [active, setActive] = useState<IndexBarValue>('A')
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `index` | 唯一索引标识 | `string \| number` | - |
-| `children` | 分组标题内容（默认显示 `index`） | `ReactNode` | - |
-| `className` | 自定义标题类名 | `string` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap gap-2">
+        {SECTIONS.map((section) => (
+          <Button
+            key={section.index}
+            size="small"
+            color="primary"
+            variant={active === section.index ? 'filled' : 'outlined'}
+            onClick={() => indexBarRef.current?.scrollTo(section.index)}
+          >
+            {section.index}
+          </Button>
+        ))}
+      </div>
+      <div className="relative h-64 overflow-y-auto rounded-shape-md bg-surface">
+        <IndexBar
+          ref={indexBarRef}
+          listPosition="absolute"
+          duration={300}
+          highlightColor="var(--color-primary)"
+          renderAnchorName={(index) => '#' + String(index)}
+          onChange={setActive}
+          onClick={(value) => setActive(value)}
+        >
+          {SECTIONS.map((section) => (
+            <div key={section.index}>
+              <IndexAnchor index={section.index}>{section.title}</IndexAnchor>
+              <Cell title={section.title + ' content 1'} />
+              <Cell title={section.title + ' content 2'} />
+              <Cell title={section.title + ' content 3'} />
+            </div>
+          ))}
+        </IndexBar>
+      </div>
+      <span className="text-xs text-on-surface-variant">当前区段：{String(active)}</span>
+    </div>
+  )
+}
+```
+
+### 原生 CSS sticky 表头
+
+```tsx
+import { Cell, IndexAnchor, IndexBar } from '@clencat/varlet-react'
+
+const SECTIONS = ['A', 'B', 'C', 'D']
+
+export default function IndexBarCssStickyExample() {
+  return (
+    <div className="relative h-72 overflow-y-auto rounded-shape-md bg-surface">
+      <IndexBar
+        listPosition="absolute"
+        stickyCssMode
+        stickyOffsetTop={0}
+        duration={200}
+        highlightColor="var(--color-primary)"
+      >
+        {SECTIONS.map((letter) => (
+          <div key={letter}>
+            <IndexAnchor index={letter} className="flex h-10 items-center px-3 text-sm">
+              分组 {letter}
+            </IndexAnchor>
+            <Cell title={letter + ' 内容一'} />
+            <Cell title={letter + ' 内容二'} />
+            <Cell title={letter + ' 内容三'} />
+            <Cell title={letter + ' 内容四'} />
+          </div>
+        ))}
+      </IndexBar>
+    </div>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- `IndexBar` 按 DOM 顺序自动收集内部 `IndexAnchor` 并生成右侧索引栏。`sticky` 默认 `true`（JS 管理 `position: fixed` 表头），`stickyCssMode` 默认 `false` 可切换为原生 CSS `position: sticky`，`stickyOffsetTop` 默认 `0`。
+- `listPosition` 默认 `"fixed"`；在局部滚动容器中使用时设为 `"absolute"` 并给外层定位容器添加 `relative`。`hideList` 默认 `false` 用于隐藏右侧索引栏；`zIndex` 默认 `1`，吸顶表头使用该值、索引栏使用 `zIndex + 2`。
+- `duration` 默认 `0`（立即跳转），设为毫秒数后使用缓动滚动；`renderAnchorName(index)` 可自定义索引栏标签；`onChange(value)` 在滚动或拖动导致活跃锚点变化时触发，`onClick(value)` 在索引栏锚点被按下/选中时触发。
+- `ref` 是 `IndexBarHandle`（暴露 `scrollTo(index)`），不是 DOM 元素；`IndexAnchor` 的 `ref` 指向区块根 `div`，`index` 必填，`children` 覆盖默认表头内容（未提供时显示 `index`）。
+- 右侧索引栏支持指针拖动 scrub：按下时触发 `onClick` 并跳转，拖动经过其他锚点时实时跳转（不重复触发 `onClick`）；`highlightColor` 同时作用于活跃索引项与活跃表头文字。根与锚点输出 `data-sticky-mode`（`"fixed"`/`"css"`），索引栏为 `data-index-rail`，索引项带 `data-index-item`/`data-active`（附 `aria-current`），锚点带 `data-index-anchor`。
+
+## API 参考
+
+### IndexAnchorProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `index` | `IndexBarValue` | - | 是 | 唯一索引标识 |
+| `children` | `ReactNode` | - | 否 | 分组标题内容（默认显示 `index`） |
+| `className` | `string` | - | 否 | 自定义标题类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### IndexBarProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `sticky` | `boolean` | `true` | 否 | 是否开启分组标题吸顶 |
+| `stickyCssMode` | `boolean` | `false` | 否 | 是否使用原生 CSS `position: sticky` 吸顶 |
+| `stickyOffsetTop` | `number \| string` | `0` | 否 | 吸顶标题距顶部偏移量 |
+| `hideList` | `boolean` | `false` | 否 | 是否隐藏右侧索引栏 |
+| `highlightColor` | `string` | - | 否 | 自定义激活索引高亮颜色 |
+| `zIndex` | `number` | `1` | 否 | 基础层级（索引栏为 `zIndex + 2`） |
+| `duration` | `number` | `0` | 否 | 跳转滚动动画时长（ms） |
+| `listPosition` | `"fixed" \| "absolute"` | `'fixed'` | 否 | 右侧索引栏定位方式 |
+| `renderAnchorName` | `(index: IndexBarValue) => ReactNode` | - | 否 | 自定义右侧索引项渲染函数 |
+| `onChange` | `(value: IndexBarValue) => void` | - | 否 | 激活索引变化时触发 |
+| `onClick` | `(value: IndexBarValue) => void` | - | 否 | 点击或按下索引项时触发 |
+| `children` | `ReactNode` | - | 否 | 分组标题内容（默认显示 `index`） |
+| `className` | `string` | - | 否 | 自定义根容器类名 |
+| `ref` | `Ref<IndexBarHandle>` | - | 否 | 原生 React 19 ref（暴露 `scrollTo` 方法） |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \| "onClick">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### IndexBarHandle（ref 实例方法）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `scrollTo` | `(index: IndexBarValue) => void` | - | 是 | Scrolls the container smoothly to the specified anchor index. |
+
+### 导出类型
+
+```ts
+export type IndexBarValue = string | number
+```

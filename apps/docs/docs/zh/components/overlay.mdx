@@ -1,43 +1,114 @@
-# Overlay 遮罩层
+# Overlay
 
-通过 Portal 渲染全屏半透明遮罩层，用于强调前景内容，支持背景滚动锁定与点击关闭控制。
+`Overlay` 是独立的全屏遮罩层，可承载自定义内容并处理遮罩点击、Escape 关闭与滚动锁定，默认通过 Portal 挂载到最近 Provider 的 portal 容器。
 
-## 基础用法
+## 快速参考
 
-通过 `open` / `onOpenChange` 控制显隐，默认点击遮罩层可关闭：
+- **导入**: `import { Overlay } from '@clencat/varlet-react'`
+- **类型导入**: `import type { OverlayProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/overlay.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）
 
-```tsx file="../../../demos/overlay/basic.tsx"
+## 用法示例
+
+### 受控遮罩与内容卡片
+
+```tsx
+import { useState } from 'react'
+import { Button, Overlay } from '@clencat/varlet-react'
+
+export default function OverlayContentExample() {
+  const [open, setOpen] = useState(false)
+  const [clicks, setClicks] = useState(0)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button color="primary" onClick={() => setOpen(true)}>
+        打开遮罩
+      </Button>
+      <span className="text-sm text-on-surface-variant">遮罩点击次数：{clicks}</span>
+      <Overlay
+        open={open}
+        onOpenChange={setOpen}
+        zIndex={1200}
+        onClick={() => setClicks((count) => count + 1)}
+      >
+        <div className="w-72 rounded-shape-lg bg-surface-container-high p-5 shadow-elevation-3">
+          <h3 className="text-base font-medium text-on-surface-ink">提示</h3>
+          <p className="mt-1 text-sm text-on-surface-variant">
+            点击遮罩空白处可以关闭，点击卡片内容不会关闭。
+          </p>
+          <Button className="mt-4" variant="tonal" onClick={() => setOpen(false)}>
+            关闭
+          </Button>
+        </div>
+      </Overlay>
+    </div>
+  )
+}
 ```
 
-## 嵌入内容
+### 禁用遮罩点击与 Escape 回调
 
-在 `<Overlay>` 内部渲染自定义内容，点击子内容会阻止事件冒泡，避免误触关闭：
+```tsx
+import { useState } from 'react'
+import { Button, Overlay } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/overlay/content.tsx"
+export default function OverlayOptionsExample() {
+  const [open, setOpen] = useState(false)
+  const [escaped, setEscaped] = useState(0)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button variant="tonal" onClick={() => setOpen(true)}>
+        打开遮罩
+      </Button>
+      <span className="text-sm text-on-surface-variant">
+        按 Escape 次数：{escaped}
+      </span>
+      <Overlay
+        open={open}
+        onOpenChange={setOpen}
+        closeOnClick={false}
+        lockScroll={false}
+        onKeyEscape={() => setEscaped((count) => count + 1)}
+      >
+        <div className="rounded-shape-lg bg-surface-container-high p-5 shadow-elevation-3">
+          <p className="text-sm text-on-surface">此遮罩不能通过点击空白处关闭。</p>
+          <Button className="mt-4" size="small" variant="tonal" onClick={() => setOpen(false)}>
+            关闭
+          </Button>
+        </div>
+      </Overlay>
+    </div>
+  )
+}
 ```
 
-## 点击关闭、滚动锁定与层级
+## 行为说明与避坑
 
-设置 `closeOnClick={false}` 禁用点击关闭，设置 `lockScroll={false}` 解除页面滚动锁定，或通过 `zIndex` 调整层级：
+- `open` / `defaultOpen`（默认 `false`）/ `onOpenChange` 控制显隐；`zIndex` 默认 `1000`；`lockScroll` 默认 `true`；`closeOnClick` 默认 `true`；`closeOnKeyEscape` 默认 `true`。
+- 点击遮罩会先调用 `onClick`，若事件未 `preventDefault()` 且 `closeOnClick` 为 `true` 则关闭；`children` 会渲染在内部内容容器中并阻止点击冒泡到遮罩，因此点击内容不会触发关闭。
+- 按下 Escape 时调用 `onKeyEscape`，并在 `closeOnKeyEscape` 为 `true` 时关闭；`className` / `style` 作用于遮罩根元素，`style` 会合并并覆盖 `zIndex`。`ref` 指向遮罩根元素。
+- 组件使用 `createPortal` 挂载到最近 `<VarletProvider>` / `<StyleProvider>` 的 portal 容器，没有 Provider 时挂载到 `document.body`。
 
-```tsx file="../../../demos/overlay/options.tsx"
-```
+## API 参考
 
-## API
+### OverlayProps
 
-### Overlay Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `open` | 受控显示状态 | `boolean` | - |
-| `defaultOpen` | 非受控初始显示状态 | `boolean` | `false` |
-| `onOpenChange` | 显示状态变化回调 | `(open: boolean) => void` | - |
-| `zIndex` | 层级（`z-index`） | `number` | `1000` |
-| `lockScroll` | 打开时是否锁定页面滚动 | `boolean` | `true` |
-| `closeOnClick` | 点击遮罩是否关闭 | `boolean` | `true` |
-| `closeOnKeyEscape` | 按下 Esc 键是否关闭 | `boolean` | `true` |
-| `onKeyEscape` | 按下 Esc 键时触发 | `() => void` | - |
-| `children` | 遮罩层内部前景内容 | `ReactNode` | - |
-| `className` | 自定义根节点类名 | `string` | - |
-| `style` | 内联样式 | `CSSProperties` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | - | 否 | 受控显示状态 |
+| `defaultOpen` | `boolean` | `false` | 否 | 非受控初始显示状态 |
+| `onOpenChange` | `(open: boolean) => void` | - | 否 | 显示状态变化回调 |
+| `zIndex` | `number` | `1000` | 否 | 层级（`z-index`） |
+| `lockScroll` | `boolean` | `true` | 否 | 打开时是否锁定页面滚动 |
+| `closeOnClick` | `boolean` | `true` | 否 | 点击遮罩是否关闭 |
+| `closeOnKeyEscape` | `boolean` | `true` | 否 | 按下 Esc 键是否关闭 |
+| `onKeyEscape` | `() => void` | - | 否 | 按下 Esc 键时触发 |
+| `children` | `ReactNode` | - | 否 | 遮罩层内部前景内容 |
+| `className` | `string` | - | 否 | 自定义根节点类名 |
+| `style` | `CSSProperties` | - | 否 | 内联样式 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |

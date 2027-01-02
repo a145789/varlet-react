@@ -1,72 +1,191 @@
 # ActionSheet
 
-A bottom-anchored menu sheet built on `Popup` for presenting contextual actions. Supports both declarative `<ActionSheet>` and imperative `actionSheet.open()`.
+`ActionSheet` is a bottom-sheet action picker that works declaratively with `open` or imperatively through `actionSheet.open()`, which resolves with the selected action.
 
-## Function Call
+## Quick Reference
 
-Call lowercase `actionSheet.open(options)` to launch an action sheet programmatically and await the chosen `ActionSheetAction` or `'close'`:
+- **Import**: `import { ActionSheet, ActionSheetHost, actionSheet } from '@clencat/varlet-react'`
+- **Types**: `import type { ActionSheetAction, ActionSheetClassNames, ActionSheetHostProps, ActionSheetImperativeApi, ActionSheetOptions, ActionSheetProps, ActionSheetResult } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/action-sheet.css';` — imperative calls require `<VarletProvider>` (`styles/provider.css` does not scan on-demand hosts; import this manifest explicitly in manual tree-shaking mode)
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useLocale()` (reads `<VarletProvider>` locale); `useRipple()` (honors `<VarletProvider ripple>`)
+- **Modes**: Imperative: `actionSheet`
 
-```tsx file="../../../demos/action-sheet/imperative.tsx"
+## Usage
+
+### Declarative Action Sheet
+
+```tsx
+import { useState } from 'react'
+import { ActionSheet, Button } from '@clencat/varlet-react'
+import type { ActionSheetAction } from '@clencat/varlet-react'
+
+const ACTIONS: readonly ActionSheetAction[] = [
+  { key: 'share', name: 'Share' },
+  { key: 'edit', name: 'Edit' },
+  { key: 'delete', name: 'Delete', color: 'var(--color-danger)' },
+  { key: 'disabled', name: 'Disabled action', disabled: true },
+]
+
+export default function ActionSheetDeclarativeExample() {
+  const [open, setOpen] = useState(false)
+  const [selected, setSelected] = useState('')
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button color="primary" onClick={() => setOpen(true)}>
+        Open action sheet
+      </Button>
+      <ActionSheet
+        open={open}
+        onOpenChange={setOpen}
+        title="Choose an action"
+        actions={ACTIONS}
+        onSelect={(action) => setSelected(String(action.key))}
+      />
+      {selected ? (
+        <span className="text-sm text-on-surface-variant">Selected: {selected}</span>
+      ) : null}
+    </div>
+  )
+}
 ```
 
-## Component Call
+### Imperative Call and Result Handling
 
-Provide `actions` and control visibility with `open` / `onOpenChange`:
+```tsx
+import { useState } from 'react'
+import { Button, VarletProvider, actionSheet } from '@clencat/varlet-react'
+import type { ActionSheetResult } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/action-sheet/basic.tsx"
+export default function ActionSheetImperativeExample() {
+  const [result, setResult] = useState('')
+
+  async function handleOpen(): Promise<void> {
+    const selected: ActionSheetResult = await actionSheet.open({
+      title: 'Choose an action',
+      actions: [
+        { key: 'share', name: 'Share' },
+        { key: 'edit', name: 'Edit' },
+        { key: 'delete', name: 'Delete', color: 'var(--color-danger)' },
+      ],
+    })
+    setResult(selected === 'close' ? 'Closed' : String(selected.name))
+  }
+
+  return (
+    <VarletProvider>
+      <div className="flex flex-col items-start gap-3">
+        <Button color="primary" onClick={handleOpen}>
+          Open imperative sheet
+        </Button>
+        {result ? (
+          <span className="text-sm text-on-surface-variant">Result: {result}</span>
+        ) : null}
+      </div>
+    </VarletProvider>
+  )
+}
 ```
 
-## Icons, Colors & Disabled
+## Behavior & Pitfalls
 
-Each action supports `icon`, `color`, and `disabled`. Use `closeOnClickAction={false}` to prevent auto-closing:
+- `actions` defaults to `[]`. Each `ActionSheetAction` supports `name` (required, `ReactNode`), `key`, `icon`, `color` (custom text color when enabled), `disabled` (default `false`), and `className`. `onSelect(action, index)` fires only for enabled actions that are clicked.
+- When `title` is omitted it uses the active locale `actionSheetTitle`; pass `null` to hide it. `cancelButton` defaults to `true`, and `cancelButtonText` falls back to the locale `dialogCancelButtonText`.
+- `closeOnClickAction` defaults to `true`, closing the sheet after selecting an enabled action. `closeOnClickOverlay` and `closeOnEscape` default to `true`. `overlay` defaults to `true` and `overlayStyle` customizes the backdrop inline style. `lockScroll` defaults to `true`, and `safeArea` defaults to `true`. `onOpened` / `onClosed` fire after animations, and `onClickOverlay` fires on backdrop click.
+- `className` is applied to the popup sheet surface. `classNames` supports the `backdrop` / `popup` / `title` / `action` / `cancelButton` slots.
+- The `actionSheet` imperative API exposes `open(options)` (resolving `Promise<ActionSheetAction | "close">`), `close()`, `setDefaultOptions()`, and `resetDefaultOptions()`. `ActionSheetOptions` omits `open` / `defaultOpen` / `onOpenChange`. Selecting an action with `closeOnClickAction` not set to `false` resolves with that action object; cancel, backdrop, Escape, or programmatic close resolves with `"close"`.
+- `<VarletProvider>` mounts imperative hosts on demand via `host-registry`. In manual CSS tree-shaking mode you MUST import `styles/action-sheet.css` alongside `styles/provider.css`, and do NOT mount duplicate `ActionSheetHost` components.
 
-```tsx file="../../../demos/action-sheet/icons-and-states.tsx"
+## API Reference
+
+### ActionSheetHostProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `isFallback` | `boolean` | `false` | No | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
+
+### ActionSheetProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | - | No | Controlled open state of the action sheet. |
+| `defaultOpen` | `boolean` | `false` | No | Initial open state when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the action sheet requests to open or close. |
+| `title` | `ReactNode` | - | No | Sheet heading text or node. Defaults to the active locale's `actionSheetTitle` when `undefined`. Pass `null` to hide. |
+| `actions` | `readonly ActionSheetAction[]` | `[]` | No | List of selectable action items. |
+| `onSelect` | `(action: ActionSheetAction, index: number) => void` | - | No | Callback fired when an enabled action item is clicked. |
+| `cancelButton` | `boolean` | `true` | No | Whether to render the cancel button at the bottom of the sheet. |
+| `cancelButtonText` | `ReactNode` | - | No | Custom text or node for the cancel button. Defaults to the active locale's `dialogCancelButtonText`. |
+| `closeOnClickAction` | `boolean` | `true` | No | Whether selecting an action automatically closes the sheet. |
+| `closeOnClickOverlay` | `boolean` | `true` | No | Whether clicking the backdrop overlay closes the sheet. |
+| `closeOnEscape` | `boolean` | `true` | No | Whether pressing Escape closes the sheet. |
+| `overlay` | `boolean` | `true` | No | Whether to render the backdrop overlay behind the action sheet. |
+| `overlayStyle` | `CSSProperties` | - | No | Inline styles applied to the backdrop overlay. |
+| `lockScroll` | `boolean` | `true` | No | Whether to lock document body scrolling while the action sheet is open. |
+| `onOpened` | `() => void` | - | No | Fired after the action sheet finishes opening. |
+| `onClosed` | `() => void` | - | No | Fired after the action sheet finishes closing. |
+| `onClickOverlay` | `() => void` | - | No | Fired when the backdrop overlay is clicked. |
+| `safeArea` | `boolean` | `true` | No | Whether to apply bottom safe-area inset padding. |
+| `className` | `string` | - | No | Custom class name applied to the popup sheet surface. |
+| `classNames` | `ActionSheetClassNames` | - | No | Slot-level class name overrides. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "className" \| "style" \| "children" \| "onSelect">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### ActionSheetOptions
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `...rest` | `Omit<ActionSheetProps, "open" \| "defaultOpen" \| "onOpenChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### ActionSheetImperativeApi (Imperative API)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `(options: ActionSheetOptions) => Promise<ActionSheetResult>` | - | Yes | Opens an imperative action sheet and resolves with the selected action or `'close'`. |
+| `close` | `() => void` | - | Yes | Closes the currently active imperative action sheet. |
+| `setDefaultOptions` | `(options: Partial<ActionSheetOptions>) => void` | - | Yes | Merges default options applied to subsequent `actionSheet.open()` calls. |
+| `resetDefaultOptions` | `() => void` | - | Yes | Resets default options back to library defaults. |
+
+### Slots (`ActionSheetClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `backdrop` | Custom class name for the backdrop overlay. |
+| `popup` | Custom class name for the popup sheet surface. |
+| `title` | Custom class name for the sheet title element. |
+| `action` | Custom class name for each action item button. |
+| `cancelButton` | Custom class name for the cancel button. |
+
+### Exported Types
+
+```ts
+export interface ActionSheetAction {
+  /**
+   * Display label or node for the action item.
+   */
+  name: ReactNode;
+  /**
+   * Optional stable React key and identifier for the action.
+   */
+  key?: string | number;
+  /**
+   * Optional leading icon element rendered before `name`.
+   */
+  icon?: ReactNode;
+  /**
+   * Optional custom CSS text color applied when not disabled.
+   */
+  color?: string;
+  /**
+   * Disables user interaction with this action item.
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * Custom class name merged onto this action item button.
+   */
+  className?: string;
+}
+
+export type ActionSheetResult = ActionSheetAction | "close"
 ```
-
-## API
-
-### ActionSheet Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `open` | Controlled open state | `boolean` | - |
-| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
-| `onOpenChange` | Open state change callback | `(open: boolean) => void` | - |
-| `title` | Sheet title (`null` hides it) | `ReactNode` | Locale default |
-| `actions` | List of selectable action items | `readonly ActionSheetAction[]` | `[]` |
-| `onSelect` | Fired when an enabled action is clicked | `(action: ActionSheetAction, index: number) => void` | - |
-| `cancelButton` | Show cancel button at the bottom | `boolean` | `true` |
-| `cancelButtonText` | Cancel button text | `ReactNode` | Locale default |
-| `closeOnClickAction` | Close sheet after selecting an action | `boolean` | `true` |
-| `closeOnClickOverlay` | Close when clicking the backdrop | `boolean` | `true` |
-| `closeOnEscape` | Close when pressing Escape | `boolean` | `true` |
-| `overlay` | Render backdrop overlay behind the action sheet | `boolean` | `true` |
-| `overlayStyle` | Inline styles applied to the backdrop overlay | `CSSProperties` | - |
-| `lockScroll` | Lock document body scroll while open | `boolean` | `true` |
-| `onOpened` | Fired after the action sheet finishes opening | `() => void` | - |
-| `onClosed` | Fired after the action sheet finishes closing | `() => void` | - |
-| `onClickOverlay` | Fired when the backdrop overlay is clicked | `() => void` | - |
-| `safeArea` | Apply mobile safe-area inset padding | `boolean` | `true` |
-| `className` | Custom root class name | `string` | - |
-| `classNames` | Slot class overrides | `{ backdrop?, popup?, title?, action?, cancelButton? }` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'className' \| 'style' \| 'children' \| 'onSelect'>` | - |
-
-### ActionSheetAction
-
-| Field | Description | Type | Default |
-| --- | --- | --- | --- |
-| `name` | Action label | `ReactNode` | - |
-| `key` | Optional unique identifier | `string \| number` | - |
-| `icon` | Leading icon slot | `ReactNode` | - |
-| `color` | Custom text/icon color | `string` | - |
-| `disabled` | Disable interaction | `boolean` | `false` |
-| `className` | Custom item class name | `string` | - |
-
-### Imperative API
-
-| Method | Description | Return Type |
-| --- | --- | --- |
-| `actionSheet.open(options)` | Open an action sheet imperatively | `Promise<ActionSheetAction \| 'close'>` |
-| `actionSheet.close()` | Close the active imperative action sheet | `void` |
-| `actionSheet.setDefaultOptions(options)` | Merge default options for subsequent `actionSheet.open()` calls | `void` |
-| `actionSheet.resetDefaultOptions()` | Reset default options back to library defaults | `void` |

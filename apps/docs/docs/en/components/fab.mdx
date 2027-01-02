@@ -1,38 +1,153 @@
 # Fab
 
-Material Design 3 Floating Action Button. Works as a standalone primary action button or an expandable speed-dial stack when `children` are provided.
+A custom Material Design 3 Floating Action Button with optional speed-dial actions, fixed corner positioning, click or hover triggers, drag support via `<Drag>`, and safe-area offsets.
 
-## Interactive Preview
+## Quick Reference
 
-```tsx file="../../../demos/fab/basic.tsx"
+- **Import**: `import { Fab } from '@clencat/varlet-react'`
+- **Types**: `import type { FabClassNames, FabColor, FabDirection, FabDrag, FabPosition, FabProps, FabTrigger } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/fab.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+
+## Usage
+
+### Standalone FAB
+
+```tsx
+import { Fab, Icon } from '@clencat/varlet-react'
+
+export default function StandaloneFabExample() {
+  return (
+    <Fab
+      fixed={false}
+      color="primary"
+      inactiveIcon={<Icon name="plus" size={22} />}
+      onClick={() => {
+        console.log('new item')
+      }}
+    />
+  )
+}
 ```
 
-## API
+### Speed Dial Actions
 
-### Fab Props
+```tsx
+import { useState } from 'react'
+import { Button, Fab, Icon } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `open` | Controlled open state | `boolean` | - |
-| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
-| `onOpenChange` | Fired when open state changes | `(open: boolean) => void` | - |
-| `visible` | Control FAB button visibility independently from speed-dial `open` | `boolean` | `true` |
-| `drag` | Enable dragging on FAB or pass `Drag` config (`direction`, `attraction`, `boundary`) | `FabDrag` | `false` |
-| `color` | Semantic color | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` |
-| `position` | Corner anchor position when `fixed` is `true` | `'left-top' \| 'right-top' \| 'left-bottom' \| 'right-bottom'` | `'right-bottom'` |
-| `direction` | Action stack expansion direction | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |
-| `trigger` | Expansion trigger mode | `'click' \| 'hover'` | `'click'` |
-| `fixed` | Use `position: fixed` | `boolean` | `true` |
-| `top` / `bottom` / `left` / `right` | Custom CSS offsets overriding corner position | `number \| string` | - |
-| `zIndex` | Custom CSS `z-index` | `number \| string` | - |
-| `disabled` | Disable interaction | `boolean` | `false` |
-| `inactiveIcon` | Icon shown while collapsed | `ReactNode` | Inline `+` SVG |
-| `activeIcon` | Icon shown while expanded | `ReactNode` | Inline `×` SVG |
-| `elevation` | Elevation shadow level (`true` maps to `3`) | `boolean \| number` | `true` |
-| `safeArea` | Apply mobile safe-area inset offsets when `fixed` is `true` | `boolean` | `true` |
-| `onClick` | Trigger button click handler | `MouseEventHandler<HTMLButtonElement>` | - |
-| `children` | Speed-dial action items | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?: string; trigger?: string; actions?: string }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'color' \| 'onClick'>` | - |
+export default function SpeedDialExample() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <Fab
+      open={open}
+      onOpenChange={setOpen}
+      fixed={false}
+      color="primary"
+      direction="top"
+      trigger="click"
+      activeIcon={<Icon name="window-close" size={20} />}
+    >
+      <Button shape="round" color="info" aria-label="Account">
+        <Icon name="account-circle" size={20} />
+      </Button>
+      <Button shape="round" color="success" aria-label="Done">
+        <Icon name="check" size={20} />
+      </Button>
+      <Button shape="round" color="warning" aria-label="Notifications">
+        <Icon name="bell" size={20} />
+      </Button>
+    </Fab>
+  )
+}
+```
+
+### Hover Trigger & Drag
+
+```tsx
+import { Button, Fab, Icon } from '@clencat/varlet-react'
+
+export default function DraggableFabExample() {
+  return (
+    <Fab
+      fixed={false}
+      color="danger"
+      trigger="hover"
+      drag={{ direction: 'xy', attraction: 'xy' }}
+      className="relative"
+    >
+      <Button shape="round" color="primary" aria-label="Share">
+        <Icon name="share-outline" size={20} />
+      </Button>
+      <Button shape="round" color="info" aria-label="Download">
+        <Icon name="download" size={20} />
+      </Button>
+    </Fab>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- Without `children` it renders as a standalone FAB. With `children` it renders the trigger plus an actions container. `open`/`defaultOpen`/`onOpenChange` support controlled and uncontrolled state. `trigger` accepts `click` (default) or `hover`, and `direction` accepts `top`/`bottom`/`left`/`right` (default `top`).
+- `position` accepts `left-top`/`right-top`/`left-bottom`/`right-bottom` (default `right-bottom`). `fixed` defaults to `true`; `top`/`bottom`/`left`/`right`/`zIndex` override positioning; `safeArea` defaults to `true` and adds CSS safe-area inset offsets.
+- `color` defaults to `primary` and accepts `default`/`primary`/`info`/`success`/`warning`/`danger`. `elevation` defaults to `true` (level 3 shadow). `inactiveIcon`/`activeIcon` replace the default plus/close SVGs. `classNames` supports `root`/`trigger`/`actions` slots.
+- `drag` accepts `true` or `{ direction, attraction, boundary }` forwarded to `<Drag>`. `visible` controls visibility independently of open state, setting `aria-hidden` and `inert` when hidden. `disabled` blocks interaction and ripple.
+- The root exposes `data-open`, `data-disabled`, and `data-hidden` (plus `data-draggable` in drag mode). Click triggering toggles only when actions exist and the event is not default-prevented. Hover triggering opens on mouseenter and closes on mouseleave.
+
+## API Reference
+
+### FabProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | - | No | Controlled open state of the speed-dial action stack. |
+| `defaultOpen` | `boolean` | `false` | No | Initial open state when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the speed-dial open state changes. |
+| `visible` | `boolean` | `true` | No | Controls FAB button visibility independently from the speed-dial `open` state. |
+| `drag` | `FabDrag` | `false` | No | Enables dragging on the FAB, optionally passing `direction`, `attraction`, and `boundary` options to `<Drag />`. |
+| `color` | `FabColor` | `'primary'` | No | Semantic MD3 background/foreground color palette. |
+| `position` | `FabPosition` | `'right-bottom'` | No | Corner position when `fixed` is enabled. |
+| `direction` | `FabDirection` | `'top'` | No | Expansion direction for the speed-dial action items. |
+| `trigger` | `FabTrigger` | `'click'` | No | Interaction event that toggles the speed-dial action stack. |
+| `fixed` | `boolean` | `true` | No | Fixes the FAB to the viewport corner when enabled. |
+| `top` | `number \| string` | - | No | Custom CSS `top` offset overriding the vertical corner position. |
+| `bottom` | `number \| string` | - | No | Custom CSS `bottom` offset overriding the vertical corner position. |
+| `left` | `number \| string` | - | No | Custom CSS `left` offset overriding the horizontal corner position. |
+| `right` | `number \| string` | - | No | Custom CSS `right` offset overriding the horizontal corner position. |
+| `zIndex` | `number \| string` | - | No | Custom CSS `z-index` applied to the FAB root container. |
+| `disabled` | `boolean` | `false` | No | Disables interactions and ripple feedback. |
+| `inactiveIcon` | `ReactNode` | - | No | Custom icon rendered when the speed-dial is closed (or standalone). |
+| `activeIcon` | `ReactNode` | - | No | Custom icon rendered when the speed-dial is open. |
+| `elevation` | `boolean \| number` | `true` | No | Shadow elevation level (`true` maps to level `3`). |
+| `safeArea` | `boolean` | `true` | No | Adds CSS `env(safe-area-inset-*)` offsets when `fixed` is enabled. |
+| `onClick` | `MouseEventHandler<HTMLButtonElement>` | - | No | Click handler attached to the FAB trigger button. |
+| `children` | `ReactNode` | - | No | Optional speed-dial action elements. When omitted, renders as a standalone FAB. |
+| `className` | `string` | - | No | Custom class name merged onto the root wrapper element. |
+| `classNames` | `FabClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "color" \| "onClick">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`FabClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name applied to the root wrapper element. |
+| `trigger` | Custom class name applied to the primary trigger button. |
+| `actions` | Custom class name applied to the expandable actions container. |
+
+### Exported Types
+
+```ts
+export type FabColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+
+export type FabDirection = "top" | "bottom" | "left" | "right"
+
+export type FabDrag = boolean | Pick<DragProps, "direction" | "attraction" | "boundary">
+
+export type FabPosition = "left-top" | "right-top" | "left-bottom" | "right-bottom"
+
+export type FabTrigger = "click" | "hover"
+```

@@ -1,54 +1,239 @@
-# Picker 多列选择器
+# Picker
 
-支持指针拖拽、滚轮、点击选中与级联数据的多列滚轮选择器，同时支持命令式 `picker.open()` 与声明式 `<Picker />`。
+`Picker` 是滚轮式选择器，可作为内联组件使用，也可通过 `picker.open()` 以底部弹层方式调用并返回 `{ state, values, indexes, options }`。
 
-## 基本使用
+## 快速参考
 
-```tsx file="../../../demos/picker/basic.tsx"
+- **导入**: `import { Picker, PickerHost, picker } from '@clencat/varlet-react'`
+- **类型导入**: `import type { PickerAction, PickerClassNames, PickerColumn, PickerColumnOption, PickerHostProps, PickerImperativeApi, PickerOpenInput, PickerOptions, PickerProps, PickerResult, PickerValue } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/picker.css';` — 命令式调用需配合 `<VarletProvider>`（`styles/provider.css` 不包含按需挂载的宿主，手动裁剪模式下必须显式引入本清单）
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useLocale()`（读取 `<VarletProvider>` 国际化文案）
+- **调用模式**: 命令式 API: `picker`
+
+## 用法示例
+
+### 声明式多列选择器
+
+```tsx
+import { useState } from 'react'
+import { Picker } from '@clencat/varlet-react'
+import type { PickerColumn, PickerValue } from '@clencat/varlet-react'
+
+const COLUMNS: readonly PickerColumn[] = [
+  [{ text: 'A' }, { text: 'B' }, { text: 'C' }],
+  [{ text: '1' }, { text: '2' }, { text: '3' }],
+]
+
+export default function PickerDeclarativeExample() {
+  const [values, setValues] = useState<PickerValue[]>(['A', '1'])
+  const [confirmed, setConfirmed] = useState('')
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Picker
+        columns={COLUMNS}
+        value={values}
+        onValueChange={(nextValues) => setValues(nextValues)}
+        onConfirm={(nextValues) => setConfirmed(nextValues.join(' / '))}
+        onCancel={() => setConfirmed('cancelled')}
+      />
+      {confirmed ? (
+        <span className="text-sm text-on-surface-variant">确认结果：{confirmed}</span>
+      ) : null}
+    </div>
+  )
+}
 ```
 
-## API
+### 级联选择器
 
-### Picker Props
+```tsx
+import { useState } from 'react'
+import { Picker } from '@clencat/varlet-react'
+import type { PickerColumnOption } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `columns` | 多列数组或级联选项树 | `PickerColumn[] \| PickerColumnOption[]` | `[]` |
-| `cascade` | 是否开启级联模式 | `boolean` | `false` |
-| `columnsCount` | 级联最大列数 | `number` | - |
-| `value` | 受控选中值数组 | `PickerValue[]` | - |
-| `defaultValue` | 非受控初始选中值数组 | `PickerValue[]` | - |
-| `onValueChange` | 选中变化回调 | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
-| `onConfirm` | 点击确认回调 | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
-| `onCancel` | 点击取消回调 | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
-| `title` | 顶部标题 | `ReactNode` | 国际化默认文案 |
-| `confirmButtonText` | 确认按钮文本 | `ReactNode` | 国际化默认文案 |
-| `cancelButtonText` | 取消按钮文本 | `ReactNode` | 国际化默认文案 |
-| `confirmButtonTextColor` | 确认按钮文字颜色 | `string` | - |
-| `cancelButtonTextColor` | 取消按钮文字颜色 | `string` | - |
-| `toolbar` | 是否显示顶部工具栏 | `boolean` | `true` |
-| `optionHeight` | 选项行高（px） | `number` | `44` |
-| `visibleOptionCount` | 可见行数 | `number` | `5` |
-| `elevation` | 阴影层级 | `boolean \| number \| string` | - |
-| `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, toolbar?, columns?, option? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
+const CASCADE: PickerColumnOption[] = [
+  {
+    text: '四川',
+    children: [
+      {
+        text: '成都',
+        children: [{ text: '温江' }, { text: '青羊' }],
+      },
+      { text: '绵阳' },
+    ],
+  },
+  {
+    text: '江苏',
+    children: [{ text: '南京' }, { text: '无锡' }],
+  },
+]
 
-### PickerResult（`picker.open()` 返回值）
+export default function PickerCascadeExample() {
+  const [result, setResult] = useState('')
 
-| 字段 | 说明 | 类型 |
-| --- | --- | --- |
-| `state` | 关闭方式 | `'confirm' \| 'cancel' \| 'close'` |
-| `values` | 各列最终选中值 | `PickerValue[]` |
-| `indexes` | 各列最终选中索引 | `number[]` |
-| `options` | 各列最终选中选项对象 | `PickerColumnOption[]` |
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Picker
+        columns={CASCADE}
+        cascade
+        columnsCount={3}
+        onConfirm={(values) => setResult(values.join(' / '))}
+      />
+      {result ? <span className="text-sm text-on-surface-variant">选择：{result}</span> : null}
+    </div>
+  )
+}
+```
 
-### 命令式 API
+### 命令式 picker.open()
 
-| 方法 | 说明 | 返回值 |
-| --- | --- | --- |
-| `picker.open(options \| columns)` | 打开底部选择器（支持直接传列数组简写 `PickerColumn[]` 或 `PickerColumnOption[]`） | `Promise<PickerResult>` |
-| `picker.close()` | 关闭当前选择器 | `void` |
-| `picker.setDefaultOptions(options)` | 合并后续 `picker.open()` 的默认配置 | `void` |
-| `picker.resetDefaultOptions()` | 重置默认配置为库默认值 | `void` |
+```tsx
+import { useState } from 'react'
+import { Button, VarletProvider, picker } from '@clencat/varlet-react'
+
+export default function PickerImperativeExample() {
+  const [picked, setPicked] = useState('')
+
+  async function handleOpen(): Promise<void> {
+    const result = await picker.open({
+      title: '选择城市',
+      columns: [
+        [
+          { text: '成都', value: 'cd' },
+          { text: '重庆', value: 'cq' },
+        ],
+      ],
+    })
+    if (result.state === 'confirm') {
+      setPicked(result.values.join(', '))
+    }
+  }
+
+  return (
+    <VarletProvider>
+      <div className="flex flex-col items-start gap-3">
+        <Button color="primary" onClick={handleOpen}>
+          打开命令式选择器
+        </Button>
+        {picked ? <span className="text-sm text-on-surface-variant">结果：{picked}</span> : null}
+      </div>
+    </VarletProvider>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- 数据结构：`PickerColumn = readonly PickerColumnOption[]`，`PickerColumnOption` 包含 `text`（必填，`ReactNode`）、`value`（`string | number`，未传时若是字符串/数字则回退为 `text`，否则回退为索引）、`children`（级联模式子项）、`disabled`（默认 `false`）。`PickerValue` 为 `string | number`。
+- `columns` 默认为 `[]`：普通模式接收多列 `PickerColumn[]`（或单列 `PickerColumnOption[]`）；`cascade` 默认 `false`，为 `true` 时把 `columns` 当作带 `children` 的树形 `PickerColumnOption[]`，`columnsCount` 限制最大渲染列数。
+- `value` / `defaultValue` 是每列选中值数组 `PickerValue[]`；`onValueChange(values, indexes, options)`、`onConfirm(values, indexes, options)`、`onCancel(values, indexes, options)` 均接收三元组。声明式 `Picker` 的确认/取消只触发回调，不会自行关闭。
+- `toolbar` 默认 `true`；`title` / `confirmButtonText` / `cancelButtonText` 未传时使用当前语言包文案，`confirmButtonTextColor` / `cancelButtonTextColor` 自定义按钮文本颜色；`optionHeight` 默认 `44`；`visibleOptionCount` 默认 `5`；`elevation` 传 `true` 时映射为等级 2；`classNames` 支持 `root` / `toolbar` / `columns` / `option` 槽位；`ref` 指向根 `div`。
+- 命令式 API `picker` 提供 `open(input)`（返回 `Promise<PickerResult>`）、`close()`、`setDefaultOptions()`、`resetDefaultOptions()`。`input` 可为 `PickerOptions`、列数组或选项数组简写；`PickerResult.state` 为 `"confirm" | "cancel" | "close"`，并包含 `values` / `indexes` / `options`。`PickerOptions` 除 `PickerProps`（省略 `onConfirm` / `onCancel` 后重新声明）外，额外支持 `closeOnClickOverlay`（默认 `true`）与 `closeOnEscape`（默认 `true`）。
+- `<VarletProvider>` 通过 `host-registry` 按需挂载命令式宿主；在手动 CSS 按需引入模式下，必须同时引入 `styles/picker.css` 与 `styles/provider.css`，且不要重复挂载 `PickerHost` 组件。
+
+## API 参考
+
+### PickerHostProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `isFallback` | `boolean` | `false` | 否 | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
+
+### PickerProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `columns` | `readonly PickerColumn[] \| readonly PickerColumnOption[]` | `[]` | 否 | 多列数组或级联选项树 |
+| `cascade` | `boolean` | `false` | 否 | 是否开启级联模式 |
+| `columnsCount` | `number` | - | 否 | 级联最大列数 |
+| `value` | `PickerValue[]` | - | 否 | 受控选中值数组 |
+| `defaultValue` | `PickerValue[]` | - | 否 | 非受控初始选中值数组 |
+| `onValueChange` | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - | 否 | 选中变化回调 |
+| `onConfirm` | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - | 否 | 点击确认回调 |
+| `onCancel` | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - | 否 | 点击取消回调 |
+| `title` | `ReactNode` | - | 否 | 顶部标题 |
+| `confirmButtonText` | `ReactNode` | - | 否 | 确认按钮文本 |
+| `cancelButtonText` | `ReactNode` | - | 否 | 取消按钮文本 |
+| `confirmButtonTextColor` | `string` | - | 否 | 确认按钮文字颜色 |
+| `cancelButtonTextColor` | `string` | - | 否 | 取消按钮文字颜色 |
+| `toolbar` | `boolean` | `true` | 否 | 是否显示顶部工具栏 |
+| `optionHeight` | `number` | `44` | 否 | 选项行高（px） |
+| `visibleOptionCount` | `number` | `5` | 否 | 可见行数 |
+| `elevation` | `boolean \| number \| string` | - | 否 | 阴影层级 |
+| `className` | `string` | - | 否 | 根元素自定义类名 |
+| `classNames` | `PickerClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "title" \| "className" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### PickerOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `onConfirm` | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - | 否 | 点击确认回调 |
+| `onCancel` | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - | 否 | 点击取消回调 |
+| `closeOnClickOverlay` | `boolean` | `true` | 否 | Whether clicking outside the bottom sheet closes the picker. |
+| `closeOnEscape` | `boolean` | `true` | 否 | Whether pressing Escape closes the picker. |
+| `...rest` | `Omit<PickerProps, "onConfirm" \| "onCancel">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### PickerImperativeApi（命令式 API）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `open` | `(options: PickerOpenInput) => Promise<PickerResult>` | - | 是 | Opens an imperative bottom-sheet picker and resolves with `{ state, values, indexes, options }`. Accepts a `PickerOptions` object or a direct columns array shorthand. |
+| `close` | `() => void` | - | 是 | Closes the currently active imperative picker. |
+| `setDefaultOptions` | `(options: Partial<PickerOptions>) => void` | - | 是 | Merges default options applied to subsequent `picker.open()` calls. |
+| `resetDefaultOptions` | `() => void` | - | 是 | Resets default options back to library defaults. |
+
+### 插槽类名（`PickerClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the root container. |
+| `toolbar` | Custom class name for the top toolbar. |
+| `columns` | Custom class name for the columns viewport. |
+| `option` | Custom class name for each wheel option row. |
+
+### 导出类型
+
+```ts
+export type PickerAction = "confirm" | "cancel" | "close"
+
+export type PickerColumn = readonly PickerColumnOption[]
+
+export interface PickerColumnOption {
+  /**
+   * Display label rendered in the wheel column.
+   */
+  text: ReactNode;
+  /**
+   * Option value returned on selection. Falls back to `text` when string or number.
+   */
+  value?: PickerValue;
+  /**
+   * Nested child options used when `cascade` is `true`.
+   */
+  children?: readonly PickerColumnOption[];
+  /**
+   * Disables selecting this option.
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+export type PickerOpenInput = PickerOptions | readonly PickerColumn[] | readonly PickerColumnOption[]
+
+export interface PickerResult {
+  /** How the imperative picker was dismissed. */
+  state: PickerAction;
+  /** Final selected values for each column. */
+  values: PickerValue[];
+  /** Final selected option indexes for each column. */
+  indexes: number[];
+  /** Final selected option objects for each column. */
+  options: PickerColumnOption[];
+}
+
+export type PickerValue = string | number
+```

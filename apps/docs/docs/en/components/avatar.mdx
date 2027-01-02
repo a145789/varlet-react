@@ -1,68 +1,157 @@
 # Avatar
 
-Avatars display user photos, initials, or fallback icons. Pair with `<AvatarGroup>` for stacked lists and overflow counts.
+Avatar plus `AvatarGroup`: supports images, text/icon fallbacks, preset or numeric sizes, lazy loading, borders, and hover scale. Group context cascades size with overlap and `+N` overflow.
 
-## Basic Usage & Fallback
+## Quick Reference
 
-Render images, text initials, or custom `fallback` content when an image fails to load:
+- **Import**: `import { Avatar, AvatarGroup } from '@clencat/varlet-react'`
+- **Types**: `import type { AvatarFit, AvatarGroupContextValue, AvatarGroupProps, AvatarPresetSize, AvatarProps, AvatarSize } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/avatar.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
 
-```tsx file="../../../demos/avatar/basic.tsx"
+## Usage
+
+### Basic Avatars & Preset Sizes
+
+```tsx
+import { Avatar } from '@clencat/varlet-react'
+
+export default function BasicAvatarExample() {
+  return (
+    <div className="flex items-center gap-4">
+      <Avatar
+        src="https://i.pravatar.cc/96?img=12"
+        alt="Alex"
+        size="mini"
+      />
+      <Avatar
+        src="https://i.pravatar.cc/96?img=32"
+        alt="Taylor"
+        size="small"
+        bordered
+      />
+      <Avatar
+        src="https://i.pravatar.cc/96?img=45"
+        alt="Jordan"
+        size="large"
+        bordered
+        borderColor="var(--color-primary)"
+        hoverable
+      />
+      <Avatar size={56} round={false} color="var(--color-primary)">
+        Team
+      </Avatar>
+    </div>
+  )
+}
 ```
 
-## Sizes, Shapes & Fit
+### Text Fallbacks & Error Recovery
 
-Choose from `mini`, `small`, `normal`, `large`, or a numeric pixel size. Control corners with `round` and image framing with `fit`:
+```tsx
+import { Avatar, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/avatar/sizes-and-shapes.tsx"
+export default function AvatarFallbackExample() {
+  return (
+    <div className="flex items-center gap-4">
+      <Avatar alt="alice" />
+      <Avatar fallback={<Icon name="account-circle" size={28} />} />
+      <Avatar src="https://example.invalid/avatar.png" alt="Bob" fallback="B" />
+      <Avatar size="large" color="var(--color-success)">
+        UI
+      </Avatar>
+    </div>
+  )
+}
 ```
 
-## Bordered
+### Avatar Group & Overflow Count
 
-Enable `bordered` and customize the stroke with `borderColor`:
+```tsx
+import { Avatar, AvatarGroup } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/avatar/bordered.tsx"
+const MEMBERS = [
+  'https://i.pravatar.cc/96?img=1',
+  'https://i.pravatar.cc/96?img=2',
+  'https://i.pravatar.cc/96?img=3',
+  'https://i.pravatar.cc/96?img=4',
+  'https://i.pravatar.cc/96?img=5',
+]
+
+export default function AvatarGroupExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <AvatarGroup size="small" max={3} offset={-8}>
+        {MEMBERS.map((src, index) => (
+          <Avatar key={src} src={src} alt={'Member ' + (index + 1)} />
+        ))}
+      </AvatarGroup>
+      <AvatarGroup size="mini" vertical offset={-6}>
+        <Avatar src={MEMBERS[0]} alt="Member A" />
+        <Avatar src={MEMBERS[1]} alt="Member B" />
+        <Avatar src={MEMBERS[2]} alt="Member C" />
+      </AvatarGroup>
+    </div>
+  )
+}
 ```
 
-## Avatar Group
+## Behavior & Pitfalls
 
-Group avatars with `<AvatarGroup>` to share `size`, overlap with `offset`, cap visible items with `max` (`+N`), or stack vertically with `vertical`:
+- Fallback order is `children` > `fallback` > uppercased first letter of `alt` > default user SVG. Failed or missing `src` shows the fallback, and changing `src` retries loading. `onLoad`/`onError` forward native events.
+- `size` accepts presets `mini` (28px)/`small` (36px)/`normal` (48px)/`large` (64px) or a number in px, defaulting to `normal`. Inside `AvatarGroup`, an omitted size inherits the group size. `round` defaults to `true`, `fit` to `cover`, and `bordered`/`hoverable` to `false`.
+- Providing `borderColor` automatically enables the border. `color` sets the background for text/fallback avatars. Text content is auto-scaled with a ResizeObserver to fit the container.
+- `lazy` defers image loading with an IntersectionObserver that fires once, and adds `data-lazy` to the root. `ref` points to the avatar root `<div>`.
+- `AvatarGroup`: `offset` defaults to `-10` (numeric values convert to px), `vertical` defaults to `false`, and `max` truncates extra avatars into a `+N` overflow avatar. `ref` points to the group root `<div>`.
 
-```tsx file="../../../demos/avatar/group.tsx"
+## API Reference
+
+### AvatarGroupProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `size` | `AvatarSize` | - | No | Default size applied to child `<Avatar />` items and the overflow counter. |
+| `offset` | `number \| string` | `-10` | No | Spacing offset between stacked avatars. Numbers are converted to `px`. |
+| `vertical` | `boolean` | `false` | No | Stacks avatars vertically instead of horizontally. |
+| `max` | `number` | - | No | Maximum number of avatars to display before collapsing extras into a `+N` overflow avatar. |
+| `children` | `ReactNode` | - | No | `<Avatar />` items rendered inside the group. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered group element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### AvatarProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `src` | `string` | - | No | Image source URL for the avatar. |
+| `alt` | `string` | - | No | Alternative text for the avatar image (also used to derive a fallback initial when no children or fallback node is provided). |
+| `size` | `AvatarSize` | `'normal'` | No | Avatar dimensions. Preset strings map to MD3 sizes (`mini`: 28px, `small`: 36px, `normal`: 48px, `large`: 64px). |
+| `round` | `boolean` | `true` | No | Renders a circular avatar when `true`, or a rounded square when `false`. |
+| `fit` | `AvatarFit` | `'cover'` | No | CSS `object-fit` mode applied to the rendered image. |
+| `lazy` | `boolean` | `false` | No | Defers image `src` loading until the avatar enters the viewport using `IntersectionObserver`. |
+| `bordered` | `boolean` | `false` | No | Adds a border ring around the avatar. |
+| `hoverable` | `boolean` | `false` | No | Enlarges the avatar and shows a pointer cursor on hover. |
+| `borderColor` | `string` | - | No | Custom border color applied when `bordered` is enabled (or explicitly set). |
+| `color` | `string` | - | No | Custom background color for text or fallback avatars. |
+| `fallback` | `ReactNode` | - | No | Fallback content displayed when `src` is omitted or fails to load (and `children` is absent). |
+| `children` | `ReactNode` | - | No | Text, icon, or custom content rendered inside the avatar when no image is shown. |
+| `onError` | `ReactEventHandler<HTMLImageElement>` | - | No | Event handler called when the avatar image fails to load. |
+| `onLoad` | `ReactEventHandler<HTMLImageElement>` | - | No | Event handler called when the avatar image finishes loading. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered avatar element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "color" \| "onError" \| "onLoad">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type AvatarFit = "fill" | "contain" | "cover" | "none" | "scale-down"
+
+export interface AvatarGroupContextValue {
+  /** Default avatar size cascaded to descendant `<Avatar />` elements. */
+  size?: AvatarSize;
+}
+
+export type AvatarPresetSize = "mini" | "small" | "normal" | "large"
+
+export type AvatarSize = AvatarPresetSize | number
 ```
-
-## API
-
-### Avatar Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `src` | Image URL | `string` | - |
-| `alt` | Image alt text | `string` | - |
-| `size` | Avatar size preset or pixel number | `'mini' \| 'small' \| 'normal' \| 'large' \| number` | `'normal'` |
-| `round` | Use circular shape | `boolean` | `true` |
-| `fit` | CSS `object-fit` mode | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'cover'` |
-| `lazy` | Defer loading image `src` until entering viewport via `IntersectionObserver` | `boolean` | `false` |
-| `bordered` | Render a border ring | `boolean` | `false` |
-| `hoverable` | Scale up and show pointer cursor on hover | `boolean` | `false` |
-| `borderColor` | Custom border color | `string` | - |
-| `color` | Custom background color | `string` | - |
-| `fallback` | Fallback node when image fails or is absent | `ReactNode` | - |
-| `onError` | Image error handler | `ReactEventHandler<HTMLImageElement>` | - |
-| `onLoad` | Image load handler | `ReactEventHandler<HTMLImageElement>` | - |
-| `children` | Text or custom content | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'color' \| 'onError' \| 'onLoad'>` | - |
-
-### AvatarGroup Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `size` | Shared size passed to child avatars | `AvatarSize` | - |
-| `offset` | Overlap/spacing offset between avatars | `number \| string` | `-10` |
-| `vertical` | Stack avatars vertically | `boolean` | `false` |
-| `max` | Maximum avatars shown before rendering `+N` | `number` | - |
-| `children` | List of `Avatar` elements | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |

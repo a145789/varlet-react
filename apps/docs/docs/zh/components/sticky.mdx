@@ -1,34 +1,128 @@
-# Sticky 粘性布局
+# Sticky
 
-将内容固定在视口或最近可滚动容器的顶部或底部，支持原生 CSS `sticky` 模式和监听滚动的 `fixed` 模式。
+`Sticky` 将内容吸附在视口或最近可滚动祖先的顶部/底部边缘，支持滚动监听 fixed 模式与原生 CSS `position: sticky` 模式。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/sticky/basic.tsx"
+- **导入**: `import { Sticky } from '@clencat/varlet-react'`
+- **类型导入**: `import type { StickyHandle, StickyPosition, StickyProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/sticky.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **调用模式**: Ref 句柄: `StickyHandle`
+
+## 用法示例
+
+### 顶部吸附与重新计算
+
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Sticky } from '@clencat/varlet-react'
+import type { StickyHandle } from '@clencat/varlet-react'
+
+export default function StickyTopExample() {
+  const stickyRef = useRef<StickyHandle>(null)
+  const [fixed, setFixed] = useState(false)
+
+  return (
+    <div className="flex min-h-[120vh] flex-col gap-3">
+      <Sticky offsetTop={16} onChange={setFixed} actionsRef={stickyRef}>
+        <div className="flex items-center gap-3 rounded-shape-md bg-surface-container-high p-3 shadow-elevation-2">
+          <span className="text-sm font-medium">顶部吸附</span>
+          <span className="text-xs text-on-surface-variant">{fixed ? '已固定' : '未固定'}</span>
+          <Button size="small" variant="tonal" onClick={() => stickyRef.current?.resize()}>
+            重新计算
+          </Button>
+        </div>
+      </Sticky>
+      <div className="h-[120vh] rounded-shape-lg bg-surface-container-low p-4 text-sm text-on-surface-variant">
+        向下滚动查看吸附效果
+      </div>
+    </div>
+  )
+}
 ```
 
-## API
+### 局部滚动容器（CSS Sticky）
 
-### Sticky Props
+```tsx
+import { Sticky } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `offsetTop` | 吸顶距离（数字默认为 `px`） | `number \| string` | `0` |
-| `offsetBottom` | 吸底距离（数字默认为 `px`） | `number \| string` | `0` |
-| `position` | 固定位置 | `'top' \| 'bottom'` | `'top'` |
-| `zIndex` | 层级 | `number \| string` | `10` |
-| `disabled` | 是否禁用粘性定位 | `boolean` | `false` |
-| `cssMode` | 是否使用原生 CSS `position: sticky` | `boolean` | `false` |
-| `onChange` | 固定状态变化回调 | `(isFixed: boolean) => void` | - |
-| `onScroll` | 滚动回调 | `(offset: number, isFixed: boolean) => void` | - |
-| `className` | 自定义类名 | `string` | - |
-| `style` | 内联样式 | `CSSProperties` | - |
-| `actionsRef` | 命令式句柄引用（暴露 `resize()`） | `Ref<StickyHandle>` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'onChange' \| 'onScroll'>` | - |
+export default function StickyLocalExample() {
+  return (
+    <div className="h-64 overflow-y-auto rounded-shape-md border border-outline-variant">
+      <Sticky cssMode offsetTop={8} className="p-2">
+        <div className="rounded-shape-sm bg-primary px-3 py-1.5 text-xs font-medium text-on-primary">
+          局部吸顶
+        </div>
+      </Sticky>
+      <div className="space-y-3 p-3">
+        {Array.from({ length: 12 }, (_, index) => (
+          <div key={index} className="h-16 rounded-shape-sm bg-surface-container p-3 text-sm">
+            第 {index + 1} 行
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+```
 
-### StickyHandle（`actionsRef`）
+### 底部吸附
 
-| 方法 | 说明 |
-| --- | --- |
-| `resize()` | 重新测量滚动容器并计算粘性定位尺寸与位置 |
+```tsx
+import { Button, Sticky } from '@clencat/varlet-react'
+
+export default function StickyBottomExample() {
+  return (
+    <div className="flex min-h-[120vh] flex-col justify-end gap-4">
+      <div className="h-64 rounded-shape-lg bg-surface-container-low p-4 text-sm text-on-surface-variant">
+        页面内容
+      </div>
+      <Sticky position="bottom" offsetBottom={16} className="self-center">
+        <Button color="primary">底部悬浮按钮</Button>
+      </Sticky>
+    </div>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- `position` 默认 `"top"`，可选 `"top"` / `"bottom"`；`offsetTop` / `offsetBottom` 默认 `0`（数字按 px 处理）；`zIndex` 默认 `10`。
+- 默认通过滚动监听与 `position: fixed` 模拟吸附；`cssMode` 设为 `true` 时改用原生 `position: sticky`；`disabled` 默认 `false` 可禁用吸附。
+- 组件会自动查找最近的 `overflow-y` 为 `auto` / `scroll` / `overlay` 的祖先作为滚动容器，找不到时监听 `window` 滚动与 resize。
+- `onChange(isFixed)` 在固定状态变化时触发，`onScroll(offset, isFixed)` 在滚动时携带距边缘距离与固定状态触发；`actionsRef` 暴露 `StickyHandle.resize()` 用于手动重新计算位置和尺寸。
+- `ref` 指向根占位元素，`actionsRef` 是独立的命令式句柄。
+
+## API 参考
+
+### StickyProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `offsetTop` | `number \| string` | `0` | 否 | 吸顶距离（数字默认为 `px`） |
+| `offsetBottom` | `number \| string` | `0` | 否 | 吸底距离（数字默认为 `px`） |
+| `position` | `StickyPosition` | `'top'` | 否 | 固定位置 |
+| `zIndex` | `number \| string` | `10` | 否 | 层级 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用粘性定位 |
+| `cssMode` | `boolean` | `false` | 否 | 是否使用原生 CSS `position: sticky` |
+| `onChange` | `(isFixed: boolean) => void` | - | 否 | 固定状态变化回调 |
+| `onScroll` | `(offset: number, isFixed: boolean) => void` | - | 否 | 滚动回调 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `style` | `CSSProperties` | - | 否 | 内联样式 |
+| `children` | `ReactNode` | - | 否 | Content pinned to the viewport or scroll container. |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `actionsRef` | `Ref<StickyHandle>` | - | 否 | 命令式句柄引用（暴露 `resize()`） |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \| "onScroll">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### StickyHandle（ref 实例方法）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `resize` | `() => void` | - | 是 | Recalculates sticky positioning and dimensions against the scroll container. |
+
+### 导出类型
+
+```ts
+export type StickyPosition = "top" | "bottom"
+```

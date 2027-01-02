@@ -1,32 +1,122 @@
 # Countdown
 
-A millisecond-precision countdown timer with customizable format tokens, render props, change/end callbacks, and imperative `start` / `pause` / `reset` controls.
+`Countdown` is a requestAnimationFrame-based millisecond countdown component with custom format tokens, a render function, per-frame change callback, and imperative ref controls.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/countdown/basic.tsx"
+- **Import**: `import { Countdown } from '@clencat/varlet-react'`
+- **Types**: `import type { CountdownHandle, CountdownProps, CountdownTimeData } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/countdown.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Modes**: Ref Handle: `CountdownHandle`
+
+## Usage
+
+### Custom Format and End Callback
+
+```tsx
+import { useState } from 'react'
+import { Countdown } from '@clencat/varlet-react'
+
+export default function CountdownFormatExample() {
+  const [finished, setFinished] = useState(false)
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <div className="text-lg font-medium tabular-nums text-on-surface">
+        <Countdown
+          time={3661000}
+          format="HH:mm:ss.SSS"
+          onEnd={() => setFinished(true)}
+        />
+      </div>
+      <span className="text-sm text-on-surface-variant">
+        {finished ? 'Countdown finished' : 'Counting down'}
+      </span>
+    </div>
+  )
+}
 ```
 
-## API
+### Manual Ref Controls and Render Function
 
-### Countdown Props
+```tsx
+import { useRef } from 'react'
+import { Button, Countdown } from '@clencat/varlet-react'
+import type { CountdownHandle } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `time` | Duration in milliseconds | `number \| string` | - |
-| `format` | Format string (`DD`, `HH`, `mm`, `ss`, `SSS`, `SS`, `S`) | `string` | `'HH:mm:ss'` |
-| `autoStart` | Start immediately on mount | `boolean` | `true` |
-| `onChange` | Called on each animation frame | `(timeData: CountdownTimeData) => void` | - |
-| `onEnd` | Called when timer reaches zero | `() => void` | - |
-| `children` | Render prop | `(timeData: CountdownTimeData) => ReactNode` | - |
-| `className` | Custom root `<span>` class name | `string` | - |
-| `ref` | Native React 19 ref exposing `{ start, pause, reset }` | `Ref<CountdownHandle>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLSpanElement>` | `Omit<HTMLAttributes<HTMLSpanElement>, 'children' \| 'onChange'>` | - |
+export default function CountdownManualExample() {
+  const countdownRef = useRef<CountdownHandle | null>(null)
 
-### Imperative Ref Handle
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <div className="text-lg font-medium tabular-nums text-on-surface">
+        <Countdown ref={countdownRef} time={5000} format="ss : SSS" autoStart={false}>
+          {({ formatted }) => <span>{formatted}</span>}
+        </Countdown>
+      </div>
+      <div className="flex gap-2">
+        <Button size="small" color="primary" onClick={() => countdownRef.current?.start()}>
+          Start
+        </Button>
+        <Button size="small" onClick={() => countdownRef.current?.pause()}>
+          Pause
+        </Button>
+        <Button size="small" variant="tonal" onClick={() => countdownRef.current?.reset()}>
+          Reset
+        </Button>
+      </div>
+    </div>
+  )
+}
+```
 
-| Method | Description |
-| --- | --- |
-| `start()` | Start or resume countdown |
-| `pause()` | Pause countdown |
-| `reset()` | Reset remaining time to `time` |
+## Behavior & Pitfalls
+
+- `time` is required in milliseconds and accepts a number or numeric string (invalid or non-positive values are treated as `0`). `format` defaults to `"HH:mm:ss"`.
+- Format tokens are case-sensitive: `DD` (days), `HH` (hours), `mm` (minutes), `ss` (seconds), `SSS` (milliseconds, 3 digits), `SS` (centiseconds, 2 digits), and `S` (tenths of a second, 1 digit). Other characters are preserved. `CountdownTimeData` contains `days` / `hours` / `minutes` / `seconds` / `milliseconds` / `formatted`.
+- `autoStart` defaults to `true` and starts automatically on mount and when `time` / `autoStart` changes. `onEnd` fires when remaining time reaches `0`; `onChange(timeData)` fires on every frame update; `children` may be a render function `(timeData) => ReactNode`.
+- `ref` exposes `CountdownHandle`: `start()` starts or resumes, `pause()` pauses at the current remaining time, and `reset()` resets to the initial `time` and stops. `className` merges onto the root `span`.
+
+## API Reference
+
+### CountdownProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `time` | `number \| string` | - | Yes | Countdown duration in milliseconds (accepts a numeric string as well). |
+| `format` | `string` | `'HH:mm:ss'` | No | Output format supporting `DD`, `HH`, `mm`, `ss`, `SSS`, `SS`, and `S`. |
+| `autoStart` | `boolean` | `true` | No | Automatically starts counting down on mount and when `time` changes. |
+| `onEnd` | `() => void` | - | No | Callback fired when the remaining time reaches `0`. |
+| `onChange` | `(timeData: CountdownTimeData) => void` | - | No | Callback fired on each animation frame update with parsed time data. |
+| `children` | `(timeData: CountdownTimeData) => ReactNode` | - | No | Optional render prop receiving `{ days, hours, minutes, seconds, milliseconds, formatted }`. |
+| `className` | `string` | - | No | Custom class name merged onto the root span element. |
+| `ref` | `Ref<CountdownHandle>` | - | No | Native React 19 ref exposing `{ start, pause, reset }`. |
+| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "children" \| "onChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### CountdownHandle (ref Handle)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `start` | `() => void` | - | Yes | Starts or resumes the countdown timer. |
+| `pause` | `() => void` | - | Yes | Pauses the countdown timer at the current remaining time. |
+| `reset` | `() => void` | - | Yes | Resets the countdown timer back to the initial `time` value. |
+
+### Exported Types
+
+```ts
+export interface CountdownTimeData {
+  /** Remaining full days. */
+  days: number;
+  /** Remaining hours (`0–23`). */
+  hours: number;
+  /** Remaining minutes (`0–59`). */
+  minutes: number;
+  /** Remaining seconds (`0–59`). */
+  seconds: number;
+  /** Remaining milliseconds (`0–999`). */
+  milliseconds: number;
+  /** Formatted string matching the `format` prop. */
+  formatted: string;
+}
+```

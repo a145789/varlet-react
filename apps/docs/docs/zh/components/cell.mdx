@@ -1,52 +1,137 @@
-# Cell 单元格
+# Cell
 
-单元格是移动端列表与设置页面的基础展示单元，支持图标、标题、描述、右侧扩展插槽、底部分割线与点击水波纹。
+通用列表单元组件，支持前置 `icon`、标题/描述、右侧 `extra` 与自定义 `children`，内置边框偏移、MD3 ripple、`clickable` 与 `disabled` 交互状态。
 
-## 基础用法
+## 快速参考
 
-通过 `title`、`description`、`extra` 快速构建信息行：
+- **导入**: `import { Cell } from '@clencat/varlet-react'`
+- **类型导入**: `import type { CellClassNames, CellProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/cell.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
 
-```tsx file="../../../demos/cell/basic.tsx"
+## 用法示例
+
+### 基础列表单元
+
+```tsx
+import { Cell, Icon } from '@clencat/varlet-react'
+
+export default function BasicCellExample() {
+  return (
+    <div className="w-80 overflow-hidden rounded-shape-md bg-surface-container-low">
+      <Cell
+        title="账户安全"
+        description="管理登录密码与双重验证"
+        icon={<Icon name="lock" size={20} />}
+        extra={<Icon name="arrow-right" size={16} />}
+        border
+      />
+      <Cell
+        title="消息通知"
+        description="接收订单与活动提醒"
+        icon={<Icon name="bell-outline" size={20} />}
+        border
+        borderOffset={52}
+      />
+    </div>
+  )
+}
 ```
 
-## 图标与扩展插槽
+### 可点击与波纹交互
 
-在 `icon` 与 `extra` 中可自由组合 `Icon`、`Badge`、`Switch` 等任意 `ReactNode`：
+```tsx
+import { useState } from 'react'
+import { Cell, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/cell/icons-and-extra.tsx"
+export default function InteractiveCellExample() {
+  const [count, setCount] = useState(0)
+
+  return (
+    <div className="flex w-80 flex-col gap-3">
+      <Cell
+        clickable
+        ripple
+        title="点击计数"
+        description="带 ripple 的可交互单元"
+        icon={<Icon name="palette" size={20} />}
+        extra={<span className="text-sm text-primary">{count} 次</span>}
+        className="rounded-shape-md bg-surface-container-low"
+        onClick={() => setCount((value) => value + 1)}
+      />
+      <Cell
+        disabled
+        clickable
+        title="不可用项"
+        description="禁用时点击不会触发"
+        onClick={() => setCount((value) => value + 1)}
+        className="rounded-shape-md bg-surface-container-low"
+      />
+    </div>
+  )
+}
 ```
 
-## 边框与缩进
+### 自定义 children 与插槽样式
 
-开启 `border` 显示底部分割线，并通过 `borderOffset` 设置左侧缩进：
+```tsx
+import { Cell, Chip } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/cell/borders.tsx"
+export default function CellSlotsExample() {
+  return (
+    <Cell
+      title="订单状态"
+      description="最近更新时间：10 分钟前"
+      extra={<Chip size="small" color="success" variant="tonal">已完成</Chip>}
+      border
+      classNames={{
+        title: 'text-base font-semibold',
+        content: 'gap-1',
+      }}
+    >
+      <div className="text-sm text-on-surface-variant">共 3 件商品</div>
+    </Cell>
+  )
+}
 ```
 
-## 交互、水波纹与禁用
+## 行为说明与避坑
 
-设置 `clickable` 启用可点击态，`ripple` 启用 MD3 水波纹反馈，`disabled` 禁用交互：
+- 内容结构为 `icon` -> `content`（`title`、`children`、`description`）-> `extra`；值为 `undefined`/`null`/`false` 的图标、标题、描述或 extra 不渲染，`children` 位于 title 与 description 之间。
+- `border` 默认 `false`，显示底部细线；`borderOffset` 数字转 px 并写入 `--var-cell-border-offset`；`ripple` 默认 `false`，`clickable` 默认 `false`。
+- `disabled` 为 `true` 时禁用点击与 ripple，设置 `data-disabled` 与 `aria-disabled`，并阻止 `onClick` 执行；交互属性为 `data-border`、`data-clickable`（仅未禁用且 clickable 时）、`data-disabled`。
+- `classNames` 支持 `root`/`icon`/`content`/`title`/`description`/`extra` 槽位；`ref` 指向根 `<div>`，其余 HTML 属性透传。
 
-```tsx file="../../../demos/cell/interactive.tsx"
-```
+## API 参考
 
-## API
+### CellProps
 
-### Cell Props
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `title` | `ReactNode` | - | 否 | 标题内容 |
+| `description` | `ReactNode` | - | 否 | 描述信息 |
+| `icon` | `ReactNode` | - | 否 | 左侧图标插槽 |
+| `extra` | `ReactNode` | - | 否 | 右侧扩展插槽 |
+| `border` | `boolean` | `false` | 否 | 是否显示底部分割线 |
+| `borderOffset` | `number \| string` | - | 否 | 底部分割线左侧缩进 |
+| `ripple` | `boolean` | `false` | 否 | 是否启用水波纹效果 |
+| `clickable` | `boolean` | `false` | 否 | 是否显示可点击交互态 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `onClick` | `MouseEventHandler<HTMLDivElement>` | - | 否 | 点击事件回调 |
+| `children` | `ReactNode` | - | 否 | 自定义主体内容 |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `classNames` | `CellClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "className" \| "onClick">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `title` | 标题内容 | `ReactNode` | - |
-| `description` | 描述信息 | `ReactNode` | - |
-| `icon` | 左侧图标插槽 | `ReactNode` | - |
-| `extra` | 右侧扩展插槽 | `ReactNode` | - |
-| `border` | 是否显示底部分割线 | `boolean` | `false` |
-| `borderOffset` | 底部分割线左侧缩进 | `number \| string` | - |
-| `ripple` | 是否启用水波纹效果 | `boolean` | `false` |
-| `clickable` | 是否显示可点击交互态 | `boolean` | `false` |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `onClick` | 点击事件回调 | `MouseEventHandler<HTMLDivElement>` | - |
-| `children` | 自定义主体内容 | `ReactNode` | - |
-| `className` | 根节点自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?: string; icon?: string; content?: string; title?: string; description?: string; extra?: string }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+### 插槽类名（`CellClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the root cell container. |
+| `icon` | Custom class name for the leading icon slot. |
+| `content` | Custom class name for the main content wrapper containing title, children, and description. |
+| `title` | Custom class name for the title element. |
+| `description` | Custom class name for the description element. |
+| `extra` | Custom class name for the trailing extra slot. |

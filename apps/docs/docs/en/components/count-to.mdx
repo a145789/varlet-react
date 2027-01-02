@@ -1,35 +1,107 @@
 # CountTo
 
-Animates a numeric value smoothly using `requestAnimationFrame`, supporting decimal precision, thousands separators, custom easing functions, render props, and imperative ref controls.
+`CountTo` animates a number between `from` and `to` with requestAnimationFrame, supporting precision, thousands separators, custom easing, and imperative ref control.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/count-to/basic.tsx"
+- **Import**: `import { CountTo } from '@clencat/varlet-react'`
+- **Types**: `import type { CountToHandle, CountToProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/count-to.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Modes**: Ref Handle: `CountToHandle`
+
+## Usage
+
+### Precision, Separator, and Completion Callback
+
+```tsx
+import { useState } from 'react'
+import { CountTo } from '@clencat/varlet-react'
+
+export default function CountToFormatExample() {
+  const [done, setDone] = useState(false)
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <div className="text-2xl font-medium text-on-surface">
+        <CountTo
+          from={0}
+          to={1234567}
+          duration={1500}
+          precision={2}
+          separator=","
+          onEnd={() => setDone(true)}
+        />
+      </div>
+      <span className="text-sm text-on-surface-variant">{done ? 'Animation complete' : 'Animating'}</span>
+    </div>
+  )
+}
 ```
 
-## API
+### Manual Ref Controls and Custom Rendering
 
-### CountTo Props
+```tsx
+import { useRef } from 'react'
+import { Button, CountTo } from '@clencat/varlet-react'
+import type { CountToHandle } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `from` | Starting numeric value | `number` | `0` |
-| `to` | Target numeric value | `number` | - |
-| `duration` | Animation duration in ms | `number` | `1000` |
-| `precision` | Decimal places | `number` | `0` |
-| `autoStart` | Start automatically on mount | `boolean` | `true` |
-| `separator` | Thousands separator | `string` | - |
-| `timingFunction` | Custom easing function | `(progress: number) => number` | linear |
-| `onEnd` | Callback when animation completes | `() => void` | - |
-| `children` | Render prop | `(value: number, formatted: string) => ReactNode` | - |
-| `className` | Custom root `<span>` class name | `string` | - |
-| `ref` | Native React 19 ref exposing `{ start, pause, reset }` | `Ref<CountToHandle>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLSpanElement>` | `Omit<HTMLAttributes<HTMLSpanElement>, 'children'>` | - |
+export default function CountToManualExample() {
+  const countRef = useRef<CountToHandle | null>(null)
 
-### Imperative Ref Handle
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <div className="text-2xl font-medium text-on-surface">
+        <CountTo ref={countRef} to={5000} duration={2000} autoStart={false}>
+          {(value, formatted) => <span>{formatted} (raw {Math.round(value)})</span>}
+        </CountTo>
+      </div>
+      <div className="flex gap-2">
+        <Button size="small" color="primary" onClick={() => countRef.current?.start()}>
+          Start
+        </Button>
+        <Button size="small" onClick={() => countRef.current?.pause()}>
+          Pause
+        </Button>
+        <Button size="small" variant="tonal" onClick={() => countRef.current?.reset()}>
+          Reset
+        </Button>
+      </div>
+    </div>
+  )
+}
+```
 
-| Method | Description |
-| --- | --- |
-| `start()` | Start or resume animation |
-| `pause()` | Pause animation |
-| `reset()` | Reset value to `from` |
+## Behavior & Pitfalls
+
+- `to` is required. `from` defaults to `0`, `duration` defaults to `1000` (milliseconds), and `precision` defaults to `0` (decimal places). `autoStart` defaults to `true` and restarts the animation on mount and whenever `from` / `to` / `duration` / `autoStart` changes.
+- `separator` is optional (for example `","`) and applies to the integer portion only. `timingFunction` receives normalized progress `[0, 1]` and returns eased progress, defaulting to linear interpolation. `onEnd` fires when the value reaches `to`.
+- `children` may be a render function `(value: number, formatted: string) => ReactNode` for custom formatting or styling. When omitted, the formatted string is rendered.
+- `ref` exposes `CountToHandle`: `start()` starts or resumes, `pause()` pauses at the current value, and `reset()` resets to `from` and stops. Use `autoStart={false}` with the ref for manual control.
+
+## API Reference
+
+### CountToProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `from` | `number` | `0` | No | Starting numeric value. |
+| `to` | `number` | - | Yes | Target numeric value. |
+| `duration` | `number` | `1000` | No | Animation duration in milliseconds. |
+| `precision` | `number` | `0` | No | Number of decimal places to display. |
+| `autoStart` | `boolean` | `true` | No | Automatically starts the animation on mount and when `to` changes. |
+| `separator` | `string` | - | No | Optional thousands separator inserted into the integer portion (e.g. `','`). |
+| `timingFunction` | `(progress: number) => number` | `defaultTiming` | No | Custom easing function mapping normalized progress `[0, 1]` to eased progress. Defaults to linear interpolation. |
+| `onEnd` | `() => void` | - | No | Callback invoked when the animation reaches `to`. |
+| `children` | `(value: number, formatted: string) => ReactNode` | - | No | Optional render prop for custom numeric formatting/styling. |
+| `className` | `string` | - | No | Custom class name merged onto the root span element. |
+| `ref` | `Ref<CountToHandle>` | - | No | Native React 19 ref exposing `{ start, pause, reset }`. |
+| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### CountToHandle (ref Handle)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `start` | `() => void` | - | Yes | Starts or resumes the count animation. |
+| `pause` | `() => void` | - | Yes | Pauses the count animation at the current value. |
+| `reset` | `() => void` | - | Yes | Resets the counter back to `from` and stops the animation. |

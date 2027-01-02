@@ -1,49 +1,138 @@
 # Popup
 
-A Material Design 3 popup container built on `@base-ui/react/dialog`. Supports five placement positions, safe-area padding, and customizable backdrop behavior.
+`Popup` is a general-purpose popup layer built on `@base-ui/react/dialog`, providing portal mounting, focus management, backdrop, enter/exit animations, five placements, and safe-area support.
 
-## Positions
+## Quick Reference
 
-Use `position` to slide or fade in from `center`, `top`, `bottom`, `left`, or `right`:
+- **Import**: `import { Popup } from '@clencat/varlet-react'`
+- **Types**: `import type { PopupClassNames, PopupPosition, PopupProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/popup.css';`
+- **Primitive**: `@base-ui/react/dialog`
+- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars)
 
-```tsx file="../../../demos/popup/positions.tsx"
+## Usage
+
+### Bottom Popup with Safe Area
+
+```tsx
+import { useState } from 'react'
+import { Button, Popup } from '@clencat/varlet-react'
+
+export default function PopupBottomExample() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button color="primary" onClick={() => setOpen(true)}>
+        Open bottom popup
+      </Button>
+      <Popup
+        open={open}
+        onOpenChange={setOpen}
+        position="bottom"
+        safeArea
+        className="w-full max-w-md p-0"
+      >
+        <div className="p-5">
+          <h3 className="text-base font-medium text-on-surface-ink">Bottom popup</h3>
+          <p className="mt-2 text-sm text-on-surface-variant">
+            Close it by clicking the backdrop, pressing Escape, or using the button below.
+          </p>
+          <Button className="mt-4" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </div>
+      </Popup>
+    </div>
+  )
+}
 ```
 
-## Overlay Behavior
+### Top Position, Overlay Style, and Events
 
-Control backdrop rendering with `overlay`, and toggle dismissal behavior with `closeOnClickOverlay` and `closeOnEscape`:
+```tsx
+import { useState } from 'react'
+import { Button, Popup } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/popup/overlay.tsx"
+export default function PopupTopExample() {
+  const [open, setOpen] = useState(false)
+  const [overlayClicks, setOverlayClicks] = useState(0)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button variant="tonal" color="primary" onClick={() => setOpen(true)}>
+        Open top popup
+      </Button>
+      <span className="text-sm text-on-surface-variant">Backdrop clicks: {overlayClicks}</span>
+      <Popup
+        open={open}
+        onOpenChange={setOpen}
+        position="top"
+        safeAreaTop
+        overlayStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.32)' }}
+        onClickOverlay={() => setOverlayClicks((count) => count + 1)}
+        onOpened={() => setOverlayClicks(0)}
+      >
+        <div className="p-5">
+          <p className="text-sm text-on-surface">Top popup content.</p>
+          <Button className="mt-4" variant="tonal" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </div>
+      </Popup>
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### Popup Props
+- `open` / `defaultOpen` (default `false`) / `onOpenChange` control visibility. `position` accepts `"center"` / `"top"` / `"bottom"` / `"left"` / `"right"` and defaults to `"center"`. `overlay` defaults to `true`, `lockScroll` to `true` (when `false`, focus trapping remains active), and `defaultStyle` to `true` (disable it to skip default MD3 background, elevation, and corners).
+- `closeOnClickOverlay` and `closeOnEscape` default to `true`. `safeArea` defaults to `false` and applies safe-area padding matching `position`; `safeAreaTop` defaults to `false` and applies top safe-area padding only. `zIndex` applies to the backdrop, viewport, and popup surface.
+- `container` sets the portal mount element and defaults to the nearest `<VarletProvider>` / `<StyleProvider>` portal container or `document.body`. `className` / `style` apply to the popup surface, `overlayStyle` applies to the backdrop, and `classNames` supports `backdrop` / `popup` slots.
+- `onOpened` / `onClosed` fire after animations finish, and `onOpenChangeComplete(open)` fires whenever open state settles. `onClickOverlay` fires when the backdrop is clicked, and `onKeyEscape` fires on Escape. `ref` points to the popup surface element.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `open` | Controlled open state | `boolean` | - |
-| `defaultOpen` | Initial uncontrolled open state | `boolean` | `false` |
-| `onOpenChange` | Open state change callback | `(open: boolean) => void` | - |
-| `position` | Popup placement position | `'center' \| 'top' \| 'bottom' \| 'left' \| 'right'` | `'center'` |
-| `overlay` | Show backdrop overlay | `boolean` | `true` |
-| `lockScroll` | Lock document body scroll while open | `boolean` | `true` |
-| `defaultStyle` | Apply default MD3 popup surface background, elevation, and rounded corners | `boolean` | `true` |
-| `container` | Portal mount container element (defaults to `document.body`) | `HTMLElement \| null` | - |
-| `onOpenChangeComplete` | Fired after enter/exit animations complete | `(open: boolean) => void` | - |
-| `onOpened` | Fired after popup finishes opening | `() => void` | - |
-| `onClosed` | Fired after popup finishes closing | `() => void` | - |
-| `onClickOverlay` | Fired when the backdrop overlay is clicked | `() => void` | - |
-| `onKeyEscape` | Fired when Escape is pressed while open | `() => void` | - |
-| `closeOnClickOverlay` | Close when clicking the backdrop | `boolean` | `true` |
-| `closeOnEscape` | Close when pressing Escape | `boolean` | `true` |
-| `safeArea` | Apply mobile safe-area inset padding | `boolean` | `false` |
-| `safeAreaTop` | Apply top safe-area inset padding (`env(safe-area-inset-top)`) | `boolean` | `false` |
-| `zIndex` | Custom `z-index` for the popup surface | `number` | - |
-| `style` | Inline styles for the popup surface | `CSSProperties` | - |
-| `overlayStyle` | Inline styles for the backdrop overlay | `CSSProperties` | - |
-| `className` | Custom class name merged onto the popup surface | `string` | - |
-| `classNames` | Slot class overrides | `{ backdrop?, popup? }` | - |
-| `children` | Popup content | `ReactNode` | - |
-| `ref` | Native React 19 ref to the popup surface element | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` on the popup surface | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'style' \| 'children'>` | - |
+## API Reference
+
+### PopupProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | - | No | Controlled open state of the popup. |
+| `defaultOpen` | `boolean` | `false` | No | Initial open state when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | - | No | Callback fired when the popup requests to open or close. |
+| `position` | `PopupPosition` | `'center'` | No | Placement position and entrance direction of the popup. |
+| `overlay` | `boolean` | `true` | No | Whether to render the dimmed backdrop overlay behind the popup. |
+| `lockScroll` | `boolean` | `true` | No | Whether to lock document body scrolling while the popup is open. |
+| `defaultStyle` | `boolean` | `true` | No | Whether to apply the default MD3 popup surface background, elevation, and rounded corners. |
+| `container` | `HTMLElement \| null` | - | No | Portal mount container element. Defaults to the nearest `<VarletProvider>` or `<StyleProvider>` portal container (or `document.body` when rendered outside any provider). |
+| `onOpenChangeComplete` | `(open: boolean) => void` | - | No | Fired after enter/exit animations complete when open state changes. |
+| `onOpened` | `() => void` | - | No | Fired after the popup finishes opening. |
+| `onClosed` | `() => void` | - | No | Fired after the popup finishes closing. |
+| `onClickOverlay` | `() => void` | - | No | Fired when the backdrop overlay is clicked. |
+| `onKeyEscape` | `() => void` | - | No | Fired when the Escape key is pressed while the popup is open. |
+| `closeOnClickOverlay` | `boolean` | `true` | No | Whether clicking outside the popup (on the overlay) closes it. |
+| `closeOnEscape` | `boolean` | `true` | No | Whether pressing Escape closes the popup. |
+| `safeArea` | `boolean` | `false` | No | Whether to apply safe-area inset padding matching `position`. |
+| `safeAreaTop` | `boolean` | `false` | No | Whether to apply top safe-area inset padding (`env(safe-area-inset-top)`). |
+| `zIndex` | `number` | - | No | Custom `z-index` applied to the popup surface. |
+| `style` | `CSSProperties` | - | No | Inline styles applied to the popup surface. |
+| `overlayStyle` | `CSSProperties` | - | No | Inline styles applied to the backdrop overlay. |
+| `className` | `string` | - | No | Custom class name merged onto the popup surface. |
+| `classNames` | `PopupClassNames` | - | No | Slot-level class name overrides. |
+| `children` | `ReactNode` | - | No | Content rendered inside the popup surface. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the popup surface element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`PopupClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `backdrop` | Custom class name for the backdrop overlay. |
+| `popup` | Custom class name for the popup surface element. |
+
+### Exported Types
+
+```ts
+export type PopupPosition = "center" | "top" | "bottom" | "left" | "right"
+```

@@ -1,34 +1,83 @@
 # Quick Start
 
-Varlet React is a Material Design 3 component library built with **React 19**, **@base-ui/react**, and **Tailwind CSS v4**.
+`@clencat/varlet-react` is a **Material Design 3 (MD3)** component library built with **React 19**, **@base-ui/react**, and **Tailwind CSS v4** (Light & Dark themes), shipping **automatic Vite CSS tree-shaking**, **manual per-component CSS manifests**, **Oxc React Compiler output**, and **7 built-in locales**.
 
-## Installation
+## 1. Requirements & Installation
 
-Install `varlet-react` and the optional `@varlet/icons` font package:
+### Peer Dependencies
 
-```bash pure
-pnpm add @clencat/varlet-react @varlet/icons
+- `react`: `^19.0.0`
+- `react-dom`: `^19.0.0`
+- `tailwindcss`: `^4.0.0` (Tailwind CSS v4 native `@theme`)
+
+### Install
+
+```bash
+# pnpm (recommended)
+pnpm add @clencat/varlet-react
+
+# npm
+npm install @clencat/varlet-react
+
+# yarn
+yarn add @clencat/varlet-react
+
+# bun
+bun add @clencat/varlet-react
 ```
 
-## Import Styles
+Optional icon font package (only required when rendering `<Icon name="..." />`; internal component icons such as close buttons, spinners, arrows, stars, and checkmarks use inline SVGs):
 
-Import Tailwind CSS v4, the Varlet React theme stylesheet, and `@varlet/icons` in your entry CSS file:
+```bash
+pnpm add @varlet/icons
+```
 
-```css pure
+## 2. Package Exports Map
+
+| Export Path | Format | Purpose |
+| --- | --- | --- |
+| `@clencat/varlet-react` | ESM + `.d.ts` | All components, hooks, utilities, locales, and token maps |
+| `@clencat/varlet-react/vite` | ESM + `.d.ts` | Automatic CSS tree-shaking Vite plugin `varletReact()` |
+| `@clencat/varlet-react/styles.css` | CSS | Zero-config default stylesheet (`theme.css` + `animations.css` + scoped `@source`) |
+| `@clencat/varlet-react/theme.css` | CSS | Token & animation utilities only (no `@source`, for manual tree-shaking) |
+| `@clencat/varlet-react/styles/<slug>.css` | CSS | Per-component `@source` manifest (77 valid slugs) |
+| `@clencat/varlet-react/style-manifest.json` | JSON | Export symbol → component slug → file dependency graph |
+| `@clencat/varlet-react/icons.css` | CSS | Optional: imports `@varlet/icons/dist/css/varlet-icons.css` |
+| `@clencat/varlet-react/llms.txt` | Text | Offline AI agent quick-reference shipped inside the npm package |
+
+## 3. CSS Setup & Tree-Shaking Strategies
+
+**Required order**: Always import `@clencat/varlet-react` stylesheets **after** `@import 'tailwindcss';`.
+
+| Scenario | Recommended Strategy | Entry CSS |
+| --- | --- | --- |
+| Vite apps (preferred) | Vite plugin auto tree-shaking | `@import '@clencat/varlet-react/styles.css';` + `varletReact()` |
+| Rapid prototyping / zero-config | Default scoped scan | `@import '@clencat/varlet-react/styles.css';` |
+| Rspack / Next.js / Webpack / PostCSS-only | Manual manifests | `@import '@clencat/varlet-react/theme.css';` + `styles/<slug>.css` |
+
+### Option A: Zero-Config Default
+
+```css
 @import 'tailwindcss';
 @import '@clencat/varlet-react/styles.css';
-@import '@varlet/icons/dist/css/varlet-icons.css';
+/* Optional: only needed for <Icon name="..." /> */
+@import '@clencat/varlet-react/icons.css';
 ```
 
-:::tip
-`@clencat/varlet-react/styles.css` includes scoped `@source` directives (`./components`, `./provider`, `./hooks`, `./utils`) and native `@theme` declarations, so Tailwind CSS v4 automatically scans component classes and generates the MD3 color, radius, shadow, easing, and typography utilities declared in `theme.css` on demand. Internal icons (such as close buttons and spinners) use inline SVGs, so components continue working even without loading the icon font.
-:::
+`styles.css` emits scoped `@source` directives:
 
-### CSS Tree-Shaking (Vite Plugin Recommended)
+```css
+@source "./components";
+@source "./provider";
+@source "./hooks";
+@source "./utils";
+```
 
-Add the `@clencat/varlet-react/vite` plugin to `vite.config.ts` to tree-shake component styles automatically while keeping the same CSS entry:
+### Option B: Automatic CSS Tree-Shaking (Vite Plugin, Recommended)
 
-```ts pure
+Keep your CSS entry as `styles.css` and register `@clencat/varlet-react/vite` in `vite.config.ts`:
+
+```ts
 import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import { varletReact } from '@clencat/varlet-react/vite'
@@ -38,29 +87,56 @@ export default defineConfig({
 })
 ```
 
-Plugin order relative to `@tailwindcss/vite` does not matter, and dev mode supports incremental scanning and CSS HMR. The plugin rewrites `@import '@clencat/varlet-react/styles.css';` into `theme.css` plus `@source` entries only for components and imperative APIs actually imported. For fallback cases such as re-export wrappers or dynamic usage, pass options to `varletReact({ ... })`: `packageName`, `include` (component slugs like `'dialog'` or export names like `'Button'`), `scanDirs`, `mode: 'auto' | 'full'`, and `enabled`.
+- Plugin order relative to `@tailwindcss/vite` does not matter.
+- Runs with `enforce: 'pre'`; dev mode supports incremental scanning and CSS HMR.
+- Rewrites `@clencat/varlet-react/styles.css` to a generated cache manifest (`theme.css` + `@source` entries for imported components and imperative APIs only).
+- Automatically falls back to full `styles.css` if wildcard imports (`import * as ...`), default imports, or `export *` are detected.
 
-For non-Vite bundlers (Rspack, Next.js, PostCSS-only, etc.), you can still manually import the global-`@source`-free `theme.css` plus only the manifests for the components you use. All `shadow-elevation-*` shadows and animation utilities are declared via `@theme` / `@utility` and are automatically pruned when unused:
+#### `VarletVitePluginOptions`
 
-```css pure
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `packageName` | `string \| readonly string[]` | `'@clencat/varlet-react'` | Package name(s) whose imports are scanned |
+| `include` | `readonly string[]` | `[]` | Extra component slugs (e.g. `'dialog'`) or export names (e.g. `'Button'`) always included for wrapper/dynamic usage |
+| `scanDirs` | `readonly string[]` | `['src']` | Directories relative to Vite `root` to scan (falls back to `root` if none exist) |
+| `extensions` | `readonly string[]` | `['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs', '.cts', '.cjs', '.mdx']` | File extensions to scan |
+| `cacheFile` | `string` | `'<root>/node_modules/.cache/varlet-react/styles.css'` | Path to generated manifest CSS file |
+| `mode` | `'auto' \| 'full'` | `'auto'` | `'auto'` tree-shakes by imports; `'full'` uses full `styles.css` |
+| `enabled` | `boolean` | `true` | Enable/disable plugin without removing it from config |
+
+### Option C: Manual Per-Component Tree-Shaking (Non-Vite Bundlers)
+
+Replace `styles.css` with `theme.css` (no global `@source`) and explicitly import every manifest you use:
+
+```css
 @import 'tailwindcss';
 @import '@clencat/varlet-react/theme.css';
 @import '@clencat/varlet-react/styles/provider.css'; /* when using <VarletProvider> */
 @import '@clencat/varlet-react/styles/button.css';
-@import '@clencat/varlet-react/styles/dialog.css';
+@import '@clencat/varlet-react/styles/dialog.css'; /* required when calling dialog.open() */
 ```
 
-## Configure VarletProvider
+> **Critical caveat (`styles/provider.css`)**:
+> `<VarletProvider>` mounts imperative hosts on demand via `host-registry`, so `dist/styles/provider.css` **only** scans `provider/host-registry.js`, `provider/varlet-context.js`, `provider/varlet-provider.js`, `utils/cn.js`, and `utils/tw-merge-theme.generated.js` — it does **NOT** include imperative component styles.
+> In manual tree-shaking mode, whenever you call `dialog`, `snackbar`, `actionSheet`, `imagePreview`, `loadingBar`, or `picker` imperatively, you **must explicitly import its `styles/<slug>.css`**.
 
-Wrap your root application with `<VarletProvider>` to configure MD3 theme mode (`light` / `dark` / `system`), locale (`zhCN` / `enUS`), global ripple behavior, and component defaults:
+#### All 77 Valid `<slug>` Manifests
 
-```tsx pure
-import { Button, enUS, VarletProvider } from '@clencat/varlet-react'
+`action-sheet`, `alert`, `app-bar`, `auto-complete`, `avatar`, `back-top`, `badge`, `bottom-navigation`, `breadcrumbs`, `button`, `button-group`, `card`, `cell`, `checkbox`, `chip`, `code`, `collapse`, `collapse-transition`, `count-to`, `countdown`, `counter`, `data-table`, `date-input`, `date-picker`, `dialog`, `divider`, `drag`, `ellipsis`, `fab`, `field-decorator`, `floating-panel`, `form`, `icon`, `image`, `image-preview`, `index-bar`, `input`, `layout`, `link`, `list`, `loading`, `loading-bar`, `menu`, `menu-select`, `otp-input`, `overlay`, `pagination`, `paper`, `picker`, `popup`, `progress`, `provider`, `pull-refresh`, `radio`, `rail-navigation`, `rate`, `result`, `segmented-buttons`, `select`, `shimmer-text`, `signature`, `skeleton`, `slider`, `snackbar`, `space`, `steps`, `sticky`, `style-provider`, `swipe`, `switch`, `table`, `tabs`, `time-picker`, `tooltip`, `tree-menu`, `uploader`, `watermark`.
+
+> Hooks note: `useRipple` relies on the `var-ripple` utility in `theme.css` / `animations.css` (no `styles/ripple.css`). `useInView`, `useHover`, and `useControllableState` require no CSS.
+
+## 4. Configure `<VarletProvider>`
+
+Wrap your app root with `<VarletProvider>` to control theme mode, locale, global ripple, component defaults, and portal / on-demand imperative host scoping:
+
+```tsx
+import { Button, VarletProvider, dialog, enUS } from '@clencat/varlet-react'
 
 export function App() {
   return (
     <VarletProvider
-      theme="light"
+      theme="system"
       locale={enUS}
       ripple
       defaults={{
@@ -71,14 +147,78 @@ export function App() {
         },
       }}
     >
-      <Button>Hello Varlet React</Button>
+      <Button onClick={() => void dialog.open('Ready')}>Open Dialog</Button>
     </VarletProvider>
   )
 }
 ```
 
-`<VarletProvider>` mounts imperative hosts on demand via a lightweight registry (`host-registry`): the matching host component is registered and mounted only the first time a `dialog` / `snackbar` / `actionSheet` / `imagePreview` / `loadingBar` / `picker` imperative API is called. Unused hosts never enter the JS main bundle and are not scanned into CSS by `styles/provider.css`. Portaled overlays automatically inherit the active theme and `<StyleProvider>` overrides.
+### `VarletProviderProps`
 
-## Acknowledgements
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `theme` | `'light' \| 'dark' \| 'system'` | `'light'` | Theme mode; `'system'` tracks `prefers-color-scheme: dark` |
+| `locale` | `VarletLocale` | `zhCN` | Active locale message dictionary |
+| `ripple` | `boolean` | `true` | Global MD3 ripple toggle |
+| `defaults` | `VarletComponentDefaults` | `{}` | Default props (currently `button: { variant?, color?, size?, ripple? }`) |
+| `className` | `string` | - | Class name appended to the `display: contents` wrapper |
+| `children` | `ReactNode` | - | Required: application subtree |
 
-Varlet React's design language and component taxonomy are inspired by [Varlet UI](https://github.com/varletjs/varlet).
+### Context Hooks
+
+| Hook | Return Type | Description |
+| --- | --- | --- |
+| `useVarletContext()` | `VarletContextValue` | `{ theme, locale, ripple, defaults }` |
+| `useTheme()` | `'light' \| 'dark'` | Resolved active theme |
+| `useLocale()` | `VarletLocale` | Active locale dictionary |
+| `usePortalContainer()` | `HTMLElement \| null` | Nearest `<VarletProvider>` or `<StyleProvider displayContents>` portal container (`null` outside providers → falls back to `document.body`) |
+
+### 7 Built-in Locales
+
+| Export | `lang` | Language |
+| --- | --- | --- |
+| `zhCN` | `'zh-CN'` | Simplified Chinese (default) |
+| `enUS` | `'en-US'` | English |
+| `zhTW` | `'zh-TW'` | Traditional Chinese (TW) |
+| `zhHK` | `'zh-HK'` | Traditional Chinese (HK) |
+| `jaJP` | `'ja-JP'` | Japanese |
+| `arEG` | `'ar-EG'` | Arabic |
+| `faIR` | `'fa-IR'` | Persian |
+
+To create a custom locale, spread `enUS` or `zhCN` and implement `VarletLocale`:
+
+```ts
+export interface VarletLocale {
+  lang: string
+  dialogTitle: string
+  dialogConfirmButtonText: string
+  dialogCancelButtonText: string
+  actionSheetTitle: string
+  listLoadingText: string
+  listFinishedText: string
+  listErrorText: string
+  pickerTitle: string
+  pickerConfirmButtonText: string
+  pickerCancelButtonText: string
+  datePickerMonthDict: Record<MonthKey, LocaleDictEntry>
+  datePickerWeekDict: Record<WeekKey, LocaleDictEntry>
+  datePickerSelected: string
+  datePickerHint: string
+  datePickerYearHint: string
+  datePickerMonthHint: string
+  datePickerFormatTitle?: (date: {
+    year: string
+    month: MonthKey
+    day: string
+    week: WeekKey
+    monthName: string
+    weekName: string
+  }) => string
+  paginationItem: string
+  paginationPage: string
+  paginationJump: string
+  timePickerHint: string
+  selectEmptyText: string
+  dataTableEmptyText: string
+}
+```

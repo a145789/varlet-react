@@ -1,30 +1,109 @@
 # FloatingPanel
 
-A draggable bottom sheet panel with smooth cubic-bezier anchor snapping, damped over-drag resistance, and optional content-area dragging.
+`FloatingPanel` is a draggable bottom panel that smoothly snaps between configured height anchors, useful for persistent drawers in maps, lists, or media views.
 
-## Basic Usage
+## Quick Reference
 
-Set `fixed={false}` when embedding inside a local demo container:
+- **Import**: `import { FloatingPanel } from '@clencat/varlet-react'`
+- **Types**: `import type { FloatingPanelClassNames, FloatingPanelProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/floating-panel.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
 
-```tsx file="../../../demos/floating-panel/basic.tsx"
+## Usage
+
+### Embedded Panel with Multiple Anchors
+
+```tsx
+import { useState } from 'react'
+import { FloatingPanel } from '@clencat/varlet-react'
+
+export default function FloatingPanelEmbeddedExample() {
+  const [anchor, setAnchor] = useState(160)
+
+  return (
+    <div className="relative h-[420px] overflow-hidden rounded-shape-md bg-surface-container-low">
+      <FloatingPanel
+        fixed={false}
+        zIndex={10}
+        anchors={[100, 220, 360]}
+        anchor={anchor}
+        onAnchorChange={setAnchor}
+      >
+        <div className="flex flex-col gap-2 py-2 text-sm text-on-surface">
+          <span>Current anchor height: {Math.floor(anchor)}px</span>
+          <span>Drag the header handle to snap between 100 / 220 / 360.</span>
+        </div>
+      </FloatingPanel>
+    </div>
+  )
+}
 ```
 
-## API
+### Custom Header and Header-Only Dragging
 
-### FloatingPanel Props
+```tsx
+import { FloatingPanel } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `anchors` | Snap heights in pixels from the bottom edge | `number[]` | `[100, 320]` |
-| `anchor` | Controlled current anchor height | `number` | - |
-| `defaultAnchor` | Initial uncontrolled anchor height | `number` | `anchors[0]` |
-| `onAnchorChange` | Fired when snapping to a new anchor on release | `(anchor: number) => void` | - |
-| `contentDraggable` | Allows dragging from inside the content area | `boolean` | `true` |
-| `duration` | Snap animation duration in ms | `number` | `300` |
-| `elevation` | Elevation shadow level (`true` maps to level `3`) | `boolean \| number` | `true` |
-| `safeArea` | Adds bottom safe-area inset padding | `boolean` | `false` |
-| `fixed` | Uses `fixed` viewport positioning | `boolean` | `true` |
-| `zIndex` | Stacking order (`z-index`) | `number` | `100` |
-| `header` | Custom header replacing the default pill handle | `ReactNode` | - |
-| `classNames` | Per-slot class names `{ header, handle, content }` | `FloatingPanelClassNames` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+export default function FloatingPanelHeaderExample() {
+  return (
+    <div className="relative h-[360px] overflow-hidden rounded-shape-md bg-surface-container-low">
+      <FloatingPanel
+        fixed={false}
+        zIndex={10}
+        anchors={[120, 280]}
+        defaultAnchor={120}
+        contentDraggable={false}
+        safeArea
+        header={
+          <div className="flex h-full items-center gap-2 text-sm font-medium text-on-surface-ink">
+            <span className="h-1 w-8 rounded-shape-full bg-outline" aria-hidden="true" />
+            <span>Recent items</span>
+          </div>
+        }
+      >
+        <div className="flex flex-col gap-2 text-sm text-on-surface">
+          <span>Only the header drags; the content area scrolls independently.</span>
+        </div>
+      </FloatingPanel>
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `anchors` defaults to `[100, 320]` (height in pixels from the bottom edge); an empty array falls back to the default. `anchor` controls the current height, `defaultAnchor` sets the initial uncontrolled height (defaults to the smallest anchor), and `onAnchorChange(anchor)` fires when the panel snaps to a new anchor on release.
+- `fixed` defaults to `true` for viewport positioning. For embedded containers pass `fixed={false}` so the panel renders with `absolute` positioning; give the parent `relative` positioning, a height, and overflow clipping. `zIndex` defaults to `999`.
+- `duration` defaults to `300` (snap transition in milliseconds). `contentDraggable` defaults to `true`, allowing drags to start inside the content area (when scrolled at the largest anchor, scrolling content takes precedence). `safeArea` defaults to `false`. `elevation` defaults to `true` and maps to level 3.
+- `header` replaces the default pill handle. `classNames` supports the `header` / `handle` / `content` slots, and `ref` points to the root `div`.
+
+## API Reference
+
+### FloatingPanelProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `anchors` | `number[]` | `[100, 320]` | No | Snap heights in pixels (from the bottom edge). |
+| `anchor` | `number` | - | No | Controlled current anchor height in pixels. |
+| `defaultAnchor` | `number` | - | No | Initial anchor height when uncontrolled. |
+| `onAnchorChange` | `(anchor: number) => void` | - | No | Callback fired when the panel snaps to a different anchor on release. |
+| `contentDraggable` | `boolean` | `true` | No | Allows dragging the panel from inside the scrollable content area. |
+| `duration` | `number` | `300` | No | Snap transition duration in milliseconds. |
+| `elevation` | `boolean \| number` | `true` | No | Elevation shadow level (`true` maps to level `3`). |
+| `safeArea` | `boolean` | `false` | No | Adds bottom safe-area inset padding to the content area. |
+| `fixed` | `boolean` | `true` | No | Uses `fixed` viewport positioning (`false` renders `absolute` for embedded containers). |
+| `zIndex` | `number` | `999` | No | Stacking order (`z-index`) for the panel. |
+| `header` | `ReactNode` | - | No | Custom header content replacing the default pill handle. |
+| `classNames` | `FloatingPanelClassNames` | - | No | Per-slot custom class names. |
+| `children` | `ReactNode` | - | No | Panel body content. |
+| `className` | `string` | - | No | Custom class name merged onto the root element. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root `<div>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`FloatingPanelClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `header` | Custom class name for the drag header container. |
+| `handle` | Custom class name for the default pill handle bar. |
+| `content` | Custom class name for the scrollable content area. |

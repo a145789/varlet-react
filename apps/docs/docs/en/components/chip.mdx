@@ -1,53 +1,135 @@
 # Chip
 
-Chips represent compact tags, attributes, filters, or removable items using the Material Design 3 chip hierarchy and 6-color semantic palette.
+An MD3 chip with `filled`/`tonal`/`outlined` variants, six semantic colors, four sizes, icon slots, a close button, elevation, and optional ripple/click interaction.
 
-## Variants
+## Quick Reference
 
-Choose from `filled`, `tonal`, and `outlined`:
+- **Import**: `import { Chip } from '@clencat/varlet-react'`
+- **Types**: `import type { ChipColor, ChipProps, ChipSize, ChipVariant } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/chip.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
 
-```tsx file="../../../demos/chip/variants.tsx"
+## Usage
+
+### Variants & Colors
+
+```tsx
+import { Chip } from '@clencat/varlet-react'
+
+export default function ChipVariantsExample() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Chip variant="filled" color="primary">Selected</Chip>
+      <Chip variant="tonal" color="info">In Progress</Chip>
+      <Chip variant="outlined" color="success">Completed</Chip>
+      <Chip variant="tonal" color="warning" elevation>Pending</Chip>
+      <Chip variant="filled" color="danger" disabled>Closed</Chip>
+      <Chip size="small" variant="outlined">Small</Chip>
+    </div>
+  )
+}
 ```
 
-## Colors
+### Closable Tag List
 
-Supports `default`, `primary`, `info`, `success`, `warning`, and `danger`:
+```tsx
+import { useState } from 'react'
+import { Chip } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/chip/colors.tsx"
+const INITIAL_TAGS = ['Design', 'Frontend', 'A11y', 'Motion']
+
+export default function ClosableChipsExample() {
+  const [tags, setTags] = useState(INITIAL_TAGS)
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {tags.map((tag) => (
+        <Chip
+          key={tag}
+          variant="tonal"
+          color="primary"
+          closable
+          onClose={() => setTags((items) => items.filter((item) => item !== tag))}
+        >
+          {tag}
+        </Chip>
+      ))}
+    </div>
+  )
+}
 ```
 
-## Sizes, Shapes & Block
+### Icons, Click & Block Chip
 
-Available sizes: `mini`, `small`, `normal`, and `large`. Toggle `round={false}` for rounded rectangles or `block` to span the full container width:
+```tsx
+import { Chip, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/chip/sizes-and-shapes.tsx"
+export default function ChipIconsExample() {
+  return (
+    <div className="flex w-64 flex-col gap-3">
+      <Chip
+        color="success"
+        variant="tonal"
+        startIcon={<Icon name="check" size={16} />}
+        onClick={() => console.log('confirmed')}
+      >
+        Confirm Order
+      </Chip>
+      <Chip
+        color="info"
+        variant="outlined"
+        endIcon={<Icon name="arrow-right" size={16} />}
+        closable
+        onClose={() => console.log('closed')}
+      >
+        Track Shipment
+      </Chip>
+      <Chip block color="warning" variant="filled" textColor="#1f1f1f">
+        Block Warning Chip
+      </Chip>
+    </div>
+  )
+}
 ```
 
-## Icons, Closable & Disabled
+## Behavior & Pitfalls
 
-Pass `startIcon` / `endIcon` for leading or trailing nodes, and enable `closable` for an inline SVG close button that calls `onClose`:
+- `variant` accepts `filled`/`tonal`/`outlined` (default `filled`), `color` accepts `default`/`primary`/`info`/`success`/`warning`/`danger` (default `default`), and `size` accepts `mini`/`small`/`normal`/`large` (default `normal`). `round` defaults to `true` and `block` to `false`.
+- `closable` renders an inline SVG remove button (`aria-label="Remove"`). Clicking it calls `stopPropagation` and `onClose(event)` without triggering the root `onClick`. While `disabled`, both the close button and root click are blocked.
+- Providing `onClick` or `ripple` enables interactive styling and ripple automatically (disabled when `disabled` is true). `elevation` defaults to `false`, where `true` maps to level 1. `textColor` sets inline text color.
+- `startIcon`/`endIcon` sit around the label (`endIcon` before the close button). The root is a `<span>` with `data-disabled` and `aria-disabled`. `ref` points to that span.
 
-```tsx file="../../../demos/chip/icons-and-closable.tsx"
+## API Reference
+
+### ChipProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `variant` | `ChipVariant` | `'filled'` | No | Visual variant following Material Design 3 chip styles. |
+| `color` | `ChipColor` | `'default'` | No | Semantic color token from the unified 6-color palette. |
+| `size` | `ChipSize` | `'normal'` | No | Chip height, padding, and typography size. |
+| `round` | `boolean` | `true` | No | Renders pill-shaped rounded corners when `true`, or subtle rounded corners when `false`. |
+| `block` | `boolean` | `false` | No | Whether the chip expands to fill its container width. |
+| `closable` | `boolean` | `false` | No | Renders an inline SVG remove button inside the chip. |
+| `ripple` | `boolean` | `false` | No | Enables the MD3 pointer/keyboard ripple effect (also enabled automatically when `onClick` is provided). |
+| `elevation` | `boolean \| number \| string` | `false` | No | Elevation shadow level (`0–24`) or boolean. `true` maps to level `1`. |
+| `textColor` | `string` | - | No | Custom CSS text color applied to the chip root. |
+| `onClose` | `(e: MouseEvent<HTMLButtonElement>) => void` | - | No | Callback fired when the close button is clicked. |
+| `startIcon` | `ReactNode` | - | No | Optional icon or element rendered before the label. |
+| `endIcon` | `ReactNode` | - | No | Optional icon or element rendered after the label (before the close button). |
+| `disabled` | `boolean` | `false` | No | Disables chip interactions and dims its appearance. |
+| `children` | `ReactNode` | - | No | Chip label content. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `ref` | `Ref<HTMLSpanElement>` | - | No | Native React 19 ref to the rendered span element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "className" \| "color">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type ChipColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+
+export type ChipSize = "mini" | "small" | "normal" | "large"
+
+export type ChipVariant = "filled" | "tonal" | "outlined"
 ```
-
-## API
-
-### Chip Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `variant` | Visual style variant | `'filled' \| 'tonal' \| 'outlined'` | `'filled'` |
-| `color` | Semantic color token | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
-| `size` | Chip height and padding | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
-| `round` | Use pill-shaped border radius | `boolean` | `true` |
-| `block` | Stretch chip to full container width | `boolean` | `false` |
-| `closable` | Show inline SVG remove button | `boolean` | `false` |
-| `elevation` | Elevation shadow level (`true` maps to `1`) | `boolean \| number \| string` | `false` |
-| `textColor` | Custom CSS text color | `string` | - |
-| `onClose` | Close button click handler | `(e: MouseEvent<HTMLButtonElement>) => void` | - |
-| `startIcon` | Leading icon slot | `ReactNode` | - |
-| `endIcon` | Trailing icon slot | `ReactNode` | - |
-| `disabled` | Disable chip interaction | `boolean` | `false` |
-| `children` | Chip label content | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLSpanElement>` | - |

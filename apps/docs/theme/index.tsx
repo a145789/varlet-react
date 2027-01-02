@@ -1,12 +1,17 @@
 import './styles.css'
-import { useDark, useLang } from '@rspress/core/runtime'
+import { useDark, useLang, useLocation } from '@rspress/core/runtime'
 import { Layout as OriginalLayout } from '@rspress/core/theme-original'
 import type { LayoutProps } from '@rspress/core/theme-original'
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { enUS, VarletProvider, zhCN } from '@clencat/varlet-react'
-
-const THEME_STORAGE_KEY = 'rspress-plugin-preview-theme-appearance'
+import { getComponentSlugFromPath } from '../demos/registry'
+import {
+  DesktopDevicePreview,
+  MobileComponentPreviewStage,
+  MobileShowcaseHome,
+} from './device-preview'
+import { MobilePreviewApp } from './mobile-preview-app'
 
 function subscribeToHydration(): () => void {
   return () => {}
@@ -24,64 +29,61 @@ export * from '@rspress/core/theme-original'
 
 export function Layout(props: LayoutProps): ReactNode {
   const isDark = useDark()
+  const lang = useLang()
+  const location = useLocation()
   const isHydrated = useSyncExternalStore(
     subscribeToHydration,
     getClientHydrationSnapshot,
     getServerHydrationSnapshot,
   )
-  const lang = useLang()
-  const latestStateRef = useRef<{ isDark: boolean; lang: string }>({ isDark, lang })
+
+  const previewSlug =
+    !import.meta.env.SSG_MD && isHydrated && typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('__preview')
+      : null
+
+  const componentSlug = getComponentSlugFromPath(location.pathname)
 
   useEffect(() => {
-    void import('@varlet/touch-emulator')
-  }, [])
-
-  useEffect(() => {
-    latestStateRef.current = { isDark, lang }
-  }, [isDark, lang])
-
-  useEffect(() => {
+    if (previewSlug !== null) {
+      return
+    }
     const root = document.documentElement
     root.dataset.theme = isDark ? 'dark' : 'light'
     root.classList.toggle('dark', isDark)
-    window.localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light')
+  }, [isDark, previewSlug])
 
-    const iframes = document.querySelectorAll<HTMLIFrameElement>('iframe.rp-fixed-device__iframe')
-    for (const iframe of iframes) {
-      iframe.contentWindow?.postMessage({ type: 'theme-change', dark: isDark }, '*')
-    }
-  }, [isDark])
+  if (import.meta.env.SSG_MD) {
+    return <OriginalLayout {...props} />
+  }
 
-  useEffect(() => {
-    const iframes = document.querySelectorAll<HTMLIFrameElement>('iframe.rp-fixed-device__iframe')
-    for (const iframe of iframes) {
-      iframe.contentWindow?.postMessage({ type: 'lang-change', lang }, '*')
-    }
-  }, [lang])
-
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent): void => {
-      if (event.data?.type !== 'varlet-preview-ready') {
-        return
-      }
-      const source = event.source
-      if (source && 'postMessage' in source) {
-        const target = source as Window
-        target.postMessage({ type: 'theme-change', dark: latestStateRef.current.isDark }, '*')
-        target.postMessage({ type: 'lang-change', lang: latestStateRef.current.lang }, '*')
-      }
-    }
-
-    window.addEventListener('message', handleMessage)
-    return () => window.removeEventListener('message', handleMessage)
-  }, [])
+  if (previewSlug !== null) {
+    return <MobilePreviewApp initialSlug={previewSlug} />
+  }
 
   return (
     <VarletProvider
       theme={isHydrated && isDark ? 'dark' : 'light'}
       locale={lang === 'zh' ? zhCN : enUS}
     >
-      <OriginalLayout {...props} />
+      <OriginalLayout
+        {...props}
+        beforeHero={
+          <>
+            {props.beforeHero}
+            <MobileShowcaseHome lang={lang} />
+          </>
+        }
+        beforeDocContent={
+          <>
+            {props.beforeDocContent}
+            {componentSlug && (
+              <MobileComponentPreviewStage slug={componentSlug} isDark={isDark} lang={lang} />
+            )}
+          </>
+        }
+      />
+      {componentSlug && <DesktopDevicePreview slug={componentSlug} isDark={isDark} lang={lang} />}
     </VarletProvider>
   )
 }

@@ -1,66 +1,124 @@
 # Menu
 
-An accessible dropdown menu built on `@base-ui/react/menu` using compound subcomponents: `Menu.Root`, `Menu.Trigger`, `Menu.Portal`, `Menu.Positioner`, `Menu.Popup`, `Menu.Item`, `Menu.Separator`, `Menu.Group`, and `Menu.GroupLabel`.
+`Menu` wraps `@base-ui/react/menu` and exposes only the compound API: `Menu.Root` / `Menu.Trigger` / `Menu.Portal` / `Menu.Positioner` / `Menu.Popup` / `Menu.Item` / `Menu.Separator` / `Menu.Group` / `Menu.GroupLabel`.
 
-## Basic Usage
+## Quick Reference
 
-Compose trigger, portal, positioner, popup, and items with full keyboard navigation:
+- **Import**: `import { Menu } from '@clencat/varlet-react'`
+- **Types**: `import type { MenuComponent, MenuGroupLabelProps, MenuGroupProps, MenuItemProps, MenuPopupProps, MenuPortalProps, MenuPositionerProps, MenuSeparatorProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/menu.css';`
+- **Primitive**: `@base-ui/react/menu`, `@base-ui/react/separator`
+- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars)
 
-```tsx file="../../../demos/menu/basic.tsx"
+## Usage
+
+### Basic Menu with Icon and Danger Item
+
+```tsx
+import { Button, Menu } from '@clencat/varlet-react'
+
+export default function MenuBasicExample() {
+  return (
+    <Menu.Root>
+      <Menu.Trigger render={<Button color="primary">Actions</Button>} />
+      <Menu.Portal>
+        <Menu.Positioner side="bottom" align="start" sideOffset={8}>
+          <Menu.Popup radius="large">
+            <Menu.Item icon={<span aria-hidden="true">★</span>}>Favorite</Menu.Item>
+            <Menu.Item>Duplicate</Menu.Item>
+            <Menu.Separator />
+            <Menu.Item danger>Delete</Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  )
+}
 ```
 
-## Icons, Disabled & Danger
+### Grouped Menu with Controlled Open State
 
-`Menu.Item` supports `icon`, `disabled`, and `danger`, paired with `Menu.Separator` to isolate destructive actions:
+```tsx
+import { useState } from 'react'
+import { Button, Menu } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/menu/icons-and-states.tsx"
+export default function MenuGroupedExample() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <Menu.Root open={open} onOpenChange={setOpen}>
+      <Menu.Trigger render={<Button variant="tonal">Preferences</Button>} />
+      <Menu.Portal>
+        <Menu.Positioner align="end">
+          <Menu.Popup>
+            <Menu.Group>
+              <Menu.GroupLabel>Account</Menu.GroupLabel>
+              <Menu.Item onClick={() => setOpen(false)}>Profile</Menu.Item>
+              <Menu.Item onClick={() => setOpen(false)}>Settings</Menu.Item>
+            </Menu.Group>
+            <Menu.Separator />
+            <Menu.Item danger onClick={() => setOpen(false)}>
+              Sign out
+            </Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  )
+}
 ```
 
-## Grouped Items
+## Behavior & Pitfalls
 
-Organize related actions using `Menu.Group` and `Menu.GroupLabel`:
+- `Menu.Positioner` defaults `sideOffset` to `6` and passes `side` / `align` and other Base UI Positioner props through. `Menu.Popup` accepts `radius` as `"normal"` (4px) or `"large"` (16px), defaulting to `"normal"`, and forwards other Base UI Popup props.
+- `Menu.Item` extends Base UI MenuItem with `icon` (optional leading icon node) and `danger` (default `false`, destructive styling). Base UI props such as `disabled` and `onClick` pass through.
+- `Menu.Root` / `Menu.Trigger` use Base UI primitives directly: `Root` supports controlled props such as `open` / `defaultOpen` / `onOpenChange` / `disabled`, and `Trigger` composes custom trigger elements through `render`. `Menu.Portal` accepts a `container` override and defaults to the nearest provider portal container.
+- `Menu.Separator` / `Menu.Group` / `Menu.GroupLabel` wrap Base UI Separator, Group, and GroupLabel for grouping and separating menu items.
 
-```tsx file="../../../demos/menu/groups.tsx"
-```
+## API Reference
 
-## Radius, Offset & States
+### MenuGroupLabelProps
 
-Use `radius` on `Menu.Popup` to toggle between normal (`4px`) and large (`16px`) corner rounding, alongside `sideOffset`, `disabled`, and controlled `open`/`onOpenChange`:
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `...rest` | `MenuGroupLabelProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-```tsx file="../../../demos/menu/radius.tsx"
-```
+### MenuGroupProps
 
-## API
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `...rest` | `MenuGroupProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-### Compound Subcomponents
+### MenuItemProps
 
-| Subcomponent | Description |
-| --- | --- |
-| `Menu.Root` | Manages menu open state |
-| `Menu.Trigger` | Trigger element (pass `render={<Button />}` to compose) |
-| `Menu.Portal` | Renders menu popup in a portal |
-| `Menu.Positioner` | Positioning wrapper (default `sideOffset={6}`) |
-| `Menu.Popup` | MD3 elevated surface (`surface-container` + `shadow-elevation-3`) |
-| `Menu.Item` | Selectable menu item |
-| `Menu.Separator` | Horizontal divider between items or groups |
-| `Menu.Group` | Groups related menu items |
-| `Menu.GroupLabel` | Accessible label for a `Menu.Group` |
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `icon` | `ReactNode` | - | No | Optional icon rendered before the menu item label. |
+| `danger` | `boolean` | `false` | No | Applies semantic danger styling to the menu item for destructive actions. |
+| `...rest` | `MenuItemProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-### Menu.Popup Props
+### MenuPopupProps
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `radius` | Corner radius preset (`'normal'` = `4px`, `'large'` = `16px`) | `'normal' \| 'large'` | `'normal'` |
-| `className` | Custom class name | `string` | - |
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `radius` | `MenuRadius` | `'normal'` | No | Corner radius preset for the menu popup (`'normal'` = `4px`, `'large'` = `16px`). |
+| `...rest` | `MenuPopupProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-### Menu.Item Props
+### MenuPortalProps
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `icon` | Leading icon slot | `ReactNode` | - |
-| `danger` | Applies destructive `text-danger` styling | `boolean` | `false` |
-| `disabled` | Disable interaction | `boolean` | `false` |
-| `onClick` | Click handler | `MouseEventHandler` | - |
-| `className` | Custom class name | `string` | - |
-| `children` | Item label/content | `ReactNode` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `...rest` | `MenuPortalProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### MenuPositionerProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `sideOffset` | `number` | `6` | No | Distance in pixels between the trigger and the menu popup. |
+| `...rest` | `MenuPositionerProps$1` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### MenuSeparatorProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `...rest` | `SeparatorProps` | - | No | Forwarded to the underlying element or Base UI primitive |

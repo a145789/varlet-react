@@ -1,75 +1,151 @@
 # Button
 
-Buttons trigger immediate actions. Built on `@base-ui/react/button`, `<Button>` follows the Material Design 3 button hierarchy and unified 6-color semantic palette.
+Wraps the `@base-ui/react/button` primitive with MD3 variants, six semantic colors, four sizes, shapes, icon containers, loading state, and Promise-based `autoLoading`.
 
-## Variants
+## Quick Reference
 
-Choose from `elevated`, `filled`, `tonal`, `outlined`, and `text`, plus disabled states:
+- **Import**: `import { Button } from '@clencat/varlet-react'`
+- **Types**: `import type { ButtonLoadingType, ButtonProps, ButtonShape } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/button.css';`
+- **Primitive**: `@base-ui/react/button`
+- **Context / Portal**: `useVarletContext()` (reads `<VarletProvider>` theme/locale/ripple/defaults); `useButtonGroupContext()` (inherits `variant`/`color`/`size`/`elevation` from `<ButtonGroup>`); `useRipple()` (honors `<VarletProvider ripple>`)
 
-```tsx file="../../../demos/button/variants.tsx"
+## Usage
+
+### Variants & Colors
+
+```tsx
+import { Button } from '@clencat/varlet-react'
+
+export default function ButtonVariantsExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2">
+        <Button variant="filled" color="primary">Primary</Button>
+        <Button variant="tonal" color="info">Info</Button>
+        <Button variant="outlined" color="success">Success</Button>
+        <Button variant="text" color="warning">Warning</Button>
+        <Button variant="elevated" color="danger">Danger</Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="mini">Mini</Button>
+        <Button size="small">Small</Button>
+        <Button size="normal">Normal</Button>
+        <Button size="large">Large</Button>
+        <Button disabled>Disabled</Button>
+      </div>
+    </div>
+  )
+}
 ```
 
-## Colors & Custom Color
+### Icons & Auto Loading
 
-Supports `default`, `primary`, `info`, `success`, `warning`, and `danger`, as well as custom solid or linear-gradient colors via `background` and `textColor`:
+```tsx
+import { Button, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/button/colors.tsx"
+async function submitOrder() {
+  await new Promise((resolve) => setTimeout(resolve, 1200))
+}
+
+export default function ButtonIconsExample() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button color="primary" startIcon={<Icon name="plus" />}>
+        New Project
+      </Button>
+      <Button variant="tonal" color="info" endIcon={<Icon name="arrow-right" />}>
+        Continue
+      </Button>
+      <Button
+        variant="outlined"
+        color="danger"
+        startIcon={<Icon name="trash-can-outline" />}
+      >
+        Delete
+      </Button>
+      <Button color="success" autoLoading onClick={submitOrder}>
+        Submit Order
+      </Button>
+      <Button loading color="primary" loadingType="wave">
+        Loading
+      </Button>
+    </div>
+  )
+}
 ```
 
-## Sizes
+### Shapes, Icon Containers & Block
 
-Available sizes: `normal`, `small`, `mini`, and `large`:
+```tsx
+import { Button, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/button/sizes.tsx"
+export default function ButtonShapesExample() {
+  return (
+    <div className="flex w-72 flex-col gap-3">
+      <Button block color="primary">Full Width</Button>
+      <div className="flex items-center gap-2">
+        <Button shape="round" color="primary" aria-label="Search">
+          <Icon name="magnify" size={18} />
+        </Button>
+        <Button shape="fab" color="warning" aria-label="Favorite">
+          <Icon name="heart-outline" size={20} />
+        </Button>
+        <Button iconContainer variant="tonal" color="primary" aria-label="Settings">
+          <Icon name="cog" size={18} />
+        </Button>
+        <Button variant="outlined" color="primary" shape="round">
+          Round Button
+        </Button>
+      </div>
+    </div>
+  )
+}
 ```
 
-## Shapes & Block
+## Behavior & Pitfalls
 
-Use `shape` (`pill`, `round`, `fab`) and `block` to control button geometry:
+- `variant` accepts `filled`/`tonal`/`outlined`/`text`/`elevated` (default `filled`), `color` accepts `default`/`primary`/`info`/`success`/`warning`/`danger` (default `default`), `size` accepts `mini`/`small`/`normal`/`large` (default `normal`), and `shape` accepts `pill`/`round`/`fab` (default `pill`).
+- Resolution order: explicit props (`variant`/`color`/`size`/`background`/`textColor`) > parent `<ButtonGroup>` context > `<VarletProvider>` `defaults.button` > built-in defaults. `ripple` falls back from props to `defaults.button.ripple` to the global `ripple` setting.
+- `loading` sets `disabled`, `aria-busy`, and `data-loading`, hides the label while preserving its size, and centers a `<Loading>` indicator. `loadingType` accepts `circle`/`wave`/`cube`/`rect`/`disappear` (default `circle`), `loadingSize` defaults to `mini`, and `loadingColor` defaults to `currentColor`.
+- With `autoLoading` enabled, an `onClick` returning a Promise or PromiseLike enters loading automatically and clears when the promise settles. Clicks are suppressed while loading or disabled.
+- `startIcon`/`endIcon` render around the label. `iconContainer` applies MD3 icon-container styling and sets `data-icon-container`. `focusable={false}` sets `tabIndex={-1}`. `background`/`textColor` are not applied while disabled.
+- `ref` points directly to the underlying `<button>`. The remaining Base UI `Button` props (such as `type`, `form`, and native event handlers) are forwarded.
 
-```tsx file="../../../demos/button/shapes.tsx"
+## API Reference
+
+### ButtonProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `variant` | `ButtonVariant` | `'filled'` | No | Visual variant following Material Design 3 button hierarchy. Falls back to parent `<ButtonGroup>` or `VarletProvider` defaults. |
+| `color` | `ButtonColor` | `'default'` | No | Semantic color token from the unified 6-color palette. Falls back to parent `<ButtonGroup>` or `VarletProvider` defaults. |
+| `size` | `ButtonSize` | `'normal'` | No | Button height, padding, and typography size. Falls back to parent `<ButtonGroup>` or `VarletProvider` defaults. |
+| `shape` | `ButtonShape` | `'pill'` | No | Button border radius and layout shape. |
+| `iconContainer` | `boolean` | `false` | No | Renders MD3 square/circular icon-container styling. |
+| `block` | `boolean` | `false` | No | Whether the button stretches to fill its container width. |
+| `loading` | `boolean` | `false` | No | Displays a loading indicator centered over the hidden label and blocks clicks. |
+| `loadingType` | `ButtonLoadingType` | `'circle'` | No | Indicator animation style used when `loading` or `autoLoading` is active. |
+| `loadingSize` | `LoadingSize` | - | No | Size preset passed to the internal `<Loading />` indicator. Defaults to `'mini'` when omitted. |
+| `loadingColor` | `LoadingColor` | `'currentColor'` | No | Color passed to the internal `<Loading />` indicator. |
+| `loadingRadius` | `number \| string` | - | No | Radius passed to the internal `<Loading />` indicator. |
+| `focusable` | `boolean` | `true` | No | Whether the button can receive keyboard focus. When `false`, `tabIndex` is set to `-1`. |
+| `autoLoading` | `boolean` | `false` | No | Automatically activates the loading state when `onClick` returns a Promise, clearing it once the Promise settles. |
+| `background` | `string` | - | No | Custom background color or CSS gradient (e.g. `'#66bb6a'` or `'linear-gradient(...)'`). |
+| `textColor` | `string` | - | No | Custom foreground text and icon color (e.g. `'#ffffff'`). |
+| `ripple` | `boolean` | - | No | Whether to show the pointer/keyboard ripple effect. Falls back to `VarletProvider`'s button defaults and global `ripple` setting. |
+| `elevation` | `boolean \| number` | - | No | Elevation shadow level (`0`–`24`). Defaults to level `2` when `variant="elevated"` outside `<ButtonGroup>`. |
+| `startIcon` | `ReactNode` | - | No | Optional icon or element rendered before the button label. |
+| `endIcon` | `ReactNode` | - | No | Optional icon or element rendered after the button label. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `onClick` | `(event: MouseEvent<HTMLButtonElement>) => unknown` | - | No | Click handler. When `autoLoading` is true and this returns a Promise, the button enters loading state until settlement. |
+| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered button element. |
+| `...rest` | `Omit<ButtonProps$1, "className" \| "color" \| "onClick">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type ButtonLoadingType = "circle" | "wave" | "cube" | "rect" | "disappear"
+
+export type ButtonShape = "pill" | "round" | "fab"
 ```
-
-## Loading Status
-
-Pass `loading` with any of the 5 `loadingType` indicators (`circle`, `rect`, `disappear`, `cube`, `wave`). The button preserves its semantic background color while loading:
-
-```tsx file="../../../demos/button/loading.tsx"
-```
-
-## Icons & Events
-
-Pass any `ReactNode` to `startIcon` and `endIcon`, or enable `autoLoading` to automatically spin while an async `onClick` Promise is pending:
-
-```tsx file="../../../demos/button/icons.tsx"
-```
-
-## API
-
-### Button Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `variant` | Visual button hierarchy (inherits from `ButtonGroup` / `VarletProvider`) | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | `'filled'` |
-| `color` | Semantic color token (inherits from `ButtonGroup` / `VarletProvider`) | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
-| `size` | Button height and padding (inherits from `ButtonGroup` / `VarletProvider`) | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
-| `shape` | Border radius and layout shape | `'pill' \| 'round' \| 'fab'` | `'pill'` |
-| `iconContainer` | Render MD3 square/circular icon-container styling | `boolean` | `false` |
-| `block` | Stretch button to full container width | `boolean` | `false` |
-| `loading` | Show centered loading indicator | `boolean` | `false` |
-| `loadingType` | Loading indicator animation style | `'circle' \| 'wave' \| 'cube' \| 'rect' \| 'disappear'` | `'circle'` |
-| `loadingSize` | Size preset for the loading indicator | `'mini' \| 'small' \| 'normal' \| 'large'` | `'mini'` |
-| `loadingColor` | Color of the loading indicator | `LoadingColor` | `'currentColor'` |
-| `loadingRadius` | Radius of the loading indicator | `number \| string` | - |
-| `focusable` | Whether the button is keyboard focusable (`false` sets `tabIndex=-1`) | `boolean` | `true` |
-| `autoLoading` | Auto-load when `onClick` returns a Promise | `boolean` | `false` |
-| `background` | Custom background color or CSS gradient | `string` | - |
-| `textColor` | Custom foreground text and icon color | `string` | - |
-| `ripple` | Enable pointer/keyboard ripple effect | `boolean` | From `VarletProvider` |
-| `elevation` | Shadow level (`0`–`24`); `elevated` defaults to `2` outside groups | `boolean \| number` | - |
-| `startIcon` | Leading icon slot | `ReactNode` | - |
-| `endIcon` | Trailing icon slot | `ReactNode` | - |
-| `className` | Custom class name | `string` | - |
-| `render` | Base UI polymorphic render prop | `ReactElement \| ((props) => ReactElement)` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | Forwarded Base UI / native `ButtonHTMLAttributes` | `Omit<BaseButtonProps, 'className' \| 'color' \| 'onClick'>` | - |

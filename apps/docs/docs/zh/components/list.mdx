@@ -1,41 +1,185 @@
-# List 无限滚动列表
+# List
 
-瀑布流滚动加载容器，内置加载中、全部加载完成、可点击重试的错误状态，并自动读取 `useLocale()` 多语言文案。
+`List` 是无限滚动列表容器，滚动接近底部时触发 `onLoad`，并内置加载中、已完成、失败重试三种状态提示。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/list/basic.tsx"
+- **导入**: `import { List } from '@clencat/varlet-react'`
+- **类型导入**: `import type { ListHandle, ListProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/list.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useLocale()`（读取 `<VarletProvider>` 国际化文案）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+- **调用模式**: Ref 句柄: `ListHandle`
+
+## 用法示例
+
+### 基础无限加载
+
+```tsx
+import { useState } from 'react'
+import { Cell, List } from '@clencat/varlet-react'
+
+export default function ListInfiniteExample() {
+  const [items, setItems] = useState<number[]>([1, 2, 3, 4, 5])
+  const [loading, setLoading] = useState(false)
+  const [finished, setFinished] = useState(false)
+
+  function handleLoad(): void {
+    if (loading || finished) return
+    setLoading(true)
+    window.setTimeout(() => {
+      const next = [...items, ...Array.from({ length: 4 }, (_, index) => items.length + index + 1)]
+      setItems(next)
+      if (next.length >= 17) setFinished(true)
+      setLoading(false)
+    }, 500)
+  }
+
+  return (
+    <div className="h-64 overflow-y-auto rounded-shape-md border border-outline-variant">
+      <List
+        loading={loading}
+        finished={finished}
+        offset={40}
+        finishedText="没有更多了"
+        onLoad={handleLoad}
+      >
+        {items.map((item) => (
+          <Cell key={item} title={'列表项 ' + item} border />
+        ))}
+      </List>
+    </div>
+  )
+}
 ```
 
-## 错误重试
+### 加载失败与点击重试
 
-```tsx file="../../../demos/list/error-retry.tsx"
+```tsx
+import { useState } from 'react'
+import { Cell, List } from '@clencat/varlet-react'
+
+export default function ListErrorRetryExample() {
+  const [items, setItems] = useState([1, 2, 3, 4])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const [failedOnce, setFailedOnce] = useState(false)
+
+  function handleLoad(): void {
+    if (loading || finished) return
+    setLoading(true)
+    window.setTimeout(() => {
+      if (!failedOnce) {
+        setFailedOnce(true)
+        setError(true)
+        setLoading(false)
+        return
+      }
+      setItems([1, 2, 3, 4, 5, 6, 7, 8])
+      setFinished(true)
+      setLoading(false)
+    }, 500)
+  }
+
+  function handleRetry(): void {
+    setError(false)
+    handleLoad()
+  }
+
+  return (
+    <div className="h-56 overflow-y-auto rounded-shape-md border border-outline-variant">
+      <List
+        loading={loading}
+        error={error}
+        finished={finished}
+        loadingText="加载中..."
+        errorText="加载失败，点击重试"
+        finishedText="已全部加载"
+        onLoad={handleLoad}
+        onErrorRetry={handleRetry}
+      >
+        {items.map((item) => (
+          <Cell key={item} title={'列表项 ' + item} border />
+        ))}
+      </List>
+    </div>
+  )
+}
 ```
 
-## API
+### 手动检查底部
 
-### List Props
+```tsx
+import { useRef, useState } from 'react'
+import { Button, List } from '@clencat/varlet-react'
+import type { ListHandle } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `loading` | 是否处于加载状态 | `boolean` | `false` |
-| `finished` | 是否已加载全部数据 | `boolean` | `false` |
-| `error` | 是否加载失败 | `boolean` | `false` |
-| `offset` | 距离底部触发 `onLoad` 的阈值（px） | `number \| string` | `0` |
-| `immediateCheck` | 挂载后是否立即检查触底 | `boolean` | `true` |
-| `loadingText` | 加载提示内容 | `ReactNode` | `locale.listLoadingText` |
-| `finishedText` | 完成提示内容 | `ReactNode` | `locale.listFinishedText` |
-| `errorText` | 错误重试提示内容 | `ReactNode` | `locale.listErrorText` |
-| `onLoad` | 触底加载回调 | `() => void` | - |
-| `onErrorRetry` | 点击错误提示重试回调 | `() => void` | - |
-| `className` | 自定义类名 | `string` | - |
-| `style` | 内联样式 | `CSSProperties` | - |
-| `actionsRef` | 命令式句柄引用（暴露 `check()`） | `Ref<ListHandle>` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'onLoad'>` | - |
+export default function ListManualCheckExample() {
+  const listRef = useRef<ListHandle>(null)
+  const [count, setCount] = useState(5)
 
-### ListHandle（`actionsRef`）
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-2">
+        <Button size="small" onClick={() => listRef.current?.check()}>
+          手动检查底部
+        </Button>
+        <Button size="small" variant="tonal" onClick={() => setCount((value) => value + 5)}>
+          增加数据
+        </Button>
+      </div>
+      <div className="h-48 overflow-y-auto rounded-shape-md border border-outline-variant">
+        <List
+          actionsRef={listRef}
+          immediateCheck={false}
+          onLoad={() => setCount((value) => value + 5)}
+        >
+          {Array.from({ length: count }, (_, index) => (
+            <div key={index} className="border-b border-outline-variant px-4 py-3 text-sm">
+              条目 {index + 1}
+            </div>
+          ))}
+        </List>
+      </div>
+    </div>
+  )
+}
+```
 
-| 方法 | 说明 |
-| --- | --- |
-| `check()` | 手动检测当前滚动位置是否触底并在符合条件时触发 `onLoad` |
+## 行为说明与避坑
+
+- `List` 自身不是滚动容器：它自动查找最近的 `overflow-y` 为 `auto` / `scroll` / `overlay` 的祖先作为滚动容器，找不到时监听 `window`。使用时请把它放进固定高度的可滚动容器。
+- `loading` / `finished` / `error` 默认 `false`；任一为 `true` 时不会再触发 `onLoad`。
+- `offset` 默认 `0`，表示距离底部多少 px 触发加载（数字或字符串）；`immediateCheck` 默认 `true`，挂载及状态变化后会立即检查一次底部位置。
+- 默认文案来自 `useLocale()`，可用 `loadingText` / `finishedText` / `errorText` 覆盖；`error` 状态下点击错误提示会触发 `onErrorRetry`。
+- `actionsRef` 暴露 `ListHandle.check()` 手动检查底部并触发 `onLoad`；`ref` 指向组件根元素。
+
+## API 参考
+
+### ListProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `loading` | `boolean` | `false` | 否 | 是否处于加载状态 |
+| `finished` | `boolean` | `false` | 否 | 是否已加载全部数据 |
+| `error` | `boolean` | `false` | 否 | 是否加载失败 |
+| `offset` | `number \| string` | `0` | 否 | 距离底部触发 `onLoad` 的阈值（px） |
+| `immediateCheck` | `boolean` | `true` | 否 | 挂载后是否立即检查触底 |
+| `loadingText` | `ReactNode` | - | 否 | 加载提示内容 |
+| `finishedText` | `ReactNode` | - | 否 | 完成提示内容 |
+| `errorText` | `ReactNode` | - | 否 | 错误重试提示内容 |
+| `onLoad` | `() => void` | - | 否 | 触底加载回调 |
+| `onErrorRetry` | `() => void` | - | 否 | 点击错误提示重试回调 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `style` | `CSSProperties` | - | 否 | 内联样式 |
+| `children` | `ReactNode` | - | 否 | Rendered list items. |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `actionsRef` | `Ref<ListHandle>` | - | 否 | 命令式句柄引用（暴露 `check()`） |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onLoad">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### ListHandle（ref 实例方法）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `check` | `() => void` | - | 是 | Manually checks whether the scroll position has reached the bottom threshold and triggers `onLoad` if eligible. |

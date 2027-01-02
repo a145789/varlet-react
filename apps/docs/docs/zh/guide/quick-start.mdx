@@ -1,34 +1,85 @@
 # 快速开始
 
-Varlet React 是基于 **React 19**、**@base-ui/react** 与 **Tailwind CSS v4** 构建的 Material Design 3 组件库。
+`@clencat/varlet-react` 是基于 **React 19**、**@base-ui/react** 与 **Tailwind CSS v4** 的 Material Design 3（MD3）组件库（Light / Dark 双主题），支持 **Vite 自动 CSS Tree-Shaking**、**手动按需 CSS 清单**、**Oxc React Compiler** 与 **7 套内置语言包**。
 
-## 安装
+## 1. 环境要求与安装
 
-使用 pnpm（推荐）安装 `varlet-react` 及图标库：
+### Peer 依赖
 
-```bash pure
-pnpm add @clencat/varlet-react @varlet/icons
+- `react`: `^19.0.0`
+- `react-dom`: `^19.0.0`
+- `tailwindcss`: `^4.0.0`（Tailwind CSS v4 原生 `@theme`）
+
+### 安装命令
+
+```bash
+# pnpm（推荐）
+pnpm add @clencat/varlet-react
+
+# npm
+npm install @clencat/varlet-react
+
+# yarn
+yarn add @clencat/varlet-react
+
+# bun
+bun add @clencat/varlet-react
 ```
 
-## 引入样式
+可选图标字体包（仅在渲染 `<Icon name="..." />` 时需要；组件内部关闭按钮、加载器、箭头、星形、勾选图标均为内联 SVG）：
 
-在应用入口 CSS（或主入口文件）中引入 Tailwind CSS v4、Varlet React 主题样式以及图标样式：
+```bash
+pnpm add @varlet/icons
+```
 
-```css pure
+## 2. 包导出清单（Exports Map）
+
+| 导入路径 | 类型 / 产物 | 用途说明 |
+| --- | --- | --- |
+| `@clencat/varlet-react` | ESM + `.d.ts` | 全部组件、Hooks、工具函数、语言包与令牌对象 |
+| `@clencat/varlet-react/vite` | ESM + `.d.ts` | 自动 CSS Tree-Shaking Vite 插件 `varletReact()` |
+| `@clencat/varlet-react/styles.css` | CSS | 零配置默认样式入口（`theme.css` + `animations.css` + 限定范围 `@source`） |
+| `@clencat/varlet-react/theme.css` | CSS | 纯净令牌与动效工具类（无 `@source`，用于手动按需裁剪） |
+| `@clencat/varlet-react/styles/<slug>.css` | CSS | 单组件按需 `@source` 清单（共 77 个 slug） |
+| `@clencat/varlet-react/style-manifest.json` | JSON | 导出符号 → 组件 slug → 源码依赖图（供插件/工具读取） |
+| `@clencat/varlet-react/icons.css` | CSS | 可选：引入 `@varlet/icons/dist/css/varlet-icons.css` |
+| `@clencat/varlet-react/llms.txt` | Text | 包内离线 AI Agent 速查手册 |
+
+## 3. CSS 引入与按需 Tree-Shaking 策略
+
+**硬性顺序要求**：所有 `@clencat/varlet-react` 样式导入都**必须**位于 `@import 'tailwindcss';` **之后**。
+
+| 场景 | 推荐方案 | CSS 入口写法 |
+| --- | --- | --- |
+| Vite 应用（首选） | Vite 插件自动裁剪 | `@import '@clencat/varlet-react/styles.css';` + `varletReact()` |
+| 快速原型 / LLM 零配置 | 默认全量扫描（仍受 Tailwind 按需生成限制） | `@import '@clencat/varlet-react/styles.css';` |
+| Rspack / Next.js / Webpack / PostCSS-only | 手动清单裁剪 | `@import '@clencat/varlet-react/theme.css';` + `styles/<slug>.css` |
+
+### 方案 A：零配置默认入口
+
+```css
 @import 'tailwindcss';
 @import '@clencat/varlet-react/styles.css';
-@import '@varlet/icons/dist/css/varlet-icons.css';
+/* 可选：仅在使用 <Icon name="..." /> 时引入 */
+@import '@clencat/varlet-react/icons.css';
 ```
 
-:::tip
-`@clencat/varlet-react/styles.css` 内置了限定范围的 `@source` 指令（`./components`、`./provider`、`./hooks`、`./utils`）与原生 `@theme`，Tailwind CSS v4 会自动扫描组件源码，并按需生成 `theme.css` 中声明的 MD3 颜色、圆角、阴影、缓动与字号工具类。组件内部关闭按钮、加载指示器等均使用内联 SVG，因此即使不引入 `@varlet/icons`，核心交互组件也能正常渲染。
-:::
+`styles.css` 内置限定范围的 `@source` 指令：
 
-### CSS Tree-Shaking（推荐 Vite 插件）
+```css
+@source "./components";
+@source "./provider";
+@source "./hooks";
+@source "./utils";
+```
 
-在 `vite.config.ts` 中加入 `@clencat/varlet-react/vite` 插件即可自动按需打包组件样式，CSS 入口保持不变：
+不会扫描 `locale`、`tokens` 或无关文件。
 
-```ts pure
+### 方案 B：Vite 自动 CSS Tree-Shaking（推荐）
+
+在 `vite.config.ts` 中加入 `@clencat/varlet-react/vite`，CSS 入口保持为 `styles.css`：
+
+```ts
 import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import { varletReact } from '@clencat/varlet-react/vite'
@@ -38,29 +89,56 @@ export default defineConfig({
 })
 ```
 
-插件与 `@tailwindcss/vite` 的插件顺序无关，dev 模式支持增量扫描与 CSS HMR。它会把 `@import '@clencat/varlet-react/styles.css';` 自动改写为 `theme.css` + 仅包含实际导入组件 / 命令式 API 对应源码的 `@source` 清单。如遇二次封装转发或动态使用，可通过 `varletReact({ ... })` 兜底：`packageName`、`include`（组件 slug 如 `'dialog'` 或导出名如 `'Button'`）、`scanDirs`、`mode: 'auto' | 'full'`、`enabled`。
+- 与 `@tailwindcss/vite` 的插件顺序无关。
+- `enforce: 'pre'`，dev 模式支持增量扫描与 CSS HMR。
+- 会将 `@clencat/varlet-react/styles.css` 别名重写为生成的缓存清单（`theme.css` + 实际导入组件/命令式 API 对应的 `@source`）。
+- 检测到 `import * as ...`、默认导入或 `export *` 时会自动回退到完整 `styles.css`。
 
-对于非 Vite 打包器（Rspack、Next.js、PostCSS-only 等），仍可手动按需引入无全局 `@source` 的 `theme.css` 与对应组件清单（所有 `shadow-elevation-*` 阴影与动画工具类均由 `@theme` / `@utility` 声明，会自动按需裁剪）：
+#### `VarletVitePluginOptions`
 
-```css pure
+| 选项 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `packageName` | `string \| readonly string[]` | `'@clencat/varlet-react'` | 要扫描的包名或别名包名列表 |
+| `include` | `readonly string[]` | `[]` | 兜底强制纳入的组件 slug（如 `'dialog'`）或导出名（如 `'Button'`），适用于二次封装或动态引用 |
+| `scanDirs` | `readonly string[]` | `['src']` | 相对 Vite `root` 的扫描目录；都不存在时回退为 `root` |
+| `extensions` | `readonly string[]` | `['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs', '.cts', '.cjs', '.mdx']` | 扫描的文件扩展名 |
+| `cacheFile` | `string` | `'<root>/node_modules/.cache/varlet-react/styles.css'` | 生成的临时 CSS 清单路径 |
+| `mode` | `'auto' \| 'full'` | `'auto'` | `'auto'` 按导入裁剪；`'full'` 强制使用全量 `styles.css` |
+| `enabled` | `boolean` | `true` | 是否启用插件 |
+
+### 方案 C：手动按需引入（非 Vite 打包器）
+
+用不含全局 `@source` 的 `theme.css` 替代 `styles.css`，然后显式引入用到的每个组件清单：
+
+```css
 @import 'tailwindcss';
 @import '@clencat/varlet-react/theme.css';
 @import '@clencat/varlet-react/styles/provider.css'; /* 使用 <VarletProvider> 时引入 */
 @import '@clencat/varlet-react/styles/button.css';
-@import '@clencat/varlet-react/styles/dialog.css';
+@import '@clencat/varlet-react/styles/dialog.css'; /* 调用 dialog.open() 时必须显式引入 */
 ```
 
-## 配置 VarletProvider
+> **关键注意事项（`styles/provider.css`）**：
+> `<VarletProvider>` 通过按需注册机制（`host-registry`）挂载命令式宿主，因此 `dist/styles/provider.css` **只扫描** `provider/host-registry.js`、`provider/varlet-context.js`、`provider/varlet-provider.js`、`utils/cn.js`、`utils/tw-merge-theme.generated.js`，**不包含**命令式组件样式。
+> 在手动裁剪模式下，若调用了 `dialog`、`snackbar`、`actionSheet`、`imagePreview`、`loadingBar`、`picker` 任意命令式 API，**必须显式引入对应的 `styles/<slug>.css`**。
 
-使用 `<VarletProvider>` 包裹应用根节点，以统一管理 MD3 主题（`light` / `dark` / `system`）、国际化文案（`zhCN` / `enUS`）、全局水波纹开关及组件默认属性：
+#### 全部 77 个有效 `<slug>` 清单
 
-```tsx pure
-import { Button, VarletProvider, zhCN } from '@clencat/varlet-react'
+`action-sheet`, `alert`, `app-bar`, `auto-complete`, `avatar`, `back-top`, `badge`, `bottom-navigation`, `breadcrumbs`, `button`, `button-group`, `card`, `cell`, `checkbox`, `chip`, `code`, `collapse`, `collapse-transition`, `count-to`, `countdown`, `counter`, `data-table`, `date-input`, `date-picker`, `dialog`, `divider`, `drag`, `ellipsis`, `fab`, `field-decorator`, `floating-panel`, `form`, `icon`, `image`, `image-preview`, `index-bar`, `input`, `layout`, `link`, `list`, `loading`, `loading-bar`, `menu`, `menu-select`, `otp-input`, `overlay`, `pagination`, `paper`, `picker`, `popup`, `progress`, `provider`, `pull-refresh`, `radio`, `rail-navigation`, `rate`, `result`, `segmented-buttons`, `select`, `shimmer-text`, `signature`, `skeleton`, `slider`, `snackbar`, `space`, `steps`, `sticky`, `style-provider`, `swipe`, `switch`, `table`, `tabs`, `time-picker`, `tooltip`, `tree-menu`, `uploader`, `watermark`。
+
+> Hooks 说明：`useRipple` 依赖 `theme.css` / `animations.css` 中的 `var-ripple` 工具类（无独立 `styles/ripple.css`）；`useInView`、`useHover`、`useControllableState` 为纯 JS Hooks，无需额外 CSS。
+
+## 4. 配置 `<VarletProvider>`
+
+使用 `<VarletProvider>` 包裹应用根节点，统一管理主题、语言包、全局水波纹、组件默认属性与 Portal/命令式宿主作用域：
+
+```tsx
+import { Button, VarletProvider, dialog, zhCN } from '@clencat/varlet-react'
 
 export function App() {
   return (
     <VarletProvider
-      theme="light"
+      theme="system"
       locale={zhCN}
       ripple
       defaults={{
@@ -71,14 +149,78 @@ export function App() {
         },
       }}
     >
-      <Button>你好，Varlet React</Button>
+      <Button onClick={() => void dialog.open('已就绪')}>打开对话框</Button>
     </VarletProvider>
   )
 }
 ```
 
-`<VarletProvider>` 通过轻量级按需注册机制（`host-registry`）挂载命令式宿主：仅在首次调用 `dialog` / `snackbar` / `actionSheet` / `imagePreview` / `loadingBar` / `picker` 等命令式 API 时注册并挂载对应宿主组件。未使用的宿主不会进入 JS 主包，也不会被 `styles/provider.css` 扫入 CSS。同时，Portal 弹层会自动继承当前主题与 `<StyleProvider>` 变量覆写。
+### `VarletProviderProps`
 
-## 致谢
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `theme` | `'light' \| 'dark' \| 'system'` | `'light'` | 主题模式；`'system'` 自动跟随 `prefers-color-scheme: dark` |
+| `locale` | `VarletLocale` | `zhCN` | 国际化文案字典 |
+| `ripple` | `boolean` | `true` | 全局 MD3 水波纹开关 |
+| `defaults` | `VarletComponentDefaults` | `{}` | 组件默认属性（目前支持 `button: { variant?, color?, size?, ripple? }`） |
+| `className` | `string` | - | 追加到包裹层（`display: contents`）的类名 |
+| `children` | `ReactNode` | - | 必填：子树内容 |
 
-Varlet React 的设计语言与组件体系灵感源自 [Varlet UI](https://github.com/varletjs/varlet)。
+### 上下文 Hooks
+
+| Hook | 返回类型 | 说明 |
+| --- | --- | --- |
+| `useVarletContext()` | `VarletContextValue` | `{ theme, locale, ripple, defaults }` |
+| `useTheme()` | `'light' \| 'dark'` | 已解析的当前主题 |
+| `useLocale()` | `VarletLocale` | 当前激活语言包 |
+| `usePortalContainer()` | `HTMLElement \| null` | 最近的 `<VarletProvider>` 或 `<StyleProvider displayContents>` Portal 容器；不在 Provider 内时返回 `null`（回退 `document.body`） |
+
+### 内置 7 套语言包
+
+| 导出名 | `lang` 标签 | 语言 |
+| --- | --- | --- |
+| `zhCN` | `'zh-CN'` | 简体中文（默认） |
+| `enUS` | `'en-US'` | English |
+| `zhTW` | `'zh-TW'` | 繁體中文（台灣） |
+| `zhHK` | `'zh-HK'` | 繁體中文（香港） |
+| `jaJP` | `'ja-JP'` | 日本語 |
+| `arEG` | `'ar-EG'` | العربية |
+| `faIR` | `'fa-IR'` | فارسی |
+
+自定义语言包时按 `VarletLocale` 接口提供全部字段（可基于 `zhCN` 或 `enUS` 展开覆写）：
+
+```ts
+export interface VarletLocale {
+  lang: string
+  dialogTitle: string
+  dialogConfirmButtonText: string
+  dialogCancelButtonText: string
+  actionSheetTitle: string
+  listLoadingText: string
+  listFinishedText: string
+  listErrorText: string
+  pickerTitle: string
+  pickerConfirmButtonText: string
+  pickerCancelButtonText: string
+  datePickerMonthDict: Record<MonthKey, LocaleDictEntry>
+  datePickerWeekDict: Record<WeekKey, LocaleDictEntry>
+  datePickerSelected: string
+  datePickerHint: string
+  datePickerYearHint: string
+  datePickerMonthHint: string
+  datePickerFormatTitle?: (date: {
+    year: string
+    month: MonthKey
+    day: string
+    week: WeekKey
+    monthName: string
+    weekName: string
+  }) => string
+  paginationItem: string
+  paginationPage: string
+  paginationJump: string
+  timePickerHint: string
+  selectEmptyText: string
+  dataTableEmptyText: string
+}
+```

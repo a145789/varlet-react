@@ -1,110 +1,326 @@
-# Select 选择框
+# Select
 
-基于 `@base-ui/react/select` 封装的 Material Design 3 选择器，提供整行涟漪、`primary/20` 选中高亮、多选左侧复选框与可关闭纸片，同时支持扁平 `options` 快捷模式与 `Select.Root / Trigger / Portal / Positioner / Popup / Option` 复合组件 API。
+`Select` 是基于 `@base-ui/react/select` 的 Material Design 3 下拉选择器，提供扁平的 `options` 快捷 API 与 `Select.Root`/`Trigger`/`Portal`/`Positioner`/`Popup`/`Option` 复合 API，支持单选、多选、纸片标签、搜索过滤、清空与自定义圆角。
 
-## 标准外观
+## 快速参考
 
-通过 `label` 启用 MD3 浮动标签，默认使用 `standard` 外观：
+- **导入**: `import { Select } from '@clencat/varlet-react'`
+- **类型导入**: `import type { SelectClassNames, SelectComponent, SelectOption, SelectOptionProps, SelectPopupProps, SelectPortalProps, SelectPositionerProps, SelectProps, SelectSize, SelectTriggerProps, SelectVariant } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/select.css';`
+- **底层原语**: `@base-ui/react/select`
+- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）; `useLocale()`（读取 `<VarletProvider>` 国际化文案）; `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+- **调用模式**: 复合组件: `SelectFlat.Root`, `SelectFlat.Trigger`, `SelectFlat.Value`, `SelectFlat.Portal`, `SelectFlat.Positioner`, `SelectFlat.Popup`, `SelectFlat.Option`
 
-```tsx file="../../../demos/select/standard.tsx"
+## 用法示例
+
+### 扁平 options 单选与搜索过滤
+
+```tsx
+import { useState } from 'react'
+import { Select } from '@clencat/varlet-react'
+import type { SelectOption } from '@clencat/varlet-react'
+
+const cityOptions: SelectOption[] = [
+  { label: '杭州', value: 'hangzhou' },
+  { label: '上海', value: 'shanghai' },
+  { label: '北京', value: 'beijing' },
+  { label: '深圳', value: 'shenzhen' },
+  { label: '成都', value: 'chengdu', disabled: true },
+]
+
+export default function SelectFlatExample() {
+  const [city, setCity] = useState('')
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Select
+        variant="outlined"
+        label="城市"
+        placeholder="请选择城市"
+        options={cityOptions}
+        value={city}
+        onValueChange={(next) => {
+          if (typeof next === 'string') setCity(next)
+        }}
+        filterable
+        clearable
+        onClear={() => setCity('')}
+        menuRadius="large"
+        textAlign="left"
+        hint="支持输入关键词过滤选项"
+      />
+      <Select
+        variant="filled"
+        label="校验示例"
+        options={cityOptions}
+        defaultValue=""
+        errorMessage="请选择至少一个城市"
+        size="small"
+        required
+        name="city"
+      />
+    </div>
+  )
+}
 ```
 
-## 外边框外观
+### 扁平模式多选与纸片标签
 
-设置 `variant="outlined"` 使用描边容器与动态 `<fieldset>/<legend>` 缺口：
+```tsx
+import { useState } from 'react'
+import { Select } from '@clencat/varlet-react'
+import type { SelectOption } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/select/outlined.tsx"
+const fruitOptions: SelectOption[] = [
+  { label: '苹果', value: 'apple' },
+  { label: '香蕉', value: 'banana' },
+  { label: '樱桃', value: 'cherry' },
+  { label: '哈密瓜', value: 'melon' },
+]
+
+export default function SelectMultipleExample() {
+  const [chips, setChips] = useState<string[]>(['apple'])
+  const [plain, setPlain] = useState<string[]>(['banana', 'cherry'])
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Select
+        variant="outlined"
+        multiple
+        chip
+        label="纸片多选"
+        placeholder="选择水果"
+        options={fruitOptions}
+        value={chips}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) setChips(next)
+        }}
+        onClose={(next) => {
+          if (Array.isArray(next)) setChips(next)
+        }}
+        clearable
+        onClear={() => setChips([])}
+        filterable
+        emptyText="没有可选水果"
+      />
+      <Select
+        variant="outlined"
+        multiple
+        separator=" / "
+        label="普通多选"
+        options={fruitOptions}
+        value={plain}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) setPlain(next)
+        }}
+        clearable
+        onClear={() => setPlain([])}
+      />
+      <span className="text-sm text-on-surface-variant">
+        当前值: {chips.join(', ')} | {plain.join(', ')}
+      </span>
+    </div>
+  )
+}
 ```
 
-## 填充外观
+### 复合模式：Select.Root / Trigger / Portal / Positioner / Popup / Option
 
-设置 `variant="filled"` 使用填充容器外观：
+```tsx
+import { Select } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/select/filled.tsx"
+const items = [
+  { label: 'Apple', value: 'apple' },
+  { label: 'Banana', value: 'banana' },
+  { label: 'Cherry', value: 'cherry' },
+]
+
+export default function SelectCompoundExample() {
+  return (
+    <Select.Root defaultValue="apple" items={items}>
+      <Select.Trigger variant="outlined" aria-label="Fruit">
+        <Select.Value />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner sideOffset={4}>
+          <Select.Popup menuRadius="large">
+            {items.map((item) => (
+              <Select.Option key={item.value} value={item.value}>
+                {item.label}
+              </Select.Option>
+            ))}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
 ```
 
-## 菜单圆角
+### 复合模式多选（带 checkbox 指示器）
 
-通过 `menuRadius` 控制下拉菜单圆角（`'normal'` 为 `4px`，`'large'` 为 `12px`）：
+```tsx
+import { useState } from 'react'
+import { Select } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/select/radius.tsx"
+const items = [
+  { label: 'Apple', value: 'apple' },
+  { label: 'Banana', value: 'banana' },
+  { label: 'Cherry', value: 'cherry', disabled: true },
+]
+
+export default function SelectCompoundMultipleExample() {
+  const [value, setValue] = useState<string[]>(['apple'])
+
+  return (
+    <Select.Root
+      multiple
+      value={value}
+      onValueChange={(next) => setValue(next)}
+      items={items}
+    >
+      <Select.Trigger variant="filled" size="small" aria-label="Fruits">
+        <Select.Value />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner>
+          <Select.Popup menuRadius="large">
+            {items.map((item) => (
+              <Select.Option
+                key={item.value}
+                value={item.value}
+                disabled={item.disabled}
+                checkbox
+              >
+                {item.label}
+              </Select.Option>
+            ))}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
 ```
 
-## 复合组件用法
+## 行为说明与避坑
 
-需要完全自定义选项内容时，可直接使用 `Select.Root`、`Select.Trigger`、`Select.Value`、`Select.Portal`、`Select.Positioner`、`Select.Popup` 与 `Select.Option`：
+- 扁平模式属性：`options?: readonly SelectOption[]`（`label: ReactNode`、`value: string`、`disabled?: boolean`）、`value` / `defaultValue`（单选为 `string`，`multiple` 时为 `string[]`）、`onValueChange(value: string | string[])`、`multiple`（默认 `false`）、`chip`（默认 `false`，多选时将已选项渲染为可关闭的 MD3 纸片）、`separator`（非纸片多选分隔符，默认 `","`）、`onClose(value)`（仅在多选纸片模式下移除纸片时触发，携带更新后的值）。
+- `filterable` 默认 `false`（弹层内显示搜索框）；`filter?: (pattern: string, option: SelectOption) => boolean` 自定义过滤，默认按 `value` 与字符串 `label` 做大小写不敏感匹配；`clearable` 默认 `false`，点击清空后单选输出 `""`、多选输出 `[]` 并触发 `onClear`；`emptyText` 为无选项时的空状态内容，默认使用当前 locale 的 `selectEmptyText`。
+- 外观与交互：`menuRadius` 可选 `"normal"`（`4px`）/ `"large"`（`16px`），默认 `"normal"`，优先于旧的 `largeRadius`（默认 `false`）；`textAlign` 可选 `"left"` / `"center"` / `"right"`，默认 `"left"`；`variant` 可选 `"standard"` / `"outlined"` / `"filled"`，默认 `"standard"`；`size` 可选 `"small"` / `"normal"`，默认 `"normal"`；`label` 为浮动标签，另有 `placeholder`、`prefix`、`suffix`、`hint`、`errorMessage`、`name`。
+- `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`。扁平模式 `classNames` 支持 `root` / `trigger` / `label` / `popup` / `option` / `chip` / `message`；`children` 可替换弹层内默认的 options 节点；`ref` 指向触发 `<button>`；其余属性透传到触发按钮。
+- 复合模式：`Select.Root` 即 Base UI `Select.Root`（支持 `value` / `defaultValue` / `onValueChange` / `multiple` / `disabled` / `readOnly` / `name` / `items` 等 Base UI 属性）；`Select.Trigger` 封装 Base UI 触发器并额外支持 `variant`（默认 `"standard"`）、`size`（默认 `"normal"`）、`textAlign`（默认 `"left"`），自动追加下拉箭头图标；`Select.Value` 为 Base UI `Value`。
+- 复合模式其余部分：`Select.Portal` 在未传 `container` 时默认使用 `usePortalContainer()`；`Select.Positioner` 封装 Base UI Positioner，`sideOffset` 默认 `2`、`alignItemWithTrigger` 默认 `false`；`Select.Popup` 额外支持 `menuRadius`（`"normal"` `4px` / `"large"` `16px`，默认 `"normal"`）与 `largeRadius`；`Select.Option` 封装 Base UI Item，支持 `checkbox`（默认 `false`，左侧 MD3 勾选框，用于多选）与 `textAlign`（默认 `"left"`）。
 
-```tsx pure
-<Select.Root defaultValue="apple">
-  <Select.Trigger variant="outlined" aria-label="Fruit">
-    <Select.Value />
-  </Select.Trigger>
-  <Select.Portal>
-    <Select.Positioner>
-      <Select.Popup menuRadius="large">
-        <Select.Option value="apple">Apple</Select.Option>
-        <Select.Option value="banana">Banana</Select.Option>
-      </Select.Popup>
-    </Select.Positioner>
-  </Select.Portal>
-</Select.Root>
-```
+## API 参考
 
-## API
+### SelectOptionProps
 
-### Select Props（快捷模式）
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `checkbox` | `boolean` | `false` | 否 | Shows a left-side MD3 checkbox visual indicator inside the option row (for multiple mode). |
+| `textAlign` | `SelectTextAlign` | `'left'` | 否 | 选中值与选项文本的水平对齐方式 |
+| `...rest` | `SelectItemProps` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `options` | 选项列表 | `readonly SelectOption[]` | - |
-| `value` | 受控选中值 | `string \| string[]` | - |
-| `defaultValue` | 非受控初始选中值 | `string \| string[]` | - |
-| `onValueChange` | 选中值变化回调 | `(value: string \| string[]) => void` | - |
-| `multiple` | 是否开启多选（菜单左侧带复选框） | `boolean` | `false` |
-| `chip` | 多选模式下是否使用可关闭纸片展示已选项 | `boolean` | `false` |
-| `separator` | 多选非纸片模式下选中标签之间的分隔符 | `string` | `','` |
-| `filterable` | 是否在弹出菜单内显示搜索输入框以过滤选项 | `boolean` | `false` |
-| `filter` | `filterable` 开启时的自定义过滤函数 | `(pattern: string, option: SelectOption) => boolean` | - |
-| `onClear` | 点击清空按钮时触发 | `() => void` | - |
-| `onClose` | 多选纸片模式下移除单个纸片时触发，返回更新后的选中值 | `(value: string \| string[]) => void` | - |
-| `menuRadius` | 弹出菜单圆角（`'normal'`：`4px`，`'large'`：`12px`） | `'normal' \| 'large'` | `'normal'` |
-| `largeRadius` | 兼容旧版的大圆角开关（`16px`，推荐使用 `menuRadius`） | `boolean` | `false` |
-| `textAlign` | 选中值与选项文本的水平对齐方式 | `'left' \| 'center' \| 'right'` | `'left'` |
-| `variant` | 外观变体 | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
-| `size` | 触发器尺寸 | `'small' \| 'normal'` | `'normal'` |
-| `label` | 浮动标签内容 | `ReactNode` | - |
-| `placeholder` | 占位提示文本 | `string` | - |
-| `prefix` | 前缀插槽 | `ReactNode` | - |
-| `suffix` | 后缀插槽（与清空按钮并排展示） | `ReactNode` | - |
-| `hint` | 底部辅助提示 | `ReactNode` | - |
-| `errorMessage` | 校验错误文案 | `ReactNode` | - |
-| `clearable` | 是否显示清空按钮 | `boolean` | `false` |
-| `emptyText` | 无选项时展示的文案 | `ReactNode` | 当前语言 `selectEmptyText` |
-| `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
-| `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
-| `name` | 原生表单字段名 | `string` | - |
-| `children` | 自定义选项节点（替代 `options`） | `ReactNode` | - |
-| `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, trigger?, label?, popup?, option?, chip?, message? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | 其余原生 `<button>` HTML 属性透传至触发器 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
+### SelectPopupProps
 
-### SelectOption
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `menuRadius` | `SelectMenuRadius` | `'normal'` | 否 | 弹出菜单圆角（`'normal'`：`4px`，`'large'`：`12px`） |
+| `largeRadius` | `boolean` | `false` | 否 | 兼容旧版的大圆角开关（`16px`，推荐使用 `menuRadius`） |
+| `...rest` | `SelectPopupProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
 
-| 字段 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `label` | 显示内容 | `ReactNode` | - |
-| `value` | 选项唯一值 | `string` | - |
-| `disabled` | 是否禁用 | `boolean` | `false` |
+### SelectPortalProps
 
-### 复合子组件
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `...rest` | `SelectPortalProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
 
-| 子组件 | 说明 |
+### SelectPositionerProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `sideOffset` | `number` | `2` | 否 | Distance in pixels between the trigger and popup. |
+| `...rest` | `SelectPositionerProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### SelectProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `options` | `readonly SelectOption[]` | - | 否 | 选项列表 |
+| `value` | `string \| string[]` | - | 否 | 受控选中值 |
+| `defaultValue` | `string \| string[]` | - | 否 | 非受控初始选中值 |
+| `onValueChange` | `(value: string \| string[]) => void` | - | 否 | 选中值变化回调 |
+| `multiple` | `boolean` | `false` | 否 | 是否开启多选（菜单左侧带复选框） |
+| `chip` | `boolean` | `false` | 否 | 多选模式下是否使用可关闭纸片展示已选项 |
+| `separator` | `string` | `','` | 否 | 多选非纸片模式下选中标签之间的分隔符 |
+| `filterable` | `boolean` | `false` | 否 | 是否在弹出菜单内显示搜索输入框以过滤选项 |
+| `filter` | `(pattern: string, option: SelectOption) => boolean` | - | 否 | `filterable` 开启时的自定义过滤函数 |
+| `onClear` | `() => void` | - | 否 | 点击清空按钮时触发 |
+| `onClose` | `(value: string \| string[]) => void` | - | 否 | 多选纸片模式下移除单个纸片时触发，返回更新后的选中值 |
+| `menuRadius` | `SelectMenuRadius` | `'normal'` | 否 | 弹出菜单圆角（`'normal'`：`4px`，`'large'`：`12px`） |
+| `largeRadius` | `boolean` | `false` | 否 | 兼容旧版的大圆角开关（`16px`，推荐使用 `menuRadius`） |
+| `textAlign` | `SelectTextAlign` | `'left'` | 否 | 选中值与选项文本的水平对齐方式 |
+| `variant` | `SelectVariant` | `'standard'` | 否 | 外观变体 |
+| `size` | `SelectSize` | `'normal'` | 否 | 触发器尺寸 |
+| `label` | `ReactNode` | - | 否 | 浮动标签内容 |
+| `placeholder` | `string` | - | 否 | 占位提示文本 |
+| `prefix` | `ReactNode` | - | 否 | 前缀插槽 |
+| `suffix` | `ReactNode` | - | 否 | 后缀插槽（与清空按钮并排展示） |
+| `hint` | `ReactNode` | - | 否 | 底部辅助提示 |
+| `errorMessage` | `ReactNode` | - | 否 | 校验错误文案 |
+| `clearable` | `boolean` | `false` | 否 | 是否显示清空按钮 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
+| `readOnly` | `boolean` | `false` | 否 | 是否只读（可继承 `Form`） |
+| `emptyText` | `ReactNode` | - | 否 | 无选项时展示的文案 |
+| `name` | `string` | - | 否 | 原生表单字段名 |
+| `className` | `string` | - | 否 | 根元素自定义类名 |
+| `classNames` | `SelectClassNames` | - | 否 | 插槽自定义类名 |
+| `children` | `ReactNode` | - | 否 | 自定义选项节点（替代 `options`） |
+| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "prefix" \| "disabled" \| "name" \| "className" \| "children" \| "type">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### SelectTriggerProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `variant` | `SelectVariant` | `'standard'` | 否 | 外观变体 |
+| `size` | `SelectSize` | `'normal'` | 否 | 触发器尺寸 |
+| `textAlign` | `SelectTextAlign` | `'left'` | 否 | 选中值与选项文本的水平对齐方式 |
+| `...rest` | `SelectTriggerProps$1` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`SelectClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
 | --- | --- |
-| `Select.Root` | 状态管理根组件 |
-| `Select.Trigger` | 下拉触发按钮（支持 `variant`、`size`、`textAlign`） |
-| `Select.Value` | 在触发器内渲染当前选中值或 `placeholder` |
-| `Select.Portal` | 将弹出菜单渲染至 Portal |
-| `Select.Positioner` | 定位容器（默认 `sideOffset={2}`） |
-| `Select.Popup` | MD3 弹出菜单面板（支持 `menuRadius`、`largeRadius`） |
-| `Select.Option` | 单个选项（支持整行涟漪、`checkbox`、`textAlign`） |
+| `root` | Custom class name for the outer root container. |
+| `trigger` | Custom class name for the trigger button. |
+| `label` | Custom class name for the floating label element. |
+| `popup` | Custom class name for the popup container. |
+| `option` | Custom class name for each option item. |
+| `chip` | Custom class name for selected chip pills when `chip` and `multiple` are enabled. |
+| `message` | Custom class name for the hint or error message element. |
+
+### 导出类型
+
+```ts
+export interface SelectOption {
+  /**
+   * Display label rendered in the popup option and trigger value.
+   */
+  label: ReactNode;
+  /**
+   * Unique string value identifying this option.
+   */
+  value: string;
+  /**
+   * Prevents the user from selecting this option.
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+export type SelectSize = FieldSize
+
+export type SelectVariant = FieldVariant
+```

@@ -1,40 +1,133 @@
 # Ellipsis
 
-Truncates single-line or multi-line text with an ellipsis, optional click-to-expand, controlled state, and automatic `Tooltip` preview on hover.
+Single-line and multi-line text truncation using CSS line-clamp and ResizeObserver overflow detection, with click/keyboard expansion and an automatic `<Tooltip>` preview.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/ellipsis/basic.tsx"
+- **Import**: `import { Ellipsis } from '@clencat/varlet-react'`
+- **Types**: `import type { EllipsisExpandTrigger, EllipsisProps, EllipsisTooltipOptions } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/ellipsis.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+
+## Usage
+
+### Single-line & Multi-line
+
+```tsx
+import { Ellipsis } from '@clencat/varlet-react'
+
+const DESCRIPTION =
+  'This is a long product description used to demonstrate single-line and multi-line truncation. When the container is too narrow, an ellipsis appears and hovering reveals the full content.'
+
+export default function BasicEllipsisExample() {
+  return (
+    <div className="flex w-64 flex-col gap-4">
+      <Ellipsis className="text-sm text-on-surface">{DESCRIPTION}</Ellipsis>
+      <Ellipsis lineClamp={2} className="text-sm text-on-surface-variant">
+        {DESCRIPTION}
+      </Ellipsis>
+    </div>
+  )
+}
 ```
 
-## Click to Expand & Controlled State
+### Click Expansion & Controlled State
 
-```tsx file="../../../demos/ellipsis/expand.tsx"
+```tsx
+import { useState } from 'react'
+import { Button, Ellipsis } from '@clencat/varlet-react'
+
+const CONTENT =
+  'Expanding removes the line clamp and shows the full paragraph. Click again or press Enter / Space to collapse it and save vertical space in lists.'
+
+export default function ExpandableEllipsisExample() {
+  const [expanded, setExpanded] = useState(false)
+
+  return (
+    <div className="flex w-72 flex-col gap-3">
+      <Ellipsis
+        lineClamp={2}
+        expand={expanded}
+        onExpandChange={setExpanded}
+        expandTrigger="click"
+        expandableOnOverflow
+        tooltip={false}
+        className="text-sm text-on-surface"
+      >
+        {CONTENT}
+      </Ellipsis>
+      <Button variant="tonal" color="primary" size="small" onClick={() => setExpanded((v) => !v)}>
+        {expanded ? 'Show Less' : 'Show More'}
+      </Button>
+    </div>
+  )
+}
 ```
 
-## Tooltip Preview
+### Custom Tooltip Options
 
-Customize tooltip color/content or enable `tooltipOnOverflow` to show it only when truncated:
+```tsx
+import { Ellipsis } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/ellipsis/tooltip.tsx"
+export default function EllipsisTooltipExample() {
+  return (
+    <div className="w-56">
+      <Ellipsis
+        lineClamp={2}
+        tooltip={{ side: 'top', color: 'default', delay: 100, arrow: true }}
+        tooltipContent="Full title: Material Design 3 adaptive component library"
+        className="text-sm text-on-surface"
+      >
+        Material Design 3 adaptive component library and design tokens
+      </Ellipsis>
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### Ellipsis Props
+- Without `lineClamp` it truncates to one line. A positive integer enables multi-line `-webkit-line-clamp`, which is removed while expanded. The root exposes `data-clamp`, `data-expanded`, and `data-truncated`.
+- `expand`/`defaultExpand`/`onExpandChange` support controlled and uncontrolled state. Expansion is clickable only with `expandTrigger="click"`, which adds `role="button"`, `tabIndex={0}`, and `aria-expanded`, and handles Enter/Space.
+- `expandableOnOverflow` defaults to `false` (always clickable). When `true`, interaction requires actual overflow or an expanded state. `tooltip` defaults to `true`; pass `false` to disable or `EllipsisTooltipOptions` with `side`/`align`/`sideOffset`/`color`/`delay`/`arrow`/`content`.
+- Tooltip content priority is `tooltipContent` > `tooltip.content` > `children`. The tooltip is disabled while expanded. `tooltipOnOverflow` defaults to `false`; when `true`, the tooltip appears only if the text overflows.
+- `ref` points to the ellipsis content element. User `onClick`/`onKeyDown` handlers run first, and expansion toggles only when the event is not default-prevented.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `lineClamp` | Maximum number of lines before truncating | `number \| string` | - |
-| `expand` | Controlled expanded state | `boolean` | - |
-| `defaultExpand` | Initial expanded state when uncontrolled | `boolean` | `false` |
-| `onExpandChange` | Callback when expanded state changes | `(expand: boolean) => void` | - |
-| `expandTrigger` | Trigger to toggle expansion | `'click'` | - |
-| `expandableOnOverflow` | Only allow click expand when text overflows | `boolean` | `false` |
-| `tooltip` | Enable or configure `<Tooltip />` | `boolean \| EllipsisTooltipOptions` | `true` |
-| `tooltipOnOverflow` | Only show tooltip when text overflows | `boolean` | `false` |
-| `tooltipContent` | Custom tooltip content | `ReactNode` | `children` |
-| `className` | Custom class name | `string` | - |
-| `style` | Inline styles | `CSSProperties` | - |
-| `children` | Text content | `ReactNode` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+## API Reference
+
+### EllipsisProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `lineClamp` | `number \| string` | - | No | Maximum number of visible lines before truncating with an ellipsis. When omitted, truncates to a single line. |
+| `expand` | `boolean` | - | No | Controlled expanded state. |
+| `defaultExpand` | `boolean` | `false` | No | Initial expanded state when uncontrolled. |
+| `onExpandChange` | `(expand: boolean) => void` | - | No | Callback fired when the expanded state changes. |
+| `expandTrigger` | `EllipsisExpandTrigger` | - | No | Interaction trigger that toggles expansion. |
+| `expandableOnOverflow` | `boolean` | `false` | No | Only allows click-to-expand when the text actually overflows (or is currently expanded). |
+| `tooltip` | `boolean \| EllipsisTooltipOptions` | `true` | No | Enables or configures the `<Tooltip />` shown on hover/focus. |
+| `tooltipOnOverflow` | `boolean` | `false` | No | Only shows the tooltip when the text actually overflows. |
+| `tooltipContent` | `ReactNode` | - | No | Custom content displayed inside the tooltip popup. Defaults to `tooltip.content` or `children`. |
+| `style` | `CSSProperties` | - | No | Inline styles applied to the ellipsis element. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `children` | `ReactNode` | - | No | Text or content to truncate. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the ellipsis element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### EllipsisTooltipOptions
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `side` | `TooltipSide` | - | No | Preferred side for the tooltip popup. |
+| `align` | `TooltipAlign` | - | No | Alignment for the tooltip popup. |
+| `sideOffset` | `number` | - | No | Distance in pixels between the text and the popup. |
+| `color` | `TooltipColor` | - | No | Semantic MD3 color palette for the tooltip popup. |
+| `delay` | `number` | - | No | Hover delay in milliseconds before opening the tooltip. |
+| `arrow` | `boolean` | - | No | Whether to show the tooltip arrow. |
+| `content` | `ReactNode` | - | No | Override tooltip content (defaults to the truncated children). |
+
+### Exported Types
+
+```ts
+export type EllipsisExpandTrigger = "click"
+```

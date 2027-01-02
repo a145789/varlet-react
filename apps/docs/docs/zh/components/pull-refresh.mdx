@@ -1,31 +1,132 @@
-# PullRefresh 下拉刷新
+# PullRefresh
 
-基于原生 Pointer Events 与 GPU `translate3d` 的下拉刷新容器，内置轻量内联 SVG 箭头、加载动画与完成提示。
+`PullRefresh` 是基于 Pointer Events 的下拉刷新容器，使用 GPU `translate3d` 跟手反馈，并在松手超过阈值时触发刷新。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/pull-refresh/basic.tsx"
+- **导入**: `import { PullRefresh } from '@clencat/varlet-react'`
+- **类型导入**: `import type { PullRefreshProps, PullRefreshStatus, PullRefreshTarget } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/pull-refresh.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+
+## 用法示例
+
+### 受控刷新列表
+
+```tsx
+import { useState } from 'react'
+import { PullRefresh } from '@clencat/varlet-react'
+
+export default function PullRefreshBasicExample() {
+  const [refreshing, setRefreshing] = useState(false)
+  const [items, setItems] = useState(['列表项 1', '列表项 2', '列表项 3'])
+
+  function handleRefresh(): void {
+    setRefreshing(true)
+    window.setTimeout(() => {
+      setItems((prev) => ['新的列表项', ...prev])
+      setRefreshing(false)
+    }, 1200)
+  }
+
+  return (
+    <div className="h-64 overflow-y-auto rounded-shape-md bg-surface">
+      <PullRefresh
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
+        successDuration={600}
+        pullingText="下拉刷新..."
+        loosingText="释放刷新..."
+        loadingText="刷新中..."
+        successText="刷新成功"
+      >
+        <div className="flex flex-col gap-2 p-4">
+          {items.map((item) => (
+            <div
+              key={item}
+              className="rounded-shape-sm bg-surface-container-high px-3 py-2 text-sm text-on-surface"
+            >
+              {item}
+            </div>
+          ))}
+        </div>
+      </PullRefresh>
+    </div>
+  )
+}
 ```
 
-## API
+### 指定滚动容器与自定义参数
 
-### PullRefresh Props
+```tsx
+import { useState } from 'react'
+import { PullRefresh } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `refreshing` | 是否处于刷新中状态（从 `true` 变为 `false` 时展示成功态） | `boolean` | `false` |
-| `onRefresh` | 下拉超过阈值并释放时触发 | `() => void` | - |
-| `disabled` | 是否禁用下拉刷新 | `boolean` | `false` |
-| `headHeight` | 顶部提示区域高度（px） | `number` | `56` |
-| `pullDistance` | 触发刷新的下拉阈值（px，默认等于 `headHeight`） | `number` | `headHeight` |
-| `successDuration` | 刷新成功态停留时长（ms） | `number` | `500` |
-| `animationDuration` | 回弹/复位过渡动画时长（ms 或 CSS 时长字符串） | `number \| string` | `300` |
-| `target` | 自定义滚动容器（选择器、元素或返回元素/Window 的函数） | `string \| HTMLElement \| (() => HTMLElement \| Window \| null)` | 最近可滚动祖先 |
-| `pullingText` | 下拉过程提示文案 | `ReactNode` | `'Pull down to refresh'` |
-| `loosingText` | 超过阈值提示文案 | `ReactNode` | `'Release to refresh'` |
-| `loadingText` | 刷新中提示文案 | `ReactNode` | `'Refreshing...'` |
-| `successText` | 刷新成功提示文案 | `ReactNode` | `'Refreshed'` |
-| `children` | 可滚动内容 | `ReactNode` | - |
-| `className` | 根容器自定义类名 | `string` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+export default function PullRefreshTargetExample() {
+  const [refreshing, setRefreshing] = useState(false)
+
+  function handleRefresh(): void {
+    setRefreshing(true)
+    window.setTimeout(() => setRefreshing(false), 900)
+  }
+
+  return (
+    <div id="local-scroll" className="h-64 overflow-y-auto rounded-shape-md bg-surface">
+      <PullRefresh
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
+        target="#local-scroll"
+        headHeight={64}
+        pullDistance={80}
+        animationDuration={250}
+      >
+        <div className="flex flex-col gap-2 p-4 text-sm text-on-surface">
+          {Array.from({ length: 20 }, (_, index) => (
+            <div key={index} className="rounded-shape-sm bg-surface-container-high px-3 py-2">
+              列表项 {index + 1}
+            </div>
+          ))}
+        </div>
+      </PullRefresh>
+    </div>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- `refreshing` 默认 `false`，为受控刷新状态；从 `true` 变为 `false` 时会短暂展示成功状态并停留 `successDuration`（默认 `500`ms）后回弹。由下拉手势触发 `onRefresh()` 时，父组件需要把 `refreshing` 设为 `true`。
+- `headHeight` 默认 `56`（刷新头部高度 px）；`pullDistance` 下拉触发阈值，未传时默认等于 `headHeight`；`animationDuration` 默认 `300`（数字毫秒或 CSS 时间字符串）；`disabled` 默认 `false`。
+- 只有滚动容器位于顶部（`scrollTop <= 0`）时才允许下拉；默认检查最近的滚动祖先，也可通过 `target` 传入 CSS 选择器、元素或返回 `HTMLElement | Window | null` 的函数。
+- 默认文案为英文 `"Pull down to refresh"` / `"Release to refresh"` / `"Refreshing..."` / `"Refreshed"`，可通过 `pullingText` / `loosingText` / `loadingText` / `successText` 传入任意 `ReactNode`。根元素暴露 `data-status` 属性，取值为 `"idle" | "pulling" | "loosing" | "loading" | "success"`；`ref` 指向根 `div`。
+
+## API 参考
+
+### PullRefreshProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `refreshing` | `boolean` | `false` | 否 | 是否处于刷新中状态（从 `true` 变为 `false` 时展示成功态） |
+| `onRefresh` | `() => void` | - | 否 | 下拉超过阈值并释放时触发 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用下拉刷新 |
+| `headHeight` | `number` | `56` | 否 | 顶部提示区域高度（px） |
+| `pullDistance` | `number` | - | 否 | 触发刷新的下拉阈值（px，默认等于 `headHeight`） |
+| `successDuration` | `number` | `500` | 否 | 刷新成功态停留时长（ms） |
+| `animationDuration` | `number \| string` | `300` | 否 | 回弹/复位过渡动画时长（ms 或 CSS 时长字符串） |
+| `target` | `PullRefreshTarget` | - | 否 | 自定义滚动容器（选择器、元素或返回元素/Window 的函数） |
+| `pullingText` | `ReactNode` | `'Pull down to refresh'` | 否 | 下拉过程提示文案 |
+| `loosingText` | `ReactNode` | `'Release to refresh'` | 否 | 超过阈值提示文案 |
+| `loadingText` | `ReactNode` | `'Refreshing...'` | 否 | 刷新中提示文案 |
+| `successText` | `ReactNode` | `'Refreshed'` | 否 | 刷新成功提示文案 |
+| `children` | `ReactNode` | - | 否 | 可滚动内容 |
+| `className` | `string` | - | 否 | 根容器自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type PullRefreshStatus = "idle" | "pulling" | "loosing" | "loading" | "success"
+
+export type PullRefreshTarget = string | HTMLElement | (() => HTMLElement | Window | null)
+```

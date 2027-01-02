@@ -1,41 +1,106 @@
-# Divider 分割线
+# Divider
 
-分割线用于清晰地分隔列表、内容区块或行内元素，基于 `@base-ui/react/separator` 封装，支持水平/垂直方向、虚线、细线、缩进及描述文本。
+`Divider` 基于 Base UI `Separator`，提供 MD3 风格的水平/垂直分隔线，支持虚线、0.5px 发丝线、内缩、外边距以及描述内容。
 
-## 基础用法
+## 快速参考
 
-支持默认水平分割线，也可通过 `description` 或 `children` 在分割线中插入文本或节点：
+- **导入**: `import { Divider } from '@clencat/varlet-react'`
+- **类型导入**: `import type { DividerClassNames, DividerOrientation, DividerProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/divider.css';`
+- **底层原语**: `@base-ui/react/separator`
 
-```tsx file="../../../demos/divider/basic.tsx"
+## 用法示例
+
+### 基础与描述内容
+
+```tsx
+import { Divider, Icon } from '@clencat/varlet-react'
+
+export default function DividerBasicExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Divider />
+      <Divider description="分区标题" />
+      <Divider>
+        <Icon name="heart-outline" className="mx-3 text-danger" />
+      </Divider>
+    </div>
+  )
+}
 ```
 
-## 虚线、细线与缩进
+### 样式变体与内缩
 
-通过 `dashed`、`hairline`（0.5px）与 `inset`（布尔值或具体尺寸）调整分割线样式：
+```tsx
+import { Divider } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/divider/styles.tsx"
+export default function DividerStyleExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Divider dashed />
+      <Divider hairline />
+      <Divider inset />
+      <Divider inset={36} />
+      <Divider inset="-36px" />
+      <Divider margin="8px 16px" />
+    </div>
+  )
+}
 ```
 
-## 垂直方向
+### 垂直分隔线
 
-将 `orientation` 设为 `'vertical'` 可在行内元素之间展示垂直分割线：
+```tsx
+import { Divider } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/divider/vertical.tsx"
+export default function DividerVerticalExample() {
+  return (
+    <div className="flex h-8 items-center gap-4 text-sm text-on-surface-variant">
+      <span>概览</span>
+      <Divider orientation="vertical" />
+      <span>详情</span>
+      <Divider orientation="vertical" dashed />
+      <span>设置</span>
+    </div>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### Divider Props
+- `orientation` 默认 `"horizontal"`，可选 `"horizontal"` / `"vertical"`。仅水平方向会渲染 `description` 或 `children` 内容（`description` 优先于 `children`），垂直方向只渲染线条。
+- `dashed` 与 `hairline` 默认 `false`；`inset` 设为 `true` 时使用 MD3 默认水平内缩 `72px`，也可传数字（转 px）或字符串，支持负值。
+- `margin` 直接作为根元素 CSS margin（如 `"8px 16px"`）；`classNames` 支持 `root` / `line` / `description` 插槽。
+- 其余属性透传给 Base UI `Separator`（如 `aria-*`），`ref` 指向分隔线根元素。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `orientation` | 分割线方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `dashed` | 是否为虚线 | `boolean` | `false` |
-| `hairline` | 是否显示 0.5px 细线 | `boolean` | `false` |
-| `inset` | 是否缩进（`true` 时水平默认 `72px`）或指定缩进距离 | `boolean \| number \| string` | `false` |
-| `margin` | 根节点外边距（CSS `margin`） | `string` | - |
-| `description` | 水平分割线中间的描述内容 | `ReactNode` | - |
-| `children` | 水平分割线中间内容的别名 | `ReactNode` | - |
-| `className` | 根节点自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?: string; line?: string; description?: string }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+## API 参考
+
+### DividerProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `orientation` | `DividerOrientation` | `'horizontal'` | 否 | 分割线方向 |
+| `dashed` | `boolean` | `false` | 否 | 是否为虚线 |
+| `hairline` | `boolean` | `false` | 否 | 是否显示 0.5px 细线 |
+| `inset` | `boolean \| number \| string` | - | 否 | 是否缩进（`true` 时水平默认 `72px`）或指定缩进距离 |
+| `margin` | `string` | - | 否 | 根节点外边距（CSS `margin`） |
+| `description` | `ReactNode` | - | 否 | 水平分割线中间的描述内容 |
+| `children` | `ReactNode` | - | 否 | 水平分割线中间内容的别名 |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `classNames` | `DividerClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<SeparatorProps, "className" \| "orientation" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`DividerClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Class name applied to the root separator element. |
+| `line` | Class name applied to the divider line element(s). |
+| `description` | Class name applied to the description text wrapper when present. |
+
+### 导出类型
+
+```ts
+export type DividerOrientation = "horizontal" | "vertical"
+```

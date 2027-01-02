@@ -1,53 +1,135 @@
-# Chip 纸片
+# Chip
 
-纸片用于展示标签、属性、筛选条件或可移除的选项，遵循 Material Design 3 纸片规范与 6 色语义体系。
+MD3 标签组件，支持 `filled`/`tonal`/`outlined` 变体、六色语义色、四档尺寸、图标插槽、可关闭按钮、elevation 与可选 ripple/点击交互。
 
-## 变体
+## 快速参考
 
-提供 `filled`、`tonal`、`outlined` 三种视觉变体：
+- **导入**: `import { Chip } from '@clencat/varlet-react'`
+- **类型导入**: `import type { ChipColor, ChipProps, ChipSize, ChipVariant } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/chip.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
 
-```tsx file="../../../demos/chip/variants.tsx"
+## 用法示例
+
+### 变体与颜色
+
+```tsx
+import { Chip } from '@clencat/varlet-react'
+
+export default function ChipVariantsExample() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Chip variant="filled" color="primary">已选中</Chip>
+      <Chip variant="tonal" color="info">进行中</Chip>
+      <Chip variant="outlined" color="success">已完成</Chip>
+      <Chip variant="tonal" color="warning" elevation>待审核</Chip>
+      <Chip variant="filled" color="danger" disabled>已关闭</Chip>
+      <Chip size="small" variant="outlined">小尺寸</Chip>
+    </div>
+  )
+}
 ```
 
-## 语义色彩
+### 可关闭标签列表
 
-支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义颜色：
+```tsx
+import { useState } from 'react'
+import { Chip } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/chip/colors.tsx"
+const INITIAL_TAGS = ['设计', '前端', '无障碍', '动效']
+
+export default function ClosableChipsExample() {
+  const [tags, setTags] = useState(INITIAL_TAGS)
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {tags.map((tag) => (
+        <Chip
+          key={tag}
+          variant="tonal"
+          color="primary"
+          closable
+          onClose={() => setTags((items) => items.filter((item) => item !== tag))}
+        >
+          {tag}
+        </Chip>
+      ))}
+    </div>
+  )
+}
 ```
 
-## 尺寸、形状与块级
+### 图标、点击与块级标签
 
-支持 `mini`、`small`、`normal`、`large` 四种尺寸，可通过 `round={false}` 切换为圆角矩形或设置 `block` 撑满容器宽度：
+```tsx
+import { Chip, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/chip/sizes-and-shapes.tsx"
+export default function ChipIconsExample() {
+  return (
+    <div className="flex w-64 flex-col gap-3">
+      <Chip
+        color="success"
+        variant="tonal"
+        startIcon={<Icon name="check" size={16} />}
+        onClick={() => console.log('confirmed')}
+      >
+        确认订单
+      </Chip>
+      <Chip
+        color="info"
+        variant="outlined"
+        endIcon={<Icon name="arrow-right" size={16} />}
+        closable
+        onClose={() => console.log('closed')}
+      >
+        查看物流
+      </Chip>
+      <Chip block color="warning" variant="filled" textColor="#1f1f1f">
+        块级警告标签
+      </Chip>
+    </div>
+  )
+}
 ```
 
-## 图标、可关闭与禁用
+## 行为说明与避坑
 
-通过 `startIcon` / `endIcon` 插入图标，开启 `closable` 显示内联 SVG 关闭按钮并触发 `onClose`：
+- `variant` 可选 `filled`/`tonal`/`outlined`（默认 `filled`）；`color` 可选 `default`/`primary`/`info`/`success`/`warning`/`danger`（默认 `default`）；`size` 可选 `mini`/`small`/`normal`/`large`（默认 `normal`）；`round` 默认 `true`，`block` 默认 `false`。
+- `closable` 渲染内联 SVG 移除按钮（`aria-label="Remove"`），点击时 `stopPropagation` 并调用 `onClose(event)`，不会触发根 `onClick`；`disabled` 时关闭按钮与根点击都被阻止。
+- 传入 `onClick` 或 `ripple` 会自动启用交互样式与 ripple（`disabled` 时禁用）；`elevation` 默认 `false`，`true` 映射 1 级阴影；`textColor` 设置内联文字颜色。
+- `startIcon`/`endIcon` 位于标签两侧（`endIcon` 在关闭按钮之前）；根元素为 `<span>`，输出 `data-disabled` 与 `aria-disabled`；`ref` 指向该 span。
 
-```tsx file="../../../demos/chip/icons-and-closable.tsx"
+## API 参考
+
+### ChipProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `variant` | `ChipVariant` | `'filled'` | 否 | 纸片变体 |
+| `color` | `ChipColor` | `'default'` | 否 | 语义颜色 |
+| `size` | `ChipSize` | `'normal'` | 否 | 纸片尺寸 |
+| `round` | `boolean` | `true` | 否 | 是否为胶囊圆角 |
+| `block` | `boolean` | `false` | 否 | 是否为块级元素 |
+| `closable` | `boolean` | `false` | 否 | 是否显示关闭按钮 |
+| `ripple` | `boolean` | `false` | 否 | Enables the MD3 pointer/keyboard ripple effect (also enabled automatically when `onClick` is provided). |
+| `elevation` | `boolean \| number \| string` | `false` | 否 | 阴影等级（`true` 映射为 `1`） |
+| `textColor` | `string` | - | 否 | 自定义文字颜色 |
+| `onClose` | `(e: MouseEvent<HTMLButtonElement>) => void` | - | 否 | 点击关闭按钮回调 |
+| `startIcon` | `ReactNode` | - | 否 | 前置图标插槽 |
+| `endIcon` | `ReactNode` | - | 否 | 后置图标插槽 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用 |
+| `children` | `ReactNode` | - | 否 | 内容 |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `ref` | `Ref<HTMLSpanElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "className" \| "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type ChipColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+
+export type ChipSize = "mini" | "small" | "normal" | "large"
+
+export type ChipVariant = "filled" | "tonal" | "outlined"
 ```
-
-## API
-
-### Chip Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `variant` | 纸片变体 | `'filled' \| 'tonal' \| 'outlined'` | `'filled'` |
-| `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
-| `size` | 纸片尺寸 | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
-| `round` | 是否为胶囊圆角 | `boolean` | `true` |
-| `block` | 是否为块级元素 | `boolean` | `false` |
-| `closable` | 是否显示关闭按钮 | `boolean` | `false` |
-| `elevation` | 阴影等级（`true` 映射为 `1`） | `boolean \| number \| string` | `false` |
-| `textColor` | 自定义文字颜色 | `string` | - |
-| `onClose` | 点击关闭按钮回调 | `(e: MouseEvent<HTMLButtonElement>) => void` | - |
-| `startIcon` | 前置图标插槽 | `ReactNode` | - |
-| `endIcon` | 后置图标插槽 | `ReactNode` | - |
-| `disabled` | 是否禁用 | `boolean` | `false` |
-| `children` | 内容 | `ReactNode` | - |
-| `className` | 根节点自定义类名 | `string` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLSpanElement>` | - |

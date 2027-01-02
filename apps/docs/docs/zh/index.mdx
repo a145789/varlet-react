@@ -3,7 +3,7 @@ pageType: home
 
 hero:
   name: Varlet React
-  tagline: 基于 React 19、Oxc Rust React Compiler、Base UI 与 Tailwind CSS v4 构建的独立、AI 优先 Material Design 3 组件库，灵感源自 Varlet UI，涵盖 75 个组件家族、4 个核心 Hook 与 7 套语言包。支持 TS、暗黑模式与移动端实时预览。
+  tagline: LLM 绝对优先文档的 React 19 + Base UI + Tailwind CSS v4 Material Design 3 组件库（75 个组件家族、3 个核心交互 Hook、7 套语言包）。完整 API 契约与类型直出至 /llms.txt 与 /llms-full.txt；桌面右侧与真实移动端首屏直接提供交互预览。
   image:
     src: /logo.svg
     alt: Varlet React
@@ -12,35 +12,26 @@ hero:
       text: 快速开始
       link: /guide/quick-start
     - theme: alt
+      text: AI Agent 指南
+      link: /guide/ai-guide
+    - theme: alt
       text: 浏览组件
       link: /components/button
     - theme: alt
-      text: 主题定制
-      link: /guide/theme
+      text: 最佳实践
+      link: /guide/best-practices
 
 features:
-  - title: 组件丰富
-    details: 覆盖 75 个高质量组件家族与 4 个交互 Hook，打造一致的 Material Design 3 体验。
+  - title: LLM 零源码猜解
+    details: 78 份组件/Hook 文档由 dist .d.ts 自动提取全部 Props、默认值、Ref 句柄、槽位与导出类型，零 demo 脚手架噪音。
+    link: /llms-full.txt
+  - title: 原生 llms.txt 索引
+    details: npm 包内自带 @clencat/varlet-react/llms.txt，站点输出纯净 /llms.txt、/llms-full.txt 与每页 .md。
+    link: /guide/ai-guide
+  - title: 自动与手动按需 CSS
+    details: Vite 插件 @clencat/varlet-react/vite 自动按需裁剪；非 Vite 打包器提供 theme.css + 77 份 styles/<slug>.css 清单。
+    link: /guide/quick-start
+  - title: 移动端预览优先
+    details: 桌面端右侧固定手机模拟器；真实移动端访问首页与组件页优先展示交互预览，可一键切换查看 LLM 文档。
     link: /components/button
-  - title: React 19 原生设计
-    details: 直接拥抱原生 ref prop、Oxc Rust React Compiler 与 Base UI 无障碍原语，零 Babel 依赖。
-    link: /guide/quick-start
-  - title: MD3 主题定制
-    details: 内置 Material Design 3 亮暗双主题与 6 语义色系统，支持 CSS 变量灵活覆写。
-    link: /guide/theme
-  - title: Tailwind CSS v4
-    details: 基于原生 @theme 与 tailwind-variants 定义样式，通过 tailwind-merge 零冲突合并。
-    link: /components/style-provider
-  - title: TypeScript 7 友好
-    details: 严格启用 isolatedDeclarations，提供完整的类型声明与 JSDoc 属性契约。
-    link: /guide/quick-start
-  - title: 国际化
-    details: 内置 7 套语言包（简中、繁中、粤语、英文、日文、阿拉伯语、波斯语），开箱即用。
-    link: /components/style-provider
-  - title: 单一来源交互文档
-    details: 示例源码与移动端 iframe 实时预览共享同一文件，支持触控模拟与主题语言同步。
-    link: /components/dialog
-  - title: AI 友好架构
-    details: 扁平清晰的模块结构，原生输出 llms.txt 与 llms-full.txt 供 AI Agent 直接消费。
-    link: /guide/quick-start
 ---

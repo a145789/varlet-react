@@ -1,169 +1,122 @@
 # AI Agent 指南
 
-本页专为在业务项目中使用 `@clencat/varlet-react` 的外部 LLM / AI 编程助手（Cursor、Claude Code、Codex、Antigravity 等）编写，汇总了 CSS 引入与按需裁剪、主题定制、样式覆写、React 19 约定与高频避坑清单。
+本页专为在业务项目中使用 `@clencat/varlet-react` 的 LLM / AI 编程助手（Cursor、Claude Code、Codex、Antigravity 等）设计。
 
-## 给你的项目接入 AI 文档
+## 1. 在业务项目中接入 AI 文档
 
-安装 `@clencat/varlet-react` 后，包内已自带精炼英文速查手册 `node_modules/@clencat/varlet-react/llms.txt`（导出路径 `@clencat/varlet-react/llms.txt`）。你可以在业务项目的 `AGENTS.md`、`CLAUDE.md` 或 `.cursorrules` 中加入以下提示：
+安装 `@clencat/varlet-react` 后，包内已自带离线速查手册：`node_modules/@clencat/varlet-react/llms.txt`（导出路径 `@clencat/varlet-react/llms.txt`）。
 
-```md pure
-When working with `@clencat/varlet-react`, read `node_modules/@clencat/varlet-react/llms.txt` first for CSS setup, tree-shaking manifests, theming recipes, semantic tokens, and API conventions.
+在业务项目的 `AGENTS.md`、`CLAUDE.md` 或 `.cursorrules` 中添加：
+
+```md
+When working with `@clencat/varlet-react`, read `node_modules/@clencat/varlet-react/llms.txt` first for CSS setup, Vite tree-shaking, manual manifests, theming tokens, React 19 conventions, and the complete component export matrix.
 ```
 
-也可以直接访问文档站自动生成的索引：`/llms.txt`（完整版 `/llms-full.txt`）。
+在线机器可读文档：
+- 索引：`/llms.txt`（英文 `/en/llms.txt`）
+- 全量单文件：`/llms-full.txt`（英文 `/en/llms-full.txt`）
+- 单组件纯 Markdown：`/components/<slug>.md`（英文 `/en/components/<slug>.md`）
 
----
+## 2. LLM 核心决策速查
 
-## 1. CSS 引入与 Tree-Shaking
+- **CSS 顺序**：`@import '@clencat/varlet-react/styles.css';`（或 `theme.css`）**必须**放在 `@import 'tailwindcss';` **之后**。
+- **CSS 裁剪选择**：
+  - Vite 项目：保持 `styles.css` + 添加 `@clencat/varlet-react/vite`（`varletReact()`）。
+  - 非 Vite 项目：用 `theme.css` + `styles/provider.css` + 实际用到的 `styles/<slug>.css`。
+  - **关键坑点**：`styles/provider.css` **不包含**按需挂载的命令式宿主，调用 `dialog` / `snackbar` / `actionSheet` / `imagePreview` / `loadingBar` / `picker` 时**必须显式引入对应的 `styles/<slug>.css`**。
+- **主题定制**：亮色覆写写在 `@theme` 或 `:root`，暗色覆写写在 `[data-theme='dark'], .dark`；**严禁**对可切换主题的令牌使用 `@theme inline`。
+- **API 约定**：原生 `ref` prop（无 `forwardRef`）、Base UI `render`（无 `asChild` / `cloneElement`）、`color="danger"`（非 `error`）、受控成对命名（`value`/`defaultValue`/`onValueChange` 等）。
 
-所有 `@clencat/varlet-react` 样式都**必须**放在 `@import 'tailwindcss';` **之后**。
+## 3. 全量组件、Hook 与导出矩阵（78 项 + Provider / 工具）
 
-### 默认零配置（推荐给 AI 工作流）
+### Provider、语言包与工具函数
 
-```css pure
-@import 'tailwindcss';
-@import '@clencat/varlet-react/styles.css';
-/* 可选：仅在使用 <Icon name="..." />（@varlet/icons 字体图标）时引入 */
-@import '@clencat/varlet-react/icons.css';
-```
-
-- `styles.css` 包含 `@source "./";`、`theme.css` 与 `animations.css`。Tailwind v4 会自动扫描所有组件产物并生成所需工具类，新增组件时无需手动维护 CSS 列表。
-- 组件内置图标（关闭按钮、加载指示器等）均使用内联 SVG，不依赖 `icons.css`。
-
-### 严格按需 CSS Tree-Shaking
-
-需要将 CSS 裁剪到最小集合时，用无全局 `@source` 的 `theme.css` 替代 `styles.css`，再按需引入使用到的组件 manifest：
-
-```css pure
-@import 'tailwindcss';
-@import '@clencat/varlet-react/theme.css';
-@import '@clencat/varlet-react/styles/provider.css'; /* 使用 <VarletProvider> 时引入 */
-@import '@clencat/varlet-react/styles/button.css';
-@import '@clencat/varlet-react/styles/dialog.css';
-```
-
-- **`styles/provider.css` 说明**：`<VarletProvider>` 默认挂载 6 个命令式宿主（`DialogHost`、`SnackbarHost`、`ActionSheetHost`、`ImagePreviewHost`、`LoadingBarHost`、`PickerHost`），因此引入 `provider.css` 会一并扫描这 6 个组件及 `Overlay`、`Popup`、`Button`、`Loading`。
-- **全部 77 个有效 `<slug>` 清单**（`@clencat/varlet-react/styles/<slug>.css`）：
-  `action-sheet`、`alert`、`app-bar`、`auto-complete`、`avatar`、`back-top`、`badge`、`bottom-navigation`、`breadcrumbs`、`button`、`button-group`、`card`、`cell`、`checkbox`、`chip`、`code`、`collapse`、`collapse-transition`、`count-to`、`countdown`、`counter`、`data-table`、`date-input`、`date-picker`、`dialog`、`divider`、`drag`、`ellipsis`、`fab`、`field-decorator`、`floating-panel`、`form`、`icon`、`image`、`image-preview`、`index-bar`、`input`、`layout`、`link`、`list`、`loading`、`loading-bar`、`menu`、`menu-select`、`otp-input`、`overlay`、`pagination`、`paper`、`picker`、`popup`、`progress`、`provider`、`pull-refresh`、`radio`、`rail-navigation`、`rate`、`result`、`segmented-buttons`、`select`、`shimmer-text`、`signature`、`skeleton`、`slider`、`snackbar`、`space`、`steps`、`sticky`、`style-provider`、`swipe`、`switch`、`table`、`tabs`、`time-picker`、`tooltip`、`tree-menu`、`uploader`、`watermark`。
-
----
-
-## 2. 主题定制与暗色模式
-
-### 根节点 Provider 配置
-
-```tsx pure
-import { Button, VarletProvider, zhCN } from '@clencat/varlet-react'
-
-export function App() {
-  return (
-    <VarletProvider theme="system" locale={zhCN} ripple>
-      <Button variant="filled" color="primary">
-        保存
-      </Button>
-    </VarletProvider>
-  )
-}
-```
-
-- `theme` 支持 `'light' | 'dark' | 'system'`（默认 `'light'`）。
-- 内置 7 套语言包：`zhCN`、`enUS`、`zhTW`、`zhHK`、`jaJP`、`arEG`、`faIR`。
-- `<VarletProvider>` 已自动挂载 6 个命令式宿主，切勿重复挂载。
-
-### 全局品牌换肤（亮色 & 暗色）
-
-将覆写样式写在引入 `@clencat/varlet-react/styles.css`（或 `theme.css`）**之后**：
-
-```css pure
-/* 亮色直接写在 @theme 或 :root 中即可，无需重复声明 [data-theme='light'] */
-@theme {
-  --color-primary: #0b73da;
-  --color-primary-container: #d7ebfe;
-  --color-on-primary-container: #002b52;
-}
-
-/* 暗色覆写 */
-[data-theme='dark'],
-.dark {
-  --color-primary: #92c7fc;
-  --color-primary-container: #1f4d7a;
-  --color-on-primary-container: #d7ebfe;
-}
-```
-
-- 库内的亮色重置仅针对嵌套在暗色容器内的场景（`:where([data-theme='dark'], .dark) [data-theme='light']`），因此根级 `@theme` / `:root` 覆写不会被 `<VarletProvider theme="light">` 遮盖。
-- **切勿**对可切换主题的令牌使用 `@theme inline`，否则值会被编译进工具类，破坏运行时暗色切换。
-- 半透明色使用 Tailwind `/N` 透明度修饰符（例如 `bg-primary/20`、`border-outline/50`），不要手写 HSL 通道变量。
-
-### 局部换肤与 Portal 继承
-
-```tsx pure
-import { Button, StyleProvider, md3DarkTokens } from '@clencat/varlet-react'
-
-export function BrandSection() {
-  return (
-    <StyleProvider styleVars={{ '--color-primary': '#0b73da' }}>
-      <Button color="primary">局部品牌色</Button>
-    </StyleProvider>
-  )
-}
-
-export function DarkSection() {
-  return (
-    <StyleProvider styleVars={md3DarkTokens} displayContents={false} className="bg-surface p-4">
-      <Button color="primary">局部暗色</Button>
-    </StyleProvider>
-  )
-}
-```
-
-- `displayContents={true}`（默认）：内部创建 `display: contents` 的 Portal 根节点，弹层会自动继承局部 `styleVars`。
-- `displayContents={false}`：渲染真实盒元素，弹层继续挂载到父级 Portal 容器，避免被 `overflow-hidden`、`transform` 或层叠上下文裁切。
-- `Dialog`、`Popup`、`Menu`、`MenuSelect`、`Select`、`Tooltip`、`AutoComplete`、`DateInput`、`Overlay` 与命令式宿主均通过 `usePortalContainer()` 自动继承 `<VarletProvider>` 主题和 `<StyleProvider displayContents>` 覆写。
-
-### 核心语义令牌速查
-
-| 分类 | 令牌 / 工具类 | 说明 |
+| 类别 | 命名导出 | 手动 CSS |
 | --- | --- | --- |
-| **表面 (7)** | `--color-surface`、`--color-surface-container-{lowest,low,,high,highest}`、`--color-inverse-surface` | MD3 表面层级底色 |
-| **文字 (5)** | `--color-on-surface`、`--color-on-surface-ink`、`--color-on-surface-variant`、`--color-inverse-on-surface`、`--color-text-disabled` | 正文、强标题/控件、辅助文本、反色文字、禁用文字 |
-| **描边与状态 (6)** | `--color-outline`、`--color-outline-variant`、`--color-disabled`、`--color-state-hover`、`--color-state-pressed`、`--color-scrim` | 控件描边、细分割线、禁用填充、悬停/按压态、遮罩 |
-| **语义色板 (20)** | `--color-{primary,info,success,warning,danger}` 及其 `on-*`、`*-container`、`on-*-container` | 5 套正交语义色 |
-| **媒体浮层 (7)** | `--color-media-{backdrop,control-bg,control-hover-bg,control-subtle-bg,control-text,control-muted,indicator-text}` | 深色媒体预览与轮播控件 |
-| **渐变 (2)** | `--gradient-picker-mask`、`--gradient-skeleton-shimmer` | Picker 遮罩随 `--color-surface` 自动适配 |
-| **圆角 (9)** | `rounded-shape-{none,xs,sm,md,lg,picker,2xl,xl,full}` | `0 / 4 / 8 / 12 / 16 / 20 / 24 / 28 / 9999px` |
-| **海拔 (25)** | `shadow-elevation-0` .. `shadow-elevation-24` | 或使用 `formatElevation(level)` |
-| **动效** | `ease-standard`、`ease-material-standard`、`ease-ripple`、`ease-snappy`；`duration-{150,200,250,300}` | 标准缓动与时长尺度 |
-| **字号** | `text-2xs`（`10px`）+ Tailwind 默认 `text-xs/sm/base` | 其余字号沿用 Tailwind 默认尺度 |
-| **层级 (6)** | `--z-base` (`1`)、`--z-sticky` (`10`)、`--z-nav` (`40`)、`--z-overlay` (`50`)、`--z-popover` (`60`)、`--z-toast` (`70`) | 通过 `z-[var(--z-overlay)]` 等引用 |
-| **透明度 (4)** | `--opacity-disabled` (`0.6`)、`--opacity-hover` (`0.12`)、`--opacity-focus` (`0.2`)、`--opacity-pressed` (`0.1`) | 交互与禁用透明度 |
+| Provider & 上下文 | `VarletProvider, useVarletContext, useTheme, useLocale, usePortalContainer` | `styles/provider.css` |
+| 语言包 (7) | `zhCN, enUS, zhTW, zhHK, jaJP, arEG, faIR` | none |
+| 令牌 (Tokens) | `md3LightTokens, md3DarkTokens`（类型：`VarletTokenName`） | `theme.css` |
+| Hooks / Utils | `useControllableState, cn, formatElevation, toSizeUnit, validateRule, validateRules` | none |
 
-库同时导出类型化令牌表 `md3LightTokens`、`md3DarkTokens` 与类型 `VarletTokenName`。
+### 78 个组件与交互 Hook 完整清单
 
----
-
-## 3. 组件样式覆写
-
-- 根元素使用 `className`，内部子槽位使用 `classNames={{ slot }}`（如 `<Dialog classNames={{ popup: 'rounded-shape-md', title: 'text-base' }} />`）。
-- 内部 `cn()` 使用已基于 `theme.css` 自动同步扩展的 `tailwind-merge`，直接传入 `rounded-shape-md`、`shadow-elevation-2`、`text-2xs`、`ease-snappy` 等类名均可安全去重覆写。
-- 语义色统一使用 `danger` 而非 `error`（表单校验文案 prop 保留 `errorMessage`）。
-
----
-
-## 4. React 19 与 API 约定
-
-- 原生 `ref` prop，不使用 `forwardRef`。
-- 统一受控 / 非受控成对 props：`value`/`defaultValue`/`onValueChange`、`open`/`defaultOpen`/`onOpenChange`、`checked`/`defaultChecked`/`onCheckedChange`。
-- 复合组件采用 `Dialog.Root`、`Select.Root`、`Tabs.Root`、`Menu.Root`、`Collapse.Root`、`Tooltip.Root` 等命名；`Dialog`、`Card`、`Alert`、`Cell` 同时支持扁平 props。
-- 命令式 API 均为小写：`dialog.open()`、`snackbar.open()`、`actionSheet.open()`、`imagePreview.open()`、`loadingBar.start()`、`picker.open()`。
-
----
-
-## 5. 常见踩坑（Do / Don't）
-
-- **要**将 `@import '@clencat/varlet-react/styles.css';`（或 `theme.css`）放在 `@import 'tailwindcss';` **之后**。
-- **要**默认使用 `styles.css`，仅在对 CSS 体积有严格裁剪要求时切换为 `theme.css` + `styles/<slug>.css`。
-- **不要**用 `@theme inline` 声明或覆写可切换明暗主题的令牌。
-- **不要**在 `<VarletProvider>` 内部重复挂载 `*Host` 组件。
-- **不要**指望 `<StyleProvider displayContents={false}>` 内的 Portal 自动继承局部 `styleVars`；需要继承时保持默认 `displayContents={true}`。
-- **提示**：组件库 CSS **不会**输出 `@custom-variant dark`，不会劫持宿主项目的 Tailwind `dark:` 变体行为。
+| 分类 | 组件 / Hook | 命名导出 | 手动 CSS | 文档路径 |
+| --- | --- | --- | --- | --- |
+| 基础 | StyleProvider 样式定制 | `StyleProvider` | `styles/style-provider.css` | `/components/style-provider.md` |
+| 基础 | Button 按钮 | `Button` | `styles/button.css` | `/components/button.md` |
+| 基础 | ButtonGroup 按钮组 | `ButtonGroup, ButtonGroupContext, useButtonGroupContext` | `styles/button-group.css` | `/components/button-group.md` |
+| 基础 | Fab 悬浮动作按钮 | `Fab` | `styles/fab.css` | `/components/fab.md` |
+| 基础 | Breadcrumbs 面包屑 | `Breadcrumb, Breadcrumbs` | `styles/breadcrumbs.css` | `/components/breadcrumbs.md` |
+| 基础 | Link 链接 | `Link` | `styles/link.css` | `/components/link.md` |
+| 基础 | Cell 单元格 | `Cell` | `styles/cell.css` | `/components/cell.md` |
+| 基础 | Icon 图标 | `Icon` | `styles/icon.css`（字体图标另需 `icons.css`） | `/components/icon.md` |
+| 基础 | Image 图片 | `Image` | `styles/image.css` | `/components/image.md` |
+| 基础 | Avatar 头像 | `Avatar, AvatarGroup` | `styles/avatar.css` | `/components/avatar.md` |
+| 基础 | Loading 加载 | `Loading` | `styles/loading.css` | `/components/loading.md` |
+| 基础 | Chip 纸片 | `Chip` | `styles/chip.css` | `/components/chip.md` |
+| 基础 | Badge 徽标 | `Badge` | `styles/badge.css` | `/components/badge.md` |
+| 基础 | Ellipsis 文本省略 | `Ellipsis` | `styles/ellipsis.css` | `/components/ellipsis.md` |
+| 基础 | ShimmerText 流光文字 | `ShimmerText` | `styles/shimmer-text.css` | `/components/shimmer-text.md` |
+| 基础 | Paper 纸张 | `Paper` | `styles/paper.css` | `/components/paper.md` |
+| 展示与布局 | Space 间隔 | `Space` | `styles/space.css` | `/components/space.md` |
+| 展示与布局 | Layout 栅格布局 | `Col, Row` | `styles/layout.css` | `/components/layout.md` |
+| 展示与布局 | Sticky 粘性布局 | `Sticky` | `styles/sticky.css` | `/components/sticky.md` |
+| 展示与布局 | Divider 分割线 | `Divider` | `styles/divider.css` | `/components/divider.md` |
+| 展示与布局 | Card 卡片 | `Card` | `styles/card.css` | `/components/card.md` |
+| 展示与布局 | Skeleton 骨架屏 | `Skeleton` | `styles/skeleton.css` | `/components/skeleton.md` |
+| 展示与布局 | Collapse 折叠面板 | `Collapse` | `styles/collapse.css` | `/components/collapse.md` |
+| 展示与布局 | CollapseTransition 折叠动效 | `CollapseTransition` | `styles/collapse-transition.css` | `/components/collapse-transition.md` |
+| 展示与布局 | Progress 进度条 | `Progress` | `styles/progress.css` | `/components/progress.md` |
+| 展示与布局 | List 无限滚动列表 | `List` | `styles/list.css` | `/components/list.md` |
+| 展示与布局 | Swipe 轮播 | `Swipe, SwipeItem` | `styles/swipe.css` | `/components/swipe.md` |
+| 展示与布局 | Steps 步骤条 | `Step, Steps` | `styles/steps.css` | `/components/steps.md` |
+| 展示与布局 | ImagePreview 图片预览 | `ImagePreview, ImagePreviewHost, imagePreview` | `styles/image-preview.css` | `/components/image-preview.md` |
+| 展示与布局 | Result 结果 | `Result` | `styles/result.css` | `/components/result.md` |
+| 展示与布局 | Table 表格 | `Table` | `styles/table.css` | `/components/table.md` |
+| 展示与布局 | DataTable 数据表格 | `DataTable` | `styles/data-table.css` | `/components/data-table.md` |
+| 展示与布局 | Pagination 分页 | `Pagination` | `styles/pagination.css` | `/components/pagination.md` |
+| 展示与布局 | Watermark 水印 | `Watermark` | `styles/watermark.css` | `/components/watermark.md` |
+| 展示与布局 | Code 代码块 | `Code, HighlighterProvider, useHighlighter` | `styles/code.css` | `/components/code.md` |
+| 导航 | Tabs 选项卡 | `Tabs` | `styles/tabs.css` | `/components/tabs.md` |
+| 导航 | IndexBar 索引栏 | `IndexAnchor, IndexBar` | `styles/index-bar.css` | `/components/index-bar.md` |
+| 导航 | AppBar 导航栏 | `AppBar` | `styles/app-bar.css` | `/components/app-bar.md` |
+| 导航 | BottomNavigation 底部导航栏 | `BottomNavigation` | `styles/bottom-navigation.css` | `/components/bottom-navigation.md` |
+| 导航 | RailNavigation 单轨导航 | `RailNavigation, RailNavigationItem` | `styles/rail-navigation.css` | `/components/rail-navigation.md` |
+| 导航 | TreeMenu 树形菜单 | `TreeMenu` | `styles/tree-menu.css` | `/components/tree-menu.md` |
+| Hooks | useRipple 水波纹 | `useRipple` | theme.css (`var-ripple`) | `/components/ripple.md` |
+| Hooks | useInView 懒加载 | `useInView` | `none` | `/components/lazy.md` |
+| Hooks | useHover 悬停 | `useHover` | `none` | `/components/hover.md` |
+| 反馈与选择器 | Alert 警告提示 | `Alert` | `styles/alert.css` | `/components/alert.md` |
+| 反馈与选择器 | Drag 拖拽 | `Drag` | `styles/drag.css` | `/components/drag.md` |
+| 反馈与选择器 | Snackbar 消息条 | `Snackbar, SnackbarHost, snackbar` | `styles/snackbar.css` | `/components/snackbar.md` |
+| 反馈与选择器 | ActionSheet 动作面板 | `ActionSheet, ActionSheetHost, actionSheet` | `styles/action-sheet.css` | `/components/action-sheet.md` |
+| 反馈与选择器 | FloatingPanel 浮动面板 | `FloatingPanel` | `styles/floating-panel.css` | `/components/floating-panel.md` |
+| 反馈与选择器 | Dialog 对话框 | `Dialog, DialogHost, dialog` | `styles/dialog.css` | `/components/dialog.md` |
+| 反馈与选择器 | PullRefresh 下拉刷新 | `PullRefresh` | `styles/pull-refresh.css` | `/components/pull-refresh.md` |
+| 反馈与选择器 | Overlay 遮罩层 | `Overlay` | `styles/overlay.css` | `/components/overlay.md` |
+| 反馈与选择器 | Popup 弹出层 | `Popup` | `styles/popup.css` | `/components/popup.md` |
+| 反馈与选择器 | Menu 菜单 | `Menu` | `styles/menu.css` | `/components/menu.md` |
+| 反馈与选择器 | MenuSelect 菜单选择器 | `MenuOption, MenuSelect` | `styles/menu-select.css` | `/components/menu-select.md` |
+| 反馈与选择器 | Tooltip 文字提示 | `Tooltip` | `styles/tooltip.css` | `/components/tooltip.md` |
+| 反馈与选择器 | BackTop 回到顶部 | `BackTop` | `styles/back-top.css` | `/components/back-top.md` |
+| 反馈与选择器 | LoadingBar 加载条 | `LoadingBar, LoadingBarHost, loadingBar` | `styles/loading-bar.css` | `/components/loading-bar.md` |
+| 反馈与选择器 | CountTo 数字动画 | `CountTo` | `styles/count-to.css` | `/components/count-to.md` |
+| 反馈与选择器 | Countdown 倒计时 | `Countdown` | `styles/countdown.css` | `/components/countdown.md` |
+| 反馈与选择器 | Picker 多列选择器 | `Picker, PickerHost, picker` | `styles/picker.css` | `/components/picker.md` |
+| 反馈与选择器 | DatePicker 日期选择器 | `DatePicker` | `styles/date-picker.css` | `/components/date-picker.md` |
+| 反馈与选择器 | TimePicker 时间选择器 | `TimePicker` | `styles/time-picker.css` | `/components/time-picker.md` |
+| 反馈与选择器 | Signature 签名 | `Signature` | `styles/signature.css` | `/components/signature.md` |
+| 表单 | Form 表单 | `Field, Form, FormContext, useFormContext` | `styles/form.css` | `/components/form.md` |
+| 表单 | Input 输入框 | `Input` | `styles/input.css` | `/components/input.md` |
+| 表单 | DateInput 日期输入框 | `DateInput` | `styles/date-input.css` | `/components/date-input.md` |
+| 表单 | OtpInput 验证码输入框 | `OtpInput` | `styles/otp-input.css` | `/components/otp-input.md` |
+| 表单 | AutoComplete 自动补全 | `AutoComplete` | `styles/auto-complete.css` | `/components/auto-complete.md` |
+| 表单 | Select 选择框 | `Select` | `styles/select.css` | `/components/select.md` |
+| 表单 | SegmentedButtons 分段按钮 | `SegmentedButton, SegmentedButtons` | `styles/segmented-buttons.css` | `/components/segmented-buttons.md` |
+| 表单 | Radio 单选框 | `Radio, RadioGroup` | `styles/radio.css` | `/components/radio.md` |
+| 表单 | Checkbox 复选框 | `Checkbox, CheckboxGroup` | `styles/checkbox.css` | `/components/checkbox.md` |
+| 表单 | Counter 计数器 | `Counter` | `styles/counter.css` | `/components/counter.md` |
+| 表单 | Switch 开关 | `Switch` | `styles/switch.css` | `/components/switch.md` |
+| 表单 | Slider 滑块 | `Slider` | `styles/slider.css` | `/components/slider.md` |
+| 表单 | Rate 评分 | `Rate` | `styles/rate.css` | `/components/rate.md` |
+| 表单 | Uploader 文件上传 | `Uploader` | `styles/uploader.css` | `/components/uploader.md` |

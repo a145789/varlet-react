@@ -1,155 +1,48 @@
-# Theme & Design Tokens
+# Theming & Design Tokens
 
-Varlet React provides **Material Design 3 Light** and **Dark** themes built natively on Tailwind CSS v4 `@theme` inside `theme.css`. Colors, radii, shadows, easings, and typography tokens generate real Tailwind utilities that are emitted only when used and tree-shaken automatically.
+The single source of truth for all `@clencat/varlet-react` design tokens is `packages/varlet-react/src/styles/theme.css`, declared via Tailwind CSS v4 native `@theme`. Switching themes at runtime only swaps CSS custom properties.
 
-## Choosing a CSS Entry
+## 1. Theme Cascade Mechanics
 
-- **Zero-config default (recommended)**: import `@clencat/varlet-react/styles.css` after `@import 'tailwindcss';`. It loads `theme.css`, animations, and `@source "./"` so Tailwind scans all component utilities automatically.
-- **Strict per-component CSS tree-shaking**: import `@clencat/varlet-react/theme.css` plus only the component style manifests you use (`@clencat/varlet-react/styles/provider.css`, `@clencat/varlet-react/styles/button.css`, etc.).
+- **Light defaults**: declared in `@theme` (`@layer theme`).
+- **Dark overrides**: declared in `@layer base` under `[data-theme='dark'], .dark` (sets `color-scheme: dark`).
+- **Nested light reset**: declared in `@layer base` under `:where([data-theme='dark'], .dark) [data-theme='light']`, allowing light islands inside dark containers without ever shadowing root consumer overrides in `@theme` or `:root`.
+- **No `@custom-variant dark` emitted**: Library CSS does **not** hijack the host app's Tailwind `dark:` variant.
 
-## How the Theme Cascade Works
+> **Never** use `@theme inline` for themable tokens — it bakes static values into utility classes and breaks runtime dark-mode switching.
 
-- **Light defaults** live in `@theme` (`@layer theme`).
-- **Dark overrides** live in `[data-theme='dark'], .dark`.
-- **Nested light resets** are scoped strictly to `:where([data-theme='dark'], .dark) [data-theme='light']`, so a light region nested inside a dark container resets cleanly without shadowing root overrides on `:root` or `@theme`.
+## 2. Switching Light & Dark Themes
 
-Switching themes at runtime only swaps CSS custom properties — no utility classes need to be regenerated.
-
-## Switching Light & Dark Mode
-
-Pass `theme` to `<VarletProvider>` using `'light'`, `'dark'`, or `'system'`:
-
-```tsx pure
+```tsx
 import { VarletProvider } from '@clencat/varlet-react'
 
 export function App() {
   return (
     <VarletProvider theme="system">
-      {/* Automatically tracks prefers-color-scheme */}
+      {/* 'light' | 'dark' | 'system' (default 'light') */}
     </VarletProvider>
   )
 }
 ```
 
-You can also toggle `data-theme="dark"` or the `.dark` class directly on the document root:
+You can also toggle `data-theme="dark"` or `.dark` directly on `<html>` or any container, and use `data-theme="light"` to nest a light island inside a dark subtree.
 
-- Light default: `:root` / `@theme` (nested inside dark: `[data-theme='light']`)
-- Dark selector: `[data-theme='dark'], .dark`
+## 3. Global Brand Overrides
 
-### Automatic Portal Inheritance
+Place overrides **after** importing `@clencat/varlet-react/styles.css` (or `theme.css`):
 
-Portaled overlays (`Dialog`, `Popup`, `Menu`, `Select`, `Tooltip`, `AutoComplete`, `DateInput`, `MenuSelect`, and imperative hosts) automatically mount inside the nearest `<VarletProvider>` or `<StyleProvider>` container. They inherit the active light/dark theme (including nested theme providers) and any scoped `styleVars` overrides without extra configuration.
-
-## 6-Color Semantic Palette
-
-All semantic color props share the exact same 6 token names:
-
-| Color | CSS Variable | Tailwind Utility | Purpose |
-| --- | --- | --- | --- |
-| `default` | `--color-surface-container-high` | `bg-surface-container-high` | Neutral surface actions |
-| `primary` | `--color-primary` | `bg-primary` / `text-primary` | Primary brand actions |
-| `info` | `--color-info` | `bg-info` / `text-info` | Informational feedback |
-| `success` | `--color-success` | `bg-success` / `text-success` | Positive / completed state |
-| `warning` | `--color-warning` | `bg-warning` / `text-warning` | Caution state |
-| `danger` | `--color-danger` | `bg-danger` / `text-danger` | Destructive / error state |
-
-Each semantic color includes matching `on-*`, `*-container`, and `on-*-container` CSS variables to preserve MD3 contrast ratios.
-
-## Surfaces, Ink, Outlines, Scrim & State Layers
-
-`theme.css` defines 45 pure MD3 semantic `--color-*` tokens (with zero component-specific color variables), so overriding a core role updates every component consistently across Light and Dark modes:
-
-| Category | Token | Tailwind Utility | Purpose |
-| --- | --- | --- | --- |
-| Surfaces (7) | `--color-surface`, `--color-surface-container-{lowest,low,,high,highest}`, `--color-inverse-surface` | `bg-surface*` / `bg-inverse-surface` | Base canvas, 5-level MD3 container tones, and inverse overlays |
-| Ink (5) | `--color-on-surface`, `--color-on-surface-ink`, `--color-on-surface-variant`, `--color-inverse-on-surface`, `--color-text-disabled` | `text-on-surface*` / `text-inverse-on-surface` / `text-text-disabled` | Body text, strong titles/controls, secondary text, inverse ink, and disabled ink |
-| Outlines & Disabled (3) | `--color-outline`, `--color-outline-variant`, `--color-disabled` | `border-outline*` / `bg-disabled` | Strong control outlines, subtle dividers/hairlines, and disabled fills |
-| States & Scrim (3) | `--color-state-hover`, `--color-state-pressed`, `--color-scrim` | `bg-state-hover` / `bg-state-pressed` / `bg-scrim` | Hover/pressed interaction layers and modal backdrops |
-| Media (7) | `--color-media-{backdrop,control-bg,control-hover-bg,control-subtle-bg,control-text,control-muted,indicator-text}` | `bg-media-*` / `text-media-*` | Dark media viewers & carousel controls |
-
-## Shape Scale
-
-Component radii use `--radius-shape-*` tokens. They live in Tailwind's `--radius-*` namespace and generate `rounded-shape-*` utilities, keeping Tailwind's default `rounded-*` scale untouched:
-
-| Token | Value | Tailwind Utility | Typical Usage |
-| --- | --- | --- | --- |
-| `--radius-shape-none` | `0px` | `rounded-shape-none` | Square containers, tables |
-| `--radius-shape-xs` | `4px` | `rounded-shape-xs` | Input, Chip, Snackbar, Tooltip |
-| `--radius-shape-sm` | `8px` | `rounded-shape-sm` | Uploader, time segment buttons |
-| `--radius-shape-md` | `12px` | `rounded-shape-md` | Card, Code, Signature, BackTop |
-| `--radius-shape-lg` | `16px` | `rounded-shape-lg` | FAB, large floating menus |
-| `--radius-shape-picker` | `20px` | `rounded-shape-picker` | DatePicker, TimePicker |
-| `--radius-shape-2xl` | `24px` | `rounded-shape-2xl` | Large cards & bottom sheets |
-| `--radius-shape-xl` | `28px` | `rounded-shape-xl` | Dialog, Popup |
-| `--radius-shape-full` | `9999px` | `rounded-shape-full` | Button, Switch, Avatar |
-
-## Motion Scale
-
-| Role | Token / Utility | Value | Usage |
-| --- | --- | --- | --- |
-| Standard easing | `--ease-standard` / `ease-standard` | `cubic-bezier(0.25, 0.8, 0.5, 1)` | Default component transition easing |
-| Material standard | `--ease-material-standard` / `ease-material-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` | MD3 standard easing curve |
-| Ripple easing | `--ease-ripple` / `ease-ripple` | `cubic-bezier(0.68, 0.01, 0.62, 0.6)` | Ripple expansion curve |
-| Snappy easing | `--ease-snappy` / `ease-snappy` | `cubic-bezier(0.18, 0.89, 0.32, 1.28)` | Playful spring-like micro-interactions |
-| Fast | `duration-150` | `150ms` | State layers, micro interactions |
-| Normal | `duration-200` | `200ms` | Buttons, inputs, standard controls |
-| Standard | `duration-250` | `250ms` | Dialogs, popups, card transitions |
-| Slow | `duration-300` | `300ms` | Drawers, snackbars, reveals |
-
-Easing curves are declared in `@theme` as `--ease-*`; durations use Tailwind's built-in `duration-*` utilities directly.
-
-## Z-Index Scale & Elevation
-
-| Token | Value | Tailwind Usage | Layer |
-| --- | --- | --- | --- |
-| `--z-base` | `1` | `z-[var(--z-base)]` | Local raised icons, indicators |
-| `--z-sticky` | `10` | `z-[var(--z-sticky)]` | Sticky headers and anchors |
-| `--z-nav` | `40` | `z-[var(--z-nav)]` | AppBar, BottomNavigation, FAB, BackTop |
-| `--z-overlay` | `50` | `z-[var(--z-overlay)]` | Dialog, Popup, fullscreen Skeleton, Drag |
-| `--z-popover` | `60` | `z-[var(--z-popover)]` | Select, Menu, Tooltip, AutoComplete |
-| `--z-toast` | `70` | `z-[var(--z-toast)]` | Snackbar, LoadingBar |
-
-`--z-*`, `--opacity-*`, and `--shadow-key-*` are system tokens in `@theme` consumed through `var(...)` (for example `z-[var(--z-nav)]`).
-
-Elevation shadows are declared in `@theme` as `--shadow-elevation-0` through `--shadow-elevation-24`, generating `shadow-elevation-N` utilities (`N` from `0` to `24`, e.g. `shadow-elevation-2`). The component `elevation` prop converts levels via `formatElevation()` to the same class names (`formatElevation(2)` returns `shadow-elevation-2`).
-
-## Typography & Icon Sizes
-
-### Font Sizes & Line Height
-
-`theme.css` adds one compact font-size step, `--text-2xs: 10px` (utility `text-2xs`); all other steps use Tailwind's default scale:
-
-| Pixel value | Tailwind Utility |
-| --- | --- |
-| `10px` | `text-2xs` |
-| `12px` | `text-xs` |
-| `14px` | `text-sm` |
-| `16px` | `text-base` |
-
-Because Tailwind's `text-*` utilities also set a default `line-height`, pair them with an explicit `leading-*` (or `leading-[inherit]`) whenever a component needs a custom or inherited line-height.
-
-### Icon Sizes
-
-Icon sizes use Tailwind's spacing scale: `size-4` (`16px`), `size-4.5` (`18px`), `size-5` (`20px`), `size-5.5` (`22px`).
-
-## Customizing Tokens
-
-### Global Brand Overrides
-
-Because light defaults live in `@theme` and nested light resets only match inside dark containers, you can override light tokens directly in `@theme` or `:root` after importing `@clencat/varlet-react/styles.css` — without duplicating `[data-theme='light']`:
-
-```css pure
+```css
 @import 'tailwindcss';
 @import '@clencat/varlet-react/styles.css';
 
+/* Light overrides work directly in @theme or :root — no need to duplicate [data-theme='light'] */
 @theme {
   --color-primary: #0b73da;
   --color-primary-container: #d7ebfe;
   --color-on-primary-container: #002b52;
 }
 
-/* Or use :root { ... } directly */
-
+/* Dark overrides */
 [data-theme='dark'],
 .dark {
   --color-primary: #92c7fc;
@@ -158,22 +51,161 @@ Because light defaults live in `@theme` and nested light resets only match insid
 }
 ```
 
-Use Tailwind's `/N` opacity modifiers for translucent colors (e.g. `bg-primary/50`); they resolve through `color-mix()` with no extra channel variables.
+Use Tailwind `/N` opacity modifiers for translucent colors (e.g. `bg-primary/20`, `border-outline/50`) instead of HSL channel variables.
 
-### Typed Tokens & Scoped `<StyleProvider>`
+## 4. Scoped Subtree Overrides & Portals (`<StyleProvider>`)
 
-`theme.css` is the single source of truth: `md3LightTokens`, `md3DarkTokens`, `VarletTokenName`, and the custom `tailwind-merge` scale config are generated directly from `theme.css` at build time. Use `<StyleProvider />` to override tokens for a subtree — including any portaled overlays opened within it:
-
-```tsx pure
+```tsx
 import { Button, StyleProvider, md3DarkTokens } from '@clencat/varlet-react'
 
-export function ScopedDark() {
+export function BrandSection() {
   return (
-    <StyleProvider styleVars={md3DarkTokens} displayContents={false} className="p-4 bg-surface">
-      <Button color="primary">Scoped Dark</Button>
+    <StyleProvider styleVars={{ '--color-primary': '#0b73da' }}>
+      <Button color="primary">Scoped Brand (portals inherit)</Button>
+    </StyleProvider>
+  )
+}
+
+export function DarkSection() {
+  return (
+    <StyleProvider styleVars={md3DarkTokens} displayContents={false} className="bg-surface p-4">
+      <Button color="primary">Scoped Dark Box</Button>
     </StyleProvider>
   )
 }
 ```
 
-> Run `vp run check:tokens` to validate that all component styles adhere strictly to the canonical token contract and that generated token files stay in sync with `theme.css`.
+- `displayContents={true}` (default): renders a `display: contents` wrapper and creates a portal root so overlays (`Dialog`, `Popup`, `Menu`, `MenuSelect`, `Select`, `Tooltip`, `AutoComplete`, `DateInput`, `Overlay`) inherit `styleVars`.
+- `displayContents={false}`: renders a real box element; portals mount to the parent container (avoiding `overflow-hidden` / `transform` clipping) and do **not** inherit this `StyleProvider`'s `styleVars`.
+
+## 5. Complete Color Token Reference (45 `--color-*`)
+
+### Surfaces (7)
+
+| Token | Light | Dark | Tailwind Utility |
+| --- | --- | --- | --- |
+| `--color-surface` | `#fef5ff` | `#131217` | `bg-surface` |
+| `--color-surface-container-lowest` | `#ffffff` | `#0e0d12` | `bg-surface-container-lowest` |
+| `--color-surface-container-low` | `#f6f0f9` | `#1e1c21` | `bg-surface-container-low` |
+| `--color-surface-container` | `#f3edf7` | `#222027` | `bg-surface-container` |
+| `--color-surface-container-high` | `#ece6f0` | `#2a282f` | `bg-surface-container-high` (`default` semantic fill) |
+| `--color-surface-container-highest` | `#e7e1ea` | `#37353b` | `bg-surface-container-highest` |
+| `--color-inverse-surface` | `#333036` | `#e7e1ea` | `bg-inverse-surface` |
+
+### Ink / Text (5)
+
+| Token | Light | Dark | Tailwind Utility |
+| --- | --- | --- | --- |
+| `--color-on-surface` | `#000000` | `#ffffff` | `text-on-surface` |
+| `--color-on-surface-ink` | `#1c1a1e` | `#e7e1ea` | `text-on-surface-ink` |
+| `--color-on-surface-variant` | `#49454f` | `#c9c4cf` | `text-on-surface-variant` |
+| `--color-inverse-on-surface` | `#f4eef6` | `#333036` | `text-inverse-on-surface` |
+| `--color-text-disabled` | `#ababab` | `#757575` | `text-text-disabled` |
+
+### Outlines, States & Scrim (6)
+
+| Token | Light | Dark | Tailwind Utility |
+| --- | --- | --- | --- |
+| `--color-outline` | `#79747e` | `#938f99` | `border-outline` |
+| `--color-outline-variant` | `#c9c4cf` | `#49454f` | `border-outline-variant` |
+| `--color-disabled` | `#e0e0e0` | `#404040` | `bg-disabled` |
+| `--color-state-hover` | `rgba(0, 0, 0, 0.06)` | `rgba(255, 255, 255, 0.08)` | `bg-state-hover` |
+| `--color-state-pressed` | `rgba(0, 0, 0, 0.1)` | `rgba(255, 255, 255, 0.12)` | `bg-state-pressed` |
+| `--color-scrim` | `rgba(0, 0, 0, 0.6)` | `rgba(0, 0, 0, 0.6)` | `bg-scrim` |
+
+### Semantic Accent Palettes (20 = 5 × 4 roles)
+
+Semantic `color` props always use `danger` (never `error`; form validation retains `errorMessage`).
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `--color-primary` | `#6751a4` | `#d1bdff` |
+| `--color-on-primary` | `#ffffff` | `#381e71` |
+| `--color-primary-container` | `#e9dbff` | `#5a4393` |
+| `--color-on-primary-container` | `#20005c` | `#e9dbff` |
+| `--color-info` | `#625b71` | `#cbc1dc` |
+| `--color-on-info` | `#ffffff` | `#342e42` |
+| `--color-info-container` | `#e8ddf8` | `#564f64` |
+| `--color-on-info-container` | `#1c192a` | `#e8ddf8` |
+| `--color-success` | `#536525` | `#b9ce82` |
+| `--color-on-success` | `#ffffff` | `#253300` |
+| `--color-success-container` | `#d6ec9c` | `#495c19` |
+| `--color-on-success-container` | `#151f00` | `#d6ec9c` |
+| `--color-warning` | `#7f5361` | `#efb8c8` |
+| `--color-on-warning` | `#ffffff` | `#4b2633` |
+| `--color-warning-container` | `#ffd6e2` | `#6f4954` |
+| `--color-on-warning-container` | `#31111d` | `#ffd6e2` |
+| `--color-danger` | `#b3261e` | `#f2b8b5` |
+| `--color-on-danger` | `#ffffff` | `#601410` |
+| `--color-danger-container` | `#f9dedc` | `#9f3b38` |
+| `--color-on-danger-container` | `#410e0b` | `#f9dedc` |
+
+### Media Overlays (7)
+
+| Token | Value (Light & Dark) |
+| --- | --- |
+| `--color-media-backdrop` | `#000000` |
+| `--color-media-control-bg` | `rgba(0, 0, 0, 0.5)` |
+| `--color-media-control-hover-bg` | `rgba(0, 0, 0, 0.75)` |
+| `--color-media-control-subtle-bg` | `rgba(0, 0, 0, 0.3)` |
+| `--color-media-control-text` | `#ffffff` |
+| `--color-media-control-muted` | `rgba(255, 255, 255, 0.5)` |
+| `--color-media-indicator-text` | `#dddddd` |
+
+## 6. Gradients, Shape, Elevation, Motion & System Tokens
+
+### Gradients (2)
+
+- `--gradient-picker-mask`: auto-adapts to `--color-surface` via `color-mix(in srgb, ...)`.
+- `--gradient-skeleton-shimmer`: skeleton shimmer sweep (reduces highlight opacity to `0.05` in dark mode).
+
+### Shape Scale (9)
+
+`rounded-shape-none` (`0px`), `rounded-shape-xs` (`4px`), `rounded-shape-sm` (`8px`), `rounded-shape-md` (`12px`), `rounded-shape-lg` (`16px`), `rounded-shape-picker` (`20px`), `rounded-shape-2xl` (`24px`), `rounded-shape-xl` (`28px`), `rounded-shape-full` (`9999px`).
+
+### Elevation (25)
+
+`shadow-elevation-0` .. `shadow-elevation-24`, built from `--shadow-key-umbra-opacity` (`rgb(0 0 0 / 0.2)`), `--shadow-key-penumbra-opacity` (`rgb(0 0 0 / 0.14)`), and `--shadow-key-ambient-opacity` (`rgb(0 0 0 / 0.12)`). Use `formatElevation(level)` programmatically.
+
+### Motion
+
+- Curves: `ease-standard` (`cubic-bezier(0.25, 0.8, 0.5, 1)`), `ease-material-standard` (`cubic-bezier(0.4, 0, 0.2, 1)`), `ease-ripple` (`cubic-bezier(0.68, 0.01, 0.62, 0.6)`), `ease-snappy` (`cubic-bezier(0.18, 0.89, 0.32, 1.28)`).
+- Durations: canonical Tailwind `duration-150`, `duration-200`, `duration-250`, `duration-300`.
+
+### Typography & Icons
+
+- Extra step: `--text-2xs: 10px` (`text-2xs`); all other steps use Tailwind defaults (`text-xs` 12px, `text-sm` 14px, `text-base` 16px).
+- Icon sizes: `size-4` (16px), `size-4.5` (18px), `size-5` (20px), `size-5.5` (22px).
+
+### Z-Index (6) & Opacity (4)
+
+| Token | Value | Tailwind Usage |
+| --- | --- | --- |
+| `--z-base` | `1` | `z-[var(--z-base)]` |
+| `--z-sticky` | `10` | `z-[var(--z-sticky)]` |
+| `--z-nav` | `40` | `z-[var(--z-nav)]` |
+| `--z-overlay` | `50` | `z-[var(--z-overlay)]` |
+| `--z-popover` | `60` | `z-[var(--z-popover)]` |
+| `--z-toast` | `70` | `z-[var(--z-toast)]` |
+| `--opacity-disabled` | `0.6` | `opacity-[var(--opacity-disabled)]` |
+| `--opacity-hover` | `0.12` | `/[var(--opacity-hover)]` or `/12` |
+| `--opacity-focus` | `0.2` | `/[var(--opacity-focus)]` |
+| `--opacity-pressed` | `0.1` | `/[var(--opacity-pressed)]` |
+
+## 7. Typed Token & Utility Exports
+
+```ts
+import {
+  cn,
+  formatElevation,
+  md3DarkTokens,
+  md3LightTokens,
+  toSizeUnit,
+} from '@clencat/varlet-react'
+import type { VarletTokenName } from '@clencat/varlet-react'
+```
+
+- `md3LightTokens` / `md3DarkTokens`: typed maps synced from `theme.css` at build time.
+- `cn(...inputs)`: `tailwind-merge` pre-extended with `text-2xs`, `rounded-shape-*`, `shadow-elevation-*`, and `ease-*`.
+- `formatElevation(level)`: returns `shadow-elevation-N`.
+- `toSizeUnit(value)`: converts numeric values to `px` strings while preserving string units.

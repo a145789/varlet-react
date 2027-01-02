@@ -1,30 +1,212 @@
-# TreeMenu 树形菜单
+# TreeMenu
 
-递归可折叠的树形导航菜单，支持 `group` 分组、`divider` 分割线、手风琴模式、层级缩进及受控/非受控选中与展开状态。
+`TreeMenu` 根据 `items` 数据递归渲染可展开的树形导航菜单，支持分组标题、分隔线、受控激活项与展开项、手风琴模式、禁用、缩进、边框与水波纹。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/tree-menu/basic.tsx"
+- **导入**: `import { TreeMenu } from '@clencat/varlet-react'`
+- **类型导入**: `import type { TreeMenuItem, TreeMenuKey, TreeMenuProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/tree-menu.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+
+## 用法示例
+
+### 受控激活项与受控展开项
+
+```tsx
+import { useState } from 'react'
+import { Icon, TreeMenu } from '@clencat/varlet-react'
+import type { TreeMenuItem, TreeMenuKey } from '@clencat/varlet-react'
+
+const ITEMS: TreeMenuItem[] = [
+  { key: 'overview', label: '概览', icon: <Icon name="home" size={18} /> },
+  {
+    key: 'workspace',
+    label: '工作台',
+    icon: <Icon name="notebook" size={18} />,
+    children: [
+      { key: 'projects', label: '项目', icon: <Icon name="star" size={18} /> },
+      { key: 'tasks', label: '任务', icon: <Icon name="check" size={18} /> },
+    ],
+  },
+  {
+    key: 'settings',
+    label: '设置',
+    icon: <Icon name="cog" size={18} />,
+    children: [
+      { key: 'profile', label: '个人资料', icon: <Icon name="account-circle" size={18} /> },
+      { key: 'security', label: '安全', icon: <Icon name="warning" size={18} /> },
+    ],
+  },
+]
+
+export default function TreeMenuControlledExample() {
+  const [value, setValue] = useState<TreeMenuKey>('projects')
+  const [expandedKeys, setExpandedKeys] = useState<TreeMenuKey[]>(['workspace'])
+
+  return (
+    <div className="flex flex-col gap-3">
+      <TreeMenu
+        items={ITEMS}
+        value={value}
+        onValueChange={setValue}
+        expandedKeys={expandedKeys}
+        onExpandedKeysChange={setExpandedKeys}
+        className="rounded-shape-md"
+      />
+      <span className="text-xs text-on-surface-variant">
+        当前项：{String(value)}，已展开：{expandedKeys.map(String).join(', ') || '无'}
+      </span>
+    </div>
+  )
+}
 ```
 
-## API
+### 分组与分隔线
 
-### TreeMenu Props
+```tsx
+import { useState } from 'react'
+import { Icon, TreeMenu } from '@clencat/varlet-react'
+import type { TreeMenuItem, TreeMenuKey } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `items` | 树形菜单数据源 | `TreeMenuItem[]` | - |
-| `value` | 受控当前选中项 `key` | `string \| number` | - |
-| `defaultValue` | 非受控默认选中项 `key` | `string \| number` | - |
-| `onValueChange` | 选中叶子节点回调 | `(key: TreeMenuKey, item: TreeMenuItem) => void` | - |
-| `expandedKeys` | 受控展开分支 `key` 列表 | `(string \| number)[]` | - |
-| `defaultExpandedKeys` | 非受控默认展开 `key` 列表 | `(string \| number)[]` | `[]` |
-| `onExpandedKeysChange` | 展开项变化回调 | `(keys: TreeMenuKey[]) => void` | - |
-| `accordion` | 是否开启手风琴模式 | `boolean` | `false` |
-| `indent` | 每级缩进像素值 | `number` | `20` |
-| `border` | 是否显示外边框 | `boolean` | `false` |
-| `disabled` | 是否禁用整棵菜单 | `boolean` | `false` |
-| `ripple` | 是否启用菜单项 MD3 涟漪效果 | `boolean` | `false` |
-| `className` | 自定义根元素类名 | `string` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLElement>` | - |
-| `...rest` | 其余原生 `<nav>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLElement>, 'className' \| 'defaultValue' \| 'onChange'>` | - |
+const GROUPED_ITEMS: TreeMenuItem[] = [
+  {
+    key: 'main',
+    type: 'group',
+    label: '主要',
+    children: [
+      { key: 'overview', label: '概览', icon: <Icon name="home" size={18} /> },
+      { key: 'workspace', label: '工作台', icon: <Icon name="notebook" size={18} /> },
+    ],
+  },
+  { key: 'main-divider', type: 'divider' },
+  {
+    key: 'management',
+    type: 'group',
+    label: '管理',
+    children: [
+      { key: 'settings', label: '设置', icon: <Icon name="cog" size={18} /> },
+      {
+        key: 'security',
+        label: '安全',
+        icon: <Icon name="warning" size={18} />,
+        disabled: true,
+      },
+    ],
+  },
+]
+
+export default function TreeMenuGroupsExample() {
+  const [value, setValue] = useState<TreeMenuKey>('overview')
+
+  return (
+    <TreeMenu
+      items={GROUPED_ITEMS}
+      value={value}
+      onValueChange={setValue}
+      border
+      indent={24}
+      className="rounded-shape-md"
+    />
+  )
+}
+```
+
+### 手风琴模式与水波纹
+
+```tsx
+import { useState } from 'react'
+import { Icon, TreeMenu } from '@clencat/varlet-react'
+import type { TreeMenuItem, TreeMenuKey } from '@clencat/varlet-react'
+
+const ITEMS: TreeMenuItem[] = [
+  { key: 'overview', label: '概览', icon: <Icon name="home" size={18} /> },
+  {
+    key: 'workspace',
+    label: '工作台',
+    icon: <Icon name="notebook" size={18} />,
+    children: [
+      { key: 'projects', label: '项目', icon: <Icon name="star" size={18} /> },
+      { key: 'tasks', label: '任务', icon: <Icon name="check" size={18} /> },
+    ],
+  },
+  {
+    key: 'settings',
+    label: '设置',
+    icon: <Icon name="cog" size={18} />,
+    children: [
+      { key: 'profile', label: '个人资料', icon: <Icon name="account-circle" size={18} /> },
+      { key: 'security', label: '安全', icon: <Icon name="warning" size={18} /> },
+    ],
+  },
+]
+
+export default function TreeMenuAccordionExample() {
+  const [value, setValue] = useState<TreeMenuKey>('overview')
+
+  return (
+    <TreeMenu
+      items={ITEMS}
+      value={value}
+      onValueChange={setValue}
+      defaultExpandedKeys={['workspace']}
+      accordion
+      ripple
+      indent={20}
+      className="rounded-shape-md"
+    />
+  )
+}
+```
+
+## 行为说明与避坑
+
+- `items` 为 `TreeMenuItem[]`，每项必填 `key`，支持 `label`、`icon`、`type`（`"group"` 分组或 `"divider"` 分隔线）、`disabled` 与嵌套 `children`。有 `children` 的项点击切换展开，叶子项点击选中并触发 `onValueChange(key, item)`。
+- `value`/`defaultValue` 控制当前激活叶子项；`expandedKeys`/`defaultExpandedKeys`（默认 `[]`）控制展开项，`onExpandedKeysChange(keys)` 在展开变化时触发。`accordion` 默认 `false`，设为 `true` 时同一层级只保留一个展开分支；折叠分支会同时移除其全部后代 key。
+- `type: "group"` 渲染带可选 `label` 标题的 `role="group"` 容器并平铺 `children`（分组本身不参与选中或展开）；`type: "divider"` 渲染 `role="separator"` 分隔线，忽略 `label`/`children`/`disabled`。
+- `indent` 默认 `20`（每层缩进像素），`border` 默认 `false`（启用后根元素带右侧 MD3 描边），`disabled` 默认 `false`（禁用全部菜单项），`ripple` 默认 `false`（开启后菜单项使用 `useRipple` 并遵循 `<VarletProvider ripple>`）。
+- 激活项带 `data-active` 与 `aria-current="page"`，可展开项带 `aria-expanded` 与 `data-expanded`，展开容器带 `data-panel-expanded`，每个按钮带 `data-tree-key`（启用时带 `data-ripple`）；`ref` 指向根 `<nav>` 元素。
+
+## API 参考
+
+### TreeMenuProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `items` | `TreeMenuItem[]` | - | 是 | 树形菜单数据源 |
+| `value` | `TreeMenuKey` | - | 否 | 受控当前选中项 `key` |
+| `defaultValue` | `TreeMenuKey` | - | 否 | 非受控默认选中项 `key` |
+| `onValueChange` | `(key: TreeMenuKey, item: TreeMenuItem) => void` | - | 否 | 选中叶子节点回调 |
+| `expandedKeys` | `TreeMenuKey[]` | - | 否 | 受控展开分支 `key` 列表 |
+| `defaultExpandedKeys` | `TreeMenuKey[]` | `[]` | 否 | 非受控默认展开 `key` 列表 |
+| `onExpandedKeysChange` | `(keys: TreeMenuKey[]) => void` | - | 否 | 展开项变化回调 |
+| `accordion` | `boolean` | `false` | 否 | 是否开启手风琴模式 |
+| `indent` | `number` | `20` | 否 | 每级缩进像素值 |
+| `border` | `boolean` | `false` | 否 | 是否显示外边框 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用整棵菜单 |
+| `ripple` | `boolean` | `false` | 否 | 是否启用菜单项 MD3 涟漪效果 |
+| `className` | `string` | - | 否 | 自定义根元素类名 |
+| `ref` | `Ref<HTMLElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "defaultValue" \| "onChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export interface TreeMenuItem {
+  /** Unique identifier for this menu item. */
+  key: TreeMenuKey;
+  /** Display label for this item or group. */
+  label?: ReactNode;
+  /** Optional leading icon element. */
+  icon?: ReactNode;
+  /** Item visual type (`'group'` or `'divider'`). */
+  type?: "group" | "divider";
+  /** Disables interaction on this item (and its toggle). */
+  disabled?: boolean;
+  /** Nested child menu items. */
+  children?: TreeMenuItem[];
+}
+
+export type TreeMenuKey = string | number
+```

@@ -1,32 +1,126 @@
-# TimePicker 时间选择器
+# TimePicker
 
-Material Design 3 模拟表盘时间选择器，支持 12/24 小时制、秒数选择、拖拽/点击表盘、范围限制与自定义过滤。
+`TimePicker` 是表盘式时间选择器，支持 12 小时 AM/PM 与 24 小时格式、秒选择、最小/最大时间、按单位过滤可选值、标题横幅与底部操作区。
 
-## 基本使用
+## 快速参考
 
-```tsx file="../../../demos/time-picker/basic.tsx"
+- **导入**: `import { TimePicker } from '@clencat/varlet-react'`
+- **类型导入**: `import type { AllowedTimeConfig, TimePickerClassNames, TimePickerFormat, TimePickerMode, TimePickerProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/time-picker.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useLocale()`（读取 `<VarletProvider>` 国际化文案）
+
+## 用法示例
+
+### 24 小时制与秒选择
+
+```tsx
+import { useState } from 'react'
+import { TimePicker } from '@clencat/varlet-react'
+
+export default function TimePickerSecondsExample() {
+  const [time, setTime] = useState('14:30:00')
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <TimePicker
+        format="24hr"
+        useSeconds
+        value={time}
+        onValueChange={setTime}
+        min="08:00:00"
+        max="20:00:00"
+      />
+      <span className="text-sm text-on-surface-variant">HH:mm:ss：{time}</span>
+    </div>
+  )
+}
 ```
 
-## API
+### AM/PM、可选时间过滤与操作区
 
-### TimePicker Props
+```tsx
+import { useState } from 'react'
+import { Button, TimePicker } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `format` | 小时制式 | `'ampm' \| '24hr'` | `'ampm'` |
-| `useSeconds` | 是否启用秒选择 | `boolean` | `false` |
-| `value` | 受控时间字符串（`HH:mm` 或 `HH:mm:ss`） | `string` | - |
-| `defaultValue` | 非受控初始值 | `string` | `'00:00'` |
-| `onValueChange` | 时间变化回调 | `(value: string) => void` | - |
-| `min` | 最小可选时间 | `string` | - |
-| `max` | 最大可选时间 | `string` | - |
-| `allowedTime` | 时分秒自定义过滤函数 | `{ hours?, minutes?, seconds? }` | - |
-| `showTitle` | 是否显示顶部标题栏 | `boolean` | `true` |
-| `hint` | 顶部标题栏提示文案 | `string` | 国际化默认文案 |
-| `readonly` | 是否只读 | `boolean` | `false` |
-| `elevation` | 阴影层级（`true` 映射为等级 `2`） | `boolean \| number \| string` | `false` |
-| `actions` | 底部操作插槽 | `ReactNode` | - |
-| `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, title?, clock?, actions? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'>` | - |
+export default function TimePickerFilterExample() {
+  const [time, setTime] = useState('09:15')
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <TimePicker
+        format="ampm"
+        value={time}
+        onValueChange={setTime}
+        allowedTime={{
+          hours: (hour) => hour >= 8 && hour <= 18,
+          minutes: (minute) => minute % 5 === 0,
+        }}
+        actions={
+          <Button size="small" variant="tonal" onClick={() => setTime('18:00')}>
+            设为 18:00
+          </Button>
+        }
+      />
+      <span className="text-sm text-on-surface-variant">HH:mm：{time}</span>
+    </div>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- 值格式始终是 24 小时制、两位补零字符串：`useSeconds` 为 `false` 时是 `HH:mm`（例如 `"09:05"`、`"15:10"`），为 `true` 时是 `HH:mm:ss`（例如 `"17:36:22"`）。`format="ampm"` 只改变表盘与 AM/PM 按钮显示，不会把存储值改成 12 小时制。
+- `format` 可选 `"ampm"` / `"24hr"`，默认 `"ampm"`；`useSeconds` 默认 `false`；`defaultValue` 未传时在 `useSeconds=false` 下为 `"00:00"`，在 `useSeconds=true` 下为 `"00:00:00"`；`value` / `defaultValue` 均使用上述 `HH:mm` 或 `HH:mm:ss` 字符串，`onValueChange(value)` 在每次时间变化时触发。
+- `min` / `max` 使用与当前模式一致的 `HH:mm` 或 `HH:mm:ss` 字符串；`allowedTime` 接收 `{ hours?: (hour: number) => boolean, minutes?: (minute: number) => boolean, seconds?: (second: number) => boolean }`，小时范围 `0`–`23`，分钟/秒范围 `0`–`59`。
+- `showTitle` 默认 `true`；`hint` 为字符串提示，未传时使用语言包 `timePickerHint`；`readonly` 默认 `false`，禁止改选但保留表盘预览；`elevation` 默认 `false`，传 `true` 映射为等级 2；`actions` 渲染底部操作插槽；`classNames` 支持 `root` / `title` / `clock` / `actions` 槽位；`ref` 指向根 `div`。
+- 交互细节：点击小时会切换到分钟模式，分钟模式在 `useSeconds=true` 时点击分钟会继续切换到秒模式；`format="ampm"` 时显示 AM/PM 切换按钮，`format="24hr"` 时显示内外两圈 24 小时刻度。
+
+## API 参考
+
+### TimePickerProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `format` | `TimePickerFormat` | `'ampm'` | 否 | 小时制式 |
+| `useSeconds` | `boolean` | `false` | 否 | 是否启用秒选择 |
+| `value` | `string` | - | 否 | 受控时间字符串（`HH:mm` 或 `HH:mm:ss`） |
+| `defaultValue` | `string` | `'00:00'` | 否 | 非受控初始值 |
+| `onValueChange` | `(value: string) => void` | - | 否 | 时间变化回调 |
+| `min` | `string` | - | 否 | 最小可选时间 |
+| `max` | `string` | - | 否 | 最大可选时间 |
+| `allowedTime` | `AllowedTimeConfig` | - | 否 | 时分秒自定义过滤函数 |
+| `showTitle` | `boolean` | `true` | 否 | 是否显示顶部标题栏 |
+| `hint` | `string` | - | 否 | 顶部标题栏提示文案 |
+| `readonly` | `boolean` | `false` | 否 | 是否只读 |
+| `elevation` | `boolean \| number \| string` | `false` | 否 | 阴影层级（`true` 映射为等级 `2`） |
+| `actions` | `ReactNode` | - | 否 | 底部操作插槽 |
+| `className` | `string` | - | 否 | 根元素自定义类名 |
+| `classNames` | `TimePickerClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### AllowedTimeConfig
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `hours` | `(hour: number) => boolean` | - | 否 | Returns whether a given hour (`0–23`) is selectable. |
+| `minutes` | `(minute: number) => boolean` | - | 否 | Returns whether a given minute (`0–59`) is selectable. |
+| `seconds` | `(second: number) => boolean` | - | 否 | Returns whether a given second (`0–59`) is selectable. |
+
+### 插槽类名（`TimePickerClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the root container. |
+| `title` | Custom class name for the header title banner. |
+| `clock` | Custom class name for the clock face container. |
+| `actions` | Custom class name for the actions slot. |
+
+### 导出类型
+
+```ts
+export type TimePickerFormat = "ampm" | "24hr"
+
+export type TimePickerMode = "hour" | "minute" | "second"
+```

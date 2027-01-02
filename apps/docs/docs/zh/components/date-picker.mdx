@@ -1,44 +1,161 @@
-# DatePicker 日期选择器
+# DatePicker
 
-Material Design 3 日历日期选择器，支持日 / 月 / 年视图、单选 / 多选 / 范围选择、最大最小限制、`allowedDates` 过滤与完整国际化。
+`DatePicker` 是日历/月份/年份选择器，支持单选、多选、范围选择、最小最大日期、自定义可选日期、标题横幅、底部操作区与预览重置句柄。
 
-## 基本使用
+## 快速参考
 
-```tsx file="../../../demos/date-picker/basic.tsx"
+- **导入**: `import { DatePicker } from '@clencat/varlet-react'`
+- **类型导入**: `import type { DatePickerClassNames, DatePickerHandle, DatePickerProps, DatePickerType } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/date-picker.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useLocale()`（读取 `<VarletProvider>` 国际化文案）
+- **调用模式**: Ref 句柄: `DatePickerHandle`
+
+## 用法示例
+
+### 受控日期、限制范围与重置预览
+
+```tsx
+import { useRef, useState } from 'react'
+import { Button, DatePicker } from '@clencat/varlet-react'
+import type { DatePickerHandle } from '@clencat/varlet-react'
+
+export default function DatePickerPreviewExample() {
+  const [value, setValue] = useState('2026-03-17')
+  const actionsRef = useRef<DatePickerHandle | null>(null)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <DatePicker
+        value={value}
+        onValueChange={(next) => {
+          if (typeof next === 'string') {
+            setValue(next)
+          }
+        }}
+        min="2026-01-01"
+        max="2026-12-31"
+        allowedDates={(iso) => Number(iso.slice(8, 10)) % 2 === 1}
+        actionsRef={actionsRef}
+        actions={
+          <Button
+            variant="tonal"
+            size="small"
+            onClick={() => actionsRef.current?.resetPreview()}
+          >
+            重置预览
+          </Button>
+        }
+      />
+      <span className="text-sm text-on-surface-variant">YYYY-MM-DD：{value}</span>
+    </div>
+  )
+}
 ```
 
-## API
+### 范围、多选与月份/年份格式
 
-### DatePicker Props
+```tsx
+import { useState } from 'react'
+import { DatePicker } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `type` | 选择粒度 | `'date' \| 'month' \| 'year'` | `'date'` |
-| `value` | 受控 ISO 日期值 | `string \| string[]` | - |
-| `defaultValue` | 非受控初始值 | `string \| string[]` | - |
-| `onValueChange` | 值变化回调 | `(value: string \| string[]) => void` | - |
-| `multiple` | 是否开启多选 | `boolean` | `false` |
-| `range` | 是否开启范围选择 | `boolean` | `false` |
-| `min` | 最小可选日期 | `string` | - |
-| `max` | 最大可选日期 | `string` | - |
-| `allowedDates` | 自定义可选过滤函数 | `(date: string) => boolean` | - |
-| `firstDayOfWeek` | 一周起始日（`0` 为周日） | `number` | `0` |
-| `showTitle` | 是否显示顶部标题栏 | `boolean` | `true` |
-| `showCurrent` | 是否高亮当前日期/月份/年份 | `boolean` | `true` |
-| `fallbackViewDate` | 当 `value` 为空时用于锚定初始预览面板的回退 ISO 日期（`YYYY`、`YYYY-MM` 或 `YYYY-MM-DD`） | `string` | - |
-| `onPreview` | 切换预览年/月/日面板时触发 | `(year: number, month: number, dayOfMonth?: number) => void` | - |
-| `actionsRef` | 命令式句柄引用（暴露 `resetPreview()`） | `Ref<DatePickerHandle>` | - |
-| `hint` | 顶部标题栏提示文案（所有视图统一使用） | `string` | 国际化默认文案 |
-| `readonly` | 是否只读 | `boolean` | `false` |
-| `elevation` | 阴影层级 | `boolean \| number \| string` | `false` |
-| `actions` | 底部操作插槽 | `ReactNode` | - |
-| `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, title?, body?, actions? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'>` | - |
+export default function DatePickerFormatsExample() {
+  const [range, setRange] = useState<string[]>(['2026-01-05', '2026-01-20'])
+  const [months, setMonths] = useState<string[]>(['2026-02', '2026-06'])
+  const [year, setYear] = useState('2026')
 
-### DatePickerHandle（`actionsRef`）
+  return (
+    <div className="flex flex-wrap gap-4">
+      <DatePicker
+        type="date"
+        range
+        value={range}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) {
+            setRange(next)
+          }
+        }}
+      />
+      <DatePicker
+        type="month"
+        multiple
+        value={months}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) {
+            setMonths(next)
+          }
+        }}
+      />
+      <DatePicker
+        type="year"
+        value={year}
+        onValueChange={(next) => {
+          if (typeof next === 'string') {
+            setYear(next)
+          }
+        }}
+      />
+    </div>
+  )
+}
+```
 
-| 方法 | 说明 |
+## 行为说明与避坑
+
+- `type` 可选 `"date"` / `"month"` / `"year"`，默认 `"date"`。值格式严格为 ISO 字符串：`type="date"` 使用 `YYYY-MM-DD`，`type="month"` 使用 `YYYY-MM`，`type="year"` 使用 `YYYY`；`multiple` / `range` 为 `true` 时 `value` / `defaultValue` 是 `string[]`（每项格式同上），范围模式最终返回排序后的 `[start, end]`。
+- `value` / `defaultValue` 支持 `string | string[]`（单值模式默认 `""`，数组模式默认 `[]`）；`onValueChange(value)` 在值变化时触发。`multiple` 与 `range` 均默认 `false`；同时开启时按内部顺序处理，通常只使用其中一种。
+- `min` / `max` 为包含边界的最小/最大可选 ISO 字符串，格式应与 `type` 一致（如 `YYYY-MM-DD` / `YYYY-MM` / `YYYY`）；`allowedDates(iso)` 接收当前粒度（日期/月份/年份）的 ISO 字符串并返回是否可选。`firstDayOfWeek` 取 `0`（周日）到 `6`（周六），默认 `0`；`showTitle` 默认 `true`；`showCurrent` 默认 `true`；`hint` 为字符串提示，未传时使用语言包对应提示。
+- `fallbackViewDate` 用于 `value` 为空时锚定初始预览年月，格式可为 `YYYY` / `YYYY-MM` / `YYYY-MM-DD`；`onPreview(year, month, dayOfMonth)` 在切换预览年月/日面板时触发，非单选日期模式或数组模式下 `dayOfMonth` 为 `undefined`。
+- `readonly` 默认 `false`（禁止改选但保留日历导航）；`elevation` 默认 `false`，传 `true` 映射为等级 2；`actions` 渲染底部操作插槽；`classNames` 支持 `root` / `title` / `body` / `actions` 槽位；`ref` 指向根 `div`。
+- `actionsRef` 暴露 `DatePickerHandle`：`resetPreview()` 把当前活动视图面板重置为 `type` 对应的初始面板，并把预览年月/日重置为当前 `value`、`fallbackViewDate` 或今天。
+
+## API 参考
+
+### DatePickerProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `type` | `DatePickerType` | `'date'` | 否 | 选择粒度 |
+| `value` | `string \| string[]` | - | 否 | 受控 ISO 日期值 |
+| `defaultValue` | `string \| string[]` | - | 否 | 非受控初始值 |
+| `onValueChange` | `(value: string \| string[]) => void` | - | 否 | 值变化回调 |
+| `multiple` | `boolean` | `false` | 否 | 是否开启多选 |
+| `range` | `boolean` | `false` | 否 | 是否开启范围选择 |
+| `min` | `string` | - | 否 | 最小可选日期 |
+| `max` | `string` | - | 否 | 最大可选日期 |
+| `allowedDates` | `(date: string) => boolean` | - | 否 | 自定义可选过滤函数 |
+| `firstDayOfWeek` | `number` | `0` | 否 | 一周起始日（`0` 为周日） |
+| `showTitle` | `boolean` | `true` | 否 | 是否显示顶部标题栏 |
+| `showCurrent` | `boolean` | `true` | 否 | 是否高亮当前日期/月份/年份 |
+| `fallbackViewDate` | `string` | - | 否 | 当 `value` 为空时用于锚定初始预览面板的回退 ISO 日期（`YYYY`、`YYYY-MM` 或 `YYYY-MM-DD`） |
+| `onPreview` | `(year: number, month: number, dayOfMonth?: number) => void` | - | 否 | 切换预览年/月/日面板时触发 |
+| `actionsRef` | `Ref<DatePickerHandle>` | - | 否 | 命令式句柄引用（暴露 `resetPreview()`） |
+| `hint` | `string` | - | 否 | 顶部标题栏提示文案（所有视图统一使用） |
+| `readonly` | `boolean` | `false` | 否 | 是否只读 |
+| `elevation` | `boolean \| number \| string` | `false` | 否 | 阴影层级 |
+| `actions` | `ReactNode` | - | 否 | 底部操作插槽 |
+| `className` | `string` | - | 否 | 根元素自定义类名 |
+| `classNames` | `DatePickerClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### DatePickerHandle（ref 实例方法）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `resetPreview` | `() => void` | - | 是 | Resets the active view panel and preview year/month back to the current value (or `fallbackViewDate` / today). |
+
+### 插槽类名（`DatePickerClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
 | --- | --- |
-| `resetPreview()` | 将当前视图面板与预览年月重置回当前选中值（为空则回退至 `fallbackViewDate` 或今天） |
+| `root` | Custom class name for the root container. |
+| `title` | Custom class name for the header title banner. |
+| `body` | Custom class name for the calendar body container. |
+| `actions` | Custom class name for the bottom actions slot. |
+
+### 导出类型
+
+```ts
+export type DatePickerType = "date" | "month" | "year"
+```

@@ -1,54 +1,120 @@
-# Progress 进度条
+# Progress
 
-基于 `@base-ui/react/progress` 封装的进度指示器，支持线性进度条与环形进度条两种模式。
+`Progress` 基于 Base UI Progress，支持线性与环形进度、确定/不确定状态、语义颜色、自定义颜色或渐变，以及百分比/自定义标签。
 
-## 线性进度条
+## 快速参考
 
-通过 `value` 设置确定进度百分比，通过 `label` 显示百分比文本：
+- **导入**: `import { Progress } from '@clencat/varlet-react'`
+- **类型导入**: `import type { ProgressClassNames, ProgressColor, ProgressGradient, ProgressMode, ProgressProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/progress.css';`
+- **底层原语**: `@base-ui/react/progress`
 
-```tsx file="../../../demos/progress/basic.tsx"
+## 用法示例
+
+### 线性进度与标签
+
+```tsx
+import { Progress, Space } from '@clencat/varlet-react'
+
+export default function ProgressLinearExample() {
+  return (
+    <Space direction="column" size={18} className="w-full">
+      <Progress value={20} />
+      <Progress value={60} track={false} label />
+      <Progress value={100} color="success" label>
+        已完成
+      </Progress>
+      <Progress value={45} lineWidth={8} color="#ff9f00" trackColor="#f5cb90" />
+    </Space>
+  )
+}
 ```
 
-## 颜色与轨道
+### 环形进度
 
-支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义色或自定义 CSS 颜色。可通过 `trackColor`、`track` 与 `lineWidth` 调整轨道样式：
+```tsx
+import { Progress, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/progress/colors-and-track.tsx"
+export default function ProgressCircleExample() {
+  return (
+    <Space wrap align="center" size={20}>
+      <Progress mode="circle" value={68} size={72} lineWidth={5} label />
+      <Progress mode="circle" value={75} size={72} track={false} color="info" />
+      <Progress mode="circle" value={100} size={72} color="success" label>
+        完成
+      </Progress>
+    </Space>
+  )
+}
 ```
 
-## 不确定进度
+### 不确定状态与渐变颜色
 
-在无法预估耗时时开启 `indeterminate`，同时支持 `linear` 与 `circle` 模式：
+```tsx
+import { Progress, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/progress/indeterminate.tsx"
+const GRADIENT = { '0%': '#3fecff', '100%': '#6149f6' }
+
+export default function ProgressIndeterminateExample() {
+  return (
+    <Space direction="column" size={18} className="w-full">
+      <Progress value={70} color={GRADIENT} />
+      <Progress indeterminate color="info" />
+      <Space justify="space-between" align="center" size={24}>
+        <Progress mode="circle" indeterminate size={64} />
+        <Progress mode="circle" indeterminate size={64} color="info" />
+      </Space>
+    </Space>
+  )
+}
 ```
 
-## 环形模式
+## 行为说明与避坑
 
-设置 `mode="circle"` 渲染 SVG 环形进度条，支持居中 `label` 或自定义 `children`：
+- `mode` 默认 `"linear"`，可选 `"linear"` / `"circle"`；`value` 默认 `0`，`min` 默认 `0`、`max` 默认 `100`（透传 Base UI Root 属性）。
+- `indeterminate` 默认 `false`；设为 `true` 时忽略 `value` 并显示不确定加载动画。
+- `color` 默认 `"primary"`，支持 `"default"` / `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"`、任意 CSS 颜色字符串，或渐变 stop 映射（如 `{ "0%": "#3fecff", "100%": "#6149f6" }`）。
+- `track` 默认 `true`，`trackColor` 自定义轨道颜色；`lineWidth` 默认 `4`，`size`（环形直径）默认 `40`，`rotate` 默认 `0`。
+- `label` 默认 `false` 显示百分比；`children` 可覆盖默认标签内容（不确定状态下 `label` 不显示，但 `children` 仍会显示）。`classNames` 支持 `root` / `track` / `indicator` / `label` 插槽。
 
-```tsx file="../../../demos/progress/circle.tsx"
+## API 参考
+
+### ProgressProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `number` | `0` | 否 | 当前进度百分比（`0`–`100`） |
+| `mode` | `ProgressMode` | `'linear'` | 否 | 展示模式 |
+| `indeterminate` | `boolean` | `false` | 否 | 是否开启不确定加载动画 |
+| `color` | `ProgressColor` | `'primary'` | 否 | 语义色、自定义 CSS 颜色或渐变色停点对象（如 `{ '0%': '#3fecff', '100%': '#6149f6' }`） |
+| `trackColor` | `string` | - | 否 | 自定义轨道颜色 |
+| `track` | `boolean` | `true` | 否 | 是否显示轨道 |
+| `lineWidth` | `number` | `4` | 否 | 线条高度或圆环描边宽度（px） |
+| `size` | `number` | `40` | 否 | `circle` 模式下的直径（px） |
+| `rotate` | `number` | `0` | 否 | 圆形进度条旋转角度（度） |
+| `label` | `boolean` | `false` | 否 | 是否显示百分比文本 |
+| `children` | `ReactNode` | - | 否 | 自定义居中内容 |
+| `className` | `string` | - | 否 | 自定义根节点类名 |
+| `style` | `CSSProperties` | - | 否 | 根容器内联样式 |
+| `classNames` | `ProgressClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<Progress$1.Root.Props, "value" \| "className" \| "style" \| "color" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`ProgressClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the root progress element. |
+| `track` | Custom class name for the track element (or SVG track circle). |
+| `indicator` | Custom class name for the indicator element (or SVG indicator circle). |
+| `label` | Custom class name for the label wrapper. |
+
+### 导出类型
+
+```ts
+export type ProgressColor = ProgressSemanticColor | ProgressGradient | (string & {})
+
+export type ProgressGradient = Record<string, string>
+
+export type ProgressMode = "linear" | "circle"
 ```
-
-## API
-
-### Progress Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 当前进度百分比（`0`–`100`） | `number` | `0` |
-| `mode` | 展示模式 | `'linear' \| 'circle'` | `'linear'` |
-| `indeterminate` | 是否开启不确定加载动画 | `boolean` | `false` |
-| `color` | 语义色、自定义 CSS 颜色或渐变色停点对象（如 `{ '0%': '#3fecff', '100%': '#6149f6' }`） | `ProgressColor` | `'primary'` |
-| `trackColor` | 自定义轨道颜色 | `string` | - |
-| `track` | 是否显示轨道 | `boolean` | `true` |
-| `lineWidth` | 线条高度或圆环描边宽度（px） | `number` | `4` |
-| `size` | `circle` 模式下的直径（px） | `number` | `40` |
-| `rotate` | 圆形进度条旋转角度（度） | `number` | `0` |
-| `label` | 是否显示百分比文本 | `boolean` | `false` |
-| `children` | 自定义居中内容 | `ReactNode` | - |
-| `className` | 自定义根节点类名 | `string` | - |
-| `style` | 根容器内联样式 | `CSSProperties` | - |
-| `classNames` | 插槽自定义类名 | `{ root?: string; track?: string; indicator?: string; label?: string }` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余 Base UI `Progress.Root` 属性透传 | `Omit<BaseProgress.Root.Props, ...>` | - |

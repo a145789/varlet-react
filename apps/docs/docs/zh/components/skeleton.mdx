@@ -1,46 +1,109 @@
-# Skeleton 骨架屏
+# Skeleton
 
-在内容加载期间展示占位轮廓，避免页面布局抖动并降低等待感知。
+`Skeleton` 在 `loading` 为 `true` 时渲染骨架占位，加载完成后直接渲染 `children`；支持标题、头像、多行文本、卡片占位与全屏遮罩。
 
-## 基础与段落行数
+## 快速参考
 
-支持标题与多行内容占位，通过 `rowsWidth` 指定每行宽度，通过 `animated={false}` 关闭脉冲动画：
+- **导入**: `import { Skeleton } from '@clencat/varlet-react'`
+- **类型导入**: `import type { SkeletonProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/skeleton.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
 
-```tsx file="../../../demos/skeleton/basic.tsx"
+## 用法示例
+
+### 基础与自定义行宽
+
+```tsx
+import { Skeleton, Space } from '@clencat/varlet-react'
+
+export default function SkeletonBasicExample() {
+  return (
+    <Space direction="column" size={16} className="w-full">
+      <Skeleton />
+      <Skeleton title />
+      <Skeleton title rows={3} rowsWidth={[200, 140, 80]} />
+    </Space>
+  )
+}
 ```
 
-## 头像与卡片
+### 头像与卡片占位
 
-开启 `avatar` 或 `card` 占位块，并通过 `avatarSize` 与 `cardHeight` 自定义尺寸：
+```tsx
+import { Skeleton, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/skeleton/avatar-and-card.tsx"
+export default function SkeletonMediaExample() {
+  return (
+    <Space direction="column" size={20} className="w-full">
+      <Skeleton title avatar avatarSize={40} rows={3} />
+      <Skeleton title avatar card cardHeight={140} rows={2} animated={false} />
+    </Space>
+  )
+}
 ```
 
-## 切换加载状态
+### 加载状态切换与全屏骨架
 
-将真实内容作为 `children` 传入，通过 `loading` 控制骨架屏与真实内容的切换：
+```tsx
+import { useState } from 'react'
+import { Button, Skeleton, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/skeleton/loading-toggle.tsx"
+export default function SkeletonLoadingExample() {
+  const [loading, setLoading] = useState(true)
+  const [fullscreen, setFullscreen] = useState(false)
+
+  function openFullscreen(): void {
+    setFullscreen(true)
+    window.setTimeout(() => setFullscreen(false), 1500)
+  }
+
+  return (
+    <Space direction="column" size={14} className="w-full">
+      <Space size="small">
+        <Button size="small" onClick={() => setLoading((value) => !value)}>
+          {loading ? '显示内容' : '显示骨架'}
+        </Button>
+        <Button size="small" variant="tonal" onClick={openFullscreen}>
+          全屏加载
+        </Button>
+      </Space>
+      <Skeleton loading={loading} title avatar rows={2}>
+        <div className="rounded-shape-md bg-surface-container-high p-4 text-sm">
+          内容加载完成
+        </div>
+      </Skeleton>
+      <Skeleton fullscreen loading={fullscreen} fullscreenZIndex={200} />
+    </Space>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### Skeleton Props
+- `loading` 默认 `true`；为 `false` 时渲染 `children`。`animated` 默认 `true`，控制占位形状的微光扫过动画。
+- `title` 默认 `false`，`titleWidth` 默认 `"50%"`；`rows` 默认 `3`，`rowsWidth` 可为每一行指定宽度（数字转为 px）。
+- `card` 默认 `false`，`cardHeight` 默认 `160`；`avatar` 默认 `false`，`avatarSize` 默认 `34`；数值尺寸均按 px 处理。
+- `fullscreen` 渲染全屏固定遮罩，`fullscreenZIndex` 默认 `100`；`ref` 指向骨架根容器。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `loading` | 是否显示骨架占位而非 `children` | `boolean` | `true` |
-| `title` | 是否显示标题占位条 | `boolean` | `false` |
-| `titleWidth` | 标题占位条宽度 | `number \| string` | `'50%'` |
-| `card` | 是否显示卡片占位块 | `boolean` | `false` |
-| `cardHeight` | 卡片占位块高度 | `number \| string` | `160` |
-| `avatar` | 是否显示圆形头像占位 | `boolean` | `false` |
-| `avatarSize` | 头像占位直径 | `number \| string` | `34` |
-| `rows` | 内容段落占位行数 | `number` | `3` |
-| `rowsWidth` | 自定义每行宽度 | `readonly (number \| string)[]` | - |
-| `fullscreen` | 是否启用全屏骨架屏 | `boolean` | `false` |
-| `fullscreenZIndex` | 全屏骨架屏的 `z-index` | `number \| string` | `100` |
-| `animated` | 是否开启脉冲动画 | `boolean` | `true` |
-| `children` | `loading` 为 `false` 时渲染的真实内容 | `ReactNode` | - |
-| `className` | 自定义根节点类名 | `string` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+## API 参考
+
+### SkeletonProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `loading` | `boolean` | `true` | 否 | 是否显示骨架占位而非 `children` |
+| `title` | `boolean` | `false` | 否 | 是否显示标题占位条 |
+| `card` | `boolean` | `false` | 否 | 是否显示卡片占位块 |
+| `cardHeight` | `number \| string` | `160` | 否 | 卡片占位块高度 |
+| `avatar` | `boolean` | `false` | 否 | 是否显示圆形头像占位 |
+| `avatarSize` | `number \| string` | `34` | 否 | 头像占位直径 |
+| `titleWidth` | `number \| string` | `'50%'` | 否 | 标题占位条宽度 |
+| `rows` | `number` | `3` | 否 | 内容段落占位行数 |
+| `rowsWidth` | `readonly (number \| string)[]` | - | 否 | 自定义每行宽度 |
+| `fullscreen` | `boolean` | `false` | 否 | 是否启用全屏骨架屏 |
+| `fullscreenZIndex` | `number \| string` | `100` | 否 | 全屏骨架屏的 `z-index` |
+| `animated` | `boolean` | `true` | 否 | 是否开启脉冲动画 |
+| `children` | `ReactNode` | - | 否 | `loading` 为 `false` 时渲染的真实内容 |
+| `className` | `string` | - | 否 | 自定义根节点类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "title">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |

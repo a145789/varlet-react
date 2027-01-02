@@ -1,35 +1,160 @@
 # Steps
 
-Guides users through a multi-step workflow horizontally or vertically with automatic status derivation, error states, and click interaction.
+`Steps` and `Step` guide users through multi-step flows with horizontal/vertical layouts, automatically derived statuses, error states, custom icons, and clickable steps.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/steps/basic.tsx"
+- **Import**: `import { Step, Steps } from '@clencat/varlet-react'`
+- **Types**: `import type { StepClassNames, StepProps, StepStatus, StepsDirection, StepsProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/steps.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+
+## Usage
+
+### Basic Controlled Steps
+
+```tsx
+import { useState } from 'react'
+import { Button, Step, Steps } from '@clencat/varlet-react'
+
+const STEP_TITLES = ['Choose template', 'Fill details', 'Confirm']
+
+export default function StepsBasicExample() {
+  const [active, setActive] = useState(0)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Steps active={active} onClickStep={setActive}>
+        {STEP_TITLES.map((title, index) => (
+          <Step key={title} title={title} description={'Step ' + (index + 1)} />
+        ))}
+      </Steps>
+      <Button
+        color="primary"
+        onClick={() => setActive((value) => Math.min(STEP_TITLES.length - 1, value + 1))}
+      >
+        Next
+      </Button>
+    </div>
+  )
+}
 ```
 
-## API
+### Vertical Layout & Custom Status Icons
 
-### Steps Props
+```tsx
+import { useState } from 'react'
+import { Step, Steps } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `active` | Zero-based active step index | `number` | `0` |
-| `direction` | Layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `activeColor` | Color for finished and active steps | `string` | - |
-| `inactiveColor` | Color for inactive steps | `string` | - |
-| `onClickStep` | Fired when a step is clicked | `(index: number) => void` | - |
-| `className` | Custom class name | `string` | - |
+export default function StepsCustomIconExample() {
+  const [active, setActive] = useState(1)
 
-### Step Props
+  return (
+    <Steps
+      active={active}
+      direction="vertical"
+      activeColor="var(--color-success)"
+      inactiveColor="var(--color-outline)"
+      onClickStep={setActive}
+    >
+      <Step title="Completed" description="Step finished" activeIcon={<span>✓</span>} />
+      <Step title="In progress" description="Current step" currentIcon={<span>•</span>} />
+      <Step title="Waiting" description="Upcoming step" inactiveIcon={<span>○</span>} />
+    </Steps>
+  )
+}
+```
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `status` | Override derived step status | `'wait' \| 'process' \| 'finish' \| 'error'` | - |
-| `title` | Primary step title (falls back to `children`) | `ReactNode` | - |
-| `description` | Secondary description text | `ReactNode` | - |
-| `activeIcon` | Custom icon for `'finish'` status | `ReactNode` | - |
-| `currentIcon` | Custom icon for `'process'` status | `ReactNode` | - |
-| `inactiveIcon` | Custom icon for `'wait'` status | `ReactNode` | - |
-| `errorIcon` | Custom icon for `'error'` status | `ReactNode` | - |
-| `index` | Explicit zero-based step index | `number` | - |
-| `classNames` | Slot-level class overrides | `StepClassNames` | - |
+### Error Status
+
+```tsx
+import { useState } from 'react'
+import { Button, Step, Steps } from '@clencat/varlet-react'
+
+export default function StepsErrorExample() {
+  const [active, setActive] = useState(1)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Steps active={active}>
+        <Step title="Submit request" />
+        <Step
+          title="Review"
+          status="error"
+          description="Information does not meet requirements"
+          errorIcon={<span>!</span>}
+        />
+        <Step title="Done" />
+      </Steps>
+      <div className="flex gap-2">
+        <Button size="small" variant="tonal" onClick={() => setActive(0)}>
+          Restart
+        </Button>
+        <Button size="small" onClick={() => setActive(1)}>
+          Back to error step
+        </Button>
+      </div>
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `Steps` `active` is the zero-based current step index (default `0`). `direction` defaults to `"horizontal"` and accepts `"horizontal"` / `"vertical"`.
+- `Step` derives `status` automatically: steps before `active` are `"finish"`, the current step is `"process"`, and later steps are `"wait"`. Override it with `status` (`"wait"` / `"process"` / `"finish"` / `"error"`), or set `index` explicitly.
+- When `title` is omitted, `children` is used as the title. `description` renders as secondary text. `activeIcon` / `currentIcon` / `inactiveIcon` / `errorIcon` customize icons for `finish` / `process` / `wait` / `error` states.
+- `onClickStep(index)` fires when a step is clicked. `activeColor` / `inactiveColor` accept any CSS color string.
+- `Step` `classNames` supports `root` / `tag` / `line` / `title` / `description` slots, and `ref` points to the root element.
+
+## API Reference
+
+### StepProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `status` | `StepStatus` | - | No | Overrides the automatically derived status (`'finish' \| 'process' \| 'wait'`). |
+| `title` | `ReactNode` | - | No | Primary title displayed for the step. Falls back to `children` when omitted. |
+| `description` | `ReactNode` | - | No | Optional secondary description text below the title. |
+| `activeIcon` | `ReactNode` | - | No | Custom icon rendered when the step status is `'finish'`. |
+| `currentIcon` | `ReactNode` | - | No | Custom icon rendered when the step status is `'process'`. |
+| `inactiveIcon` | `ReactNode` | - | No | Custom icon rendered when the step status is `'wait'`. |
+| `errorIcon` | `ReactNode` | - | No | Custom icon rendered when the step status is `'error'`. |
+| `index` | `number` | - | No | Explicit zero-based index overriding automatic order detection. |
+| `className` | `string` | - | No | Custom class name merged onto the step container. |
+| `classNames` | `StepClassNames` | - | No | Slot-level class name overrides. |
+| `children` | `ReactNode` | - | No | Label content rendered as the step title when `title` is omitted. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the step root element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### StepsProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `active` | `number` | `0` | No | Zero-based index of the currently active step. |
+| `direction` | `StepsDirection` | `'horizontal'` | No | Layout direction of the step sequence. |
+| `activeColor` | `string` | - | No | Custom CSS color applied to finished and active step indicators. |
+| `inactiveColor` | `string` | - | No | Custom CSS color applied to inactive step indicators. |
+| `onClickStep` | `(index: number) => void` | - | No | Callback invoked when a user clicks a step. |
+| `className` | `string` | - | No | Custom class name merged onto the root container. |
+| `children` | `ReactNode` | - | No | Step elements (`<Step />`). |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root container element. |
+| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`StepClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the step root container. |
+| `tag` | Custom class name for the circular step badge/icon. |
+| `line` | Custom class name for the connecting line. |
+| `title` | Custom class name for the step title text. |
+| `description` | Custom class name for the step description text. |
+
+### Exported Types
+
+```ts
+export type StepStatus = "wait" | "process" | "finish" | "error"
+
+export type StepsDirection = "horizontal" | "vertical"
+```

@@ -1,60 +1,163 @@
 # Input
 
-A Material Design 3 text input and textarea built on `@base-ui/react/input` that automatically inherits `disabled` and `readOnly` from `Form` context.
+`Input` is a Material Design 3 single-line or multiline text field built on `@base-ui/react/input`, featuring `standard` / `outlined` / `filled` variants, floating labels, a clear button, character counting, and prefix/suffix slots.
 
-## Standard Variant
+## Quick Reference
 
-Uses the `standard` underline variant with a center-expanding focus bar by default. `label` acts as the MD3 floating label and animates upward on focus or value; if `placeholder` is also provided, it fades in after the label floats:
+- **Import**: `import { Input } from '@clencat/varlet-react'`
+- **Types**: `import type { InputClassNames, InputProps, InputSize, InputVariant } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/input.css';`
+- **Primitive**: `@base-ui/react/input`
+- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`)
 
-```tsx file="../../../demos/input/standard.tsx"
+## Usage
+
+### Variants, Sizes, and Prefix/Suffix
+
+```tsx
+import { Input } from '@clencat/varlet-react'
+
+export default function InputVariantsExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Input variant="standard" label="Standard" placeholder="Type something" hint="Standard underline style" />
+      <Input
+        variant="outlined"
+        label="Outlined"
+        placeholder="Enter email"
+        prefix={<span className="text-sm">@</span>}
+        suffix={<span className="text-sm">.com</span>}
+      />
+      <Input variant="filled" size="small" label="Filled Small" defaultValue="Filled value" />
+      <Input variant="outlined" type="number" label="Number" placeholder="0" />
+    </div>
+  )
+}
 ```
 
-## Outlined Variant
+### Controlled Input, Clear, and Character Count
 
-Set `variant="outlined"` for a bordered container with a dynamic `<fieldset>/<legend>` notch:
+```tsx
+import { useState } from 'react'
+import { Input } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/input/outlined.tsx"
+export default function InputControlledExample() {
+  const [name, setName] = useState('')
+  const [bio, setBio] = useState('')
+  const [cleared, setCleared] = useState(0)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Input
+        variant="outlined"
+        label="Nickname"
+        value={name}
+        onValueChange={setName}
+        maxLength={12}
+        showCount
+        clearable
+        onClear={() => setCleared((count) => count + 1)}
+        hint="Up to 12 characters"
+        errorMessage={name.length > 0 && name.length < 2 ? 'Nickname needs at least 2 characters' : undefined}
+      />
+      <span className="text-sm text-on-surface-variant">Cleared {cleared} times</span>
+      <Input
+        variant="outlined"
+        label="Bio"
+        textarea
+        rows={4}
+        resize
+        value={bio}
+        onValueChange={setBio}
+        placeholder="Tell us about yourself"
+      />
+    </div>
+  )
+}
 ```
 
-## Filled Variant
+### Disabled, ReadOnly, and Error States
 
-Set `variant="filled"` for a tinted surface container appearance:
+```tsx
+import { Input } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/input/filled.tsx"
+export default function InputStatesExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Input variant="outlined" label="Disabled" defaultValue="Cannot edit" disabled />
+      <Input variant="outlined" label="ReadOnly" defaultValue="Read only content" readOnly />
+      <Input
+        variant="outlined"
+        label="Error"
+        defaultValue="abc"
+        errorMessage="Invalid format"
+        required
+      />
+      <Input variant="filled" label="With Hint" defaultValue="ok" hint="Helper text appears here" clearable />
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### Input Props
+- `variant` accepts `"standard"` / `"outlined"` / `"filled"` and defaults to `"standard"`. `size` accepts `"small"` / `"normal"` (default `"normal"`). `type` defaults to `"text"` and is ignored when `textarea` is `true`.
+- `value` / `defaultValue` (default `""`) / `onValueChange(value: string)` form the controlled and uncontrolled string API. Native `onChange`, `onFocus`, `onBlur`, `onKeyDown`, and other attributes are forwarded, and `ref` points to the underlying `<input>` or `<textarea>`.
+- `textarea` defaults to `false` (with `rows` defaulting to `3` and `resize` to `false`). `autoFocus` defaults to `false`. `clearable` defaults to `false` (shows a clear button when non-empty and interactive, clearing the value and firing `onClear`). `showCount` defaults to `false` (renders `length/maxLength` when `maxLength` is set).
+- `label` renders a floating label, and `placeholder` fades in after the label floats when both are set. `hint` is shown when there is no `errorMessage`; `errorMessage` renders with danger styling. `prefix` / `suffix` accept `ReactNode`. `classNames` supports `root` / `wrapper` / `label` / `input` / `clearButton` / `message`.
+- `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()` (component-level `true` also applies). `required` shows a required asterisk on the label and sets native required on the control; `name` and `id` are forwarded for form submission and labeling.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Controlled value | `string` | - |
-| `defaultValue` | Initial uncontrolled value | `string` | - |
-| `onValueChange` | Value change callback | `(value: string) => void` | - |
-| `variant` | Visual variant | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
-| `size` | Input size | `'small' \| 'normal'` | `'normal'` |
-| `type` | Native input type | `HTMLInputTypeAttribute` | `'text'` |
-| `textarea` | Render as multiline `<textarea>` | `boolean` | `false` |
-| `rows` | Number of rows for textarea | `number` | `3` |
-| `resize` | Allow vertical resizing when `textarea` is `true` | `boolean` | `false` |
-| `autoFocus` | Automatically focus the input or textarea on mount | `boolean` | `false` |
-| `label` | Label content | `ReactNode` | - |
-| `placeholder` | Placeholder text | `string` | - |
-| `hint` | Helper text below the field | `ReactNode` | - |
-| `errorMessage` | Validation error message | `ReactNode` | - |
-| `clearable` | Show clear button when non-empty | `boolean` | `false` |
-| `maxLength` | Maximum character length | `number` | - |
-| `showCount` | Display character counter | `boolean` | `false` |
-| `prefix` | Leading adornment slot | `ReactNode` | - |
-| `suffix` | Trailing adornment slot | `ReactNode` | - |
-| `disabled` | Disable input (inherits from `Form`) | `boolean` | `false` |
-| `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
-| `required` | Mark field as required | `boolean` | `false` |
-| `name` | Native form field name | `string` | - |
-| `id` | Native element id | `string` | - |
-| `onClear` | Callback fired when clear button is clicked | `() => void` | - |
-| `className` | Root element class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, wrapper?, label?, input?, clearButton?, message? }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLInputElement \| HTMLTextAreaElement>` | - |
-| `...rest` | Forwarded native `InputHTMLAttributes` (e.g. `onFocus`, `onBlur`, `onKeyDown`, `inputMode`, `enterKeyHint`, `autoComplete`, `tabIndex`, `aria-*`, `data-*`) | `Omit<InputHTMLAttributes<HTMLInputElement \| HTMLTextAreaElement>, ...>` | - |
+## API Reference
+
+### InputProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `string` | - | No | Controlled string value of the input. |
+| `defaultValue` | `string` | `''` | No | Initial string value when uncontrolled. |
+| `onValueChange` | `(value: string) => void` | - | No | Callback fired whenever the input value changes. |
+| `variant` | `InputVariant` | `'standard'` | No | Material Design 3 input visual style. |
+| `size` | `InputSize` | `'normal'` | No | Height and font-size preset. |
+| `type` | `HTMLInputTypeAttribute` | `'text'` | No | Native HTML input `type` attribute (ignored when `textarea` is `true`). |
+| `textarea` | `boolean` | `false` | No | Renders a multi-line `<textarea>` instead of a single-line `<input>`. |
+| `rows` | `number` | `3` | No | Number of visible text lines when `textarea` is `true`. |
+| `resize` | `boolean` | `false` | No | Allows vertical resizing when `textarea` is `true`. |
+| `autoFocus` | `boolean` | `false` | No | Automatically focuses the underlying `<input>` or `<textarea>` when mounted. |
+| `label` | `ReactNode` | - | No | Floating MD3 label rendered inside the control and animated upward on focus or when filled. |
+| `placeholder` | `string` | - | No | Placeholder text shown when the input is empty (waits for `label` to float when both are set). |
+| `hint` | `ReactNode` | - | No | Helper text rendered below the input when there is no `errorMessage`. |
+| `errorMessage` | `ReactNode` | - | No | Validation error message rendered below the input with danger styling. |
+| `clearable` | `boolean` | `false` | No | Shows an inline clear button when the input has a value and is interactive. |
+| `maxLength` | `number` | - | No | Maximum character length enforced on the input control. |
+| `showCount` | `boolean` | `false` | No | Displays the current character count (and `/maxLength` when set) below the input. |
+| `prefix` | `ReactNode` | - | No | Content rendered before the input element inside the wrapper. |
+| `suffix` | `ReactNode` | - | No | Content rendered after the input element (and clear button) inside the wrapper. |
+| `disabled` | `boolean` | `false` | No | Disables user interaction. Also inherited from parent `<Form disabled>`. |
+| `readOnly` | `boolean` | `false` | No | Makes the input read-only. Also inherited from parent `<Form readOnly>`. |
+| `required` | `boolean` | `false` | No | Marks the input as required and displays a required asterisk on the label. |
+| `name` | `string` | - | No | Identifies the control when submitting a form. |
+| `id` | `string` | - | No | HTML id applied to the native input or textarea element. |
+| `onClear` | `() => void` | - | No | Callback fired when the user clicks the clear button. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
+| `classNames` | `InputClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLInputElement \| HTMLTextAreaElement>` | - | No | Native React 19 ref to the underlying `<input>` or `<textarea>` element. |
+| `...rest` | `Omit<InputHTMLAttributes<HTMLInputElement \| HTMLTextAreaElement>, "value" \| "defaultValue" \| "size" \| "prefix" \| "type" \| "placeholder" \| "maxLength" \| "disabled" \| "readOnly" \| "required" \| "name" \| "id" \| "autoFocus" \| "className" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`InputClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the outer root container. |
+| `wrapper` | Custom class name for the bordered/underlined control wrapper. |
+| `label` | Custom class name for the floating label element. |
+| `input` | Custom class name for the native `<input>` or `<textarea>` element. |
+| `clearButton` | Custom class name for the clear button element. |
+| `message` | Custom class name for the hint or error message element. |
+
+### Exported Types
+
+```ts
+export type InputSize = FieldSize
+
+export type InputVariant = FieldVariant
+```

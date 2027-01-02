@@ -1,52 +1,153 @@
-# Signature 签名板
+# Signature
 
-基于 HTML5 `<canvas>` 与 Pointer Events 的手写签名板，支持高清 DPR 缩放、自定义笔触与背景色，并通过 React 19 原生命令式 `ref` 导出图片与重置。
+`Signature` 是基于 Canvas 与 Pointer Events 的手写签名板，支持自定义笔迹颜色/线宽/背景、导出 data URL、空状态查询以及通过 `SignatureRef` 确认和重置。
 
-## 基础用法
+## 快速参考
 
-在区域内绘制签名，调用 `ref.current.confirm()` 导出 data URL 或调用 `reset()` 清空画布：
+- **导入**: `import { Signature } from '@clencat/varlet-react'`
+- **类型导入**: `import type { SignatureClassNames, SignatureProps, SignatureRef } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/signature.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
+- **调用模式**: Ref 句柄: `SignatureRef`
 
-```tsx file="../../../demos/signature/basic.tsx"
+## 用法示例
+
+### 签名、确认与重置
+
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Signature } from '@clencat/varlet-react'
+import type { SignatureRef } from '@clencat/varlet-react'
+
+export default function SignatureBasicExample() {
+  const signatureRef = useRef<SignatureRef | null>(null)
+  const [dataUrl, setDataUrl] = useState('')
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Signature
+        ref={signatureRef}
+        width="100%"
+        height={180}
+        onConfirm={setDataUrl}
+        onReset={() => setDataUrl('')}
+      />
+      <div className="flex gap-2">
+        <Button color="primary" onClick={() => signatureRef.current?.confirm()}>
+          确认签名
+        </Button>
+        <Button variant="tonal" onClick={() => signatureRef.current?.reset()}>
+          重置
+        </Button>
+      </div>
+      {dataUrl ? (
+        <img src={dataUrl} alt="签名预览" className="max-w-full rounded-shape-sm" />
+      ) : null}
+    </div>
+  )
+}
 ```
 
-## 自定义样式
+### 自定义样式、getDataURL 与 isEmpty
 
-通过 `strokeColor` 与 `lineWidth` 自定义笔触颜色与粗细：
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Signature } from '@clencat/varlet-react'
+import type { SignatureRef } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/signature/custom.tsx"
+export default function SignatureCustomExample() {
+  const signatureRef = useRef<SignatureRef | null>(null)
+  const [status, setStatus] = useState('')
+
+  function checkEmpty(): void {
+    setStatus(signatureRef.current?.isEmpty() ? '画布为空' : '已有签名')
+  }
+
+  function exportJpeg(): void {
+    const url = signatureRef.current?.getDataURL('image/jpeg', 0.85) ?? ''
+    setStatus(url ? '已导出 JPEG data URL' : '导出失败')
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Signature
+        ref={signatureRef}
+        strokeColor="var(--color-primary)"
+        lineWidth={4}
+        backgroundColor="var(--color-surface)"
+        dataUrlType="image/png"
+        dataUrlQuality={0.9}
+        width="100%"
+        height={200}
+        onStart={() => setStatus('开始绘制')}
+        onEnd={() => setStatus('笔画结束')}
+        onConfirm={() => setStatus('已确认')}
+        onReset={() => setStatus('已重置')}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button size="small" onClick={checkEmpty}>
+          检查是否为空
+        </Button>
+        <Button size="small" variant="tonal" onClick={exportJpeg}>
+          导出 JPEG
+        </Button>
+        <Button size="small" variant="tonal" onClick={() => signatureRef.current?.reset()}>
+          重置
+        </Button>
+      </div>
+      {status ? <span className="text-sm text-on-surface-variant">{status}</span> : null}
+    </div>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### Signature Props
+- 外观属性：`strokeColor` 未传时使用 Canvas 计算后的 `currentColor`（支持 `var(...)` 解析）；`lineWidth` 默认 `2`；`backgroundColor` 用于填充画布与导出图片；`dataUrlType` 默认 `"image/png"`；`dataUrlQuality` 用于有损图片质量；`width` 默认 `"100%"`；`height` 默认 `180`（数字转 px）。
+- `disabled` 默认 `false`，禁用绘制交互，同时会继承父级 `<Form disabled>`。回调：`onStart`、`onSigning`（绘制过程中持续触发）、`onEnd` 在笔画开始/移动/结束时触发；`onConfirm(dataUrl)` 在 `confirm()` 调用时触发；`onReset` 在 `reset()` 调用时触发。
+- `aria-label` 默认 `"Signature pad"`，应用于内部 `<canvas role="img">`；`classNames` 支持 `root` / `canvas` 槽位；`style` 合并到根容器；`ref` 指向 `SignatureRef`。
+- `SignatureRef` 方法：`confirm()` 按 `dataUrlType` / `dataUrlQuality` 导出 data URL，触发 `onConfirm` 并返回该字符串；`reset()` 清空画布、恢复 `backgroundColor` 并触发 `onReset`；`getDataURL(type?, quality?)` 返回当前画布 data URL（参数省略时使用组件属性默认值）；`isEmpty()` 返回自挂载或上次重置以来是否尚未绘制任何内容。
+- 画布会随容器尺寸变化通过 ResizeObserver 同步像素尺寸并在尺寸变化时保留已绘制内容。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `strokeColor` | 画笔颜色（默认跟随当前文字颜色） | `string` | - |
-| `lineWidth` | 线条宽度（px） | `number` | `2` |
-| `backgroundColor` | 背景填充色 | `string` | - |
-| `dataUrlType` | 导出图片 MIME 类型 | `string` | `'image/png'` |
-| `dataUrlQuality` | 有损图片导出质量（`0`–`1`） | `number` | - |
-| `width` | 容器宽度 | `number \| string` | `'100%'` |
-| `height` | 容器高度 | `number \| string` | `180` |
-| `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
-| `onStart` | 开始书写回调 | `() => void` | - |
-| `onSigning` | 书写中回调 | `() => void` | - |
-| `onEnd` | 结束书写回调 | `() => void` | - |
-| `onConfirm` | 调用 `confirm()` 回调 | `(dataUrl: string) => void` | - |
-| `onReset` | 调用 `reset()` 回调 | `() => void` | - |
-| `aria-label` | 无障碍标签 | `string` | `'Signature pad'` |
-| `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, canvas? }` | - |
-| `style` | 根元素内联样式 | `CSSProperties` | - |
-| `ref` | React 19 命令式 ref | `Ref<SignatureRef>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `HTMLAttributes<HTMLDivElement>` | - |
+## API 参考
 
-### SignatureRef
+### SignatureProps
 
-| 方法 | 说明 | 类型 |
-| --- | --- | --- |
-| `confirm` | 导出 data URL 并触发 `onConfirm` | `() => string` |
-| `reset` | 清空画布并触发 `onReset` | `() => void` |
-| `getDataURL` | 获取指定格式的 data URL | `(type?: string, quality?: number) => string` |
-| `isEmpty` | 返回是否尚未绘制 | `() => boolean` |
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `strokeColor` | `string` | - | 否 | 画笔颜色（默认跟随当前文字颜色） |
+| `lineWidth` | `number` | `2` | 否 | 线条宽度（px） |
+| `backgroundColor` | `string` | - | 否 | 背景填充色 |
+| `dataUrlType` | `string` | `'image/png'` | 否 | 导出图片 MIME 类型 |
+| `dataUrlQuality` | `number` | - | 否 | 有损图片导出质量（`0`–`1`） |
+| `width` | `number \| string` | `'100%'` | 否 | 容器宽度 |
+| `height` | `number \| string` | `180` | 否 | 容器高度 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
+| `onStart` | `() => void` | - | 否 | 开始书写回调 |
+| `onSigning` | `() => void` | - | 否 | 书写中回调 |
+| `onEnd` | `() => void` | - | 否 | 结束书写回调 |
+| `onConfirm` | `(dataUrl: string) => void` | - | 否 | 调用 `confirm()` 回调 |
+| `onReset` | `() => void` | - | 否 | 调用 `reset()` 回调 |
+| `aria-label` | `string` | `'Signature pad'` | 否 | 无障碍标签 |
+| `className` | `string` | - | 否 | 根元素自定义类名 |
+| `classNames` | `SignatureClassNames` | - | 否 | 插槽自定义类名 |
+| `style` | `CSSProperties` | - | 否 | 根元素内联样式 |
+| `ref` | `Ref<SignatureRef>` | - | 否 | React 19 命令式 ref |
+| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### SignatureRef（ref 实例方法）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `confirm` | `() => string` | - | 是 | 导出 data URL 并触发 `onConfirm` |
+| `reset` | `() => void` | - | 是 | 清空画布并触发 `onReset` |
+| `getDataURL` | `(type?: string, quality?: number) => string` | - | 是 | 获取指定格式的 data URL |
+| `isEmpty` | `() => boolean` | - | 是 | 返回是否尚未绘制 |
+
+### 插槽类名（`SignatureClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the outer signature pad container. |
+| `canvas` | Custom class name for the underlying `<canvas>` element. |

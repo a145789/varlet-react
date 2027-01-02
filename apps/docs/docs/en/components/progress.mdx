@@ -1,56 +1,120 @@
 # Progress
 
-Progress indicators communicate the status of an ongoing process in linear or circular form, built on `@base-ui/react/progress`.
+`Progress` is built on Base UI Progress and supports linear and circular modes, determinate or indeterminate states, semantic or custom colors and gradients, and percentage or custom labels.
 
-## Linear Progress
+## Quick Reference
 
-Display determinate completion percentage with `value` and show the numeric percentage with `label`:
+- **Import**: `import { Progress } from '@clencat/varlet-react'`
+- **Types**: `import type { ProgressClassNames, ProgressColor, ProgressGradient, ProgressMode, ProgressProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/progress.css';`
+- **Primitive**: `@base-ui/react/progress`
 
-```tsx file="../../../demos/progress/basic.tsx"
+## Usage
+
+### Linear Progress & Label
+
+```tsx
+import { Progress, Space } from '@clencat/varlet-react'
+
+export default function ProgressLinearExample() {
+  return (
+    <Space direction="column" size={18} className="w-full">
+      <Progress value={20} />
+      <Progress value={60} track={false} label />
+      <Progress value={100} color="success" label>
+        Completed
+      </Progress>
+      <Progress value={45} lineWidth={8} color="#ff9f00" trackColor="#f5cb90" />
+    </Space>
+  )
+}
 ```
 
-## Colors & Track
+### Circular Progress
 
-Use any semantic color (`default`, `primary`, `info`, `success`, `warning`, `danger`) or a custom CSS color string. Customize track appearance with `trackColor`, `track`, and `lineWidth`:
+```tsx
+import { Progress, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/progress/colors-and-track.tsx"
+export default function ProgressCircleExample() {
+  return (
+    <Space wrap align="center" size={20}>
+      <Progress mode="circle" value={68} size={72} lineWidth={5} label />
+      <Progress mode="circle" value={75} size={72} track={false} color="info" />
+      <Progress mode="circle" value={100} size={72} color="success" label>
+        Done
+      </Progress>
+    </Space>
+  )
+}
 ```
 
-## Indeterminate
+### Indeterminate & Gradient Color
 
-Set `indeterminate` for ongoing operations with unknown duration in either `linear` or `circle` mode:
+```tsx
+import { Progress, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/progress/indeterminate.tsx"
+const GRADIENT = { '0%': '#3fecff', '100%': '#6149f6' }
+
+export default function ProgressIndeterminateExample() {
+  return (
+    <Space direction="column" size={18} className="w-full">
+      <Progress value={70} color={GRADIENT} />
+      <Progress indeterminate color="info" />
+      <Space justify="space-between" align="center" size={24}>
+        <Progress mode="circle" indeterminate size={64} />
+        <Progress mode="circle" indeterminate size={64} color="info" />
+      </Space>
+    </Space>
+  )
+}
 ```
 
-## Circle Mode
+## Behavior & Pitfalls
 
-Set `mode="circle"` to render a crisp SVG progress ring with optional centered `label` or custom `children`:
+- `mode` defaults to `"linear"` and accepts `"linear"` / `"circle"`. `value` defaults to `0`, while `min` defaults to `0` and `max` defaults to `100` (forwarded Base UI Root props).
+- `indeterminate` defaults to `false`; when `true`, `value` is ignored and an indeterminate animation is shown.
+- `color` defaults to `"primary"` and accepts `"default"` / `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"`, any CSS color string, or a gradient stop map (for example `{ "0%": "#3fecff", "100%": "#6149f6" }`).
+- `track` defaults to `true`, and `trackColor` customizes the track color. `lineWidth` defaults to `4`, `size` (circle diameter) defaults to `40`, and `rotate` defaults to `0`.
+- `label` defaults to `false` and shows the percentage. `children` overrides the default label content (`label` is hidden while indeterminate, but `children` still renders). `classNames` supports `root` / `track` / `indicator` / `label` slots.
 
-```tsx file="../../../demos/progress/circle.tsx"
+## API Reference
+
+### ProgressProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `number` | `0` | No | Current progress value (0–100 by default, or between `min` and `max`). |
+| `mode` | `ProgressMode` | `'linear'` | No | Display mode of the progress indicator. |
+| `indeterminate` | `boolean` | `false` | No | Displays an indeterminate loading animation instead of a fixed value. |
+| `color` | `ProgressColor` | `'primary'` | No | Semantic MD3 color token, custom CSS color string, or gradient stop map (e.g. `{ '0%': '#3fecff', '100%': '#6149f6' }`). |
+| `trackColor` | `string` | - | No | Custom CSS color for the progress track. |
+| `track` | `boolean` | `true` | No | Whether to show the background track. |
+| `lineWidth` | `number` | `4` | No | Thickness of the progress bar or circle stroke in pixels. |
+| `size` | `number` | `40` | No | Diameter of the circular progress indicator in pixels. |
+| `rotate` | `number` | `0` | No | Rotation angle in degrees applied to the circular progress indicator. |
+| `label` | `boolean` | `false` | No | Whether to display the percentage label text. |
+| `children` | `ReactNode` | - | No | Custom label content overriding the default percentage text. |
+| `className` | `string` | - | No | Custom class name merged onto the root container. |
+| `style` | `CSSProperties` | - | No | Inline styles applied to the root container. |
+| `classNames` | `ProgressClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root progress element. |
+| `...rest` | `Omit<Progress$1.Root.Props, "value" \| "className" \| "style" \| "color" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`ProgressClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the root progress element. |
+| `track` | Custom class name for the track element (or SVG track circle). |
+| `indicator` | Custom class name for the indicator element (or SVG indicator circle). |
+| `label` | Custom class name for the label wrapper. |
+
+### Exported Types
+
+```ts
+export type ProgressColor = ProgressSemanticColor | ProgressGradient | (string & {})
+
+export type ProgressGradient = Record<string, string>
+
+export type ProgressMode = "linear" | "circle"
 ```
-
-## API
-
-### Progress Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Determinate progress value (`0`–`100`) | `number` | `0` |
-| `mode` | Display mode | `'linear' \| 'circle'` | `'linear'` |
-| `indeterminate` | Enable indeterminate loading animation | `boolean` | `false` |
-| `color` | Semantic color token, custom CSS color, or gradient stop map | `ProgressColor` (`string \| ProgressGradient`) | `'primary'` |
-| `trackColor` | Custom track background/stroke color | `string` | - |
-| `track` | Whether to display the track | `boolean` | `true` |
-| `lineWidth` | Bar height or circle stroke width (px) | `number` | `4` |
-| `size` | Diameter in pixels for `circle` mode | `number` | `40` |
-| `rotate` | Rotation angle in degrees for `circle` mode | `number` | `0` |
-| `label` | Display percentage label | `boolean` | `false` |
-| `children` | Custom centered label content | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `style` | Inline styles applied to the root container | `CSSProperties` | - |
-| `classNames` | Slot class overrides | `{ root?: string; track?: string; indicator?: string; label?: string }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded Base UI `Progress.Root` props | `Omit<BaseProgress.Root.Props, 'value' \| 'className' \| 'style' \| 'color' \| 'children'>` | - |
-
-`ProgressGradient` is a stop map like `{ '0%': '#3fecff', '100%': '#6149f6' }` supported in both linear and circular modes.

@@ -1,30 +1,132 @@
 # PullRefresh
 
-A native Pointer Events pull-to-refresh container using GPU `translate3d`, built-in inline SVG arrow/spinner/check icons, and configurable status copy.
+`PullRefresh` is a Pointer Events pull-to-refresh container with GPU-accelerated `translate3d` feedback that triggers a refresh when released past the threshold.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/pull-refresh/basic.tsx"
+- **Import**: `import { PullRefresh } from '@clencat/varlet-react'`
+- **Types**: `import type { PullRefreshProps, PullRefreshStatus, PullRefreshTarget } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/pull-refresh.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+
+## Usage
+
+### Controlled Refresh List
+
+```tsx
+import { useState } from 'react'
+import { PullRefresh } from '@clencat/varlet-react'
+
+export default function PullRefreshBasicExample() {
+  const [refreshing, setRefreshing] = useState(false)
+  const [items, setItems] = useState(['Item 1', 'Item 2', 'Item 3'])
+
+  function handleRefresh(): void {
+    setRefreshing(true)
+    window.setTimeout(() => {
+      setItems((prev) => ['New item', ...prev])
+      setRefreshing(false)
+    }, 1200)
+  }
+
+  return (
+    <div className="h-64 overflow-y-auto rounded-shape-md bg-surface">
+      <PullRefresh
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
+        successDuration={600}
+        pullingText="Pull down to refresh..."
+        loosingText="Release to refresh..."
+        loadingText="Refreshing..."
+        successText="Refreshed"
+      >
+        <div className="flex flex-col gap-2 p-4">
+          {items.map((item) => (
+            <div
+              key={item}
+              className="rounded-shape-sm bg-surface-container-high px-3 py-2 text-sm text-on-surface"
+            >
+              {item}
+            </div>
+          ))}
+        </div>
+      </PullRefresh>
+    </div>
+  )
+}
 ```
 
-## API
+### Custom Scroll Target and Options
 
-### PullRefresh Props
+```tsx
+import { useState } from 'react'
+import { PullRefresh } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `refreshing` | Controlled refreshing state (`true` -> `false` shows success state) | `boolean` | `false` |
-| `onRefresh` | Fired when pulled past threshold and released | `() => void` | - |
-| `disabled` | Disables pull-to-refresh gestures | `boolean` | `false` |
-| `headHeight` | Header indicator height in px | `number` | `56` |
-| `pullDistance` | Pull threshold in px (defaults to `headHeight`) | `number` | `headHeight` |
-| `successDuration` | Duration in ms to show `successText` | `number` | `500` |
-| `animationDuration` | Reset/snap transition duration (ms number or CSS string) | `number \| string` | `300` |
-| `target` | Scroll container target (selector, element, or getter) | `PullRefreshTarget` | Nearest scrollable ancestor |
-| `pullingText` | Text shown while pulling below threshold | `ReactNode` | `'Pull down to refresh'` |
-| `loosingText` | Text shown when past threshold | `ReactNode` | `'Release to refresh'` |
-| `loadingText` | Text shown while refreshing | `ReactNode` | `'Refreshing...'` |
-| `successText` | Text shown briefly after refreshing completes | `ReactNode` | `'Refreshed'` |
-| `className` | Custom root class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
+export default function PullRefreshTargetExample() {
+  const [refreshing, setRefreshing] = useState(false)
+
+  function handleRefresh(): void {
+    setRefreshing(true)
+    window.setTimeout(() => setRefreshing(false), 900)
+  }
+
+  return (
+    <div id="local-scroll" className="h-64 overflow-y-auto rounded-shape-md bg-surface">
+      <PullRefresh
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
+        target="#local-scroll"
+        headHeight={64}
+        pullDistance={80}
+        animationDuration={250}
+      >
+        <div className="flex flex-col gap-2 p-4 text-sm text-on-surface">
+          {Array.from({ length: 20 }, (_, index) => (
+            <div key={index} className="rounded-shape-sm bg-surface-container-high px-3 py-2">
+              Item {index + 1}
+            </div>
+          ))}
+        </div>
+      </PullRefresh>
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `refreshing` defaults to `false` and is the controlled refresh state. Transitioning from `true` to `false` briefly shows the success state for `successDuration` (default `500`ms) before snapping back. When the gesture calls `onRefresh()`, the parent should set `refreshing` to `true`.
+- `headHeight` defaults to `56` (refresh header height in px). `pullDistance` is the pull threshold in pixels and defaults to `headHeight` when omitted. `animationDuration` defaults to `300` (milliseconds or a CSS duration string), and `disabled` defaults to `false`.
+- Pulling is only enabled when the scroll container is at the top (`scrollTop <= 0`). The nearest scrollable ancestor is checked by default; pass a CSS selector, element, or function returning `HTMLElement | Window | null` as `target` to override it.
+- Default texts are `"Pull down to refresh"` / `"Release to refresh"` / `"Refreshing..."` / `"Refreshed"`. Override them with any `ReactNode` through `pullingText` / `loosingText` / `loadingText` / `successText`. The root exposes `data-status` with values `"idle" | "pulling" | "loosing" | "loading" | "success"`, and `ref` points to the root `div`.
+
+## API Reference
+
+### PullRefreshProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `refreshing` | `boolean` | `false` | No | Controlled refreshing state. Transitioning from `true` to `false` briefly displays `successText`. |
+| `onRefresh` | `() => void` | - | No | Callback invoked when the user pulls past the threshold and releases. |
+| `disabled` | `boolean` | `false` | No | Disables pull-to-refresh gestures. |
+| `headHeight` | `number` | `56` | No | Height of the refresh header area in pixels. |
+| `pullDistance` | `number` | - | No | Pull distance threshold in pixels required to trigger a refresh. Defaults to `headHeight`. |
+| `successDuration` | `number` | `500` | No | Duration in milliseconds to display the success state after refreshing completes. |
+| `animationDuration` | `number \| string` | `300` | No | Reset/snap transition duration in milliseconds (or a CSS duration string). |
+| `target` | `PullRefreshTarget` | - | No | Custom scroll container target (CSS selector, element, or getter returning an element/window). Defaults to the nearest scrollable ancestor. |
+| `pullingText` | `ReactNode` | `'Pull down to refresh'` | No | Text displayed while pulling below the release threshold. |
+| `loosingText` | `ReactNode` | `'Release to refresh'` | No | Text displayed after pulling past the release threshold. |
+| `loadingText` | `ReactNode` | `'Refreshing...'` | No | Text displayed while refreshing is in progress. |
+| `successText` | `ReactNode` | `'Refreshed'` | No | Text displayed briefly when refreshing finishes. |
+| `children` | `ReactNode` | - | No | Scrollable content rendered inside the container. |
+| `className` | `string` | - | No | Custom class name merged onto the root container. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root `<div>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type PullRefreshStatus = "idle" | "pulling" | "loosing" | "loading" | "success"
+
+export type PullRefreshTarget = string | HTMLElement | (() => HTMLElement | Window | null)
+```

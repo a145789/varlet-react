@@ -1,46 +1,109 @@
 # Skeleton
 
-Skeleton displays placeholder shapes while content is loading, keeping layout stable and reducing perceived wait time.
+`Skeleton` renders placeholders while `loading` is `true` and renders `children` once loaded. It supports title, avatar, multi-line text, card placeholder, and fullscreen overlay modes.
 
-## Basic & Rows
+## Quick Reference
 
-Show a title and multiple content rows, control row widths with `rowsWidth`, and disable pulse animation with `animated={false}`:
+- **Import**: `import { Skeleton } from '@clencat/varlet-react'`
+- **Types**: `import type { SkeletonProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/skeleton.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
 
-```tsx file="../../../demos/skeleton/basic.tsx"
+## Usage
+
+### Basic & Custom Row Widths
+
+```tsx
+import { Skeleton, Space } from '@clencat/varlet-react'
+
+export default function SkeletonBasicExample() {
+  return (
+    <Space direction="column" size={16} className="w-full">
+      <Skeleton />
+      <Skeleton title />
+      <Skeleton title rows={3} rowsWidth={[200, 140, 80]} />
+    </Space>
+  )
+}
 ```
 
-## Avatar & Card
+### Avatar & Card Placeholder
 
-Enable `avatar` or `card` placeholders and adjust their dimensions with `avatarSize` and `cardHeight`:
+```tsx
+import { Skeleton, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/skeleton/avatar-and-card.tsx"
+export default function SkeletonMediaExample() {
+  return (
+    <Space direction="column" size={20} className="w-full">
+      <Skeleton title avatar avatarSize={40} rows={3} />
+      <Skeleton title avatar card cardHeight={140} rows={2} animated={false} />
+    </Space>
+  )
+}
 ```
 
-## Toggle Loading State
+### Loading Toggle & Fullscreen Skeleton
 
-Wrap real content as `children` and toggle `loading` to switch smoothly from placeholders to loaded content:
+```tsx
+import { useState } from 'react'
+import { Button, Skeleton, Space } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/skeleton/loading-toggle.tsx"
+export default function SkeletonLoadingExample() {
+  const [loading, setLoading] = useState(true)
+  const [fullscreen, setFullscreen] = useState(false)
+
+  function openFullscreen(): void {
+    setFullscreen(true)
+    window.setTimeout(() => setFullscreen(false), 1500)
+  }
+
+  return (
+    <Space direction="column" size={14} className="w-full">
+      <Space size="small">
+        <Button size="small" onClick={() => setLoading((value) => !value)}>
+          {loading ? 'Show content' : 'Show skeleton'}
+        </Button>
+        <Button size="small" variant="tonal" onClick={openFullscreen}>
+          Fullscreen loading
+        </Button>
+      </Space>
+      <Skeleton loading={loading} title avatar rows={2}>
+        <div className="rounded-shape-md bg-surface-container-high p-4 text-sm">
+          Content loaded
+        </div>
+      </Skeleton>
+      <Skeleton fullscreen loading={fullscreen} fullscreenZIndex={200} />
+    </Space>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### Skeleton Props
+- `loading` defaults to `true`; when `false`, `children` are rendered. `animated` defaults to `true` and controls the sweeping shimmer animation.
+- `title` defaults to `false` and `titleWidth` defaults to `"50%"`. `rows` defaults to `3`, and `rowsWidth` accepts per-row widths (numbers become px).
+- `card` defaults to `false` with `cardHeight` defaulting to `160`. `avatar` defaults to `false` with `avatarSize` defaulting to `34`. Numeric sizes become px.
+- `fullscreen` renders a fixed fullscreen overlay with `fullscreenZIndex` defaulting to `100`. `ref` points to the root skeleton element.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `loading` | Show skeleton placeholders instead of `children` | `boolean` | `true` |
-| `title` | Show title placeholder bar | `boolean` | `false` |
-| `titleWidth` | Width of the title placeholder | `number \| string` | `'50%'` |
-| `card` | Show card placeholder block | `boolean` | `false` |
-| `cardHeight` | Height of the card placeholder | `number \| string` | `160` |
-| `avatar` | Show circular avatar placeholder | `boolean` | `false` |
-| `avatarSize` | Diameter of the avatar placeholder | `number \| string` | `34` |
-| `rows` | Number of content row placeholders | `number` | `3` |
-| `rowsWidth` | Custom width for each row placeholder | `readonly (number \| string)[]` | - |
-| `fullscreen` | Render a fullscreen skeleton placeholder | `boolean` | `false` |
-| `fullscreenZIndex` | `z-index` of the fullscreen overlay | `number \| string` | `100` |
-| `animated` | Enable pulse animation | `boolean` | `true` |
-| `children` | Real content rendered when `loading` is `false` | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
+## API Reference
+
+### SkeletonProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `loading` | `boolean` | `true` | No | Shows the skeleton placeholder when `true`, or renders `children` directly when `false`. |
+| `title` | `boolean` | `false` | No | Displays a title placeholder bar above the rows. |
+| `card` | `boolean` | `false` | No | Displays a rectangular card placeholder above the article section. |
+| `cardHeight` | `number \| string` | `160` | No | Height of the card placeholder. Numbers are converted to `px`. |
+| `avatar` | `boolean` | `false` | No | Displays a circular avatar placeholder beside the text section. |
+| `avatarSize` | `number \| string` | `34` | No | Diameter of the avatar placeholder. Numbers are converted to `px`. |
+| `titleWidth` | `number \| string` | `'50%'` | No | Width of the title placeholder bar. Numbers are converted to `px`. |
+| `rows` | `number` | `3` | No | Number of paragraph row placeholders to render. |
+| `rowsWidth` | `readonly (number \| string)[]` | - | No | Optional per-row widths. Numbers are converted to `px`. |
+| `fullscreen` | `boolean` | `false` | No | Renders a fixed fullscreen skeleton overlay. |
+| `fullscreenZIndex` | `number \| string` | `100` | No | `z-index` applied to the fullscreen overlay. |
+| `animated` | `boolean` | `true` | No | Enables the sweeping shimmer animation on placeholder shapes. |
+| `children` | `ReactNode` | - | No | Content rendered once `loading` is `false`. |
+| `className` | `string` | - | No | Custom class name merged onto the root container. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root skeleton element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "title">` | - | No | Forwarded to the underlying element or Base UI primitive |

@@ -1,25 +1,98 @@
-# BackTop 回到顶部
+# BackTop
 
-滚动超过指定高度后浮现的返回顶部按钮，内置内联 SVG 箭头图标、MD3 水波纹反馈与平滑滚动动画。
+`BackTop` 在滚动超过指定距离后显示悬浮按钮，并平滑滚动回顶部；支持默认圆形 MD3 按钮或自定义内容，也可用于局部滚动容器。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/back-top/basic.tsx"
+- **导入**: `import { BackTop } from '@clencat/varlet-react'`
+- **类型导入**: `import type { BackTopProps, BackTopTarget } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/back-top.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+
+## 用法示例
+
+### 页面滚动返回顶部
+
+```tsx
+import { BackTop } from '@clencat/varlet-react'
+
+export default function BackTopBasicExample() {
+  return (
+    <div className="flex flex-col gap-2 text-sm text-on-surface-variant">
+      <span>向下滚动页面超过 200px 后显示返回顶部按钮。</span>
+      <BackTop visibilityHeight={200} right={24} bottom={24} duration={300} elevation={3} size={48} />
+    </div>
+  )
+}
 ```
 
-## API
+### 局部滚动容器与自定义目标
 
-### BackTop Props
+```tsx
+import { useRef } from 'react'
+import { BackTop } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `visibilityHeight` | 滚动多少像素后显示按钮 | `number` | `200` |
-| `right` | 距右侧距离 | `number \| string` | `24` |
-| `bottom` | 距底部距离 | `number \| string` | `24` |
-| `duration` | 返回顶部动画时长（ms） | `number` | `300` |
-| `elevation` | 默认按钮阴影等级 | `boolean \| number` | `true` |
-| `size` | 默认圆形按钮尺寸，数字自动转为 `px` | `number \| string` | - |
-| `target` | 监听滚动的容器（选择器、元素、`window` 或返回容器的函数） | `BackTopTarget` | 父级滚动容器 |
-| `fixed` | 是否使用 `fixed` 定位（`false` 为 `sticky`） | `boolean` | `true` |
-| `children` | 自定义按钮内容 | `ReactNode` | 默认圆形按钮 |
-| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
+export default function BackTopLocalExample() {
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+
+  return (
+    <div
+      ref={scrollRef}
+      className="relative h-64 overflow-y-auto rounded-shape-md bg-surface-container-low"
+    >
+      <div className="flex flex-col gap-2 p-4">
+        {Array.from({ length: 30 }, (_, index) => (
+          <div
+            key={index}
+            className="rounded-shape-sm bg-surface-container-high px-3 py-2 text-sm text-on-surface"
+          >
+            列表项 {index + 1}
+          </div>
+        ))}
+      </div>
+      <BackTop
+        fixed={false}
+        target={() => scrollRef.current}
+        visibilityHeight={120}
+        right={16}
+        bottom={16}
+        size={40}
+        duration={200}
+      />
+    </div>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- `visibilityHeight` 默认 `200`（滚动距离达到该值后显示）；`duration` 默认 `300`（平滑滚动动画毫秒数，传 `0` 可立即跳转）；`right` / `bottom` 默认 `40`（由默认 `right-10` / `bottom-10` 类提供，传入数字或 CSS 长度时转为内联样式覆盖）。
+- `fixed` 默认 `true` 使用 `fixed` 视口定位；本地滚动容器场景传 `fixed={false}` 使用 `sticky` 定位。`elevation` 默认 `true` 并映射为等级 3；`size` 设置默认圆形按钮宽高（数字转 px）。
+- `target` 可传 CSS 选择器、`HTMLElement`、`window` 或返回 `HTMLElement | Window | null` 的函数；未传时查找最近的滚动祖先，找不到则使用 `window`。
+- 点击根容器会调用 `onClick`，若未 `preventDefault()` 则触发平滑滚动；`children` 可替换默认圆形按钮（但整个根容器仍可点击）。根元素在可见时带有 `data-active` 属性，`ref` 指向根 `div`。
+
+## API 参考
+
+### BackTopProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `visibilityHeight` | `number` | `200` | 否 | 滚动多少像素后显示按钮 |
+| `right` | `number \| string` | `40` | 否 | 距右侧距离 |
+| `bottom` | `number \| string` | `40` | 否 | 距底部距离 |
+| `duration` | `number` | `300` | 否 | 返回顶部动画时长（ms） |
+| `elevation` | `boolean \| number` | `true` | 否 | 默认按钮阴影等级 |
+| `size` | `number \| string` | - | 否 | 默认圆形按钮尺寸，数字自动转为 `px` |
+| `target` | `BackTopTarget` | - | 否 | 监听滚动的容器（选择器、元素、`window` 或返回容器的函数） |
+| `fixed` | `boolean` | `true` | 否 | 是否使用 `fixed` 定位（`false` 为 `sticky`） |
+| `children` | `ReactNode` | - | 否 | 自定义按钮内容 |
+| `className` | `string` | - | 否 | Custom class name merged onto the root wrapper. |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type BackTopTarget = string | HTMLElement | Window | (() => HTMLElement | Window | null)
+```

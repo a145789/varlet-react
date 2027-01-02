@@ -1,40 +1,133 @@
-# Ellipsis 文本省略
+# Ellipsis
 
-用于对单行或多行文本进行自动省略截断，支持点击展开/收起、受控状态以及自动集成 `Tooltip` 提示。
+单行/多行文本省略组件，使用 CSS line-clamp 与 ResizeObserver 检测溢出，支持点击或键盘展开，并自动用 `<Tooltip>` 预览完整内容。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/ellipsis/basic.tsx"
+- **导入**: `import { Ellipsis } from '@clencat/varlet-react'`
+- **类型导入**: `import type { EllipsisExpandTrigger, EllipsisProps, EllipsisTooltipOptions } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/ellipsis.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+
+## 用法示例
+
+### 单行与多行省略
+
+```tsx
+import { Ellipsis } from '@clencat/varlet-react'
+
+const DESCRIPTION =
+  '这是一段很长的产品说明文字，用来展示单行省略和多行截断效果。当容器宽度不足以容纳全部内容时，组件会自动显示省略号，并在悬停时给出完整内容预览。'
+
+export default function BasicEllipsisExample() {
+  return (
+    <div className="flex w-64 flex-col gap-4">
+      <Ellipsis className="text-sm text-on-surface">{DESCRIPTION}</Ellipsis>
+      <Ellipsis lineClamp={2} className="text-sm text-on-surface-variant">
+        {DESCRIPTION}
+      </Ellipsis>
+    </div>
+  )
+}
 ```
 
-## 点击展开与受控状态
+### 点击展开与受控状态
 
-```tsx file="../../../demos/ellipsis/expand.tsx"
+```tsx
+import { useState } from 'react'
+import { Button, Ellipsis } from '@clencat/varlet-react'
+
+const CONTENT =
+  '展开后会移除行数限制显示完整段落。再次点击或按 Enter / Space 即可重新收起，方便在列表中节省垂直空间。'
+
+export default function ExpandableEllipsisExample() {
+  const [expanded, setExpanded] = useState(false)
+
+  return (
+    <div className="flex w-72 flex-col gap-3">
+      <Ellipsis
+        lineClamp={2}
+        expand={expanded}
+        onExpandChange={setExpanded}
+        expandTrigger="click"
+        expandableOnOverflow
+        tooltip={false}
+        className="text-sm text-on-surface"
+      >
+        {CONTENT}
+      </Ellipsis>
+      <Button variant="tonal" color="primary" size="small" onClick={() => setExpanded((v) => !v)}>
+        {expanded ? '收起内容' : '展开全文'}
+      </Button>
+    </div>
+  )
+}
 ```
 
-## Tooltip 提示
+### 自定义 Tooltip 配置
 
-支持自定义 Tooltip 样式/内容，或开启 `tooltipOnOverflow` 仅在溢出时显示：
+```tsx
+import { Ellipsis } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/ellipsis/tooltip.tsx"
+export default function EllipsisTooltipExample() {
+  return (
+    <div className="w-56">
+      <Ellipsis
+        lineClamp={2}
+        tooltip={{ side: 'top', color: 'default', delay: 100, arrow: true }}
+        tooltipContent="完整标题：Material Design 3 自适应组件库"
+        className="text-sm text-on-surface"
+      >
+        Material Design 3 自适应组件库与设计令牌说明
+      </Ellipsis>
+    </div>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### Ellipsis Props
+- 未传 `lineClamp` 时为单行省略；传正整数切换多行 `-webkit-line-clamp`，展开后移除限制；根元素带 `data-clamp`、`data-expanded`、`data-truncated`。
+- `expand`/`defaultExpand`/`onExpandChange` 支持受控与非受控；仅当 `expandTrigger="click"` 时可点击展开，并自动附加 `role="button"`、`tabIndex={0}`、`aria-expanded`，支持 Enter 与 Space 键。
+- `expandableOnOverflow` 默认 `false`（始终可点击），为 `true` 时只在文本溢出或已展开时可交互；`tooltip` 默认 `true`，可传 `false` 关闭或传 `EllipsisTooltipOptions` 配置 `side`/`align`/`sideOffset`/`color`/`delay`/`arrow`/`content`。
+- Tooltip 内容优先级：`tooltipContent` > `tooltip.content` > `children`；展开时 tooltip 自动禁用；`tooltipOnOverflow` 默认 `false`，为 `true` 时仅在文本溢出时显示 tooltip。
+- `ref` 指向省略内容元素；`onClick`/`onKeyDown` 会先执行用户处理器，未被 `preventDefault()` 时才切换展开状态。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `lineClamp` | 多行截断的最大行数 | `number \| string` | - |
-| `expand` | 受控展开状态 | `boolean` | - |
-| `defaultExpand` | 非受控初始展开状态 | `boolean` | `false` |
-| `onExpandChange` | 展开状态变化回调 | `(expand: boolean) => void` | - |
-| `expandTrigger` | 触发展开的交互方式 | `'click'` | - |
-| `expandableOnOverflow` | 是否仅在溢出时允许点击展开 | `boolean` | `false` |
-| `tooltip` | 是否开启或配置 `<Tooltip />` | `boolean \| EllipsisTooltipOptions` | `true` |
-| `tooltipOnOverflow` | 是否仅在溢出时显示 Tooltip | `boolean` | `false` |
-| `tooltipContent` | 自定义提示内容 | `ReactNode` | `children` |
-| `className` | 自定义类名 | `string` | - |
-| `style` | 内联样式 | `CSSProperties` | - |
-| `children` | 文本内容 | `ReactNode` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
+## API 参考
+
+### EllipsisProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `lineClamp` | `number \| string` | - | 否 | 多行截断的最大行数 |
+| `expand` | `boolean` | - | 否 | 受控展开状态 |
+| `defaultExpand` | `boolean` | `false` | 否 | 非受控初始展开状态 |
+| `onExpandChange` | `(expand: boolean) => void` | - | 否 | 展开状态变化回调 |
+| `expandTrigger` | `EllipsisExpandTrigger` | - | 否 | 触发展开的交互方式 |
+| `expandableOnOverflow` | `boolean` | `false` | 否 | 是否仅在溢出时允许点击展开 |
+| `tooltip` | `boolean \| EllipsisTooltipOptions` | `true` | 否 | 是否开启或配置 `<Tooltip />` |
+| `tooltipOnOverflow` | `boolean` | `false` | 否 | 是否仅在溢出时显示 Tooltip |
+| `tooltipContent` | `ReactNode` | - | 否 | 自定义提示内容 |
+| `style` | `CSSProperties` | - | 否 | 内联样式 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `children` | `ReactNode` | - | 否 | 文本内容 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "style">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### EllipsisTooltipOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `side` | `TooltipSide` | - | 否 | Preferred side for the tooltip popup. |
+| `align` | `TooltipAlign` | - | 否 | Alignment for the tooltip popup. |
+| `sideOffset` | `number` | - | 否 | Distance in pixels between the text and the popup. |
+| `color` | `TooltipColor` | - | 否 | Semantic MD3 color palette for the tooltip popup. |
+| `delay` | `number` | - | 否 | Hover delay in milliseconds before opening the tooltip. |
+| `arrow` | `boolean` | - | 否 | Whether to show the tooltip arrow. |
+| `content` | `ReactNode` | - | 否 | Override tooltip content (defaults to the truncated children). |
+
+### 导出类型
+
+```ts
+export type EllipsisExpandTrigger = "click"
+```

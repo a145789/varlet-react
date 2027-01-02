@@ -1,51 +1,126 @@
-# Badge 徽标
+# Badge
 
-徽标用于在按钮、图标等元素角落展示通知数量或状态圆点，也支持独立行内渲染。
+徽标组件，可独立渲染或包裹目标元素定位到四角，支持数字封顶 `+`、状态点、图标、隐藏指示器与自定义偏移。
 
-## 基础用法与最大值
+## 快速参考
 
-未传入 `children` 时以独立徽标渲染；当 `value` 为数字且超过 `maxValue` 时自动显示为 `${maxValue}+`：
+- **导入**: `import { Badge } from '@clencat/varlet-react'`
+- **类型导入**: `import type { BadgeClassNames, BadgeColor, BadgePosition, BadgeProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/badge.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
 
-```tsx file="../../../demos/badge/basic.tsx"
+## 用法示例
+
+### 基础数值、封顶与状态点
+
+```tsx
+import { Badge } from '@clencat/varlet-react'
+
+export default function BadgeValuesExample() {
+  return (
+    <div className="flex items-center gap-5">
+      <Badge value={8} />
+      <Badge value={188} maxValue={99} />
+      <Badge value="NEW" color="primary" />
+      <Badge dot color="success" />
+      <Badge value={0} color="warning" />
+    </div>
+  )
+}
 ```
 
-## 语义色彩
+### 包裹元素与角标定位
 
-支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义颜色：
+```tsx
+import { Badge, Button, Chip, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/badge/colors.tsx"
+export default function BadgePositionExample() {
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      <Badge value={12}>
+        <Button variant="outlined" color="primary">消息</Button>
+      </Badge>
+      <Badge value="99+" position="right-bottom" offsetX={4} offsetY={4}>
+        <Chip variant="tonal" color="primary">收件箱</Chip>
+      </Badge>
+      <Badge
+        icon={<Icon name="check" size={10} />}
+        color="success"
+        position="left-top"
+      >
+        <Button variant="tonal" color="success">已同步</Button>
+      </Badge>
+    </div>
+  )
+}
 ```
 
-## 圆点与隐藏
+### 隐藏、彩色与样式槽位
 
-设置 `dot` 渲染纯圆点状态徽标，通过 `hidden` 控制显示与隐藏：
+```tsx
+import { Badge, Button, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/badge/dot-and-hidden.tsx"
+export default function BadgeCustomExample() {
+  return (
+    <div className="flex items-center gap-6">
+      <Badge value={5} hidden>
+        <Button variant="outlined">隐藏徽标</Button>
+      </Badge>
+      <Badge
+        value={3}
+        color="info"
+        position="left-bottom"
+        classNames={{ content: 'ring-2 ring-surface' }}
+      >
+        <Button variant="tonal" color="info">
+          <Icon name="bell" size={16} />
+        </Button>
+      </Badge>
+      <Badge value="热卖" color="danger" />
+    </div>
+  )
+}
 ```
 
-## 位置与偏移
+## 行为说明与避坑
 
-通过 `position` 指定四角位置，并使用 `offsetX` / `offsetY` 微调偏移量：
+- `value` 为数字且大于 `maxValue`（默认 `99`）时显示 `${maxValue}+`；字符串原样显示。`dot` 默认 `false` 显示小圆点；`icon` 仅在非 dot 且 value 为空时显示。
+- 传入 `children` 时按 `position`（默认 `right-top`，可选 `right-top`/`right-bottom`/`left-top`/`left-bottom`）绝对定位到目标角标；不传 `children` 时内联独立渲染；`hidden` 仅隐藏指示器而保留 children。
+- `color` 默认 `danger`，可选 `default`/`primary`/`info`/`success`/`warning`/`danger`；`offsetX`/`offsetY` 数字转 px，定位模式通过 CSS 变量 `--badge-offset-x`/`--badge-offset-y` 调整，独立模式通过 translate 调整。
+- 根元素带 `data-hidden`；指示器带 `data-dot`/`data-icon`/`data-position`；`classNames.root`/`classNames.content` 定制槽位；`ref` 指向根 `<div>`。
 
-```tsx file="../../../demos/badge/position.tsx"
+## API 参考
+
+### BadgeProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `number \| string` | - | 否 | 徽标显示内容 |
+| `maxValue` | `number` | `99` | 否 | 数字最大值，超出后显示 `${maxValue}+` |
+| `dot` | `boolean` | `false` | 否 | 是否显示为圆点 |
+| `icon` | `ReactNode` | - | 否 | 当 `dot` 为 `false` 且 `value` 为空时显示的图标内容 |
+| `hidden` | `boolean` | `false` | 否 | 是否隐藏徽标 |
+| `color` | `BadgeColor` | `'danger'` | 否 | 语义颜色 |
+| `position` | `BadgePosition` | `'right-top'` | 否 | 徽标定位角落 |
+| `offsetX` | `number \| string` | - | 否 | 水平方向偏移量 |
+| `offsetY` | `number \| string` | - | 否 | 垂直方向偏移量 |
+| `children` | `ReactNode` | - | 否 | 被包裹的目标元素 |
+| `className` | `string` | - | 否 | 根节点自定义类名 |
+| `classNames` | `BadgeClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className" \| "color">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`BadgeClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Class name applied to the root badge wrapper. |
+| `content` | Class name applied to the badge pill or dot element. |
+
+### 导出类型
+
+```ts
+export type BadgeColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+
+export type BadgePosition = "right-top" | "right-bottom" | "left-top" | "left-bottom"
 ```
-
-## API
-
-### Badge Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 徽标显示内容 | `number \| string` | - |
-| `maxValue` | 数字最大值，超出后显示 `${maxValue}+` | `number` | `99` |
-| `dot` | 是否显示为圆点 | `boolean` | `false` |
-| `icon` | 当 `dot` 为 `false` 且 `value` 为空时显示的图标内容 | `ReactNode` | - |
-| `hidden` | 是否隐藏徽标 | `boolean` | `false` |
-| `color` | 语义颜色 | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'danger'` |
-| `position` | 徽标定位角落 | `'right-top' \| 'right-bottom' \| 'left-top' \| 'left-bottom'` | `'right-top'` |
-| `offsetX` | 水平方向偏移量 | `number \| string` | - |
-| `offsetY` | 垂直方向偏移量 | `number \| string` | - |
-| `children` | 被包裹的目标元素 | `ReactNode` | - |
-| `className` | 根节点自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?: string; content?: string }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |

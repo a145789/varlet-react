@@ -1,27 +1,123 @@
-# Lazy 懒加载（useInView）
+# Lazy (useInView)
 
-`useInView` 是基于 `IntersectionObserver` 和 React 19 ref 清理回调实现的视口懒加载 Hook，在 SSR 环境下自动安全回退。
+`useInView` 使用 `IntersectionObserver` 与 React 19 ref 清理回调追踪元素是否进入视口，默认只触发一次，适合图片懒加载、按需渲染与骨架占位。
 
-## 基础图片懒加载
+## 快速参考
 
-```tsx file="../../../demos/lazy/basic.tsx"
+- **导入**: `import { useInView } from '@clencat/varlet-react'`
+- **类型导入**: `import type { UseInViewOptions, UseInViewReturn } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: 无需额外 CSS（纯 JS Hook）
+
+## 用法示例
+
+### 图片懒加载与骨架占位
+
+```tsx
+import { Skeleton, useInView } from '@clencat/varlet-react'
+
+const PHOTO =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#3a7afe"/><text x="320" y="195" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="28">Lazy Image</text></svg>',
+  )
+
+function LazyPhoto() {
+  const { ref, isInView } = useInView({ rootMargin: '80px', once: true })
+
+  return (
+    <div
+      ref={ref}
+      className="h-44 w-full overflow-hidden rounded-shape-md bg-surface-container-high"
+    >
+      {isInView ? (
+        <img src={PHOTO} alt="Lazy loaded" className="h-full w-full object-cover" />
+      ) : (
+        <div className="flex h-full items-center justify-center p-4">
+          <Skeleton rows={2} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function LazyImageExample() {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="h-56 rounded-shape-md bg-surface-container-low p-4 text-sm text-on-surface">
+        向下滚动，让图片进入视口后加载
+      </div>
+      <LazyPhoto />
+    </div>
+  )
+}
 ```
 
-## 配合 Skeleton 骨架屏
+### once 为 false 时随视口进出切换
 
-设置 `once={false}` 可在元素进入和离开视口时持续更新状态：
+```tsx
+import { useInView } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/lazy/placeholder.tsx"
+export default function LazyVisibilityExample() {
+  const { ref, isInView } = useInView({ once: false, threshold: 0.25, rootMargin: '0px' })
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="h-40 rounded-shape-md bg-surface-container-low p-4 text-xs text-on-surface-variant">
+        向下滚动，让状态卡片进入视口
+      </div>
+      <div
+        ref={ref}
+        className={
+          isInView
+            ? 'rounded-shape-md bg-primary-container p-4 text-sm text-on-primary-container'
+            : 'rounded-shape-md bg-surface-container-high p-4 text-sm text-on-surface-variant'
+        }
+      >
+        {isInView ? '元素在视口内' : '元素不在视口内'}
+      </div>
+      <div className="h-64 rounded-shape-md bg-surface-container-low p-4 text-xs text-on-surface-variant">
+        继续向下滚动，让上方状态卡片离开视口
+      </div>
+    </div>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### useInView(options?)
+- 返回 `{ ref, isInView }`；将 `ref` 直接绑定到目标元素，元素卸载或替换时清理函数会自动 `disconnect` 观察器。
+- 选项：`rootMargin`（传给 `IntersectionObserver` 的根边距）、`threshold`（数字或数组，未设置时使用浏览器默认 `0`）、`once` 默认 `true`。`once={true}` 首次进入视口后停止观察并保持 `isInView === true`；`once={false}` 在元素离开视口时会把 `isInView` 重置为 `false`。
+- SSR 或不支持 `IntersectionObserver` 时，会在微任务中回退将 `isInView` 设为 `true`，避免懒加载内容永远卡在占位态。
+- ref 清理回调符合 React 19 约定：重新渲染传入新的回调 ref 时，会先执行旧清理再重新观察；多次渲染不会叠加多个观察器。
+- 无需额外 CSS（纯 JS Hook）。
 
-返回值：`{ ref: (el: HTMLElement | null) => () => void; isInView: boolean }`。
+## API 参考
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `rootMargin` | `IntersectionObserver` 的 `rootMargin` | `string` | - |
-| `threshold` | 触发回调的交叉比例阈值 | `number \| number[]` | - |
-| `once` | 首次进入视口后是否停止观察 | `boolean` | `true` |
+### `useInView`
+
+```ts
+function useInView(options?: UseInViewOptions): UseInViewReturn
+```
+
+### UseInViewOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `rootMargin` | `string` | - | 否 | `IntersectionObserver` 的 `rootMargin` |
+| `threshold` | `number \| number[]` | - | 否 | 触发回调的交叉比例阈值 |
+| `once` | `boolean` | `true` | 否 | 首次进入视口后是否停止观察 |
+
+### 导出类型
+
+```ts
+export interface UseInViewReturn {
+  /**
+   * React 19 ref cleanup callback to attach to the observed element.
+   */
+  ref: (el: HTMLElement | null) => () => void;
+  /**
+   * Whether the observed element is currently (or has been, when `once` is true) in view.
+   */
+  isInView: boolean;
+}
+```

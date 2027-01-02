@@ -1,85 +1,224 @@
-# Dialog 对话框
+# Dialog
 
-基于 `@base-ui/react/dialog` 封装的 Material Design 3 对话框，同时支持 **扁平声明式 Props**、**命令式 `dialog.open()`** 以及 **复合子组件 `Dialog.Root`** 三种用法。
+`Dialog` 提供 MD3 确认/提示对话框，支持扁平声明式属性、`dialog.open()` 命令式 Promise 调用以及基于 Base UI 原语的 `Dialog.Root` 复合写法。
 
-## 函数调用
+## 快速参考
 
-调用小写的 `dialog.open()` 可直接唤起对话框，并通过 Promise 获取用户操作结果（`'confirm' | 'cancel' | 'close'`）：
+- **导入**: `import { Dialog, DialogHost, dialog } from '@clencat/varlet-react'`
+- **类型导入**: `import type { DialogAction, DialogBeforeClose, DialogClassNames, DialogComponent, DialogHostProps, DialogImperativeApi, DialogOptions, DialogProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/dialog.css';` — 命令式调用需配合 `<VarletProvider>`（`styles/provider.css` 不包含按需挂载的宿主，手动裁剪模式下必须显式引入本清单）
+- **底层原语**: `@base-ui/react/dialog`
+- **Context / Portal 集成**: `usePortalContainer()`（自动继承最近的 `<VarletProvider>` 主题与 `<StyleProvider displayContents>` 变量）; `useLocale()`（读取 `<VarletProvider>` 国际化文案）
+- **调用模式**: 复合组件: `DialogFlat.Root`, `DialogFlat.Trigger`, `DialogFlat.Portal`, `DialogFlat.Viewport`, `DialogFlat.Backdrop`, `DialogFlat.Popup`, `DialogFlat.Title`, `DialogFlat.Description`, `DialogFlat.Close` | 命令式 API: `dialog`
 
-```tsx file="../../../demos/dialog/imperative.tsx"
+## 用法示例
+
+### 扁平声明式对话框
+
+```tsx
+import { useState } from 'react'
+import { Button, Dialog } from '@clencat/varlet-react'
+
+export default function DialogFlatExample() {
+  const [open, setOpen] = useState(false)
+  const [result, setResult] = useState('')
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button color="primary" onClick={() => setOpen(true)}>
+        打开对话框
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="发布更改？"
+        message="发布后所有成员都能看到最新内容。"
+        messageAlign="center"
+        showCloseButton
+        confirmButtonText="发布"
+        cancelButtonText="稍后"
+        confirmButtonProps={{ color: 'primary', variant: 'filled' }}
+        cancelButtonProps={{ color: 'primary', variant: 'text' }}
+        onConfirm={() => setResult('confirmed')}
+        onCancel={() => setResult('cancelled')}
+        onClose={() => setResult('closed')}
+      >
+        <p className="mt-3 text-sm text-on-surface-variant">发布后仍然可以继续编辑。</p>
+      </Dialog>
+      {result ? <span className="text-sm text-on-surface-variant">结果：{result}</span> : null}
+    </div>
+  )
+}
 ```
 
-## 组件调用
+### 命令式 dialog.open() 与 onBeforeClose(action, done)
 
-通过 `open` / `onOpenChange` 与扁平属性快速渲染标准 MD3 对话框：
+```tsx
+import { useState } from 'react'
+import { Button, VarletProvider, dialog } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/dialog/basic.tsx"
+export default function DialogImperativeExample() {
+  const [result, setResult] = useState('')
+
+  async function handleOpen(): Promise<void> {
+    const action = await dialog.open({
+      title: '删除草稿？',
+      message: '删除后无法恢复。',
+      confirmButtonText: '删除',
+      confirmButtonProps: { color: 'danger', variant: 'filled' },
+      onBeforeClose: (nextAction, done) => {
+        if (nextAction === 'confirm') {
+          window.setTimeout(() => done(), 600)
+          return
+        }
+        done()
+      },
+    })
+    setResult(action)
+  }
+
+  return (
+    <VarletProvider>
+      <div className="flex flex-col items-start gap-3">
+        <Button color="danger" onClick={handleOpen}>
+          打开命令式对话框
+        </Button>
+        {result ? <span className="text-sm text-on-surface-variant">结果：{result}</span> : null}
+      </div>
+    </VarletProvider>
+  )
+}
 ```
 
-## 异步关闭
+### 复合模式 Dialog.Root 与子部件
 
-通过 `onBeforeClose(action, done)` 在关闭前执行异步校验或提交请求：
+```tsx
+import { Button, Dialog } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/dialog/before-close.tsx"
+export default function DialogCompoundExample() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger
+        render={
+          <Button color="primary" variant="outlined">
+            打开复合对话框
+          </Button>
+        }
+      />
+      <Dialog.Portal>
+        <Dialog.Backdrop />
+        <Dialog.Viewport className="fixed inset-0 z-[var(--z-overlay)] flex items-center justify-center p-6">
+          <Dialog.Popup className="p-6">
+            <Dialog.Title>自定义对话框</Dialog.Title>
+            <Dialog.Description className="mt-2 text-sm text-on-surface-variant">
+              使用 Dialog.Root、Dialog.Portal、Dialog.Viewport 等子部件自由组合内容。
+            </Dialog.Description>
+            <div className="mt-5 flex justify-end">
+              <Dialog.Close
+                render={
+                  <Button variant="text" color="primary">
+                    关闭
+                  </Button>
+                }
+              />
+            </div>
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
 ```
 
-## 自定义插槽
+## 行为说明与避坑
 
-需要完全自定义结构时，可组合使用 `Dialog.Root`、`Dialog.Trigger`、`Dialog.Portal`、`Dialog.Backdrop`、`Dialog.Popup`、`Dialog.Title`、`Dialog.Description` 与 `Dialog.Close`：
+- 扁平模式：`open` / `defaultOpen`（默认 `false`）/ `onOpenChange` 控制显隐；`title` 未传时使用语言包 `dialogTitle`，传 `null` 或 `""` 隐藏；`message` 为正文；`messageAlign` 可选 `"left"` / `"center"` / `"right"`，默认 `"left"`；`children` 渲染在正文下方。
+- 按钮与交互：`confirmButton` / `cancelButton` 默认 `true`，`confirmButtonText` / `cancelButtonText` 未传时使用语言包文案，`confirmButtonProps` / `cancelButtonProps` 透传给内部 `<Button />`；`showCloseButton` 默认 `false`；`overlay` 默认 `true`；`lockScroll` 默认 `true`；`closeOnClickOverlay` / `closeOnEscape` 默认 `true`；`modal` 默认 `true`，支持 `boolean | "trap-focus"`（当 `modal={true}` 且 `lockScroll={false}` 时内部使用 `"trap-focus"`）。
+- 回调：`onConfirm` / `onCancel` 分别在确认、取消时触发；`onClose` 仅在右上角关闭按钮、遮罩或 Escape 关闭时触发；`onClickOverlay` / `onKeyEscape` 在对应交互时触发；`onOpenChangeComplete(open)`、`onOpened`、`onClosed` 在动画完成后触发。`classNames` 支持 `backdrop` / `viewport` / `popup` / `closeButton` / `title` / `message` / `actions`；`className`、`style`、`dialogStyle` 与 `width`（数字自动转 px）作用于弹窗表面，`overlayStyle` 作用于遮罩。
+- `onBeforeClose(action, done)` 在关闭前拦截，`action` 为 `"confirm" | "cancel" | "close"`：返回 `false`（或解析为 `false` 的 Promise）阻止关闭；返回 `true` / `undefined` 继续；若函数声明了第二个参数 `done`，则关闭会等待 `done()` 被调用。
+- 命令式 API `dialog` 提供 `open(options | string)`（返回 `Promise<DialogAction>`，字符串等价 `{ message }`）、`close()`、`setDefaultOptions()`、`resetDefaultOptions()`；`DialogOptions` 省略 `open` / `defaultOpen` / `onOpenChange`，也支持 `onBeforeClose`。
+- 复合模式：`Dialog.Root` / `Dialog.Trigger` / `Dialog.Portal` / `Dialog.Viewport` / `Dialog.Backdrop` / `Dialog.Popup` / `Dialog.Title` / `Dialog.Description` / `Dialog.Close` 透传或封装 `@base-ui/react/dialog`，`Dialog.Portal` 默认挂载到最近 Provider 的 portal 容器；`Dialog.Trigger` / `Dialog.Close` 使用 `render` 组合自定义元素。
+- `<VarletProvider>` 通过 `host-registry` 按需挂载命令式宿主；在手动 CSS 按需引入模式下，必须同时引入 `styles/dialog.css` 与 `styles/provider.css`，且不要重复挂载 `DialogHost` 组件。
 
-```tsx file="../../../demos/dialog/compound.tsx"
+## API 参考
+
+### DialogHostProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `isFallback` | `boolean` | `false` | 否 | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
+
+### DialogProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | - | 否 | 受控显示状态 |
+| `defaultOpen` | `boolean` | `false` | 否 | 非受控初始显示状态 |
+| `onOpenChange` | `(open: boolean) => void` | - | 否 | 显示状态变化回调 |
+| `title` | `ReactNode` | - | 否 | 标题，默认取当前语言 `dialogTitle` |
+| `message` | `ReactNode` | - | 否 | 内容文案 |
+| `messageAlign` | `DialogMessageAlign` | `'left'` | 否 | 内容文案水平对齐方式 |
+| `children` | `ReactNode` | - | 否 | Optional custom content rendered below `message` inside the dialog popup. |
+| `confirmButton` | `boolean` | `true` | 否 | 是否显示确认按钮 |
+| `cancelButton` | `boolean` | `true` | 否 | 是否显示取消按钮 |
+| `confirmButtonText` | `ReactNode` | - | 否 | 确认按钮文案 |
+| `cancelButtonText` | `ReactNode` | - | 否 | 取消按钮文案 |
+| `confirmButtonProps` | `Omit<ButtonProps, "children">` | - | 否 | 透传给确认按钮的 Props（如 `color`、`variant`、`loading`、`disabled`） |
+| `cancelButtonProps` | `Omit<ButtonProps, "children">` | - | 否 | 透传给取消按钮的 Props（如 `color`、`variant`、`loading`、`disabled`） |
+| `showCloseButton` | `boolean` | `false` | 否 | 是否显示右上角关闭按钮（内联 SVG） |
+| `overlay` | `boolean` | `true` | 否 | 是否渲染背景遮罩层 |
+| `lockScroll` | `boolean` | `true` | 否 | 打开时是否锁定页面滚动 |
+| `closeOnClickOverlay` | `boolean` | `true` | 否 | 点击遮罩层是否关闭 |
+| `closeOnEscape` | `boolean` | `true` | 否 | 按下 Esc 键是否关闭 |
+| `modal` | `boolean \| "trap-focus"` | `true` | 否 | 是否启用模态焦点陷阱与滚动锁定 |
+| `onOpenChangeComplete` | `(open: boolean) => void` | - | 否 | 开启动画或关闭动画完全结束时触发 |
+| `onOpened` | `() => void` | - | 否 | 对话框完成打开动画后触发 |
+| `onClosed` | `() => void` | - | 否 | 对话框完成关闭动画后触发 |
+| `onClickOverlay` | `() => void` | - | 否 | 点击遮罩层时触发 |
+| `onKeyEscape` | `() => void` | - | 否 | 按下 Escape 键时触发 |
+| `onConfirm` | `() => void` | - | 否 | 点击确认回调 |
+| `onCancel` | `() => void` | - | 否 | 点击取消回调 |
+| `onClose` | `() => void` | - | 否 | 点击关闭按钮、遮罩或按 Esc 关闭回调 |
+| `onBeforeClose` | `DialogBeforeClose` | - | 否 | 关闭前拦截器 |
+| `classNames` | `DialogClassNames` | - | 否 | 插槽自定义类名 |
+| `className` | `string` | - | 否 | 弹窗面板自定义类名 |
+| `width` | `number \| string` | - | 否 | 对话框宽度，数字自动转为 `px` |
+| `style` | `CSSProperties` | - | 否 | 弹窗面板内联样式 |
+| `dialogStyle` | `CSSProperties` | - | 否 | 弹窗面板内联样式（别名，合并优先级高于 `style`） |
+| `overlayStyle` | `CSSProperties` | - | 否 | 遮罩层内联样式 |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "children" \| "className" \| "style" \| "onClose">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### DialogOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `...rest` | `Omit<DialogProps, "open" \| "defaultOpen" \| "onOpenChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### DialogImperativeApi（命令式 API）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `open` | `(options: DialogOptions \| string) => Promise<DialogAction>` | - | 是 | Opens an imperative dialog and resolves with the user action (`'confirm' \| 'cancel' \| 'close'`). Pass a string as shorthand for `{ message }`. |
+| `close` | `() => void` | - | 是 | Closes the currently active imperative dialog. |
+| `setDefaultOptions` | `(options: Partial<DialogOptions>) => void` | - | 是 | Merges default options applied to subsequent `dialog.open()` calls. |
+| `resetDefaultOptions` | `() => void` | - | 是 | Resets default options back to library defaults. |
+
+### 插槽类名（`DialogClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `backdrop` | Custom class name for the backdrop overlay. |
+| `viewport` | Custom class name for the dialog viewport wrapper. |
+| `popup` | Custom class name for the dialog popup surface. |
+| `closeButton` | Custom class name for the top-right close button. |
+| `title` | Custom class name for the dialog title element. |
+| `message` | Custom class name for the dialog message/description element. |
+| `actions` | Custom class name for the footer actions container. |
+
+### 导出类型
+
+```ts
+export type DialogAction = "confirm" | "cancel" | "close"
+
+export type DialogBeforeClose = (action: DialogAction, done: () => void) => boolean | void | Promise<boolean | void>
 ```
-
-## API
-
-### Dialog Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `open` | 受控显示状态 | `boolean` | - |
-| `defaultOpen` | 非受控初始显示状态 | `boolean` | `false` |
-| `onOpenChange` | 显示状态变化回调 | `(open: boolean) => void` | - |
-| `title` | 标题，默认取当前语言 `dialogTitle` | `ReactNode` | 语言包默认 |
-| `message` | 内容文案 | `ReactNode` | - |
-| `messageAlign` | 内容文案水平对齐方式 | `'left' \| 'center' \| 'right'` | `'left'` |
-| `confirmButton` | 是否显示确认按钮 | `boolean` | `true` |
-| `cancelButton` | 是否显示取消按钮 | `boolean` | `true` |
-| `confirmButtonText` | 确认按钮文案 | `ReactNode` | 语言包默认 |
-| `cancelButtonText` | 取消按钮文案 | `ReactNode` | 语言包默认 |
-| `confirmButtonProps` | 透传给确认按钮的 Props（如 `color`、`variant`、`loading`、`disabled`） | `Omit<ButtonProps, 'children'>` | - |
-| `cancelButtonProps` | 透传给取消按钮的 Props（如 `color`、`variant`、`loading`、`disabled`） | `Omit<ButtonProps, 'children'>` | - |
-| `showCloseButton` | 是否显示右上角关闭按钮（内联 SVG） | `boolean` | `false` |
-| `overlay` | 是否渲染背景遮罩层 | `boolean` | `true` |
-| `lockScroll` | 打开时是否锁定页面滚动 | `boolean` | `true` |
-| `closeOnClickOverlay` | 点击遮罩层是否关闭 | `boolean` | `true` |
-| `closeOnEscape` | 按下 Esc 键是否关闭 | `boolean` | `true` |
-| `modal` | 是否启用模态焦点陷阱与滚动锁定 | `boolean \| 'trap-focus'` | `true` |
-| `onOpenChangeComplete` | 开启动画或关闭动画完全结束时触发 | `(open: boolean) => void` | - |
-| `onOpened` | 对话框完成打开动画后触发 | `() => void` | - |
-| `onClosed` | 对话框完成关闭动画后触发 | `() => void` | - |
-| `onClickOverlay` | 点击遮罩层时触发 | `() => void` | - |
-| `onKeyEscape` | 按下 Escape 键时触发 | `() => void` | - |
-| `onConfirm` | 点击确认回调 | `() => void` | - |
-| `onCancel` | 点击取消回调 | `() => void` | - |
-| `onClose` | 点击关闭按钮、遮罩或按 Esc 关闭回调 | `() => void` | - |
-| `onBeforeClose` | 关闭前拦截器 | `(action, done) => boolean \| void \| Promise<boolean \| void>` | - |
-| `classNames` | 插槽自定义类名 | `{ backdrop?, viewport?, popup?, closeButton?, title?, message?, actions? }` | - |
-| `className` | 弹窗面板自定义类名 | `string` | - |
-| `width` | 对话框宽度，数字自动转为 `px` | `number \| string` | 现有默认宽度 |
-| `style` | 弹窗面板内联样式 | `CSSProperties` | - |
-| `dialogStyle` | 弹窗面板内联样式（别名，合并优先级高于 `style`） | `CSSProperties` | - |
-| `overlayStyle` | 遮罩层内联样式 | `CSSProperties` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传至弹窗面板 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
-
-### 命令式 API
-
-| 方法 | 说明 | 返回值 |
-| --- | --- | --- |
-| `dialog.open(options \| string)` | 打开对话框 | `Promise<'confirm' \| 'cancel' \| 'close'>` |
-| `dialog.close()` | 主动关闭当前命令式对话框 | `void` |
-| `dialog.setDefaultOptions(options)` | 合并后续 `dialog.open()` 的默认配置 | `void` |
-| `dialog.resetDefaultOptions()` | 重置默认配置为库默认值 | `void` |
-
-### 复合子组件
-
-`Dialog.Root`、`Dialog.Trigger`、`Dialog.Portal`、`Dialog.Viewport`、`Dialog.Backdrop`、`Dialog.Popup`、`Dialog.Title`、`Dialog.Description`、`Dialog.Close`。

@@ -1,74 +1,151 @@
-# Button 按钮
+# Button
 
-按钮用于触发即时操作，基于 `@base-ui/react/button` 封装，遵循 Material Design 3 按钮层级与 6 色语义规范。
+封装 `@base-ui/react/button` 原语，支持 MD3 五种变体、六色语义色、四档尺寸、形状与图标容器、加载态，以及 `onClick` 返回 Promise 时的 `autoLoading`。
 
-## 按钮变体
+## 快速参考
 
-提供 `elevated`、`filled`、`tonal`、`outlined`、`text` 五种 MD3 视觉变体及禁用状态：
+- **导入**: `import { Button } from '@clencat/varlet-react'`
+- **类型导入**: `import type { ButtonLoadingType, ButtonProps, ButtonShape } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/button.css';`
+- **底层原语**: `@base-ui/react/button`
+- **Context / Portal 集成**: `useVarletContext()`（读取 `<VarletProvider>` 主题/语言/水波纹/默认值）; `useButtonGroupContext()`（继承 `<ButtonGroup>` 的 `variant`/`color`/`size`/`elevation`）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
 
-```tsx file="../../../demos/button/variants.tsx"
+## 用法示例
+
+### 变体与语义色
+
+```tsx
+import { Button } from '@clencat/varlet-react'
+
+export default function ButtonVariantsExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2">
+        <Button variant="filled" color="primary">主要操作</Button>
+        <Button variant="tonal" color="info">提示操作</Button>
+        <Button variant="outlined" color="success">成功操作</Button>
+        <Button variant="text" color="warning">警告操作</Button>
+        <Button variant="elevated" color="danger">危险操作</Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="mini">迷你</Button>
+        <Button size="small">小号</Button>
+        <Button size="normal">默认</Button>
+        <Button size="large">大号</Button>
+        <Button disabled>不可用</Button>
+      </div>
+    </div>
+  )
+}
 ```
 
-## 语义色彩与自定义颜色
+### 图标与异步加载
 
-支持 `default`、`primary`、`info`、`success`、`warning`、`danger` 六种语义颜色，也支持通过 `background` 与 `textColor` 传入纯色或渐变色：
+```tsx
+import { Button, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/button/colors.tsx"
+async function submitOrder() {
+  await new Promise((resolve) => setTimeout(resolve, 1200))
+}
+
+export default function ButtonIconsExample() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button color="primary" startIcon={<Icon name="plus" />}>
+        新建项目
+      </Button>
+      <Button variant="tonal" color="info" endIcon={<Icon name="arrow-right" />}>
+        继续
+      </Button>
+      <Button
+        variant="outlined"
+        color="danger"
+        startIcon={<Icon name="trash-can-outline" />}
+      >
+        删除
+      </Button>
+      <Button color="success" autoLoading onClick={submitOrder}>
+        提交订单
+      </Button>
+      <Button loading color="primary" loadingType="wave">
+        加载中
+      </Button>
+    </div>
+  )
+}
 ```
 
-## 按钮尺寸
+### 形状、图标容器与块级按钮
 
-支持 `normal`、`small`、`mini`、`large` 四种尺寸：
+```tsx
+import { Button, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/button/sizes.tsx"
+export default function ButtonShapesExample() {
+  return (
+    <div className="flex w-72 flex-col gap-3">
+      <Button block color="primary">占满整行</Button>
+      <div className="flex items-center gap-2">
+        <Button shape="round" color="primary" aria-label="搜索">
+          <Icon name="magnify" size={18} />
+        </Button>
+        <Button shape="fab" color="warning" aria-label="收藏">
+          <Icon name="heart-outline" size={20} />
+        </Button>
+        <Button iconContainer variant="tonal" color="primary" aria-label="设置">
+          <Icon name="cog" size={18} />
+        </Button>
+        <Button variant="outlined" color="primary" shape="round">
+          圆角按钮
+        </Button>
+      </div>
+    </div>
+  )
+}
 ```
 
-## 形状与块级按钮
+## 行为说明与避坑
 
-通过 `shape` 切换 `pill`、`round` 与 `fab` 形状，使用 `block` 让按钮撑满容器宽度：
+- `variant` 可选 `filled`/`tonal`/`outlined`/`text`/`elevated`（默认 `filled`）；`color` 可选 `default`/`primary`/`info`/`success`/`warning`/`danger`（默认 `default`）；`size` 可选 `mini`/`small`/`normal`/`large`（默认 `normal`）；`shape` 可选 `pill`/`round`/`fab`（默认 `pill`）。
+- 默认值优先级：显式 props（`variant`/`color`/`size`/`background`/`textColor`）> 父级 `<ButtonGroup>` context > `<VarletProvider>` 的 `defaults.button` > 内置默认；`ripple` 按 props、`defaults.button.ripple`、全局 `ripple` 顺序回退。
+- `loading` 会设置 `disabled`、`aria-busy` 与 `data-loading`，隐藏标签文字但仍占位，并在中心渲染 `<Loading>`；`loadingType` 可选 `circle`/`wave`/`cube`/`rect`/`disappear`（默认 `circle`），`loadingSize` 默认 `mini`，`loadingColor` 默认 `currentColor`。
+- `autoLoading` 为 `true` 时，若 `onClick` 返回 Promise 或 PromiseLike，按钮自动进入 loading，settle 后恢复；加载或禁用状态下手动点击会被阻止。
+- `startIcon`/`endIcon` 渲染在标签两侧；`iconContainer` 启用 MD3 图标容器样式并输出 `data-icon-container`；`focusable={false}` 设置 `tabIndex={-1}`；`background`/`textColor` 在禁用时不应用。
+- `ref` 直接指向底层 `<button>` 元素；其余 Base UI `Button` 属性（如 `type`、`form`、`onTouchStart` 等原生事件）透传。
 
-```tsx file="../../../demos/button/shapes.tsx"
+## API 参考
+
+### ButtonProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `variant` | `ButtonVariant` | `'filled'` | 否 | 按钮变体（未传时继承 `ButtonGroup` 或 `VarletProvider`） |
+| `color` | `ButtonColor` | `'default'` | 否 | 语义颜色（未传时继承 `ButtonGroup` 或 `VarletProvider`） |
+| `size` | `ButtonSize` | `'normal'` | 否 | 按钮尺寸（未传时继承 `ButtonGroup` 或 `VarletProvider`） |
+| `shape` | `ButtonShape` | `'pill'` | 否 | 按钮形状 |
+| `iconContainer` | `boolean` | `false` | 否 | 是否启用 MD3 方形/圆形图标容器样式 |
+| `block` | `boolean` | `false` | 否 | 是否为块级按钮 |
+| `loading` | `boolean` | `false` | 否 | 是否显示加载状态 |
+| `loadingType` | `ButtonLoadingType` | `'circle'` | 否 | 加载指示器类型 |
+| `loadingSize` | `LoadingSize` | - | 否 | 加载指示器尺寸 |
+| `loadingColor` | `LoadingColor` | `'currentColor'` | 否 | 加载指示器颜色 |
+| `loadingRadius` | `number \| string` | - | 否 | 加载指示器半径 |
+| `focusable` | `boolean` | `true` | 否 | 是否可键盘聚焦（`false` 时 `tabIndex=-1`） |
+| `autoLoading` | `boolean` | `false` | 否 | 当 `onClick` 返回 Promise 时自动开启加载 |
+| `background` | `string` | - | 否 | 自定义背景色或渐变色（CSS `background`） |
+| `textColor` | `string` | - | 否 | 自定义文字与图标颜色 |
+| `ripple` | `boolean` | - | 否 | 是否启用水波纹效果 |
+| `elevation` | `boolean \| number` | - | 否 | 阴影层级（`0`–`24`），`elevated` 在组外默认为 `2` |
+| `startIcon` | `ReactNode` | - | 否 | 前置图标插槽 |
+| `endIcon` | `ReactNode` | - | 否 | 后置图标插槽 |
+| `className` | `string` | - | 否 | Custom class name merged via `tailwind-merge`. |
+| `onClick` | `(event: MouseEvent<HTMLButtonElement>) => unknown` | - | 否 | Click handler. When `autoLoading` is true and this returns a Promise, the button enters loading state until settlement. |
+| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<ButtonProps$1, "className" \| "color" \| "onClick">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 导出类型
+
+```ts
+export type ButtonLoadingType = "circle" | "wave" | "cube" | "rect" | "disappear"
+
+export type ButtonShape = "pill" | "round" | "fab"
 ```
-
-## 加载状态
-
-传入 `loading` 手动显示加载状态，支持 `circle`、`rect`、`disappear`、`cube`、`wave` 五种 `loadingType` 指示器并保持按钮原有语义色：
-
-```tsx file="../../../demos/button/loading.tsx"
-```
-
-## 图标插槽与注册事件
-
-通过 `startIcon` 与 `endIcon` 传入任意 `ReactNode`；开启 `autoLoading` 后，当 `onClick` 返回 Promise 时按钮会自动进入加载状态并防止重复点击：
-
-```tsx file="../../../demos/button/icons.tsx"
-```
-
-## API
-
-### Button Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `variant` | 按钮变体（未传时继承 `ButtonGroup` 或 `VarletProvider`） | `'filled' \| 'tonal' \| 'outlined' \| 'text' \| 'elevated'` | `'filled'` |
-| `color` | 语义颜色（未传时继承 `ButtonGroup` 或 `VarletProvider`） | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
-| `size` | 按钮尺寸（未传时继承 `ButtonGroup` 或 `VarletProvider`） | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
-| `shape` | 按钮形状 | `'pill' \| 'round' \| 'fab'` | `'pill'` |
-| `iconContainer` | 是否启用 MD3 方形/圆形图标容器样式 | `boolean` | `false` |
-| `block` | 是否为块级按钮 | `boolean` | `false` |
-| `loading` | 是否显示加载状态 | `boolean` | `false` |
-| `loadingType` | 加载指示器类型 | `'circle' \| 'wave' \| 'cube' \| 'rect' \| 'disappear'` | `'circle'` |
-| `loadingSize` | 加载指示器尺寸 | `'mini' \| 'small' \| 'normal' \| 'large'` | `'mini'` |
-| `loadingColor` | 加载指示器颜色 | `LoadingColor` | `'currentColor'` |
-| `loadingRadius` | 加载指示器半径 | `number \| string` | - |
-| `focusable` | 是否可键盘聚焦（`false` 时 `tabIndex=-1`） | `boolean` | `true` |
-| `autoLoading` | 当 `onClick` 返回 Promise 时自动开启加载 | `boolean` | `false` |
-| `background` | 自定义背景色或渐变色（CSS `background`） | `string` | - |
-| `textColor` | 自定义文字与图标颜色 | `string` | - |
-| `ripple` | 是否启用水波纹效果 | `boolean` | 继承 `VarletProvider` |
-| `elevation` | 阴影层级（`0`–`24`），`elevated` 在组外默认为 `2` | `boolean \| number` | - |
-| `startIcon` | 前置图标插槽 | `ReactNode` | - |
-| `endIcon` | 后置图标插槽 | `ReactNode` | - |
-| `render` | Base UI 多态渲染属性 | `ReactElement \| ((props) => ReactElement)` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | 其余 Base UI `Button` / 原生 `<button>` 属性透传 | `Omit<BaseButtonProps, 'className' \| 'color' \| 'onClick'>` | - |

@@ -1,69 +1,168 @@
-# Snackbar 消息条
+# Snackbar
 
-用于轻量级即时反馈提示，同时支持 **命令式 `snackbar.*()`** 与 **声明式 `<Snackbar />`** 两种用法。
+`Snackbar` 提供轻量消息提示，支持声明式受控/非受控使用，也提供 `snackbar` 命令式 API；内置语义类型图标、位置、自动关闭、进度条与操作区。
 
-## 组件调用
+## 快速参考
 
-使用 `<Snackbar />` 配合受控 `open` / `onOpenChange` 或非受控 `defaultOpen` 在 JSX 中声明消息条：
+- **导入**: `import { Snackbar, SnackbarHost, snackbar } from '@clencat/varlet-react'`
+- **类型导入**: `import type { SnackbarClassNames, SnackbarHandle, SnackbarHostProps, SnackbarImperativeApi, SnackbarOptions, SnackbarPosition, SnackbarProps, SnackbarType } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/snackbar.css';` — 命令式调用需配合 `<VarletProvider>`（`styles/provider.css` 不包含按需挂载的宿主，手动裁剪模式下必须显式引入本清单）
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **调用模式**: 命令式 API: `snackbar` | Ref 句柄: `SnackbarHandle`
 
-```tsx file="../../../demos/snackbar/declarative.tsx"
+## 用法示例
+
+### 声明式提示与操作区
+
+```tsx
+import { useState } from 'react'
+import { Button, Snackbar } from '@clencat/varlet-react'
+
+export default function SnackbarDeclarativeExample() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button color="primary" onClick={() => setOpen(true)}>
+        显示提示
+      </Button>
+      <Snackbar
+        open={open}
+        onOpenChange={setOpen}
+        type="success"
+        content="保存成功"
+        duration={4000}
+        progress
+        vertical
+        action={
+          <Button size="mini" variant="text" color="default" onClick={() => setOpen(false)}>
+            关闭
+          </Button>
+        }
+      />
+    </div>
+  )
+}
 ```
 
-## 函数调用
+### 命令式调用与加载态
 
-调用小写 `snackbar.open()` 唤起消息条，并返回 `{ close: () => void }` 句柄：
+```tsx
+import { Button, VarletProvider, snackbar } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/snackbar/basic.tsx"
+export default function SnackbarImperativeExample() {
+  function showLoading(): void {
+    const handle = snackbar.loading({ content: '上传中...', position: 'center' })
+    window.setTimeout(() => {
+      handle.close()
+      snackbar.success('上传完成')
+    }, 1200)
+  }
+
+  return (
+    <VarletProvider>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => snackbar.info('这是一条信息')}>信息</Button>
+        <Button color="success" onClick={() => snackbar.success('保存成功')}>
+          成功
+        </Button>
+        <Button color="danger" onClick={() => snackbar.danger('请求失败')}>
+          错误
+        </Button>
+        <Button color="primary" onClick={showLoading}>
+          加载
+        </Button>
+      </div>
+    </VarletProvider>
+  )
+}
 ```
 
-## Snackbar 类型
+## 行为说明与避坑
 
-内置 `info`、`success`、`warning`、`danger`、`loading` 等类型快捷方法：
+- `type` 可选 `"default"` / `"info"` / `"success"` / `"warning"` / `"danger"` / `"loading"`，默认 `"default"`；`position` 可选 `"top"` / `"center"` / `"bottom"`，默认 `"bottom"`。`duration` 默认 `3000`，但 `type="loading"` 时默认 `0`（不自动关闭），传 `0` 可禁用自动关闭。
+- `progress` 默认 `false`，仅在 `duration > 0` 时显示底部倒计时进度条；`forbidClick` 默认 `false`，`type="loading"` 时默认为 `true`；`lockScroll` 默认 `false`；`vertical` 默认 `false`，为 `true` 时操作区堆叠到内容下方。
+- `content` 为主内容，未提供时回退渲染 `children`；`action` 为可选尾部操作区；`elevation` 默认 `true` 并映射为等级 4。`loadingType` / `loadingSize`（默认 `"small"`）/ `loadingRadius` / `loadingColor`（默认 `"currentColor"`）透传给内部 `<Loading />`。
+- `onOpened` / `onClosed` 分别在进入/退出动画结束后触发；`onOpenChange` 在打开、关闭与自动关闭时触发。`classNames` 支持 `root` / `content` / `action` 槽位；`ref` 指向提示条表面元素。
+- 命令式 API `snackbar` 提供 `open` / `info` / `success` / `warning` / `danger` / `loading` / `clear` / `setDefaultOptions` / `resetDefaultOptions`；前 6 个方法接受字符串（等价 `{ content }`）或 `SnackbarOptions`，返回 `{ close }` 句柄。`snackbar.loading()` 默认 `duration: 0`，同一时间只保留一个命令式实例，新调用会先关闭上一个。`SnackbarOptions` 额外支持 `onClose` 回调。
+- `<VarletProvider>` 通过 `host-registry` 按需挂载命令式宿主；在手动 CSS 按需引入模式下，必须同时引入 `styles/snackbar.css` 与 `styles/provider.css`，且不要重复挂载 `SnackbarHost` 组件。
 
-```tsx file="../../../demos/snackbar/types.tsx"
+## API 参考
+
+### SnackbarHostProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `isFallback` | `boolean` | `false` | 否 | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
+
+### SnackbarProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | - | 否 | 受控显示状态 |
+| `defaultOpen` | `boolean` | `false` | 否 | 非受控初始显示状态 |
+| `onOpenChange` | `(open: boolean) => void` | - | 否 | 显示状态变化回调 |
+| `content` | `ReactNode` | - | 否 | 消息内容 |
+| `type` | `SnackbarType` | `'default'` | 否 | 消息类型 |
+| `position` | `SnackbarPosition` | `'bottom'` | 否 | 显示位置 |
+| `duration` | `number` | `3000` | 否 | 自动关闭时长（ms），设为 `0` 不自动关闭 |
+| `progress` | `boolean` | `false` | 否 | `duration > 0` 时在底部边缘显示倒计时进度条 |
+| `forbidClick` | `boolean` | `false` | 否 | 显示期间是否阻止下层元素指针交互（`type="loading"` 默认 `true`） |
+| `lockScroll` | `boolean` | `false` | 否 | 显示期间是否锁定页面滚动 |
+| `loadingType` | `LoadingType` | - | 否 | `type="loading"` 时透传给 `<Loading />` 的动画类型 |
+| `loadingSize` | `LoadingSize` | `'small'` | 否 | `type="loading"` 时透传给 `<Loading />` 的尺寸 |
+| `loadingRadius` | `number \| string` | - | 否 | `type="loading"` 时透传给 `<Loading />` 的半径 |
+| `loadingColor` | `LoadingColor` | `'currentColor'` | 否 | `type="loading"` 时透传给 `<Loading />` 的颜色 |
+| `action` | `ReactNode` | - | 否 | 操作区插槽 |
+| `elevation` | `boolean \| number \| string` | `true` | 否 | 阴影等级（`true` 映射为 `4`） |
+| `vertical` | `boolean` | `false` | 否 | 是否将操作区置于内容下方纵向排列 |
+| `onOpened` | `() => void` | - | 否 | 完成打开动画后触发 |
+| `onClosed` | `() => void` | - | 否 | 完成关闭动画后触发 |
+| `className` | `string` | - | 否 | 自定义根节点类名 |
+| `classNames` | `SnackbarClassNames` | - | 否 | 插槽自定义类名 |
+| `children` | `ReactNode` | - | 否 | 内容插槽（`content` 未传时生效） |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | 原生 React 19 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "content" \| "className" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### SnackbarOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `onClose` | `() => void` | - | 否 | Callback invoked once when the snackbar closes. |
+| `...rest` | `Omit<SnackbarProps, "open" \| "defaultOpen" \| "onOpenChange" \| "ref" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### SnackbarImperativeApi（命令式 API）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `open` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | 是 | Opens an imperative snackbar. Pass a string as shorthand for `{ content }`. |
+| `info` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | 是 | Opens an informational snackbar. |
+| `success` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | 是 | Opens a success snackbar. |
+| `warning` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | 是 | Opens a warning snackbar. |
+| `danger` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | 是 | Opens a danger snackbar. |
+| `loading` | `(options: SnackbarOptions \| string) => SnackbarHandle` | - | 是 | Opens a persistent loading snackbar (defaults `duration` to `0`). |
+| `clear` | `() => void` | - | 是 | Closes the currently active imperative snackbar. |
+| `setDefaultOptions` | `(options: Partial<SnackbarOptions>) => void` | - | 是 | Merges default options applied to subsequent imperative snackbar calls. |
+| `resetDefaultOptions` | `() => void` | - | 是 | Resets default options back to library defaults. |
+
+### SnackbarHandle（ref 实例方法）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `close` | `() => void` | - | 是 | Closes this snackbar instance if it is still active. |
+
+### 插槽类名（`SnackbarClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the snackbar surface element. |
+| `content` | Custom class name for the content and icon container. |
+| `action` | Custom class name for the action slot container. |
+
+### 导出类型
+
+```ts
+export type SnackbarPosition = "top" | "center" | "bottom"
+
+export type SnackbarType = "default" | "info" | "success" | "warning" | "danger" | "loading"
 ```
-
-## API
-
-### Snackbar Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `open` | 受控显示状态 | `boolean` | - |
-| `defaultOpen` | 非受控初始显示状态 | `boolean` | `false` |
-| `onOpenChange` | 显示状态变化回调 | `(open: boolean) => void` | - |
-| `content` | 消息内容 | `ReactNode` | - |
-| `type` | 消息类型 | `'default' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'loading'` | `'default'` |
-| `position` | 显示位置 | `'top' \| 'center' \| 'bottom'` | `'bottom'` |
-| `duration` | 自动关闭时长（ms），设为 `0` 不自动关闭 | `number` | `3000` |
-| `progress` | `duration > 0` 时在底部边缘显示倒计时进度条 | `boolean` | `false` |
-| `forbidClick` | 显示期间是否阻止下层元素指针交互（`type="loading"` 默认 `true`） | `boolean` | `false` |
-| `lockScroll` | 显示期间是否锁定页面滚动 | `boolean` | `false` |
-| `loadingType` | `type="loading"` 时透传给 `<Loading />` 的动画类型 | `LoadingType` | - |
-| `loadingSize` | `type="loading"` 时透传给 `<Loading />` 的尺寸 | `LoadingSize` | `'small'` |
-| `loadingRadius` | `type="loading"` 时透传给 `<Loading />` 的半径 | `number \| string` | - |
-| `loadingColor` | `type="loading"` 时透传给 `<Loading />` 的颜色 | `LoadingColor` | `'currentColor'` |
-| `action` | 操作区插槽 | `ReactNode` | - |
-| `elevation` | 阴影等级（`true` 映射为 `4`） | `boolean \| number \| string` | `true` |
-| `vertical` | 是否将操作区置于内容下方纵向排列 | `boolean` | `false` |
-| `onOpened` | 完成打开动画后触发 | `() => void` | - |
-| `onClosed` | 完成关闭动画后触发 | `() => void` | - |
-| `className` | 自定义根节点类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, content?, action? }` | - |
-| `children` | 内容插槽（`content` 未传时生效） | `ReactNode` | - |
-| `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
-
-### 命令式 API
-
-| 方法 | 说明 | 返回值 |
-| --- | --- | --- |
-| `snackbar.open(options \| string)` | 打开消息条 | `{ close: () => void }` |
-| `snackbar.info(options \| string)` | 打开 `info` 类型消息条 | `{ close: () => void }` |
-| `snackbar.success(options \| string)` | 打开 `success` 类型消息条 | `{ close: () => void }` |
-| `snackbar.warning(options \| string)` | 打开 `warning` 类型消息条 | `{ close: () => void }` |
-| `snackbar.danger(options \| string)` | 打开 `danger` 类型消息条 | `{ close: () => void }` |
-| `snackbar.loading(options \| string)` | 打开 `loading` 类型消息条 | `{ close: () => void }` |
-| `snackbar.clear()` | 清空当前活动消息条 | `void` |
-| `snackbar.setDefaultOptions(options)` | 合并后续命令式调用的默认配置 | `void` |
-| `snackbar.resetDefaultOptions()` | 重置默认配置为库默认值 | `void` |

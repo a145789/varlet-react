@@ -1,85 +1,191 @@
-# Collapse 折叠面板
+# Collapse
 
-基于 `@base-ui/react/accordion` 封装的折叠面板组件，提供平滑高度展开动画、水波纹反馈与 MD3 海拔阴影。
+`Collapse` 基于 Base UI Accordion，提供 `Collapse.Root` / `Collapse.Item` / `Collapse.Trigger` / `Collapse.Panel` 复合组件，支持多选展开、单开手风琴、禁用项、样式定制与命令式 `toggleAll`。
 
-## 基础用法
+## 快速参考
 
-默认支持同时展开多个面板，通过 `defaultValue` 指定初始展开项：
+- **导入**: `import { Collapse } from '@clencat/varlet-react'`
+- **类型导入**: `import type { CollapseComponent, CollapseHandle, CollapseItemProps, CollapsePanelProps, CollapseRootProps, CollapseToggleAllOptions, CollapseTriggerProps, CollapseValue } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/collapse.css';`
+- **底层原语**: `@base-ui/react/accordion`
+- **Context / Portal 集成**: `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+- **调用模式**: Ref 句柄: `CollapseHandle`
 
-```tsx file="../../../demos/collapse/basic.tsx"
+## 用法示例
+
+### 基础受控展开
+
+```tsx
+import { useState } from 'react'
+import { Collapse } from '@clencat/varlet-react'
+import type { CollapseValue } from '@clencat/varlet-react'
+
+export default function CollapseBasicExample() {
+  const [value, setValue] = useState<CollapseValue[]>(['1'])
+
+  return (
+    <Collapse.Root value={value} onValueChange={setValue} className="w-full max-w-md">
+      <Collapse.Item value="1">
+        <Collapse.Trigger>基础用法</Collapse.Trigger>
+        <Collapse.Panel>支持受控展开项数组与多选展开。</Collapse.Panel>
+      </Collapse.Item>
+      <Collapse.Item value="2">
+        <Collapse.Trigger>第二项</Collapse.Trigger>
+        <Collapse.Panel>点击标题切换展开状态。</Collapse.Panel>
+      </Collapse.Item>
+    </Collapse.Root>
+  )
+}
 ```
 
-## 手风琴模式（受控）
+### 单开手风琴、图标与禁用项
 
-设置 `multiple={false}` 开启手风琴互斥展开，配合 `value` / `onValueChange` 受控管理：
+```tsx
+import { Collapse, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/collapse/accordion.tsx"
+export default function CollapseAccordionExample() {
+  return (
+    <Collapse.Root multiple={false} defaultValue={['1']}>
+      <Collapse.Item value="1">
+        <Collapse.Trigger icon={<Icon name="account-circle" size={20} />}>
+          手风琴模式
+        </Collapse.Trigger>
+        <Collapse.Panel>multiple=false 时同时只展开一项。</Collapse.Panel>
+      </Collapse.Item>
+      <Collapse.Item value="2">
+        <Collapse.Trigger hideArrow>隐藏箭头</Collapse.Trigger>
+        <Collapse.Panel>自定义图标与 hideArrow 可调整触发器外观。</Collapse.Panel>
+      </Collapse.Item>
+      <Collapse.Item value="3" disabled>
+        <Collapse.Trigger>禁用项</Collapse.Trigger>
+        <Collapse.Panel>不可展开。</Collapse.Panel>
+      </Collapse.Item>
+    </Collapse.Root>
+  )
+}
 ```
 
-## 分割线与阴影
+### 命令式展开全部
 
-通过 `divider={false}` 隐藏面板分割线，使用 `elevation` 调整或关闭海拔阴影：
+```tsx
+import { useRef } from 'react'
+import { Button, Collapse, Space } from '@clencat/varlet-react'
+import type { CollapseHandle } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/collapse/styles.tsx"
+export default function CollapseToggleAllExample() {
+  const collapseRef = useRef<CollapseHandle>(null)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Space size="small">
+        <Button size="small" onClick={() => collapseRef.current?.toggleAll({ expand: true })}>
+          展开全部
+        </Button>
+        <Button size="small" variant="tonal" onClick={() => collapseRef.current?.toggleAll({ expand: false })}>
+          收起全部
+        </Button>
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => collapseRef.current?.toggleAll({ expand: 'inverse', skipDisabled: true })}
+        >
+          跳过禁用项取反
+        </Button>
+      </Space>
+      <Collapse.Root actionsRef={collapseRef} defaultValue={['1']}>
+        <Collapse.Item value="1">
+          <Collapse.Trigger>第一项</Collapse.Trigger>
+          <Collapse.Panel>内容一</Collapse.Panel>
+        </Collapse.Item>
+        <Collapse.Item value="2">
+          <Collapse.Trigger>第二项</Collapse.Trigger>
+          <Collapse.Panel>内容二</Collapse.Panel>
+        </Collapse.Item>
+        <Collapse.Item value="3" disabled>
+          <Collapse.Trigger>禁用项</Collapse.Trigger>
+          <Collapse.Panel>内容三</Collapse.Panel>
+        </Collapse.Item>
+      </Collapse.Root>
+    </div>
+  )
+}
 ```
 
-## 图标、隐藏箭头与禁用
+## 行为说明与避坑
 
-`Collapse.Trigger` 支持 `icon` 与 `hideArrow`；在 `Collapse.Item` 上设置 `disabled` 可禁用该项：
+- `Root` 通过 `value` / `defaultValue` / `onValueChange` 管理展开项 `CollapseValue[]`（`string | number`）；`multiple` 默认 `true`，设为 `false` 进入单开手风琴模式。
+- `Item` 必须提供唯一 `value`；`disabled` 可设在 `Root`（全局）或单个 `Item` 上。
+- `Trigger` 支持 `icon` 前置图标与 `hideArrow`（默认 `false`）隐藏尾部箭头；`Panel` 的 `keepMounted` 默认 `false`，折叠时默认卸载内容。
+- `elevation` 默认 `true`（映射到 level 2），`divider` 与 `offset` 默认 `true`。
+- `actionsRef` 暴露 `CollapseHandle.toggleAll({ expand, skipDisabled })`，`expand` 可为 `true` / `false` / `"inverse"`；`multiple={false}` 时 `toggleAll` 为空操作。
 
-```tsx file="../../../demos/collapse/icons-and-arrow.tsx"
+## API 参考
+
+### CollapseItemProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `CollapseValue` | - | 是 | 受控展开项标识数组 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用全部面板 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `children` | `ReactNode` | - | 否 | `<Collapse.Trigger>` and `<Collapse.Panel>` children. |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### CollapsePanelProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `keepMounted` | `boolean` | `false` | 否 | 收起时是否保留 DOM 挂载 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `children` | `ReactNode` | - | 否 | Collapsible panel body content. |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### CollapseRootProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `readonly CollapseValue[]` | - | 否 | 受控展开项标识数组 |
+| `defaultValue` | `readonly CollapseValue[]` | - | 否 | 非受控初始展开项 |
+| `onValueChange` | `(value: CollapseValue[]) => void` | - | 否 | 展开项变化回调 |
+| `multiple` | `boolean` | `true` | 否 | 是否允许同时展开多个面板 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用全部面板 |
+| `elevation` | `boolean \| number` | `true` | 否 | 阴影层级（`true` 为层级 1） |
+| `divider` | `boolean` | `true` | 否 | 是否显示分割线 |
+| `offset` | `boolean` | `true` | 否 | 展开面板上下是否增加 MD3 间距 |
+| `actionsRef` | `Ref<CollapseHandle>` | - | 否 | 命令式句柄引用（暴露 `toggleAll`） |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `children` | `ReactNode` | - | 否 | `<Collapse.Item>` children. |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### CollapseTriggerProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `icon` | `ReactNode` | - | 否 | 前置图标插槽 |
+| `hideArrow` | `boolean` | `false` | 否 | 是否隐藏右侧展开箭头 |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `children` | `ReactNode` | - | 否 | Trigger title content. |
+| `ref` | `Ref<HTMLButtonElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### CollapseToggleAllOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `expand` | `boolean \| "inverse"` | - | 是 | Expands all items when `true`, collapses all items when `false`, or toggles each item's current expanded state when `'inverse'`. |
+| `skipDisabled` | `boolean` | `false` | 否 | Keeps disabled items in their current expanded state when `true`. |
+
+### CollapseHandle（ref 实例方法）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `toggleAll` | `(options: CollapseToggleAllOptions) => void` | - | 是 | Expands, collapses, or inverts all registered collapse items. No-op when `multiple` is `false` (single-item accordion mode). |
+
+### 导出类型
+
+```ts
+export type CollapseValue = string | number
 ```
-
-## API
-
-### Collapse.Root Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 受控展开项标识数组 | `readonly (string \| number)[]` | - |
-| `defaultValue` | 非受控初始展开项 | `readonly (string \| number)[]` | - |
-| `onValueChange` | 展开项变化回调 | `(value: (string \| number)[]) => void` | - |
-| `multiple` | 是否允许同时展开多个面板 | `boolean` | `true` |
-| `disabled` | 是否禁用全部面板 | `boolean` | `false` |
-| `elevation` | 阴影层级（`true` 为层级 1） | `boolean \| number` | `true` |
-| `divider` | 是否显示分割线 | `boolean` | `true` |
-| `offset` | 展开面板上下是否增加 MD3 间距 | `boolean` | `true` |
-| `actionsRef` | 命令式句柄引用（暴露 `toggleAll`） | `Ref<CollapseHandle>` | - |
-| `className` | 自定义类名 | `string` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
-
-### CollapseHandle（`actionsRef`）
-
-| 方法 | 说明 |
-| --- | --- |
-| `toggleAll({ expand, skipDisabled? })` | 批量展开（`true`）、收起（`false`）或反选（`'inverse'`）面板；`skipDisabled` 默认 `false`（手风琴模式下无操作） |
-
-### Collapse.Item Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 面板唯一标识 | `string \| number` | - |
-| `disabled` | 是否禁用当前面板 | `boolean` | `false` |
-| `className` | 自定义类名 | `string` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
-
-### Collapse.Trigger Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `icon` | 前置图标插槽 | `ReactNode` | - |
-| `hideArrow` | 是否隐藏右侧展开箭头 | `boolean` | `false` |
-| `className` | 自定义类名 | `string` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'>` | - |
-
-### Collapse.Panel Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `keepMounted` | 收起时是否保留 DOM 挂载 | `boolean` | `false` |
-| `className` | 自定义类名 | `string` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |

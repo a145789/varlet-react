@@ -1,69 +1,214 @@
 # BottomNavigation
 
-A Material Design 3 bottom navigation bar composed with the namespace API: `BottomNavigation.Root` and `BottomNavigation.Item`.
+`BottomNavigation` is an MD3 bottom navigation bar composed of `BottomNavigation.Root` and `BottomNavigation.Item`, supporting controlled/uncontrolled values, a `beforeChange` guard, pill indicator variant, badges, disabled items, fixed positioning, placeholders, and a centered FAB slot.
 
-## Basic Usage & Match by Name
+## Quick Reference
 
-Supports controlled (`value` / `onValueChange`), uncontrolled (`defaultValue`), and numeric or string `value` matching:
+- **Import**: `import { BottomNavigation } from '@clencat/varlet-react'`
+- **Types**: `import type { BottomNavigationComponent, BottomNavigationItemProps, BottomNavigationRootProps, BottomNavigationValue } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/bottom-navigation.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
 
-```tsx file="../../../demos/bottom-navigation/basic.tsx"
+## Usage
+
+### Basic Controlled Navigation
+
+```tsx
+import { useState } from 'react'
+import { BottomNavigation, Icon } from '@clencat/varlet-react'
+import type { BottomNavigationValue } from '@clencat/varlet-react'
+
+export default function BottomNavigationBasicExample() {
+  const [value, setValue] = useState<BottomNavigationValue>('home')
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="rounded-shape-md bg-surface-container-low p-4 text-sm text-on-surface">
+        Active page: {String(value)}
+      </div>
+      <BottomNavigation.Root value={value} onValueChange={setValue} border elevation>
+        <BottomNavigation.Item
+          value="home"
+          label="Home"
+          icon={<Icon name="home" size={22} />}
+        />
+        <BottomNavigation.Item
+          value="search"
+          label="Search"
+          icon={<Icon name="magnify" size={22} />}
+        />
+        <BottomNavigation.Item
+          value="account"
+          label="Account"
+          icon={<Icon name="account-circle" size={22} />}
+        />
+      </BottomNavigation.Root>
+    </div>
+  )
+}
 ```
 
-## Badges & Disabled State
+### Pill Variant, Badges & FAB
 
-Pass `true` for a dot badge or a number/custom `<Badge>` node to `badge` on `BottomNavigation.Item`. Use `disabled` to prevent selection:
+```tsx
+import { useState } from 'react'
+import { BottomNavigation, Button, Icon } from '@clencat/varlet-react'
+import type { BottomNavigationValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/bottom-navigation/badge-and-disabled.tsx"
+export default function BottomNavigationVariantExample() {
+  const [value, setValue] = useState<BottomNavigationValue>('home')
+  const [created, setCreated] = useState(0)
+
+  return (
+    <div className="flex flex-col gap-3 pt-4">
+      <BottomNavigation.Root
+        value={value}
+        onValueChange={setValue}
+        variant
+        border
+        safeArea
+        fab={
+          <Button
+            shape="fab"
+            color="primary"
+            aria-label="Create"
+            onClick={() => setCreated((count) => count + 1)}
+          >
+            <Icon name="plus" size={24} />
+          </Button>
+        }
+      >
+        <BottomNavigation.Item
+          value="home"
+          label="Home"
+          icon={<Icon name="home" size={22} />}
+        />
+        <BottomNavigation.Item
+          value="search"
+          label="Search"
+          icon={<Icon name="magnify" size={22} />}
+          badge={3}
+        />
+        <BottomNavigation.Item
+          value="favorite"
+          label="Favorite"
+          icon={<Icon name="heart" size={22} />}
+          badge
+        />
+        <BottomNavigation.Item
+          value="account"
+          label="Account"
+          icon={<Icon name="account-circle" size={22} />}
+          disabled
+        />
+      </BottomNavigation.Root>
+      <span className="text-xs text-on-surface-variant">
+        Active: {String(value)}, created {created} times
+      </span>
+    </div>
+  )
+}
 ```
 
-## Change & Click Events
+### beforeChange Guard
 
-Listen for active tab changes via `onValueChange` and item taps via `onClick`:
+```tsx
+import { useState } from 'react'
+import { BottomNavigation, Button, Icon } from '@clencat/varlet-react'
+import type { BottomNavigationValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/bottom-navigation/events.tsx"
+export default function BottomNavigationGuardExample() {
+  const [value, setValue] = useState<BottomNavigationValue>('home')
+  const [locked, setLocked] = useState(true)
+  const [message, setMessage] = useState('Tap Account to see the guard cancel the switch')
+
+  async function guard(next: BottomNavigationValue) {
+    if (next === 'account' && locked) {
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      setMessage('Switched to Account was cancelled, unlock it first')
+      return false
+    }
+    return true
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm text-on-surface">{message}</span>
+        <Button size="small" variant="tonal" onClick={() => setLocked((prev) => !prev)}>
+          {locked ? 'Unlock Account' : 'Lock Account'}
+        </Button>
+      </div>
+      <BottomNavigation.Root value={value} onValueChange={setValue} beforeChange={guard} border>
+        <BottomNavigation.Item
+          value="home"
+          label="Home"
+          icon={<Icon name="home" size={22} />}
+        />
+        <BottomNavigation.Item
+          value="search"
+          label="Search"
+          icon={<Icon name="magnify" size={22} />}
+        />
+        <BottomNavigation.Item
+          value="account"
+          label="Account"
+          icon={<Icon name="account-circle" size={22} />}
+        />
+      </BottomNavigation.Root>
+    </div>
+  )
+}
 ```
 
-## Custom Color, Border, Elevation & FAB
+## Behavior & Pitfalls
 
-Customize active colors using `className` with `data-[active]`, toggle top borders and elevation via `border` / `elevation`, or place a floating action button in `fab`:
+- `BottomNavigation.Root` accepts `string | number` `value`/`defaultValue` and calls `onValueChange(value)` on change. `beforeChange(nextValue)` can return `false` (or a Promise resolving to `false`) to cancel the switch; any other value or `void` allows it.
+- `variant` defaults to `false`; `true` enables the MD3 active pill indicator (66px minimum height). `animated` defaults to `true`. `fixed` and `placeholder` default to `false` (a spacer is rendered only when both are true). `border` and `safeArea` default to `false`. `elevation` defaults to `false` (`true` maps to level 3). `zIndex` overrides stacking. The root `<nav>` emits `data-variant`/`data-animated`/`data-fixed`/`data-border`, items emit `data-active`/`data-disabled` plus `data-variant`/`data-animated` (active items also set `aria-current="page"`), and the spacer carries `data-placeholder`.
+- `BottomNavigation.Item` requires `value` and supports `label` (falls back to `children`), `icon`, `badge` (`true` renders a dot, a number/string renders `<Badge>`, other nodes render custom content), and `disabled`. Items use `useRipple` internally; ripples are suppressed when disabled or when `<VarletProvider ripple={false}>`.
+- `fab` renders a node floating centered on the top edge of the bar. `ref` points to the root `<nav>`, item `ref` points to the `<button>`, and native attributes are forwarded.
 
-```tsx file="../../../demos/bottom-navigation/style-and-fab.tsx"
+## API Reference
+
+### BottomNavigationItemProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `BottomNavigationValue` | - | Yes | Unique value identifying this navigation item. |
+| `label` | `ReactNode` | - | No | Item label displayed below the icon container. Falls back to `children` when omitted. |
+| `icon` | `ReactNode` | - | No | Icon element rendered inside the active pill indicator container. |
+| `badge` | `ReactNode \| boolean \| number` | - | No | Optional badge indicator rendered on the icon. Pass `true` for a dot, a number/string for a `<Badge>`, or any custom `ReactNode`. |
+| `disabled` | `boolean` | `false` | No | Disables user interaction with this item. |
+| `children` | `ReactNode` | - | No | Alternative label content rendered below the icon when `label` is omitted. |
+| `className` | `string` | - | No | Custom class name merged onto the item `<button>` element. |
+| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered `<button>` element. |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "className" \| "children" \| "disabled">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### BottomNavigationRootProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `BottomNavigationValue` | - | No | Controlled value of the currently active navigation item. |
+| `defaultValue` | `BottomNavigationValue` | - | No | Initial active item value when uncontrolled. |
+| `onValueChange` | `(value: BottomNavigationValue) => void` | - | No | Callback fired when the active navigation item changes. |
+| `beforeChange` | `(nextValue: BottomNavigationValue) => boolean \| void \| Promise<boolean \| void>` | - | No | Guard callback invoked before switching active items. Return `false` (or a Promise resolving to `false`) to cancel the change. |
+| `variant` | `boolean` | `false` | No | Enables the MD3 active indicator pill variant (`66px` height with pill highlight behind the active icon). |
+| `animated` | `boolean` | `true` | No | Enables transition animations when switching active items. |
+| `fixed` | `boolean` | `false` | No | Fixes the navigation bar to the bottom of the viewport. |
+| `placeholder` | `boolean` | `false` | No | Renders a spacer element matching the navigation bar height when `fixed` is `true`. |
+| `border` | `boolean` | `false` | No | Renders a top hairline border using the MD3 `outline-variant` token. |
+| `safeArea` | `boolean` | `false` | No | Adds bottom safe-area inset padding (`env(safe-area-inset-bottom)`). |
+| `elevation` | `boolean \| number` | `false` | No | Elevation shadow level. `true` maps to level `3`. |
+| `zIndex` | `number` | - | No | Custom `z-index` applied when provided. |
+| `fab` | `ReactNode` | - | No | Optional floating action button rendered centered along the top edge. |
+| `children` | `ReactNode` | - | No | Navigation item children (`<BottomNavigation.Item>`). |
+| `className` | `string` | - | No | Custom class name merged onto the root `<nav>` element. |
+| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the rendered `<nav>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "defaultValue" \| "onChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type BottomNavigationValue = string | number
 ```
-
-## API
-
-### BottomNavigation.Root Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Controlled active item value | `string \| number` | - |
-| `defaultValue` | Initial uncontrolled active value | `string \| number` | - |
-| `onValueChange` | Active item change callback | `(value: string \| number) => void` | - |
-| `beforeChange` | Guard before switching active items; return `false` to cancel | `(nextValue: BottomNavigationValue) => boolean \| void \| Promise<boolean \| void>` | - |
-| `variant` | Enable MD3 active indicator pill variant (`66px` height) | `boolean` | `false` |
-| `animated` | Enable transition animations when switching active items | `boolean` | `true` |
-| `fixed` | Fixed positioning at the bottom | `boolean` | `false` |
-| `placeholder` | Render spacer matching bar height when `fixed` is `true` | `boolean` | `false` |
-| `border` | Show top border | `boolean` | `false` |
-| `safeArea` | Add bottom safe-area inset padding | `boolean` | `false` |
-| `elevation` | Shadow level (`true` maps to level `3`) | `boolean \| number` | `false` |
-| `zIndex` | Stacking order (`z-index`) | `number` | - |
-| `fab` | Floating action button slot | `ReactNode` | - |
-| `children` | `BottomNavigation.Item` elements | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLElement>` | `Omit<HTMLAttributes<HTMLElement>, 'className' \| 'defaultValue' \| 'onChange'>` | - |
-
-### BottomNavigation.Item Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Unique item identifier | `string \| number` | - |
-| `label` | Item label text or node | `ReactNode` | - |
-| `icon` | Item icon slot | `ReactNode` | - |
-| `badge` | Dot (`true`), count (`number`), or custom badge node | `ReactNode \| boolean \| number` | - |
-| `disabled` | Disable item interaction | `boolean` | `false` |
-| `children` | Custom item content | `ReactNode` | - |
-| `className` | Custom item class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' \| 'className' \| 'children' \| 'disabled'>` | - |

@@ -1,67 +1,271 @@
 # DateInput
 
-A Material Design 3 date input field built with `FieldDecorator` and `<DatePicker>` inside a `@base-ui/react/popover`. Supports `standard`, `outlined`, and `filled` variants, floating labels, clearable button, validation messages, and `date` / `month` / `year` / `range` / `multiple` modes.
+`DateInput` is a Material Design 3 date field built with `FieldDecorator`, `<DatePicker>`, and a Base UI Popover. It supports `date` / `month` / `year` / `datetime` modes, range and multiple selection, time restrictions, and custom display formats.
 
-## Standard Variant
+## Quick Reference
 
-Uses the `standard` underline variant by default with `label` for the MD3 floating label:
+- **Import**: `import { DateInput } from '@clencat/varlet-react'`
+- **Types**: `import type { DateInputAllowedTimes, DateInputClassNames, DateInputProps, DateInputRangePosition, DateInputValue } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/date-input.css';`
+- **Primitive**: `@base-ui/react/popover`
+- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars); `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`)
 
-```tsx file="../../../demos/date-input/standard.tsx"
+## Usage
+
+### Date, Month, Year Modes and Custom Display Format
+
+```tsx
+import { useState } from 'react'
+import { DateInput } from '@clencat/varlet-react'
+import type { DateInputValue } from '@clencat/varlet-react'
+
+export default function DateInputModesExample() {
+  const [date, setDate] = useState<DateInputValue>('2026-05-20')
+  const [month, setMonth] = useState<DateInputValue>('2026-05')
+  const [year, setYear] = useState<DateInputValue>('2026')
+  const [formatted, setFormatted] = useState<DateInputValue>('2026-05-20')
+
+  return (
+    <div className="flex flex-col gap-4">
+      <DateInput
+        variant="outlined"
+        label="Date"
+        value={date}
+        onValueChange={(next) => {
+          if (!Array.isArray(next)) setDate(next)
+        }}
+        min="2026-01-01"
+        max="2026-12-31"
+        clearable
+      />
+      <DateInput
+        variant="outlined"
+        type="month"
+        label="Month"
+        value={month}
+        onValueChange={(next) => {
+          if (!Array.isArray(next)) setMonth(next)
+        }}
+      />
+      <DateInput
+        variant="filled"
+        type="year"
+        label="Year"
+        value={year}
+        onValueChange={(next) => {
+          if (!Array.isArray(next)) setYear(next)
+        }}
+      />
+      <DateInput
+        variant="outlined"
+        type="date"
+        format="YYYY/MM/DD"
+        label="Custom display format"
+        value={formatted}
+        hint="Display format does not change the emitted YYYY-MM-DD string"
+        onValueChange={(next) => {
+          if (!Array.isArray(next)) setFormatted(next)
+        }}
+      />
+    </div>
+  )
+}
 ```
 
-## Outlined Variant
+### Range, Multiple, and datetime Value Shapes
 
-Set `variant="outlined"` for a bordered container with a dynamic `<fieldset>/<legend>` notch, including `useSeconds={false}` and `valueFormat="date"`:
+```tsx
+import { useState } from 'react'
+import { DateInput } from '@clencat/varlet-react'
+import type { DateInputValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/date-input/outlined.tsx"
+export default function DateInputArrayModesExample() {
+  const [range, setRange] = useState<DateInputValue[]>(['2026-05-01', '2026-05-10'])
+  const [multiple, setMultiple] = useState<DateInputValue[]>(['2026-05-01', '2026-05-03'])
+  const [datetime, setDatetime] = useState<DateInputValue>('2026-05-20 14:30:00')
+  const [datetimeNoSeconds, setDatetimeNoSeconds] = useState<DateInputValue>('2026-05-20 14:30')
+  const [datetimeRange, setDatetimeRange] = useState<DateInputValue[]>([
+    '2026-05-20 09:00:00',
+    '2026-05-22 18:30:00',
+  ])
+
+  return (
+    <div className="flex flex-col gap-4">
+      <DateInput
+        variant="outlined"
+        range
+        label="Date range"
+        value={range}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) setRange(next)
+        }}
+      />
+      <DateInput
+        variant="outlined"
+        multiple
+        separator=", "
+        label="Multiple dates"
+        value={multiple}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) setMultiple(next)
+        }}
+      />
+      <DateInput
+        variant="outlined"
+        type="datetime"
+        label="Datetime"
+        value={datetime}
+        onValueChange={(next) => {
+          if (!Array.isArray(next)) setDatetime(next)
+        }}
+      />
+      <DateInput
+        variant="outlined"
+        type="datetime"
+        useSeconds={false}
+        label="Minute precision"
+        value={datetimeNoSeconds}
+        onValueChange={(next) => {
+          if (!Array.isArray(next)) setDatetimeNoSeconds(next)
+        }}
+      />
+      <DateInput
+        variant="filled"
+        type="datetime"
+        range
+        label="Datetime range"
+        value={datetimeRange}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) setDatetimeRange(next)
+        }}
+      />
+    </div>
+  )
+}
 ```
 
-## Filled Variant
+### valueFormat, allowedDates, and allowedTimes
 
-Set `variant="filled"` for a tinted surface container appearance, including datetime range selection:
+```tsx
+import { useState } from 'react'
+import { DateInput } from '@clencat/varlet-react'
+import type { DateInputValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/date-input/filled.tsx"
+export default function DateInputValueFormatExample() {
+  const [timestamp, setTimestamp] = useState<DateInputValue>(1779235200000)
+  const [dateObject, setDateObject] = useState<DateInputValue>(new Date(2026, 4, 20))
+  const [restricted, setRestricted] = useState<DateInputValue>('2026-05-20 09:00:00')
+
+  return (
+    <div className="flex flex-col gap-4">
+      <DateInput
+        variant="outlined"
+        valueFormat="timestamp"
+        label="Timestamp output"
+        value={timestamp}
+        hint={String(timestamp)}
+        onValueChange={(next) => {
+          if (!Array.isArray(next)) setTimestamp(next)
+        }}
+      />
+      <DateInput
+        variant="outlined"
+        valueFormat="date"
+        label="Date object output"
+        value={dateObject}
+        hint={dateObject instanceof Date ? dateObject.toDateString() : String(dateObject)}
+        onValueChange={(next) => {
+          if (!Array.isArray(next)) setDateObject(next)
+        }}
+      />
+      <DateInput
+        variant="outlined"
+        type="datetime"
+        label="Working hours restriction"
+        value={restricted}
+        allowedDates={(date) => Number(date.split('-')[2]) % 2 === 1}
+        allowedTimes={(date, position) => ({
+          hours: (hour) => hour >= 9 && hour <= 18,
+          minutes: (minute) => (position === 'end' ? minute <= 30 : minute >= 0),
+        })}
+        onValueChange={(next) => {
+          if (!Array.isArray(next)) setRestricted(next)
+        }}
+      />
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### DateInput Props
+- `type` accepts `"year"` / `"month"` / `"date"` / `"datetime"` and defaults to `"date"`. `variant` accepts `"standard"` / `"outlined"` / `"filled"` (default `"standard"`); `size` accepts `"small"` / `"normal"` (default `"normal"`).
+- Single-value `value` / `defaultValue` / `onValueChange` shapes with the default string output: `"year"` yields `"YYYY"` (for example `"2026"`), `"month"` yields `"YYYY-MM"` (`"2026-05"`), `"date"` yields `"YYYY-MM-DD"` (`"2026-05-20"`), and `"datetime"` yields `"YYYY-MM-DD HH:mm:ss"` (`"YYYY-MM-DD HH:mm"` when `useSeconds={false}`; `useSeconds` defaults to `true`). The empty single value is `""`.
+- `range` mode uses a `[start, end]` array of type `DateInputValue[]` (DatePicker sorts endpoints ascending when selected, and display also sorts ascending; empty value is `[]`). `multiple` mode uses `DateInputValue[]` (empty value is `[]`) joined in the trigger by `separator` (default `", "`). `multiple` is ignored when `type="datetime"` (source: `isMultiple = multiple && !isDatetime`). Range display uses `rangeSeparator` (default `" ~ "`).
+- `valueFormat` controls output types. When omitted, the formatted strings above are emitted based on `type` (custom `format` does not change emitted values). `"timestamp"` emits Unix millisecond numbers (`number` or `number[]`), and `"date"` emits `Date` instances (`Date` or `Date[]`). Accepted input value type `DateInputValue` is `string | number | Date`.
+- `format` only affects the display text in the trigger and supports `YYYY`, `YY`, `MM`, `M`, `DD`, `D`, `HH`, `H`, `mm`, `m`, `ss`, `s`, and `[literal]` escapes. `min` / `max` are ISO strings. `allowedDates(date)` decides whether an ISO date is selectable. `allowedTimes(date, position?)` applies only in `datetime` mode: `date` is `YYYY-MM-DD`, `range` mode passes `"start"` / `"end"`, and it returns `{ hours?, minutes?, seconds? }` predicates.
+- `firstDayOfWeek` defaults to `0` (Sunday). `closeOnSelect` defaults to `true` for single non-datetime selection and completed range selection, and to `false` for `multiple` and `datetime`. `clearable` defaults to `false`; clearing emits `[]` in array modes or `""` in single mode and fires `onClear`.
+- `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()`. `classNames` supports `root` / `wrapper` / `label` / `popup` / `message`. `ref` points to the trigger `<button>`, and remaining props are forwarded to it.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Controlled value (ISO string, timestamp, or `Date`) | `DateInputValue \| DateInputValue[]` | - |
-| `defaultValue` | Initial uncontrolled value | `DateInputValue \| DateInputValue[]` | - |
-| `onValueChange` | Value change callback | `(value: DateInputValue \| DateInputValue[]) => void` | - |
-| `variant` | MD3 field style | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
-| `size` | Height and typography preset | `'small' \| 'normal'` | `'normal'` |
-| `label` | Floating MD3 label | `ReactNode` | - |
-| `placeholder` | Empty placeholder | `string` | - |
-| `hint` | Helper text | `ReactNode` | - |
-| `errorMessage` | Validation error text | `ReactNode` | - |
-| `prefix` | Leading affix slot | `ReactNode` | - |
-| `suffix` | Trailing affix slot (defaults to calendar icon) | `ReactNode` | - |
-| `clearable` | Show inline clear button | `boolean` | `false` |
-| `type` | Date picker granularity | `'year' \| 'month' \| 'date' \| 'datetime'` | `'date'` |
-| `format` | Custom display format pattern (`YYYY`, `YY`, `MM`, `M`, `DD`, `D`, `HH`, `H`, `mm`, `m`, `ss`, `s`, `[literal]`) | `string` | Default for `type` |
-| `valueFormat` | Output value format (strings when omitted) | `'timestamp' \| 'date'` | - |
-| `useSeconds` | Show seconds selector in `datetime` mode | `boolean` | `true` |
-| `range` | Range selection mode | `boolean` | `false` |
-| `multiple` | Multiple selection mode | `boolean` | `false` |
-| `separator` | Separator between formatted values in multiple mode | `string` | `', '` |
-| `rangeSeparator` | Separator between start and end values in range mode | `string` | `' ~ '` |
-| `min` | Minimum selectable ISO string passed to `<DatePicker>` | `string` | - |
-| `max` | Maximum selectable ISO string passed to `<DatePicker>` | `string` | - |
-| `allowedDates` | Custom predicate controlling whether an ISO date is selectable | `(date: string) => boolean` | - |
-| `allowedTimes` | Callback returning per-unit time allow-list predicates for a date in `datetime` mode | `(date: string, position?: 'start' \| 'end') => AllowedTimeConfig` | - |
-| `firstDayOfWeek` | First day of week (`0` = Sunday) | `number` | `0` |
-| `closeOnSelect` | Auto-close popover after selection (defaults to `true` for single/range non-datetime, `false` for `multiple`/`datetime`) | `boolean` | Mode default |
-| `disabled` | Disable field | `boolean` | `false` |
-| `readOnly` | Read-only field | `boolean` | `false` |
-| `required` | Mark field as required | `boolean` | `false` |
-| `name` | Native form field name | `string` | - |
-| `id` | HTML id applied to the trigger button | `string` | - |
-| `onClear` | Callback fired when clear button is clicked | `() => void` | - |
-| `className` | Root container class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, wrapper?, label?, popup?, message? }` | - |
-| `ref` | Native React 19 ref to the trigger button | `Ref<HTMLButtonElement>` | - |
-| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` on the trigger button | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
+## API Reference
+
+### DateInputProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `DateInputValue \| DateInputValue[]` | - | No | Controlled value (ISO string, timestamp number, or `Date`), or an array when `multiple` or `range` is `true`. |
+| `defaultValue` | `DateInputValue \| DateInputValue[]` | - | No | Initial uncontrolled value. |
+| `onValueChange` | `(value: DateInputValue \| DateInputValue[]) => void` | - | No | Callback fired whenever the selected date value changes. |
+| `variant` | `FieldVariant` | `'standard'` | No | Material Design 3 field visual style. |
+| `size` | `FieldSize` | `'normal'` | No | Field height and font-size preset. |
+| `label` | `ReactNode` | - | No | Floating MD3 label rendered inside the field control. |
+| `placeholder` | `string` | - | No | Placeholder text shown when empty. |
+| `hint` | `ReactNode` | - | No | Helper text rendered below the field when there is no `errorMessage`. |
+| `errorMessage` | `ReactNode` | - | No | Validation error message rendered below the field with danger styling. |
+| `prefix` | `ReactNode` | - | No | Content rendered before the display value inside the field wrapper. |
+| `suffix` | `ReactNode` | - | No | Custom content rendered after the value. Defaults to a calendar icon. |
+| `clearable` | `boolean` | `false` | No | Shows an inline clear button when a value is selected and interactive. |
+| `disabled` | `boolean` | `false` | No | Disables user interaction. Also inherited from parent `<Form disabled>`. |
+| `readOnly` | `boolean` | `false` | No | Makes the field read-only. Also inherited from parent `<Form readOnly>`. |
+| `required` | `boolean` | `false` | No | Marks the field as required with an asterisk on the label. |
+| `type` | `DateInputType` | `'date'` | No | Selection granularity mode (`'year'`, `'month'`, `'date'`, or `'datetime'`). |
+| `format` | `string` | - | No | Custom display format pattern supporting `YYYY`, `YY`, `MM`, `M`, `DD`, `D`, `HH`, `H`, `mm`, `m`, `ss`, `s`, and `[literal]` escapes. When omitted, the default display format for `type` is used. |
+| `valueFormat` | `DateInputValueFormat` | - | No | Format of emitted values (`'timestamp'` emits Unix ms numbers, `'date'` emits `Date` instances). When omitted, formatted strings (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`, `YYYY-MM-DD HH:mm:ss`) are emitted. |
+| `useSeconds` | `boolean` | `true` | No | Whether to include seconds when `type="datetime"`. |
+| `range` | `boolean` | `false` | No | Enables selecting a `[start, end]` range. |
+| `multiple` | `boolean` | `false` | No | Enables selecting multiple dates. |
+| `separator` | `string` | `', '` | No | Separator inserted between formatted values in `multiple` mode. |
+| `rangeSeparator` | `string` | `' ~ '` | No | Separator inserted between start and end values in `range` mode. |
+| `min` | `string` | - | No | Minimum selectable ISO string passed to `<DatePicker>`. |
+| `max` | `string` | - | No | Maximum selectable ISO string passed to `<DatePicker>`. |
+| `allowedDates` | `(date: string) => boolean` | - | No | Custom predicate controlling whether an ISO date is selectable. |
+| `allowedTimes` | `DateInputAllowedTimes` | - | No | Custom callback returning allowed hour/minute/second predicates for a given date (`YYYY-MM-DD`) in `datetime` mode. |
+| `firstDayOfWeek` | `number` | `0` | No | First day of week (`0` = Sunday). |
+| `closeOnSelect` | `boolean` | - | No | Closes the popover automatically after completing selection. Defaults to `true` for single non-datetime selection and range completion, `false` for `multiple` and `datetime`. |
+| `name` | `string` | - | No | Identifies the control when submitting a form. |
+| `id` | `string` | - | No | HTML id applied to the trigger button. |
+| `onClear` | `() => void` | - | No | Callback fired when the clear button is clicked. |
+| `className` | `string` | - | No | Custom class name merged onto the root element. |
+| `classNames` | `DateInputClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the trigger `<button>` element. |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "defaultValue" \| "type" \| "prefix" \| "onChange" \| "className" \| "id" \| "name" \| "disabled">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`DateInputClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the outer root container. |
+| `wrapper` | Custom class name for the field wrapper. |
+| `label` | Custom class name for the floating label element. |
+| `popup` | Custom class name for the popover popup container. |
+| `message` | Custom class name for the hint or error message element. |
+
+### Exported Types
+
+```ts
+export type DateInputAllowedTimes = (date: string, position?: DateInputRangePosition) => AllowedTimeConfig
+
+export type DateInputRangePosition = "start" | "end"
+
+export type DateInputValue = string | number | Date
+```

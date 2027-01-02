@@ -1,47 +1,243 @@
 # Picker
 
-A multi-column wheel picker supporting pointer drag, mouse wheel, click selection, and cascading option trees. Supports both **imperative `picker.open()`** (inside a bottom `<Popup>`) and **declarative `<Picker />`**.
+`Picker` is a wheel-style picker available inline or through `picker.open()` as a bottom sheet that resolves with `{ state, values, indexes, options }`.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/picker/basic.tsx"
+- **Import**: `import { Picker, PickerHost, picker } from '@clencat/varlet-react'`
+- **Types**: `import type { PickerAction, PickerClassNames, PickerColumn, PickerColumnOption, PickerHostProps, PickerImperativeApi, PickerOpenInput, PickerOptions, PickerProps, PickerResult, PickerValue } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/picker.css';` — imperative calls require `<VarletProvider>` (`styles/provider.css` does not scan on-demand hosts; import this manifest explicitly in manual tree-shaking mode)
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useLocale()` (reads `<VarletProvider>` locale)
+- **Modes**: Imperative: `picker`
+
+## Usage
+
+### Declarative Multi-Column Picker
+
+```tsx
+import { useState } from 'react'
+import { Picker } from '@clencat/varlet-react'
+import type { PickerColumn, PickerValue } from '@clencat/varlet-react'
+
+const COLUMNS: readonly PickerColumn[] = [
+  [{ text: 'A' }, { text: 'B' }, { text: 'C' }],
+  [{ text: '1' }, { text: '2' }, { text: '3' }],
+]
+
+export default function PickerDeclarativeExample() {
+  const [values, setValues] = useState<PickerValue[]>(['A', '1'])
+  const [confirmed, setConfirmed] = useState('')
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Picker
+        columns={COLUMNS}
+        value={values}
+        onValueChange={(nextValues) => setValues(nextValues)}
+        onConfirm={(nextValues) => setConfirmed(nextValues.join(' / '))}
+        onCancel={() => setConfirmed('cancelled')}
+      />
+      {confirmed ? (
+        <span className="text-sm text-on-surface-variant">Confirmed: {confirmed}</span>
+      ) : null}
+    </div>
+  )
+}
 ```
 
-## API
+### Cascade Picker
 
-### Picker Props
+```tsx
+import { useState } from 'react'
+import { Picker } from '@clencat/varlet-react'
+import type { PickerColumnOption } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `columns` | Multi-column arrays or cascade option tree | `PickerColumn[] \| PickerColumnOption[]` | `[]` |
-| `cascade` | Enable cascading columns | `boolean` | `false` |
-| `columnsCount` | Max visible column depth | `number` | - |
-| `value` | Controlled selected values | `PickerValue[]` | - |
-| `defaultValue` | Initial uncontrolled values | `PickerValue[]` | - |
-| `onValueChange` | Change callback | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
-| `onConfirm` | Confirm button callback | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
-| `onCancel` | Cancel button callback | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - |
-| `title` | Toolbar title | `ReactNode` | locale `pickerTitle` |
-| `confirmButtonText` | Confirm button label | `ReactNode` | locale |
-| `cancelButtonText` | Cancel button label | `ReactNode` | locale |
-| `confirmButtonTextColor` | Custom CSS text color for the confirm button | `string` | - |
-| `cancelButtonTextColor` | Custom CSS text color for the cancel button | `string` | - |
-| `toolbar` | Show toolbar | `boolean` | `true` |
-| `optionHeight` | Row height in px | `number` | `44` |
-| `visibleOptionCount` | Visible rows count | `number` | `5` |
-| `elevation` | Elevation shadow level | `boolean \| number \| string` | - |
-| `className` | Custom class name on root element | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, toolbar?, columns?, option? }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'title' \| 'className' \| 'children'>` | - |
+const CASCADE: PickerColumnOption[] = [
+  {
+    text: 'Sichuan',
+    children: [
+      {
+        text: 'Chengdu',
+        children: [{ text: 'Wenjiang' }, { text: 'Qingyang' }],
+      },
+      { text: 'Mianyang' },
+    ],
+  },
+  {
+    text: 'Jiangsu',
+    children: [{ text: 'Nanjing' }, { text: 'Wuxi' }],
+  },
+]
 
-### Imperative API
+export default function PickerCascadeExample() {
+  const [result, setResult] = useState('')
 
-| Method | Description | Return Type |
-| --- | --- | --- |
-| `picker.open(options \| columns)` | Open bottom-sheet picker (accepts `PickerOptions` or direct columns array shorthand) | `Promise<PickerResult>` |
-| `picker.close()` | Close active picker | `void` |
-| `picker.setDefaultOptions(options)` | Merge default options for subsequent `picker.open()` calls | `void` |
-| `picker.resetDefaultOptions()` | Reset default options back to library defaults | `void` |
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Picker
+        columns={CASCADE}
+        cascade
+        columnsCount={3}
+        onConfirm={(values) => setResult(values.join(' / '))}
+      />
+      {result ? (
+        <span className="text-sm text-on-surface-variant">Selected: {result}</span>
+      ) : null}
+    </div>
+  )
+}
+```
 
-`PickerResult` resolves to `{ state: 'confirm' | 'cancel' | 'close', values, indexes, options }`.
+### Imperative picker.open()
+
+```tsx
+import { useState } from 'react'
+import { Button, VarletProvider, picker } from '@clencat/varlet-react'
+
+export default function PickerImperativeExample() {
+  const [picked, setPicked] = useState('')
+
+  async function handleOpen(): Promise<void> {
+    const result = await picker.open({
+      title: 'Choose a city',
+      columns: [
+        [
+          { text: 'Chengdu', value: 'cd' },
+          { text: 'Chongqing', value: 'cq' },
+        ],
+      ],
+    })
+    if (result.state === 'confirm') {
+      setPicked(result.values.join(', '))
+    }
+  }
+
+  return (
+    <VarletProvider>
+      <div className="flex flex-col items-start gap-3">
+        <Button color="primary" onClick={handleOpen}>
+          Open imperative picker
+        </Button>
+        {picked ? (
+          <span className="text-sm text-on-surface-variant">Result: {picked}</span>
+        ) : null}
+      </div>
+    </VarletProvider>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- Data shape: `PickerColumn = readonly PickerColumnOption[]`, and `PickerColumnOption` has `text` (required, `ReactNode`), `value` (`string | number`; when omitted it falls back to `text` if string or number, otherwise to the option index), `children` (cascade child options), and `disabled` (default `false`). `PickerValue` is `string | number`.
+- `columns` defaults to `[]`. In normal mode it accepts multiple `PickerColumn[]` (or a single `PickerColumnOption[]`). `cascade` defaults to `false`; when `true`, `columns` is treated as a tree of `PickerColumnOption[]` with `children`, and `columnsCount` limits the maximum rendered columns.
+- `value` / `defaultValue` are arrays of selected values per column (`PickerValue[]`). `onValueChange(values, indexes, options)`, `onConfirm(values, indexes, options)`, and `onCancel(values, indexes, options)` all receive the same three arguments. A declarative `Picker` only fires confirm/cancel callbacks and does not close itself.
+- `toolbar` defaults to `true`. `title` / `confirmButtonText` / `cancelButtonText` fall back to active locale strings, while `confirmButtonTextColor` / `cancelButtonTextColor` customize button text colors. `optionHeight` defaults to `44`, `visibleOptionCount` to `5`, and `elevation={true}` maps to level 2. `classNames` supports `root` / `toolbar` / `columns` / `option` slots, and `ref` points to the root `div`.
+- The `picker` imperative API exposes `open(input)` (resolving `Promise<PickerResult>`), `close()`, `setDefaultOptions()`, and `resetDefaultOptions()`. `input` can be `PickerOptions`, a columns array, or an options array shorthand. `PickerResult.state` is `"confirm" | "cancel" | "close"` and the result also includes `values` / `indexes` / `options`. `PickerOptions` extends `PickerProps` (omitting and redeclaring `onConfirm` / `onCancel`) and adds `closeOnClickOverlay` (default `true`) and `closeOnEscape` (default `true`).
+- `<VarletProvider>` mounts imperative hosts on demand via `host-registry`. In manual CSS tree-shaking mode you MUST import `styles/picker.css` alongside `styles/provider.css`, and do NOT mount duplicate `PickerHost` components.
+
+## API Reference
+
+### PickerHostProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `isFallback` | `boolean` | `false` | No | Internal flag indicating this host was auto-mounted outside a `VarletProvider`. |
+
+### PickerProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `columns` | `readonly PickerColumn[] \| readonly PickerColumnOption[]` | `[]` | No | Multi-column option arrays (`PickerColumn[]`), or tree options (`PickerColumnOption[]`) when `cascade` is `true`. |
+| `cascade` | `boolean` | `false` | No | Enables cascading multi-column mode using nested `children` arrays. |
+| `columnsCount` | `number` | - | No | Maximum number of columns rendered in cascade mode. |
+| `value` | `PickerValue[]` | - | No | Controlled array of selected values, one per column. |
+| `defaultValue` | `PickerValue[]` | - | No | Initial selected values when uncontrolled. |
+| `onValueChange` | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - | No | Callback fired whenever the selected values, indexes, or options change. |
+| `onConfirm` | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - | No | Callback fired when the confirm button is clicked. |
+| `onCancel` | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - | No | Callback fired when the cancel button is clicked. |
+| `title` | `ReactNode` | - | No | Title shown in the toolbar. Defaults to the active locale's `pickerTitle`. |
+| `confirmButtonText` | `ReactNode` | - | No | Confirm button label. Defaults to the active locale's `pickerConfirmButtonText`. |
+| `cancelButtonText` | `ReactNode` | - | No | Cancel button label. Defaults to the active locale's `pickerCancelButtonText`. |
+| `confirmButtonTextColor` | `string` | - | No | Custom CSS text color applied to the confirm button. |
+| `cancelButtonTextColor` | `string` | - | No | Custom CSS text color applied to the cancel button. |
+| `toolbar` | `boolean` | `true` | No | Whether to show the top toolbar with cancel/title/confirm controls. |
+| `optionHeight` | `number` | `44` | No | Row height in pixels for each wheel option. |
+| `visibleOptionCount` | `number` | `5` | No | Number of visible rows in each wheel column (odd numbers center cleanly). |
+| `elevation` | `boolean \| number \| string` | - | No | Elevation shadow level (`0–24`) or boolean. |
+| `className` | `string` | - | No | Custom class name merged onto the root element. |
+| `classNames` | `PickerClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root container element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "title" \| "className" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### PickerOptions
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `onConfirm` | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - | No | Callback fired when the user confirms a selection. |
+| `onCancel` | `(values: PickerValue[], indexes: number[], options: PickerColumnOption[]) => void` | - | No | Callback fired when the user cancels the picker. |
+| `closeOnClickOverlay` | `boolean` | `true` | No | Whether clicking outside the bottom sheet closes the picker. |
+| `closeOnEscape` | `boolean` | `true` | No | Whether pressing Escape closes the picker. |
+| `...rest` | `Omit<PickerProps, "onConfirm" \| "onCancel">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### PickerImperativeApi (Imperative API)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `(options: PickerOpenInput) => Promise<PickerResult>` | - | Yes | Opens an imperative bottom-sheet picker and resolves with `{ state, values, indexes, options }`. Accepts a `PickerOptions` object or a direct columns array shorthand. |
+| `close` | `() => void` | - | Yes | Closes the currently active imperative picker. |
+| `setDefaultOptions` | `(options: Partial<PickerOptions>) => void` | - | Yes | Merges default options applied to subsequent `picker.open()` calls. |
+| `resetDefaultOptions` | `() => void` | - | Yes | Resets default options back to library defaults. |
+
+### Slots (`PickerClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the root container. |
+| `toolbar` | Custom class name for the top toolbar. |
+| `columns` | Custom class name for the columns viewport. |
+| `option` | Custom class name for each wheel option row. |
+
+### Exported Types
+
+```ts
+export type PickerAction = "confirm" | "cancel" | "close"
+
+export type PickerColumn = readonly PickerColumnOption[]
+
+export interface PickerColumnOption {
+  /**
+   * Display label rendered in the wheel column.
+   */
+  text: ReactNode;
+  /**
+   * Option value returned on selection. Falls back to `text` when string or number.
+   */
+  value?: PickerValue;
+  /**
+   * Nested child options used when `cascade` is `true`.
+   */
+  children?: readonly PickerColumnOption[];
+  /**
+   * Disables selecting this option.
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+export type PickerOpenInput = PickerOptions | readonly PickerColumn[] | readonly PickerColumnOption[]
+
+export interface PickerResult {
+  /** How the imperative picker was dismissed. */
+  state: PickerAction;
+  /** Final selected values for each column. */
+  values: PickerValue[];
+  /** Final selected option indexes for each column. */
+  indexes: number[];
+  /** Final selected option objects for each column. */
+  options: PickerColumnOption[];
+}
+
+export type PickerValue = string | number
+```

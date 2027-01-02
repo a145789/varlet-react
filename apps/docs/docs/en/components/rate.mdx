@@ -1,45 +1,150 @@
 # Rate
 
-An accessible rating component with inline SVG stars, optional half-star precision, clearable values, custom icon slots, and full keyboard navigation (arrow keys, `Home`, `End`).
+`Rate` is an accessible rating component with built-in inline MD3 star SVGs, half-star precision, clearable selection, custom icons/colors/sizes/gap, and keyboard support for arrow keys, `Home`, and `End`.
 
-## Basic & Half-Star Rating
+## Quick Reference
 
-Enable `clearable` to reset when clicking the active score, and `half` for `0.5` increments:
+- **Import**: `import { Rate } from '@clencat/varlet-react'`
+- **Types**: `import type { RateClassNames, RateColor, RateProps, RateSemanticColor } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/rate.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`); `useRipple()` (honors `<VarletProvider ripple>`)
 
-```tsx file="../../../demos/rate/basic.tsx"
+## Usage
+
+### Basic Rating, Half Stars, and Clearable
+
+```tsx
+import { useState } from 'react'
+import { Rate } from '@clencat/varlet-react'
+
+export default function RateBasicExample() {
+  const [score, setScore] = useState(3)
+  const [halfScore, setHalfScore] = useState(3.5)
+  const [clearScore, setClearScore] = useState(4)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Rate value={score} onValueChange={setScore} aria-label="Basic rating" />
+      <Rate count={8} half value={halfScore} onValueChange={setHalfScore} aria-label="Half-star rating" />
+      <Rate half clearable value={clearScore} onValueChange={setClearScore} aria-label="Clearable rating" />
+      <span className="text-sm text-on-surface-variant">
+        Score: {score}, half: {halfScore}, clearable: {clearScore}
+      </span>
+    </div>
+  )
+}
 ```
 
-## Custom Icons, Size & States
+### Custom Icons, Colors, Size, and Gap
 
-Customize `icon`, `emptyIcon`, `color`, `emptyColor`, `size`, `gap`, and toggle `readOnly` or `disabled`:
+```tsx
+import { Rate } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/rate/custom.tsx"
+export default function RateCustomExample() {
+  return (
+    <div className="flex flex-col gap-5">
+      <Rate
+        defaultValue={3}
+        color="danger"
+        emptyColor="var(--color-danger)"
+        icon={<span>♥</span>}
+        emptyIcon={<span>♡</span>}
+        aria-label="Heart rating"
+      />
+      <Rate
+        count={10}
+        defaultValue={7}
+        color="#7c3aed"
+        size={28}
+        gap={8}
+        aria-label="Ten point rating"
+      />
+      <Rate
+        defaultValue={2.5}
+        half
+        color="warning"
+        emptyColor="var(--color-outline)"
+        halfIcon={<span>★</span>}
+        size="1.75rem"
+        gap="0.5rem"
+        aria-label="Custom half star"
+      />
+    </div>
+  )
+}
 ```
 
-## API
+### Disabled, ReadOnly, Colors, and Form Context
 
-### Rate Props
+```tsx
+import { Form, Rate } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `count` | Total number of items | `number` | `5` |
-| `value` | Controlled rating value | `number` | - |
-| `defaultValue` | Initial uncontrolled value | `number` | `0` |
-| `onValueChange` | Fired when rating changes | `(value: number) => void` | - |
-| `half` | Allow half-star increments | `boolean` | `false` |
-| `clearable` | Reset to `0` when clicking active score | `boolean` | `false` |
-| `color` | Active color (MD3 token or CSS color) | `RateColor` | `'primary'` |
-| `emptyColor` | Inactive CSS color | `string` | - |
-| `disabledColor` | Icon color applied to all icons while disabled | `string` | - |
-| `size` | Icon size | `number \| string` | `24` |
-| `gap` | Spacing between items | `number \| string` | `4` |
-| `icon` | Custom filled icon slot | `ReactNode` | - |
-| `emptyIcon` | Custom empty icon slot | `ReactNode` | - |
-| `halfIcon` | Custom half-filled icon slot (clips `icon` by default) | `ReactNode` | - |
-| `disabled` | Disable interaction (inherits from `Form`) | `boolean` | `false` |
-| `readOnly` | Read-only mode (inherits from `Form`) | `boolean` | `false` |
-| `aria-label` | Accessible control label | `string` | `'Rate'` |
-| `className` | Root container class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, item?, icon? }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onChange' \| 'color' \| 'children'>` | - |
+export default function RateStatesExample() {
+  return (
+    <div className="flex flex-col gap-5">
+      <Rate defaultValue={4} disabled disabledColor="var(--color-text-disabled)" aria-label="Disabled rating" />
+      <Rate defaultValue={4} readOnly aria-label="ReadOnly rating" />
+      <Rate defaultValue={3} color="success" classNames={{ item: 'mx-0.5' }} aria-label="Success color rating" />
+      <Form disabled>
+        <Rate defaultValue={3} aria-label="Inherited form disabled" />
+      </Form>
+      <Form readOnly>
+        <Rate defaultValue={3} aria-label="Inherited form readOnly" />
+      </Form>
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `count` defaults to `5`. `value` / `defaultValue` (default `0`) / `onValueChange(value: number)`. `half` defaults to `false` (when enabled, steps are `0.5` and pointer position in the left/right half of a star decides the value). `clearable` defaults to `false` (clicking the currently selected value resets it to `0`).
+- `color` accepts `RateSemanticColor` (`"default"` / `"primary"` / `"info"` / `"success"` / `"warning"` / `"danger"`, default `"primary"`) or any CSS color string. `emptyColor` is the CSS color of empty icons, and `disabledColor` is the CSS color of all icons while disabled. `size` defaults to `24` (number in px or CSS size), and `gap` defaults to `4` (number in px or CSS size).
+- `icon` / `emptyIcon` / `halfIcon` accept `ReactNode`; the defaults are inline MD3 filled/outline star SVGs. When `halfIcon` is omitted, the filled icon is clipped to the left half over the empty icon for half states. `disabled` and `readOnly` default to `false`.
+- `disabled` and `readOnly` are inherited from the parent `<Form>` through `useFormContext()` (the component has no `name` prop; form values are managed externally through `Field` `value`/`rules`). Read-only prevents changes while remaining readable, and icons remain visible when interaction is cancelled.
+- Accessibility: the root has `role="slider"` with `aria-valuemin` / `aria-valuemax` / `aria-valuenow`, `aria-label` (default `"Rate"`), `aria-disabled` / `aria-readonly`, and `data-disabled` / `data-readonly`. Each star item exposes `data-state="full" | "half" | "empty"`. Keyboard support: `ArrowLeft`/`ArrowDown` decreases, `ArrowRight`/`ArrowUp` increases, `Home` resets to 0, and `End` sets it to `count`. `classNames` supports `root` / `item` / `icon`; `ref` points to the root `<div>`.
+
+## API Reference
+
+### RateProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `count` | `number` | `5` | No | Total number of rating items. |
+| `value` | `number` | - | No | Controlled rating value. |
+| `defaultValue` | `number` | `0` | No | Initial rating value when uncontrolled. |
+| `onValueChange` | `(value: number) => void` | - | No | Callback fired when the rating value changes. |
+| `half` | `boolean` | `false` | No | Allows selecting half-star increments (`0.5`). |
+| `clearable` | `boolean` | `false` | No | Clicking the currently selected value resets it to `0`. |
+| `color` | `RateColor` | `'primary'` | No | Active icon color: MD3 semantic token or any valid CSS color string. |
+| `emptyColor` | `string` | - | No | Inactive (empty) icon CSS color string. |
+| `disabledColor` | `string` | - | No | Icon color applied to all icons while the rate is disabled. |
+| `size` | `number \| string` | `24` | No | Icon width and height in pixels or CSS size unit. |
+| `gap` | `number \| string` | `4` | No | Spacing between rating items in pixels or CSS size unit. |
+| `icon` | `ReactNode` | - | No | Custom filled icon node. Defaults to an inline MD3 star SVG. |
+| `emptyIcon` | `ReactNode` | - | No | Custom empty icon node. Defaults to an inline outline star SVG. |
+| `halfIcon` | `ReactNode` | - | No | Custom half-filled icon node rendered when an item is in the half state. When omitted, the filled icon is clipped to the left half over the empty icon. |
+| `disabled` | `boolean` | `false` | No | Disables interaction. Also inherited from parent `<Form disabled>`. |
+| `readOnly` | `boolean` | `false` | No | Prevents value changes while keeping the rating readable. Also inherited from parent `<Form readOnly>`. |
+| `aria-label` | `string` | `'Rate'` | No | Accessible label applied to the rating control. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
+| `classNames` | `RateClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the root `<div>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "onChange" \| "color" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`RateClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the outer rating container. |
+| `item` | Custom class name for each individual star item wrapper. |
+| `icon` | Custom class name for the icon element. |
+
+### Exported Types
+
+```ts
+export type RateColor = RateSemanticColor | (string & {})
+
+export type RateSemanticColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+```

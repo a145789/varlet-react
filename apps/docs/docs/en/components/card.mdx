@@ -1,66 +1,214 @@
 # Card
 
-Cards group related content and actions following Material Design 3 card styles. `<Card>` supports both **flat props** and **compound subcomponents** (`Card.Header`, `Card.Body`, `Card.Footer`).
+`Card` ships MD3 `elevated` / `filled` / `outlined` variants. It supports flat props such as title, subtitle, description, and src, or the `Card.Header` / `Card.Body` / `Card.Footer` compound parts, plus ripple, hover overlay, and a fullscreen floating preview.
 
-## Variants
+## Quick Reference
 
-Choose from `elevated`, `filled`, and `outlined`:
+- **Import**: `import { Card } from '@clencat/varlet-react'`
+- **Types**: `import type { CardBodyProps, CardClassNames, CardComponent, CardFit, CardFooterProps, CardHeaderProps, CardHoverable, CardLayout, CardProps, CardVariant } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/card.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+- **Modes**: Compound: `CardFlat.Header`, `CardFlat.Body`, `CardFlat.Footer`
 
-```tsx file="../../../demos/card/variants.tsx"
+## Usage
+
+### Flat Props & Variants
+
+```tsx
+import { Button, Card } from '@clencat/varlet-react'
+
+export default function CardVariantsExample() {
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      <Card
+        variant="elevated"
+        title="Elevated"
+        subtitle="Default variant"
+        description="Quickly render a title, subtitle, and description with flat props."
+        extra={<Button size="small">View</Button>}
+      />
+      <Card
+        variant="filled"
+        title="Filled"
+        description="Uses a filled surface without the default shadow."
+      />
+      <Card
+        variant="outlined"
+        title="Outlined"
+        description="Uses an outline for dense layouts."
+      />
+    </div>
+  )
+}
 ```
 
-## Media & Extra Actions
+### Compound Parts
 
-Render cover imagery with `src`, `alt`, and `imageHeight`, and place buttons in `extra`:
+```tsx
+import { Button, Card, Divider } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/card/media.tsx"
+export default function CardCompoundExample() {
+  return (
+    <Card variant="outlined" className="max-w-sm">
+      <Card.Header>
+        <div className="text-base font-medium text-on-surface">Account Info</div>
+        <div className="text-xs text-on-surface-variant">Updated on 2026-01-02</div>
+      </Card.Header>
+      <Divider />
+      <Card.Body>
+        <p className="text-sm leading-relaxed text-on-surface-variant">
+          Combine Card.Header, Card.Body, and Card.Footer for richer card layouts.
+        </p>
+      </Card.Body>
+      <Card.Footer>
+        <Button size="small" variant="text">Cancel</Button>
+        <Button size="small" color="primary">Save</Button>
+      </Card.Footer>
+    </Card>
+  )
+}
 ```
 
-## Horizontal Layout & Ripple
+### Horizontal Media & Floating Preview
 
-Use `layout="row"` for side-by-side media layouts and `ripple` for interactive press feedback:
+```tsx
+import { useState } from 'react'
+import { Button, Card } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/card/horizontal.tsx"
+const COVER =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="#6750a4"/></svg>',
+  )
+
+export default function CardFloatingExample() {
+  const [floating, setFloating] = useState(false)
+
+  return (
+    <Card
+      layout="row"
+      src={COVER}
+      alt="Card cover"
+      title="Floating Preview"
+      subtitle="hoverable + ripple"
+      description="Use the button to open the fullscreen floating layer."
+      ripple
+      hoverable
+      floating={floating}
+      onFloatingChange={setFloating}
+      floatingContent={
+        <Button size="small" color="primary" onClick={() => setFloating(false)}>
+          Close floating layer
+        </Button>
+      }
+      extra={
+        <Button size="small" variant="tonal" color="primary" onClick={() => setFloating(true)}>
+          Fullscreen
+        </Button>
+      }
+      className="max-w-xl"
+    />
+  )
+}
 ```
 
-## Compound Components
+## Behavior & Pitfalls
 
-Compose custom layouts using `Card.Header`, `Card.Body`, and `Card.Footer`:
+- `variant` defaults to `"elevated"` (default elevation level 1) and accepts `"elevated"` / `"filled"` / `"outlined"`. `elevation` accepts a boolean or a 0–24 level to override the shadow.
+- Flat mode supports `title` / `subtitle` / `description` / `extra` / `src` / `alt`. `layout` defaults to `"column"` and accepts `"row"`. `fit` defaults to `"cover"` and accepts `"fill"` / `"contain"` / `"cover"` / `"none"` / `"scale-down"`. Numeric `imageHeight` / `imageWidth` become px.
+- Do not mix `Card.Header` / `Card.Body` / `Card.Footer` with flat content props like `title` / `subtitle` / `description` / `extra` / `src`; otherwise children render inside the flat content container. Without flat content or an image, children render directly in the card body.
+- `ripple` defaults to `false`. `hoverable` defaults to `false` and accepts a boolean or `{ disabled, color }` to configure the hover overlay. `classNames` supports `root` / `image` / `container` / `title` / `subtitle` / `description` / `extra` / `floatingOverlay` / `floatingContent` / `closeButton` slots.
+- The floating preview is controlled by `floating` / `defaultFloating` / `onFloatingChange`, and closes on Escape or the built-in close button. `floatingDuration` defaults to `250` ms, and `floatingContent` renders extra content inside the floating layer. `ref` points to the root element.
 
-```tsx file="../../../demos/card/compound.tsx"
+## API Reference
+
+### CardBodyProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered body element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### CardFooterProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered footer element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### CardHeaderProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered header element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### CardProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `variant` | `CardVariant` | `'elevated'` | No | Material Design 3 surface variant of the card. |
+| `title` | `ReactNode` | - | No | Card title rendered in flat mode. |
+| `subtitle` | `ReactNode` | - | No | Card subtitle rendered below the title in flat mode. |
+| `description` | `ReactNode` | - | No | Card description text rendered in flat mode. |
+| `src` | `string` | - | No | Optional cover image source URL. |
+| `alt` | `string` | - | No | Alternative text for the cover image. |
+| `imageHeight` | `number \| string` | - | No | Custom height for the cover image (numeric values are suffixed with `px`). |
+| `imageWidth` | `number \| string` | - | No | Custom width for the cover image (numeric values are suffixed with `px`). |
+| `fit` | `CardFit` | `'cover'` | No | Object-fit mode for the cover image. |
+| `layout` | `CardLayout` | `'column'` | No | Direction laying out the cover image and card content. |
+| `extra` | `ReactNode` | - | No | Trailing footer content (e.g., action buttons) rendered in flat mode. |
+| `ripple` | `boolean` | `false` | No | Enables the MD3 pointer/keyboard ripple effect on the card surface. |
+| `hoverable` | `boolean \| CardHoverable` | `false` | No | Enables a hover overlay layer on the card surface, or configures `{ disabled, color }`. |
+| `floating` | `boolean` | - | No | Controlled floating fullscreen overlay state. |
+| `defaultFloating` | `boolean` | `false` | No | Initial floating state when uncontrolled. |
+| `onFloatingChange` | `(floating: boolean) => void` | - | No | Callback fired when the floating state changes. |
+| `floatingDuration` | `number` | `250` | No | Transition duration in milliseconds for the floating overlay layer. |
+| `floatingContent` | `ReactNode` | - | No | Additional content rendered inside the floating overlay layer when floating is active. |
+| `elevation` | `boolean \| number` | - | No | Elevation shadow level (`0`–`24`). Defaults to level `1` when `variant="elevated"`. |
+| `children` | `ReactNode` | - | No | Card body content or compound `Card.Header` / `Card.Body` / `Card.Footer` subcomponents. |
+| `className` | `string` | - | No | Custom class name merged onto the root element via `tailwind-merge`. |
+| `classNames` | `CardClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered card root element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`CardClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the root card element. |
+| `image` | Custom class name for the card image element. |
+| `container` | Custom class name for the content container alongside the image. |
+| `title` | Custom class name for the flat title element. |
+| `subtitle` | Custom class name for the flat subtitle element. |
+| `description` | Custom class name for the flat description element. |
+| `extra` | Custom class name for the flat extra footer slot. |
+| `floatingOverlay` | Custom class name for the floating overlay container. |
+| `floatingContent` | Custom class name for the floating content region. |
+| `closeButton` | Custom class name for the floating close button. |
+
+### Exported Types
+
+```ts
+export type CardFit = "fill" | "contain" | "cover" | "none" | "scale-down"
+
+export interface CardHoverable {
+  /**
+   * Disables the hover overlay effect.
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * Custom CSS background color for the hover overlay layer.
+   */
+  color?: string;
+}
+
+export type CardLayout = "column" | "row"
+
+export type CardVariant = "elevated" | "filled" | "outlined"
 ```
-
-## API
-
-### Card Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `variant` | MD3 card style variant | `'elevated' \| 'filled' \| 'outlined'` | `'elevated'` |
-| `title` | Card title | `ReactNode` | - |
-| `subtitle` | Card subtitle | `ReactNode` | - |
-| `description` | Card body description | `ReactNode` | - |
-| `src` | Cover image URL | `string` | - |
-| `alt` | Cover image alt text | `string` | - |
-| `imageHeight` | Cover image height | `number \| string` | - |
-| `imageWidth` | Cover image width | `number \| string` | - |
-| `fit` | CSS `object-fit` mode for image | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | `'cover'` |
-| `layout` | Card content direction | `'column' \| 'row'` | `'column'` |
-| `extra` | Action bar slot | `ReactNode` | - |
-| `ripple` | Enable MD3 ripple effect | `boolean` | `false` |
-| `hoverable` | Enable hover overlay layer or configure `{ disabled, color }` | `boolean \| CardHoverable` | `false` |
-| `floating` | Controlled floating fullscreen overlay state | `boolean` | - |
-| `defaultFloating` | Initial uncontrolled floating state | `boolean` | `false` |
-| `onFloatingChange` | Fired when floating state changes | `(floating: boolean) => void` | - |
-| `floatingDuration` | Transition duration in ms for floating overlay | `number` | `250` |
-| `floatingContent` | Extra content rendered inside the floating overlay | `ReactNode` | - |
-| `elevation` | Shadow level (`0`–`24`); `elevated` defaults to `1` | `boolean \| number` | - |
-| `children` | Custom card content | `ReactNode` | - |
-| `className` | Custom root class name | `string` | - |
-| `classNames` | Slot class names | `{ root?, image?, container?, title?, subtitle?, description?, extra?, floatingOverlay?, floatingContent?, closeButton? }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'className'>` | - |
-
-### Compound Subcomponents
-
-`Card.Header`, `Card.Body`, and `Card.Footer` accept standard `HTMLAttributes<HTMLDivElement>` and native React 19 `ref`.

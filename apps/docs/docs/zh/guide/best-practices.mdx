@@ -1,0 +1,122 @@
+# 最佳实践
+
+本页汇总在业务项目（尤其是 AI/LLM 生成代码）中使用 `@clencat/varlet-react` 的推荐模式与高频避坑清单。
+
+## 1. React 19 原生约定
+
+- **直接传 `ref` prop**：所有组件与 Hooks 均使用 React 19 原生 `ref` 属性，**禁止**使用 `forwardRef`。
+- **DOM 监听使用 ref 清理回调**：`useRipple`、`useInView`、`useHover` 返回 `(el: HTMLElement | null) => () => void`，直接赋给 `ref`。
+- **多态渲染使用 Base UI `render`**：**禁止**使用 `asChild` 或 `cloneElement`。例如：
+
+```tsx
+import { Button, Dialog } from '@clencat/varlet-react'
+
+export function OpenDialogButton() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger render={<Button variant="filled" color="primary">打开</Button>} />
+      <Dialog.Portal>
+        <Dialog.Backdrop />
+        <Dialog.Popup>
+          <Dialog.Title>确认操作</Dialog.Title>
+          <Dialog.Close render={<Button variant="text">关闭</Button>} />
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+```
+
+- **无需手动记忆化**：库产物已由 Oxc React Compiler 预编译，业务侧若开启 React Compiler 无需手写 `useMemo` / `useCallback` / `React.memo`。
+- **禁止嵌套 `<button>`**：自定义可点击子元素放在按钮内部时使用 `<span role="button" tabIndex={0}>` 并阻止冒泡。
+
+## 2. 受控 / 非受控状态约定
+
+全部有状态组件统一采用成对命名：
+
+| 状态类型 | 受控 prop | 非受控初始值 | 变化回调 |
+| --- | --- | --- | --- |
+| 值选择 / 输入 | `value` | `defaultValue` | `onValueChange` |
+| 浮层开关 | `open` | `defaultOpen` | `onOpenChange` |
+| 布尔勾选 / 开关 | `checked` | `defaultChecked` | `onCheckedChange` |
+
+开发自定义受控组件时可直接复用库导出的 `useControllableState({ value, defaultValue, onChange })`。
+
+## 3. 组件组合模式选择
+
+- **扁平快捷模式**（优先，最简洁）：`Dialog`、`Card`、`Alert`、`Cell`、`Select`（传 `options`）、`Tooltip`（传 `content`）直接通过 Props 渲染标准 MD3 结构。
+- **复合组件模式**（需要完全自定义 DOM 结构时）：`Dialog.Root`、`Select.Root`、`Tabs.Root`、`Menu.Root`、`Collapse.Root`、`Tooltip.Root`、`Card.Header`/`Body`/`Footer`、`BottomNavigation.Root`/`Item`。
+- **命令式 API**（全局反馈/弹窗，统一小写）：`dialog.open()`、`snackbar.open()`/`success()`/`info()`/`warning()`/`danger()`/`loading()`、`actionSheet.open()`、`imagePreview.open()`、`loadingBar.start()`/`finish()`/`error()`、`picker.open()`。
+  - **重要**：使用命令式 API 时务必包裹 `<VarletProvider>`，**不要**手动重复挂载 `*Host` 组件。
+  - 在手动 CSS Tree-Shaking 模式下，**必须**同时引入 `styles/provider.css` 与对应命令式组件的 `styles/<slug>.css`。
+
+## 4. 表单与校验（`<Form>` + Standard Schema v1）
+
+- 使用 `<Form ref={formRef}>` + `FormHandle`（`validate()`、`reset()`、`resetValidation()`）管理校验。
+- `<Form disabled readOnly>` 会通过 `useFormContext()` 自动透传至支持继承的控件（`Input`、`Select`、`DateInput`、`OtpInput`、`AutoComplete`、`Checkbox`、`Radio`、`Switch`、`Slider`、`Counter`、`Rate`、`Uploader`、`SegmentedButtons` 等）。
+- `<Field rules={...}>` 原生支持同步函数、异步 Promise 函数、以及任何 **Standard Schema v1**（`~standard.validate`）对象（零依赖直连 Zod、Valibot、ArkType）：
+
+```tsx
+import { useRef, useState } from 'react'
+import { z } from 'zod'
+import { Button, Field, Form, Input } from '@clencat/varlet-react'
+import type { FormHandle } from '@clencat/varlet-react'
+
+const emailSchema = z.string().email('请输入有效邮箱')
+
+export function ProfileForm() {
+  const formRef = useRef<FormHandle>(null)
+  const [email, setEmail] = useState('')
+
+  async function handleSubmit(): Promise<void> {
+    const valid = await formRef.current?.validate()
+    if (!valid) return
+    // 提交 email
+  }
+
+  return (
+    <Form ref={formRef} scrollToError="start">
+      <Field name="email" label="邮箱" value={email} rules={emailSchema} required>
+        <Input variant="outlined" value={email} onValueChange={setEmail} />
+      </Field>
+      <Button color="primary" onClick={() => void handleSubmit()}>提交</Button>
+    </Form>
+  )
+}
+```
+
+## 5. 样式覆写最佳实践
+
+- 根容器使用 `className`，内部槽位使用 `classNames={{ slot }}`（如 `<Dialog classNames={{ popup: 'rounded-shape-md', title: 'text-base' }} />`）。
+- 合并自定义类名时使用库导出的 `cn()`（已基于 `theme.css` 预扩展 `text-2xs`、`rounded-shape-*`、`shadow-elevation-*`、`ease-*` 去重规则）。
+- 语义色统一使用 `danger`，**不要**传 `error`（仅表单校验文案 prop 保留 `errorMessage`）。
+- 使用 Tailwind `/N` 透明度修饰符（如 `bg-primary/20`），避免硬编码颜色值或 `rgba(...)`。
+- **Tailwind v4 过渡陷阱**：`scale-*` 与 `translate-*` 写的是独立 CSS 属性 `scale` / `translate`（而非 `transform`），自定义过渡时必须在 `transition-[...]` 中显式列出。
+
+## 6. SSR 与 Next.js App Router
+
+- 所有交互组件和 `<VarletProvider>` 均已标注 `'use client';` 并兼容 RSC 边界。
+- 在 Next.js App Router 中，将 `<VarletProvider>` 放在独立的 Client Component（如 `app/providers.tsx`）内包裹 `children`。
+- 在 `app/globals.css` 中按顺序引入：
+
+```css
+@import 'tailwindcss';
+@import '@clencat/varlet-react/theme.css';
+@import '@clencat/varlet-react/styles/provider.css';
+@import '@clencat/varlet-react/styles/button.css';
+```
+
+  或直接使用零配置 `@import '@clencat/varlet-react/styles.css';`。
+
+## 7. Do / Don't 速查清单
+
+| Do（推荐） | Don't（避免） |
+| --- | --- |
+| 将 `@clencat/varlet-react` CSS 放在 `@import 'tailwindcss';` **之后** | 将库 CSS 放在 Tailwind 之前 |
+| Vite 项目接入 `@clencat/varlet-react/vite` 自动裁剪 | 在 Vite 中手工维护几十行 `styles/<slug>.css` |
+| 非 Vite 手动裁剪时，为命令式 API 额外引入对应 `styles/<slug>.css` | 以为 `styles/provider.css` 包含了 `dialog`/`snackbar` 等样式 |
+| 使用 `@theme` 或 `:root` 覆写亮色品牌令牌 | 使用 `@theme inline` 覆写可切换明暗主题的令牌 |
+| 需 Portal 继承局部主题变量时保持 `<StyleProvider displayContents={true}>` | 指望 `displayContents={false}` 内的 Portal 自动继承局部 `styleVars` |
+| 语义色使用 `color="danger"` | 使用 `color="error"` |
+| 使用 Base UI `render` prop 组合触发器 | 使用 `asChild` / `cloneElement` |
+| 依赖 `<VarletProvider>` 自动按需挂载命令式宿主 | 在 `<VarletProvider>` 内重复挂载 `<DialogHost />` 等 |

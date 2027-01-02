@@ -1,42 +1,151 @@
-# Watermark 水印
+# Watermark
 
-基于 Canvas 的平铺水印遮罩层，支持单行/多行文字、图片水印、全屏覆盖，并自动适配 MD3 明暗主题。
+`Watermark` 使用 Canvas 生成平铺水印遮罩，支持文本、多行文本、图片、旋转、间距、偏移、透明度、自定义字体、暗色主题适配与全屏模式。
 
-## 文字水印与偏移旋转
+## 快速参考
 
-```tsx file="../../../demos/watermark/basic.tsx"
+- **导入**: `import { Watermark } from '@clencat/varlet-react'`
+- **类型导入**: `import type { WatermarkFont, WatermarkHandle, WatermarkProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/watermark.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useTheme()`（读取 `<VarletProvider>` 当前主题）
+- **调用模式**: Ref 句柄: `WatermarkHandle`
+
+## 用法示例
+
+### 文本水印与自定义间距
+
+```tsx
+import { Watermark } from '@clencat/varlet-react'
+
+export default function WatermarkTextExample() {
+  return (
+    <Watermark content="内部资料" gap={[32, 32]} rotate={-22}>
+      <div className="flex h-48 items-center justify-center rounded-shape-md bg-surface-container-low text-sm text-on-surface-variant">
+        受保护内容区域
+      </div>
+    </Watermark>
+  )
+}
 ```
 
-## 图片水印、全屏与自定义字体
+### 多行文本与自定义字体
 
-```tsx file="../../../demos/watermark/image-and-style.tsx"
+```tsx
+import { Watermark } from '@clencat/varlet-react'
+
+export default function WatermarkFontExample() {
+  return (
+    <Watermark
+      content={['Varlet UI', 'CONFIDENTIAL']}
+      opacity={0.35}
+      offset={[12, 12]}
+      font={{ color: '#6750a4', fontSize: 16, fontWeight: 600 }}
+    >
+      <div className="h-48 rounded-shape-md bg-surface-container" />
+    </Watermark>
+  )
+}
 ```
 
-## API
+### 图片水印、全屏与手动重绘
 
-### Watermark Props
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Space, Watermark } from '@clencat/varlet-react'
+import type { WatermarkHandle } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `content` | 水印文字或文字行数组 | `string \| readonly string[]` | - |
-| `image` | 图片水印地址（优先级高于 `content`） | `string` | - |
-| `width` | 单个水印内容宽度（px） | `number` | `120` |
-| `height` | 单个水印内容高度（px） | `number` | `64` |
-| `rotate` | 旋转角度（deg） | `number` | `-22` |
-| `gap` | 水印间距 `[gapX, gapY]` | `readonly [number, number]` | `[0, 0]` |
-| `offset` | 起始偏移 `[offsetX, offsetY]` | `readonly [number, number]` | - |
-| `opacity` | 水印层透明度 | `number` | `0.5` |
-| `zIndex` | 水印层层级 | `number` | `10` |
-| `fullscreen` | 是否全屏覆盖视口 | `boolean` | `false` |
-| `font` | 字体配置（颜色默认随明暗主题自动切换） | `WatermarkFont` | - |
-| `className` | 自定义类名 | `string` | - |
-| `style` | 内联样式 | `CSSProperties` | - |
-| `actionsRef` | 命令式句柄引用（暴露 `resize()`） | `Ref<WatermarkHandle>` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'content'>` | - |
+const LOGO =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><circle cx="24" cy="24" r="20" fill="#6750a4" /></svg>',
+  )
 
-### WatermarkHandle（`actionsRef`）
+export default function WatermarkImageExample() {
+  const watermarkRef = useRef<WatermarkHandle>(null)
+  const [fullscreen, setFullscreen] = useState(false)
 
-| 方法 | 说明 |
-| --- | --- |
-| `resize()` | 重新绘制水印 Canvas 瓦片并刷新覆盖层背景图 |
+  return (
+    <div className="flex flex-col gap-3">
+      <Space size="small">
+        <Button size="small" onClick={() => setFullscreen((value) => !value)}>
+          {fullscreen ? '关闭全屏水印' : '开启全屏水印'}
+        </Button>
+        <Button size="small" variant="tonal" onClick={() => watermarkRef.current?.resize()}>
+          手动重绘
+        </Button>
+      </Space>
+      <Watermark
+        image={LOGO}
+        width={48}
+        height={48}
+        gap={[40, 40]}
+        offset={[8, 8]}
+        fullscreen={fullscreen}
+        zIndex={99}
+        actionsRef={watermarkRef}
+      >
+        <div className="flex h-48 items-center justify-center rounded-shape-md bg-surface-container-low text-sm text-on-surface-variant">
+          图片水印覆盖在内容之上
+        </div>
+      </Watermark>
+    </div>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- `content` 支持字符串或字符串数组（多行）；`image` 为水印图片 URL，提供时优先于 `content`（默认使用匿名跨域加载）。
+- `width` / `height` 是单个水印内容盒尺寸（默认 `120` / `64`）；`gap` 为 `[gapX, gapY]`（默认 `[0, 0]`）；`offset` 为起始背景偏移 `[offsetX, offsetY]`；`rotate` 默认 `-22`；`opacity` 默认 `0.5`；`zIndex` 默认 `10`。
+- `fullscreen` 默认 `false`；为 `true` 时遮罩改用 `position: fixed` 覆盖整个视口。`font` 支持 `color` / `fontSize`（默认 `14`）/ `fontVariant` / `fontWeight` / `fontStyle` / `fontFamily`（默认 `sans-serif`）；未指定 `color` 时随主题自动使用 MD3 半透明墨色。`font.color` 会直接传给 Canvas `fillStyle`，应使用十六进制/rgb 等浏览器可识别颜色值。
+- 遮罩层设置 `pointer-events: none`，不会阻断 `children` 交互；内容、尺寸、主题变化会自动重绘。`actionsRef` 暴露 `WatermarkHandle.resize()` 手动重绘 Canvas 瓦片；`ref` 指向根容器。
+
+## API 参考
+
+### WatermarkProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `content` | `string \| readonly string[]` | - | 否 | 水印文字或文字行数组 |
+| `image` | `string` | - | 否 | 图片水印地址（优先级高于 `content`） |
+| `width` | `number` | `120` | 否 | 单个水印内容宽度（px） |
+| `height` | `number` | `64` | 否 | 单个水印内容高度（px） |
+| `rotate` | `number` | `-22` | 否 | 旋转角度（deg） |
+| `gap` | `readonly [number, number]` | `[0, 0]` | 否 | 水印间距 `[gapX, gapY]` |
+| `offset` | `readonly [number, number]` | - | 否 | 起始偏移 `[offsetX, offsetY]` |
+| `opacity` | `number` | `0.5` | 否 | 水印层透明度 |
+| `zIndex` | `number` | `10` | 否 | 水印层层级 |
+| `fullscreen` | `boolean` | `false` | 否 | 是否全屏覆盖视口 |
+| `font` | `WatermarkFont` | - | 否 | 字体配置（颜色默认随明暗主题自动切换） |
+| `className` | `string` | - | 否 | 自定义类名 |
+| `style` | `CSSProperties` | - | 否 | 内联样式 |
+| `children` | `ReactNode` | - | 否 | Protected content rendered beneath the watermark overlay. |
+| `ref` | `Ref<HTMLDivElement>` | - | 否 | React 19 原生 ref |
+| `actionsRef` | `Ref<WatermarkHandle>` | - | 否 | 命令式句柄引用（暴露 `resize()`） |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "content">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### WatermarkHandle（ref 实例方法）
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `resize` | `() => void` | - | 是 | Redraws the watermark canvas tile and refreshes the overlay background image. |
+
+### 导出类型
+
+```ts
+export interface WatermarkFont {
+  /** Text fill color. Defaults to a theme-aware translucent MD3 ink color. */
+  color?: string;
+  /** Font size in pixels. @default 14 */
+  fontSize?: number;
+  /** CSS font-variant. @default 'normal' */
+  fontVariant?: string;
+  /** CSS font-weight. @default 'normal' */
+  fontWeight?: string | number;
+  /** CSS font-style. @default 'normal' */
+  fontStyle?: string;
+  /** CSS font-family. @default 'sans-serif' */
+  fontFamily?: string;
+}
+```

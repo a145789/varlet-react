@@ -1,46 +1,98 @@
 # Icon
 
-`<Icon>` wraps `@varlet/icons` font icons and automatically renders an `<img>` element when given an image URL.
+Wraps `@varlet/icons` font icons and image icons: font names render an `<i>` and URLs render an `<img>` automatically, with size, color, namespace, and name-switch transition support.
 
-## Font Icons
+## Quick Reference
 
-After importing `@varlet/icons/dist/css/varlet-icons.css`, pass any icon name:
+- **Import**: `import { Icon } from '@clencat/varlet-react'`
+- **Types**: `import type { IconProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/icon.css';` — font icons also require `@import '@clencat/varlet-react/icons.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
 
-```tsx file="../../../demos/icon/basic.tsx"
+## Usage
+
+### Font Icons, Sizes & Colors
+
+```tsx
+import { Icon } from '@clencat/varlet-react'
+
+export default function FontIconExample() {
+  return (
+    <div className="flex items-center gap-4">
+      <Icon name="home" />
+      <Icon name="heart" size={26} />
+      <Icon name="checkbox-marked-circle" size={28} color="var(--color-primary)" />
+      <Icon name="warning" size="2rem" color="var(--color-warning)" />
+    </div>
+  )
+}
 ```
 
-## Sizes & Colors
+### URL Image Icons
 
-Numbers passed to `size` are converted to `px`. `color` accepts any CSS color or MD3 variable:
+```tsx
+import { Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/icon/sizes-and-colors.tsx"
+export default function ImageIconExample() {
+  return (
+    <div className="flex items-center gap-4">
+      <Icon name="/logo.svg" size={36} alt="Brand logo" className="rounded-xl" />
+      <Icon
+        name="https://example.com/avatar.png"
+        size={52}
+        alt="Sample avatar"
+        className="rounded-full"
+      />
+    </div>
+  )
+}
 ```
 
-## Image URL
+### Name Transition
 
-When `name` is a URL, `<Icon>` automatically switches to rendering an `<img>`:
+```tsx
+import { useState } from 'react'
+import { Button, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/icon/image.tsx"
+export default function IconTransitionExample() {
+  const [liked, setLiked] = useState(false)
+
+  return (
+    <div className="flex items-center gap-3">
+      <Icon
+        name={liked ? 'heart' : 'heart-outline'}
+        size={28}
+        color={liked ? 'var(--color-danger)' : undefined}
+        transition={200}
+      />
+      <Button variant="tonal" color="primary" onClick={() => setLiked((value) => !value)}>
+        {liked ? 'Remove Favorite' : 'Favorite'}
+      </Button>
+    </div>
+  )
+}
 ```
 
-## Transition
+## Behavior & Pitfalls
 
-Set `transition` (in milliseconds) to animate changes when switching `name`:
+- Font icon names from `@varlet/icons` require `@clencat/varlet-react/icons.css` (which imports `@varlet/icons/dist/css/varlet-icons.css`). When `name` is a URL it renders an `<img>` without needing `icons.css`, applying default `size-5` and `object-cover` classes.
+- Font icons receive `${namespace}`, `${namespace}--set`, and `${namespace}-${name}` classes, with `namespace` defaulting to `"var-icon"`. The `<i>` defaults to `aria-hidden="true"` and drops it when `aria-label` is provided.
+- Numeric `size` converts to px and sets `fontSize` (image icons also get width and height). `color` sets inline color (primarily for font icons). `alt` is used only for image icons and defaults to an empty string.
+- `transition` defaults to `0` for instant switching. A positive millisecond value enables the shrink-swap transition with the default `var-icon-shrinking` animation class, overridable via `animationClassName`.
+- `ref` points to the rendered `<i>` or `<img>`. Remaining HTML attributes are forwarded, so `role`/`tabIndex`/`onClick` can be used for interactive icons.
 
-```tsx file="../../../demos/icon/transition.tsx"
-```
+## API Reference
 
-## API
+### IconProps
 
-### Icon Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `name` | `@varlet/icons` name or image URL | `string` | - |
-| `size` | Icon size (numbers convert to `px`) | `number \| string` | - |
-| `color` | Foreground color (font icons only) | `string` | - |
-| `namespace` | Icon font CSS class namespace | `string` | `'var-icon'` |
-| `transition` | Transition duration in ms when `name` changes | `number` | `0` |
-| `animationClassName` | Custom animation class during transition | `string` | `'var-icon-shrinking'` |
-| `alt` | Alternative text for image URL icons | `string` | `''` |
-| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | - | No | Icon name from `@varlet/icons` or an image URL. When a URL is provided, an `<img>` element is rendered automatically. |
+| `size` | `number \| string` | - | No | Icon size. Numbers are converted to `px`. |
+| `color` | `string` | - | No | Icon foreground color (font icons only). |
+| `namespace` | `string` | `'var-icon'` | No | Icon font class namespace. |
+| `transition` | `number` | `0` | No | Transition duration in milliseconds when `name` changes. Set to a positive number to enable the shrink-swap transition. |
+| `animationClassName` | `string` | - | No | Custom animation class applied while transitioning between icon names. Defaults to `'var-icon-shrinking'`. |
+| `alt` | `string` | `''` | No | Accessible alternative text used when rendering an image URL icon. |
+| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the rendered `<i>` or `<img>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "children">` | - | No | Forwarded to the underlying element or Base UI primitive |

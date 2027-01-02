@@ -1,36 +1,104 @@
 # ShimmerText
 
-Animated gradient shimmer text powered by a hoisted CSS keyframe, respecting `prefers-reduced-motion` and the MD3 6-color semantic palette.
+Animated gradient shimmer text using the shared `var-shimmer-text` keyframe and MD3 semantic color tokens, with configurable colors, cycle duration, spread, and reduced-motion support.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/shimmer-text/basic.tsx"
+- **Import**: `import { ShimmerText } from '@clencat/varlet-react'`
+- **Types**: `import type { ShimmerTextColor, ShimmerTextProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/shimmer-text.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+
+## Usage
+
+### Basic Shimmer & Semantic Colors
+
+```tsx
+import { ShimmerText } from '@clencat/varlet-react'
+
+export default function BasicShimmerExample() {
+  return (
+    <div className="flex flex-col gap-2">
+      <ShimmerText className="text-base font-medium">Generating a response</ShimmerText>
+      <ShimmerText color="primary" className="text-sm">Primary shimmer text</ShimmerText>
+      <ShimmerText color="success" className="text-sm">Processing task</ShimmerText>
+    </div>
+  )
+}
 ```
 
-## Semantic Colors
+### Custom Timing, Spread & Highlight
 
-Supports `default`, `primary`, `info`, `success`, `warning`, `danger`, or any custom CSS color:
+```tsx
+import { ShimmerText } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/shimmer-text/colors.tsx"
+export default function CustomShimmerExample() {
+  return (
+    <div className="flex flex-col gap-2">
+      <ShimmerText duration={2.2} spread="180%" className="text-lg font-semibold">
+        Thinking deeply
+      </ShimmerText>
+      <ShimmerText
+        color="var(--color-info)"
+        shimmerColor="var(--color-info-container)"
+        duration="1s"
+        className="text-sm"
+      >
+        Syncing data
+      </ShimmerText>
+    </div>
+  )
+}
 ```
 
-## Duration & Disabled
+### Solid Text When Disabled
 
-```tsx file="../../../demos/shimmer-text/controls.tsx"
+```tsx
+import { useState } from 'react'
+import { Button, ShimmerText } from '@clencat/varlet-react'
+
+export default function DisabledShimmerExample() {
+  const [animated, setAnimated] = useState(true)
+
+  return (
+    <div className="flex items-center gap-3">
+      <ShimmerText color="primary" disabled={!animated} className="text-base font-medium">
+        {animated ? 'Loading content' : 'Content ready'}
+      </ShimmerText>
+      <Button size="small" variant="tonal" onClick={() => setAnimated((v) => !v)}>
+        Toggle Animation
+      </Button>
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### ShimmerText Props
+- `color` defaults to `default` (mapped to `--color-on-surface-variant`) and accepts `primary`/`info`/`success`/`warning`/`danger` or any CSS color string. `shimmerColor` defaults to `--color-surface-container-lowest`.
+- Numeric `duration` is interpreted as seconds (default `1.4`), while strings pass through as CSS time. Numeric `spread` is interpreted as a percentage (default `"200%"`). `children` is the text content.
+- `disabled` defaults to `false`. Setting it to `true` turns off the animation and renders solid text with `data-disabled` on the root. The shared animation respects `prefers-reduced-motion`.
+- The root is a `<span>` and `ref` points to it. `style` merges after internal shimmer variables, so it can override local CSS variables.
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `color` | Base text color (semantic token or CSS color) | `ShimmerTextColor \| string` | `'default'` |
-| `shimmerColor` | Highlight sweep color (defaults to `--color-surface-container-lowest`) | `string` | `'#ffffff'` (light) / `'#0e0d12'` (dark) |
-| `duration` | Cycle duration (numbers are seconds) | `number \| string` | `1.4` |
-| `spread` | Gradient highlight width | `number \| string` | `'200%'` |
-| `disabled` | Disable shimmer animation | `boolean` | `false` |
-| `className` | Custom class name | `string` | - |
-| `style` | Inline styles | `CSSProperties` | - |
-| `children` | Text content | `ReactNode` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLSpanElement>` | - |
+## API Reference
+
+### ShimmerTextProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `color` | `ShimmerTextColor \| (string & {})` | `'default'` | No | Base text color. Accepts any MD3 semantic color token or custom CSS color string. |
+| `shimmerColor` | `string` | - | No | Highlight sheen color swept across the text. Defaults to `--color-surface-container-lowest` (`#ffffff` in light mode, `#0e0d12` in dark mode). |
+| `duration` | `number \| string` | `1.4` | No | Duration of one shimmer cycle. Numbers are interpreted as seconds. |
+| `spread` | `number \| string` | `'200%'` | No | Background width multiplier controlling the highlight spread. |
+| `disabled` | `boolean` | `false` | No | Disables the shimmer animation and renders solid text. |
+| `style` | `CSSProperties` | - | No | Custom inline styles merged onto the root `<span>`. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `children` | `ReactNode` | - | No | Text content to illuminate with the shimmer gradient. |
+| `ref` | `Ref<HTMLSpanElement>` | - | No | Native React 19 ref to the `<span>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "className" \| "color" \| "style">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type ShimmerTextColor = "default" | "primary" | "info" | "success" | "warning" | "danger"
+```

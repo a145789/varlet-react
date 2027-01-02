@@ -1,86 +1,413 @@
 # Form
 
-Form and field components built on `@base-ui/react/form` and `@base-ui/react/field`. Exposes imperative `FormHandle` methods (`validate`, `reset`, `resetValidation`) and supports both sync/async validator functions and **Standard Schema v1 (`~standard`)** for zero-dependency interoperability with Zod, Valibot, ArkType, and more.
+`Form` and `Field` are built on Base UI `Form`/`Field`, providing imperative `FormHandle` validation and reset, sync/async rules, zero-dependency Standard Schema v1 (`~standard.validate`, compatible with Zod and others), and `FormContext` propagation of `disabled`/`readOnly`.
 
-## Sync & Async Validation
+## Quick Reference
 
-Call `ref.current.validate()`, `resetValidation()`, or `reset()` to control validation state imperatively. `rules` accepts a single rule or an array of sync/async functions:
+- **Import**: `import { Field, Form, FormContext, useFormContext } from '@clencat/varlet-react'`
+- **Types**: `import type { FieldClassNames, FieldProps, FieldRegistration, FormContextValue, FormHandle, FormProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/form.css';`
+- **Primitive**: `@base-ui/react/field`, `@base-ui/react/form`
+- **Context / Portal**: `useFormContext()` (inherits `disabled`/`readOnly` from `<Form>`)
+- **Modes**: Ref Handle: `FormHandle`
 
-```tsx file="../../../demos/form/basic.tsx"
+## Usage
+
+### Imperative Validation, Sync/Async Rules, and Reset
+
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Field, Form, Input } from '@clencat/varlet-react'
+import type { FormHandle } from '@clencat/varlet-react'
+
+export default function FormHandleExample() {
+  const formRef = useRef<FormHandle>(null)
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [status, setStatus] = useState('')
+
+  return (
+    <Form
+      ref={formRef}
+      className="flex flex-col gap-4"
+      scrollToError="start"
+      scrollToErrorOffsetY={16}
+      onValidationSubmit={(valid) => setStatus(valid ? 'Validation passed' : 'Please fix the errors')}
+    >
+      <Field
+        name="username"
+        label="Username"
+        required
+        value={username}
+        rules={(value) => (String(value).trim() ? true : 'Username is required')}
+        onReset={() => setUsername('')}
+      >
+        <Input
+          variant="outlined"
+          value={username}
+          onValueChange={setUsername}
+          clearable
+        />
+      </Field>
+      <Field
+        name="email"
+        label="Email"
+        value={email}
+        rules={[
+          async (value) => {
+            await Promise.resolve()
+            return String(value).includes('@') ? true : 'Invalid email format'
+          },
+        ]}
+        onReset={() => setEmail('')}
+      >
+        <Input
+          variant="outlined"
+          type="email"
+          value={email}
+          onValueChange={setEmail}
+        />
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" color="primary">
+          Submit
+        </Button>
+        <Button type="button" variant="outlined" onClick={() => formRef.current?.reset()}>
+          Reset
+        </Button>
+        <Button
+          type="button"
+          variant="text"
+          onClick={() => formRef.current?.resetValidation()}
+        >
+          Clear Validation
+        </Button>
+      </div>
+      {status ? <span className="text-sm text-on-surface-variant">{status}</span> : null}
+    </Form>
+  )
+}
 ```
 
-## Standard Schema (~standard)
+### Zero-Dependency Standard Schema v1 (~standard.validate)
 
-Any object implementing the Standard Schema v1 (`~standard.validate`) protocol can be passed directly to `Field`'s `rules` prop. The example below uses a zero-dependency inline schema:
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Field, Form, Input } from '@clencat/varlet-react'
+import type { FormHandle, StandardSchemaV1 } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/form/standard-schema.tsx"
+const emailSchema: StandardSchemaV1<string> = {
+  '~standard': {
+    version: 1,
+    vendor: 'inline-example',
+    validate(value) {
+      const text = typeof value === 'string' ? value.trim() : ''
+      if (!text) {
+        return { issues: [{ message: 'Email is required' }] }
+      }
+      if (!text.includes('@')) {
+        return { issues: [{ message: 'Invalid email format' }] }
+      }
+      return { value: text }
+    },
+  },
+}
+
+export default function FormStandardSchemaExample() {
+  const formRef = useRef<FormHandle>(null)
+  const [email, setEmail] = useState('')
+  const [result, setResult] = useState('')
+
+  return (
+    <Form
+      ref={formRef}
+      className="flex flex-col gap-4"
+      onValidationSubmit={(valid) => setResult(valid ? 'Valid' : 'Invalid')}
+    >
+      <Field
+        name="email"
+        label="Email"
+        value={email}
+        rules={emailSchema}
+        description="Validation comes from Standard Schema v1 ~standard.validate"
+        onReset={() => setEmail('')}
+      >
+        <Input
+          variant="outlined"
+          type="email"
+          value={email}
+          onValueChange={setEmail}
+          clearable
+        />
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" color="primary">
+          Submit
+        </Button>
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={() => {
+            void formRef.current?.validate()
+          }}
+        >
+          Validate
+        </Button>
+      </div>
+      {result ? <span className="text-sm text-on-surface-variant">{result}</span> : null}
+    </Form>
+  )
+}
 ```
 
-In production apps, pass Zod, Valibot, or ArkType schemas directly:
+### Zod Standard Schema Validation
 
-```tsx pure
+```tsx
+import { useState } from 'react'
+import { Button, Field, Form, Input } from '@clencat/varlet-react'
 import { z } from 'zod'
-import { Field, Form, Input } from '@clencat/varlet-react'
 
 const emailSchema = z.string().email('Please enter a valid email')
+const passwordSchema = z.string().min(8, 'Password must be at least 8 characters')
 
-<Form>
-  <Field name="email" label="Email" value={email} rules={emailSchema}>
-    <Input variant="outlined" value={email} onValueChange={setEmail} />
-  </Field>
-</Form>
+export default function FormZodExample() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [status, setStatus] = useState('')
+
+  return (
+    <Form
+      className="flex flex-col gap-4"
+      onValidationSubmit={(valid) => setStatus(valid ? 'Credentials are valid' : 'Please check the form')}
+    >
+      <Field
+        name="email"
+        label="Email"
+        value={email}
+        rules={emailSchema}
+        required
+        onReset={() => setEmail('')}
+      >
+        <Input
+          variant="outlined"
+          type="email"
+          value={email}
+          onValueChange={setEmail}
+        />
+      </Field>
+      <Field
+        name="password"
+        label="Password"
+        value={password}
+        rules={passwordSchema}
+        required
+        onReset={() => setPassword('')}
+      >
+        <Input
+          variant="outlined"
+          type="password"
+          value={password}
+          onValueChange={setPassword}
+          clearable
+        />
+      </Field>
+      <Button type="submit" color="primary">
+        Submit
+      </Button>
+      {status ? <span className="text-sm text-on-surface-variant">{status}</span> : null}
+    </Form>
+  )
+}
 ```
 
-## Form-Level Disabled & ReadOnly
+### Form Context Inheritance for disabled / readOnly
 
-Setting `disabled` or `readOnly` on `Form` propagates automatically via React 19 Context to nested `Input` and `Select` controls:
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Field, Form, Input, Select, Switch } from '@clencat/varlet-react'
+import type { FormHandle } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/form/states.tsx"
+const regionOptions = [
+  { label: 'East', value: 'east' },
+  { label: 'North', value: 'north' },
+  { label: 'South', value: 'south' },
+]
+
+export default function FormContextStatesExample() {
+  const formRef = useRef<FormHandle>(null)
+  const [company, setCompany] = useState('')
+  const [region, setRegion] = useState('')
+  const [enabled, setEnabled] = useState(true)
+  const [disabled, setDisabled] = useState(false)
+  const [readOnly, setReadOnly] = useState(false)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Form
+        ref={formRef}
+        disabled={disabled}
+        readOnly={readOnly}
+        scrollToError="end"
+        scrollToErrorOffsetY={24}
+        className="flex flex-col gap-4"
+      >
+        <Field
+          name="company"
+          label="Company"
+          value={company}
+          rules={(value) => (String(value).trim() ? true : 'Company name is required')}
+          onReset={() => setCompany('')}
+        >
+          <Input
+            variant="outlined"
+            value={company}
+            onValueChange={setCompany}
+            clearable
+          />
+        </Field>
+        <Field
+          name="region"
+          label="Region"
+          value={region}
+          rules={(value) => (value ? true : 'Please select a region')}
+          onReset={() => setRegion('')}
+        >
+          <Select
+            variant="outlined"
+            options={regionOptions}
+            value={region}
+            onValueChange={(next) => {
+              if (typeof next === 'string') setRegion(next)
+            }}
+          />
+        </Field>
+        <Field name="enabled" label="Enable notifications" value={enabled}>
+          <Switch checked={enabled} onCheckedChange={setEnabled} />
+        </Field>
+      </Form>
+      <div className="flex gap-2">
+        <Button type="button" variant="outlined" onClick={() => setDisabled((value) => !value)}>
+          Toggle Disabled
+        </Button>
+        <Button type="button" variant="outlined" onClick={() => setReadOnly((value) => !value)}>
+          Toggle ReadOnly
+        </Button>
+        <Button
+          type="button"
+          color="primary"
+          onClick={() => {
+            void formRef.current?.validate()
+          }}
+        >
+          Validate and Scroll to Error
+        </Button>
+      </div>
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### FormHandle (`ref` methods)
+- `Form` props: `disabled` (default `false`), `readOnly` (default `false`), `scrollToError` (`"start"` / `"end"`), `scrollToErrorOffsetY` (number in px or CSS unit string, default `0`), `onSubmit`, `onReset`, `onValidationSubmit`, `className`, `children`, `ref` (`FormHandle`), with remaining attributes forwarded to the native `<form>`.
+- `FormHandle` is exposed through `ref`: `validate(): Promise<boolean>` validates every registered `Field` in parallel; `reset(): void` calls each `Field` `onReset` and clears errors; `resetValidation(): void` clears errors without changing values.
+- `Field` props: `name`, `label`, `description`, `value`, `rules` (one rule or an array: sync/async functions returning `true` or an error string, or a Standard Schema v1 object), `errorMessage` (takes precedence over internal validation errors), `extraMessage`, `disabled` (default `false`, merged with the parent `Form` disabled state), `readOnly` (merged with the parent `Form` readOnly state), `required`, `onReset`, `classNames` (`root` / `label` / `control` / `description` / `error` / `extraMessage`), `ref` (root `<div>`).
+- Standard Schema v1 only requires `~standard` with `version: 1`, `vendor`, and `validate(value)` returning `{ value }` or `{ issues: [{ message, path? }] }` (may be async). Zod / Valibot / ArkType schemas can be passed directly to `rules`.
+- Submit and scroll behavior: when `onValidationSubmit` is provided, `Form` automatically prevents native submission (still calling `onSubmit`) and calls `onValidationSubmit(valid)` after validating. Native reset invokes `reset()` and `onReset`. `scrollToError="start"` scrolls to the first invalid field and `"end"` to the last; `scrollToErrorOffsetY` is subtracted from the target scroll position.
+- `Form` provides `disabled` / `readOnly` / `register` through `<FormContext value>`, so every control that reads `useFormContext()` (`Input`, `DateInput`, `OtpInput`, `AutoComplete`, `Select`, `SegmentedButtons`, `Radio`/`RadioGroup`, `Checkbox`/`CheckboxGroup`, `Counter`, `Switch`, `Slider`, `Rate`, `Uploader`) inherits `Form` `disabled`/`readOnly`; `Field` itself also merges the context state.
 
-| Method | Description | Type |
-| --- | --- | --- |
-| `validate` | Validate all registered `Field` items | `() => Promise<boolean>` |
-| `reset` | Reset all fields (invokes each `onReset`) and clear errors | `() => void` |
-| `resetValidation` | Clear validation errors only | `() => void` |
+## API Reference
 
-### Form Props
+### FieldProps
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `disabled` | Disable nested form controls | `boolean` | `false` |
-| `readOnly` | Mark nested form controls read-only | `boolean` | `false` |
-| `scrollToError` | Scroll the first (`'start'`) or last (`'end'`) invalid field into view on failed validation/submit | `'start' \| 'end'` | - |
-| `scrollToErrorOffsetY` | Vertical offset subtracted when scrolling to an invalid field (`px` number or CSS unit) | `number \| string` | `0` |
-| `onSubmit` | Native form submit handler | `FormEventHandler<HTMLFormElement>` | - |
-| `onReset` | Callback fired when the form is reset | `() => void` | - |
-| `onValidationSubmit` | Callback fired after submit validation completes | `(valid: boolean) => void` | - |
-| `className` | Custom class name | `string` | - |
-| `children` | Form content | `ReactNode` | - |
-| `ref` | Native React 19 ref (`FormHandle`) | `Ref<FormHandle>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLFormElement>` | `Omit<HTMLAttributes<HTMLFormElement>, 'onSubmit' \| 'onReset' \| 'children'>` | - |
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | - | No | Field identifier passed to Base UI `Field.Root`. |
+| `label` | `ReactNode` | - | No | Accessible label displayed above the control. |
+| `description` | `ReactNode` | - | No | Optional helper text displayed below the control. |
+| `value` | `unknown` | - | No | Current field value validated against `rules` when `form.validate()` runs. |
+| `rules` | `ValidationRule \| readonly ValidationRule[]` | - | No | Sync/async validator function(s) or Standard Schema v1 object(s) (Zod, Valibot, ArkType). |
+| `errorMessage` | `ReactNode` | - | No | Externally controlled error message that takes precedence over internal validation errors. |
+| `extraMessage` | `ReactNode` | - | No | Secondary helper or extra message rendered alongside or below the error message. |
+| `disabled` | `boolean` | `false` | No | Disables the field and overrides the parent form's `disabled` state when `true`. |
+| `readOnly` | `boolean` | `false` | No | Marks the field as read-only. |
+| `required` | `boolean` | `false` | No | Displays a semantic required indicator next to the label. |
+| `onReset` | `() => void` | - | No | Callback fired when the parent `<Form>` invokes `reset()`. |
+| `children` | `ReactNode` | - | Yes | Control element rendered inside the field. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge` onto the root element. |
+| `classNames` | `FieldClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered field root `<div>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onReset" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
 
-### Field Props
+### FormProps
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `name` | Field name | `string` | - |
-| `label` | Field label | `ReactNode` | - |
-| `description` | Helper description text | `ReactNode` | - |
-| `value` | Current value passed to validation rules | `unknown` | - |
-| `rules` | Sync/async rule functions or Standard Schema v1 | `ValidationRule \| readonly ValidationRule[]` | - |
-| `errorMessage` | Externally controlled error message | `ReactNode` | - |
-| `extraMessage` | Secondary helper/extra message rendered alongside or below error message | `ReactNode` | - |
-| `disabled` | Disable field | `boolean` | `false` |
-| `readOnly` | Read-only field | `boolean` | `false` |
-| `required` | Show required indicator | `boolean` | `false` |
-| `onReset` | Callback invoked by `form.reset()` | `() => void` | - |
-| `children` | Control element | `ReactNode` | - |
-| `className` | Root element class name | `string` | - |
-| `classNames` | Slot class overrides | `{ root?, label?, control?, description?, error?, extraMessage? }` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'onReset' \| 'children'>` | - |
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `disabled` | `boolean` | `false` | No | Disables all descendant form controls that read `useFormContext()`. |
+| `readOnly` | `boolean` | `false` | No | Marks all descendant form controls that read `useFormContext()` as read-only. |
+| `scrollToError` | `"start" \| "end"` | - | No | Scrolls the first (`'start'`) or last (`'end'`) invalid field into view when validation or submit fails. |
+| `scrollToErrorOffsetY` | `number \| string` | `0` | No | Vertical scroll offset subtracted when scrolling to an invalid field (number in `px` or CSS unit string). |
+| `onSubmit` | `FormEventHandler<HTMLFormElement>` | - | No | Native form submit handler. |
+| `onReset` | `() => void` | - | No | Callback fired when the form is reset. |
+| `onValidationSubmit` | `(valid: boolean) => void` | - | No | Called after validating all registered `<Field>` items on form submit. When provided, native form submission is prevented automatically. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `children` | `ReactNode` | - | No | Form contents. |
+| `ref` | `Ref<FormHandle>` | - | No | Native React 19 ref exposing imperative `FormHandle` methods. |
+| `...rest` | `Omit<HTMLAttributes<HTMLFormElement>, "onSubmit" \| "onReset" \| "children">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### FormHandle (ref Handle)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `validate` | `() => Promise<boolean>` | - | Yes | Validates all registered `<Field>` items and resolves to `true` if every field passes. |
+| `reset` | `() => void` | - | Yes | Resets all registered `<Field>` items and clears their validation messages. |
+| `resetValidation` | `() => void` | - | Yes | Clears validation messages on all registered `<Field>` items without resetting values. |
+
+### Slots (`FieldClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the root field container. |
+| `label` | Custom class name for the field label element. |
+| `control` | Custom class name for the control wrapper element. |
+| `description` | Custom class name for the helper description element. |
+| `error` | Custom class name for the validation error message element. |
+| `extraMessage` | Custom class name for the secondary extra message element. |
+
+### Exported Types
+
+```ts
+export interface FieldRegistration {
+  /**
+   * Validates the field against its rules and returns whether it passed.
+   */
+  validate: () => Promise<boolean>;
+  /**
+   * Returns the field root DOM element for scrolling to validation errors.
+   */
+  getElement: () => HTMLElement | null;
+  /**
+   * Resets the field value via `onReset` and clears its validation error.
+   */
+  reset: () => void;
+  /**
+   * Clears the field's validation error without changing its value.
+   */
+  resetValidation: () => void;
+}
+
+export interface FormContextValue {
+  /**
+   * Whether descendant form controls should be disabled.
+   */
+  disabled: boolean;
+  /**
+   * Whether descendant form controls should be read-only.
+   */
+  readOnly: boolean;
+  /**
+   * Registers a `<Field>` with the parent `<Form>` and returns an unregister cleanup function.
+   */
+  register: (field: FieldRegistration) => () => void;
+}
+```

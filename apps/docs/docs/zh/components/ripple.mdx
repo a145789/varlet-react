@@ -1,24 +1,88 @@
-# Ripple 水波纹（useRipple）
+# Ripple (useRipple)
 
-`varlet-react` 通过 React 19 原生 ref 清理回调 Hook `useRipple` 提供 GPU 加速的 MD3 水波纹交互，支持 Pointer Events 与键盘 `Enter` / `Space` 触发，并自动遵循 `VarletProvider` 全局 `ripple` 开关。
+`useRipple` 返回 React 19 ref 清理回调，通过 Pointer Events、WAAPI 与键盘 `Enter`/`Space` 为任意 `HTMLElement` 添加 MD3 水波纹效果，并遵循 `<VarletProvider ripple>` 全局开关。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/ripple/basic.tsx"
+- **导入**: `import { useRipple } from '@clencat/varlet-react'`
+- **类型导入**: `import type { UseRippleOptions } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: 依赖 `theme.css` / `animations.css` 中的 `var-ripple` 工具类（无独立 `styles/<slug>.css`）
+- **Context / Portal 集成**: `useVarletContext()`（读取 `<VarletProvider>` 主题/语言/水波纹/默认值）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+
+## 用法示例
+
+### 基础用法
+
+```tsx
+import { useRipple } from '@clencat/varlet-react'
+
+export default function RippleBasicExample() {
+  const rippleRef = useRipple()
+
+  return (
+    <div
+      ref={rippleRef}
+      role="button"
+      tabIndex={0}
+      className="flex h-24 w-56 cursor-pointer select-none items-center justify-center rounded-shape-md bg-surface-container-high text-sm text-on-surface shadow-elevation-2"
+    >
+      点击或按 Enter / Space
+    </div>
+  )
+}
 ```
 
-## 自定义颜色与禁用
+### 自定义颜色与禁用状态
 
-```tsx file="../../../demos/ripple/custom-color.tsx"
+```tsx
+import { useRipple } from '@clencat/varlet-react'
+
+export default function RippleOptionsExample() {
+  const warningRef = useRipple({ color: 'var(--color-warning)' })
+  const disabledRef = useRipple({ disabled: true })
+
+  return (
+    <div className="flex flex-wrap gap-4">
+      <div
+        ref={warningRef}
+        role="button"
+        tabIndex={0}
+        className="flex h-24 w-44 cursor-pointer select-none items-center justify-center rounded-shape-md bg-warning-container text-sm text-on-warning-container shadow-elevation-2"
+      >
+        警告色波纹
+      </div>
+      <div
+        ref={disabledRef}
+        role="button"
+        tabIndex={0}
+        className="flex h-24 w-44 cursor-not-allowed select-none items-center justify-center rounded-shape-md bg-surface-container-high text-sm text-text-disabled"
+      >
+        已禁用波纹
+      </div>
+    </div>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### useRipple(options?)
+- 返回值类型为 `(el: HTMLElement | null) => () => void`，可直接作为 `ref` 传入；React 19 会在元素卸载或替换时调用返回的清理函数，自动移除事件监听与波纹节点。合并多个 ref 时在回调 ref 中依次调用并返回合并后的清理函数。
+- 选项：`disabled` 默认 `false`，禁用该元素的水波纹；`color` 自定义波纹颜色（写入 `--var-ripple-color`），默认使用 `currentColor`。
+- `<VarletProvider ripple>` 默认为 `true`；传入 `ripple={false}` 时所有 `useRipple` 都失效，组件内部使用的 `useRipple` 也会同步响应。
+- `var-ripple` CSS 来自 `theme.css` / `animations.css`（实际工具类为 `var-ripple-wave`，没有独立的 `styles/ripple.css`）；手动按需引入 CSS 时需确保加载了 `theme.css` 或 `animations.css`。
+- 交互细节：仅响应主鼠标键/触控/触控笔的 `pointerdown`；键盘 `Enter`/`Space`（非重复按键）生成居中波纹，`keyup`/`blur` 时退场；触控移动超过 10px 会取消波纹；首次触发时若元素为 `position: static` 会自动补 `position: relative`，`overflow: visible` 会补 `overflow: hidden`；入波纹 250ms、最短可见 250ms、退场 180ms。
 
-返回值：`(el: HTMLElement | null) => () => void`（React 19 ref 清理回调）。
+## API 参考
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `disabled` | 是否禁用该元素的水波纹效果 | `boolean` | `false` |
-| `color` | 自定义波纹 CSS 颜色 | `string` | `currentColor` |
+### `useRipple`
+
+```ts
+function useRipple(options?: UseRippleOptions): (el: HTMLElement | null) => () => void
+```
+
+### UseRippleOptions
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用该元素的水波纹效果 |
+| `color` | `string` | - | 否 | 自定义波纹 CSS 颜色 |

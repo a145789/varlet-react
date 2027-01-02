@@ -1,32 +1,140 @@
-# Pagination 分页
+# Pagination
 
-用于长列表或表格的数据分页导航，支持标准页码、简洁模式、每页条数切换、快速跳转及国际化文案。
+`Pagination` 用于分页导航，支持完整分页器与紧凑 `simple` 模式、每页条数切换、快速跳转、总数展示、禁用状态与插槽类名定制。
 
-## 基础用法
+## 快速参考
 
-```tsx file="../../../demos/pagination/basic.tsx"
+- **导入**: `import { Pagination } from '@clencat/varlet-react'`
+- **类型导入**: `import type { PaginationClassNames, PaginationProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/pagination.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
+- **Context / Portal 集成**: `useLocale()`（读取 `<VarletProvider>` 国际化文案）; `useRipple()`（遵循 `<VarletProvider ripple>` 全局开关）
+
+## 用法示例
+
+### 受控完整分页
+
+```tsx
+import { useState } from 'react'
+import { Pagination } from '@clencat/varlet-react'
+
+export default function PaginationFullExample() {
+  const [current, setCurrent] = useState(1)
+  const [size, setSize] = useState(10)
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Pagination
+        simple={false}
+        current={current}
+        size={size}
+        total={128}
+        sizeOption={[10, 20, 50]}
+        showSizeChanger
+        onChange={(nextCurrent, nextSize) => {
+          setCurrent(nextCurrent)
+          setSize(nextSize)
+        }}
+      />
+      <span className="text-xs text-on-surface-variant">
+        当前第 {current} 页，每页 {size} 条
+      </span>
+    </div>
+  )
+}
 ```
 
-## API
+### 紧凑模式与总数展示
 
-### Pagination Props
+```tsx
+import { Pagination } from '@clencat/varlet-react'
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `current` | 受控当前页码 | `number` | - |
-| `defaultCurrent` | 非受控初始页码 | `number` | `1` |
-| `onCurrentChange` | 页码变化回调 | `(current: number) => void` | - |
-| `size` | 受控每页条数 | `number` | - |
-| `defaultSize` | 非受控每页条数 | `number` | `10` |
-| `onSizeChange` | 每页条数变化回调 | `(size: number) => void` | - |
-| `total` | 数据总条数 | `number` | `0` |
-| `onChange` | 页码或每页条数变化回调 | `(current: number, size: number) => void` | - |
-| `maxPagerCount` | 最大可见页码按钮数 | `number` | `5` |
-| `showSizeChanger` | 显示每页条数选择器 | `boolean` | `true` |
-| `showQuickJumper` | 显示快速跳转输入框 | `boolean` | `false` |
-| `simple` | 开启简洁移动端模式 | `boolean` | `true` |
-| `showTotal` | 总条数渲染函数 | `(total: number, range: readonly [number, number]) => ReactNode` | - |
-| `sizeOption` | 可选每页条数列表 | `readonly number[]` | `[10, 20, 50, 100]` |
-| `disabled` | 禁用分页控件 | `boolean` | `false` |
-| `elevation` | 阴影层级 | `boolean \| number` | `true` |
-| `classNames` | 插槽自定义类名 | `PaginationClassNames` | - |
+export default function PaginationSimpleExample() {
+  return (
+    <Pagination
+      simple
+      defaultCurrent={2}
+      defaultSize={10}
+      total={86}
+      showSizeChanger={false}
+      showTotal={(total, range) =>
+        '第 ' + range[0] + '-' + range[1] + ' 条，共 ' + total + ' 条'
+      }
+    />
+  )
+}
+```
+
+### 快速跳转与禁用状态
+
+```tsx
+import { Pagination } from '@clencat/varlet-react'
+
+export default function PaginationAdvancedExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Pagination
+        simple={false}
+        defaultCurrent={1}
+        total={200}
+        showQuickJumper
+        showSizeChanger={false}
+        maxPagerCount={7}
+      />
+      <Pagination
+        simple={false}
+        defaultCurrent={1}
+        total={40}
+        disabled
+        showSizeChanger={false}
+      />
+    </div>
+  )
+}
+```
+
+## 行为说明与避坑
+
+- 受控使用 `current` / `size`，非受控使用 `defaultCurrent`（默认 `1`）/ `defaultSize`（默认 `10`）；`onCurrentChange(current)`、`onSizeChange(size)` 分别监听，统一回调 `onChange(current, size)` 在页码或每页条数变化时触发。
+- `simple` 默认 `true`（紧凑移动端 `当前页 / 总页数` 布局），完整分页器需显式传 `simple={false}`；`showSizeChanger` 默认 `true`，`showQuickJumper` 默认 `false`，`sizeOption` 默认 `[10, 20, 50, 100]`。
+- `total` 默认 `0`；`maxPagerCount` 默认 `5`（内部最小为 3）；`showTotal(total, range)` 接收总数与当前页区间 `[start, end]`。
+- `disabled` 默认 `false`；`elevation` 默认 `true`，仅影响普通模式下的非禁用页码按钮，可传 `0`–`24` 或 `false`；`classNames` 支持 `root` / `item` / `active` / `ellipsis` / `sizeChanger` / `jumper` / `total` 插槽。`ref` 指向根 `<nav>` 元素。
+
+## API 参考
+
+### PaginationProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `current` | `number` | - | 否 | 受控当前页码 |
+| `defaultCurrent` | `number` | `1` | 否 | 非受控初始页码 |
+| `onCurrentChange` | `(current: number) => void` | - | 否 | 页码变化回调 |
+| `size` | `number` | - | 否 | 受控每页条数 |
+| `defaultSize` | `number` | `10` | 否 | 非受控每页条数 |
+| `onSizeChange` | `(size: number) => void` | - | 否 | 每页条数变化回调 |
+| `total` | `number` | `0` | 否 | 数据总条数 |
+| `onChange` | `(current: number, size: number) => void` | - | 否 | 页码或每页条数变化回调 |
+| `maxPagerCount` | `number` | `5` | 否 | 最大可见页码按钮数 |
+| `showSizeChanger` | `boolean` | `true` | 否 | 显示每页条数选择器 |
+| `showQuickJumper` | `boolean` | `false` | 否 | 显示快速跳转输入框 |
+| `simple` | `boolean` | `true` | 否 | 开启简洁移动端模式 |
+| `showTotal` | `(total: number, range: readonly [number, number]) => ReactNode` | - | 否 | 总条数渲染函数 |
+| `sizeOption` | `readonly number[]` | `[10, 20, 50, 100]` | 否 | 可选每页条数列表 |
+| `disabled` | `boolean` | `false` | 否 | 禁用分页控件 |
+| `elevation` | `boolean \| number` | `true` | 否 | 阴影层级 |
+| `className` | `string` | - | 否 | Custom class name merged onto the root `<nav>` element. |
+| `classNames` | `PaginationClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLElement>` | - | 否 | Native React 19 ref to the root `<nav>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "onChange">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`PaginationClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the root `<nav>` container. |
+| `item` | Custom class name for each page/prev/next button. |
+| `active` | Custom class name added to the active page button. |
+| `ellipsis` | Custom class name for ellipsis markers. |
+| `sizeChanger` | Custom class name for the page-size `<select>` element. |
+| `jumper` | Custom class name for the quick jumper wrapper. |
+| `total` | Custom class name for the total summary text. |

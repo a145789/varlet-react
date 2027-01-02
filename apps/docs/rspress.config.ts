@@ -1,9 +1,5 @@
-import path from 'node:path'
 import { defineConfig } from '@rspress/core'
-import { pluginPreview } from '@rspress/plugin-preview'
 
-const previewWrapperPath = path.resolve(import.meta.dirname, 'theme/preview-wrapper.tsx')
-const demoLocalePath = path.resolve(import.meta.dirname, 'demos/_shared/use-demo-locale.ts')
 const docsBase = process.env.DOCS_BASE ?? (process.env.GITHUB_ACTIONS ? '/varlet-react/' : '/')
 
 export default defineConfig({
@@ -68,6 +64,7 @@ export default defineConfig({
               items: [
                 { text: '快速开始', link: '/guide/quick-start' },
                 { text: '主题定制', link: '/guide/theme' },
+                { text: '最佳实践', link: '/guide/best-practices' },
                 { text: 'AI Agent 指南', link: '/guide/ai-guide' },
               ],
             },
@@ -204,6 +201,7 @@ export default defineConfig({
               items: [
                 { text: 'Quick Start', link: '/en/guide/quick-start' },
                 { text: 'Theme', link: '/en/guide/theme' },
+                { text: 'Best Practices', link: '/en/guide/best-practices' },
                 { text: 'AI Agent Guide', link: '/en/guide/ai-guide' },
               ],
             },
@@ -320,34 +318,17 @@ export default defineConfig({
       },
     ],
   },
-  plugins: [
-    pluginPreview({
-      defaultRenderMode: 'preview',
-      defaultPreviewMode: 'iframe-fixed',
-      iframeOptions: {
-        devPort: 7890,
-        builderConfig: {
-          resolve: {
-            alias: {
-              '../_shared/use-demo-locale': demoLocalePath,
-            },
-          },
+  builderConfig: {
+    html: {
+      tags: [
+        {
+          tag: 'script',
+          head: true,
+          append: false,
+          children:
+            "if(location.search.indexOf('__preview=')!==-1){document.documentElement.classList.add('varlet-preview-mode')}",
         },
-        customEntry: ({ demoPath }) => `
-import { createRoot } from 'react-dom/client';
-import { PreviewWrapper } from ${JSON.stringify(previewWrapperPath)};
-import Demo from ${JSON.stringify(demoPath)};
-
-const container = document.getElementById('root');
-if (container) {
-  createRoot(container).render(
-    <PreviewWrapper>
-      <Demo />
-    </PreviewWrapper>
-  );
-}
-`,
-      },
-    }),
-  ],
+      ],
+    },
+  },
 })

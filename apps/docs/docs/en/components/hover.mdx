@@ -1,24 +1,110 @@
 # Hover (useHover)
 
-`useHover` tracks pointer hover state on an element, managing `mouseenter` and `mouseleave` listeners via a React 19 ref cleanup callback.
+`useHover` listens for `mouseenter`/`mouseleave` through a React 19 ref cleanup callback and returns reactive `isHovered` state plus a `ref`, with optional disabled state and a change callback.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/hover/basic.tsx"
+- **Import**: `import { useHover } from '@clencat/varlet-react'`
+- **Types**: `import type { UseHoverOptions, UseHoverReturn } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: none (pure JS hook, no CSS required)
+
+## Usage
+
+### Style Binding
+
+```tsx
+import { cn, useHover } from '@clencat/varlet-react'
+
+export default function HoverStyleExample() {
+  const { ref, isHovered } = useHover()
+
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        'flex h-28 w-56 cursor-pointer select-none items-center justify-center rounded-shape-md text-sm transition-colors duration-250',
+        isHovered ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface',
+      )}
+    >
+      {isHovered ? 'Hovered' : 'Hover me'}
+    </div>
+  )
+}
 ```
 
-## Hover Overlay Reveal
+### Merge Refs with useRipple & Toggle Disabled
 
-```tsx file="../../../demos/hover/overlay.tsx"
+```tsx
+import { useState } from 'react'
+import { Button, cn, useHover, useRipple } from '@clencat/varlet-react'
+
+export default function HoverRippleMergeExample() {
+  const [disabled, setDisabled] = useState(false)
+  const { ref: hoverRef, isHovered } = useHover({ disabled })
+  const rippleRef = useRipple({ disabled })
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <div
+        ref={(element) => {
+          const cleanupHover = hoverRef(element)
+          const cleanupRipple = rippleRef(element)
+          return () => {
+            cleanupHover()
+            cleanupRipple()
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-disabled={disabled}
+        className={cn(
+          'flex h-24 w-56 cursor-pointer select-none items-center justify-center rounded-shape-md text-sm transition-colors duration-250',
+          isHovered ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface',
+        )}
+      >
+        {disabled ? 'Interaction disabled' : 'Hover and click'}
+      </div>
+      <Button size="small" variant="tonal" onClick={() => setDisabled((value) => !value)}>
+        {disabled ? 'Enable' : 'Disable'}
+      </Button>
+    </div>
+  )
+}
 ```
 
-## API
+## Behavior & Pitfalls
 
-### useHover(options?)
+- Returns `{ ref, isHovered }`. Attach `ref` directly to the target `HTMLElement`; the cleanup function removes the `mouseenter`/`mouseleave` listeners.
+- Options: `disabled` defaults to `false`; when `true`, no listeners are attached and `isHovered` is forced to `false`. `onHoverChange(isHovered)` fires when the hover state changes.
+- Only mouse enter/leave is tracked, not touch presses. To merge other refs (such as `useRipple`), call each ref callback and return a combined cleanup function, following the React 19 ref cleanup convention.
+- No extra CSS is required (pure JS hook).
 
-Returns: `{ ref: (el: HTMLElement | null) => () => void; isHovered: boolean }`.
+## API Reference
 
-| Option | Description | Type | Default |
-| --- | --- | --- | --- |
-| `disabled` | Disable tracking and force `isHovered` to `false` | `boolean` | `false` |
-| `onHoverChange` | Fired when hover state changes | `(isHovered: boolean) => void` | - |
+### `useHover`
+
+```ts
+function useHover(options?: UseHoverOptions): UseHoverReturn
+```
+
+### UseHoverOptions
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `disabled` | `boolean` | `false` | No | Disables hover tracking and forces `isHovered` to `false`. |
+| `onHoverChange` | `(isHovered: boolean) => void` | - | No | Callback fired whenever the hover state changes. |
+
+### Exported Types
+
+```ts
+export interface UseHoverReturn {
+  /**
+   * React 19 ref cleanup callback to attach to the tracked element.
+   */
+  ref: (el: HTMLElement | null) => () => void;
+  /**
+   * Whether the tracked element is currently hovered.
+   */
+  isHovered: boolean;
+}
+```

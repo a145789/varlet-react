@@ -1,33 +1,199 @@
 # Swipe
 
-A touch- and pointer-friendly carousel supporting autoplay, looping, vertical sliding, custom indicator rendering, and imperative navigation via `ref`.
+`Swipe` is a touch and pointer-friendly carousel with horizontal/vertical sliding, looping, autoplay, custom indicators, optional navigation buttons, and imperative control through `SwipeHandle`.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/swipe/basic.tsx"
+- **Import**: `import { Swipe, SwipeItem } from '@clencat/varlet-react'`
+- **Types**: `import type { SwipeClassNames, SwipeHandle, SwipeIndicatorRenderProps, SwipeItemProps, SwipeNavigation, SwipeProps, SwipeToOptions } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/swipe.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Modes**: Ref Handle: `SwipeHandle`
+
+## Usage
+
+### Basic Carousel & Autoplay
+
+```tsx
+import { Swipe, SwipeItem } from '@clencat/varlet-react'
+
+const SLIDES = [
+  { title: 'Slide 1', className: 'bg-primary text-on-primary' },
+  { title: 'Slide 2', className: 'bg-success text-on-success' },
+  { title: 'Slide 3', className: 'bg-warning text-on-warning' },
+]
+
+export default function SwipeBasicExample() {
+  return (
+    <Swipe className="h-48 w-full max-w-md rounded-shape-lg" autoplay={3000} navigation="hover">
+      {SLIDES.map((slide) => (
+        <SwipeItem key={slide.title}>
+          <div className={'flex h-full items-center justify-center text-lg font-medium ' + slide.className}>
+            {slide.title}
+          </div>
+        </SwipeItem>
+      ))}
+    </Swipe>
+  )
+}
 ```
 
-## API
+### Vertical Swipe & Custom Indicator
 
-### Swipe Props
+```tsx
+import { Swipe, SwipeItem } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `initialIndex` | Initial zero-based slide index | `number` | `0` |
-| `autoplay` | Autoplay interval in milliseconds | `number` | - |
-| `duration` | Transition duration in milliseconds | `number` | `300` |
-| `loop` | Wrap navigation from end to start | `boolean` | `true` |
-| `vertical` | Enable vertical sliding | `boolean` | `false` |
-| `indicator` | Show default dots or custom render function | `boolean \| ((props: SwipeIndicatorRenderProps) => ReactNode)` | `true` |
-| `indicatorColor` | Custom color for the active dot | `string` | - |
-| `navigation` | Show previous/next arrow buttons (`'hover'` reveals on hover/focus-within) | `boolean \| 'hover'` | `false` |
-| `touchable` | Enable drag gestures | `boolean` | `true` |
-| `onChange` | Fired when the active index changes | `(index: number) => void` | - |
-| `className` | Custom root class name | `string` | - |
-| `classNames` | Slot-level class overrides (`root`, `track`, `indicators`, `indicator`, `navigation`) | `SwipeClassNames` | - |
-| `ref` | Imperative handle `{ prev, next, to }` | `Ref<SwipeHandle>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>` | - |
+const SLIDES = ['A', 'B', 'C', 'D']
 
-### SwipeItem Props
+export default function SwipeCustomIndicatorExample() {
+  return (
+    <Swipe
+      vertical
+      className="h-56 w-full max-w-sm rounded-shape-lg border border-outline-variant"
+      indicator={({ index, length, to }) => (
+        <div className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-2">
+          {Array.from({ length }, (_, item) => (
+            <button
+              key={item}
+              type="button"
+              aria-label={'Slide ' + (item + 1)}
+              onClick={() => to(item)}
+              className={
+                item === index
+                  ? 'size-2.5 rounded-shape-full border-0 bg-primary p-0'
+                  : 'size-2.5 rounded-shape-full border-0 bg-outline-variant p-0'
+              }
+            />
+          ))}
+        </div>
+      )}
+    >
+      {SLIDES.map((item) => (
+        <SwipeItem key={item}>
+          <div className="flex h-full items-center justify-center bg-surface-container-high text-2xl font-semibold">
+            {item}
+          </div>
+        </SwipeItem>
+      ))}
+    </Swipe>
+  )
+}
+```
 
-Accepts standard `HTMLAttributes<HTMLDivElement>` plus `className`, `children`, and `ref?: Ref<HTMLDivElement>`.
+### Imperative Navigation (SwipeHandle)
+
+```tsx
+import { useRef } from 'react'
+import { Button, Space, Swipe, SwipeItem } from '@clencat/varlet-react'
+import type { SwipeHandle } from '@clencat/varlet-react'
+
+export default function SwipeImperativeExample() {
+  const swipeRef = useRef<SwipeHandle>(null)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Swipe ref={swipeRef} initialIndex={1} className="h-40 w-full max-w-md rounded-shape-lg">
+        {['A', 'B', 'C'].map((item) => (
+          <SwipeItem key={item}>
+            <div className="flex h-full items-center justify-center bg-surface-container-high text-2xl font-semibold">
+              {item}
+            </div>
+          </SwipeItem>
+        ))}
+      </Swipe>
+      <Space size="small">
+        <Button size="small" onClick={() => swipeRef.current?.prev()}>
+          Prev
+        </Button>
+        <Button size="small" color="primary" onClick={() => swipeRef.current?.next()}>
+          Next
+        </Button>
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => swipeRef.current?.to(2, { event: false })}
+        >
+          Jump to slide 3 without onChange
+        </Button>
+      </Space>
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- Wrap multiple `SwipeItem` children inside `Swipe`. `initialIndex` defaults to `0`, `duration` to `300` ms, `loop` to `true`, `vertical` to `false`, and `touchable` to `true`.
+- Pass an interval in milliseconds to `autoplay` to advance automatically; omit it to disable autoplay. `onChange(index)` fires when the active slide index changes.
+- `indicator` defaults to `true` and renders default dots, or accepts a render function `({ index, length, to }) => ReactNode`. `indicatorColor` customizes the active dot color.
+- `navigation` defaults to `false` and accepts `true` or `"hover"` (shows arrows on hover/focus-within). `classNames` supports `root` / `track` / `indicators` / `indicator` / `navigation` slots.
+- `ref` exposes `SwipeHandle` with `prev(options?)`, `next(options?)`, and `to(index, options?)`. `SwipeToOptions.event` defaults to `true` and controls whether imperative navigation fires `onChange`.
+
+## API Reference
+
+### SwipeIndicatorRenderProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `index` | `number` | - | Yes | Zero-based index of the currently active slide. |
+| `length` | `number` | - | Yes | Total number of slides. |
+| `to` | `(targetIndex: number) => void` | - | Yes | Navigate directly to a slide index. |
+
+### SwipeItemProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `className` | `string` | - | No | Custom class name merged onto the slide item container. |
+| `children` | `ReactNode` | - | No | Content rendered inside this slide. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the slide DOM element. |
+| `...rest` | `HTMLAttributes<HTMLDivElement>` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### SwipeProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `initialIndex` | `number` | `0` | No | Initial zero-based slide index. |
+| `autoplay` | `number` | - | No | Automatically advance slides at the given interval in milliseconds. |
+| `duration` | `number` | `300` | No | Slide transition duration in milliseconds. |
+| `loop` | `boolean` | `true` | No | Whether navigation wraps from the last slide back to the first (and vice versa). |
+| `vertical` | `boolean` | `false` | No | Enables vertical sliding instead of horizontal sliding. |
+| `indicator` | `boolean \| ((props: SwipeIndicatorRenderProps) => ReactNode)` | `true` | No | Shows default indicator dots or renders a custom indicator. |
+| `indicatorColor` | `string` | - | No | Custom CSS color applied to the active default indicator dot. |
+| `navigation` | `SwipeNavigation` | `false` | No | Displays previous/next arrow buttons (`'hover'` reveals them on hover or focus-within). |
+| `touchable` | `boolean` | `true` | No | Enables touch and pointer drag gestures. |
+| `onChange` | `(index: number) => void` | - | No | Callback invoked whenever the active slide index changes. |
+| `className` | `string` | - | No | Custom class name merged onto the root container. |
+| `classNames` | `SwipeClassNames` | - | No | Slot-level class name overrides. |
+| `children` | `ReactNode` | - | No | Slide items (`<SwipeItem />`). |
+| `ref` | `Ref<SwipeHandle>` | - | No | Native React 19 ref exposing `{ prev, next, to }` imperative methods. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "onChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### SwipeToOptions
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `event` | `boolean` | `true` | No | Whether to invoke `onChange` when navigating imperatively. |
+
+### SwipeHandle (ref Handle)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `prev` | `(options?: SwipeToOptions) => void` | - | Yes | Navigate to the previous slide. |
+| `next` | `(options?: SwipeToOptions) => void` | - | Yes | Navigate to the next slide. |
+| `to` | `(index: number, options?: SwipeToOptions) => void` | - | Yes | Navigate to a specific zero-based slide index. |
+
+### Slots (`SwipeClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the outer swipe viewport. |
+| `track` | Custom class name for the sliding track container. |
+| `indicators` | Custom class name for the indicator wrapper. |
+| `indicator` | Custom class name for each default indicator dot. |
+| `navigation` | Custom class name for the previous/next navigation arrow buttons. |
+
+### Exported Types
+
+```ts
+export type SwipeNavigation = boolean | "hover"
+```

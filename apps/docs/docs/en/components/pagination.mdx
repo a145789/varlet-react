@@ -1,32 +1,140 @@
 # Pagination
 
-Navigation control for paginating long lists and data tables with full pager buttons, compact `simple` mode, page-size selector, quick jumper, and locale labels.
+`Pagination` provides page navigation with a full pager and compact `simple` mode, page-size selector, quick jumper, total summary, disabled state, and slot class names.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/pagination/basic.tsx"
+- **Import**: `import { Pagination } from '@clencat/varlet-react'`
+- **Types**: `import type { PaginationClassNames, PaginationProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/pagination.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useLocale()` (reads `<VarletProvider>` locale); `useRipple()` (honors `<VarletProvider ripple>`)
+
+## Usage
+
+### Controlled Full Pagination
+
+```tsx
+import { useState } from 'react'
+import { Pagination } from '@clencat/varlet-react'
+
+export default function PaginationFullExample() {
+  const [current, setCurrent] = useState(1)
+  const [size, setSize] = useState(10)
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Pagination
+        simple={false}
+        current={current}
+        size={size}
+        total={128}
+        sizeOption={[10, 20, 50]}
+        showSizeChanger
+        onChange={(nextCurrent, nextSize) => {
+          setCurrent(nextCurrent)
+          setSize(nextSize)
+        }}
+      />
+      <span className="text-xs text-on-surface-variant">
+        Page {current}, {size} items per page
+      </span>
+    </div>
+  )
+}
 ```
 
-## API
+### Simple Mode & Total Summary
 
-### Pagination Props
+```tsx
+import { Pagination } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `current` | Controlled current page (1-based) | `number` | - |
-| `defaultCurrent` | Initial uncontrolled page | `number` | `1` |
-| `onCurrentChange` | Fired when page changes | `(current: number) => void` | - |
-| `size` | Controlled items per page | `number` | - |
-| `defaultSize` | Initial uncontrolled page size | `number` | `10` |
-| `onSizeChange` | Fired when page size changes | `(size: number) => void` | - |
-| `total` | Total number of items | `number` | `0` |
-| `onChange` | Fired when page or size changes | `(current: number, size: number) => void` | - |
-| `maxPagerCount` | Maximum visible page buttons | `number` | `5` |
-| `showSizeChanger` | Show page-size selector | `boolean` | `true` |
-| `showQuickJumper` | Show quick jump input | `boolean` | `false` |
-| `simple` | Compact mobile layout | `boolean` | `true` |
-| `showTotal` | Total summary renderer | `(total: number, range: readonly [number, number]) => ReactNode` | - |
-| `sizeOption` | Selectable page sizes | `readonly number[]` | `[10, 20, 50, 100]` |
-| `disabled` | Disable all controls | `boolean` | `false` |
-| `elevation` | Elevation shadow level | `boolean \| number` | `true` |
-| `classNames` | Slot-level class overrides | `PaginationClassNames` | - |
+export default function PaginationSimpleExample() {
+  return (
+    <Pagination
+      simple
+      defaultCurrent={2}
+      defaultSize={10}
+      total={86}
+      showSizeChanger={false}
+      showTotal={(total, range) =>
+        'Rows ' + range[0] + '-' + range[1] + ' of ' + total
+      }
+    />
+  )
+}
+```
+
+### Quick Jumper & Disabled State
+
+```tsx
+import { Pagination } from '@clencat/varlet-react'
+
+export default function PaginationAdvancedExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Pagination
+        simple={false}
+        defaultCurrent={1}
+        total={200}
+        showQuickJumper
+        showSizeChanger={false}
+        maxPagerCount={7}
+      />
+      <Pagination
+        simple={false}
+        defaultCurrent={1}
+        total={40}
+        disabled
+        showSizeChanger={false}
+      />
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- Use controlled `current` / `size`, or uncontrolled `defaultCurrent` (default `1`) / `defaultSize` (default `10`). `onCurrentChange(current)` and `onSizeChange(size)` track individual changes, while `onChange(current, size)` fires whenever either page or page size changes.
+- `simple` defaults to `true` (compact mobile `current / totalPages` layout); pass `simple={false}` for the full pager. `showSizeChanger` defaults to `true`, `showQuickJumper` defaults to `false`, and `sizeOption` defaults to `[10, 20, 50, 100]`.
+- `total` defaults to `0`. `maxPagerCount` defaults to `5` (internally clamped to at least 3). `showTotal(total, range)` receives the total and the active `[start, end]` range.
+- `disabled` defaults to `false`. `elevation` defaults to `true` and only affects non-disabled item buttons in normal mode; pass `0`–`24` or `false`. `classNames` supports `root` / `item` / `active` / `ellipsis` / `sizeChanger` / `jumper` / `total` slots. `ref` points to the root `<nav>`.
+
+## API Reference
+
+### PaginationProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `current` | `number` | - | No | Controlled current page number (1-based). |
+| `defaultCurrent` | `number` | `1` | No | Initial page number when uncontrolled. |
+| `onCurrentChange` | `(current: number) => void` | - | No | Callback fired when the current page changes. |
+| `size` | `number` | - | No | Controlled number of items per page. |
+| `defaultSize` | `number` | `10` | No | Initial page size when uncontrolled. |
+| `onSizeChange` | `(size: number) => void` | - | No | Callback fired when the page size changes. |
+| `total` | `number` | `0` | No | Total number of data items. |
+| `onChange` | `(current: number, size: number) => void` | - | No | Callback fired when either current page or page size changes. |
+| `maxPagerCount` | `number` | `5` | No | Maximum number of numbered pager buttons rendered between prev/next controls. |
+| `showSizeChanger` | `boolean` | `true` | No | Displays a page-size selector dropdown. |
+| `showQuickJumper` | `boolean` | `false` | No | Displays a quick jump-to-page input. |
+| `simple` | `boolean` | `true` | No | Renders a compact mobile `current / totalPages` layout. |
+| `showTotal` | `(total: number, range: readonly [number, number]) => ReactNode` | - | No | Optional formatter displaying the total item count and active `[start, end]` range. |
+| `sizeOption` | `readonly number[]` | `[10, 20, 50, 100]` | No | Selectable page size options for the size changer. |
+| `disabled` | `boolean` | `false` | No | Disables all pagination controls. |
+| `elevation` | `boolean \| number` | `true` | No | Optional elevation shadow level (`0`–`24`) applied to each non-disabled item button in normal mode. |
+| `className` | `string` | - | No | Custom class name merged onto the root `<nav>` element. |
+| `classNames` | `PaginationClassNames` | - | No | Slot-level class name overrides. |
+| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the root `<nav>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "onChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Slots (`PaginationClassNames`)
+
+| Slot (`classNames`) | Description |
+| --- | --- |
+| `root` | Custom class name for the root `<nav>` container. |
+| `item` | Custom class name for each page/prev/next button. |
+| `active` | Custom class name added to the active page button. |
+| `ellipsis` | Custom class name for ellipsis markers. |
+| `sizeChanger` | Custom class name for the page-size `<select>` element. |
+| `jumper` | Custom class name for the quick jumper wrapper. |
+| `total` | Custom class name for the total summary text. |

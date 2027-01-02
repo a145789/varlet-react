@@ -1,46 +1,98 @@
-# Icon 图标
+# Icon
 
-`<Icon>` 封装了 `@varlet/icons` 字体图标，并会在传入 URL 时自动渲染为 `<img>` 图片。
+封装 `@varlet/icons` 字体图标与图片图标：字体图标名渲染 `<i>`，URL 自动渲染 `<img>`，支持尺寸、颜色、命名空间与名称切换过渡。
 
-## 字体图标
+## 快速参考
 
-引入 `@varlet/icons/dist/css/varlet-icons.css` 后，通过 `name` 指定图标名称：
+- **导入**: `import { Icon } from '@clencat/varlet-react'`
+- **类型导入**: `import type { IconProps } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/icon.css';` — 字体图标另需 `@import '@clencat/varlet-react/icons.css';`
+- **底层原语**: 自定义实现（React 19 + Tailwind CSS v4）
 
-```tsx file="../../../demos/icon/basic.tsx"
+## 用法示例
+
+### 字体图标、尺寸与颜色
+
+```tsx
+import { Icon } from '@clencat/varlet-react'
+
+export default function FontIconExample() {
+  return (
+    <div className="flex items-center gap-4">
+      <Icon name="home" />
+      <Icon name="heart" size={26} />
+      <Icon name="checkbox-marked-circle" size={28} color="var(--color-primary)" />
+      <Icon name="warning" size="2rem" color="var(--color-warning)" />
+    </div>
+  )
+}
 ```
 
-## 尺寸与颜色
+### URL 图片图标
 
-`size` 支持数字（自动转为 `px`）或任意 CSS 单位；`color` 支持任意颜色值或 MD3 CSS 变量：
+```tsx
+import { Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/icon/sizes-and-colors.tsx"
+export default function ImageIconExample() {
+  return (
+    <div className="flex items-center gap-4">
+      <Icon name="/logo.svg" size={36} alt="品牌图标" className="rounded-xl" />
+      <Icon
+        name="https://example.com/avatar.png"
+        size={52}
+        alt="示例头像"
+        className="rounded-full"
+      />
+    </div>
+  )
+}
 ```
 
-## 图片图标
+### 名称切换过渡
 
-当 `name` 为 URL 时，组件会自动切换为 `<img>` 元素渲染：
+```tsx
+import { useState } from 'react'
+import { Button, Icon } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/icon/image.tsx"
+export default function IconTransitionExample() {
+  const [liked, setLiked] = useState(false)
+
+  return (
+    <div className="flex items-center gap-3">
+      <Icon
+        name={liked ? 'heart' : 'heart-outline'}
+        size={28}
+        color={liked ? 'var(--color-danger)' : undefined}
+        transition={200}
+      />
+      <Button variant="tonal" color="primary" onClick={() => setLiked((value) => !value)}>
+        {liked ? '取消收藏' : '收藏'}
+      </Button>
+    </div>
+  )
+}
 ```
 
-## 过渡动画
+## 行为说明与避坑
 
-设置 `transition`（毫秒）后，动态切换 `name` 将触发平滑的缩放切换动画：
+- 使用 `@varlet/icons` 字体图标名时必须引入 `@clencat/varlet-react/icons.css`（内部引入 `@varlet/icons/dist/css/varlet-icons.css`）；当 `name` 是 URL 时渲染 `<img>`，不依赖 `icons.css`，并应用默认 `size-5` 与 `object-cover` 样式。
+- 字体图标输出 `${namespace}`、`${namespace}--set`、`${namespace}-${name}` 类，`namespace` 默认 `"var-icon"`；`<i>` 默认 `aria-hidden="true"`，传入 `aria-label` 时移除该属性。
+- `size` 数字转 px 并设置 `fontSize`（图片图标同时设置宽高）；`color` 设置内联颜色（主要面向字体图标）；`alt` 仅用于图片图标，默认空字符串。
+- `transition` 默认 `0` 即即时切换；传正数（毫秒）启用 shrink-swap 过渡，默认动画类为 `var-icon-shrinking`，可用 `animationClassName` 覆盖。
+- `ref` 指向渲染出的 `<i>` 或 `<img>`；其余 HTML 属性透传，可结合 `role`/`tabIndex`/`onClick` 实现可点击图标。
 
-```tsx file="../../../demos/icon/transition.tsx"
-```
+## API 参考
 
-## API
+### IconProps
 
-### Icon Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `name` | `@varlet/icons` 图标名或图片 URL | `string` | - |
-| `size` | 图标尺寸，数字自动转换为 `px` | `number \| string` | - |
-| `color` | 图标颜色（字体图标生效） | `string` | - |
-| `namespace` | 图标字体类名前缀 | `string` | `'var-icon'` |
-| `transition` | 切换 `name` 时的过渡时长（ms） | `number` | `0` |
-| `animationClassName` | 过渡动画自定义类名 | `string` | `'var-icon-shrinking'` |
-| `alt` | 图片图标的替代文本 | `string` | `''` |
-| `ref` | React 19 原生 ref | `Ref<HTMLElement>` | - |
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | - | 否 | `@varlet/icons` 图标名或图片 URL |
+| `size` | `number \| string` | - | 否 | 图标尺寸，数字自动转换为 `px` |
+| `color` | `string` | - | 否 | 图标颜色（字体图标生效） |
+| `namespace` | `string` | `'var-icon'` | 否 | 图标字体类名前缀 |
+| `transition` | `number` | `0` | 否 | 切换 `name` 时的过渡时长（ms） |
+| `animationClassName` | `string` | - | 否 | 过渡动画自定义类名 |
+| `alt` | `string` | `''` | 否 | 图片图标的替代文本 |
+| `ref` | `Ref<HTMLElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |

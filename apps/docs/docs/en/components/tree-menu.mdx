@@ -1,30 +1,212 @@
 # TreeMenu
 
-A recursive collapsible tree navigation menu with groups, dividers, accordion mode, configurable indentation, and controlled/uncontrolled selection and expansion states.
+`TreeMenu` recursively renders an expandable tree navigation menu from `items`, supporting group headings, dividers, controlled active and expanded keys, accordion mode, disabled states, indentation, borders, and ripples.
 
-## Basic Usage
+## Quick Reference
 
-```tsx file="../../../demos/tree-menu/basic.tsx"
+- **Import**: `import { TreeMenu } from '@clencat/varlet-react'`
+- **Types**: `import type { TreeMenuItem, TreeMenuKey, TreeMenuProps } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/tree-menu.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+
+## Usage
+
+### Controlled Value & Expanded Keys
+
+```tsx
+import { useState } from 'react'
+import { Icon, TreeMenu } from '@clencat/varlet-react'
+import type { TreeMenuItem, TreeMenuKey } from '@clencat/varlet-react'
+
+const ITEMS: TreeMenuItem[] = [
+  { key: 'overview', label: 'Overview', icon: <Icon name="home" size={18} /> },
+  {
+    key: 'workspace',
+    label: 'Workspace',
+    icon: <Icon name="notebook" size={18} />,
+    children: [
+      { key: 'projects', label: 'Projects', icon: <Icon name="star" size={18} /> },
+      { key: 'tasks', label: 'Tasks', icon: <Icon name="check" size={18} /> },
+    ],
+  },
+  {
+    key: 'settings',
+    label: 'Settings',
+    icon: <Icon name="cog" size={18} />,
+    children: [
+      { key: 'profile', label: 'Profile', icon: <Icon name="account-circle" size={18} /> },
+      { key: 'security', label: 'Security', icon: <Icon name="warning" size={18} /> },
+    ],
+  },
+]
+
+export default function TreeMenuControlledExample() {
+  const [value, setValue] = useState<TreeMenuKey>('projects')
+  const [expandedKeys, setExpandedKeys] = useState<TreeMenuKey[]>(['workspace'])
+
+  return (
+    <div className="flex flex-col gap-3">
+      <TreeMenu
+        items={ITEMS}
+        value={value}
+        onValueChange={setValue}
+        expandedKeys={expandedKeys}
+        onExpandedKeysChange={setExpandedKeys}
+        className="rounded-shape-md"
+      />
+      <span className="text-xs text-on-surface-variant">
+        Active: {String(value)}, expanded: {expandedKeys.map(String).join(', ') || 'none'}
+      </span>
+    </div>
+  )
+}
 ```
 
-## API
+### Groups & Dividers
 
-### TreeMenu Props
+```tsx
+import { useState } from 'react'
+import { Icon, TreeMenu } from '@clencat/varlet-react'
+import type { TreeMenuItem, TreeMenuKey } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `items` | Tree menu item definitions | `TreeMenuItem[]` | - |
-| `value` | Controlled active leaf key | `string \| number` | - |
-| `defaultValue` | Initial uncontrolled active key | `string \| number` | - |
-| `onValueChange` | Fired when a leaf item is selected | `(key: TreeMenuKey, item: TreeMenuItem) => void` | - |
-| `expandedKeys` | Controlled list of expanded branch keys | `(string \| number)[]` | - |
-| `defaultExpandedKeys` | Initial uncontrolled expanded keys | `(string \| number)[]` | `[]` |
-| `onExpandedKeysChange` | Fired when expanded keys change | `(keys: TreeMenuKey[]) => void` | - |
-| `accordion` | Keeps only one sibling branch expanded | `boolean` | `false` |
-| `indent` | Indentation per nesting level in px | `number` | `20` |
-| `border` | Renders an outer hairline border | `boolean` | `false` |
-| `disabled` | Disables all menu items | `boolean` | `false` |
-| `ripple` | Enables MD3 ripple effect on menu items | `boolean` | `false` |
-| `className` | Custom root `<nav>` class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLElement>` | `Omit<HTMLAttributes<HTMLElement>, 'className' \| 'defaultValue' \| 'onChange'>` | - |
+const GROUPED_ITEMS: TreeMenuItem[] = [
+  {
+    key: 'main',
+    type: 'group',
+    label: 'Main',
+    children: [
+      { key: 'overview', label: 'Overview', icon: <Icon name="home" size={18} /> },
+      { key: 'workspace', label: 'Workspace', icon: <Icon name="notebook" size={18} /> },
+    ],
+  },
+  { key: 'main-divider', type: 'divider' },
+  {
+    key: 'management',
+    type: 'group',
+    label: 'Management',
+    children: [
+      { key: 'settings', label: 'Settings', icon: <Icon name="cog" size={18} /> },
+      {
+        key: 'security',
+        label: 'Security',
+        icon: <Icon name="warning" size={18} />,
+        disabled: true,
+      },
+    ],
+  },
+]
+
+export default function TreeMenuGroupsExample() {
+  const [value, setValue] = useState<TreeMenuKey>('overview')
+
+  return (
+    <TreeMenu
+      items={GROUPED_ITEMS}
+      value={value}
+      onValueChange={setValue}
+      border
+      indent={24}
+      className="rounded-shape-md"
+    />
+  )
+}
+```
+
+### Accordion Mode & Ripple
+
+```tsx
+import { useState } from 'react'
+import { Icon, TreeMenu } from '@clencat/varlet-react'
+import type { TreeMenuItem, TreeMenuKey } from '@clencat/varlet-react'
+
+const ITEMS: TreeMenuItem[] = [
+  { key: 'overview', label: 'Overview', icon: <Icon name="home" size={18} /> },
+  {
+    key: 'workspace',
+    label: 'Workspace',
+    icon: <Icon name="notebook" size={18} />,
+    children: [
+      { key: 'projects', label: 'Projects', icon: <Icon name="star" size={18} /> },
+      { key: 'tasks', label: 'Tasks', icon: <Icon name="check" size={18} /> },
+    ],
+  },
+  {
+    key: 'settings',
+    label: 'Settings',
+    icon: <Icon name="cog" size={18} />,
+    children: [
+      { key: 'profile', label: 'Profile', icon: <Icon name="account-circle" size={18} /> },
+      { key: 'security', label: 'Security', icon: <Icon name="warning" size={18} /> },
+    ],
+  },
+]
+
+export default function TreeMenuAccordionExample() {
+  const [value, setValue] = useState<TreeMenuKey>('overview')
+
+  return (
+    <TreeMenu
+      items={ITEMS}
+      value={value}
+      onValueChange={setValue}
+      defaultExpandedKeys={['workspace']}
+      accordion
+      ripple
+      indent={20}
+      className="rounded-shape-md"
+    />
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `items` is a `TreeMenuItem[]`; each item requires `key` and supports `label`, `icon`, `type` (`"group"` or `"divider"`), `disabled`, and nested `children`. Items with `children` toggle expansion when clicked, while leaf items select and fire `onValueChange(key, item)`.
+- `value`/`defaultValue` control the active leaf item. `expandedKeys`/`defaultExpandedKeys` (default `[]`) control expanded items, and `onExpandedKeysChange(keys)` fires when expansion changes. `accordion` defaults to `false`; when `true`, only one sibling branch stays expanded at a time. Collapsing a branch also removes all descendant keys.
+- `type: "group"` renders a `role="group"` container with an optional `label` heading and its `children` inline (the group itself is not selectable or expandable). `type: "divider"` renders a `role="separator"` divider and ignores `label`/`children`/`disabled`.
+- `indent` defaults to `20` (pixels per nesting level). `border` defaults to `false` (adds a right-side MD3 hairline border on the root). `disabled` defaults to `false` (disables all items). `ripple` defaults to `false` (when enabled, items use `useRipple` and honor `<VarletProvider ripple>`).
+- Active items carry `data-active` and `aria-current="page"`, expandable items carry `aria-expanded` and `data-expanded`, collapse containers carry `data-panel-expanded`, and each button carries `data-tree-key` (plus `data-ripple` when enabled). `ref` points to the root `<nav>` element.
+
+## API Reference
+
+### TreeMenuProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `TreeMenuItem[]` | - | Yes | Hierarchical menu item definitions. |
+| `value` | `TreeMenuKey` | - | No | Controlled active leaf item key. |
+| `defaultValue` | `TreeMenuKey` | - | No | Initial active item key when uncontrolled. |
+| `onValueChange` | `(key: TreeMenuKey, item: TreeMenuItem) => void` | - | No | Callback fired when a leaf item is selected. |
+| `expandedKeys` | `TreeMenuKey[]` | - | No | Controlled list of expanded parent item keys. |
+| `defaultExpandedKeys` | `TreeMenuKey[]` | `[]` | No | Initial expanded parent keys when uncontrolled. |
+| `onExpandedKeysChange` | `(keys: TreeMenuKey[]) => void` | - | No | Callback fired when expanded keys change. |
+| `accordion` | `boolean` | `false` | No | Allows only one sibling branch to remain expanded at a time. |
+| `indent` | `number` | `20` | No | Horizontal indentation step per nesting level in pixels. |
+| `border` | `boolean` | `false` | No | Renders an outer MD3 hairline border around the menu. |
+| `disabled` | `boolean` | `false` | No | Disables all items in the tree menu. |
+| `ripple` | `boolean` | `false` | No | Enables the MD3 ripple effect on menu items. |
+| `className` | `string` | - | No | Custom class name merged onto the root `<nav>` element. |
+| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the rendered `<nav>` element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "defaultValue" \| "onChange">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export interface TreeMenuItem {
+  /** Unique identifier for this menu item. */
+  key: TreeMenuKey;
+  /** Display label for this item or group. */
+  label?: ReactNode;
+  /** Optional leading icon element. */
+  icon?: ReactNode;
+  /** Item visual type (`'group'` or `'divider'`). */
+  type?: "group" | "divider";
+  /** Disables interaction on this item (and its toggle). */
+  disabled?: boolean;
+  /** Nested child menu items. */
+  children?: TreeMenuItem[];
+}
+
+export type TreeMenuKey = string | number
+```

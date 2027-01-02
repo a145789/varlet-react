@@ -1,60 +1,163 @@
-# Input 输入框
+# Input
 
-基于 `@base-ui/react/input` 封装的 Material Design 3 文本输入框与多行文本域，支持与 `Form` 上下文自动继承 `disabled` 与 `readOnly`。
+`Input` 是基于 `@base-ui/react/input` 的 Material Design 3 单行/多行文本输入框，支持 `standard` / `outlined` / `filled` 变体、浮动标签、清除按钮、字数统计与前后缀插槽。
 
-## 标准外观
+## 快速参考
 
-默认使用 `standard` 外观（下划线 + 中心展开聚焦条），`label` 为 MD3 浮动标签，聚焦或有值时平滑上浮；同时传入 `placeholder` 时会在标签上浮后再显示，避免文字重叠：
+- **导入**: `import { Input } from '@clencat/varlet-react'`
+- **类型导入**: `import type { InputClassNames, InputProps, InputSize, InputVariant } from '@clencat/varlet-react'`
+- **CSS（手动按需引入）**: `@import '@clencat/varlet-react/styles/input.css';`
+- **底层原语**: `@base-ui/react/input`
+- **Context / Portal 集成**: `useFormContext()`（继承 `<Form>` 的 `disabled`/`readOnly`）
 
-```tsx file="../../../demos/input/standard.tsx"
+## 用法示例
+
+### 变体、尺寸与前后缀
+
+```tsx
+import { Input } from '@clencat/varlet-react'
+
+export default function InputVariantsExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Input variant="standard" label="Standard" placeholder="请输入文本" hint="标准下划线样式" />
+      <Input
+        variant="outlined"
+        label="Outlined"
+        placeholder="请输入邮箱"
+        prefix={<span className="text-sm">@</span>}
+        suffix={<span className="text-sm">.com</span>}
+      />
+      <Input variant="filled" size="small" label="Filled Small" defaultValue="已填写内容" />
+      <Input variant="outlined" type="number" label="Number" placeholder="0" />
+    </div>
+  )
+}
 ```
 
-## 外边框外观
+### 受控输入、清除与字数统计
 
-设置 `variant="outlined"` 使用描边容器与动态 `<fieldset>/<legend>` 缺口：
+```tsx
+import { useState } from 'react'
+import { Input } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/input/outlined.tsx"
+export default function InputControlledExample() {
+  const [name, setName] = useState('')
+  const [bio, setBio] = useState('')
+  const [cleared, setCleared] = useState(0)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Input
+        variant="outlined"
+        label="昵称"
+        value={name}
+        onValueChange={setName}
+        maxLength={12}
+        showCount
+        clearable
+        onClear={() => setCleared((count) => count + 1)}
+        hint="最多 12 个字符"
+        errorMessage={name.length > 0 && name.length < 2 ? '昵称至少 2 个字符' : undefined}
+      />
+      <span className="text-sm text-on-surface-variant">已清除 {cleared} 次</span>
+      <Input
+        variant="outlined"
+        label="个人简介"
+        textarea
+        rows={4}
+        resize
+        value={bio}
+        onValueChange={setBio}
+        placeholder="介绍一下自己"
+      />
+    </div>
+  )
+}
 ```
 
-## 填充外观
+### 禁用、只读与错误状态
 
-设置 `variant="filled"` 使用填充容器外观：
+```tsx
+import { Input } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/input/filled.tsx"
+export default function InputStatesExample() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Input variant="outlined" label="禁用" defaultValue="不可编辑" disabled />
+      <Input variant="outlined" label="只读" defaultValue="只读内容" readOnly />
+      <Input
+        variant="outlined"
+        label="错误"
+        defaultValue="abc"
+        errorMessage="内容格式不正确"
+        required
+      />
+      <Input variant="filled" label="无错误提示" defaultValue="ok" hint="显示 hint 文本" clearable />
+    </div>
+  )
+}
 ```
 
-## API
+## 行为说明与避坑
 
-### Input Props
+- `variant` 可选 `"standard"` / `"outlined"` / `"filled"`，默认 `"standard"`；`size` 可选 `"small"` / `"normal"`，默认 `"normal"`；`type` 默认 `"text"`（`textarea` 为 `true` 时忽略）。
+- `value` / `defaultValue`（默认 `""`）/ `onValueChange(value: string)` 为受控与非受控字符串 API；同时透传原生 `onChange`、`onFocus`、`onBlur`、`onKeyDown` 等属性，`ref` 指向底层 `<input>` 或 `<textarea>`。
+- `textarea` 默认 `false`（开启后 `rows` 默认 `3`、`resize` 默认 `false`）；`autoFocus` 默认 `false`；`clearable` 默认 `false`（在非禁用/非只读且有值时显示清除按钮，点击清空并触发 `onClear`）；`showCount` 默认 `false`（有 `maxLength` 时显示 `当前值/maxLength`）。
+- `label` 为浮动标签，`placeholder` 在有 `label` 时会等标签浮动后渐显；`hint` 在无 `errorMessage` 时显示，`errorMessage` 以 danger 样式显示；`prefix` / `suffix` 为 `ReactNode` 插槽。`classNames` 支持 `root` / `wrapper` / `label` / `input` / `clearButton` / `message`。
+- `disabled` 与 `readOnly` 通过 `useFormContext()` 继承父级 `<Form>` 的 `disabled` / `readOnly`（组件自身传 `true` 同样生效）；`required` 在标签上显示必填星号并把原生必填属性传给控件，`name`、`id` 透传用于表单提交与关联。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| `value` | 受控输入值 | `string` | - |
-| `defaultValue` | 非受控初始值 | `string` | - |
-| `onValueChange` | 输入值变化回调 | `(value: string) => void` | - |
-| `variant` | 外观变体 | `'standard' \| 'outlined' \| 'filled'` | `'standard'` |
-| `size` | 输入框尺寸 | `'small' \| 'normal'` | `'normal'` |
-| `type` | 原生 input 类型 | `HTMLInputTypeAttribute` | `'text'` |
-| `textarea` | 是否渲染为多行文本域 | `boolean` | `false` |
-| `rows` | 文本域行数 | `number` | `3` |
-| `resize` | `textarea` 模式下是否允许垂直拖拽调整高度 | `boolean` | `false` |
-| `autoFocus` | 挂载后是否自动聚焦底层 `<input>` 或 `<textarea>` | `boolean` | `false` |
-| `label` | 标签内容 | `ReactNode` | - |
-| `placeholder` | 占位提示文本 | `string` | - |
-| `hint` | 底部辅助提示 | `ReactNode` | - |
-| `errorMessage` | 校验错误文案 | `ReactNode` | - |
-| `clearable` | 是否显示清空按钮 | `boolean` | `false` |
-| `maxLength` | 最大字符数 | `number` | - |
-| `showCount` | 是否显示字数统计 | `boolean` | `false` |
-| `prefix` | 前缀插槽 | `ReactNode` | - |
-| `suffix` | 后缀插槽 | `ReactNode` | - |
-| `disabled` | 是否禁用（可继承 `Form`） | `boolean` | `false` |
-| `readOnly` | 是否只读（可继承 `Form`） | `boolean` | `false` |
-| `required` | 是否必填 | `boolean` | `false` |
-| `name` | 原生表单字段名 | `string` | - |
-| `id` | 原生元素 id | `string` | - |
-| `onClear` | 点击清空按钮回调 | `() => void` | - |
-| `className` | 根元素自定义类名 | `string` | - |
-| `classNames` | 插槽自定义类名 | `{ root?, wrapper?, label?, input?, clearButton?, message? }` | - |
-| `ref` | React 19 原生 ref | `Ref<HTMLInputElement \| HTMLTextAreaElement>` | - |
-| `...rest` | 其余原生 HTML 属性（除已接管键外）透传至底层 `<input>` 或 `<textarea>`（如 `onFocus`、`onBlur`、`onChange`、`onClick`、`onKeyDown`、`tabIndex`、`autoComplete`、`inputMode`、`enterKeyHint`、`aria-*`、`data-*`） | `Omit<InputHTMLAttributes<HTMLInputElement \| HTMLTextAreaElement>, ...>` | - |
+## API 参考
+
+### InputProps
+
+| 参数 | 类型 | 默认值 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `value` | `string` | - | 否 | 受控输入值 |
+| `defaultValue` | `string` | `''` | 否 | 非受控初始值 |
+| `onValueChange` | `(value: string) => void` | - | 否 | 输入值变化回调 |
+| `variant` | `InputVariant` | `'standard'` | 否 | 外观变体 |
+| `size` | `InputSize` | `'normal'` | 否 | 输入框尺寸 |
+| `type` | `HTMLInputTypeAttribute` | `'text'` | 否 | 原生 input 类型 |
+| `textarea` | `boolean` | `false` | 否 | 是否渲染为多行文本域 |
+| `rows` | `number` | `3` | 否 | 文本域行数 |
+| `resize` | `boolean` | `false` | 否 | `textarea` 模式下是否允许垂直拖拽调整高度 |
+| `autoFocus` | `boolean` | `false` | 否 | 挂载后是否自动聚焦底层 `<input>` 或 `<textarea>` |
+| `label` | `ReactNode` | - | 否 | 标签内容 |
+| `placeholder` | `string` | - | 否 | 占位提示文本 |
+| `hint` | `ReactNode` | - | 否 | 底部辅助提示 |
+| `errorMessage` | `ReactNode` | - | 否 | 校验错误文案 |
+| `clearable` | `boolean` | `false` | 否 | 是否显示清空按钮 |
+| `maxLength` | `number` | - | 否 | 最大字符数 |
+| `showCount` | `boolean` | `false` | 否 | 是否显示字数统计 |
+| `prefix` | `ReactNode` | - | 否 | 前缀插槽 |
+| `suffix` | `ReactNode` | - | 否 | 后缀插槽 |
+| `disabled` | `boolean` | `false` | 否 | 是否禁用（可继承 `Form`） |
+| `readOnly` | `boolean` | `false` | 否 | 是否只读（可继承 `Form`） |
+| `required` | `boolean` | `false` | 否 | 是否必填 |
+| `name` | `string` | - | 否 | 原生表单字段名 |
+| `id` | `string` | - | 否 | 原生元素 id |
+| `onClear` | `() => void` | - | 否 | 点击清空按钮回调 |
+| `className` | `string` | - | 否 | 根元素自定义类名 |
+| `classNames` | `InputClassNames` | - | 否 | 插槽自定义类名 |
+| `ref` | `Ref<HTMLInputElement \| HTMLTextAreaElement>` | - | 否 | React 19 原生 ref |
+| `...rest` | `Omit<InputHTMLAttributes<HTMLInputElement \| HTMLTextAreaElement>, "value" \| "defaultValue" \| "size" \| "prefix" \| "type" \| "placeholder" \| "maxLength" \| "disabled" \| "readOnly" \| "required" \| "name" \| "id" \| "autoFocus" \| "className" \| "children">` | - | 否 | 其余属性透传至底层元素或 Base UI 原语 |
+
+### 插槽类名（`InputClassNames`）
+
+| 槽位 (`classNames`) | 说明 |
+| --- | --- |
+| `root` | Custom class name for the outer root container. |
+| `wrapper` | Custom class name for the bordered/underlined control wrapper. |
+| `label` | Custom class name for the floating label element. |
+| `input` | Custom class name for the native `<input>` or `<textarea>` element. |
+| `clearButton` | Custom class name for the clear button element. |
+| `message` | Custom class name for the hint or error message element. |
+
+### 导出类型
+
+```ts
+export type InputSize = FieldSize
+
+export type InputVariant = FieldVariant
+```

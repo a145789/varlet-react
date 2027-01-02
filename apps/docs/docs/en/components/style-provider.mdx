@@ -1,33 +1,122 @@
 # StyleProvider
 
-`StyleProvider` injects scoped CSS custom properties (theme tokens) into its subtree via inline styles. It renders with `display: contents` by default so flex and grid layouts remain unaffected, and portaled overlays opened within it automatically inherit the scoped `styleVars`.
+`StyleProvider` injects scoped CSS custom properties into its subtree via inline styles. It wraps content with `display: contents` by default and creates an internal portal root so portaled overlays also inherit `styleVars`.
 
-## Basic Usage
+## Quick Reference
 
-Toggle `styleVars` dynamically to override theme tokens within a subtree:
+- **Import**: `import { StyleProvider } from '@clencat/varlet-react'`
+- **Types**: `import type { StyleProviderProps, StyleVars } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/style-provider.css';`
+- **Primitive**: Custom (React 19 + Tailwind CSS v4)
+- **Context / Portal**: `usePortalContainer()` (inherits nearest `<VarletProvider>` theme & `<StyleProvider displayContents>` vars)
 
-```tsx file="../../../demos/style-provider/basic.tsx"
+## Usage
+
+### Scoped Theme Override
+
+```tsx
+import { Button, Chip, StyleProvider } from '@clencat/varlet-react'
+
+export default function ScopedThemeExample() {
+  return (
+    <StyleProvider
+      styleVars={{
+        '--color-primary': 'var(--color-success)',
+        '--color-on-primary': 'var(--color-on-success)',
+        '--color-primary-container': 'var(--color-success-container)',
+        '--color-on-primary-container': 'var(--color-on-success-container)',
+      }}
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <Button color="primary">Confirm</Button>
+        <Button variant="tonal" color="primary">Save Draft</Button>
+        <Chip color="primary" variant="tonal">Completed</Chip>
+      </div>
+    </StyleProvider>
+  )
+}
 ```
 
-`styleVars` keys are the CSS custom property names declared in `theme.css` (for example `--color-primary`); `md3LightTokens` / `md3DarkTokens` are generated from `theme.css` and can be passed directly as scoped theme maps.
+### Custom Tag & Merged Styles
 
-## Custom Tag & Scoped Container
+```tsx
+import { Icon, StyleProvider } from '@clencat/varlet-react'
 
-Pass `tag` and `displayContents={false}` to render a semantic container element. Keys without a leading `--` are automatically prefixed with `--`:
-
-```tsx file="../../../demos/style-provider/custom-tag.tsx"
+export default function CustomTagExample() {
+  return (
+    <StyleProvider
+      tag="section"
+      displayContents={false}
+      styleVars={{
+        'color-primary': 'var(--color-info)',
+        'radius-shape-md': '4px',
+      }}
+      style={{ padding: '12px 16px' }}
+      className="rounded-shape-md bg-surface-container-low"
+    >
+      <div className="flex items-center gap-2 text-primary">
+        <Icon name="information" size={18} />
+        <span>Primary color is overridden to info in this section</span>
+      </div>
+    </StyleProvider>
+  )
+}
 ```
 
-## API
+### Toggle Back to Default Theme
 
-### StyleProvider Props
+```tsx
+import { useState } from 'react'
+import { Button, StyleProvider } from '@clencat/varlet-react'
 
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `styleVars` | Map of CSS custom properties to inject | `Record<string, string \| number \| null \| undefined> \| null` | - |
-| `tag` | HTML tag or component for the wrapper | `ElementType` | `'div'` |
-| `displayContents` | Apply `display: contents` on the wrapper | `boolean` | `true` |
-| `style` | Inline styles merged with `styleVars` | `CSSProperties` | - |
-| `className` | Custom class name | `string` | - |
-| `children` | Subtree content | `ReactNode` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
+const CUSTOM_THEME = {
+  '--color-primary': 'var(--color-warning)',
+  '--color-on-primary': 'var(--color-on-warning)',
+}
+
+export default function ToggleThemeExample() {
+  const [enabled, setEnabled] = useState(true)
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <StyleProvider styleVars={enabled ? CUSTOM_THEME : null}>
+        <Button color="primary" onClick={() => setEnabled((value) => !value)}>
+          {enabled ? 'Disable custom theme' : 'Enable custom theme'}
+        </Button>
+      </StyleProvider>
+      <span className="text-sm text-on-surface-variant">
+        Toggle the scoped primary color at runtime
+      </span>
+    </div>
+  )
+}
+```
+
+## Behavior & Pitfalls
+
+- `styleVars` maps CSS custom properties. Keys without a leading `--` are prefixed automatically, and entries with `null`/`undefined` values are skipped. Inline `style` is merged after `styleVars` and wins on conflicts.
+- `tag` defaults to `"div"` and accepts any HTML tag or component. `displayContents` defaults to `true`, applying `display: contents` so the wrapper does not break flex or grid layouts.
+- With `displayContents={true}`, an internal `data-varlet-portal-root` node with `display: contents` redirects `PortalContainerContext`. Portaled overlays (Popup, Dialog, Tooltip, etc.) opened inside the subtree inherit the scoped `styleVars`.
+- With `displayContents={false}`, the wrapper is a regular layout box and does not override the portal container. Portals keep inheriting the parent portal container, so `overflow-hidden`, `transform`, or stacking contexts on the wrapper cannot clip fixed overlays.
+- Only CSS variables are overridden (for example `--color-primary`, `--color-on-primary`, `--radius-shape-md`); component behavior is unchanged. `ref` points to the rendered wrapper element.
+
+## API Reference
+
+### StyleProviderProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `styleVars` | `StyleVars \| null` | - | No | Map of CSS custom properties to inject onto the wrapper element. Keys without a leading `--` are automatically prefixed with `--`. |
+| `tag` | `ElementType` | `'div'` | No | HTML tag or component used for the wrapper element. |
+| `displayContents` | `boolean` | `true` | No | Applies `display: contents` so the wrapper does not disrupt flex or grid layouts. When `true`, portaled overlays opened inside this subtree mount into a `display: contents` portal root inside the wrapper so they inherit `styleVars`. When `false`, portals keep inheriting the parent portal container so `overflow-hidden`, `transform`, or stacking contexts on the wrapper element cannot clip fixed overlays. |
+| `style` | `CSSProperties` | - | No | Custom inline styles merged with `styleVars`. |
+| `className` | `string` | - | No | Custom class name merged via `tailwind-merge`. |
+| `children` | `ReactNode` | - | No | Descendant content that inherits the injected CSS custom properties. |
+| `ref` | `Ref<HTMLElement>` | - | No | Native React 19 ref to the rendered wrapper element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLElement>, "className" \| "style">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### Exported Types
+
+```ts
+export type StyleVars = Partial<Record<VarletTokenName, string | number | null>> & Record<string, string | number | null | undefined>
+```

@@ -1,167 +1,266 @@
 # Tabs
 
-Tabs built on `@base-ui/react/tabs` using the Base UI compound API: `Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Indicator`, and `Tabs.Panel`.
+`Tabs` wraps `@base-ui/react/tabs` and exposes `Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Indicator`, and `Tabs.Panel` for accessible tab switching with animated indicators, swipeable panels, and sticky tab strips.
 
-Use `Tabs` and `Tabs.Tab` to build the tab strip, and `Tabs.Panel` for the linked view area. Render `<Tabs.Indicator />` inside `<Tabs.List>` to get the animated active indicator.
+## Quick Reference
 
-## Basic Usage
+- **Import**: `import { Tabs } from '@clencat/varlet-react'`
+- **Types**: `import type { TabsComponent, TabsDirection, TabsHandle, TabsIndicatorProps, TabsListProps, TabsOrientation, TabsPanelProps, TabsRootProps, TabsScrollable, TabsTabProps, TabsValue } from '@clencat/varlet-react'`
+- **CSS (manual tree-shaking)**: `@import '@clencat/varlet-react/styles/tabs.css';`
+- **Primitive**: `@base-ui/react/tabs`
+- **Context / Portal**: `useRipple()` (honors `<VarletProvider ripple>`)
+- **Modes**: Ref Handle: `TabsHandle`
 
-```tsx file="../../../demos/tabs/basic.tsx"
+## Usage
+
+### Panels, Swiping & Imperative Handle
+
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Tabs } from '@clencat/varlet-react'
+import type { TabsHandle, TabsValue } from '@clencat/varlet-react'
+
+export default function TabsPanelsExample() {
+  const [value, setValue] = useState<TabsValue>('overview')
+  const actionsRef = useRef<TabsHandle | null>(null)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Tabs.Root
+        value={value}
+        onValueChange={setValue}
+        canSwipe
+        loop
+        actionsRef={actionsRef}
+        className="w-full max-w-md rounded-shape-md bg-surface-container-low"
+      >
+        <Tabs.List>
+          <Tabs.Tab value="overview">Overview</Tabs.Tab>
+          <Tabs.Tab value="details">Details</Tabs.Tab>
+          <Tabs.Tab value="settings">Settings</Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+        <Tabs.Panel value="overview" className="p-4 text-sm text-on-surface">
+          Drag horizontally on the panel to switch tabs with looping enabled.
+        </Tabs.Panel>
+        <Tabs.Panel value="details" className="p-4 text-sm text-on-surface">
+          Call resize() through actionsRef to remeasure the indicator.
+        </Tabs.Panel>
+        <Tabs.Panel value="settings" className="p-4 text-sm text-on-surface">
+          Each panel can override canSwipe, animated, and loop independently.
+        </Tabs.Panel>
+      </Tabs.Root>
+      <Button size="small" variant="tonal" onClick={() => actionsRef.current?.resize()}>
+        Recalculate indicator
+      </Button>
+    </div>
+  )
+}
 ```
 
-## Named Tab
+### Short Indicator & Sticky Strip
 
-`Tabs` matches the active tab against each `Tabs.Tab`'s `value`. Values can be strings or numbers and can carry meaningful names:
+```tsx
+import { useRef, useState } from 'react'
+import { Button, Tabs } from '@clencat/varlet-react'
+import type { TabsHandle, TabsValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/tabs/named.tsx" preview="iframe-follow"
+export default function TabsStickyShortExample() {
+  const [value, setValue] = useState<TabsValue>('a')
+  const actionsRef = useRef<TabsHandle | null>(null)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="h-56 overflow-y-auto rounded-shape-md bg-surface-container-low">
+        <Tabs.Root
+          value={value}
+          onValueChange={setValue}
+          sticky
+          stickyZIndex={10}
+          offsetTop={0}
+          indicatorVariant="short"
+          indicatorPosition="reverse"
+          elevation={2}
+          actionsRef={actionsRef}
+        >
+          <Tabs.List>
+            <Tabs.Tab value="a">General</Tabs.Tab>
+            <Tabs.Tab value="b">Details</Tabs.Tab>
+            <Tabs.Tab value="c">Settings</Tabs.Tab>
+            <Tabs.Indicator />
+          </Tabs.List>
+          <Tabs.Panel value="a" className="h-64 p-4 text-sm text-on-surface">
+            General panel content. Scroll down to see the tab strip stick to the top.
+          </Tabs.Panel>
+          <Tabs.Panel value="b" className="h-64 p-4 text-sm text-on-surface">
+            Details panel content. Scroll down to see the tab strip stick to the top.
+          </Tabs.Panel>
+          <Tabs.Panel value="c" className="h-64 p-4 text-sm text-on-surface">
+            Settings panel content. Scroll down to see the tab strip stick to the top.
+          </Tabs.Panel>
+        </Tabs.Root>
+      </div>
+      <Button size="small" variant="outlined" onClick={() => actionsRef.current?.resizeSticky()}>
+        Refresh sticky position
+      </Button>
+    </div>
+  )
+}
 ```
 
-## Short Indicator
+### Icon Tabs, Disabled State & Custom Colors
 
-Use `indicatorVariant="short"` to display a short indicator:
+```tsx
+import { useState } from 'react'
+import { Icon, Tabs } from '@clencat/varlet-react'
+import type { TabsValue } from '@clencat/varlet-react'
 
-```tsx file="../../../demos/tabs/short-indicator.tsx"
+export default function TabsIconsDisabledExample() {
+  const [value, setValue] = useState<TabsValue>(0)
+
+  return (
+    <Tabs.Root
+      value={value}
+      onValueChange={setValue}
+      elevation
+      color="var(--color-primary)"
+      activeColor="var(--color-on-primary)"
+      inactiveColor="var(--color-on-info)"
+      className="w-full max-w-md"
+    >
+      <Tabs.List activateOnFocus loopFocus>
+        <Tabs.Tab value={0} icon={<Icon name="home" size={18} />}>
+          Home
+        </Tabs.Tab>
+        <Tabs.Tab value={1} icon={<Icon name="magnify" size={18} />}>
+          Search
+        </Tabs.Tab>
+        <Tabs.Tab value={2} icon={<Icon name="cog" size={18} />} disabled>
+          Disabled
+        </Tabs.Tab>
+        <Tabs.Indicator short />
+      </Tabs.List>
+      <Tabs.Panel value={0} className="p-4 text-sm text-on-surface">
+        Home panel
+      </Tabs.Panel>
+      <Tabs.Panel value={1} className="p-4 text-sm text-on-surface">
+        Search panel
+      </Tabs.Panel>
+      <Tabs.Panel value={2} className="p-4 text-sm text-on-surface">
+        Disabled panel
+      </Tabs.Panel>
+    </Tabs.Root>
+  )
+}
 ```
 
-## Modify Style
+## Behavior & Pitfalls
 
-Customize colors with `color`, `activeColor`, `inactiveColor`, and `indicatorColor`, and add elevation with `elevation`:
+- `Tabs.Root` defaults `defaultValue` to `0`, and `value`/`defaultValue` accept `string | number`. `onValueChange(value)` fires when the active tab changes, while `onTabClick(value, event)` fires whenever an enabled tab is clicked, even if already active.
+- `orientation` defaults to `"horizontal"` (can be `"vertical"`), and `itemDirection` defaults to `"horizontal"` (`"vertical"` stacks icon and label). `indicatorVariant` defaults to `"full"`; setting it to `"short"` renders a 3px thick, 32px centered indicator, which can be overridden per `<Tabs.Indicator short />`.
+- `sticky` defaults to `false`; enabling it wraps `Tabs.List` in `<Sticky>` and works with `stickyCssMode` (default `false`), `stickyZIndex` (default `10`), and `offsetTop` (default `0`). `actionsRef` receives a `TabsHandle` (not an element ref) exposing `resize()` to remeasure the indicator and center the active tab, and `resizeSticky()` to refresh sticky positioning; `Tabs.Root` `ref` still points to the root `div`.
+- `canSwipe` defaults to `true`; dragging horizontally on a `<Tabs.Panel>` past the threshold (20% of panel width, clamped to 40–80px) switches tabs. `animated` defaults to `true` and `loop` defaults to `false`. Each panel can override `canSwipe`/`animated`/`loop`, and `keepMounted` defaults to `false` for inactive panels.
+- `Tabs.Tab` requires `value` and supports `icon`, `disabled`, and `ripple` (default `true`, honoring `<VarletProvider ripple>`). `Tabs.List` supports `activateOnFocus` (default `false`) and `loopFocus` (default `true`). Customize with `color`, `activeColor`, `inactiveColor`, `disabledColor`, `indicatorColor`, `indicatorSize`, `indicatorPosition`, `elevation` (`true` maps to level 4), `scrollable` (default `"auto"`), `fixedBottom`, and `safeArea`; the root emits `data-tabs-root`, `data-item-direction`, `data-indicator-position`, `data-indicator-variant`, `data-scrollable`, the indicator emits `data-short`, and panels emit `data-can-swipe`/`data-animated`.
 
-```tsx file="../../../demos/tabs/custom-style.tsx"
+## API Reference
+
+### TabsIndicatorProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `short` | `boolean` | - | No | Renders a compact short indicator (`3px` thick, `32px` centered bar). When omitted, inherits `indicatorVariant === 'short'` from `<Tabs.Root>`. |
+| `className` | `string` | - | No | Custom class name merged onto the indicator element. |
+| `ref` | `Ref<HTMLSpanElement>` | - | No | Native React 19 ref to the rendered indicator element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### TabsListProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `activateOnFocus` | `boolean` | `false` | No | Automatically activate tabs when navigating with arrow keys. |
+| `loopFocus` | `boolean` | `true` | No | Loop keyboard focus from the last tab back to the first. |
+| `className` | `string` | - | No | Custom class name merged with the tab strip styles. |
+| `children` | `ReactNode` | - | No | `<Tabs.Tab>` items and optional `<Tabs.Indicator />`. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered tab list element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### TabsPanelProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `TabsValue` | - | Yes | Value matching the corresponding `<Tabs.Tab>`. |
+| `keepMounted` | `boolean` | `false` | No | Keeps the panel mounted in the DOM while inactive. |
+| `canSwipe` | `boolean` | - | No | Overrides `<Tabs.Root canSwipe>` for this panel. |
+| `animated` | `boolean` | - | No | Overrides `<Tabs.Root animated>` for this panel. |
+| `loop` | `boolean` | - | No | Overrides `<Tabs.Root loop>` for this panel. |
+| `className` | `string` | - | No | Custom class name merged onto the panel element. |
+| `children` | `ReactNode` | - | No | Panel body content. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered panel element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "value" \| "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### TabsRootProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `TabsValue` | - | No | Controlled value of the currently active tab. |
+| `defaultValue` | `TabsValue` | `0` | No | Initial active tab value when uncontrolled. |
+| `onValueChange` | `(value: TabsValue) => void` | - | No | Callback fired when the active tab changes. |
+| `onTabClick` | `(value: TabsValue, event: MouseEvent<HTMLElement>) => void` | - | No | Callback fired whenever an enabled tab is clicked (even if already active). |
+| `orientation` | `TabsOrientation` | `'horizontal'` | No | Layout orientation of the tab strip (`'vertical'` stacks tabs from top to bottom). |
+| `itemDirection` | `TabsDirection` | `'horizontal'` | No | Layout direction of the icon and label inside each tab item. |
+| `color` | `string` | - | No | Custom CSS background color for the tab strip. Defaults to the theme `body` color. |
+| `activeColor` | `string` | - | No | Custom CSS color for the active tab label. Defaults to the theme primary color. |
+| `inactiveColor` | `string` | - | No | Custom CSS color for inactive tab labels. Defaults to the theme on-surface-variant color. |
+| `disabledColor` | `string` | - | No | Custom CSS color for disabled tab labels. Defaults to the theme text-disabled color. |
+| `indicatorColor` | `string` | - | No | Custom CSS background color for the active indicator. Falls back to `activeColor`. |
+| `indicatorSize` | `number \| string` | - | No | Custom thickness for the active indicator (numbers default to `px`). |
+| `indicatorPosition` | `TabsIndicatorPosition` | `'normal'` | No | Placement edge of the active indicator relative to the tab strip. `'normal'` places it at bottom (horizontal) or left (vertical); `'reverse'` flips to top or right. |
+| `indicatorVariant` | `TabsIndicatorVariant` | `'full'` | No | Visual width/length mode of the active indicator. Can be overridden per `<Tabs.Indicator short={...} />`. |
+| `sticky` | `boolean` | `false` | No | Pins the tab strip using `<Sticky>` when scrolling past it. |
+| `stickyCssMode` | `boolean` | `false` | No | Uses native CSS `position: sticky` inside `<Sticky>` when `sticky` is enabled. |
+| `stickyZIndex` | `number \| string` | `10` | No | CSS `z-index` forwarded to `<Sticky>` when `sticky` is enabled. |
+| `offsetTop` | `number \| string` | `0` | No | Distance from the top edge forwarded to `<Sticky>` when `sticky` is enabled. |
+| `fixedBottom` | `boolean` | `false` | No | Fixes the tab strip to the bottom edge of the viewport. |
+| `safeArea` | `boolean` | `false` | No | Adds bottom safe-area inset padding (`env(safe-area-inset-bottom)`). |
+| `elevation` | `boolean \| number \| string` | `false` | No | Elevation shadow level (`true` maps to level `4`). |
+| `scrollable` | `TabsScrollable` | `'auto'` | No | Controls tab strip scrolling behavior (`'auto'` or `'always'`). |
+| `canSwipe` | `boolean` | `true` | No | Enables horizontal pointer drag gestures on `<Tabs.Panel>` to switch tabs. |
+| `animated` | `boolean` | `true` | No | Enables smooth transition animations when swiping or resetting `<Tabs.Panel>`. |
+| `loop` | `boolean` | `false` | No | Loops panel swipe navigation from the last enabled tab back to the first (and vice versa). |
+| `actionsRef` | `Ref<TabsHandle>` | - | No | Imperative handle ref exposing `{ resize, resizeSticky }`. |
+| `className` | `string` | - | No | Custom class name for the root wrapper. |
+| `children` | `ReactNode` | - | No | Tab list and panel children. |
+| `ref` | `Ref<HTMLDivElement>` | - | No | Native React 19 ref to the rendered root element. |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" \| "color" \| "onChange" \| "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### TabsTabProps
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `TabsValue` | - | Yes | Unique value identifying this tab and matching its `<Tabs.Panel>`. |
+| `disabled` | `boolean` | `false` | No | Disables user interaction with this tab. |
+| `icon` | `ReactNode` | - | No | Optional icon element rendered with the label. |
+| `ripple` | `boolean` | `true` | No | Enables the ripple effect on press. |
+| `className` | `string` | - | No | Custom class name merged onto the tab button. |
+| `children` | `ReactNode` | - | No | Tab label content. |
+| `ref` | `Ref<HTMLButtonElement>` | - | No | Native React 19 ref to the rendered tab button element. |
+| `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" \| "disabled" \| "className">` | - | No | Forwarded to the underlying element or Base UI primitive |
+
+### TabsHandle (ref Handle)
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `resize` | `() => void` | - | Yes | Recalculates the active tab indicator metrics and scrolls the active tab into view. |
+| `resizeSticky` | `() => void` | - | Yes | Recalculates sticky positioning when `sticky` is enabled. |
+
+### Exported Types
+
+```ts
+export type TabsDirection = "horizontal" | "vertical"
+
+export type TabsOrientation = "horizontal" | "vertical"
+
+export type TabsScrollable = "auto" | "always"
+
+export type TabsValue = string | number
 ```
-
-## Tab Disabled
-
-```tsx file="../../../demos/tabs/disabled.tsx"
-```
-
-## Enable Scroll
-
-When there are more than four tabs, the strip becomes scrollable and the active tab automatically scrolls to the center:
-
-```tsx file="../../../demos/tabs/scrollable.tsx"
-```
-
-## Tab Vertical Layout
-
-Use `itemDirection="vertical"` to stack the icon and label inside each tab:
-
-```tsx file="../../../demos/tabs/item-vertical.tsx"
-```
-
-## Tabs Vertical Layout
-
-Use `orientation="vertical"` to stack the tabs vertically:
-
-```tsx file="../../../demos/tabs/layout-vertical.tsx"
-```
-
-## View Relation
-
-Pair `<Tabs.Root>` with `<Tabs.Panel>` to link tabs and content, with controlled values and swipe navigation:
-
-```tsx file="../../../demos/tabs/view-relation.tsx"
-```
-
-## Sticky Layout
-
-Use `sticky` to pin the tab strip while scrolling. Tune it with `offsetTop`, `stickyCssMode`, and `stickyZIndex`:
-
-```tsx file="../../../demos/tabs/sticky.tsx"
-```
-
-## Indicator Position Reverse
-
-Use `indicatorPosition="reverse"` to place the indicator on the top or right edge:
-
-```tsx file="../../../demos/tabs/indicator-position.tsx"
-```
-
-## API
-
-### Tabs.Root Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Controlled active tab value | `TabsValue` (`string \| number`) | - |
-| `defaultValue` | Initial active tab value when uncontrolled | `TabsValue` | `0` |
-| `onValueChange` | Active tab change callback | `(value: TabsValue) => void` | - |
-| `onTabClick` | Fired whenever an enabled tab is clicked (even if already active) | `(value: TabsValue, event: MouseEvent<HTMLElement>) => void` | - |
-| `orientation` | Tab strip layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `itemDirection` | Icon/label layout inside each tab | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `color` | Custom CSS background color for the tab strip | `string` | - |
-| `activeColor` | Custom CSS color for the active tab label | `string` | - |
-| `inactiveColor` | Custom CSS color for inactive tab labels | `string` | - |
-| `disabledColor` | Custom CSS color for disabled tab labels | `string` | - |
-| `indicatorColor` | Custom CSS color for the active indicator (falls back to `activeColor`) | `string` | - |
-| `indicatorSize` | Custom indicator thickness (numbers default to `px`) | `number \| string` | - |
-| `indicatorPosition` | Indicator edge (`'reverse'` flips to top or right) | `'normal' \| 'reverse'` | `'normal'` |
-| `indicatorVariant` | Indicator width mode (overridable via `Tabs.Indicator` `short`) | `'full' \| 'short'` | `'full'` |
-| `sticky` | Pins the tab strip using `<Sticky>` while scrolling | `boolean` | `false` |
-| `stickyCssMode` | Use native CSS `position: sticky` inside `<Sticky>` | `boolean` | `false` |
-| `stickyZIndex` | CSS `z-index` forwarded to `<Sticky>` | `number \| string` | `10` |
-| `offsetTop` | Top offset forwarded to `<Sticky>` | `number \| string` | `0` |
-| `fixedBottom` | Fix the tab strip to the bottom edge of the viewport | `boolean` | `false` |
-| `safeArea` | Add bottom safe-area inset padding | `boolean` | `false` |
-| `elevation` | Elevation shadow level (`true` maps to `4`) | `boolean \| number \| string` | `false` |
-| `scrollable` | Tab strip scrolling behavior | `'auto' \| 'always'` | `'auto'` |
-| `canSwipe` | Enable horizontal pointer drag gestures on `<Tabs.Panel>` | `boolean` | `true` |
-| `animated` | Enable smooth swipe/reset animations on `<Tabs.Panel>` | `boolean` | `true` |
-| `loop` | Loop swipe navigation between last and first enabled tabs | `boolean` | `false` |
-| `actionsRef` | Imperative handle ref exposing `resize` and `resizeSticky` | `Ref<TabsHandle>` | - |
-| `className` | Custom class name for the root wrapper | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
-
-### TabsHandle (`actionsRef`)
-
-| Method | Description |
-| --- | --- |
-| `resize()` | Recalculates indicator metrics and scrolls the active tab into view |
-| `resizeSticky()` | Recalculates sticky positioning when `sticky` is enabled |
-
-### Tabs.List Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `activateOnFocus` | Automatically activate tabs on arrow-key focus | `boolean` | `false` |
-| `loopFocus` | Loop keyboard focus between first and last tab | `boolean` | `true` |
-| `className` | Custom class name for the tab strip | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
-
-### Tabs.Tab Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Unique tab identifier | `TabsValue` | - |
-| `disabled` | Disable tab interaction | `boolean` | `false` |
-| `icon` | Icon slot | `ReactNode` | - |
-| `ripple` | Enable the ripple effect on press | `boolean` | `true` |
-| `children` | Tab label or node | `ReactNode` | - |
-| `className` | Custom class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
-| `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
-
-### Tabs.Indicator Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `short` | Render the compact pill indicator (inherits `indicatorVariant` from `Tabs.Root` when omitted) | `boolean` | - |
-| `className` | Custom class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLSpanElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLSpanElement>` | `Omit<HTMLAttributes<HTMLSpanElement>, 'className'>` | - |
-
-### Tabs.Panel Props
-
-| Prop | Description | Type | Default |
-| --- | --- | --- | --- |
-| `value` | Matching tab value | `TabsValue` | - |
-| `keepMounted` | Keep the panel mounted in the DOM while inactive | `boolean` | `false` |
-| `canSwipe` | Override `Tabs.Root` `canSwipe` | `boolean` | - |
-| `animated` | Override `Tabs.Root` `animated` | `boolean` | - |
-| `loop` | Override `Tabs.Root` `loop` | `boolean` | - |
-| `children` | Panel content | `ReactNode` | - |
-| `className` | Custom class name | `string` | - |
-| `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
-| `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
