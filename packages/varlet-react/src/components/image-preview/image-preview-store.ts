@@ -2,6 +2,7 @@ import { createElement, useEffect, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
+import { registerImperativeHost } from '../../provider/host-registry'
 import { ImagePreview } from './image-preview'
 import type { ImagePreviewProps } from './image-preview'
 
@@ -73,6 +74,10 @@ function scheduleFallbackCleanup(): void {
 
 function ensureFallbackHost(): void {
   if (mountedHosts > 0 || fallbackRoot || typeof document === 'undefined') {
+    return
+  }
+
+  if (registerImperativeHost('image-preview', ImagePreviewHost)) {
     return
   }
 

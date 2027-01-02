@@ -1,14 +1,21 @@
-import { useContext, useState, useSyncExternalStore } from 'react'
+import {
+  createElement,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type { ReactNode } from 'react'
-import { ActionSheetHost } from '../components/action-sheet/action-sheet-store'
-import { DialogHost } from '../components/dialog/dialog-store'
-import { ImagePreviewHost } from '../components/image-preview/image-preview-store'
-import { LoadingBarHost } from '../components/loading-bar/loading-bar-store'
-import { PickerHost } from '../components/picker/picker-store'
-import { SnackbarHost } from '../components/snackbar/snackbar-store'
 import type { VarletLocale } from '../locale/types'
 import { zhCN } from '../locale/zh-CN'
 import { cn } from '../utils/cn'
+import {
+  getImperativeHostsSnapshot,
+  getServerImperativeHostsSnapshot,
+  mountProviderHostOutlet,
+  subscribeImperativeHosts,
+} from './host-registry'
 import {
   DEFAULT_DEFAULTS,
   PortalContainerContext,
@@ -97,6 +104,20 @@ function getServerSystemThemeSnapshot(): ResolvedVarletTheme {
   return 'light'
 }
 
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
+
+function VarletImperativeHostOutlet(): ReactNode {
+  const hosts = useSyncExternalStore(
+    subscribeImperativeHosts,
+    getImperativeHostsSnapshot,
+    getServerImperativeHostsSnapshot,
+  )
+
+  useIsomorphicLayoutEffect(() => mountProviderHostOutlet(), [])
+
+  return hosts.map(({ key, Component }) => createElement(Component, { key }))
+}
+
 function VarletPortalScope({
   theme,
   className,
@@ -122,7 +143,8 @@ function VarletPortalScope({
 
 /**
  * Root configuration provider for `varlet-react`.
- * Supplies theme, locale, global ripple setting, component defaults, and mounts `<DialogHost />`.
+ * Supplies theme, locale, global ripple setting, component defaults, and renders
+ * imperative hosts registered on demand inside the root provider.
  */
 export function VarletProvider({
   theme = 'light',
@@ -152,16 +174,7 @@ export function VarletProvider({
       <VarletHostsMountedContext value={true}>
         <VarletPortalScope theme={resolvedTheme} className={className}>
           {children}
-          {!hasAncestorHosts && (
-            <>
-              <DialogHost />
-              <SnackbarHost />
-              <ActionSheetHost />
-              <ImagePreviewHost />
-              <LoadingBarHost />
-              <PickerHost />
-            </>
-          )}
+          {!hasAncestorHosts && <VarletImperativeHostOutlet />}
         </VarletPortalScope>
       </VarletHostsMountedContext>
     </VarletContext>

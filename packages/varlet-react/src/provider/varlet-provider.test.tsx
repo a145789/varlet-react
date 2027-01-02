@@ -1,7 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { dialog } from '../components/dialog/dialog-store'
 import { enUS, zhCN } from '../locale'
+import { getImperativeHostsSnapshot, registerImperativeHost } from './host-registry'
 import {
   VarletProvider,
   useLocale,
@@ -9,14 +12,6 @@ import {
   useTheme,
   useVarletContext,
 } from './varlet-provider'
-
-const dialogHostRenderSpy = vi.fn()
-vi.mock('../components/dialog/dialog-store', () => ({
-  DialogHost: () => {
-    dialogHostRenderSpy()
-    return null
-  },
-}))
 
 function Consumer() {
   const ctx = useVarletContext()
@@ -39,6 +34,10 @@ function Consumer() {
 }
 
 describe('VarletProvider', () => {
+  afterEach(() => {
+    dialog.close()
+  })
+
   it('provides light theme, zhCN locale, ripple=true, and empty defaults by default', () => {
     const { container } = render(
       <VarletProvider>
@@ -118,8 +117,46 @@ describe('VarletProvider', () => {
     expect(consumer).toHaveAttribute('data-ripple', 'true')
   })
 
+  it('does not mount any imperative host until triggered', () => {
+    render(
+      <VarletProvider>
+        <Consumer />
+      </VarletProvider>,
+    )
+
+    expect(getImperativeHostsSnapshot()).toHaveLength(0)
+    expect(document.querySelector('[data-varlet-dialog-host]')).toBeNull()
+    expect(document.querySelector('[data-varlet-snackbar-host]')).toBeNull()
+    expect(document.querySelector('[data-varlet-action-sheet-host]')).toBeNull()
+    expect(document.querySelector('[data-varlet-image-preview-host]')).toBeNull()
+    expect(document.querySelector('[data-varlet-loading-bar-host]')).toBeNull()
+    expect(document.querySelector('[data-varlet-picker-host]')).toBeNull()
+  })
+
+  it('mounts DialogHost inside the themed provider without creating a fallback root', () => {
+    render(
+      <VarletProvider theme="dark">
+        <Consumer />
+      </VarletProvider>,
+    )
+
+    act(() => {
+      void dialog.open('Hello')
+    })
+
+    expect(document.querySelector('[data-varlet-dialog-host]')).toBeNull()
+    const message = screen.getByText('Hello')
+    expect(message.closest('[data-theme]')).toHaveAttribute('data-theme', 'dark')
+    expect(getImperativeHostsSnapshot().map((entry) => entry.key)).toContain('dialog')
+  })
+
   it('mounts singleton imperative hosts only once across nested VarletProviders', () => {
-    dialogHostRenderSpy.mockClear()
+    const spy = vi.fn()
+    function SpyHost() {
+      spy()
+      return <span data-testid="spy-host" />
+    }
+
     render(
       <VarletProvider theme="light">
         <VarletProvider theme="dark">
@@ -128,8 +165,55 @@ describe('VarletProvider', () => {
       </VarletProvider>,
     )
 
-    expect(dialogHostRenderSpy).toHaveBeenCalledTimes(1)
+    act(() => {
+      expect(registerImperativeHost('spy-host', SpyHost)).toBe(true)
+    })
+
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(screen.getAllByTestId('spy-host')).toHaveLength(1)
     expect(screen.getByTestId('consumer')).toHaveAttribute('data-theme-value', 'dark')
+  })
+
+  it('clears registered hosts cleanly when the root VarletProvider unmounts', () => {
+    function SpyHost() {
+      return null
+    }
+
+    const { unmount } = render(
+      <VarletProvider>
+        <Consumer />
+      </VarletProvider>,
+    )
+
+    act(() => {
+      expect(registerImperativeHost('spy-cleanup', SpyHost)).toBe(true)
+    })
+    expect(getImperativeHostsSnapshot().map((entry) => entry.key)).toContain('spy-cleanup')
+
+    unmount()
+
+    expect(getImperativeHostsSnapshot()).toHaveLength(0)
+    expect(registerImperativeHost('after-unmount', SpyHost)).toBe(false)
+    expect(getImperativeHostsSnapshot()).toHaveLength(0)
+  })
+
+  it('handles dialog.open() called inside a child useEffect without creating a fallback root', () => {
+    function AutoOpen() {
+      useEffect(() => {
+        void dialog.open('Opened from effect')
+      }, [])
+      return null
+    }
+
+    render(
+      <VarletProvider theme="dark">
+        <AutoOpen />
+      </VarletProvider>,
+    )
+
+    expect(document.querySelector('[data-varlet-dialog-host]')).toBeNull()
+    const message = screen.getByText('Opened from effect')
+    expect(message.closest('[data-theme]')).toHaveAttribute('data-theme', 'dark')
   })
 
   it('provides a portal container inside the nearest themed wrapper and null outside', () => {

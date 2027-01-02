@@ -2,6 +2,7 @@ import { createElement, useEffect, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
+import { registerImperativeHost } from '../../provider/host-registry'
 import { Popup } from '../popup'
 import { Picker } from './picker'
 import type { PickerColumn, PickerColumnOption, PickerProps, PickerValue } from './picker'
@@ -112,6 +113,10 @@ function scheduleFallbackCleanup(): void {
 
 function ensureFallbackHost(): void {
   if (mountedHosts > 0 || fallbackRoot || typeof document === 'undefined') {
+    return
+  }
+
+  if (registerImperativeHost('picker', PickerHost)) {
     return
   }
 
