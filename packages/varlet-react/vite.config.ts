@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite-plus'
 import type { UserConfig } from 'vite-plus'
@@ -79,6 +80,8 @@ const config: UserConfig = defineConfig({
     environment: 'happy-dom',
     setupFiles: ['./src/test/setup.ts'],
     globals: false,
+    isolate: false,
+    maxWorkers: Math.min(10, availableParallelism()),
   },
 })
 
