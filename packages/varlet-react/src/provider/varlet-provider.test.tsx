@@ -1,7 +1,14 @@
 import { render, screen } from '@testing-library/react'
+import { createPortal } from 'react-dom'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { enUS, zhCN } from '../locale'
-import { VarletProvider, useLocale, useTheme, useVarletContext } from './varlet-provider'
+import {
+  VarletProvider,
+  useLocale,
+  usePortalContainer,
+  useTheme,
+  useVarletContext,
+} from './varlet-provider'
 
 const dialogHostRenderSpy = vi.fn()
 vi.mock('../components/dialog/dialog-store', () => ({
@@ -123,5 +130,36 @@ describe('VarletProvider', () => {
 
     expect(dialogHostRenderSpy).toHaveBeenCalledTimes(1)
     expect(screen.getByTestId('consumer')).toHaveAttribute('data-theme-value', 'dark')
+  })
+
+  it('provides a portal container inside the nearest themed wrapper and null outside', () => {
+    function PortalProbe() {
+      const portalContainer = usePortalContainer()
+      return (
+        <>
+          <span data-testid="probe" data-has-container={String(portalContainer !== null)} />
+          {portalContainer && createPortal(<span data-testid="portaled-node" />, portalContainer)}
+        </>
+      )
+    }
+
+    const { unmount } = render(<PortalProbe />)
+    expect(screen.getByTestId('probe')).toHaveAttribute('data-has-container', 'false')
+    expect(screen.queryByTestId('portaled-node')).not.toBeInTheDocument()
+    unmount()
+
+    render(
+      <VarletProvider theme="dark">
+        <VarletProvider theme="light">
+          <PortalProbe />
+        </VarletProvider>
+      </VarletProvider>,
+    )
+
+    expect(screen.getByTestId('probe')).toHaveAttribute('data-has-container', 'true')
+    expect(screen.getByTestId('portaled-node').closest('[data-theme]')).toHaveAttribute(
+      'data-theme',
+      'light',
+    )
   })
 })

@@ -2,10 +2,12 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 import type {
   TooltipArrowProps as BaseTooltipArrowProps,
   TooltipPopupProps as BaseTooltipPopupProps,
+  TooltipPortalProps as BaseTooltipPortalProps,
   TooltipPositionerProps as BaseTooltipPositionerProps,
 } from '@base-ui/react/tooltip'
 import { createContext, useContext } from 'react'
 import type { HTMLAttributes, ReactNode } from 'react'
+import { usePortalContainer } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { getTooltipStyles } from './tooltip.styles'
 import type { TooltipColor } from './tooltip.styles'
@@ -95,6 +97,8 @@ export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'con
   children?: ReactNode
 }
 
+export interface TooltipPortalProps extends BaseTooltipPortalProps {}
+
 export interface TooltipPositionerProps extends BaseTooltipPositionerProps {
   /**
    * Distance in pixels between the trigger and the tooltip popup.
@@ -117,6 +121,16 @@ export interface TooltipArrowProps extends BaseTooltipArrowProps {
    * Inherits the nearest `<Tooltip.Popup>` color when omitted.
    */
   color?: TooltipColor
+}
+
+function TooltipPortal({ container, ...rest }: TooltipPortalProps): ReactNode {
+  const portalContainer = usePortalContainer()
+  return (
+    <BaseTooltip.Portal
+      {...rest}
+      container={container !== undefined ? container : (portalContainer ?? undefined)}
+    />
+  )
 }
 
 function TooltipPositioner({
@@ -187,6 +201,8 @@ function TooltipFlat({
   children,
   ...rest
 }: TooltipProps): ReactNode {
+  const portalContainer = usePortalContainer()
+
   if (content === undefined || content === null || content === false) {
     return children
   }
@@ -204,7 +220,7 @@ function TooltipFlat({
         <BaseTooltip.Trigger {...rest} render={<span className="inline-flex" />}>
           {children}
         </BaseTooltip.Trigger>
-        <BaseTooltip.Portal>
+        <BaseTooltip.Portal container={portalContainer ?? undefined}>
           <BaseTooltip.Positioner
             side={side}
             align={align}
@@ -227,7 +243,7 @@ export interface TooltipComponent {
   Provider: typeof BaseTooltip.Provider
   Root: typeof BaseTooltip.Root
   Trigger: typeof BaseTooltip.Trigger
-  Portal: typeof BaseTooltip.Portal
+  Portal: (props: TooltipPortalProps) => ReactNode
   Positioner: (props: TooltipPositionerProps) => ReactNode
   Popup: (props: TooltipPopupProps) => ReactNode
   Arrow: (props: TooltipArrowProps) => ReactNode
@@ -237,7 +253,7 @@ export const Tooltip: TooltipComponent = Object.assign(TooltipFlat, {
   Provider: BaseTooltip.Provider,
   Root: BaseTooltip.Root,
   Trigger: BaseTooltip.Trigger,
-  Portal: BaseTooltip.Portal,
+  Portal: TooltipPortal,
   Positioner: TooltipPositioner,
   Popup: TooltipPopup,
   Arrow: TooltipArrow,

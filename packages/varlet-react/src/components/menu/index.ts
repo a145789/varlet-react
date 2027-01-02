@@ -5,6 +5,7 @@ export type {
   MenuGroupProps,
   MenuItemProps,
   MenuPopupProps,
+  MenuPortalProps,
   MenuPositionerProps,
   MenuRadius,
   MenuSeparatorProps,

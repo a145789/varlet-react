@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vite-plus/test'
+import { VarletProvider } from '../../provider'
+import { StyleProvider } from '../style-provider'
 import { Tooltip } from './index'
 
 describe('Tooltip', () => {
@@ -195,5 +197,68 @@ describe('Tooltip', () => {
 
     fireEvent.mouseEnter(trigger)
     expect(onMouseEnter).toHaveBeenCalledTimes(1)
+  })
+
+  it('portals inside VarletProvider theme wrapper, nested providers, and StyleProvider', () => {
+    const { unmount: unmountDark } = render(
+      <VarletProvider theme="dark">
+        <Tooltip content="Dark tip" defaultOpen>
+          <button type="button">Dark trigger</button>
+        </Tooltip>
+      </VarletProvider>,
+    )
+
+    expect(screen.getByText('Dark tip').closest('[data-theme]')).toHaveAttribute(
+      'data-theme',
+      'dark',
+    )
+    unmountDark()
+
+    const { unmount: unmountNested } = render(
+      <VarletProvider theme="dark">
+        <VarletProvider theme="light">
+          <Tooltip.Provider delay={0}>
+            <Tooltip.Root defaultOpen>
+              <Tooltip.Trigger>Nested trigger</Tooltip.Trigger>
+              <Tooltip.Portal>
+                <Tooltip.Positioner>
+                  <Tooltip.Popup>Nested light tip</Tooltip.Popup>
+                </Tooltip.Positioner>
+              </Tooltip.Portal>
+            </Tooltip.Root>
+          </Tooltip.Provider>
+        </VarletProvider>
+      </VarletProvider>,
+    )
+
+    expect(screen.getByText('Nested light tip').closest('[data-theme]')).toHaveAttribute(
+      'data-theme',
+      'light',
+    )
+    unmountNested()
+
+    const { unmount: unmountStyle } = render(
+      <StyleProvider data-testid="tooltip-style-scope" styleVars={{ '--color-primary': '#123456' }}>
+        <Tooltip content="Styled tip" defaultOpen>
+          <button type="button">Styled trigger</button>
+        </Tooltip>
+      </StyleProvider>,
+    )
+
+    const styleScope = screen.getByTestId('tooltip-style-scope')
+    const styledTip = screen.getByText('Styled tip')
+    expect(styleScope.contains(styledTip)).toBe(true)
+    expect(styleScope.style.getPropertyValue('--color-primary')).toBe('#123456')
+    unmountStyle()
+
+    render(
+      <Tooltip content="Standalone tip" defaultOpen>
+        <button type="button">Standalone trigger</button>
+      </Tooltip>,
+    )
+
+    const standaloneTip = screen.getByText('Standalone tip')
+    expect(standaloneTip.closest('[data-theme]')).toBeNull()
+    expect(document.body.contains(standaloneTip)).toBe(true)
   })
 })

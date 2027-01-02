@@ -3,6 +3,7 @@ import type { AutocompleteRootOpenChangeEventDetails } from '@base-ui/react/auto
 import { useId, useRef, useState } from 'react'
 import type { InputHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
+import { usePortalContainer } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { FieldDecorator } from '../field-decorator'
 import { useFormContext } from '../form/form-context'
@@ -268,6 +269,7 @@ export function AutoComplete({
   ...rest
 }: AutoCompleteProps): ReactNode {
   const generatedId = useId()
+  const portalContainer = usePortalContainer()
   const inputRef = useRef<HTMLInputElement | null>(null)
   const lastCloseReasonRef = useRef<string | undefined>(undefined)
   const formContext = useFormContext()
@@ -448,7 +450,7 @@ export function AutoComplete({
         />
       </FieldDecorator>
 
-      <BaseAutocomplete.Portal>
+      <BaseAutocomplete.Portal container={portalContainer ?? undefined}>
         <BaseAutocomplete.Positioner sideOffset={4} className={styles.positioner}>
           <BaseAutocomplete.Popup
             data-menu-radius={menuRadius}

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { VarletProvider } from '../../provider'
 import { Overlay } from './index'
 
 describe('Overlay', () => {
@@ -118,5 +119,18 @@ describe('Overlay', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(onKeyEscape).toHaveBeenCalledTimes(1)
     expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('portals inside VarletProvider theme wrapper when mounted inside a provider', () => {
+    render(
+      <VarletProvider theme="dark">
+        <Overlay open data-testid="themed-backdrop">
+          <div>Themed content</div>
+        </Overlay>
+      </VarletProvider>,
+    )
+
+    const backdrop = screen.getByTestId('themed-backdrop')
+    expect(backdrop.closest('[data-theme]')).toHaveAttribute('data-theme', 'dark')
   })
 })

@@ -1,5 +1,11 @@
 // Provider
-export { VarletProvider, useLocale, useTheme, useVarletContext } from './provider'
+export {
+  VarletProvider,
+  useLocale,
+  usePortalContainer,
+  useTheme,
+  useVarletContext,
+} from './provider'
 export type {
   ButtonColor,
   ButtonSize,
@@ -224,6 +230,7 @@ export type {
   TooltipColor,
   TooltipComponent,
   TooltipPopupProps,
+  TooltipPortalProps,
   TooltipPositionerProps,
   TooltipProps,
   TooltipSide,
@@ -236,6 +243,7 @@ export type {
   MenuGroupProps,
   MenuItemProps,
   MenuPopupProps,
+  MenuPortalProps,
   MenuPositionerProps,
   MenuSeparatorProps,
 } from './components/menu'
@@ -303,6 +311,7 @@ export type {
   SelectOption,
   SelectOptionProps,
   SelectPopupProps,
+  SelectPortalProps,
   SelectPositionerProps,
   SelectProps,
   SelectSize,

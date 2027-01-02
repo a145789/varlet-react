@@ -2,6 +2,7 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import type { DialogRootChangeEventDetails } from '@base-ui/react/dialog'
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
+import { usePortalContainer } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { getPopupStyles } from './popup.styles'
 import type { PopupPosition } from './popup.styles'
@@ -57,7 +58,8 @@ export interface PopupProps extends Omit<
    */
   defaultStyle?: boolean
   /**
-   * Portal mount container element. Defaults to `document.body` when omitted.
+   * Portal mount container element. Defaults to the nearest `<VarletProvider>` or `<StyleProvider>`
+   * portal container (or `document.body` when rendered outside any provider).
    */
   container?: HTMLElement | null
   /**
@@ -157,6 +159,7 @@ export function Popup({
   ref,
   ...rest
 }: PopupProps): ReactNode {
+  const portalContainer = usePortalContainer()
   const [open, setOpen] = useControllableState<boolean>({
     value: openProp,
     defaultValue: defaultOpen,
@@ -222,7 +225,7 @@ export function Popup({
       onOpenChange={handleRootOpenChange}
       onOpenChangeComplete={handleOpenChangeComplete}
     >
-      <BaseDialog.Portal container={container}>
+      <BaseDialog.Portal container={container ?? portalContainer ?? undefined}>
         {overlay && (
           <BaseDialog.Backdrop
             className={cn(styles.backdrop, classNames?.backdrop)}

@@ -3,6 +3,7 @@ import type { PopoverRootChangeEventDetails } from '@base-ui/react/popover'
 import { useId, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
+import { usePortalContainer } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { DatePicker } from '../date-picker'
 import type { DatePickerType } from '../date-picker'
@@ -601,6 +602,7 @@ export function DateInput({
   ...rest
 }: DateInputProps): ReactNode {
   const generatedId = useId()
+  const portalContainer = usePortalContainer()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const lastCloseReasonRef = useRef<string | undefined>(undefined)
   const formContext = useFormContext()
@@ -966,7 +968,7 @@ export function DateInput({
         {name && <input type="hidden" name={name} value={serializeHiddenValue(rawValue)} />}
       </FieldDecorator>
 
-      <BasePopover.Portal>
+      <BasePopover.Portal container={portalContainer ?? undefined}>
         <BasePopover.Positioner sideOffset={6} align="start" className={styles.positioner}>
           <BasePopover.Popup
             data-type={type}

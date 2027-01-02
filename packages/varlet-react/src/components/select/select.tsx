@@ -2,6 +2,7 @@ import { Select as BaseSelect } from '@base-ui/react/select'
 import type {
   SelectItemProps as BaseSelectItemProps,
   SelectPopupProps as BaseSelectPopupProps,
+  SelectPortalProps as BaseSelectPortalProps,
   SelectPositionerProps as BaseSelectPositionerProps,
   SelectRootOpenChangeEventDetails,
   SelectTriggerProps as BaseSelectTriggerProps,
@@ -17,7 +18,7 @@ import type {
 } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
-import { useLocale } from '../../provider/varlet-context'
+import { useLocale, usePortalContainer } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { FieldDecorator } from '../field-decorator'
 import type { FieldDecoratorLabelRenderProps } from '../field-decorator'
@@ -259,6 +260,8 @@ export interface SelectPopupProps extends BaseSelectPopupProps {
   largeRadius?: boolean
 }
 
+export interface SelectPortalProps extends BaseSelectPortalProps {}
+
 export interface SelectOptionProps extends BaseSelectItemProps {
   /**
    * Shows a left-side MD3 checkbox visual indicator inside the option row (for multiple mode).
@@ -452,6 +455,16 @@ function formatOptionLabel(val: string, options: readonly SelectOption[] | undef
   return matched ? matched.label : val
 }
 
+function SelectPortal({ container, ...rest }: SelectPortalProps): ReactNode {
+  const portalContainer = usePortalContainer()
+  return (
+    <BaseSelect.Portal
+      {...rest}
+      container={container !== undefined ? container : (portalContainer ?? undefined)}
+    />
+  )
+}
+
 function SelectFlat({
   options,
   value,
@@ -489,6 +502,7 @@ function SelectFlat({
   ...rest
 }: SelectProps): ReactNode {
   const locale = useLocale()
+  const portalContainer = usePortalContainer()
   const formContext = useFormContext()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const controlWrapperRef = useRef<HTMLDivElement | null>(null)
@@ -672,7 +686,7 @@ function SelectFlat({
   }
 
   const popupContent = (
-    <BaseSelect.Portal>
+    <BaseSelect.Portal container={portalContainer ?? undefined}>
       <BaseSelect.Positioner
         anchor={controlWrapperRef}
         align="start"
@@ -853,7 +867,7 @@ export interface SelectComponent {
   Root: typeof BaseSelect.Root
   Trigger: (props: SelectTriggerProps) => ReactNode
   Value: typeof BaseSelect.Value
-  Portal: typeof BaseSelect.Portal
+  Portal: (props: SelectPortalProps) => ReactNode
   Positioner: (props: SelectPositionerProps) => ReactNode
   Popup: (props: SelectPopupProps) => ReactNode
   Option: (props: SelectOptionProps) => ReactNode
@@ -863,7 +877,7 @@ export const Select: SelectComponent = Object.assign(SelectFlat, {
   Root: BaseSelect.Root,
   Trigger: SelectTrigger,
   Value: BaseSelect.Value,
-  Portal: BaseSelect.Portal,
+  Portal: SelectPortal,
   Positioner: SelectPositioner,
   Popup: SelectPopup,
   Option: SelectOptionItem,

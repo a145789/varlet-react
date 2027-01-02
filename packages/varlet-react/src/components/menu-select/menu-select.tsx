@@ -3,6 +3,7 @@ import { createContext, isValidElement, useContext } from 'react'
 import type { Context, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
 import { useRipple } from '../../hooks/use-ripple'
+import { usePortalContainer } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { formatElevation } from '../../utils/elevation'
 import { getMenuSelectStyles } from './menu-select.styles'
@@ -394,6 +395,7 @@ export function MenuSelect({
   children,
   ...rest
 }: MenuSelectProps): ReactNode {
+  const portalContainer = usePortalContainer()
   const [rawValue, setRawValue] = useControllableState<MenuSelectValue | MenuSelectValue[]>({
     value,
     defaultValue: defaultValue ?? (multiple ? [] : ''),
@@ -466,7 +468,7 @@ export function MenuSelect({
               <ChevronRightIcon className={styles.submenuArrow} />
             </span>
           </BaseMenu.SubmenuTrigger>
-          <BaseMenu.Portal>
+          <BaseMenu.Portal container={portalContainer ?? undefined}>
             <BaseMenu.Positioner
               side="right"
               align="start"
@@ -496,7 +498,7 @@ export function MenuSelect({
   return (
     <BaseMenu.Root open={open} onOpenChange={(nextOpen) => setOpen(nextOpen)}>
       {triggerNode}
-      <BaseMenu.Portal>
+      <BaseMenu.Portal container={portalContainer ?? undefined}>
         <BaseMenu.Positioner
           side={side}
           align={align}

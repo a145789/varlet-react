@@ -1,5 +1,6 @@
-import { createElement } from 'react'
+import { useState } from 'react'
 import type { CSSProperties, ElementType, HTMLAttributes, ReactNode, Ref } from 'react'
+import { PortalContainerContext, usePortalContainer } from '../../provider/varlet-context'
 import type { VarletTokenName } from '../../tokens'
 import { cn } from '../../utils/cn'
 import { getStyleProviderClasses } from './style-provider.styles'
@@ -23,6 +24,10 @@ export interface StyleProviderProps extends Omit<
   tag?: ElementType
   /**
    * Applies `display: contents` so the wrapper does not disrupt flex or grid layouts.
+   * When `true`, portaled overlays opened inside this subtree mount into a `display: contents`
+   * portal root inside the wrapper so they inherit `styleVars`.
+   * When `false`, portals keep inheriting the parent portal container so `overflow-hidden`,
+   * `transform`, or stacking contexts on the wrapper element cannot clip fixed overlays.
    * @default true
    */
   displayContents?: boolean
@@ -61,9 +66,25 @@ function normalizeStyleVars(styleVars?: StyleVars | null): CSSProperties {
   return normalized as CSSProperties
 }
 
+function StylePortalScope({ children }: { children?: ReactNode }): ReactNode {
+  const parentPortalContainer = usePortalContainer()
+  const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null)
+
+  return (
+    <>
+      <PortalContainerContext value={portalContainer ?? parentPortalContainer}>
+        {children}
+      </PortalContainerContext>
+      <div ref={setPortalContainer} data-varlet-portal-root="" style={{ display: 'contents' }} />
+    </>
+  )
+}
+
 /**
  * Injects scoped CSS custom properties (theme tokens) into its subtree via an inline style object.
- * Uses `display: contents` by default so layout containers remain unaffected.
+ * Uses `display: contents` by default so layout containers remain unaffected and portaled overlays
+ * opened inside the subtree inherit the scoped `styleVars`. When `displayContents={false}`, portals
+ * continue using the parent portal container to avoid clipping by `overflow` or `transform`.
  */
 export function StyleProvider({
   styleVars,
@@ -81,14 +102,16 @@ export function StyleProvider({
     ...style,
   }
 
-  return createElement(
-    tag,
-    {
-      ...rest,
-      ref,
-      className: cn(getStyleProviderClasses(), className),
-      style: mergedStyle,
-    },
-    children,
+  const Tag = tag
+
+  return (
+    <Tag
+      {...rest}
+      ref={ref}
+      className={cn(getStyleProviderClasses(), className)}
+      style={mergedStyle}
+    >
+      {displayContents ? <StylePortalScope>{children}</StylePortalScope> : children}
+    </Tag>
   )
 }

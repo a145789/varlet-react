@@ -48,6 +48,9 @@ export const VarletContext: Context<VarletContextValue> =
 
 export const VarletHostsMountedContext: Context<boolean> = createContext<boolean>(false)
 
+export const PortalContainerContext: Context<HTMLElement | null> =
+  createContext<HTMLElement | null>(null)
+
 /**
  * Returns the nearest `VarletContextValue`, falling back to defaults when used outside `<VarletProvider>`.
  */
@@ -67,4 +70,12 @@ export function useLocale(): VarletLocale {
  */
 export function useTheme(): ResolvedVarletTheme {
   return useContext(VarletContext).theme
+}
+
+/**
+ * Returns the nearest portal container element provided by `<VarletProvider>` or `<StyleProvider>`,
+ * or `null` when rendered outside any provider (so portals fall back to `document.body`).
+ */
+export function usePortalContainer(): HTMLElement | null {
+  return useContext(PortalContainerContext)
 }

@@ -3,13 +3,14 @@ import type {
   DialogBackdropProps,
   DialogDescriptionProps,
   DialogPopupProps,
+  DialogPortalProps,
   DialogRootChangeEventDetails,
   DialogTitleProps,
 } from '@base-ui/react/dialog'
 import { useRef } from 'react'
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 import { useControllableState } from '../../hooks/use-controllable-state'
-import { useLocale } from '../../provider/varlet-context'
+import { useLocale, usePortalContainer } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { toSizeUnit } from '../../utils/style'
 import { Button } from '../button/button'
@@ -275,6 +276,16 @@ function DialogDescription({ className, ...rest }: DialogDescriptionProps): Reac
   )
 }
 
+function DialogPortal({ container, ...rest }: DialogPortalProps): ReactNode {
+  const portalContainer = usePortalContainer()
+  return (
+    <BaseDialog.Portal
+      {...rest}
+      container={container !== undefined ? container : (portalContainer ?? undefined)}
+    />
+  )
+}
+
 function DialogFlat({
   open: openProp,
   defaultOpen = false,
@@ -313,6 +324,7 @@ function DialogFlat({
   ...rest
 }: DialogProps): ReactNode {
   const locale = useLocale()
+  const portalContainer = usePortalContainer()
   const [open, setOpen] = useControllableState<boolean>({
     value: openProp,
     defaultValue: defaultOpen,
@@ -444,7 +456,7 @@ function DialogFlat({
       onOpenChange={handleRootOpenChange}
       onOpenChangeComplete={handleOpenChangeComplete}
     >
-      <BaseDialog.Portal>
+      <BaseDialog.Portal container={portalContainer ?? undefined}>
         {overlay && (
           <BaseDialog.Backdrop
             className={cn(styles.backdrop, classNames?.backdrop)}
@@ -539,7 +551,7 @@ export interface DialogComponent {
   (props: DialogProps): ReactNode
   Root: typeof BaseDialog.Root
   Trigger: typeof BaseDialog.Trigger
-  Portal: typeof BaseDialog.Portal
+  Portal: typeof DialogPortal
   Viewport: typeof BaseDialog.Viewport
   Backdrop: typeof DialogBackdrop
   Popup: typeof DialogPopup
@@ -551,7 +563,7 @@ export interface DialogComponent {
 export const Dialog: DialogComponent = Object.assign(DialogFlat, {
   Root: BaseDialog.Root,
   Trigger: BaseDialog.Trigger,
-  Portal: BaseDialog.Portal,
+  Portal: DialogPortal,
   Viewport: BaseDialog.Viewport,
   Backdrop: DialogBackdrop,
   Popup: DialogPopup,

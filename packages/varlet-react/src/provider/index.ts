@@ -1,4 +1,10 @@
-export { useLocale, useTheme, useVarletContext } from './varlet-context'
+export {
+  PortalContainerContext,
+  useLocale,
+  usePortalContainer,
+  useTheme,
+  useVarletContext,
+} from './varlet-context'
 export type {
   ButtonColor,
   ButtonSize,

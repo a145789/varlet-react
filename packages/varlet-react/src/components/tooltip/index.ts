@@ -6,6 +6,7 @@ export type {
   TooltipColor,
   TooltipComponent,
   TooltipPopupProps,
+  TooltipPortalProps,
   TooltipPositionerProps,
   TooltipProps,
   TooltipSide,

@@ -1,4 +1,4 @@
-import { useContext, useSyncExternalStore } from 'react'
+import { useContext, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { ActionSheetHost } from '../components/action-sheet/action-sheet-store'
 import { DialogHost } from '../components/dialog/dialog-store'
@@ -9,7 +9,12 @@ import { SnackbarHost } from '../components/snackbar/snackbar-store'
 import type { VarletLocale } from '../locale/types'
 import { zhCN } from '../locale/zh-CN'
 import { cn } from '../utils/cn'
-import { DEFAULT_DEFAULTS, VarletContext, VarletHostsMountedContext } from './varlet-context'
+import {
+  DEFAULT_DEFAULTS,
+  PortalContainerContext,
+  VarletContext,
+  VarletHostsMountedContext,
+} from './varlet-context'
 import type {
   ResolvedVarletTheme,
   VarletComponentDefaults,
@@ -17,7 +22,13 @@ import type {
   VarletTheme,
 } from './varlet-context'
 
-export { useLocale, useTheme, useVarletContext } from './varlet-context'
+export {
+  PortalContainerContext,
+  useLocale,
+  usePortalContainer,
+  useTheme,
+  useVarletContext,
+} from './varlet-context'
 export type {
   ButtonColor,
   ButtonSize,
@@ -86,6 +97,29 @@ function getServerSystemThemeSnapshot(): ResolvedVarletTheme {
   return 'light'
 }
 
+function VarletPortalScope({
+  theme,
+  className,
+  children,
+}: {
+  theme: ResolvedVarletTheme
+  className?: string
+  children: ReactNode
+}): ReactNode {
+  const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null)
+
+  return (
+    <div
+      data-theme={theme}
+      className={cn(theme === 'dark' ? 'dark' : undefined, className)}
+      style={{ display: 'contents' }}
+    >
+      <PortalContainerContext value={portalContainer}>{children}</PortalContainerContext>
+      <div ref={setPortalContainer} data-varlet-portal-root="" style={{ display: 'contents' }} />
+    </div>
+  )
+}
+
 /**
  * Root configuration provider for `varlet-react`.
  * Supplies theme, locale, global ripple setting, component defaults, and mounts `<DialogHost />`.
@@ -116,11 +150,7 @@ export function VarletProvider({
   return (
     <VarletContext value={contextValue}>
       <VarletHostsMountedContext value={true}>
-        <div
-          data-theme={resolvedTheme}
-          className={cn(resolvedTheme === 'dark' ? 'dark' : undefined, className)}
-          style={{ display: 'contents' }}
-        >
+        <VarletPortalScope theme={resolvedTheme} className={className}>
           {children}
           {!hasAncestorHosts && (
             <>
@@ -132,7 +162,7 @@ export function VarletProvider({
               <PickerHost />
             </>
           )}
-        </div>
+        </VarletPortalScope>
       </VarletHostsMountedContext>
     </VarletContext>
   )

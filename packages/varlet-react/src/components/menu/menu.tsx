@@ -4,15 +4,19 @@ import type {
   MenuGroupProps as BaseMenuGroupProps,
   MenuItemProps as BaseMenuItemProps,
   MenuPopupProps as BaseMenuPopupProps,
+  MenuPortalProps as BaseMenuPortalProps,
   MenuPositionerProps as BaseMenuPositionerProps,
 } from '@base-ui/react/menu'
 import type { SeparatorProps as BaseSeparatorProps } from '@base-ui/react/separator'
 import type { ReactNode } from 'react'
+import { usePortalContainer } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { getMenuStyles } from './menu.styles'
 import type { MenuRadius } from './menu.styles'
 
 export type { MenuRadius }
+
+export interface MenuPortalProps extends BaseMenuPortalProps {}
 
 export interface MenuPositionerProps extends BaseMenuPositionerProps {
   /**
@@ -47,6 +51,16 @@ export interface MenuSeparatorProps extends BaseSeparatorProps {}
 export interface MenuGroupProps extends BaseMenuGroupProps {}
 
 export interface MenuGroupLabelProps extends BaseMenuGroupLabelProps {}
+
+function MenuPortal({ container, ...rest }: MenuPortalProps): ReactNode {
+  const portalContainer = usePortalContainer()
+  return (
+    <BaseMenu.Portal
+      {...rest}
+      container={container !== undefined ? container : (portalContainer ?? undefined)}
+    />
+  )
+}
 
 function MenuPositioner({ sideOffset = 6, className, ...rest }: MenuPositionerProps): ReactNode {
   const styles = getMenuStyles()
@@ -138,7 +152,7 @@ function MenuGroupLabel({ className, ...rest }: MenuGroupLabelProps): ReactNode 
 export interface MenuComponent {
   Root: typeof BaseMenu.Root
   Trigger: typeof BaseMenu.Trigger
-  Portal: typeof BaseMenu.Portal
+  Portal: (props: MenuPortalProps) => ReactNode
   Positioner: (props: MenuPositionerProps) => ReactNode
   Popup: (props: MenuPopupProps) => ReactNode
   Item: (props: MenuItemProps) => ReactNode
@@ -150,7 +164,7 @@ export interface MenuComponent {
 export const Menu: MenuComponent = {
   Root: BaseMenu.Root,
   Trigger: BaseMenu.Trigger,
-  Portal: BaseMenu.Portal,
+  Portal: MenuPortal,
   Positioner: MenuPositioner,
   Popup: MenuPopup,
   Item: MenuItem,

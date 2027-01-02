@@ -6,6 +6,7 @@ export type {
   SelectOption,
   SelectOptionProps,
   SelectPopupProps,
+  SelectPortalProps,
   SelectPositionerProps,
   SelectProps,
   SelectSize,

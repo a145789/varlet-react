@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { enUS } from '../../locale/en-US'
 import { zhCN } from '../../locale/zh-CN'
 import { VarletProvider } from '../../provider/varlet-provider'
+import { StyleProvider } from '../style-provider'
 import { Dialog, dialog } from './index'
 
 describe('Dialog', () => {
@@ -425,5 +426,81 @@ describe('Dialog', () => {
       dialog.resetDefaultOptions()
       dialog.close()
     }
+  })
+
+  it('portals into the nearest VarletProvider theme wrapper, including nested providers', () => {
+    const { unmount } = render(
+      <VarletProvider theme="dark">
+        <Dialog open message="Dark portal" />
+      </VarletProvider>,
+    )
+
+    const darkDialog = screen.getByRole('dialog')
+    expect(darkDialog.closest('[data-theme]')).toHaveAttribute('data-theme', 'dark')
+    unmount()
+
+    render(
+      <VarletProvider theme="dark">
+        <VarletProvider theme="light">
+          <Dialog open message="Nested light portal" />
+        </VarletProvider>
+      </VarletProvider>,
+    )
+
+    const nestedLightDialog = screen.getByRole('dialog')
+    expect(nestedLightDialog.closest('[data-theme]')).toHaveAttribute('data-theme', 'light')
+  })
+
+  it('portals compound Dialog.Portal and imperative dialog.open() inside VarletProvider', async () => {
+    const { unmount } = render(
+      <VarletProvider theme="dark">
+        <Dialog.Root defaultOpen>
+          <Dialog.Portal>
+            <Dialog.Popup>
+              <Dialog.Title>Compound Dark</Dialog.Title>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </VarletProvider>,
+    )
+
+    expect(screen.getByRole('dialog').closest('[data-theme]')).toHaveAttribute('data-theme', 'dark')
+    unmount()
+
+    render(
+      <VarletProvider theme="dark" locale={enUS}>
+        <div>Host</div>
+      </VarletProvider>,
+    )
+
+    try {
+      act(() => {
+        void dialog.open('Imperative dark')
+      })
+
+      const imperativeDialog = await screen.findByRole('dialog')
+      expect(imperativeDialog.closest('[data-theme]')).toHaveAttribute('data-theme', 'dark')
+    } finally {
+      dialog.close()
+    }
+  })
+
+  it('portals inside StyleProvider to inherit styleVars and falls back to document.body outside providers', () => {
+    const { unmount } = render(
+      <StyleProvider data-testid="style-scope" styleVars={{ '--color-primary': '#123456' }}>
+        <Dialog open message="Styled portal" />
+      </StyleProvider>,
+    )
+
+    const styleScope = screen.getByTestId('style-scope')
+    const styledDialog = screen.getByRole('dialog')
+    expect(styleScope.contains(styledDialog)).toBe(true)
+    expect(styleScope.style.getPropertyValue('--color-primary')).toBe('#123456')
+    unmount()
+
+    render(<Dialog open message="Standalone portal" />)
+    const standaloneDialog = screen.getByRole('dialog')
+    expect(standaloneDialog.closest('[data-theme]')).toBeNull()
+    expect(document.body.contains(standaloneDialog)).toBe(true)
   })
 })

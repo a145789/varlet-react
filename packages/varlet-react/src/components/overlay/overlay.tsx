@@ -9,6 +9,7 @@ import type {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useControllableState } from '../../hooks/use-controllable-state'
+import { usePortalContainer } from '../../provider/varlet-context'
 import { cn } from '../../utils/cn'
 import { getOverlayStyles } from './overlay.styles'
 
@@ -92,6 +93,7 @@ export function Overlay({
   ref,
   ...rest
 }: OverlayProps): ReactNode {
+  const portalContainer = usePortalContainer()
   const [open, setOpen] = useControllableState<boolean>({
     value: openProp,
     defaultValue: defaultOpen,
@@ -206,6 +208,6 @@ export function Overlay({
         </div>
       )}
     </div>,
-    document.body,
+    portalContainer ?? document.body,
   )
 }
