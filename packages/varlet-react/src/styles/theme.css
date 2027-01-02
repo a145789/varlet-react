@@ -1,5 +1,3 @@
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *));
-
 @theme {
   /* MD3 color roles — literal MD3 Light values */
   --color-body: #fef5ff;
@@ -440,7 +438,7 @@
     --color-watermark-content: #ffffff;
   }
 
-  [data-theme='light'] {
+  :where([data-theme='dark'], .dark) [data-theme='light'] {
     color-scheme: light;
     --color-body: #fef5ff;
     --color-surface: #fef5ff;

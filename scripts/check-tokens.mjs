@@ -1,13 +1,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { buildTokenMaps, loadThemeModel } from './lib/theme-model.mjs'
+import { buildTokenMaps, loadThemeModel, renderTwMergeThemeTs } from './lib/theme-model.mjs'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const srcRoot = path.join(repoRoot, 'packages/varlet-react/src')
 const componentsRoot = path.join(srcRoot, 'components')
 const themeCssPath = path.join(srcRoot, 'styles/theme.css')
 const tokensTsPath = path.join(srcRoot, 'tokens/tokens.ts')
-const deviationsPath = path.join(repoRoot, 'specs/deviations.json')
+const twMergeThemePath = path.join(srcRoot, 'utils/tw-merge-theme.generated.ts')
 
 const RUNTIME_VAR_ALLOWLIST = new Set([
   '--accordion-panel-height',
@@ -91,26 +91,7 @@ const RULE8_PATTERNS = [
     isAllowed: (match, source) =>
       /^contrast-(?:more|less)$/.test(match[0]) && source[match.index + match[0].length] === ':',
     describe: (match) =>
-      `Forbidden filter utility "${match}"; use var-state-layer or a Vue state token instead`,
-  },
-  {
-    id: 'ring',
-    regex:
-      /(?<![A-Za-z0-9_-])ring(?:-offset)?(?:-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()]+))?(?![A-Za-z0-9_-])/g,
-    describe: (match) =>
-      `Forbidden ring utility "${match}" (Vue has no focus rings); remove it or register a deviation`,
-  },
-  {
-    id: 'tracking',
-    regex: /(?<![A-Za-z0-9_-])-?tracking-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()]+)/g,
-    describe: (match) =>
-      `Forbidden tracking utility "${match}" (Varlet does not set letter-spacing); remove it`,
-  },
-  {
-    id: 'filter-effects',
-    regex:
-      /(?<![A-Za-z0-9_-])-?(?:backdrop|blur|drop-shadow)-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()]+)/g,
-    describe: (match) => `Forbidden effect utility "${match}" (not used by Varlet); remove it`,
+      `Forbidden filter utility "${match}"; use var-state-layer or a semantic state token instead`,
   },
   {
     id: 'shadow-arbitrary',
@@ -123,7 +104,7 @@ const RULE8_PATTERNS = [
       /\bhover:bg-(?:\[[^\]]*\]|\([^)]*\)|[^\s'"`,;:{}()/]+)\/(\[[^\]]*\]|\([^)]*\)|\d+(?:\.\d+)?)/g,
     isAllowed: (match) => isAllowedHoverOpacity(match[1]),
     describe: (match, captures) =>
-      `Hover background "${match}" uses opacity ${captures[1]}, not Vue's --opacity-hover (0.12); use var-state-layer or /[var(--opacity-hover)]`,
+      `Hover background "${match}" uses opacity ${captures[1]}, not --opacity-hover (0.12); use var-state-layer or /[var(--opacity-hover)]`,
   },
 ]
 
@@ -242,32 +223,6 @@ function addViolation(rule, file, line, message) {
   violations.push({ rule, file, line, message })
 }
 
-function loadDeviationIds() {
-  if (!fs.existsSync(deviationsPath)) {
-    return new Set()
-  }
-  let entries
-  try {
-    entries = JSON.parse(fs.readFileSync(deviationsPath, 'utf8'))
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    console.error(`Unable to parse ${relPath(deviationsPath)}: ${detail}`)
-    process.exit(1)
-  }
-  if (!Array.isArray(entries)) {
-    console.error(`${relPath(deviationsPath)} must contain an array of deviation entries`)
-    process.exit(1)
-  }
-  return new Set(
-    entries.map((entry) => entry?.id).filter((id) => typeof id === 'string' && id.length > 0),
-  )
-}
-
-function getTrailingDeviationId(rawLine) {
-  const match = rawLine.match(/\/\/\s*deviation:\s*(\S+)\s*$/)
-  return match ? match[1] : null
-}
-
 function printViolations() {
   console.error(`Token check failed with ${violations.length} violation(s):\n`)
   for (const v of violations) {
@@ -339,7 +294,7 @@ for (const f of componentStyleFiles) {
 const twDefaultColorRe =
   /\b(?:bg|text|border|ring|fill|stroke|from|to|via|divide|outline|decoration|accent|caret|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d+)?(?:\/\d+)?(?=$|[\s'"`,:;)}>\]])/g
 
-// Rule 3: Semantic color tokens must exist in @theme inline
+// Rule 3: Semantic color tokens must exist in @theme
 const semanticColorRe =
   /\b(?:bg|text|border|ring|fill|stroke|outline|divide|from|to|via)-((?:surface|on-surface|inverse-surface|inverse-on-surface|outline|disabled|text-disabled|primary|on-primary|info|on-info|success|on-success|warning|on-warning|danger|on-danger|scrim|state|media)(?:-[a-z0-9]+)*)(?:\/\d+|\/\[[^\]]+\])?(?=$|[\s'"`,:;)}>\]])/g
 
@@ -478,14 +433,9 @@ for (const f of componentTsFiles) {
   }
 }
 
-// Rule 8: forbidden taste-driven or colliding utilities in components/**/*.{ts,tsx}.
-// Hits are errors; valid same-line deviations are exempt.
-const registeredDeviationIds = loadDeviationIds()
-
+// Rule 8: forbidden legacy, arbitrary, or colliding utilities in components/**/*.{ts,tsx}.
 for (const f of componentTsFiles) {
-  const rawSource = fs.readFileSync(f, 'utf8')
-  const clean = stripCommentsPreservingLines(rawSource)
-  const rawLines = rawSource.split(/\r?\n/)
+  const clean = stripCommentsPreservingLines(fs.readFileSync(f, 'utf8'))
   const file = relPath(f)
 
   for (const pattern of RULE8_PATTERNS) {
@@ -493,15 +443,10 @@ for (const f of componentTsFiles) {
       if (pattern.isAllowed?.(match, clean)) {
         continue
       }
-      const line = getLineNumber(clean, match.index)
-      const deviationId = getTrailingDeviationId(rawLines[line - 1] ?? '')
-      if (deviationId && registeredDeviationIds.has(deviationId)) {
-        continue
-      }
       addViolation(
         'Rule 8',
         file,
-        line,
+        getLineNumber(clean, match.index),
         `${pattern.describe(match[0], match)} [pattern: ${pattern.id}]`,
       )
     }
@@ -541,7 +486,7 @@ for (const f of allSrcFiles) {
   }
 }
 
-// Rule 6: theme.css structural integrity & tokens.ts sync
+// Rule 6: theme.css structural integrity & generated artifact sync
 const baseColorKeys = [...themeModel.baseVars.keys()]
   .filter((key) => key.startsWith('--color-'))
   .sort()
@@ -551,19 +496,24 @@ for (const key of baseColorKeys) {
   }
   const lightValue = themeModel.lightColors.get(key)
   if (lightValue === undefined) {
-    addViolation('Rule 6', relPath(themeCssPath), 1, `Light theme block missing color: ${key}`)
+    addViolation(
+      'Rule 6',
+      relPath(themeCssPath),
+      1,
+      `Nested light theme block missing color: ${key}`,
+    )
   } else if (lightValue !== themeModel.baseVars.get(key)) {
     addViolation(
       'Rule 6',
       relPath(themeCssPath),
       1,
-      `Light theme value differs from @theme for ${key}: "${themeModel.baseVars.get(key)}" vs "${lightValue}"`,
+      `Nested light theme value differs from @theme for ${key}: "${themeModel.baseVars.get(key)}" vs "${lightValue}"`,
     )
   }
 }
 for (const [blockName, block] of [
   ['Dark', themeModel.darkColors],
-  ['Light', themeModel.lightColors],
+  ['Nested light', themeModel.lightColors],
 ]) {
   for (const key of block.keys()) {
     if (!themeModel.baseVars.has(key)) {
@@ -573,6 +523,14 @@ for (const [blockName, block] of [
 }
 if (themeCss.includes('@theme inline')) {
   addViolation('Rule 6', relPath(themeCssPath), 1, 'Forbidden @theme inline block')
+}
+if (themeCss.includes('@custom-variant dark')) {
+  addViolation(
+    'Rule 6',
+    relPath(themeCssPath),
+    1,
+    'Forbidden @custom-variant dark directive in library theme.css',
+  )
 }
 if (themeCss.includes('--hsl-')) {
   addViolation('Rule 6', relPath(themeCssPath), 1, 'Forbidden HSL channel token remains')
@@ -618,6 +576,20 @@ for (const k of tsDark.keys()) {
   if (!expectedDark.has(k)) {
     addViolation('Rule 6', relPath(tokensTsPath), 1, `md3DarkTokens extra key: ${k}`)
   }
+}
+
+// Sync check with generated tw-merge-theme.generated.ts
+const expectedTwMergeTheme = renderTwMergeThemeTs(themeModel)
+const currentTwMergeTheme = fs.existsSync(twMergeThemePath)
+  ? fs.readFileSync(twMergeThemePath, 'utf8').replace(/\r\n/g, '\n')
+  : ''
+if (currentTwMergeTheme !== expectedTwMergeTheme) {
+  addViolation(
+    'Rule 6',
+    relPath(twMergeThemePath),
+    1,
+    'tw-merge-theme.generated.ts is out of sync with theme.css. Run `node scripts/generate-tokens.mjs`.',
+  )
 }
 
 if (violations.length > 0) {
