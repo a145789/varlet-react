@@ -97,7 +97,7 @@ describe('SegmentedButtons', () => {
     expect(onValueChange).not.toHaveBeenCalled()
   })
 
-  it('applies the Vue checked tokens to the info semantic color', () => {
+  it('applies the MD3 pressed container tokens to the info semantic color', () => {
     render(
       <VarletProvider>
         <SegmentedButtons color="info" defaultValue="day" aria-label="Info">

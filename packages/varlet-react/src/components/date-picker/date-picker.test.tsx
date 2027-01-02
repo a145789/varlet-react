@@ -310,7 +310,7 @@ describe('DatePicker', () => {
     expect(dayButton).toHaveClass('size-8')
   })
 
-  it('applies vue range title sizing and no-title body height', () => {
+  it('applies MD3 range title sizing and no-title body height', () => {
     const { rerender } = render(
       <VarletProvider locale={enUS}>
         <DatePicker range defaultValue={['2025-05-10', '2025-05-15']} data-testid="dp-range" />

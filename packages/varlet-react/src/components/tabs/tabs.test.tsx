@@ -81,7 +81,7 @@ describe('Tabs', () => {
     expect(screen.getByText('Panel Two')).toBeInTheDocument()
   })
 
-  it('matches the Vue default horizontal strip and fills the available width', () => {
+  it('renders the default horizontal tab strip and fills the available width', () => {
     renderBasicTabs()
 
     const root = document.querySelector('[data-tabs-root]') as HTMLElement

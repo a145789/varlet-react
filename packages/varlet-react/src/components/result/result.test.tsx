@@ -138,7 +138,7 @@ describe('Result', () => {
     expect(screen.getByTestId('custom-image').parentElement).not.toHaveAttribute('style')
   })
 
-  it('draws the success checkmark with Vue Varlet layer structure and timing', () => {
+  it('draws the animated success checkmark with expected layer structure and timing', () => {
     const { container } = render(<Result type="success" animation />)
     const frame = screen.getByRole('img', { name: 'success' })
 
@@ -288,7 +288,7 @@ describe('Result', () => {
     expect(thirdIcon).toHaveClass('var-result-icon-tilt')
   })
 
-  it('scales frame geometry with imageSize like Vue (90% content box plus 5% border)', () => {
+  it('scales frame geometry with imageSize (90% content box plus 5% border)', () => {
     const { rerender } = render(<Result type="success" imageSize={112} animation />)
     const frame = screen.getByRole('img', { name: 'success' })
 
@@ -310,7 +310,7 @@ describe('Result', () => {
     expect(infoFrame.parentElement?.style.height).toBe('5rem')
   })
 
-  it('serializes the Vue border width for the frame and the success tint circle', () => {
+  it('serializes the scaled border width for the frame and the success tint circle', () => {
     const successMarkup = renderToStaticMarkup(<Result type="success" imageSize={112} animation />)
     expect(successMarkup).toContain('border-width:calc(112px * 0.05)')
     expect(successMarkup).toContain('width:calc(112px * 0.9)')

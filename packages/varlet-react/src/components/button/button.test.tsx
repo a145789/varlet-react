@@ -6,7 +6,7 @@ import { ButtonGroup } from '../button-group'
 import { Button } from './index'
 
 describe('Button', () => {
-  it('renders with default MD3 filled variant classes matching Vue Varlet', () => {
+  it('renders with default MD3 filled variant classes', () => {
     render(<Button>Submit</Button>)
     const button = screen.getByRole('button', { name: 'Submit' })
 
@@ -291,7 +291,7 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Focusable' })).not.toHaveAttribute('tabindex', '-1')
   })
 
-  it('supports iconContainer styling matching Vue Varlet MD3 icon-container', () => {
+  it('supports MD3 iconContainer square styling', () => {
     const { rerender } = render(
       <Button iconContainer color="primary" size="large" aria-label="Add">
         +

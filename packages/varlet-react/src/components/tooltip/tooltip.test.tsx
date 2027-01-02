@@ -49,7 +49,7 @@ describe('Tooltip', () => {
     expect(screen.getByText('Danger tip')).toHaveClass('bg-danger', 'text-on-danger')
   })
 
-  it('omits the arrow by default, matching Vue Varlet', () => {
+  it('omits the arrow by default', () => {
     render(
       <Tooltip content="No arrow by default" open classNames={{ arrow: 'slot-arrow' }}>
         <span>Trigger</span>

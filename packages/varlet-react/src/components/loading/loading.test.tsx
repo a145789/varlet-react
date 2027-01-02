@@ -45,7 +45,7 @@ describe('Loading', () => {
     expect(dots).toHaveLength(3)
   })
 
-  it('renders cube and rect indicators matching Vue Varlet', () => {
+  it('renders cube and rect loading indicators', () => {
     const { rerender } = render(<Loading type="cube" />)
     expect(screen.getByRole('status').querySelectorAll('.var-loading-cube-item')).toHaveLength(4)
 
@@ -53,7 +53,7 @@ describe('Loading', () => {
     expect(screen.getByRole('status').querySelectorAll('.animate-var-loading-rect')).toHaveLength(8)
   })
 
-  it('supports Vue MD3 circle size presets', () => {
+  it('supports MD3 circle size presets', () => {
     const { rerender } = render(<Loading size="mini" />)
     expect(screen.getByRole('status').querySelector('.animate-var-loading-circle')).toHaveClass(
       'h-4.5',

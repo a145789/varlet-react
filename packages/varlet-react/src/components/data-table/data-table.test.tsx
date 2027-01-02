@@ -63,7 +63,7 @@ describe('DataTable', () => {
     expect(onSortChange).toHaveBeenLastCalledWith(null)
   })
 
-  it('uses Vue radius and mapped theme tokens for surfaces, cells, sorting, and fixed columns', () => {
+  it('uses MD3 radius and semantic theme tokens for surfaces, cells, sorting, and fixed columns', () => {
     const fixedColumns: DataTableColumn<UserRow>[] = [
       { key: 'name', title: 'Name', fixed: 'left', sortable: true, width: 120 },
       { key: 'age', title: 'Age', fixed: 'right', width: 80 },
