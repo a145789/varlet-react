@@ -5,6 +5,8 @@ A modern **React 19 Material Design 3** component library inspired by [Varlet UI
 - **Docs**: [https://a145789.github.io/varlet-react/](https://a145789.github.io/varlet-react/)
 - **Repository**: [https://github.com/a145789/varlet-react](https://github.com/a145789/varlet-react)
 
+> **For AI Agents / LLMs**: Read `node_modules/@clencat/varlet-react/llms.txt` (`@clencat/varlet-react/llms.txt`) or [llms.txt](https://a145789.github.io/varlet-react/llms.txt) for concise setup, CSS tree-shaking manifests, theming recipes, semantic tokens, and React 19 API conventions.
+
 ## Highlights
 
 - **React 19.3 Only**: Native `ref` props (zero `forwardRef`), `<Context value={...}>`, and ref cleanup callbacks.

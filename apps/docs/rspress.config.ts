@@ -68,6 +68,7 @@ export default defineConfig({
               items: [
                 { text: '快速开始', link: '/guide/quick-start' },
                 { text: '主题定制', link: '/guide/theme' },
+                { text: 'AI Agent 指南', link: '/guide/ai-guide' },
               ],
             },
             {
@@ -203,6 +204,7 @@ export default defineConfig({
               items: [
                 { text: 'Quick Start', link: '/en/guide/quick-start' },
                 { text: 'Theme', link: '/en/guide/theme' },
+                { text: 'AI Agent Guide', link: '/en/guide/ai-guide' },
               ],
             },
             {

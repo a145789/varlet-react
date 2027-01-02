@@ -27,7 +27,8 @@
     "directory": "packages/varlet-react"
   },
   "files": [
-    "dist"
+    "dist",
+    "llms.txt"
   ],
   "type": "module",
   "sideEffects": [
@@ -41,7 +42,8 @@
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./dist/theme.css",
     "./styles/*.css": "./dist/styles/*.css",
-    "./icons.css": "./dist/icons.css"
+    "./icons.css": "./dist/icons.css",
+    "./llms.txt": "./llms.txt"
   },
   "publishConfig": {
     "access": "public"

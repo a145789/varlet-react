@@ -1,0 +1,166 @@
+# @clencat/varlet-react
+
+> React 19 + Base UI + Tailwind CSS v4 Material Design 3 component library (Light & Dark themes).
+
+- Docs: https://a145789.github.io/varlet-react/
+- Online LLM index: https://a145789.github.io/varlet-react/llms.txt
+- Repository: https://github.com/a145789/varlet-react
+
+---
+
+## 1. CSS Setup & Tree-Shaking
+
+Always import `@import 'tailwindcss';` **before** any `@clencat/varlet-react` stylesheet.
+
+### Default Zero-Config (Recommended for AI/LLM Workflows)
+
+```css
+@import 'tailwindcss';
+@import '@clencat/varlet-react/styles.css';
+/* Optional: only needed when rendering <Icon name="..." /> from @varlet/icons */
+@import '@clencat/varlet-react/icons.css';
+```
+
+- `styles.css` includes `@source "./";` plus `theme.css` and `animations.css`. Tailwind v4 scans all built components and emits utilities automatically—no manual per-component CSS imports to maintain.
+- Internal component icons (close buttons, spinners, arrows) use inline SVGs, so `icons.css` is optional.
+
+### Strict Per-Component CSS Tree-Shaking
+
+Replace `styles.css` with `theme.css` (no global `@source`) and import only the manifests for the components your app uses:
+
+```css
+@import 'tailwindcss';
+@import '@clencat/varlet-react/theme.css';
+@import '@clencat/varlet-react/styles/provider.css'; /* if using <VarletProvider> */
+@import '@clencat/varlet-react/styles/button.css';
+@import '@clencat/varlet-react/styles/dialog.css';
+```
+
+- **Note on `styles/provider.css`**: `<VarletProvider>` mounts 6 imperative hosts (`DialogHost`, `SnackbarHost`, `ActionSheetHost`, `ImagePreviewHost`, `LoadingBarHost`, `PickerHost`), so `provider.css` pulls in those components plus `Overlay`, `Popup`, `Button`, and `Loading`.
+- **All 77 valid `<slug>` manifests** (`@clencat/varlet-react/styles/<slug>.css`):
+  `action-sheet`, `alert`, `app-bar`, `auto-complete`, `avatar`, `back-top`, `badge`, `bottom-navigation`, `breadcrumbs`, `button`, `button-group`, `card`, `cell`, `checkbox`, `chip`, `code`, `collapse`, `collapse-transition`, `count-to`, `countdown`, `counter`, `data-table`, `date-input`, `date-picker`, `dialog`, `divider`, `drag`, `ellipsis`, `fab`, `field-decorator`, `floating-panel`, `form`, `icon`, `image`, `image-preview`, `index-bar`, `input`, `layout`, `link`, `list`, `loading`, `loading-bar`, `menu`, `menu-select`, `otp-input`, `overlay`, `pagination`, `paper`, `picker`, `popup`, `progress`, `provider`, `pull-refresh`, `radio`, `rail-navigation`, `rate`, `result`, `segmented-buttons`, `select`, `shimmer-text`, `signature`, `skeleton`, `slider`, `snackbar`, `space`, `steps`, `sticky`, `style-provider`, `swipe`, `switch`, `table`, `tabs`, `time-picker`, `tooltip`, `tree-menu`, `uploader`, `watermark`.
+
+---
+
+## 2. Theming & Dark Mode
+
+### Root Provider
+
+```tsx
+import { Button, enUS, VarletProvider } from '@clencat/varlet-react'
+
+export function App() {
+  return (
+    <VarletProvider theme="system" locale={enUS} ripple>
+      <Button variant="filled" color="primary">
+        Save
+      </Button>
+    </VarletProvider>
+  )
+}
+```
+
+- `theme`: `'light' | 'dark' | 'system'` (default `'light'`).
+- Locales: `zhCN`, `enUS`, `zhTW`, `zhHK`, `jaJP`, `arEG`, `faIR`.
+- `<VarletProvider>` already mounts all 6 imperative hosts (`DialogHost`, `SnackbarHost`, `ActionSheetHost`, `ImagePreviewHost`, `LoadingBarHost`, `PickerHost`). Do not mount duplicates.
+
+### Global Theme Overrides (Light & Dark)
+
+Put overrides **after** importing `@clencat/varlet-react/styles.css` (or `theme.css`):
+
+```css
+/* Light overrides work directly in @theme or :root — no need to duplicate [data-theme='light'] */
+@theme {
+  --color-primary: #0b73da;
+  --color-primary-container: #d7ebfe;
+  --color-on-primary-container: #002b52;
+}
+
+/* Dark overrides */
+[data-theme='dark'],
+.dark {
+  --color-primary: #92c7fc;
+  --color-primary-container: #1f4d7a;
+  --color-on-primary-container: #d7ebfe;
+}
+```
+
+- Nested light resets in the library target `:where([data-theme='dark'], .dark) [data-theme='light']` only, so root `@theme` / `:root` overrides are never shadowed by `<VarletProvider theme="light">`.
+- **Never use `@theme inline`** for themable tokens (it bakes static values into utilities and breaks runtime dark mode).
+- Translucent colors use Tailwind opacity modifiers (e.g., `bg-primary/20`, `border-outline/50`) rather than HSL channel variables.
+
+### Scoped Subtree Overrides & Portals
+
+```tsx
+import { Button, StyleProvider, md3DarkTokens } from '@clencat/varlet-react'
+
+export function BrandSection() {
+  return (
+    <StyleProvider styleVars={{ '--color-primary': '#0b73da' }}>
+      <Button color="primary">Scoped Brand</Button>
+    </StyleProvider>
+  )
+}
+
+export function DarkSection() {
+  return (
+    <StyleProvider styleVars={md3DarkTokens} displayContents={false} className="bg-surface p-4">
+      <Button color="primary">Scoped Dark</Button>
+    </StyleProvider>
+  )
+}
+```
+
+- **`displayContents={true}` (default)**: renders a `display: contents` wrapper and portal root so portaled overlays opened inside inherit `styleVars`.
+- **`displayContents={false}`**: renders a real box element; portals keep inheriting the parent portal container so `overflow-hidden`, `transform`, or stacking contexts cannot clip fixed overlays.
+- **Portals**: `Dialog`, `Popup`, `Menu`, `MenuSelect`, `Select`, `Tooltip`, `AutoComplete`, `DateInput`, `Overlay`, and imperative hosts automatically inherit `<VarletProvider>` theme and `<StyleProvider displayContents>` tokens via `usePortalContainer()`.
+
+### Complete Semantic Token Reference
+
+- **Surfaces (7)**: `--color-surface`, `--color-surface-container-lowest`, `--color-surface-container-low`, `--color-surface-container`, `--color-surface-container-high`, `--color-surface-container-highest`, `--color-inverse-surface`
+- **Ink / Text (5)**: `--color-on-surface`, `--color-on-surface-ink`, `--color-on-surface-variant`, `--color-inverse-on-surface`, `--color-text-disabled`
+- **Outlines, States & Scrim (6)**: `--color-outline`, `--color-outline-variant`, `--color-disabled`, `--color-state-hover`, `--color-state-pressed`, `--color-scrim`
+- **Semantic Accents (20)** — 5 palettes (`primary`, `info`, `success`, `warning`, `danger`) × `{base, on-*, *-container, on-*-container}`:
+  - `--color-{primary,info,success,warning,danger}`
+  - `--color-on-{primary,info,success,warning,danger}`
+  - `--color-{primary,info,success,warning,danger}-container`
+  - `--color-on-{primary,info,success,warning,danger}-container`
+- **Media Overlays (7)**: `--color-media-backdrop`, `--color-media-control-bg`, `--color-media-control-hover-bg`, `--color-media-control-subtle-bg`, `--color-media-control-text`, `--color-media-control-muted`, `--color-media-indicator-text`
+- **Gradients (2)**: `--gradient-picker-mask` (auto-adapts via `color-mix()` with `--color-surface`), `--gradient-skeleton-shimmer`
+- **Shape (9)**: `rounded-shape-{none,xs,sm,md,lg,picker,2xl,xl,full}` → `0`, `4`, `8`, `12`, `16`, `20`, `24`, `28`, `9999` px
+- **Elevation (25)**: `shadow-elevation-0` .. `shadow-elevation-24` (or `formatElevation(level)`)
+- **Motion (4 curves + durations)**: `ease-standard`, `ease-material-standard`, `ease-ripple`, `ease-snappy`; canonical durations `duration-{150,200,250,300}`
+- **Typography**: `text-2xs` (`10px`), plus Tailwind defaults (`text-xs` 12px, `text-sm` 14px, `text-base` 16px)
+- **Z-Index (6)**: `--z-base` (`1`), `--z-sticky` (`10`), `--z-nav` (`40`), `--z-overlay` (`50`), `--z-popover` (`60`), `--z-toast` (`70`) — use `z-[var(--z-overlay)]`, etc.
+- **Opacity (4)**: `--opacity-disabled` (`0.6`), `--opacity-hover` (`0.12`), `--opacity-focus` (`0.2`), `--opacity-pressed` (`0.1`)
+
+Typed maps `md3LightTokens`, `md3DarkTokens`, and `VarletTokenName` are exported from `@clencat/varlet-react`.
+
+---
+
+## 3. Component Styling Overrides
+
+- Root element: `className`
+- Internal slots: `classNames={{ slot }}` (e.g., `<Dialog classNames={{ popup: 'rounded-shape-md', title: 'text-base' }} />`)
+- Merged via `cn()` (`tailwind-merge` pre-extended with `text-2xs`, `rounded-shape-*`, `shadow-elevation-*`, and `ease-*` generated from `theme.css`), so overriding `rounded-shape-md` or `shadow-elevation-2` deduplicates cleanly.
+- Use `danger` (never `error`) for semantic color props; form validation keeps `errorMessage`.
+
+---
+
+## 4. React 19 & API Conventions
+
+- React 19 native `ref` prop (no `forwardRef`).
+- Controlled / uncontrolled pairs: `value`/`defaultValue`/`onValueChange`, `open`/`defaultOpen`/`onOpenChange`, `checked`/`defaultChecked`/`onCheckedChange`.
+- Compound parts: `Dialog.Root`, `Select.Root`, `Tabs.Root`, `Menu.Root`, `Collapse.Root`, `Tooltip.Root`. `Dialog`, `Card`, `Alert`, and `Cell` also accept flat props.
+- Imperative APIs (lowercase): `dialog.open()`, `snackbar.open()`, `actionSheet.open()`, `imagePreview.open()`, `loadingBar.start()`, `picker.open()`.
+
+---
+
+## 5. Common Pitfalls (Do / Don't)
+
+- **DO** place `@import '@clencat/varlet-react/styles.css';` (or `theme.css`) **after** `@import 'tailwindcss';`.
+- **DO** use `styles.css` by default; switch to `theme.css` + `styles/<slug>.css` only when strict CSS tree-shaking is required.
+- **DON'T** use `@theme inline` for themable tokens.
+- **DON'T** mount duplicate `*Host` components inside `<VarletProvider>`.
+- **DON'T** rely on `<StyleProvider displayContents={false}>` to theme portaled children; use the default `displayContents={true}` or apply styling to a child container inside `StyleProvider`.
+- **Good to know**: Library CSS does **not** emit `@custom-variant dark` and will not hijack your app's Tailwind `dark:` variant.
