@@ -31,9 +31,3 @@ A touch- and pointer-friendly carousel supporting autoplay, looping, vertical sl
 ### SwipeItem Props
 
 Accepts standard `HTMLAttributes<HTMLDivElement>` plus `className`, `children`, and `ref?: Ref<HTMLDivElement>`.
-
-## Differences from Vue Varlet
-
-- **Custom indicator**: `indicator` accepts a render function `(props: { index, length, to }) => ReactNode` instead of a Vue scoped slot.
-- **Imperative ref**: exposes `{ prev, next, to }` via `ref?: Ref<SwipeHandle>`.
-- **Omitted Vue-only APIs**: `lazyRender` (use React conditional rendering or `<Lazy>`).

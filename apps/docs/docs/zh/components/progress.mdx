@@ -52,8 +52,3 @@
 | `classNames` | 插槽自定义类名 | `{ root?: string; track?: string; indicator?: string; label?: string }` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | 其余 Base UI `Progress.Root` 属性透传 | `Omit<BaseProgress.Root.Props, ...>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：`color` 同时支持 6 色语义色、CSS 颜色字符串与 `ProgressGradient` 渐变对象；样式覆写统一为 `classNames`。
-- **不迁移的 Vue 专用 API**：不提供 `labelClass` 等碎片化类名属性及 `// internal` 内部属性。

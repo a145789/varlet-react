@@ -28,8 +28,3 @@ A native Pointer Events pull-to-refresh container using GPU `translate3d`, built
 | `className` | Custom root class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
-
-## Differences from Vue Varlet
-
-- **Controlled refreshing state**: uses `refreshing` instead of Vue `v-model`; text props replace Vue's raw color/icon-size override props.
-- **Target API**: accepts CSS selector, `HTMLElement`, or getter function via `target?: PullRefreshTarget`.

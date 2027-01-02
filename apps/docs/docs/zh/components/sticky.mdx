@@ -32,8 +32,3 @@
 | 方法 | 说明 |
 | --- | --- |
 | `resize()` | 重新测量滚动容器并计算粘性定位尺寸与位置 |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：命令式 `resize()` 通过 `actionsRef`（`StickyHandle`）暴露，保持 `ref` 指向根占位 DOM 容器。
-- **不迁移的 Vue 专用 API**：无 `// internal` 内部属性。

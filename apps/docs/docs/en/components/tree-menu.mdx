@@ -28,7 +28,3 @@ A recursive collapsible tree navigation menu with groups, dividers, accordion mo
 | `className` | Custom root `<nav>` class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLElement>` | `Omit<HTMLAttributes<HTMLElement>, 'className' \| 'defaultValue' \| 'onChange'>` | - |
-
-## Differences from Vue Varlet
-
-- **React-native component**: Vue Varlet does not ship a dedicated `<var-tree-menu>`; `TreeMenu` uses explicit `value`/`expandedKeys` controlled pairs and `items: TreeMenuItem[]` with `key`/`label`/`icon`/`type`/`disabled`/`children`.

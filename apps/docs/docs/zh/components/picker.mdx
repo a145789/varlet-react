@@ -52,8 +52,3 @@
 | `picker.close()` | 关闭当前选择器 | `void` |
 | `picker.setDefaultOptions(options)` | 合并后续 `picker.open()` 的默认配置 | `void` |
 | `picker.resetDefaultOptions()` | 重置默认配置为库默认值 | `void` |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；命令式入口为小写 `picker.open()`，支持数组简写并返回含 `options` 的 `PickerResult`；`classNames` 替代 `*Class`。
-- **不迁移的 Vue 专用 API**：不提供 `textKey` / `valueKey` / `childrenKey` 等弱类型映射键、`teleport` 及 `// internal` 内部属性。

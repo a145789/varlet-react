@@ -39,8 +39,3 @@
 | `className` | 自定义标题类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：右侧索引自定义渲染使用 `renderAnchorName` prop（替代 Vue 作用域插槽 `anchor-name`）；命令式 `scrollTo` 通过 `ref: Ref<IndexBarHandle>` 暴露。
-- **不迁移的 Vue 专用 API**：不提供 `cssMode` 旧命名（统一为 `stickyCssMode`）及 `// internal` 内部属性。

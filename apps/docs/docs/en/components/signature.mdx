@@ -50,8 +50,3 @@ Customize stroke color and width with `strokeColor` and `lineWidth`:
 | `reset` | Clears the canvas and triggers `onReset` | `() => void` |
 | `getDataURL` | Returns the encoded data URL string | `(type?: string, quality?: number) => string` |
 | `isEmpty` | Returns whether nothing has been drawn | `() => boolean` |
-
-## Differences from Vue Varlet
-
-- **Imperative ref**: exposes `{ confirm, reset, getDataURL, isEmpty }` via React 19 `ref?: Ref<SignatureRef>`.
-- **Callbacks**: uses `onStart`, `onSigning`, `onEnd`, `onConfirm`, and `onReset`.

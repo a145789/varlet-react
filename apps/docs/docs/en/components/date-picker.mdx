@@ -42,10 +42,3 @@ A Material Design 3 calendar date picker supporting `date`, `month`, and `year` 
 | Method | Description | Type |
 | --- | --- | --- |
 | `resetPreview` | Reset the active view panel and preview year/month back to the current value (or `fallbackViewDate` / today) | `() => void` |
-
-## Differences from Vue Varlet
-
-- **Controlled value API**: uses `value` / `defaultValue` / `onValueChange` instead of Vue `v-model` / `modelValue`.
-- **Imperative handle**: exposes `resetPreview()` via `actionsRef?: Ref<DatePickerHandle>` so `ref` remains the root `HTMLDivElement`.
-- **Styling overrides**: uses `classNames` and MD3 tokens instead of Vue `color`, `headerColor`, and `buttonElevation` pixel/color overrides.
-- **Omitted Vue-only APIs**: `touchable`, `showYearMonth`, `buttonElevation`, and Vue named header formatter slots.

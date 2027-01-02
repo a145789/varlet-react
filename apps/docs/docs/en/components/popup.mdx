@@ -47,10 +47,3 @@ Control backdrop rendering with `overlay`, and toggle dismissal behavior with `c
 | `children` | Popup content | `ReactNode` | - |
 | `ref` | Native React 19 ref to the popup surface element | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` on the popup surface | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'style' \| 'children'>` | - |
-
-## Differences from Vue Varlet
-
-- **Controlled API**: uses `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:show`.
-- **Portal mounting**: uses `container?: HTMLElement | null` instead of Vue `teleport` CSS selector strings.
-- **Styling overrides**: uses `classNames` (`backdrop`, `popup`) instead of Vue `overlayClass` / `contentClass`.
-- **Omitted Vue-only APIs**: Vue `// internal` stack flags (`onRouteChange`, `closeOnKeyEscape` renamed to `closeOnEscape`).

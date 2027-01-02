@@ -51,8 +51,3 @@ Pass additional elements as `children` (for example `<Tabs.Root>`) to extend the
 | `classNames` | Slot class overrides | `{ root?, left?, title?, right?, content?, placeholder? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLElement>` | `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'color' \| 'className'>` | - |
-
-## Differences from Vue Varlet
-
-- **Slots & props**: `left`, `right`, and `title` are `ReactNode` props instead of Vue named slots; `size="large"` maps to MD3 `64px` height.
-- **Styling overrides**: uses `classNames` and `elevation` instead of Vue `contentClass` and pixel overrides.

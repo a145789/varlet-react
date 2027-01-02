@@ -70,8 +70,3 @@
 | `classNames` | 插槽自定义类名 | `{ root?, control?, indicator?, label? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
 | `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：`RadioGroup` 受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；表单校验规则 `rules` 收敛至 `Form` / `Field`；样式覆写统一为 `classNames`。
-- **不迁移的 Vue 专用 API**：不提供 `checkedValue` / `uncheckedValue` 自定义映射、`labelKey` / `valueKey`、`iconSize` 及 `readonly` 小写别名（统一为 `readOnly`）。

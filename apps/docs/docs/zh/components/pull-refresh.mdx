@@ -29,8 +29,3 @@
 | `className` | 根容器自定义类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：刷新态改为 `refreshing` / `onRefresh`（替代 `modelValue` + `@refresh`）。
-- **不迁移的 Vue 专用 API**：不提供 `bgColor` / `color` 等碎片化颜色 props（通过 Tailwind CSS 类名与 MD3 令牌定制）及 `// internal` 内部属性。

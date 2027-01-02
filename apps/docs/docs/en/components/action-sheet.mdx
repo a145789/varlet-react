@@ -70,9 +70,3 @@ Each action supports `icon`, `color`, and `disabled`. Use `closeOnClickAction={f
 | `actionSheet.close()` | Close the active imperative action sheet | `void` |
 | `actionSheet.setDefaultOptions(options)` | Merge default options for subsequent `actionSheet.open()` calls | `void` |
 | `actionSheet.resetDefaultOptions()` | Reset default options back to library defaults | `void` |
-
-## Differences from Vue Varlet
-
-- **Controlled & imperative naming**: uses `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:show`; imperative helper is lowercase `actionSheet.open()` / `actionSheet.close()` / `actionSheet.setDefaultOptions()` / `actionSheet.resetDefaultOptions()`.
-- **Slots & styling**: `ActionSheetAction.icon` accepts any `ReactNode` instead of an icon font string; uses `classNames` instead of Vue `overlayClass`.
-- **Omitted Vue-only APIs**: `teleport`, `iconSize`, `onRouteChange`, and Vue `// internal` props.

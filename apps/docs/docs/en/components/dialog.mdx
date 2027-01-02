@@ -67,7 +67,7 @@ Compose `Dialog.Root`, `Dialog.Trigger`, `Dialog.Portal`, `Dialog.Backdrop`, `Di
 | `className` | Custom class name applied to the popup surface | `string` | - |
 | `width` | Dialog popup width; numbers are converted to `px` | `number \| string` | Existing default width |
 | `style` | Inline styles for the popup surface | `CSSProperties` | - |
-| `dialogStyle` | Inline styles for the popup surface (Vue parity alias, merged after `style`) | `CSSProperties` | - |
+| `dialogStyle` | Inline styles for the popup surface (alias merged after `style`) | `CSSProperties` | - |
 | `overlayStyle` | Inline styles for the backdrop overlay | `CSSProperties` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` on the popup surface | `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'children' \| 'className' \| 'style' \| 'onClose'>` | - |
 
@@ -83,10 +83,3 @@ Compose `Dialog.Root`, `Dialog.Trigger`, `Dialog.Portal`, `Dialog.Backdrop`, `Di
 ### Compound Subcomponents
 
 `Dialog.Root`, `Dialog.Trigger`, `Dialog.Portal`, `Dialog.Backdrop`, `Dialog.Popup`, `Dialog.Title`, `Dialog.Description`, `Dialog.Close`.
-
-## Differences from Vue Varlet
-
-- **Controlled & imperative naming**: uses `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:show`; imperative helper is lowercase `dialog.open()` / `dialog.close()` / `dialog.setDefaultOptions()` / `dialog.resetDefaultOptions()` instead of PascalCase `Dialog(...)`.
-- **Compound API**: exposes `@base-ui/react/dialog` subcomponents alongside flat props.
-- **Button customization**: uses `confirmButtonProps` / `cancelButtonProps` (`ButtonProps`) instead of fragmented button color/text-color props, and `classNames` instead of Vue `*Class` props.
-- **Omitted Vue-only APIs**: `teleport`, `overlayClass`, `dialogClass`, and Vue `// internal` popup flags.

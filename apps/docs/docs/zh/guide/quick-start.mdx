@@ -63,4 +63,8 @@ export function App() {
 }
 ```
 
-`<VarletProvider>` 会自动挂载 `<DialogHost />`，因此你可以在任意组件或异步逻辑中直接调用命令式 `dialog.open()`。
+`<VarletProvider>` 会自动挂载所有命令式宿主（`DialogHost`、`SnackbarHost`、`ActionSheetHost`、`ImagePreviewHost`、`LoadingBarHost`、`PickerHost`），并确保 Portal 弹层自动继承当前主题与 `<StyleProvider>` 变量覆写。
+
+## 致谢
+
+Varlet React 的设计语言与组件体系灵感源自 [Varlet UI](https://github.com/varletjs/varlet)。

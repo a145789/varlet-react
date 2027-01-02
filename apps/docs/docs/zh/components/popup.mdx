@@ -47,8 +47,3 @@
 | `children` | 弹出层内容 | `ReactNode` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | 其余原生 `<div>` HTML 属性透传至弹窗面板 | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'style' \| 'children'>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：显示状态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；挂载目标使用 `container`（`HTMLElement \| null`，替代 `teleport` 字符串选择器）；样式覆写统一为 `classNames`（`backdrop` / `popup`）。
-- **不迁移的 Vue 专用 API**：不提供 `teleport`、`overlayClass`（改为 `classNames.backdrop`）、`closeOnKeyEscape` 别名（统一为 `closeOnEscape`）及 `// internal` 属性。

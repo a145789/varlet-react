@@ -39,8 +39,3 @@ Use `listPosition="absolute"` when embedding inside a local scrollable container
 | `className` | Custom header class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
-
-## Differences from Vue Varlet
-
-- **Custom rail renderer**: uses `renderAnchorName` prop instead of Vue scoped slot `anchor-name`.
-- **Imperative ref**: exposes `scrollTo(index)` on `ref?: Ref<IndexBarHandle>`; adds `listPosition="absolute"` for local scroll containers.

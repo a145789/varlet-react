@@ -51,8 +51,3 @@ imagePreview.open(['https://example.com/1.jpg', 'https://example.com/2.jpg'])
 imagePreview.open({ images, initialIndex: 1, closeable: true })
 imagePreview.close()
 ```
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：显示状态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；命令式入口为小写 `imagePreview.open()` / `imagePreview.close()`；`classNames` 替代 `*Class`。
-- **不迁移的 Vue 专用 API**：不提供 `teleport`、`overlayClass`、`extra` 插槽字符串配置及 `// internal` 内部属性。

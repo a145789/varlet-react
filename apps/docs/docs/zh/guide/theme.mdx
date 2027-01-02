@@ -1,8 +1,19 @@
 # 主题定制与 Design Tokens
 
-Varlet React 仅提供 **Material Design 3 Light** 与 **Dark** 两套现代主题（不再保留 MD2 变量），所有设计令牌都以 Tailwind CSS v4 原生的 `@theme` 声明在 `theme.css` 中：颜色、圆角、阴影、缓动与字号 token 会直接生成对应的 Tailwind 工具类，并且只在被使用时输出，天然按需裁剪。
+Varlet React 内置 **Material Design 3 Light** 与 **Dark** 两套现代主题。所有设计令牌均以 Tailwind CSS v4 原生 `@theme` 声明在 `theme.css` 中：颜色、圆角、阴影、缓动与字号 token 会直接生成对应的 Tailwind 工具类，只在被使用时输出并自动按需裁剪。
 
-MD3 Light 的字面色值写在 `@theme` 中；暗色覆盖写在 `[data-theme='dark'], .dark` 块，亮色覆盖写在 `[data-theme='light']` 块（用于在暗色上下文中嵌套亮色主题）。运行时切换主题只是切换这些 CSS 变量，不需要重新生成工具类。
+## 样式引入方式
+
+- **零配置默认入口（推荐）**：在 `@import 'tailwindcss';` 之后引入 `@clencat/varlet-react/styles.css`。它内置 `theme.css`、动效工具类与 `@source "./"`，Tailwind 会自动扫描所有组件类名。
+- **严格按需 CSS Tree-Shaking**：将 `styles.css` 替换为 `@clencat/varlet-react/theme.css`，再按需引入实际用到的组件样式清单（如 `@clencat/varlet-react/styles/provider.css`、`@clencat/varlet-react/styles/button.css`）。
+
+## 主题层叠机制
+
+- **亮色默认值**声明在 `@theme`（`@layer theme`）中。
+- **暗色覆写**声明在 `[data-theme='dark'], .dark` 块中。
+- **嵌套亮色重置**仅作用于 `:where([data-theme='dark'], .dark) [data-theme='light']`：既支持在暗色容器内嵌套亮色区域，又不会遮蔽应用层在 `@theme` 或 `:root` 上定义的全局品牌色覆写。
+
+运行时切换主题只需替换 CSS 自定义属性，无需重新生成任何工具类。
 
 ## 切换明暗主题
 
@@ -22,12 +33,16 @@ export function App() {
 
 你也可以直接在 HTML 根节点切换 `data-theme="dark"` 或 `.dark` 类名，所有 CSS 变量会立即响应：
 
-- Light 选择器：`:root, [data-theme='light']`
-- Dark 选择器：`[data-theme='dark'], .dark`
+- 亮色默认：`:root` / `@theme`（在暗色容器内嵌套亮色时使用 `[data-theme='light']`）
+- 暗色选择器：`[data-theme='dark'], .dark`
+
+### Portal 弹层自动继承主题
+
+所有通过 Portal 挂载的浮层组件（`Dialog`、`Popup`、`Menu`、`Select`、`Tooltip`、`AutoComplete`、`DateInput`、`MenuSelect` 以及命令式宿主等）都会自动挂载在最近的 `<VarletProvider>` 或 `<StyleProvider>` 容器内，天然继承当前明暗主题（含嵌套主题）以及局部 `styleVars` 变量覆写，无需额外配置。
 
 ## 6 色语义调色板
 
-所有支持语义色的组件（如 `Button`）统一使用以下颜色值：
+所有支持语义色的组件（如 `Button`）统一使用以下 6 组语义色：
 
 | 颜色名 | CSS 变量 | Tailwind 工具类 | 用途说明 |
 | --- | --- | --- | --- |
@@ -64,6 +79,7 @@ export function App() {
 | `--radius-shape-md` | `12px` | `rounded-shape-md` | Card、Code、Signature、BackTop |
 | `--radius-shape-lg` | `16px` | `rounded-shape-lg` | FAB、大号浮层菜单 |
 | `--radius-shape-picker` | `20px` | `rounded-shape-picker` | DatePicker、TimePicker |
+| `--radius-shape-2xl` | `24px` | `rounded-shape-2xl` | 大圆角卡片、底部面板 |
 | `--radius-shape-xl` | `28px` | `rounded-shape-xl` | Dialog、Popup |
 | `--radius-shape-full` | `9999px` | `rounded-shape-full` | Button、Switch、Avatar |
 
@@ -71,14 +87,16 @@ export function App() {
 
 | 类型 | Token / 工具类 | 数值 | 说明 |
 | --- | --- | --- | --- |
-| 标准曲线 | `--ease-standard` / `ease-standard` | `cubic-bezier(0.25, 0.8, 0.5, 1)` | Vue Varlet 默认缓动曲线 |
+| 标准曲线 | `--ease-standard` / `ease-standard` | `cubic-bezier(0.25, 0.8, 0.5, 1)` | 默认组件过渡缓动曲线 |
+| Material 标准 | `--ease-material-standard` / `ease-material-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` | MD3 标准缓动曲线 |
 | 波纹曲线 | `--ease-ripple` / `ease-ripple` | `cubic-bezier(0.68, 0.01, 0.62, 0.6)` | Ripple 扩散曲线 |
+| 轻快弹性 | `--ease-snappy` / `ease-snappy` | `cubic-bezier(0.18, 0.89, 0.32, 1.28)` | 轻弹性微交互曲线 |
 | 快速 | `duration-150` | `150ms` | 状态层、图标微交互 |
 | 常规 | `duration-200` | `200ms` | 按钮、输入框、普通过渡 |
 | 标准 | `duration-250` | `250ms` | 弹窗、抽屉、卡片切换 |
 | 缓慢 | `duration-300` | `300ms` | 浮层展开、Snackbar 入场 |
 
-缓动曲线在 `@theme` 中声明为 `--ease-standard` 与 `--ease-ripple`；时长直接使用 Tailwind 内置的 `duration-*` 工具类，不再定义平行的时长令牌。
+缓动曲线在 `@theme` 中声明为 `--ease-*`；时长直接使用 Tailwind 内置的 `duration-*` 工具类。
 
 ## 层级（Z-Index Scale）与海拔（Elevation）
 
@@ -91,15 +109,15 @@ export function App() {
 | `--z-popover` | `60` | `z-[var(--z-popover)]` | Select、Menu、Tooltip、AutoComplete |
 | `--z-toast` | `70` | `z-[var(--z-toast)]` | Snackbar、LoadingBar |
 
-`--z-*`、`--opacity-*` 与 `--shadow-key-*` 不属于 Tailwind 的工具类命名空间，仍作为 `@theme` 中的系统 token 保留，组件通过 `var(...)` 消费它们（例如 `z-[var(--z-nav)]`）。
+`--z-*`、`--opacity-*` 与 `--shadow-key-*` 作为 `@theme` 中的系统令牌，通过 `var(...)` 消费（例如 `z-[var(--z-nav)]`）。
 
-海拔阴影在 `@theme` 中声明为 `--shadow-elevation-0` 至 `--shadow-elevation-24`，对应工具类 `shadow-elevation-N`（`N` 为 `0`–`24`，例如 `shadow-elevation-2`）。组件的 `elevation` 属性仍通过 `formatElevation()` 工具函数转换为同名类名，例如 `formatElevation(2)` 返回 `shadow-elevation-2`。
+海拔阴影在 `@theme` 中声明为 `--shadow-elevation-0` 至 `--shadow-elevation-24`，对应工具类 `shadow-elevation-N`（`N` 为 `0`–`24`，例如 `shadow-elevation-2`）。组件的 `elevation` 属性通过 `formatElevation()` 转换为同名类名（例如 `formatElevation(2)` 返回 `shadow-elevation-2`）。
 
 ## 字体与图标尺寸
 
 ### 字号与行高
 
-`theme.css` 只额外声明一个 Tailwind 缺少的字号 token `--text-2xs: 10px`（工具类 `text-2xs`），其余字号全部使用 Tailwind 默认尺度：
+`theme.css` 额外补充了一个紧凑字号 token `--text-2xs: 10px`（工具类 `text-2xs`），其余字号全部使用 Tailwind 默认尺度：
 
 | 像素值 | Tailwind 工具类 |
 | --- | --- |
@@ -108,15 +126,43 @@ export function App() {
 | `14px` | `text-sm` |
 | `16px` | `text-base` |
 
-Tailwind 的 `text-*` 工具类会同时设置 `line-height`，而 Vue Varlet 通常继承行高。因此凡是使用 `text-*` 的元素，都按 Vue 的行高配置搭配 `leading-*`；Vue 未定义行高时使用 `leading-[inherit]`。
+Tailwind 的 `text-*` 工具类会同时设置默认 `line-height`，需要精确或继承行高时请显式搭配 `leading-*` 或 `leading-[inherit]`。
 
 ### 图标尺寸
 
 图标尺寸使用 Tailwind 的间距尺度：`size-4`（`16px`）、`size-4.5`（`18px`）、`size-5`（`20px`）、`size-5.5`（`22px`）。
 
-## 类型化令牌与局部覆盖
+## 自定义主题与局部覆写
 
-`varlet-react` 仍导出 `md3LightTokens`、`md3DarkTokens` 与类型 `VarletTokenName`，可直接搭配 `<StyleProvider />` 实现局部主题注入。它们现在由构建脚本从 `theme.css` 生成，并在构建时自动同步；键集合随之更新为新 token 名（如 `--color-*`、`--radius-shape-*`、`--shadow-elevation-*`、`--ease-*`、`--text-2xs`、`--z-*`、`--opacity-*`、`--shadow-key-*`）：
+### 全局品牌换肤
+
+由于亮色默认值位于 `@theme`，且嵌套亮色重置仅在暗色容器内部生效，你可以在引入 `@clencat/varlet-react/styles.css` 后直接通过 `@theme` 或 `:root` 覆写亮色令牌（无需再重复写 `[data-theme='light']`），并在 `[data-theme='dark'], .dark` 中覆写暗色令牌：
+
+```css pure
+@import 'tailwindcss';
+@import '@clencat/varlet-react/styles.css';
+
+@theme {
+  --color-primary: #0b73da;
+  --color-primary-container: #d7ebfe;
+  --color-on-primary-container: #002b52;
+}
+
+/* 也可以直接写在 :root { ... } 中 */
+
+[data-theme='dark'],
+.dark {
+  --color-primary: #92c7fc;
+  --color-primary-container: #1f4d7a;
+  --color-on-primary-container: #d7ebfe;
+}
+```
+
+需要半透明色时使用 Tailwind 的 `/N` 透明度修饰符（如 `bg-primary/50`），它基于 `color-mix()` 计算，无需额外的颜色通道变量。
+
+### 类型化令牌与局部 `<StyleProvider>`
+
+`theme.css` 是唯一数据源：`md3LightTokens`、`md3DarkTokens`、`VarletTokenName` 以及 `tailwind-merge` 自定义尺度均在构建时由 `theme.css` 自动生成同步。使用 `<StyleProvider />` 可对任意子树注入局部主题变量，其内部打开的 Portal 浮层也会自动继承这些覆写：
 
 ```tsx pure
 import { Button, StyleProvider, md3DarkTokens } from '@clencat/varlet-react'
@@ -130,24 +176,4 @@ export function ScopedDark() {
 }
 ```
 
-也可以在引入 `@clencat/varlet-react/styles.css` 后直接覆盖 CSS 变量完成品牌换肤。`@theme` 中存放的是 MD3 Light 的字面色值，暗色值在 `[data-theme='dark'], .dark` 下覆盖，因此亮暗各写一份即可，直接使用颜色字面值：
-
-```css pure
-:root,
-[data-theme='light'] {
-  --color-primary: #0b73da;
-  --color-primary-container: #d7ebfe;
-  --color-on-primary-container: #002b52;
-}
-
-[data-theme='dark'],
-.dark {
-  --color-primary: #92c7fc;
-  --color-primary-container: #1f4d7a;
-  --color-on-primary-container: #d7ebfe;
-}
-```
-
-需要半透明色时使用 Tailwind 的 `/N` 透明度修饰符（如 `bg-primary/50`），它基于 `color-mix()` 计算，无需额外的颜色通道变量。`[data-theme='light']` 块重新声明亮色字面值，用于在暗色容器内嵌套亮色区域；覆盖样式应写在样式引入之后。
-
-> 仓库内置 `vp run check:tokens` 静态检查脚本，确保所有组件样式严格遵循上述 Design Token 规范，不混入硬编码色值、Tailwind 默认调色板或随意编造的圆角/动效/层级。
+> 仓库内置 `vp run check:tokens` 静态检查脚本，确保所有组件样式严格遵循 Design Token 规范，并与 `theme.css` 自动生成产物保持同步。

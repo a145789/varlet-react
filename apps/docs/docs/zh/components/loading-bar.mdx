@@ -51,10 +51,5 @@
 | `loadingBar.clear()` | 立即隐藏并重置进度为 `0` |
 | `loadingBar.setConfig(config)` | 更新默认配置 |
 | `loadingBar.resetConfig()` | 重置默认配置 |
-| `loadingBar.setDefaultOptions(options)` | `setConfig` 别名，对齐 Vue Varlet 命令式 API |
-| `loadingBar.resetDefaultOptions()` | `resetConfig` 别名，对齐 Vue Varlet 命令式 API |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：命令式入口为小写 `loadingBar`；`setConfig` / `resetConfig` 与 `setDefaultOptions` / `resetDefaultOptions` 均可用；支持声明式 `<LoadingBar />`。
-- **不迁移的 Vue 专用 API**：不提供 `type` 渐变色模式切换及 `// internal` 内部属性。
+| `loadingBar.setDefaultOptions(options)` | `setConfig` 的别名 |
+| `loadingBar.resetDefaultOptions()` | `resetConfig` 的别名 |

@@ -40,8 +40,3 @@
 | 方法 | 说明 |
 | --- | --- |
 | `resize()` | 重新绘制水印 Canvas 瓦片并刷新覆盖层背景图 |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：命令式 `resize()` 通过 `actionsRef`（`WatermarkHandle`）暴露，保持 `ref` 指向根 DOM 容器。
-- **不迁移的 Vue 专用 API**：无 `// internal` 内部属性。

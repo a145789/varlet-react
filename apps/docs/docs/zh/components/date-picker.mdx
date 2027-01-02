@@ -42,8 +42,3 @@ Material Design 3 日历日期选择器，支持日 / 月 / 年视图、单选 /
 | 方法 | 说明 |
 | --- | --- |
 | `resetPreview()` | 将当前视图面板与预览年月重置回当前选中值（为空则回退至 `fallbackViewDate` 或今天） |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；命令式 `resetPreview()` 通过 `actionsRef`（`DatePickerHandle`）暴露，保持 `ref` 指向根 DOM 容器；`classNames` 替代 Vue 的 `*Class`。
-- **不迁移的 Vue 专用 API**：不提供 `color` / `titleColor` / `headerColor` 等碎片化颜色 props，以及 `// internal` 内部属性。

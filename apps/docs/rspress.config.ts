@@ -127,7 +127,7 @@ export default defineConfig({
               ],
             },
             {
-              text: '交互 Hooks（原指令）',
+              text: '交互 Hooks',
               items: [
                 { text: 'useRipple 水波纹', link: '/components/ripple' },
                 { text: 'useInView 懒加载', link: '/components/lazy' },
@@ -262,7 +262,7 @@ export default defineConfig({
               ],
             },
             {
-              text: 'Hooks (Directives)',
+              text: 'Hooks',
               items: [
                 { text: 'useRipple', link: '/en/components/ripple' },
                 { text: 'useInView (Lazy)', link: '/en/components/lazy' },

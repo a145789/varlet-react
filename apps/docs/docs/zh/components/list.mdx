@@ -39,8 +39,3 @@
 | 方法 | 说明 |
 | --- | --- |
 | `check()` | 手动检测当前滚动位置是否触底并在符合条件时触发 `onLoad` |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：命令式 `check()` 通过 `actionsRef`（`ListHandle`）暴露，保持 `ref` 指向根 DOM 容器；`loading` / `finished` / `error` 为标准单向 Props，配合 `onLoad` / `onErrorRetry` 更新。
-- **不迁移的 Vue 专用 API**：不提供 `v-model:loading` / `v-model:error` 双向绑定及 `// internal` 内部属性。

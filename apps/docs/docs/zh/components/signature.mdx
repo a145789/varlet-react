@@ -50,8 +50,3 @@
 | `reset` | 清空画布并触发 `onReset` | `() => void` |
 | `getDataURL` | 获取指定格式的 data URL | `(type?: string, quality?: number) => string` |
 | `isEmpty` | 返回是否尚未绘制 | `() => boolean` |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：命令式方法通过 `ref: Ref<SignatureRef>` 暴露；样式覆写统一为 `classNames`（`root` / `canvas`）。
-- **不迁移的 Vue 专用 API**：无 `// internal` 内部属性。

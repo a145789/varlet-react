@@ -1,6 +1,6 @@
 # Button 按钮
 
-按钮用于触发即时操作，基于 `@base-ui/react/button` 封装，遵循 Material Design 3 按钮层级与 6 色语义规范，与 Vue Varlet 视觉与交互保持高度一致。
+按钮用于触发即时操作，基于 `@base-ui/react/button` 封装，遵循 Material Design 3 按钮层级与 6 色语义规范。
 
 ## 按钮变体
 
@@ -54,7 +54,7 @@
 | `color` | 语义颜色（未传时继承 `ButtonGroup` 或 `VarletProvider`） | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` |
 | `size` | 按钮尺寸（未传时继承 `ButtonGroup` 或 `VarletProvider`） | `'mini' \| 'small' \| 'normal' \| 'large'` | `'normal'` |
 | `shape` | 按钮形状 | `'pill' \| 'round' \| 'fab'` | `'pill'` |
-| `iconContainer` | 是否启用对齐 Vue Varlet 的 MD3 方形/圆形图标容器样式 | `boolean` | `false` |
+| `iconContainer` | 是否启用 MD3 方形/圆形图标容器样式 | `boolean` | `false` |
 | `block` | 是否为块级按钮 | `boolean` | `false` |
 | `loading` | 是否显示加载状态 | `boolean` | `false` |
 | `loadingType` | 加载指示器类型 | `'circle' \| 'wave' \| 'cube' \| 'rect' \| 'disappear'` | `'circle'` |
@@ -72,8 +72,3 @@
 | `render` | Base UI 多态渲染属性 | `ReactElement \| ((props) => ReactElement)` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
 | `...rest` | 其余 Base UI `Button` / 原生 `<button>` 属性透传 | `Omit<BaseButtonProps, 'className' \| 'color' \| 'onClick'>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：采用正交的 `variant` + `color`（6 色语义色板，替代 Vue 的 `type` / `text` / `outline` 布尔组合）；图标插槽使用 `startIcon` / `endIcon`；多态渲染使用 Base UI 的 `render` prop。
-- **不迁移的 Vue 专用 API**：不提供 `text` / `outline` 互斥布尔属性（统一为 `variant`）以及 `// internal` 内部属性。

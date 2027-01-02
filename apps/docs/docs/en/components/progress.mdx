@@ -54,8 +54,3 @@ Set `mode="circle"` to render a crisp SVG progress ring with optional centered `
 | `...rest` | Forwarded Base UI `Progress.Root` props | `Omit<BaseProgress.Root.Props, 'value' \| 'className' \| 'style' \| 'color' \| 'children'>` | - |
 
 `ProgressGradient` is a stop map like `{ '0%': '#3fecff', '100%': '#6149f6' }` supported in both linear and circular modes.
-
-## Differences from Vue Varlet
-
-- **Base UI foundation**: built on `@base-ui/react/progress` with semantic `color` tokens plus CSS colors and `ProgressGradient` stop maps.
-- **Omitted Vue-only APIs**: `ripple` and `labelClass` (use `classNames.label`).

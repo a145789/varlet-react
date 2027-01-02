@@ -1,6 +1,6 @@
 # Result
 
-Status and empty-state feedback view featuring built-in MD3 illustrations for all 6 types (`success`, `warning`, `info`, `error`, `question`, `empty`), adapting automatically to light and dark themes. The `success` ring sweep and checkmark draw follow the Vue Varlet timelines (760ms / 770ms / 4250ms); every other status keeps a static ring and runs a one-shot 1200ms icon motion: `warning` shakes left and right, `info`/`error`/`empty` pulse in and out, and `question` tilts right and returns.
+Status and empty-state feedback view featuring built-in MD3 illustrations for all 6 types (`success`, `warning`, `info`, `error`, `question`, `empty`), adapting automatically to light and dark themes. The `success` state animates a ring sweep and checkmark draw (760ms / 770ms / 4250ms); every other status keeps a static ring and runs a one-shot 1200ms icon motion: `warning` shakes left and right, `info`/`error`/`empty` pulse in and out, and `question` tilts right and returns.
 
 ## Basic Usage & All Types
 
@@ -34,8 +34,3 @@ Replace the default illustration with `image`, adjust the built-in illustration 
 | `style` | Inline styles | `CSSProperties` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'title'>` | - |
-
-## Differences from Vue Varlet
-
-- **Built-in illustrations**: all 6 types (`success`, `warning`, `info`, `error`, `question`, `empty`) use theme-token styled MD3 artwork with light/dark adaptation; `image` and `footer` accept `ReactNode` props instead of Vue named slots.
-- **Non-`success` icon motion**: Vue only animates `success` and keeps the other statuses static; this port adds a disableable one-shot icon motion to the other statuses. With `animation={false}` or reduced motion they match Vue's static final frame.

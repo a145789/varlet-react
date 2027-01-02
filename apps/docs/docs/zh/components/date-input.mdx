@@ -65,8 +65,3 @@
 | `classNames` | 插槽自定义类名 | `{ root?, wrapper?, label?, popup?, message? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
 | `...rest` | 其余原生 `<button>` HTML 属性透传至触发器按钮 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；内部基于 `FieldDecorator` + `@base-ui/react/popover` + `DatePicker` 组合实现；表单校验规则 `rules` 统一收敛到 `Form` / `Field`；样式自定义使用 `classNames` 替代 `*Class`。
-- **不迁移的 Vue 专用 API**：不提供 `teleport`、`popoverProps` 等 Vue 弹层透传对象、`validateTrigger` 及碎片化颜色/像素 props。

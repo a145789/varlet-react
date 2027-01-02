@@ -1,6 +1,6 @@
 # Select
 
-A Material Design 3 select component built on `@base-ui/react/select`, aligned with Vue Varlet MD3 popup styling (full-row ripple, `bg-primary/20` selection highlight, left checkbox indicators in multiple mode, and closable chip pills).
+A Material Design 3 select component built on `@base-ui/react/select`, featuring full-row ripple, `bg-primary/20` selection highlight, left checkbox indicators in multiple mode, and closable chip pills.
 
 ## Standard Variant
 
@@ -107,11 +107,3 @@ Compose `Select.Root`, `Select.Trigger`, `Select.Value`, `Select.Portal`, `Selec
 | `Select.Positioner` | Positioning wrapper (default `sideOffset={2}`) |
 | `Select.Popup` | MD3 elevated option popup (supports `menuRadius`, `largeRadius`) |
 | `Select.Option` | Individual selectable option (ripple + optional `checkbox`) |
-
-## Differences from Vue Varlet
-
-- **Controlled value API**: uses `value` / `defaultValue` / `onValueChange` instead of Vue `v-model` / `modelValue`.
-- **Compound API**: built on `@base-ui/react/select`, exposing `Select.Root`, `Select.Trigger`, `Select.Value`, `Select.Portal`, `Select.Positioner`, `Select.Popup`, and `Select.Option`.
-- **Filtering**: `filterable` renders an inline search input inside the popup instead of replacing the trigger button, keeping Base UI keyboard navigation and typeahead intact.
-- **Validation & styling**: `rules` live on `<Form>` / `<Field>`; uses `classNames` and `menuRadius` instead of Vue `*Class` and pixel overrides.
-- **Omitted Vue-only APIs**: `teleport`, dynamic option keys (`labelKey` / `valueKey`), `getPopupContainer`, and imperative `focus()`/`blur()`/`validate()` methods.

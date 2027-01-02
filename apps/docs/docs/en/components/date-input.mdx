@@ -65,9 +65,3 @@ Set `variant="filled"` for a tinted surface container appearance, including date
 | `classNames` | Slot class overrides | `{ root?, wrapper?, label?, popup?, message? }` | - |
 | `ref` | Native React 19 ref to the trigger button | `Ref<HTMLButtonElement>` | - |
 | `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` on the trigger button | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
-
-## Differences from Vue Varlet
-
-- **React-native composition**: Vue Varlet does not provide a standalone `<var-date-input>`; `DateInput` combines `FieldDecorator`, `<DatePicker>`, and `@base-ui/react/popover` in one accessible control.
-- **Controlled value API**: uses `value` / `defaultValue` / `onValueChange` with optional `format` (display) and `valueFormat` (`'timestamp' \| 'date'`) separation.
-- **Validation & styling**: `rules` live on `<Form>` / `<Field>`; uses `classNames` and MD3 variants (`'standard' \| 'outlined' \| 'filled'`).

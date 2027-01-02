@@ -36,8 +36,3 @@ Material Design 3 Floating Action Button. Works as a standalone primary action b
 | `classNames` | Slot class overrides | `{ root?: string; trigger?: string; actions?: string }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'color' \| 'onClick'>` | - |
-
-## Differences from Vue Varlet
-
-- **Controlled API**: uses `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:active`; `visible` replaces Vue `show` so visibility and speed-dial expansion stay orthogonal.
-- **Icons & drag**: `inactiveIcon` / `activeIcon` accept `ReactNode` (inline SVG defaults); `drag` wraps `<Drag />` configuration cleanly.

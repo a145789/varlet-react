@@ -58,11 +58,3 @@ Set `variant="filled"` for a tinted surface container appearance:
 | `classNames` | Slot class overrides | `{ root?, wrapper?, label?, input?, clearButton?, message? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLInputElement \| HTMLTextAreaElement>` | - |
 | `...rest` | Forwarded native `InputHTMLAttributes` (e.g. `onFocus`, `onBlur`, `onKeyDown`, `inputMode`, `enterKeyHint`, `autoComplete`, `tabIndex`, `aria-*`, `data-*`) | `Omit<InputHTMLAttributes<HTMLInputElement \| HTMLTextAreaElement>, ...>` | - |
-
-## Differences from Vue Varlet
-
-- **Controlled value API**: uses `value` / `defaultValue` / `onValueChange` instead of Vue `v-model` / `modelValue`.
-- **Slots & adornments**: `prefix`, `suffix`, `label`, `hint`, and `errorMessage` are typed as `ReactNode` props instead of Vue named slots; native events (`onFocus`, `onBlur`, `onKeyDown`, etc.) are forwarded directly via `...rest`.
-- **Styling overrides**: uses `classNames` slot overrides and MD3 Tailwind tokens instead of Vue `*Class` / CSS-variable pixel props.
-- **Validation**: `rules` and `validateTrigger` are handled by `<Form>` / `<Field>` rather than on `<Input>`.
-- **Omitted Vue-only APIs**: imperative `focus()`/`blur()`/`validate()` methods (use native `ref` and `<Form>`), `line`, and fragmented color overrides.

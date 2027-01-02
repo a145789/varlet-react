@@ -82,8 +82,3 @@
 | `label` | 选项显示文案 | `ReactNode` | - |
 | `value` | 选项唯一值 | `string` | - |
 | `disabled` | 是否单独禁用该选项 | `boolean` | `false` |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：单个复选框受控状态改为 `checked` / `defaultChecked` / `onCheckedChange`（替代 `modelValue`），组受控值改为 `value` / `defaultValue` / `onValueChange`；校验规则 `rules` 统一收敛到 `Form` / `Field`；样式覆写统一为 `classNames`。
-- **不迁移的 Vue 专用 API**：不提供 `checkedValue` / `uncheckedValue` 自定义布尔映射、`labelKey` / `valueKey`、`iconSize` 及 `readonly` 小写别名（统一为 `readOnly`）。

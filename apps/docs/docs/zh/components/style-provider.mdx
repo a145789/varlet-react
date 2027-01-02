@@ -1,6 +1,6 @@
 # StyleProvider 样式提供者
 
-`StyleProvider` 通过内联 `style` 对象向子树注入局部 CSS 自定义属性（主题变量），默认使用 `display: contents` 避免破坏 flex / grid 布局。
+`StyleProvider` 通过内联 `style` 对象向子树注入局部 CSS 自定义属性（主题变量），默认使用 `display: contents` 避免破坏 flex / grid 布局，且内部打开的 Portal 浮层也会自动继承局部 `styleVars` 变量覆写。
 
 ## 基础用法
 

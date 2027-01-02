@@ -130,8 +130,3 @@ MD3 风格的数据表格组件，支持列排序、多选复选框、固定表�
 ### DataTableClassNames
 
 包含 `root`、`wrapper`、`table`、`header`、`body`、`footer`、`row`、`cell`、`expandRow`、`empty`、`loading`、`pagination`。
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：采用 React 强类型列定义（`DataTableFieldColumn` / `DataTableSelectionColumn` / `DataTableExpandColumn` 联合类型）替代 Vue 单一配置对象；`selectedRowKeys` / `expandedRowKeys` / `expandedTreeRowKeys` / `page` / `pageSize` 统一遵循受控 + `default*` + `on*Change` 模式；`classNames` 替代 `*Class`。
-- **不迁移的 Vue 专用 API**：不提供 `pagination` 字符串模板插槽语法或弱类型事件总线；`rowClass` / `rowProps` / `cellProps` 使用原生 React 类型定义；不迁移 `// internal` 属性。

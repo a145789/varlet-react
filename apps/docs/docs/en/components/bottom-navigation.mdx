@@ -67,8 +67,3 @@ Customize active colors using `className` with `data-[active]`, toggle top borde
 | `className` | Custom item class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
 | `...rest` | Forwarded native `ButtonHTMLAttributes<HTMLButtonElement>` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' \| 'className' \| 'children' \| 'disabled'>` | - |
-
-## Differences from Vue Varlet
-
-- **Namespace API**: uses `BottomNavigation.Root` and `BottomNavigation.Item` with `value` / `defaultValue` / `onValueChange` instead of Vue `v-model:active`.
-- **Slots & styling**: `icon`, `label`, `badge`, and `fab` accept `ReactNode`; active styling uses `data-[active]` / `variant` instead of Vue `activeColor` / `inactiveColor` props.

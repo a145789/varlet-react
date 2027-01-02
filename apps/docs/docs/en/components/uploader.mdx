@@ -85,11 +85,3 @@ Switch between `standard`, `outlined`, and `filled` appearances with `variant`, 
 | Method | Description | Type |
 | --- | --- | --- |
 | `closePreview` | Close any active image preview opened by the uploader | `() => void` |
-
-## Differences from Vue Varlet
-
-- **Controlled value API**: uses `files` / `defaultFiles` / `onFilesChange` instead of Vue `v-model` / `modelValue`.
-- **Imperative handle**: exposes `closePreview()` via `actionsRef?: Ref<UploaderHandle>` so `ref` remains the root `HTMLDivElement`.
-- **Lifecycle hooks**: renamed Vue `beforeFilter`/`beforeRead`/`afterRead`/`beforeRemove` callbacks to React `onBeforeFilter`/`onBeforeRead`/`onAfterRead`/`onBeforeRemove`; `onClickAction` receives `(chooseFile, event)`.
-- **Validation & styling**: `rules` live on `<Form>` / `<Field>`; uses `classNames` and `elevation` instead of Vue `*Class` and pixel overrides.
-- **Omitted Vue-only APIs**: `chooseFile` on ref, `errorMessage` prop on `<Uploader>`, `fullscreen`, and `VarFile` internal `formdata`/`state` helper flags.

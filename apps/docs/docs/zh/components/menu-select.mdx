@@ -73,8 +73,3 @@
 | `children` | 自定义选项内容 | `ReactNode` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, 'className' \| 'children'>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；展开态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；选项支持强类型 `MenuSelectOptionItem`（含级联 `children`）；`classNames` 替代 `*Class`。
-- **不迁移的 Vue 专用 API**：不提供 `labelKey` / `valueKey`、`teleport` 及 `// internal` 内部属性。

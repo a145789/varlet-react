@@ -39,8 +39,3 @@ Provide a shared syntax highlighter (e.g. Shiki or Prism) via React Context usin
 | `highlight` | Custom highlighter function for descendant `<Code />` components | `CodeHighlighter` | - |
 | `theme` | Default theme name passed to `highlight` | `string` | - |
 | `children` | Descendant elements | `ReactNode` | - |
-
-## Differences from Vue Varlet
-
-- **Pluggable highlighting**: zero-bundle-weight core with `highlight` prop and `<HighlighterProvider>` / `useHighlighter()` instead of bundling `highlight.js` directly.
-- **Extra features**: built-in language badge, copy button with inline SVGs, line numbers, `maxHeight`, and `wordWrap`.

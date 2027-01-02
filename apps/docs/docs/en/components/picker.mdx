@@ -45,9 +45,3 @@ A multi-column wheel picker supporting pointer drag, mouse wheel, click selectio
 | `picker.resetDefaultOptions()` | Reset default options back to library defaults | `void` |
 
 `PickerResult` resolves to `{ state: 'confirm' | 'cancel' | 'close', values, indexes, options }`.
-
-## Differences from Vue Varlet
-
-- **Imperative API**: lowercase `picker.open()` accepts either `PickerOptions` or a columns array shorthand and resolves with `{ state, values, indexes, options }`; adds `setDefaultOptions` / `resetDefaultOptions`.
-- **Controlled callbacks**: `onValueChange`, `onConfirm`, and `onCancel` all receive `(values, indexes, options)`.
-- **Omitted Vue-only APIs**: `teleport`, `dynamic`, `textKey`/`valueKey`/`childrenKey` (use `text`/`value`/`children`), and Vue `// internal` popup flags.

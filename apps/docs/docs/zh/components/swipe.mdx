@@ -39,8 +39,3 @@
 ### SwipeItem Props
 
 透传全部标准 `HTMLAttributes<HTMLDivElement>` 与 `ref`。
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：命令式控制方法通过 `ref: Ref<SwipeHandle>` 暴露，并支持 `{ event?: boolean }` 控制是否触发 `onChange`；指示器自定义使用 `indicator` 渲染函数替代作用域插槽。
-- **不迁移的 Vue 专用 API**：不提供 `indicatorColor` 之外的碎片化类名属性及 `// internal` 内部属性。

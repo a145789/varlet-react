@@ -74,8 +74,3 @@
 | `value` | 选中后填入输入框的值 | `string` | - |
 | `label` | 弹层中展示的自定义标签（默认回退为 `value`） | `ReactNode` | - |
 | `disabled` | 是否禁用该选项 | `boolean` | `false` |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；表单校验规则 `rules` 统一收敛到 `Form` / `Field`；样式自定义使用 `classNames` 替代 Vue 的 `*Class` 属性。
-- **不迁移的 Vue 专用 API**：不提供 `teleport`、`menuProps` 等 Vue 弹层透传对象、弱类型 `labelKey` / `valueKey` 以及 `focusColor` / `blurColor` / `textColor` 等碎片化颜色/像素 props。

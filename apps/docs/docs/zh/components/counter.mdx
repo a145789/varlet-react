@@ -1,6 +1,6 @@
 # Counter 计数器
 
-基于 `@base-ui/react/number-field` 封装的一体化胶囊数值步进计数器，与 Vue Varlet MD3 实心胶囊外观保持一致。
+基于 `@base-ui/react/number-field` 封装的一体化 MD3 实心胶囊数值步进计数器。
 
 ## 基础用法
 
@@ -61,8 +61,3 @@
 | `classNames` | 插槽自定义类名 | `{ root?, pill?, decrement?, input?, increment?, message? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | 其余原生 `<div>` HTML 属性透传至根容器 | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onChange' \| 'color'>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；校验规则 `rules` 统一收敛到 `Form` / `Field`；样式覆写统一为 `classNames`。
-- **不迁移的 Vue 专用 API**：不提供 `readonly` 小写别名（统一为 `readOnly`）、`controllerClass` 等碎片化类名以及 `// internal` 内部属性。

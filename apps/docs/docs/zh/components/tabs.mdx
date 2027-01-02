@@ -87,7 +87,7 @@
 | `defaultValue` | 非受控初始激活选项卡值 | `TabsValue` | `0` |
 | `onValueChange` | 激活选项卡变化回调 | `(value: TabsValue) => void` | - |
 | `onTabClick` | 点击可用选项卡时触发（即使已激活） | `(value: TabsValue, event: MouseEvent<HTMLElement>) => void` | - |
-| `orientation` | 选项卡列表排列方向（对应 Vue `layoutDirection`） | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `orientation` | 选项卡列表排列方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `itemDirection` | 单个选项卡内图标与文案的排列方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `color` | 选项卡条自定义背景色（CSS 颜色） | `string` | - |
 | `activeColor` | 激活选项卡文字颜色 | `string` | - |
@@ -165,9 +165,3 @@
 | `className` | 自定义类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | 其余原生 `<div>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **React / Base UI 组合方式**：使用 `Tabs.Root / List / Tab / Indicator / Panel` 组合，保留 `value` / `defaultValue` / `onValueChange` 受控约定；`orientation` 对应 Vue 的 `layoutDirection`。
-- **一体式面板**：`<Tabs.Panel>` 直接渲染在 `<Tabs.Root>` 内部，与选项卡共享同一状态；未激活面板默认不挂载，可通过 `keepMounted` 保留。
-- **命令式方法**：`resize()` / `resizeSticky()` 通过 `actionsRef` 暴露，`ref` 始终指向根 DOM 元素。

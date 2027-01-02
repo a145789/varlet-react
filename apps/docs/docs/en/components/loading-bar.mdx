@@ -51,10 +51,5 @@ Trigger `loadingBar.start()`, `loadingBar.finish()`, `loadingBar.error()`, and `
 | `loadingBar.clear()` | Immediately hide and reset progress to `0` |
 | `loadingBar.setConfig(config)` | Update default `LoadingBarConfig` |
 | `loadingBar.resetConfig()` | Reset configuration to defaults |
-| `loadingBar.setDefaultOptions(options)` | Alias of `setConfig` for Vue Varlet parity |
-| `loadingBar.resetDefaultOptions()` | Alias of `resetConfig` for Vue Varlet parity |
-
-## Differences from Vue Varlet
-
-- **Declarative + imperative**: supports both declarative `<LoadingBar />` props and lowercase `loadingBar.*()` imperative API (`setDefaultOptions` / `resetDefaultOptions` alias `setConfig` / `resetConfig`).
-- **Omitted Vue-only APIs**: `value` (replaced by `progress`), `type` (replaced by `status`), and `mount` / `unmount` helpers (`<LoadingBarHost />` is pre-mounted by `<VarletProvider>`).
+| `loadingBar.setDefaultOptions(options)` | Alias of `setConfig` |
+| `loadingBar.resetDefaultOptions()` | Alias of `resetConfig` |

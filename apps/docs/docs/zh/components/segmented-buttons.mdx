@@ -48,8 +48,3 @@
 | `className` | 按钮自定义类名 | `string` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
 | `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value'>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：采用 `@base-ui/react/toggle-group` + `toggle`；受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；`color` 采用 6 色语义色板。
-- **不迁移的 Vue 专用 API**：无 `// internal` 内部属性。

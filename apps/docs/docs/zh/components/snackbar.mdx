@@ -67,8 +67,3 @@
 | `snackbar.clear()` | 清空当前活动消息条 | `void` |
 | `snackbar.setDefaultOptions(options)` | 合并后续命令式调用的默认配置 | `void` |
 | `snackbar.resetDefaultOptions()` | 重置默认配置为库默认值 | `void` |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：显示状态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；命令式入口为小写 `snackbar.open()` 及 `info`/`success`/`warning`/`danger`/`loading`；错误语义色统一为 `danger`（替代 `error`）；`classNames` 替代 `*Class`。
-- **不迁移的 Vue 专用 API**：不提供 `allowMultiple` 全局多实例堆叠队列配置、`teleport`、`contentClass` 等碎片化类名 props 及 `// internal` 内部属性。

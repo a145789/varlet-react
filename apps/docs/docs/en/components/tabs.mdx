@@ -87,7 +87,7 @@ Use `indicatorPosition="reverse"` to place the indicator on the top or right edg
 | `defaultValue` | Initial active tab value when uncontrolled | `TabsValue` | `0` |
 | `onValueChange` | Active tab change callback | `(value: TabsValue) => void` | - |
 | `onTabClick` | Fired whenever an enabled tab is clicked (even if already active) | `(value: TabsValue, event: MouseEvent<HTMLElement>) => void` | - |
-| `orientation` | Tab strip layout direction (maps to Vue `layoutDirection`) | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| `orientation` | Tab strip layout direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `itemDirection` | Icon/label layout inside each tab | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `color` | Custom CSS background color for the tab strip | `string` | - |
 | `activeColor` | Custom CSS color for the active tab label | `string` | - |
@@ -165,9 +165,3 @@ Use `indicatorPosition="reverse"` to place the indicator on the top or right edg
 | `className` | Custom class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
-
-## Differences from Vue Varlet
-
-- **React / Base UI composition**: uses `Tabs.Root / List / Tab / Indicator / Panel` with the controlled `value` / `defaultValue` / `onValueChange` convention; `orientation` maps to Vue `layoutDirection`.
-- **Integrated panels**: `<Tabs.Panel>` renders inside `<Tabs.Root>` and shares state with the strip. Inactive panels are unmounted by default; use `keepMounted` to retain them.
-- **Imperative methods**: `resize()` / `resizeSticky()` are exposed through `actionsRef`, while `ref` always points to the root DOM element.

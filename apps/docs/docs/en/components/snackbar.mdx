@@ -67,9 +67,3 @@ Shortcut methods are available for `info`, `success`, `warning`, `danger`, and `
 | `snackbar.clear()` | Close the currently active snackbar | `void` |
 | `snackbar.setDefaultOptions(options)` | Merge default options for subsequent imperative calls | `void` |
 | `snackbar.resetDefaultOptions()` | Reset default options back to library defaults | `void` |
-
-## Differences from Vue Varlet
-
-- **Controlled & imperative naming**: uses `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:show`; uses `type="danger"` (unified 6-color palette) instead of `type="error"`; imperative helpers are lowercase `snackbar.*()` including `setDefaultOptions` / `resetDefaultOptions`.
-- **Action slot**: `action` accepts any `ReactNode` instead of a Vue named slot.
-- **Omitted Vue-only APIs**: `teleport`, `allowMultiple`, `contentClass`, `transition`, and Vue `// internal` popup flags.

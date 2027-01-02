@@ -28,8 +28,3 @@
 | `className` | 自定义根元素类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLElement>` | - |
 | `...rest` | 其余原生 `<nav>` HTML 属性透传 | `Omit<HTMLAttributes<HTMLElement>, 'className' \| 'defaultValue' \| 'onChange'>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：受控选中项与展开项遵循 `value` / `defaultValue` / `onValueChange` 与 `expandedKeys` / `defaultExpandedKeys` / `onExpandedKeysChange` 配对。
-- **不迁移的 Vue 专用 API**：无 `labelKey` / `childrenKey` 弱类型键及 `// internal` 内部属性。

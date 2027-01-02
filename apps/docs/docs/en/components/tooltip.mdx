@@ -4,7 +4,7 @@ A hover/focus tooltip built on `@base-ui/react/tooltip`. Supports both **flat sh
 
 ## Basic Usage
 
-Pass `content` for standalone usage (wrapped internally in `Tooltip.Provider`). Matching Vue Varlet, no arrow is rendered by default; opt in with `arrow`. Use `disabled` to disable the tooltip:
+Pass `content` for standalone usage (wrapped internally in `Tooltip.Provider`). No arrow is rendered by default; opt in with `arrow`. Use `disabled` to disable the tooltip:
 
 ```tsx file="../../../demos/tooltip/basic.tsx"
 ```
@@ -53,7 +53,7 @@ Use the compound namespace when you need custom trigger or popup composition:
 | `onOpenChange` | Fired when open state changes | `(open: boolean) => void` | - |
 | `delay` | Hover delay before opening (ms) | `number` | `200` |
 | `disabled` | Disable tooltip | `boolean` | `false` |
-| `arrow` | Show directional arrow (off by default to match Vue Varlet) | `boolean` | `false` |
+| `arrow` | Show directional arrow | `boolean` | `false` |
 | `className` | Custom popup class name | `string` | - |
 | `classNames` | Slot class overrides | `{ popup?: string; arrow?: string }` | - |
 | `children` | Trigger content | `ReactNode` | - |
@@ -70,8 +70,3 @@ Use the compound namespace when you need custom trigger or popup composition:
 | `Tooltip.Positioner` | Controls placement (`side`, `align`, `sideOffset`) |
 | `Tooltip.Popup` | MD3-styled tooltip surface supporting `color` |
 | `Tooltip.Arrow` | Directional arrow supporting `color` |
-
-## Differences from Vue Varlet
-
-- **Base UI compound API**: built on `@base-ui/react/tooltip` with `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:show`, and `side` + `align` instead of Vue `placement` strings.
-- **Omitted Vue-only APIs**: `teleport`, `offsetX`/`offsetY` (use `sideOffset`), `sameWidth`, and raw `color` / `textColor` overrides beyond MD3 semantic tokens.

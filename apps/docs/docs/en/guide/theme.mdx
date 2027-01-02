@@ -1,8 +1,19 @@
 # Theme & Design Tokens
 
-Varlet React supports **Material Design 3 Light** and **Dark** themes exclusively (with zero MD2 legacy tokens). Every design token is declared natively in Tailwind CSS v4 `@theme` inside `theme.css`: colors, radii, shadows, easings, and the type token generate real Tailwind utilities, emitted only when used and tree-shaken automatically.
+Varlet React provides **Material Design 3 Light** and **Dark** themes built natively on Tailwind CSS v4 `@theme` inside `theme.css`. Colors, radii, shadows, easings, and typography tokens generate real Tailwind utilities that are emitted only when used and tree-shaken automatically.
 
-MD3 Light literal values live in `@theme`; dark overrides live under `[data-theme='dark'], .dark` and light overrides under `[data-theme='light']` (so a light theme can be nested inside a dark context). Switching themes at runtime only swaps these CSS variables — no utility classes need to be regenerated.
+## Choosing a CSS Entry
+
+- **Zero-config default (recommended)**: import `@clencat/varlet-react/styles.css` after `@import 'tailwindcss';`. It loads `theme.css`, animations, and `@source "./"` so Tailwind scans all component utilities automatically.
+- **Strict per-component CSS tree-shaking**: import `@clencat/varlet-react/theme.css` plus only the component style manifests you use (`@clencat/varlet-react/styles/provider.css`, `@clencat/varlet-react/styles/button.css`, etc.).
+
+## How the Theme Cascade Works
+
+- **Light defaults** live in `@theme` (`@layer theme`).
+- **Dark overrides** live in `[data-theme='dark'], .dark`.
+- **Nested light resets** are scoped strictly to `:where([data-theme='dark'], .dark) [data-theme='light']`, so a light region nested inside a dark container resets cleanly without shadowing root overrides on `:root` or `@theme`.
+
+Switching themes at runtime only swaps CSS custom properties — no utility classes need to be regenerated.
 
 ## Switching Light & Dark Mode
 
@@ -22,8 +33,12 @@ export function App() {
 
 You can also toggle `data-theme="dark"` or the `.dark` class directly on the document root:
 
-- Light selector: `:root, [data-theme='light']`
+- Light default: `:root` / `@theme` (nested inside dark: `[data-theme='light']`)
 - Dark selector: `[data-theme='dark'], .dark`
+
+### Automatic Portal Inheritance
+
+Portaled overlays (`Dialog`, `Popup`, `Menu`, `Select`, `Tooltip`, `AutoComplete`, `DateInput`, `MenuSelect`, and imperative hosts) automatically mount inside the nearest `<VarletProvider>` or `<StyleProvider>` container. They inherit the active light/dark theme (including nested theme providers) and any scoped `styleVars` overrides without extra configuration.
 
 ## 6-Color Semantic Palette
 
@@ -54,7 +69,7 @@ Each semantic color includes matching `on-*`, `*-container`, and `on-*-container
 
 ## Shape Scale
 
-Component radii use `--radius-shape-*` tokens. They live in Tailwind's `--radius-*` namespace and generate `rounded-shape-*` utilities, so Tailwind's default `rounded-*` scale stays untouched:
+Component radii use `--radius-shape-*` tokens. They live in Tailwind's `--radius-*` namespace and generate `rounded-shape-*` utilities, keeping Tailwind's default `rounded-*` scale untouched:
 
 | Token | Value | Tailwind Utility | Typical Usage |
 | --- | --- | --- | --- |
@@ -64,6 +79,7 @@ Component radii use `--radius-shape-*` tokens. They live in Tailwind's `--radius
 | `--radius-shape-md` | `12px` | `rounded-shape-md` | Card, Code, Signature, BackTop |
 | `--radius-shape-lg` | `16px` | `rounded-shape-lg` | FAB, large floating menus |
 | `--radius-shape-picker` | `20px` | `rounded-shape-picker` | DatePicker, TimePicker |
+| `--radius-shape-2xl` | `24px` | `rounded-shape-2xl` | Large cards & bottom sheets |
 | `--radius-shape-xl` | `28px` | `rounded-shape-xl` | Dialog, Popup |
 | `--radius-shape-full` | `9999px` | `rounded-shape-full` | Button, Switch, Avatar |
 
@@ -71,14 +87,16 @@ Component radii use `--radius-shape-*` tokens. They live in Tailwind's `--radius
 
 | Role | Token / Utility | Value | Usage |
 | --- | --- | --- | --- |
-| Standard easing | `--ease-standard` / `ease-standard` | `cubic-bezier(0.25, 0.8, 0.5, 1)` | Default Vue Varlet easing |
+| Standard easing | `--ease-standard` / `ease-standard` | `cubic-bezier(0.25, 0.8, 0.5, 1)` | Default component transition easing |
+| Material standard | `--ease-material-standard` / `ease-material-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` | MD3 standard easing curve |
 | Ripple easing | `--ease-ripple` / `ease-ripple` | `cubic-bezier(0.68, 0.01, 0.62, 0.6)` | Ripple expansion curve |
+| Snappy easing | `--ease-snappy` / `ease-snappy` | `cubic-bezier(0.18, 0.89, 0.32, 1.28)` | Playful spring-like micro-interactions |
 | Fast | `duration-150` | `150ms` | State layers, micro interactions |
 | Normal | `duration-200` | `200ms` | Buttons, inputs, standard controls |
 | Standard | `duration-250` | `250ms` | Dialogs, popups, card transitions |
 | Slow | `duration-300` | `300ms` | Drawers, snackbars, reveals |
 
-Easing curves are declared in `@theme` as `--ease-standard` and `--ease-ripple`; durations use Tailwind's built-in `duration-*` utilities directly — there is no parallel duration token scale.
+Easing curves are declared in `@theme` as `--ease-*`; durations use Tailwind's built-in `duration-*` utilities directly.
 
 ## Z-Index Scale & Elevation
 
@@ -91,15 +109,15 @@ Easing curves are declared in `@theme` as `--ease-standard` and `--ease-ripple`;
 | `--z-popover` | `60` | `z-[var(--z-popover)]` | Select, Menu, Tooltip, AutoComplete |
 | `--z-toast` | `70` | `z-[var(--z-toast)]` | Snackbar, LoadingBar |
 
-`--z-*`, `--opacity-*`, and `--shadow-key-*` do not belong to a Tailwind utility namespace, so they stay in `@theme` as system tokens and components consume them through `var(...)` (for example `z-[var(--z-nav)]`).
+`--z-*`, `--opacity-*`, and `--shadow-key-*` are system tokens in `@theme` consumed through `var(...)` (for example `z-[var(--z-nav)]`).
 
-Elevation shadows are declared in `@theme` as `--shadow-elevation-0` through `--shadow-elevation-24`, generating the `shadow-elevation-N` utilities (`N` from `0` to `24`, e.g. `shadow-elevation-2`). The component `elevation` prop still converts levels through `formatElevation()`, which now returns the same class names — `formatElevation(2)` returns `shadow-elevation-2`.
+Elevation shadows are declared in `@theme` as `--shadow-elevation-0` through `--shadow-elevation-24`, generating `shadow-elevation-N` utilities (`N` from `0` to `24`, e.g. `shadow-elevation-2`). The component `elevation` prop converts levels via `formatElevation()` to the same class names (`formatElevation(2)` returns `shadow-elevation-2`).
 
 ## Typography & Icon Sizes
 
 ### Font Sizes & Line Height
 
-`theme.css` adds only one extra font-size token that Tailwind lacks, `--text-2xs: 10px` (utility `text-2xs`); every other size uses Tailwind's defaults:
+`theme.css` adds one compact font-size step, `--text-2xs: 10px` (utility `text-2xs`); all other steps use Tailwind's default scale:
 
 | Pixel value | Tailwind Utility |
 | --- | --- |
@@ -108,15 +126,43 @@ Elevation shadows are declared in `@theme` as `--shadow-elevation-0` through `--
 | `14px` | `text-sm` |
 | `16px` | `text-base` |
 
-Tailwind's `text-*` utilities also set `line-height`, while Vue Varlet usually inherits it. Every element that uses a `text-*` utility therefore pairs it with a `leading-*` matching Vue's configured line-height, or with `leading-[inherit]` when Vue defines none.
+Because Tailwind's `text-*` utilities also set a default `line-height`, pair them with an explicit `leading-*` (or `leading-[inherit]`) whenever a component needs a custom or inherited line-height.
 
 ### Icon Sizes
 
 Icon sizes use Tailwind's spacing scale: `size-4` (`16px`), `size-4.5` (`18px`), `size-5` (`20px`), `size-5.5` (`22px`).
 
-## Typed Tokens & Scoped Overrides
+## Customizing Tokens
 
-`varlet-react` still exports `md3LightTokens`, `md3DarkTokens`, and the `VarletTokenName` type for scoped theme injection with `<StyleProvider />`. They are now generated from `theme.css` by a build script and synced automatically at build time, so the key set tracks the new token names (`--color-*`, `--radius-shape-*`, `--shadow-elevation-*`, `--ease-*`, `--text-2xs`, `--z-*`, `--opacity-*`, `--shadow-key-*`):
+### Global Brand Overrides
+
+Because light defaults live in `@theme` and nested light resets only match inside dark containers, you can override light tokens directly in `@theme` or `:root` after importing `@clencat/varlet-react/styles.css` — without duplicating `[data-theme='light']`:
+
+```css pure
+@import 'tailwindcss';
+@import '@clencat/varlet-react/styles.css';
+
+@theme {
+  --color-primary: #0b73da;
+  --color-primary-container: #d7ebfe;
+  --color-on-primary-container: #002b52;
+}
+
+/* Or use :root { ... } directly */
+
+[data-theme='dark'],
+.dark {
+  --color-primary: #92c7fc;
+  --color-primary-container: #1f4d7a;
+  --color-on-primary-container: #d7ebfe;
+}
+```
+
+Use Tailwind's `/N` opacity modifiers for translucent colors (e.g. `bg-primary/50`); they resolve through `color-mix()` with no extra channel variables.
+
+### Typed Tokens & Scoped `<StyleProvider>`
+
+`theme.css` is the single source of truth: `md3LightTokens`, `md3DarkTokens`, `VarletTokenName`, and the custom `tailwind-merge` scale config are generated directly from `theme.css` at build time. Use `<StyleProvider />` to override tokens for a subtree — including any portaled overlays opened within it:
 
 ```tsx pure
 import { Button, StyleProvider, md3DarkTokens } from '@clencat/varlet-react'
@@ -130,24 +176,4 @@ export function ScopedDark() {
 }
 ```
 
-Or override CSS variables globally after importing `@clencat/varlet-react/styles.css`. `@theme` holds the MD3 Light literal values and dark values are overridden under `[data-theme='dark'], .dark`, so declare one block per theme using literal colors directly:
-
-```css pure
-:root,
-[data-theme='light'] {
-  --color-primary: #0b73da;
-  --color-primary-container: #d7ebfe;
-  --color-on-primary-container: #002b52;
-}
-
-[data-theme='dark'],
-.dark {
-  --color-primary: #92c7fc;
-  --color-primary-container: #1f4d7a;
-  --color-on-primary-container: #d7ebfe;
-}
-```
-
-Use Tailwind's `/N` opacity modifiers for translucent colors (e.g. `bg-primary/50`); they resolve through `color-mix()` with no extra channel variables. The `[data-theme='light']` block re-declares the light literals so a light region can be nested inside a dark container; place overrides after the stylesheet import.
-
-> Run `vp run check:tokens` to validate that all component styles adhere strictly to the canonical token contract.
+> Run `vp run check:tokens` to validate that all component styles adhere strictly to the canonical token contract and that generated token files stay in sync with `theme.css`.

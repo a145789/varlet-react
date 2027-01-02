@@ -40,8 +40,3 @@ Canvas-based repeating watermark overlay supporting text, multi-line arrays, ima
 | Method | Description | Type |
 | --- | --- | --- |
 | `resize` | Redraw the watermark canvas tile and refresh the overlay background image | `() => void` |
-
-## Differences from Vue Varlet
-
-- **Imperative handle**: exposes `resize()` via `actionsRef?: Ref<WatermarkHandle>` so `ref` remains the root `HTMLDivElement`.
-- **Font options**: accepts grouped `font?: WatermarkFont` (`color`, `fontSize`, `fontVariant`, `fontWeight`, `fontStyle`, `fontFamily`) and adapts default text ink automatically to MD3 light/dark themes.

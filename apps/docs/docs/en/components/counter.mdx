@@ -1,6 +1,6 @@
 # Counter
 
-A unified solid-pill numeric stepper built on `@base-ui/react/number-field`, matching Vue Varlet's MD3 pill silhouette.
+A unified solid-pill numeric stepper built on `@base-ui/react/number-field` with Material Design 3 pill styling.
 
 ## Basic Usage
 
@@ -61,10 +61,3 @@ Supports `disabled`, `readOnly`, `allowInput={false}`, async `beforeChange`, `er
 | `classNames` | Slot class overrides | `{ root?, pill?, decrement?, input?, increment?, message? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onChange' \| 'color'>` | - |
-
-## Differences from Vue Varlet
-
-- **Controlled API**: uses `value` / `defaultValue` / `onValueChange` instead of Vue `v-model`; `allowInput` replaces `input`.
-- **Events & guards**: uses `onIncrement`, `onDecrement`, and `beforeChange` (sync or async returning `false` to cancel).
-- **Validation**: `rules` live on `<Form>` / `<Field>` rather than on `<Counter>`.
-- **Omitted Vue-only APIs**: `padding` / raw color override props (`color` uses MD3 semantic tokens).

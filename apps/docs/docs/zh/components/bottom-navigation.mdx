@@ -67,8 +67,3 @@
 | `className` | 自定义选项类名 | `string` | - |
 | `ref` | 原生 React 19 ref | `Ref<HTMLButtonElement>` | - |
 | `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：采用命名空间组合 `BottomNavigation.Root` / `BottomNavigation.Item`；受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `active`）；`value` 统一替代 `name`。
-- **不迁移的 Vue 专用 API**：不提供 `activeColor` / `inactiveColor` 等碎片化颜色 props（通过 `className` 与 `data-[active]` 定制）及 `// internal` 内部属性。

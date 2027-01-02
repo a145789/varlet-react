@@ -1,6 +1,6 @@
 # Button
 
-Buttons trigger immediate actions. Built on `@base-ui/react/button`, `<Button>` follows the Material Design 3 button hierarchy and unified 6-color semantic palette with close visual and interaction parity to Vue Varlet.
+Buttons trigger immediate actions. Built on `@base-ui/react/button`, `<Button>` follows the Material Design 3 button hierarchy and unified 6-color semantic palette.
 
 ## Variants
 
@@ -73,9 +73,3 @@ Pass any `ReactNode` to `startIcon` and `endIcon`, or enable `autoLoading` to au
 | `render` | Base UI polymorphic render prop | `ReactElement \| ((props) => ReactElement)` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLButtonElement>` | - |
 | `...rest` | Forwarded Base UI / native `ButtonHTMLAttributes` | `Omit<BaseButtonProps, 'className' \| 'color' \| 'onClick'>` | - |
-
-## Differences from Vue Varlet
-
-- **Orthogonal visual props**: replaces Vue boolean props (`text`, `outline`, `round`) and `type` with `variant` (`'filled' | 'tonal' | 'outlined' | 'text' | 'elevated'`), `color` (6-color semantic palette), and `shape` (`'pill' | 'round' | 'fab'`).
-- **Polymorphism**: uses Base UI `render` prop instead of `tag` or `asChild`.
-- **Omitted Vue-only APIs**: `touchstart` helper, `loading` legacy `var-loading` color override strings beyond `LoadingColor`.

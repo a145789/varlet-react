@@ -85,8 +85,3 @@ Material Design 3 风格的缩略图网格文件上传组件，内置内联 SVG 
 | 方法 | 说明 |
 | --- | --- |
 | `closePreview()` | 关闭当前由上传组件打开的图片预览层 |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：受控列表改为 `files` / `defaultFiles` / `onFilesChange`（替代 `modelValue`）；文件拦截钩子统一为 `onBeforeFilter` / `onBeforeRead` / `onBeforeRemove` / `onClickAction`；命令式方法通过 `actionsRef`（`UploaderHandle`）暴露，保持 `ref` 指向根 DOM 元素；表单校验规则 `rules` 收敛至 `Form` / `Field`。
-- **不迁移的 Vue 专用 API**：不提供 `readonly` 小写别名（统一为 `readOnly`）、`maxlength` 小写别名（统一为 `maxLength`）、`maxsize` 小写别名（统一为 `maxSize`）、`closePreview` 的组件实例 ref 挂载以及 `// internal` 属性。

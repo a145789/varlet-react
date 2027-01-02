@@ -47,8 +47,3 @@
 | `style` | 内联样式 | `CSSProperties` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | 其余原生 `<div>` HTML 属性透传 | `HTMLAttributes<HTMLDivElement>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：`Row` 与 `Col` 均为独立具名导出并透传全部原生 `<div>` HTML 属性；`gutter` 额外支持 `[horizontal, vertical]` 数组写法。
-- **不迁移的 Vue 专用 API**：无 `// internal` 内部属性。

@@ -83,9 +83,3 @@ Pass `icon` or `hideArrow` to `Collapse.Trigger`, and `disabled` to `Collapse.It
 | `className` | Custom class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
-
-## Differences from Vue Varlet
-
-- **Namespace API**: built on `@base-ui/react/accordion` (`Collapse.Root`, `Collapse.Item`, `Collapse.Trigger`, `Collapse.Panel`).
-- **Controlled & inverted props**: uses `value` / `defaultValue` / `onValueChange` (always array) and `multiple` (instead of Vue `accordion`).
-- **Imperative handle**: exposes `toggleAll({ expand, skipDisabled })` via `actionsRef?: Ref<CollapseHandle>` so `ref` remains the root `HTMLDivElement`.

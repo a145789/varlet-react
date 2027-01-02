@@ -43,9 +43,3 @@ Customize `icon`, `emptyIcon`, `color`, `emptyColor`, `size`, `gap`, and toggle 
 | `classNames` | Slot class overrides | `{ root?, item?, icon? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onChange' \| 'color' \| 'children'>` | - |
-
-## Differences from Vue Varlet
-
-- **Controlled API**: uses `value` / `defaultValue` / `onValueChange` instead of Vue `v-model`.
-- **Icons**: `icon`, `emptyIcon`, and `halfIcon` accept any `ReactNode` (inline SVG stars by default) instead of `@varlet/icons` string names.
-- **Validation**: `rules` live on `<Form>` / `<Field>` rather than on `<Rate>`.

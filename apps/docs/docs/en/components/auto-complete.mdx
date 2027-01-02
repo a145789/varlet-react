@@ -66,10 +66,3 @@ Use `menuRadius="normal"` (`4px`) or `menuRadius="large"` (`12px`) to control th
 | `classNames` | Slot class overrides | `{ root?, wrapper?, label?, input?, clearButton?, popup?, option?, message? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLInputElement>` | - |
 | `...rest` | Forwarded native `InputHTMLAttributes` (e.g. `onFocus`, `onBlur`, `onInput`, `onKeyDown`, `tabIndex`, `enterKeyHint`, `aria-*`, `data-*`) | `Omit<InputHTMLAttributes<HTMLInputElement>, ...>` | - |
-
-## Differences from Vue Varlet
-
-- **Controlled value API**: uses `value` / `defaultValue` / `onValueChange` instead of Vue `v-model` / `modelValue`.
-- **Popup & slots**: built on `@base-ui/react/autocomplete`; `prefix`, `suffix`, `label`, `hint`, `errorMessage`, and `emptyText` are `ReactNode` props, and `menuRadius` replaces Vue's menu corner radius overrides.
-- **Validation**: `rules` and `validateTrigger` are managed via `<Form>` / `<Field>` rather than on `<AutoComplete>`.
-- **Omitted Vue-only APIs**: `teleport`, dynamic option field keys (`labelKey` / `valueKey`), `getPopupContainer`, and imperative `focus()`/`blur()`/`validate()` methods (use `ref` and `<Form>`).

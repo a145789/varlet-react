@@ -51,9 +51,3 @@ imagePreview.open(['https://example.com/1.jpg', 'https://example.com/2.jpg'])
 imagePreview.open({ images, initialIndex: 1, closeable: true })
 imagePreview.close()
 ```
-
-## Differences from Vue Varlet
-
-- **Controlled & imperative naming**: uses `open` / `defaultOpen` / `onOpenChange` instead of Vue `v-model:show`; imperative helper is lowercase `imagePreview.open()` / `close()` / `setDefaultOptions()` / `resetDefaultOptions()`.
-- **Indicator customization**: `indicator` accepts a render function `(info: { index, total }) => ReactNode` instead of a Vue named slot.
-- **Omitted Vue-only APIs**: `teleport`, `imageFitting`, `current` (use `initialIndex`), `extra` slot, and Vue `// internal` popup flags.

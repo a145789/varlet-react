@@ -63,4 +63,8 @@ export function App() {
 }
 ```
 
-`<VarletProvider>` automatically mounts `<DialogHost />` so imperative `dialog.open()` calls work anywhere inside your app.
+`<VarletProvider>` automatically mounts all imperative hosts (`DialogHost`, `SnackbarHost`, `ActionSheetHost`, `ImagePreviewHost`, `LoadingBarHost`, `PickerHost`) and ensures portaled overlays inherit the active theme and `<StyleProvider>` overrides.
+
+## Acknowledgements
+
+Varlet React's design language and component taxonomy are inspired by [Varlet UI](https://github.com/varletjs/varlet).

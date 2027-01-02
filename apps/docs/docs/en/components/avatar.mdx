@@ -66,8 +66,3 @@ Group avatars with `<AvatarGroup>` to share `size`, overlap with `offset`, cap v
 | `className` | Custom root class name | `string` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'className'>` | - |
-
-## Differences from Vue Varlet
-
-- **Lazy loading & fallback**: built-in `IntersectionObserver`-based `lazy` loading and explicit `fallback` prop; `AvatarGroup` adds `max` overflow counter (`+N`).
-- **Omitted Vue-only APIs**: `loading` / `error` placeholder image URLs (use `fallback` `ReactNode`) and `v-lazy` directive config props.

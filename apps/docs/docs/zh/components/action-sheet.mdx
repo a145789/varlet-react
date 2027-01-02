@@ -70,8 +70,3 @@
 | `actionSheet.close()` | 关闭当前命令式动作面板 | `void` |
 | `actionSheet.setDefaultOptions(options)` | 合并后续 `actionSheet.open()` 的默认配置 | `void` |
 | `actionSheet.resetDefaultOptions()` | 重置默认配置为库默认值 | `void` |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：显示状态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；命令式入口为小写 `actionSheet.open()` / `actionSheet.close()`；样式覆盖统一为 `classNames`。
-- **不迁移的 Vue 专用 API**：不提供 `teleport`、`overlayClass`（改为 `classNames.backdrop`）、`closeOnKeyEscape` 别名（统一为 `closeOnEscape`）及 `// internal` 内部属性。

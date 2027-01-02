@@ -1,6 +1,6 @@
 # Select 选择框
 
-基于 `@base-ui/react/select` 封装的 Material Design 3 选择器，对齐 Vue Varlet MD3 下拉菜单样式与交互（整行涟漪、`primary/20` 选中高亮、多选左侧复选框与可关闭纸片），同时支持扁平 `options` 快捷模式与 `Select.Root / Trigger / Portal / Positioner / Popup / Option` 复合组件 API。
+基于 `@base-ui/react/select` 封装的 Material Design 3 选择器，提供整行涟漪、`primary/20` 选中高亮、多选左侧复选框与可关闭纸片，同时支持扁平 `options` 快捷模式与 `Select.Root / Trigger / Portal / Positioner / Popup / Option` 复合组件 API。
 
 ## 标准外观
 
@@ -108,8 +108,3 @@
 | `Select.Positioner` | 定位容器（默认 `sideOffset={2}`） |
 | `Select.Popup` | MD3 弹出菜单面板（支持 `menuRadius`、`largeRadius`） |
 | `Select.Option` | 单个选项（支持整行涟漪、`checkbox`、`textAlign`） |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：受控值改为 `value` / `defaultValue` / `onValueChange`（替代 `modelValue`）；表单校验规则 `rules` 统一收敛到 `Form` / `Field`；选项配置采用强类型 `SelectOption` 数组或复合子组件 `Select.Option`（替代 Vue `var-option`）。
-- **不迁移的 Vue 专用 API**：不提供 `labelKey` / `valueKey` 等弱类型映射键、`teleport`、`menuProps` 以及 `focusColor` / `blurColor` / `textColor` 等碎片化颜色/像素 props。

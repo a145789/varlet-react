@@ -30,9 +30,3 @@ A Material Design 3 analog clock face time picker supporting `ampm` and `24hr` f
 | `classNames` | Slot class overrides | `{ root?, title?, clock?, actions? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'>` | - |
-
-## Differences from Vue Varlet
-
-- **Controlled value API**: uses `value` / `defaultValue` / `onValueChange` instead of Vue `v-model` / `modelValue`.
-- **Styling overrides**: uses `classNames` and MD3 tokens instead of Vue `color` / `headerColor` overrides.
-- **Omitted Vue-only APIs**: `shadow` (replaced by `elevation`).

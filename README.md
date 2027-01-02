@@ -10,7 +10,7 @@ A modern **React 19 Material Design 3** component library inspired by [Varlet UI
 - **React 19.3 Only**: Native `ref` props (zero `forwardRef`), `<Context value={...}>`, and ref cleanup callbacks.
 - **Oxc Rust React Compiler 1.0**: Pre-compiled library output via `oxc-transform-react` + `@vitejs/plugin-react` (`react({ compiler: { target: '19' } })`), with zero Babel dependencies.
 - **Base UI Primitives**: Accessible overlays, menus, tooltips, accordions, collapsibles, tabs, switches, checkboxes, radios, sliders, counters, selects, autocomplete, OTP field, toggle groups, and forms built on `@base-ui/react`.
-- **MD3 Light & Dark + Tailwind CSS v4**: Pure Material Design 3 semantic color roles (`default`, `primary`, `info`, `success`, `warning`, `danger`) with `@theme inline`, `@source "./"`, and `tailwind-variants`.
+- **MD3 Light & Dark + Tailwind CSS v4**: Pure Material Design 3 semantic color roles (`default`, `primary`, `info`, `success`, `warning`, `danger`) with native `@theme`, automatic portal theme inheritance, optional per-component CSS tree-shaking, and `tailwind-variants`.
 - **TypeScript 7 + `isolatedDeclarations`**: Fast, explicit declaration generation and full JSDoc prop contracts.
 - **7 Built-in Locales**: `zhCN`, `enUS`, `zhTW`, `zhHK`, `jaJP`, `arEG`, `faIR`.
 - **Unified Toolchain (`vite-plus`)**: `vp lint`, `vp fmt`, `vp check`, `vp pack`, and `vp test` (Vitest 5).
@@ -22,7 +22,7 @@ A modern **React 19 Material Design 3** component library inspired by [Varlet UI
 pnpm add @clencat/varlet-react react react-dom
 ```
 
-Import styles in your app entry CSS (after `@import 'tailwindcss';`):
+Import styles in your app entry CSS (after `@import 'tailwindcss';`). `styles.css` is the recommended zero-config default (or import `theme.css` + `styles/<slug>.css` for strict per-component CSS tree-shaking):
 
 ```css
 @import 'tailwindcss';
@@ -65,12 +65,17 @@ vp install          # Install dependencies (pnpm 12 under the hood)
 vp run dev:docs     # Start Rspress v2 docs dev server
 vp run build        # Build varlet-react (ESM + .d.ts + styles)
 vp run build:docs   # Build Rspress v2 docs + llms.txt
+vp run check:tokens # Validate design tokens and generated token sync
 vp run typecheck    # TypeScript 7 strict + isolatedDeclarations check
 vp run test         # Run Vitest unit tests via vite-plus
 vp check            # Run Oxlint + Oxfmt checks
 ```
 
 See [AGENTS.md](./AGENTS.md) for the authoritative AI-agent architecture and contribution contract.
+
+## Acknowledgements
+
+Design aesthetics and component taxonomy are inspired by [Varlet UI](https://github.com/varletjs/varlet).
 
 ## License
 

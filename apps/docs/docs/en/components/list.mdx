@@ -39,8 +39,3 @@ Infinite-scroll list container with loading spinner, finished state, clickable e
 | Method | Description | Type |
 | --- | --- | --- |
 | `check` | Manually check scroll position against bottom threshold and trigger `onLoad` if eligible | `() => void` |
-
-## Differences from Vue Varlet
-
-- **Controlled flags**: uses explicit `loading` / `finished` / `error` props with `onLoad` and `onErrorRetry` instead of Vue `v-model:loading` / `v-model:error`.
-- **Imperative handle**: exposes `check()` via `actionsRef?: Ref<ListHandle>` so `ref` remains the root `HTMLDivElement`.

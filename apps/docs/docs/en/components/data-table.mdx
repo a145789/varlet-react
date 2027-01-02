@@ -122,9 +122,3 @@ Union of `DataTableFieldColumn<T>`, `DataTableSelectionColumn<T>` (`type: 'selec
 | `maxPagerCount` | Max numbered pager buttons | `number` | `5` |
 | `sizeOption` | Page size options | `readonly number[]` | `[10, 20, 50, 100]` |
 | `showTotal` | Total/range formatter | `(total: number, range: readonly [number, number]) => ReactNode` | - |
-
-## Differences from Vue Varlet
-
-- **React-native component**: Vue Varlet does not ship a full `<var-data-table>` (only `<var-table>`); `DataTable` follows React/Ant/Naive column config conventions with MD3 styling and built-in `<Pagination>`.
-- **Controlled state pairs**: uses `selectedRowKeys`/`onSelectedRowKeysChange`, `expandedRowKeys`/`onExpandedRowKeysChange`, `expandedTreeRowKeys`/`onExpandedTreeRowKeysChange`, `sort`/`sorters`, and `page`/`pageSize` instead of Vue `v-model` bindings.
-- **Styling overrides**: uses `classNames` slots, `surface="low"`, `plain`, and `elevation`.

@@ -59,9 +59,3 @@ Control input filtering via `type` (`'digit'`, `'alphanumeric'`, or `'text'`), h
 | `classNames` | Slot class overrides | `{ root?, group?, input?, message? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' \| 'onChange' \| 'onPaste' \| 'children'>` | - |
-
-## Differences from Vue Varlet
-
-- **Base UI OTP field**: built on `@base-ui/react/otp-field` with `value` / `defaultValue` / `onValueChange` instead of Vue `v-model`.
-- **Paste & masking**: adds `allowPaste`, `pasteTransform`, `onPaste`, and `maskSymbol` props.
-- **Validation**: `rules` live on `<Form>` / `<Field>` rather than on `<OtpInput>`.

@@ -1,6 +1,6 @@
 # Switch 开关
 
-基于 `@base-ui/react/switch` 封装的开关组件。默认采用与 Vue Varlet 一致的 `classic` 细轨凸起滑块风格，同时支持 `md3` 完整胶囊风格，内置按压涟漪与内联 SVG 加载指示器。
+基于 `@base-ui/react/switch` 封装的开关组件。默认采用 `classic` 细轨凸起滑块风格，同时支持 `md3` 完整胶囊风格，内置按压涟漪与内联 SVG 加载指示器。
 
 ## 基础用法与异步变更
 
@@ -51,7 +51,7 @@
 | `size` | 开关尺寸 | `'small' \| 'normal' \| 'large'` | `'normal'` |
 | `activeColor` | 开启状态自定义颜色 | `string` | - |
 | `inactiveColor` | 关闭状态自定义颜色 | `string` | - |
-| `closeColor` | 关闭状态自定义颜色（Vue 兼容别名） | `string` | - |
+| `closeColor` | 关闭状态自定义颜色（`inactiveColor` 的别名） | `string` | - |
 | `buttonElevation` | 滑块阴影等级（`true` 映射为 `2`） | `boolean \| number \| string` | `true` |
 | `loadingColor` | 加载指示器颜色 | `string` | - |
 | `errorMessage` | 校验错误提示（触发危险色） | `ReactNode` | - |
@@ -70,8 +70,3 @@
 | `classNames` | 插槽自定义类名 | `{ root?, track?, ripple?, thumb? }` | - |
 | `ref` | React 19 原生 ref | `Ref<HTMLButtonElement>` | - |
 | `...rest` | 其余原生 `<button>` HTML 属性透传 | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, ...>` | - |
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：受控状态改为 `checked` / `defaultChecked` / `onCheckedChange`（替代 `modelValue`）；表单校验规则 `rules` 统一收敛到 `Form` / `Field`；样式覆写统一为 `classNames`。
-- **不迁移的 Vue 专用 API**：不提供 `activeValue` / `inactiveValue` 自定义非布尔值映射及 `readonly` 小写别名（统一为 `readOnly`）。

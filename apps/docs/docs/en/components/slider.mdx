@@ -63,9 +63,3 @@ Supports all 5 MD3 semantic accent colors:
 | `classNames` | Slot class overrides | `{ root?, control?, track?, indicator?, thumb?, label? }` | - |
 | `ref` | Native React 19 ref | `Ref<HTMLDivElement>` | - |
 | `...rest` | Forwarded native `HTMLAttributes<HTMLDivElement>` | `Omit<HTMLAttributes<HTMLDivElement>, 'value' \| 'defaultValue' \| 'onChange' \| 'color' \| 'dir'>` | - |
-
-## Differences from Vue Varlet
-
-- **Controlled API**: uses `value` / `defaultValue` / `onValueChange` / `onValueCommitted` instead of Vue `v-model` and `end`.
-- **Styling & range**: pass an array to `value` / `defaultValue` for range mode (no separate `range` boolean); uses semantic `color` tokens and `classNames` instead of raw track/thumb color props.
-- **Validation**: `rules` live on `<Form>` / `<Field>` rather than on `<Slider>`.

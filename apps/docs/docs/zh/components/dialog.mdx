@@ -67,7 +67,7 @@
 | `className` | 弹窗面板自定义类名 | `string` | - |
 | `width` | 对话框宽度，数字自动转为 `px` | `number \| string` | 现有默认宽度 |
 | `style` | 弹窗面板内联样式 | `CSSProperties` | - |
-| `dialogStyle` | 弹窗面板内联样式（Vue 兼容别名，合并优先级高于 `style`） | `CSSProperties` | - |
+| `dialogStyle` | 弹窗面板内联样式（别名，合并优先级高于 `style`） | `CSSProperties` | - |
 | `overlayStyle` | 遮罩层内联样式 | `CSSProperties` | - |
 | `...rest` | 其余原生 `<div>` HTML 属性透传至弹窗面板 | `Omit<HTMLAttributes<HTMLDivElement>, ...>` | - |
 
@@ -83,8 +83,3 @@
 ### 复合子组件
 
 `Dialog.Root`、`Dialog.Trigger`、`Dialog.Portal`、`Dialog.Viewport`、`Dialog.Backdrop`、`Dialog.Popup`、`Dialog.Title`、`Dialog.Description`、`Dialog.Close`。
-
-## 与 Vue Varlet 的差异
-
-- **已改名/重构项**：显示状态改为 `open` / `defaultOpen` / `onOpenChange`（替代 `show`）；命令式入口为小写 `dialog.open()` / `dialog.close()`；按钮样式透传使用 `confirmButtonProps` / `cancelButtonProps`（替代碎片化颜色/文案/加载属性）；样式覆盖统一为 `classNames`。
-- **不迁移的 Vue 专用 API**：不提供 `teleport`、`overlayClass`（改为 `classNames.backdrop`）、`dialogClass`（改为 `classNames.popup`）、`confirmButtonTextColor` / `cancelButtonTextColor` 等碎片化颜色 props。
