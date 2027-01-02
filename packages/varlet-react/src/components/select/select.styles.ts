@@ -22,10 +22,10 @@ const selectTv = tv({
     ],
     value: 'min-w-0 flex-1 truncate transition-opacity duration-150',
     chipsValue:
-      'flex min-w-0 flex-1 flex-wrap items-center gap-1.25 -mt-1.25 py-0.5 transition-opacity duration-150', // vue: --select-chips-margin --select-chips-padding
+      'flex min-w-0 flex-1 flex-wrap items-center gap-1.25 -mt-1.25 py-0.5 transition-opacity duration-150',
     chip: [
-      'inline-flex h-6 max-w-full shrink-0 items-center gap-1 rounded-full px-2 mt-1.25 mr-1.25', // vue: --select-chip-margin
-      'bg-select-chip-background text-sm font-medium leading-none text-on-surface whitespace-nowrap', // vue: --select-chip-background-color
+      'inline-flex h-6 max-w-full shrink-0 items-center gap-1 rounded-full px-2 mt-1.25 mr-1.25',
+      'bg-select-chip-background text-sm font-medium leading-none text-on-surface whitespace-nowrap',
     ],
     chipLabel: 'truncate',
     chipClose: [
@@ -34,7 +34,7 @@ const selectTv = tv({
       'outline-none',
     ],
     icon: [
-      'inline-flex size-5 shrink-0 items-center justify-center text-on-surface-variant transition-[transform] duration-200 will-change-transform', // vue: --select-arrow-size
+      'inline-flex size-5 shrink-0 items-center justify-center text-on-surface-variant transition-[transform] duration-200 will-change-transform',
       'data-[popup-open]:[transform:rotate(180deg)]',
     ],
     suffixGroup: 'inline-flex shrink-0 items-center gap-1.5',
@@ -45,7 +45,7 @@ const selectTv = tv({
     ],
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'w-[var(--anchor-width)] max-h-69.5 overflow-y-auto bg-surface-container py-1.5 text-on-surface shadow-elevation-3 outline-none', // vue: --select-scroller-max-height@max-height --select-scroller-background@background-color --select-scroller-padding
+      'w-[var(--anchor-width)] max-h-69.5 overflow-y-auto bg-surface-container py-1.5 text-on-surface shadow-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,transform] transform-gpu',
       'transition-[opacity,transform] duration-200 ease-standard',
@@ -59,13 +59,13 @@ const selectTv = tv({
     searchIcon: 'h-4 w-4 shrink-0',
     searchInput:
       'min-w-0 flex-1 bg-transparent p-0 text-sm leading-5 text-on-surface outline-none placeholder:text-on-surface-variant/60',
-    label: 'text-base leading-6', // vue: --select-label-font-size
+    label: 'text-base leading-6',
     option: [
-      'group/option relative flex h-9.5 w-full cursor-pointer select-none items-center justify-start gap-2.5 overflow-hidden px-3', // vue: --option-height --option-padding
-      'text-base leading-[inherit] text-option-text outline-none transition-colors [-webkit-tap-highlight-color:transparent]', // vue: --option-font-size --option-text-color
+      'group/option relative flex h-9.5 w-full cursor-pointer select-none items-center justify-start gap-2.5 overflow-hidden px-3',
+      'text-base leading-[inherit] text-option-text outline-none transition-colors [-webkit-tap-highlight-color:transparent]',
       'data-[highlighted]:bg-on-surface/8',
-      'data-[selected]:bg-primary/20 data-[selected]:text-primary', // vue: --option-selected-background@background-color
-      'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]', // vue: --option-disabled-color@color
+      'data-[selected]:bg-primary/20 data-[selected]:text-primary',
+      'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     optionCheckbox: [
       'inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-shape-xs border-2 border-on-surface-variant bg-transparent',
@@ -76,7 +76,7 @@ const selectTv = tv({
       'h-3 w-3 opacity-0 transition-opacity duration-150 group-data-[selected]/option:opacity-100',
     optionText: 'min-w-0 flex-1 truncate',
     empty:
-      'flex h-9.5 items-center justify-center px-3 text-center text-sm leading-[inherit] text-on-surface-variant', // vue: --select-empty-height --select-empty-font-size --select-empty-text-color
+      'flex h-9.5 items-center justify-center px-3 text-center text-sm leading-[inherit] text-on-surface-variant',
   },
   variants: {
     variant: {
@@ -124,13 +124,13 @@ const selectTv = tv({
     },
     popupRadius: {
       normal: {
-        popup: 'rounded-shape-xs', // vue: --select-scroller-border-radius
+        popup: 'rounded-shape-xs',
       },
       large: {
-        popup: 'rounded-shape-lg', // vue: --select-scroller-large-border-radius
+        popup: 'rounded-shape-lg',
       },
       xlarge: {
-        popup: 'rounded-shape-lg', // vue: --select-scroller-large-border-radius
+        popup: 'rounded-shape-lg',
       },
     },
     textAlign: {

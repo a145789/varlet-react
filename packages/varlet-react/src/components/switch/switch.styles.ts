@@ -11,7 +11,7 @@ const switchTv = tv({
       'group/switch relative inline-flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 align-middle',
       'rounded-full outline-none [-webkit-tap-highlight-color:transparent]',
       'transition-[opacity,filter] duration-200',
-      'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]', // vue: --switch-disabled-opacity
+      'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
       'data-[readonly]:cursor-default',
     ],
     track: [
@@ -19,7 +19,7 @@ const switchTv = tv({
     ],
     ripple: [
       'absolute top-1/2 flex shrink-0 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full outline-none',
-      'size-10 -left-2.5', // vue: --switch-ripple-size --switch-ripple-left@left
+      'size-10 -left-2.5',
       'transition-[left] duration-300 ease-standard will-change-[left]',
       'before:pointer-events-none before:absolute before:inset-0 before:rounded-full before:bg-current before:opacity-0 before:transition-opacity before:duration-150',
       'hover:before:opacity-[var(--opacity-hover)]',
@@ -28,30 +28,26 @@ const switchTv = tv({
       'pointer-events-none flex shrink-0 items-center justify-center rounded-full outline-none',
       'transition-[background-color,color,border-color,transform] duration-200 ease-standard will-change-transform',
     ],
-    loading: 'size-4', // vue: --switch-loading-size
+    loading: 'size-4',
     errorMessage: 'text-xs leading-4 text-danger',
   },
   variants: {
     variant: {
       classic: {
         track: [
-          'opacity-[var(--opacity-disabled)] bg-switch-track-background', // vue: --switch-disabled-opacity@opacity --switch-track-background@background-color
+          'opacity-[var(--opacity-disabled)] bg-switch-track-background',
           'data-[checked]:border-transparent',
         ],
-        thumb: [
-          'bg-switch-handle-background', // vue: --switch-handle-background@background-color
-        ],
+        thumb: ['bg-switch-handle-background'],
       },
       md3: {
         track: [
-          'absolute inset-0 h-full w-full rounded-full border-2 border-switch-variant-track-border-color bg-surface-container-highest', // vue: --switch-variant-track-border-color --switch-variant-track-background@background-color
+          'absolute inset-0 h-full w-full rounded-full border-2 border-switch-variant-track-border-color bg-surface-container-highest',
           'data-[checked]:border-transparent',
         ],
-        ripple: [
-          '-left-1', // vue: --switch-variant-ripple-left@left
-        ],
+        ripple: ['-left-1'],
         thumb: [
-          'bg-switch-variant-handle-background text-on-primary [transform:scale(0.6667)]', // vue: --switch-variant-handle-background@background-color --switch-variant-handle-color@color
+          'bg-switch-variant-handle-background text-on-primary [transform:scale(0.6667)]',
           'data-[checked]:[transform:scale(1)]',
           'group-active/switch:group-not-data-[disabled]/switch:group-not-data-[readonly]/switch:[transform:scale(1.167)]',
         ],
@@ -59,7 +55,7 @@ const switchTv = tv({
     },
     color: {
       primary: {
-        ripple: 'text-primary', // vue: --switch-ripple-color@color
+        ripple: 'text-primary',
       },
       info: {
         ripple: 'text-info',
@@ -87,10 +83,7 @@ const switchTv = tv({
     },
     error: {
       true: {
-        track: [
-          'border-transparent bg-danger', // vue: --switch-track-error-background@background-color
-          'data-[checked]:bg-danger',
-        ],
+        track: ['border-transparent bg-danger', 'data-[checked]:bg-danger'],
         ripple: 'text-danger',
       },
       false: {},
@@ -112,10 +105,10 @@ const switchTv = tv({
       variant: 'classic',
       size: 'normal',
       class: {
-        root: 'h-6 w-10', // vue: --switch-height --switch-width
-        track: 'h-[14.4px] w-[38px] rounded-[calc(20px*2/3)]', // vue: --switch-track-height --switch-track-width --switch-track-border-radius@border-radius
-        ripple: 'data-[checked]:left-2.5', // vue: --switch-ripple-active-left@left
-        thumb: 'size-5', // vue: --switch-handle-height --switch-handle-width
+        root: 'h-6 w-10',
+        track: 'h-[14.4px] w-[38px] rounded-[calc(20px*2/3)]',
+        ripple: 'data-[checked]:left-2.5',
+        thumb: 'size-5',
       },
     },
     {
@@ -143,9 +136,9 @@ const switchTv = tv({
       variant: 'md3',
       size: 'normal',
       class: {
-        root: 'h-8 w-[52px]', // vue: --switch-variant-height --switch-variant-width
-        ripple: 'data-[checked]:left-4', // vue: --switch-variant-ripple-active-left@left
-        thumb: 'size-6', // vue: --switch-variant-handle-height --switch-variant-handle-width
+        root: 'h-8 w-[52px]',
+        ripple: 'data-[checked]:left-4',
+        thumb: 'size-6',
       },
     },
     {
@@ -173,7 +166,7 @@ const switchTv = tv({
       error: true,
       class: {
         thumb:
-          'border-transparent bg-danger text-on-danger data-[checked]:bg-danger data-[checked]:text-on-danger', // vue: --switch-handle-error-background@background-color
+          'border-transparent bg-danger text-on-danger data-[checked]:bg-danger data-[checked]:text-on-danger',
       },
     },
     {
@@ -191,11 +184,8 @@ const switchTv = tv({
       color: 'primary',
       error: false,
       class: {
-        track: 'data-[checked]:bg-primary', // vue: --switch-track-active-background@background-color
-        thumb: [
-          'text-primary', // vue: --switch-handle-color@color
-          'data-[checked]:bg-primary data-[checked]:text-on-primary', // vue: --switch-handle-active-background@background-color --switch-handle-active-color@color
-        ],
+        track: 'data-[checked]:bg-primary',
+        thumb: ['text-primary', 'data-[checked]:bg-primary data-[checked]:text-on-primary'],
       },
     },
     {
@@ -241,7 +231,7 @@ const switchTv = tv({
       error: false,
       class: {
         track: 'data-[checked]:bg-primary',
-        thumb: 'data-[checked]:bg-on-primary data-[checked]:text-primary', // vue: --switch-variant-handle-active-background@background-color --switch-variant-handle-active-color@color
+        thumb: 'data-[checked]:bg-on-primary data-[checked]:text-primary',
       },
     },
     {

@@ -23,7 +23,7 @@ const autoCompleteTv = tv({
     suffixGroup: 'inline-flex items-center gap-1.5',
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'min-w-[var(--anchor-width)] max-h-64 overflow-y-auto bg-surface-container-high py-1.5 text-on-surface shadow-elevation-3 outline-none', // vue: --auto-complete-options-padding
+      'min-w-[var(--anchor-width)] max-h-64 overflow-y-auto bg-surface-container-high py-1.5 text-on-surface shadow-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,transform] transform-gpu',
       'transition-[opacity,transform] duration-200 ease-standard',

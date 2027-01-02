@@ -36,24 +36,24 @@ const chipTv = tv({
     },
     size: {
       mini: {
-        root: 'h-4 px-1 text-2xs leading-[inherit]', // vue: --chip-mini-height --chip-mini-padding --chip-mini-font-size
+        root: 'h-4 px-1 text-2xs leading-[inherit]',
       },
       small: {
-        root: 'h-6 px-1.5 text-xs leading-[inherit]', // vue: --chip-small-height --chip-small-padding --chip-small-font-size
+        root: 'h-6 px-1.5 text-xs leading-[inherit]',
       },
       normal: {
-        root: 'h-8 px-2.5 text-sm leading-[inherit]', // vue: --chip-normal-height --chip-normal-padding --chip-normal-font-size
+        root: 'h-8 px-2.5 text-sm leading-[inherit]',
       },
       large: {
-        root: 'h-10 px-4.25 text-base leading-[inherit]', // vue: --chip-large-height --chip-large-padding --chip-large-font-size
+        root: 'h-10 px-4.25 text-base leading-[inherit]',
       },
     },
     round: {
       true: {
-        root: 'rounded-shape-sm', // vue: --chip-round-radius@border-radius
+        root: 'rounded-shape-sm',
       },
       false: {
-        root: 'rounded-[2px]', // vue: --chip-border-radius
+        root: 'rounded-[2px]',
       },
     },
     block: {
@@ -76,11 +76,11 @@ const chipTv = tv({
     },
   },
   compoundVariants: [
-    // filled (React solid palette; not part of the Vue chip token set)
+    // filled (solid palette)
     {
       variant: 'filled',
       color: 'default',
-      class: { root: 'bg-surface-container-high text-chip-default-text' }, // vue: --chip-default-text-color@color
+      class: { root: 'bg-surface-container-high text-chip-default-text' },
     },
     { variant: 'filled', color: 'primary', class: { root: 'bg-primary text-on-primary' } },
     { variant: 'filled', color: 'info', class: { root: 'bg-info text-on-info' } },
@@ -88,39 +88,39 @@ const chipTv = tv({
     { variant: 'filled', color: 'warning', class: { root: 'bg-warning text-on-warning' } },
     { variant: 'filled', color: 'danger', class: { root: 'bg-danger text-on-danger' } },
 
-    // tonal — Vue's non-plain chip
+    // tonal
     {
       variant: 'tonal',
       color: 'default',
-      class: { root: 'bg-surface-neutral-highest text-chip-default-text' }, // vue: --chip-default-color --chip-default-text-color
+      class: { root: 'bg-surface-neutral-highest text-chip-default-text' },
     },
     {
       variant: 'tonal',
       color: 'primary',
-      class: { root: 'bg-primary-container text-on-primary-container' }, // vue: --chip-primary-color --chip-primary-text-color
+      class: { root: 'bg-primary-container text-on-primary-container' },
     },
     {
       variant: 'tonal',
       color: 'info',
-      class: { root: 'bg-info-container text-on-info-container' }, // vue: --chip-info-color --chip-info-text-color
+      class: { root: 'bg-info-container text-on-info-container' },
     },
     {
       variant: 'tonal',
       color: 'success',
-      class: { root: 'bg-success-container text-on-success-container' }, // vue: --chip-success-color --chip-success-text-color
+      class: { root: 'bg-success-container text-on-success-container' },
     },
     {
       variant: 'tonal',
       color: 'warning',
-      class: { root: 'bg-warning-container text-on-warning-container' }, // vue: --chip-warning-color --chip-warning-text-color
+      class: { root: 'bg-warning-container text-on-warning-container' },
     },
     {
       variant: 'tonal',
       color: 'danger',
-      class: { root: 'bg-danger-container text-on-danger-container' }, // vue: --chip-danger-color --chip-danger-text-color
+      class: { root: 'bg-danger-container text-on-danger-container' },
     },
 
-    // outlined — Vue's plain chip (transparent background, currentColor border)
+    // outlined (transparent background, currentColor border)
     {
       variant: 'outlined',
       color: 'default',
@@ -129,27 +129,27 @@ const chipTv = tv({
     {
       variant: 'outlined',
       color: 'primary',
-      class: { root: 'border-current text-primary' }, // vue: --chip-primary-plain-color@color
+      class: { root: 'border-current text-primary' },
     },
     {
       variant: 'outlined',
       color: 'info',
-      class: { root: 'border-current text-info' }, // vue: --chip-info-plain-color@color
+      class: { root: 'border-current text-info' },
     },
     {
       variant: 'outlined',
       color: 'success',
-      class: { root: 'border-current text-success' }, // vue: --chip-success-plain-color@color
+      class: { root: 'border-current text-success' },
     },
     {
       variant: 'outlined',
       color: 'warning',
-      class: { root: 'border-current text-warning' }, // vue: --chip-warning-plain-color@color
+      class: { root: 'border-current text-warning' },
     },
     {
       variant: 'outlined',
       color: 'danger',
-      class: { root: 'border-current text-danger' }, // vue: --chip-danger-plain-color@color
+      class: { root: 'border-current text-danger' },
     },
   ],
   defaultVariants: {

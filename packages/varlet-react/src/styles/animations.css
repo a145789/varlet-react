@@ -15,7 +15,7 @@
     }
   }
 
-  /* Loading keyframes (Vue Varlet MD3 parity) */
+  /* Loading keyframes */
   @keyframes var-loading-circle {
     from {
       transform: rotate(0deg);
@@ -99,7 +99,7 @@
     }
   }
 
-  /* Progress keyframes (Vue Varlet MD3 parity) */
+  /* Progress keyframes */
   @keyframes var-progress-linear-long {
     0% {
       left: -90%;
@@ -161,7 +161,7 @@
     }
   }
 
-  /* Skeleton shimmer keyframe (Vue Varlet MD3 parity) */
+  /* Skeleton shimmer keyframe */
   @keyframes var-skeleton-shimmer {
     from {
       transform: translateX(-100%);
@@ -172,7 +172,7 @@
     }
   }
 
-  /* Result keyframes (Vue Varlet MD3 parity) */
+  /* Result keyframes */
   @keyframes var-result-success-tip {
     0% {
       top: 23.75%;
@@ -328,7 +328,7 @@
     }
   }
 
-  /* ShimmerText keyframe (Vue Varlet MD3 parity) */
+  /* ShimmerText keyframe */
   @keyframes var-shimmer-text {
     from {
       background-position:
@@ -343,7 +343,7 @@
     }
   }
 
-  /* Snackbar progress bar keyframe (Vue Varlet MD3 parity) */
+  /* Snackbar progress bar keyframe */
   @keyframes var-snackbar-progress {
     from {
       transform: scaleX(1);
@@ -427,7 +427,7 @@
 
 /* Result helpers (tree-shakeable @utility) */
 @utility var-result-sweep {
-  /* Vue rotate-circle: 5% delay, 12% to finish (212.5ms → 510ms of 4250ms). */
+  /* Rotate-circle: 5% delay, 12% to finish (212.5ms → 510ms of 4250ms). */
   animation: var-result-rotate-circle 4250ms ease-in;
 
   @media (prefers-reduced-motion: reduce) {
@@ -536,7 +536,7 @@
   animation: var-snackbar-progress linear forwards;
 }
 
-/* MD3 hover/focus state layer (Vue Varlet hoverOverlay parity) */
+/* MD3 hover/focus state layer */
 @utility var-state-layer {
   position: relative;
 

@@ -5,11 +5,11 @@ export type ResultType = 'info' | 'success' | 'warning' | 'error' | 'question' |
 const resultTv = tv({
   slots: {
     root: [
-      'flex w-full flex-col items-center justify-center rounded-shape-md p-6 text-center', // vue: --result-border-radius --result-padding
-      'bg-result-background transition-[background-color] duration-250', // vue: --result-background@background-color
+      'flex w-full flex-col items-center justify-center rounded-shape-md p-6 text-center',
+      'bg-result-background transition-[background-color] duration-250',
     ],
     imageContainer: 'relative flex items-center justify-center overflow-hidden',
-    image: 'size-20', // vue: --result-image-size
+    image: 'size-20',
     frame:
       'relative mx-auto box-content flex shrink-0 items-center justify-center rounded-full border-solid',
     coverLeft: [
@@ -30,12 +30,12 @@ const resultTv = tv({
     ],
     icon: 'relative z-10 block h-full w-full',
     title: [
-      'm-0 mt-[15px] text-center text-[32px] leading-[inherit] font-medium', // vue: --result-title-margin --result-title-font-size --result-title-font-weight
-      'text-result-title [word-break:break-word]', // vue: --result-title-color@color
+      'm-0 mt-[15px] text-center text-[32px] leading-[inherit] font-medium',
+      'text-result-title [word-break:break-word]',
     ],
     description: [
-      'm-0 mt-2.5 max-w-md text-center text-sm leading-[1.6] [word-break:break-word]', // vue: --result-description-margin --result-description-font-size --result-description-line-height
-      'text-on-surface-variant', // vue: --result-description-color@color
+      'm-0 mt-2.5 max-w-md text-center text-sm leading-[1.6] [word-break:break-word]',
+      'text-on-surface-variant',
     ],
     footer: 'z-[var(--z-base)] mt-5 flex flex-wrap items-center justify-center gap-3',
   },
@@ -91,28 +91,28 @@ export interface ResultColorMap {
 
 export const RESULT_COLOR_MAP: Record<ResultType, ResultColorMap> = {
   info: {
-    frame: 'border-result-info-border', // vue: --result-info-border-color@border-color
-    fg: 'fill-info', // vue: --result-info-color@fill
+    frame: 'border-result-info-border',
+    fg: 'fill-info',
   },
   success: {
-    frame: 'border-success', // vue: --result-success-color@border-color
-    tint: 'border-result-success-border', // vue: --result-success-border-color@border-color
-    fg: 'bg-success', // vue: --result-success-color@background-color
+    frame: 'border-success',
+    tint: 'border-result-success-border',
+    fg: 'bg-success',
   },
   warning: {
-    frame: 'border-result-warning-border', // vue: --result-warning-border-color@border-color
-    fg: 'fill-warning', // vue: --result-warning-color@fill
+    frame: 'border-result-warning-border',
+    fg: 'fill-warning',
   },
   error: {
-    frame: 'border-danger/30', // vue: --result-error-border-color@border-color
-    fg: 'fill-danger', // vue: --result-error-color@fill
+    frame: 'border-danger/30',
+    fg: 'fill-danger',
   },
   question: {
-    frame: 'border-result-question-border', // vue: --result-question-border-color@border-color
-    fg: 'fill-result-question', // vue: --result-question-color@fill
+    frame: 'border-result-question-border',
+    fg: 'fill-result-question',
   },
   empty: {
-    frame: 'border-result-empty-border', // vue: --result-empty-border-color@border-color
-    fg: 'fill-result-empty', // vue: --result-empty-color@fill
+    frame: 'border-result-empty-border',
+    fg: 'fill-result-empty',
   },
 }

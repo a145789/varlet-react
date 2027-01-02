@@ -17,7 +17,7 @@ const dateInputTv = tv({
     calendarIcon: 'h-4 w-4 text-on-surface-variant',
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'w-80 overflow-hidden rounded-shape-picker bg-surface-container-high shadow-elevation-3 outline-none', // vue: --date-input-picker-width
+      'w-80 overflow-hidden rounded-shape-picker bg-surface-container-high shadow-elevation-3 outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale] duration-200 ease-standard',
@@ -30,14 +30,14 @@ const dateInputTv = tv({
     datetimeRangeRow: 'flex flex-wrap items-center justify-center gap-1.5',
     timeGroup: 'inline-flex items-center gap-1',
     timeSelect: [
-      'h-7.5 min-w-9 cursor-pointer rounded-shape-xs border border-outline bg-transparent px-2 text-center text-sm leading-[inherit] font-normal text-inherit tabular-nums outline-none', // vue: --date-input-time-select-border-color@border-color
+      'h-7.5 min-w-9 cursor-pointer rounded-shape-xs border border-outline bg-transparent px-2 text-center text-sm leading-[inherit] font-normal text-inherit tabular-nums outline-none',
       '[-webkit-appearance:none] [&::picker-icon]:hidden',
       'transition-[border-color] duration-200 ease-standard',
-      'enabled:hover:border-primary focus:border-primary focus:text-primary', // vue: --date-input-time-select-active-color@border-color --date-input-time-select-active-color@color
+      'enabled:hover:border-primary focus:border-primary focus:text-primary',
       'disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]',
     ],
-    timeSeparator: 'text-sm leading-[inherit] text-on-surface-variant', // vue: --date-input-time-select-separator-color@color
-    rangeArrow: 'text-xs leading-[inherit] text-on-surface-variant', // vue: --date-input-time-select-separator-color@color
+    timeSeparator: 'text-sm leading-[inherit] text-on-surface-variant',
+    rangeArrow: 'text-xs leading-[inherit] text-on-surface-variant',
   },
   variants: {
     size: {

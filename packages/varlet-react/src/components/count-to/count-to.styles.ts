@@ -2,7 +2,7 @@ import { tv } from '../../utils/tv'
 
 const countToTv = tv({
   slots: {
-    root: 'inline-block tabular-nums text-text text-base leading-[inherit]', // vue: --count-to-text-color --count-to-text-font-size
+    root: 'inline-block tabular-nums text-text text-base leading-[inherit]',
   },
 })
 

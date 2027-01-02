@@ -7,18 +7,18 @@ const uploaderTv = tv({
     root: ['inline-flex w-full flex-col gap-2'],
     grid: 'flex flex-wrap',
     item: [
-      'group relative flex h-20 w-20 shrink-0 flex-col items-center justify-center overflow-hidden rounded-shape-sm text-on-surface', // vue: --uploader-file-size --uploader-file-border-radius
-      'mr-2.5 mb-2.5', // vue: --uploader-file-margin
+      'group relative flex h-20 w-20 shrink-0 flex-col items-center justify-center overflow-hidden rounded-shape-sm text-on-surface',
+      'mr-2.5 mb-2.5',
       'transition-[background-color,border-color,box-shadow] duration-200 ease-standard',
     ],
-    thumbnail: 'h-full w-full cursor-pointer object-cover', // vue: --uploader-file-cover-fit@object-fit
-    actionIcon: 'size-6 shrink-0', // vue: --uploader-action-icon-size
+    thumbnail: 'h-full w-full cursor-pointer object-cover',
+    actionIcon: 'size-6 shrink-0',
     filePlaceholder:
-      'flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 p-2.5 text-center text-on-surface-variant', // vue: --uploader-file-name-padding --uploader-file-name-color@color --uploader-file-text-align@text-align
-    fileName: 'w-full truncate text-xs leading-tight', // vue: --uploader-file-name-font-size
+      'flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 p-2.5 text-center text-on-surface-variant',
+    fileName: 'w-full truncate text-xs leading-tight',
     removeButton: [
-      'absolute right-0 top-0 z-20 inline-flex size-6 cursor-pointer items-center justify-center', // vue: --uploader-file-close-size
-      'bg-uploader-close-background text-uploader-close-icon text-sm leading-[inherit]', // vue: --uploader-file-close-background@background-color --uploader-file-close-icon-color --uploader-file-close-icon-font-size
+      'absolute right-0 top-0 z-20 inline-flex size-6 cursor-pointer items-center justify-center',
+      'bg-uploader-close-background text-uploader-close-icon text-sm leading-[inherit]',
       'transition-[background-color,scale] duration-200 ease-standard',
       'focus-visible:outline-2 focus-visible:outline-primary',
     ],
@@ -29,22 +29,22 @@ const uploaderTv = tv({
       'data-[state=success]:bg-success/90 data-[state=success]:text-on-success',
       'data-[state=error]:bg-danger/90 data-[state=error]:text-on-danger',
     ],
-    progressTrack: 'pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1 bg-disabled', // vue: --uploader-file-indicator-height --uploader-file-indicator-normal-color
+    progressTrack: 'pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1 bg-disabled',
     progressBar: [
-      'h-full bg-primary', // vue: --uploader-file-progress-color
-      'data-[state=success]:bg-success', // vue: --uploader-file-indicator-success-color
-      'data-[state=error]:bg-danger', // vue: --uploader-file-indicator-error-color
+      'h-full bg-primary',
+      'data-[state=success]:bg-success',
+      'data-[state=error]:bg-danger',
       'transition-[width] duration-200 ease-standard',
     ],
     trigger: [
-      'relative flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-shape-sm text-on-surface-variant', // vue: --uploader-file-size --uploader-file-border-radius --uploader-action-icon-color
-      'mr-2.5 mb-2.5', // vue: --uploader-action-margin
+      'relative flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-shape-sm text-on-surface-variant',
+      'mr-2.5 mb-2.5',
       'transition-[background-color,border-color,color,box-shadow] duration-200 ease-standard',
       'var-state-layer',
       'focus-visible:outline-2 focus-visible:outline-primary',
       'data-[dragging]:border-primary data-[dragging]:bg-primary/[var(--opacity-hover)] data-[dragging]:text-primary',
       'data-[disabled]:cursor-not-allowed',
-      'data-[disabled]:bg-disabled data-[disabled]:text-text-disabled', // vue: --uploader-disabled-color --uploader-disabled-text-color
+      'data-[disabled]:bg-disabled data-[disabled]:text-text-disabled',
     ],
     dropzone: [
       'relative flex min-h-24 w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-shape-sm border border-dashed border-outline px-4 py-5 text-sm leading-[inherit] text-on-surface-variant',
@@ -60,19 +60,19 @@ const uploaderTv = tv({
   variants: {
     variant: {
       standard: {
-        item: 'bg-uploader-surface', // vue: --uploader-file-cover-background@background-color --uploader-file-name-background@background-color
-        trigger: 'bg-uploader-surface', // vue: --uploader-action-background@background-color
-        dropzone: 'bg-uploader-surface', // vue: --uploader-action-background@background-color
+        item: 'bg-uploader-surface',
+        trigger: 'bg-uploader-surface',
+        dropzone: 'bg-uploader-surface',
       },
       outlined: {
-        item: 'border border-outline bg-transparent', // vue: --uploader-outline-color@border-color --uploader-outlined-background@background-color
-        trigger: 'border border-outline bg-transparent', // vue: --uploader-outline-color@border-color --uploader-outlined-background@background-color
+        item: 'border border-outline bg-transparent',
+        trigger: 'border border-outline bg-transparent',
         dropzone: 'bg-transparent',
       },
       filled: {
-        item: 'border border-transparent bg-surface-container-highest', // vue: --uploader-filled-background@background-color
-        trigger: 'border border-transparent bg-surface-container-highest', // vue: --uploader-filled-background@background-color
-        dropzone: 'bg-surface-container-highest', // vue: --uploader-filled-background@background-color
+        item: 'border border-transparent bg-surface-container-highest',
+        trigger: 'border border-transparent bg-surface-container-highest',
+        dropzone: 'bg-surface-container-highest',
       },
     },
   },

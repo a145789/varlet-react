@@ -5,7 +5,7 @@ export type LoadingBarStatus = 'idle' | 'loading' | 'success' | 'error'
 const loadingBarTv = tv({
   slots: {
     root: [
-      'pointer-events-none fixed inset-x-0 top-0 z-[var(--z-toast)] h-0.75 overflow-hidden transition-opacity duration-200', // vue: --loading-bar-height
+      'pointer-events-none fixed inset-x-0 top-0 z-[var(--z-toast)] h-0.75 overflow-hidden transition-opacity duration-200',
     ],
     bar: [
       'h-full w-full origin-left transform-gpu will-change-transform',
@@ -18,10 +18,10 @@ const loadingBarTv = tv({
       false: { root: 'opacity-0' },
     },
     status: {
-      idle: { bar: 'bg-primary' }, // vue: --loading-bar-color
-      loading: { bar: 'bg-primary' }, // vue: --loading-bar-color
-      success: { bar: 'bg-primary' }, // vue: --loading-bar-color
-      error: { bar: 'bg-danger' }, // vue: --loading-bar-error-color
+      idle: { bar: 'bg-primary' },
+      loading: { bar: 'bg-primary' },
+      success: { bar: 'bg-primary' },
+      error: { bar: 'bg-danger' },
     },
   },
   defaultVariants: {

@@ -56,7 +56,7 @@ export interface SwitchProps extends Omit<
    */
   onCheckedChange?: (checked: boolean) => void
   /**
-   * Visual silhouette variant. `'classic'` matches Vue Varlet's default thin track with raised thumb;
+   * Visual silhouette variant. `'classic'` renders the thin track with raised thumb;
    * `'md3'` renders the full Material Design 3 capsule switch.
    * @default 'classic'
    */
@@ -80,7 +80,7 @@ export interface SwitchProps extends Omit<
    */
   inactiveColor?: string
   /**
-   * Custom CSS color applied when unchecked (Vue Varlet parity alias; `inactiveColor` takes precedence when both are set).
+   * Custom CSS color applied when unchecked (alias; `inactiveColor` takes precedence when both are set).
    */
   closeColor?: string
   /**

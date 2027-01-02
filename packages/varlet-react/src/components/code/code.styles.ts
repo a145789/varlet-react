@@ -11,7 +11,7 @@ const codeTv = tv({
     copyButton:
       'inline-flex cursor-pointer items-center gap-1 rounded-shape-xs border-0 bg-transparent px-2 py-1 text-xs font-medium text-on-surface-variant transition-colors duration-150 hover:bg-on-surface/12 hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary',
     body: 'overflow-auto',
-    pre: 'm-0 flex font-mono text-sm leading-[1.7]', // vue: --code-font-size --code-line-height
+    pre: 'm-0 flex font-mono text-sm leading-[1.7]',
     lineNumbers:
       'shrink-0 select-none border-r border-outline/30 bg-surface-container-low px-3 py-3 text-right text-on-surface-variant/70',
     lineNumber: 'block',

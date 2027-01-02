@@ -239,13 +239,7 @@ export function Alert({
       <div className={cn(styles.content, classNames?.content)}>
         {hasTitle && <div className={cn(styles.title, classNames?.title)}>{title}</div>}
         {(hasMessage || hasChildren) && (
-          <div
-            className={cn(
-              styles.message,
-              hasTitle && 'mt-1', // vue: --alert-message-margin-top@margin-top
-              classNames?.message,
-            )}
-          >
+          <div className={cn(styles.message, hasTitle && 'mt-1', classNames?.message)}>
             {hasMessage && message}
             {hasChildren && children}
           </div>

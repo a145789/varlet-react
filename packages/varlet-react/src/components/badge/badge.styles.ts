@@ -8,38 +8,38 @@ const badgeTv = tv({
     root: 'relative inline-flex w-fit items-center align-middle transition-[background-color] duration-250',
     content: [
       'inline-flex shrink-0 items-center justify-center text-center whitespace-nowrap',
-      'px-1.5 py-0.5', // vue: --badge-content-padding
-      '[border:none]', // vue: --badge-content-border@border
-      'rounded-full', // vue: --badge-content-border-radius
-      'text-xs leading-none', // vue: --badge-content-font-size
+      'px-1.5 py-0.5',
+      '[border:none]',
+      'rounded-full',
+      'text-xs leading-none',
       'transition-[opacity] duration-150 ease-standard starting:opacity-0',
     ],
-    icon: 'inline-flex items-center justify-center text-xs leading-none [&>*]:h-[1em] [&>*]:w-[1em]', // vue: --badge-icon-size@font-size
+    icon: 'inline-flex items-center justify-center text-xs leading-none [&>*]:h-[1em] [&>*]:w-[1em]',
   },
   variants: {
     color: {
       default: {
-        content: 'bg-badge-default text-badge-default-text', // vue: --badge-default-color --badge-default-text-color
+        content: 'bg-badge-default text-badge-default-text',
       },
       primary: {
-        content: 'bg-primary text-on-primary', // vue: --badge-primary-color --badge-primary-text-color
+        content: 'bg-primary text-on-primary',
       },
       info: {
-        content: 'bg-info text-on-info', // vue: --badge-info-color --badge-info-text-color
+        content: 'bg-info text-on-info',
       },
       success: {
-        content: 'bg-success text-on-success', // vue: --badge-success-color --badge-success-text-color
+        content: 'bg-success text-on-success',
       },
       warning: {
-        content: 'bg-warning text-on-warning', // vue: --badge-warning-color --badge-warning-text-color
+        content: 'bg-warning text-on-warning',
       },
       danger: {
-        content: 'bg-danger text-on-danger', // vue: --badge-danger-color --badge-danger-text-color
+        content: 'bg-danger text-on-danger',
       },
     },
     dot: {
       true: {
-        content: 'box-content h-2 w-2 p-0', // vue: --badge-dot-width --badge-dot-height
+        content: 'box-content h-2 w-2 p-0',
       },
       false: {},
     },

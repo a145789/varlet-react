@@ -8,28 +8,28 @@ const snackbarTv = tv({
     container: 'pointer-events-none fixed inset-x-0 z-[var(--z-toast)] flex justify-center px-6',
     forbidClick: 'fixed inset-0 z-[var(--z-toast)] pointer-events-auto bg-transparent',
     root: [
-      'pointer-events-auto relative flex w-64 overflow-hidden rounded-shape-xs border-current text-sm leading-[inherit] text-snackbar-text', // vue: --snackbar-width --snackbar-border-radius --snackbar-border-color --snackbar-font-size --snackbar-color@color
-      'mx-6 my-1.5', // vue: --snackbar-margin
+      'pointer-events-auto relative flex w-64 overflow-hidden rounded-shape-xs border-current text-sm leading-[inherit] text-snackbar-text',
+      'mx-6 my-1.5',
       'will-change-[opacity,scale,translate,transform] transform-gpu',
       'transition-[opacity,scale,translate,transform] duration-300 ease-standard',
       'starting:opacity-0',
       'data-[ending-style]:opacity-0 data-[ending-style]:pointer-events-none',
     ],
-    content: 'flex min-w-0 flex-1 items-center gap-2 break-all px-4 py-3.5', // vue: --snackbar-content-padding
-    icon: 'mx-2 h-5 w-5 shrink-0', // vue: --snackbar-icon-margin
+    content: 'flex min-w-0 flex-1 items-center gap-2 break-all px-4 py-3.5',
+    icon: 'mx-2 h-5 w-5 shrink-0',
     action: 'flex shrink-0 items-center gap-2',
     progress:
-      'pointer-events-none absolute inset-x-0 bottom-0 h-1 overflow-hidden rounded-b-shape-xs', // vue: --snackbar-progress-height
-    progressBar: 'h-full w-full origin-left bg-current opacity-40 will-change-transform', // vue: --snackbar-progress-color
+      'pointer-events-none absolute inset-x-0 bottom-0 h-1 overflow-hidden rounded-b-shape-xs',
+    progressBar: 'h-full w-full origin-left bg-current opacity-40 will-change-transform',
   },
   variants: {
     type: {
-      default: { root: 'bg-inverse-surface' }, // vue: --snackbar-background@background-color
-      info: { root: 'bg-info' }, // vue: --snackbar-info-background@background-color
-      success: { root: 'bg-success' }, // vue: --snackbar-success-background@background-color
-      warning: { root: 'bg-warning' }, // vue: --snackbar-warning-background@background-color
-      danger: { root: 'bg-danger' }, // vue: --snackbar-error-background@background-color
-      loading: { root: 'bg-inverse-surface' }, // vue: --snackbar-background@background-color
+      default: { root: 'bg-inverse-surface' },
+      info: { root: 'bg-info' },
+      success: { root: 'bg-success' },
+      warning: { root: 'bg-warning' },
+      danger: { root: 'bg-danger' },
+      loading: { root: 'bg-inverse-surface' },
     },
     position: {
       top: {
@@ -48,11 +48,11 @@ const snackbarTv = tv({
     vertical: {
       true: {
         root: 'flex-col items-stretch',
-        action: 'self-end mr-2 mb-2', // vue: --snackbar-vertical-action-margin
+        action: 'self-end mr-2 mb-2',
       },
       false: {
         root: 'flex-row items-center',
-        action: 'mx-2', // vue: --snackbar-action-margin
+        action: 'mx-2',
       },
     },
   },

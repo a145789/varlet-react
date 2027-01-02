@@ -41,7 +41,7 @@ const buttonGroupTv = tv({
     },
   },
   compoundVariants: [
-    // Crisp dividers matching Vue Varlet buttonGroup.less for text mode
+    // Crisp dividers for text mode
     {
       mode: 'text',
       direction: 'row',

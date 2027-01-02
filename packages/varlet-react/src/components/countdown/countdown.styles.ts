@@ -2,7 +2,7 @@ import { tv } from '../../utils/tv'
 
 const countdownTv = tv({
   slots: {
-    root: 'inline-block tabular-nums text-text text-base leading-[inherit]', // vue: --countdown-text-color --countdown-text-font-size
+    root: 'inline-block tabular-nums text-text text-base leading-[inherit]',
   },
 })
 

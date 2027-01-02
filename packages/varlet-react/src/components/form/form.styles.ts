@@ -14,9 +14,9 @@ const fieldTv = tv({
     requiredMark: 'text-danger',
     control: 'w-full',
     description: 'text-xs leading-4 text-on-surface-variant',
-    details: 'mt-1.5 flex w-full items-start justify-between text-xs leading-[inherit]', // vue: --form-details-margin-top@margin-top --form-details-font-size
-    error: 'mr-1 min-w-0 flex-1 text-danger', // vue: --form-details-message-margin-right@margin-right --form-details-error-message-color@color
-    extraMessage: 'ml-auto shrink-0 text-right text-form-extra-message', // vue: --form-details-extra-message-color@color
+    details: 'mt-1.5 flex w-full items-start justify-between text-xs leading-[inherit]',
+    error: 'mr-1 min-w-0 flex-1 text-danger',
+    extraMessage: 'ml-auto shrink-0 text-right text-form-extra-message',
   },
 })
 

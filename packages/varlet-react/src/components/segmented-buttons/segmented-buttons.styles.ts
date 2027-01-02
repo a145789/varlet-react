@@ -27,12 +27,12 @@ const segmentedButtonTv = tv({
   slots: {
     button: [
       'group relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 overflow-hidden bg-transparent outline-none',
-      'border border-segmented-buttons-border', // vue: --segmented-buttons-border-width@border-width --segmented-buttons-border-color
-      'text-on-surface-variant', // vue: --segmented-button-text-color
+      'border border-segmented-buttons-border',
+      'text-on-surface-variant',
       'transition-[background-color,color,border-color] duration-200 ease-standard',
       'var-state-layer',
-      'data-[disabled]:cursor-not-allowed data-[disabled]:text-text-disabled', // vue: --segmented-button-disabled-color@color
-      'data-[disabled]:data-[pressed]:bg-info-container', // vue: --segmented-button-disabled-background@background-color
+      'data-[disabled]:cursor-not-allowed data-[disabled]:text-text-disabled',
+      'data-[disabled]:data-[pressed]:bg-info-container',
     ],
     checkIcon: [
       'inline-flex h-4 w-0 shrink-0 overflow-hidden opacity-0 scale-0 -mr-1.5',
@@ -45,7 +45,7 @@ const segmentedButtonTv = tv({
   variants: {
     direction: {
       horizontal: {
-        button: 'first:rounded-full last:rounded-full [&:not(:first-child)]:-ml-px', // vue: --segmented-buttons-border-radius
+        button: 'first:rounded-full last:rounded-full [&:not(:first-child)]:-ml-px',
       },
       vertical: {
         button: 'first:rounded-t-full last:rounded-b-full [&:not(:first-child)]:-mt-px',
@@ -53,13 +53,13 @@ const segmentedButtonTv = tv({
     },
     size: {
       small: {
-        button: 'h-7 px-3 text-xs leading-[inherit]', // vue: --segmented-button-small-height --segmented-button-small-padding --segmented-button-small-font-size
+        button: 'h-7 px-3 text-xs leading-[inherit]',
       },
       normal: {
-        button: 'h-9 px-4 text-sm leading-[inherit]', // vue: --segmented-button-normal-height --segmented-button-normal-padding --segmented-button-normal-font-size
+        button: 'h-9 px-4 text-sm leading-[inherit]',
       },
       large: {
-        button: 'h-11 px-5.5 text-base leading-[inherit]', // vue: --segmented-button-large-height --segmented-button-large-padding --segmented-button-large-font-size
+        button: 'h-11 px-5.5 text-base leading-[inherit]',
       },
     },
     color: {
@@ -70,7 +70,7 @@ const segmentedButtonTv = tv({
         button: 'data-[pressed]:bg-primary-container data-[pressed]:text-on-primary-container',
       },
       info: {
-        button: 'data-[pressed]:bg-info-container data-[pressed]:text-on-info-container', // vue: --segmented-button-checked-background@background-color --segmented-button-checked-text-color
+        button: 'data-[pressed]:bg-info-container data-[pressed]:text-on-info-container',
       },
       success: {
         button: 'data-[pressed]:bg-success-container data-[pressed]:text-on-success-container',

@@ -4,12 +4,12 @@ export type PaperVariant = 'standard' | 'outlined' | 'filled'
 export type PaperSurface = 'default' | 'low'
 
 const paperTv = tv({
-  base: 'var-paper relative overflow-hidden rounded-shape-md transition-[background-color,box-shadow,color] duration-200', // vue: --paper-border-radius
+  base: 'var-paper relative overflow-hidden rounded-shape-md transition-[background-color,box-shadow,color] duration-200',
   variants: {
     variant: {
-      standard: 'bg-paper-background text-on-surface', // vue: --paper-background@background-color
-      outlined: 'border border-outline bg-transparent text-on-surface', // vue: --paper-outline-color@border-color --paper-outlined-background@background-color
-      filled: 'bg-surface-container-highest text-on-surface', // vue: --paper-filled-background@background-color
+      standard: 'bg-paper-background text-on-surface',
+      outlined: 'border border-outline bg-transparent text-on-surface',
+      filled: 'bg-surface-container-highest text-on-surface',
     },
     surface: {
       default: '',
@@ -36,7 +36,7 @@ const paperTv = tv({
     {
       variant: 'standard',
       surface: 'low',
-      class: 'bg-paper-surface-low-background', // vue: --paper-surface-low-background@background-color
+      class: 'bg-paper-surface-low-background',
     },
   ],
   defaultVariants: {

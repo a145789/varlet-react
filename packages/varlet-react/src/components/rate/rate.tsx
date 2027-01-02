@@ -234,7 +234,7 @@ function RateItem({
         <span
           className={cn(
             styles.icon,
-            inactiveStyle ? undefined : 'text-on-surface-variant', // vue: --rate-color@color
+            inactiveStyle ? undefined : 'text-on-surface-variant',
             iconClassName,
           )}
           style={inactiveStyle}

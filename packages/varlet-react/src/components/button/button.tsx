@@ -17,7 +17,6 @@ export type { ButtonColor, ButtonShape, ButtonSize, ButtonVariant }
 
 /**
  * Loading indicator style rendered when a button is loading.
- * Matches Vue Varlet's 5 loading indicator variants.
  */
 export type ButtonLoadingType = 'circle' | 'wave' | 'cube' | 'rect' | 'disappear'
 
@@ -46,7 +45,7 @@ export interface ButtonProps extends Omit<BaseButtonProps, 'className' | 'color'
    */
   shape?: ButtonShape
   /**
-   * Renders MD3 square/circular icon-container styling matching Vue Varlet.
+   * Renders MD3 square/circular icon-container styling.
    * @default false
    */
   iconContainer?: boolean

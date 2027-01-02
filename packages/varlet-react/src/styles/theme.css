@@ -1,7 +1,7 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *));
 
 @theme {
-  /* MD3 color roles — literal MD3 Light values (Vue themes/md3-light/index.ts) */
+  /* MD3 color roles — literal MD3 Light values */
   --color-body: #fef5ff;
   --color-surface: #fef5ff;
   --color-text: #000000;
@@ -16,35 +16,35 @@
   --color-select-chip-background: #dad4db;
   --color-option-text: #1d1b20;
   --color-chip-default-text: #1d192b;
-  /* Badge roles (Vue themes/md3 badge.ts and badge.less) */
+  /* Badge roles */
   --color-badge-default: #e0e0e0;
   --color-badge-default-text: #1d1b20;
-  /* Switch roles (Vue md3 switch theme) */
+  /* Switch roles */
   --color-switch-track-background: #f6f0f9;
   --color-switch-handle-background: #f6f0f9;
   --color-switch-variant-track-border-color: #79747e;
   --color-switch-variant-handle-background: #79747e;
-  /* Collapse roles (Vue md3 collapse theme) */
+  /* Collapse roles */
   --color-collapse-background: #f6f0f9;
   --color-collapse-text: #1d1b20;
   --color-collapse-disable: #bdbdbd;
-  /* Card roles (Vue themes/md3 card.ts and card.less) */
+  /* Card roles */
   --color-card-background: #f6f0f9;
   --color-card-title: #1d1b20;
   --color-card-floating-buttons: #ffffff;
-  /* Swipe roles (Vue themes/md3 swipe.ts and swipe.less) */
+  /* Swipe roles */
   --color-swipe-indicator: #ffffff;
-  /* Paper roles (Vue themes/md3 paper.ts and paper.less) */
+  /* Paper roles */
   --color-paper-background: #f6f0f9;
   --color-paper-surface-low-background: #f6f0f9;
-  /* Neutral container roles for Vue's default (non-colored) surfaces */
+  /* Neutral container roles for default (non-colored) surfaces */
   --color-surface-neutral: #f6f0f9;
   --color-surface-neutral-high: #ece6f0;
   --color-surface-neutral-highest: #ece6f0;
   --color-on-surface-neutral: #1c192a;
   --color-inverse-surface: #333036;
   --color-inverse-on-surface: #f4eef6;
-  /* Snackbar text (Vue themes/md3 snackbar.ts) */
+  /* Snackbar text */
   --color-snackbar-text: #f5eff7;
   --color-outline: #c9c4cf;
   --color-outline-variant: #c9c4cf;
@@ -81,7 +81,7 @@
   --color-media-control-text: #ffffff;
   --color-media-control-muted: rgba(255, 255, 255, 0.5);
   --color-media-indicator-text: #dddddd;
-  /* Data table roles (Vue dataTable.less and theme dataTable.ts) */
+  /* Data table roles */
   --color-data-table-background: #f6f0f9;
   --color-data-table-surface-low: #f6f0f9;
   --color-data-table-body-text: #555555;
@@ -90,7 +90,7 @@
   --color-data-table-sort-trigger-hover: rgba(103, 81, 164, 0.08);
   --color-data-table-plain-row-hover: rgba(0, 0, 0, 0.04);
   --color-data-table-fixed-shadow: rgba(0, 0, 0, 0.04);
-  /* Table roles (Vue table.less and theme table.ts) */
+  /* Table roles */
   --color-table-background: #f6f0f9;
   --color-table-surface-low: #f6f0f9;
   --color-table-surface-low-row-hover: #e7e1ea;
@@ -98,20 +98,20 @@
   --color-table-header-text: rgba(0, 0, 0, 0.6);
   --color-table-body-text: #555555;
   --color-table-border: hsla(270, 11%, 79%, 1);
-  /* Pagination roles (Vue pagination.less and theme pagination.ts) */
+  /* Pagination roles */
   --color-pagination-text: #555555;
   --color-pagination-hover-bg: rgba(85, 85, 85, 0.15);
-  /* Uploader roles (Vue uploader.less and theme uploader.ts) */
+  /* Uploader roles */
   --color-uploader-surface: #f6f0f9;
   --color-uploader-close-background: rgba(0, 0, 0, 0.3);
   --color-uploader-close-icon: #ffffff;
-  /* List roles (Vue list.less and theme list.ts) */
+  /* List roles */
   --color-list-status: #888888;
-  /* Time picker roles (Vue timePicker.ts) */
+  /* Time picker roles */
   --color-time-picker-text: #1d1b20;
   --color-time-picker-disable-color: rgba(0, 0, 0, 0.26);
   --color-time-picker-disable-background: #bdbdbd;
-  /* Result roles (Vue result.less and themes/md3 result.ts) */
+  /* Result roles */
   --color-result-background: #fef5ff;
   --color-result-title: #1d1b20;
   --color-result-question: #607d8b;
@@ -121,16 +121,16 @@
   --color-result-info-border: rgba(98, 91, 113, 0.3);
   --color-result-success-border: rgba(83, 101, 37, 0.3);
   --color-result-warning-border: rgba(125, 82, 96, 0.3);
-  /* Bottom navigation roles (Vue themes/md3 bottomNavigationItem.ts) */
+  /* Bottom navigation roles */
   --color-bottom-navigation-item-active-background: #e8ddf8;
-  /* Field decorator roles (Vue themes/md3 fieldDecorator.ts) */
+  /* Field decorator roles */
   --color-field-text: #1d1b20;
   --color-field-blur: #79747e;
-  /* Form roles (Vue themes/md3 formDetails.ts) */
+  /* Form roles */
   --color-form-extra-message: #888888;
-  /* Tooltip roles (Vue themes/md3 tooltip.ts) */
+  /* Tooltip roles */
   --color-tooltip-default-text: #fff;
-  /* Skeleton roles (Vue themes/md3 skeleton.ts and skeleton.less) */
+  /* Skeleton roles */
   --color-skeleton-background: rgba(0, 0, 0, 0.12);
   --gradient-skeleton-shimmer: linear-gradient(
     90deg,
@@ -138,40 +138,40 @@
     hsla(0, 0%, 100%, 0.3),
     hsla(0, 0%, 100%, 0)
   );
-  /* Steps roles (Vue themes/md3 step.ts and step.less) */
+  /* Steps roles */
   --color-step-content: rgba(0, 0, 0, 0.38);
   --color-step-tag: #9e9e9e;
-  /* Floating panel roles (Vue themes/md3 floatingPanel.ts and floatingPanel.less) */
+  /* Floating panel roles */
   --color-floating-panel-toolbar: #79747e;
-  /* Avatar roles (Vue themes/md3 avatar.ts and avatar.less) */
+  /* Avatar roles */
   --color-avatar-text: #fff;
   --color-avatar-border: #fff;
-  /* App bar roles (Vue themes/md3 appBar.ts and app-bar.less) */
+  /* App bar roles */
   --color-app-bar-background: #6751a4;
   --color-app-bar-text: #ffffff;
   --color-app-bar-border: hsla(270, 11%, 79%, 1);
-  /* Counter roles (Vue themes/md3 counter.ts and counter.less) */
+  /* Counter roles */
   --color-counter-font: #ffffff;
-  /* Picker roles (Vue themes/md3 picker.ts and picker.less) */
+  /* Picker roles */
   --color-picker-text: #555555;
   --gradient-picker-mask:
     linear-gradient(180deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4)),
     linear-gradient(0deg, rgba(254, 247, 255, 0.9), rgba(254, 247, 255, 0.4));
   --border-picker-picked: 1px solid hsla(270, 11%, 79%, 1);
-  /* Progress roles (Vue themes/md3 progress.ts and progress.less) */
+  /* Progress roles */
   --color-progress-default: #f5f5f5;
   --color-progress-track: #d8d8d8;
   --color-progress-label: #555555;
-  /* Signature roles (Vue themes/md3 signature.ts and signature.less) */
+  /* Signature roles */
   --color-signature-background: #f6f0f9;
-  /* Divider roles (Vue themes/md3 divider.ts and divider.less) */
+  /* Divider roles */
   --color-divider-text: #888888;
-  /* Shimmer text roles (Vue themes/md3 shimmerText.ts) */
+  /* Shimmer text roles */
   --color-shimmer-text-highlight: #fff;
-  /* Watermark roles (Vue themes/md3 watermark.ts and watermark.less) */
+  /* Watermark roles */
   --color-watermark-content: #808080;
 
-  /* Type: Tailwind default scale covers 12/14/16px; Vue's 10px needs one extra step */
+  /* Type: Tailwind default scale covers 12/14/16px; 10px needs one extra step */
   --text-2xs: 10px;
 
   /* Shape (MD3), non-colliding names */
@@ -185,7 +185,7 @@
   --radius-shape-2xl: 24px;
   --radius-shape-full: 9999px;
 
-  /* Elevation (MD3), values copied from Vue elevation.less */
+  /* Elevation (MD3) */
   --shadow-elevation-0:
     0 0 0 0 var(--shadow-key-umbra-opacity), 0 0 0 0 var(--shadow-key-penumbra-opacity),
     0 0 0 0 var(--shadow-key-ambient-opacity);

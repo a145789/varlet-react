@@ -301,11 +301,11 @@ export interface LoadingBarImperativeApi {
    */
   resetConfig: () => void
   /**
-   * Alias of `setConfig` matching Vue Varlet's imperative API.
+   * Alias of `setConfig`.
    */
   setDefaultOptions: (options: Partial<LoadingBarConfig>) => void
   /**
-   * Alias of `resetConfig` matching Vue Varlet's imperative API.
+   * Alias of `resetConfig`.
    */
   resetDefaultOptions: () => void
 }

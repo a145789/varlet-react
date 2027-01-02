@@ -12,7 +12,7 @@ const checkboxTv = tv({
     ],
     control: [
       'group/control relative inline-flex shrink-0 cursor-pointer items-center justify-center',
-      'border-2 border-on-surface-variant bg-transparent', // vue: --checkbox-unchecked-color@border-color
+      'border-2 border-on-surface-variant bg-transparent',
       'transition-[background-color,border-color,color,opacity] duration-200 ease-standard',
       'outline-none',
       "before:pointer-events-none before:absolute before:left-1/2 before:top-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-on-surface before:opacity-0 before:scale-75 before:content-['']",
@@ -31,16 +31,13 @@ const checkboxTv = tv({
       'data-[starting-style]:scale-0 data-[starting-style]:opacity-0',
       'data-[ending-style]:scale-0 data-[ending-style]:opacity-0',
     ],
-    label: [
-      'text-on-surface-variant leading-snug', // vue: --checkbox-text-color
-      'data-[disabled]:text-text-disabled', // vue: --checkbox-disabled-color@color
-    ],
+    label: ['text-on-surface-variant leading-snug', 'data-[disabled]:text-text-disabled'],
   },
   variants: {
     color: {
       primary: {
         control: [
-          'data-[checked]:border-primary data-[checked]:bg-primary data-[checked]:text-on-primary data-[checked]:before:bg-primary', // vue: --checkbox-checked-color
+          'data-[checked]:border-primary data-[checked]:bg-primary data-[checked]:text-on-primary data-[checked]:before:bg-primary',
           'data-[indeterminate]:border-primary data-[indeterminate]:bg-primary data-[indeterminate]:text-on-primary data-[indeterminate]:before:bg-primary',
         ],
         ripple:

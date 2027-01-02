@@ -10,7 +10,7 @@ const rateTv = tv({
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     item: [
-      'group relative inline-flex size-6 cursor-pointer select-none items-center justify-center rounded-full leading-none', // vue: --rate-size
+      'group relative inline-flex size-6 cursor-pointer select-none items-center justify-center rounded-full leading-none',
       'transition-[scale,color] duration-200 ease-standard',
       "before:pointer-events-none before:absolute before:-inset-1 before:rounded-full before:bg-on-surface before:opacity-0 before:scale-75 before:content-['']",
       'before:transition-[opacity,scale] before:duration-200 before:ease-standard',
@@ -20,7 +20,7 @@ const rateTv = tv({
       'data-[readonly]:cursor-default data-[readonly]:before:hidden data-[readonly]:hover:scale-100 data-[readonly]:active:scale-100',
     ],
     ripple: 'absolute -inset-1 z-0 overflow-hidden rounded-full text-on-surface',
-    icon: 'pointer-events-none relative z-[var(--z-base)] inline-flex items-center justify-center group-data-[disabled]:text-text-disabled', // vue: --rate-disabled-color@color
+    icon: 'pointer-events-none relative z-[var(--z-base)] inline-flex items-center justify-center group-data-[disabled]:text-text-disabled',
     halfOverlay:
       'pointer-events-none absolute inset-y-0 left-0 z-[var(--z-base)] w-1/2 overflow-hidden',
     halfInner: 'inline-flex items-center justify-center group-data-[disabled]:text-text-disabled',
@@ -29,7 +29,7 @@ const rateTv = tv({
 
 const SEMANTIC_COLOR_MAP: Record<RateSemanticColor, string> = {
   default: 'text-on-surface',
-  primary: 'text-primary', // vue: --rate-primary-color@color
+  primary: 'text-primary',
   info: 'text-info',
   success: 'text-success',
   warning: 'text-warning',

@@ -662,8 +662,8 @@ function SortIcon({
         <svg
           className={cn(
             'h-2.5 w-2.5 -mb-0.5',
-            order === 'asc' && 'text-primary', // vue: --data-table-sort-trigger-active-color@color
-            order !== 'asc' && 'text-data-table-sort-trigger', // vue: --data-table-sort-trigger-color@color
+            order === 'asc' && 'text-primary',
+            order !== 'asc' && 'text-data-table-sort-trigger',
           )}
           viewBox="0 0 12 8"
           fill="currentColor"
@@ -673,8 +673,8 @@ function SortIcon({
         <svg
           className={cn(
             'h-2.5 w-2.5 -mt-0.5',
-            order === 'desc' && 'text-primary', // vue: --data-table-sort-trigger-active-color@color
-            order !== 'desc' && 'text-data-table-sort-trigger', // vue: --data-table-sort-trigger-color@color
+            order === 'desc' && 'text-primary',
+            order !== 'desc' && 'text-data-table-sort-trigger',
           )}
           viewBox="0 0 12 8"
           fill="currentColor"
@@ -1209,13 +1209,13 @@ export function DataTable<T extends Record<string, unknown> = Record<string, unk
   const stickyHeaderBg = plain
     ? 'bg-transparent'
     : surface === 'low'
-      ? 'bg-data-table-surface-low' // vue: --data-table-surface-low-background@background-color
-      : 'bg-data-table-background' // vue: --data-table-header-cell-background@background-color
+      ? 'bg-data-table-surface-low'
+      : 'bg-data-table-background'
   const stickyBodyBg = plain
     ? 'bg-transparent'
     : surface === 'low'
-      ? 'bg-data-table-surface-low' // vue: --data-table-surface-low-background@background-color
-      : 'bg-data-table-background' // vue: --data-table-background@background-color
+      ? 'bg-data-table-surface-low'
+      : 'bg-data-table-background'
   const customPaginationNode =
     !isBuiltInPagination && pagination !== undefined && pagination !== null && pagination !== false
       ? pagination

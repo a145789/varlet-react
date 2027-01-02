@@ -11,23 +11,23 @@ const tabsTv = tv({
     root: 'flex flex-col',
     list: [
       'relative flex shrink-0 overflow-hidden transition-[background-color] duration-250',
-      'rounded-[2px] bg-body', // vue: --tabs-radius@border-radius --tabs-background@background-color
+      'rounded-[2px] bg-body',
     ],
     tab: [
       'relative inline-flex shrink-0 grow basis-auto cursor-pointer select-none items-center justify-center',
-      'whitespace-nowrap px-3 py-0 text-sm leading-[normal] font-normal text-on-surface-variant', // vue: --tab-padding@padding-left --tab-padding@padding-right --tab-font-size --tab-active-font-size --tab-font-weight --tab-active-font-weight --tab-inactive-color@color
+      'whitespace-nowrap px-3 py-0 text-sm leading-[normal] font-normal text-on-surface-variant',
       'outline-none [-webkit-tap-highlight-color:transparent]',
-      'data-[active]:text-primary', // vue: --tab-active-color@color
-      'data-[disabled]:cursor-not-allowed data-[disabled]:text-text-disabled', // vue: --tab-disabled-color@color
+      'data-[active]:text-primary',
+      'data-[disabled]:cursor-not-allowed data-[disabled]:text-text-disabled',
       'data-[active]:data-[disabled]:text-text-disabled',
     ],
     indicator: [
       'pointer-events-none absolute z-[var(--z-base)] flex items-center justify-center',
-      'bg-primary', // vue: --tabs-indicator-background@background-color
+      'bg-primary',
       'transition-[width,translate] duration-300',
       '[[hidden]]:hidden',
     ],
-    indicatorInner: 'h-full w-full rounded-none bg-inherit', // vue: --tabs-indicator-inner-size --tabs-indicator-border-radius
+    indicatorInner: 'h-full w-full rounded-none bg-inherit',
     panel: 'text-on-surface outline-none',
   },
   variants: {
@@ -43,11 +43,11 @@ const tabsTv = tv({
     },
     itemDirection: {
       horizontal: {
-        list: 'h-11', // vue: --tabs-item-horizontal-height@height
+        list: 'h-11',
         tab: 'flex-row',
       },
       vertical: {
-        list: 'h-[66px]', // vue: --tabs-item-vertical-height@height
+        list: 'h-[66px]',
         tab: 'flex-col',
       },
     },
@@ -87,11 +87,11 @@ const tabsTv = tv({
     {
       orientation: 'horizontal',
       class: {
-        list: 'px-3', // vue: --tabs-padding@padding-left --tabs-padding@padding-right
+        list: 'px-3',
       },
     },
 
-    // Scroll containers mirror Vue's `.var-tabs__tab-wrap` overflow rules.
+    // Scroll container overflow rules.
     {
       orientation: 'horizontal',
       scrollable: 'auto',
@@ -156,25 +156,25 @@ const tabsTv = tv({
       orientation: 'horizontal',
       short: false,
       class: {
-        indicator: 'h-0.5', // vue: --tabs-indicator-size@height
+        indicator: 'h-0.5',
       },
     },
     {
       orientation: 'vertical',
       short: false,
       class: {
-        indicator: 'w-0.5', // vue: --tabs-indicator-size@width
+        indicator: 'w-0.5',
       },
     },
 
-    // Short pill indicator matching Vue Varlet MD3 (3px thickness, 32px inner pill, 3px corners).
+    // Short MD3 pill indicator (3px thickness, 32px inner pill, 3px corners).
     {
       orientation: 'horizontal',
       indicatorPosition: 'normal',
       short: true,
       class: {
-        indicator: 'h-[3px] bg-transparent', // vue: --tabs-short-indicator-size@height
-        indicatorInner: 'h-full w-8 max-w-full rounded-t-[3px] bg-primary', // vue: --tabs-short-indicator-inner-size@width --tabs-short-indicator-border-radius@border-top-left-radius --tabs-short-indicator-border-radius@border-top-right-radius
+        indicator: 'h-[3px] bg-transparent',
+        indicatorInner: 'h-full w-8 max-w-full rounded-t-[3px] bg-primary',
       },
     },
     {
@@ -182,8 +182,8 @@ const tabsTv = tv({
       indicatorPosition: 'reverse',
       short: true,
       class: {
-        indicator: 'h-[3px] bg-transparent', // vue: --tabs-short-indicator-size@height
-        indicatorInner: 'h-full w-8 max-w-full rounded-b-[3px] bg-primary', // vue: --tabs-short-indicator-inner-size@width --tabs-short-indicator-border-radius@border-bottom-left-radius --tabs-short-indicator-border-radius@border-bottom-right-radius
+        indicator: 'h-[3px] bg-transparent',
+        indicatorInner: 'h-full w-8 max-w-full rounded-b-[3px] bg-primary',
       },
     },
     {
@@ -191,8 +191,8 @@ const tabsTv = tv({
       indicatorPosition: 'normal',
       short: true,
       class: {
-        indicator: 'w-[3px] bg-transparent', // vue: --tabs-short-indicator-size@width
-        indicatorInner: 'h-8 w-full max-h-full rounded-r-[3px] bg-primary', // vue: --tabs-short-indicator-inner-size@height --tabs-short-indicator-border-radius@border-top-right-radius --tabs-short-indicator-border-radius@border-bottom-right-radius
+        indicator: 'w-[3px] bg-transparent',
+        indicatorInner: 'h-8 w-full max-h-full rounded-r-[3px] bg-primary',
       },
     },
     {
@@ -200,8 +200,8 @@ const tabsTv = tv({
       indicatorPosition: 'reverse',
       short: true,
       class: {
-        indicator: 'w-[3px] bg-transparent', // vue: --tabs-short-indicator-size@width
-        indicatorInner: 'h-8 w-full max-h-full rounded-l-[3px] bg-primary', // vue: --tabs-short-indicator-inner-size@height --tabs-short-indicator-border-radius@border-top-left-radius --tabs-short-indicator-border-radius@border-bottom-left-radius
+        indicator: 'w-[3px] bg-transparent',
+        indicatorInner: 'h-8 w-full max-h-full rounded-l-[3px] bg-primary',
       },
     },
   ],

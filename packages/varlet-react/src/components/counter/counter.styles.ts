@@ -10,31 +10,31 @@ const counterTv = tv({
       'data-[disabled]:cursor-not-allowed',
     ],
     group: [
-      'inline-flex items-center rounded-full px-1 text-counter-font', // vue: --counter-padding --counter-font-color@color
+      'inline-flex items-center rounded-full px-1 text-counter-font',
       'transition-[background-color,color,opacity] duration-250',
-      'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]', // vue: --counter-disabled-opacity
+      'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
     ],
     button: [
       'relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full',
-      'bg-transparent p-0 text-counter-font [-webkit-tap-highlight-color:transparent]', // vue: --counter-button-text-color
+      'bg-transparent p-0 text-counter-font [-webkit-tap-highlight-color:transparent]',
       'transition-[background-color,opacity] duration-250',
       'hover:bg-current/12 active:bg-current/18',
       'outline-none',
       'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent',
     ],
     input: [
-      'border-0 bg-transparent p-0 text-center font-normal text-counter-font tabular-nums', // vue: --counter-font-color@color
+      'border-0 bg-transparent p-0 text-center font-normal text-counter-font tabular-nums',
       'outline-none',
       'read-only:cursor-default',
       'disabled:cursor-not-allowed',
     ],
-    icon: 'size-full shrink-0', // vue: --counter-button-icon-size
+    icon: 'size-full shrink-0',
     errorMessage: 'mt-1 text-xs leading-4 text-danger',
   },
   variants: {
     color: {
       primary: {
-        group: 'bg-primary', // vue: --counter-background@background-color
+        group: 'bg-primary',
       },
       info: {
         group: 'bg-info',
@@ -58,8 +58,8 @@ const counterTv = tv({
       },
       normal: {
         group: 'px-1',
-        button: 'size-7', // vue: --counter-button-size
-        input: 'mx-1 w-7 text-sm leading-[inherit]', // vue: --counter-input-width --counter-input-margin --counter-input-font-size
+        button: 'size-7',
+        input: 'mx-1 w-7 text-sm leading-[inherit]',
         icon: 'size-4.5',
       },
       large: {
@@ -71,7 +71,7 @@ const counterTv = tv({
     },
     error: {
       true: {
-        group: 'bg-danger', // vue: --counter-error-color
+        group: 'bg-danger',
       },
       false: {},
     },

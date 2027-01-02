@@ -7,7 +7,7 @@ export type OtpInputAlign = 'start' | 'center' | 'end'
 const otpInputTv = tv({
   slots: {
     root: 'flex w-full flex-col gap-1.5',
-    group: 'flex w-full items-center gap-2', // vue: --otp-input-gutter@gap
+    group: 'flex w-full items-center gap-2',
     input: [
       'text-center font-medium text-on-surface caret-primary outline-none',
       'transition-[border-color,background-color,box-shadow,color] duration-200 ease-standard',
@@ -72,7 +72,7 @@ const otpInputTv = tv({
       },
       normal: {
         group: 'gap-2',
-        input: 'h-12 w-12 max-w-12 text-[20px] leading-[inherit]', // vue: --otp-input-cell-height --otp-input-cell-max-width --otp-input-input-font-size
+        input: 'h-12 w-12 max-w-12 text-[20px] leading-[inherit]',
       },
       large: {
         group: 'gap-2.5',

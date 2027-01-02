@@ -8,7 +8,7 @@ const inputTv = tv({
   slots: {
     input: [
       'min-w-0 flex-1 bg-transparent p-0 text-on-surface caret-primary outline-none',
-      'h-6 text-base leading-[inherit]', // vue: --input-input-height@height --input-input-font-size
+      'h-6 text-base leading-[inherit]',
       'aria-[invalid=true]:caret-danger',
       'transition-[color] duration-200 ease-standard',
       'placeholder:transition-opacity placeholder:duration-150',
@@ -25,7 +25,7 @@ const inputTv = tv({
   variants: {
     textarea: {
       true: {
-        input: 'h-auto min-h-6 font-inherit', // vue: --input-textarea-height --input-input-height@min-height
+        input: 'h-auto min-h-6 font-inherit',
       },
       false: {},
     },

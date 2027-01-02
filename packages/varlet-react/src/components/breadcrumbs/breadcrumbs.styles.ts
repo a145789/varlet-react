@@ -7,13 +7,13 @@ const breadcrumbsTv = tv({
       'flex flex-wrap items-center m-0 p-0 list-none',
       '[&>li:last-child_[data-slot=separator]]:hidden',
     ],
-    item: 'var-breadcrumb inline-flex items-center text-on-surface-variant', // vue: --breadcrumb-inactive-color@color
+    item: 'var-breadcrumb inline-flex items-center text-on-surface-variant',
     content: 'inline-flex items-center gap-1 transition-opacity duration-250',
-    link: 'text-primary hover:opacity-70 cursor-pointer no-underline bg-transparent border-0 p-0 font-inherit', // vue: --breadcrumb-active-color@color
+    link: 'text-primary hover:opacity-70 cursor-pointer no-underline bg-transparent border-0 p-0 font-inherit',
     current: 'text-on-surface font-medium',
     disabled: 'text-text-disabled opacity-60 cursor-not-allowed pointer-events-none',
     separator:
-      'inline-flex items-center mx-2.5 text-sm leading-[inherit] text-on-surface-variant select-none', // vue: --breadcrumb-inactive-color@color --breadcrumb-separator-margin --breadcrumb-separator-font-size
+      'inline-flex items-center mx-2.5 text-sm leading-[inherit] text-on-surface-variant select-none',
   },
 })
 

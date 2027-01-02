@@ -5,10 +5,7 @@ export type FieldSize = 'small' | 'normal'
 
 const fieldDecoratorTv = tv({
   slots: {
-    root: [
-      'group/field flex w-full flex-col gap-1.5',
-      'text-field-text', // vue: --field-decorator-text-color@color
-    ],
+    root: ['group/field flex w-full flex-col gap-1.5', 'text-field-text'],
     wrapper: [
       'relative flex w-full gap-2 transition-[background-color,color] duration-200 ease-standard',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[var(--opacity-disabled)]',
@@ -16,26 +13,26 @@ const fieldDecoratorTv = tv({
     middle: 'relative flex min-w-0 flex-1',
     affix: [
       'inline-flex shrink-0 items-center justify-center transition-colors duration-200 ease-standard',
-      'text-field-text text-xl leading-[inherit]', // vue: --field-decorator-text-color@color --field-decorator-icon-size@font-size
+      'text-field-text text-xl leading-[inherit]',
     ],
     label: [
       'pointer-events-none absolute top-0 left-0 z-[var(--z-base)] inline-flex items-center gap-0.5 origin-top-left truncate select-none',
       'max-w-[calc(100%-var(--var-field-prefix-offset,0px)-16px)]',
-      'text-base leading-6', // vue: --field-decorator-placeholder-size@font-size
-      'text-field-blur', // vue: --field-decorator-blur-color@color
+      'text-base leading-6',
+      'text-field-blur',
       'transition-[transform,color,max-width] duration-250 ease-standard will-change-transform',
-      'data-[focused]:text-primary', // vue: --field-decorator-focus-color@color
-      'data-[invalid]:text-danger data-[invalid]:data-[focused]:text-danger', // vue: --field-decorator-error-color@color
-      'data-[disabled]:text-text-disabled', // vue: --field-decorator-disabled-color@color
+      'data-[focused]:text-primary',
+      'data-[invalid]:text-danger data-[invalid]:data-[focused]:text-danger',
+      'data-[disabled]:text-text-disabled',
     ],
     requiredMark: 'text-danger',
     fieldset: [
-      'pointer-events-none absolute inset-x-0 bottom-0 m-0 min-w-0 rounded-shape-xs transition-colors duration-200 ease-standard', // vue: --field-decorator-line-border-radius
-      'border border-field-blur', // vue: --field-decorator-line-size@border-width --field-decorator-blur-color@border-color
+      'pointer-events-none absolute inset-x-0 bottom-0 m-0 min-w-0 rounded-shape-xs transition-colors duration-200 ease-standard',
+      'border border-field-blur',
       'group-hover/field:border-on-surface',
-      'data-[focused]:border-2 data-[focused]:border-primary', // vue: --field-decorator-line-focus-size@border-width --field-decorator-focus-color@border-color
-      'data-[invalid]:border-danger data-[invalid]:group-hover/field:border-danger data-[invalid]:data-[focused]:border-danger', // vue: --field-decorator-error-color@border-color
-      'data-[disabled]:border-text-disabled data-[disabled]:group-hover/field:border-text-disabled', // vue: --field-decorator-disabled-color@border-color
+      'data-[focused]:border-2 data-[focused]:border-primary',
+      'data-[invalid]:border-danger data-[invalid]:group-hover/field:border-danger data-[invalid]:data-[focused]:border-danger',
+      'data-[disabled]:border-text-disabled data-[disabled]:group-hover/field:border-text-disabled',
     ],
     legend: [
       'invisible block max-w-0 overflow-hidden whitespace-nowrap p-0 transition-[max-width] duration-200 ease-standard',
@@ -43,18 +40,18 @@ const fieldDecoratorTv = tv({
     ],
     legendText: 'inline-block px-1',
     line: [
-      'pointer-events-none absolute inset-x-0 bottom-0 h-px transition-colors duration-200 ease-standard', // vue: --field-decorator-line-size@height
-      'bg-field-blur', // vue: --field-decorator-blur-color
+      'pointer-events-none absolute inset-x-0 bottom-0 h-px transition-colors duration-200 ease-standard',
+      'bg-field-blur',
       'group-hover/field:bg-on-surface',
-      'data-[invalid]:bg-danger', // vue: --field-decorator-error-color
-      'data-[disabled]:bg-text-disabled data-[disabled]:group-hover/field:bg-text-disabled', // vue: --field-decorator-disabled-color
+      'data-[invalid]:bg-danger',
+      'data-[disabled]:bg-text-disabled data-[disabled]:group-hover/field:bg-text-disabled',
     ],
     focusLine: [
-      'pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-center [transform:scaleX(0)]', // vue: --field-decorator-line-focus-size@height
+      'pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-center [transform:scaleX(0)]',
       'transition-[transform,background-color] duration-300 ease-standard will-change-transform',
       'data-[focused]:[transform:scaleX(1)]',
-      'bg-primary', // vue: --field-decorator-focus-color
-      'data-[invalid]:bg-danger', // vue: --field-decorator-error-color
+      'bg-primary',
+      'data-[invalid]:bg-danger',
     ],
     footer: [
       'flex min-h-4 items-start justify-between gap-2 text-xs leading-4',
@@ -77,7 +74,7 @@ const fieldDecoratorTv = tv({
       },
       filled: {
         wrapper: [
-          'rounded-t-shape-xs bg-surface-container-high', // vue: --field-decorator-filled-border-radius@border-top-left-radius --field-decorator-filled-background-color
+          'rounded-t-shape-xs bg-surface-container-high',
           'hover:bg-surface-container-highest data-[disabled]:hover:bg-surface-container-high',
         ],
       },
@@ -108,19 +105,19 @@ const fieldDecoratorTv = tv({
     },
   },
   compoundVariants: [
-    // Wrapper horizontal padding for outlined & filled (Vue MD3: 16px normal, 12px small)
+    // Wrapper horizontal padding for outlined & filled (MD3: 16px normal, 12px small)
     {
       variant: ['outlined', 'filled'],
       size: 'normal',
       class: {
-        wrapper: 'px-4', // vue: --field-decorator-outlined-normal-padding-left@padding-left --field-decorator-outlined-normal-padding-right@padding-right --field-decorator-filled-normal-padding-left@padding-left --field-decorator-filled-normal-padding-right@padding-right
+        wrapper: 'px-4',
       },
     },
     {
       variant: ['outlined', 'filled'],
       size: 'small',
       class: {
-        wrapper: 'px-3', // vue: --field-decorator-outlined-small-padding-left@padding-left --field-decorator-outlined-small-padding-right@padding-right --field-decorator-filled-small-padding-left@padding-left --field-decorator-filled-small-padding-right@padding-right
+        wrapper: 'px-3',
       },
     },
 
@@ -135,8 +132,8 @@ const fieldDecoratorTv = tv({
       size: 'normal',
       hasLabel: true,
       class: {
-        middle: 'mt-5.5 mb-1', // vue: --field-decorator-standard-normal-margin-top@margin-top --field-decorator-standard-normal-margin-bottom@margin-bottom
-        affix: 'mt-5.5 mb-1', // vue: --field-decorator-standard-normal-icon-margin-top@margin-top --field-decorator-standard-normal-icon-margin-bottom@margin-bottom
+        middle: 'mt-5.5 mb-1',
+        affix: 'mt-5.5 mb-1',
       },
     },
     {
@@ -144,7 +141,7 @@ const fieldDecoratorTv = tv({
       size: 'normal',
       hasLabel: false,
       class: {
-        middle: 'mt-1 mb-1', // vue: --field-decorator-standard-normal-non-hint-margin-top@margin-top
+        middle: 'mt-1 mb-1',
         affix: 'mt-1 mb-1',
       },
     },
@@ -153,8 +150,8 @@ const fieldDecoratorTv = tv({
       size: 'small',
       hasLabel: true,
       class: {
-        middle: 'mt-4.5 mb-0', // vue: --field-decorator-standard-small-margin-top@margin-top --field-decorator-standard-small-margin-bottom@margin-bottom
-        affix: 'mt-4.5 mb-1', // vue: --field-decorator-standard-small-icon-margin-top@margin-top --field-decorator-standard-small-icon-margin-bottom@margin-bottom
+        middle: 'mt-4.5 mb-0',
+        affix: 'mt-4.5 mb-1',
       },
     },
     {
@@ -162,7 +159,7 @@ const fieldDecoratorTv = tv({
       size: 'small',
       hasLabel: false,
       class: {
-        middle: 'mt-0.5 mb-0', // vue: --field-decorator-standard-small-non-hint-margin-top@margin-top
+        middle: 'mt-0.5 mb-0',
         affix: 'mt-0.5 mb-1',
       },
     },
@@ -172,16 +169,16 @@ const fieldDecoratorTv = tv({
       variant: 'outlined',
       size: 'normal',
       class: {
-        middle: 'my-4', // vue: --field-decorator-outlined-normal-margin-top@margin-top --field-decorator-outlined-normal-margin-bottom@margin-bottom
-        affix: 'my-4', // vue: --field-decorator-outlined-normal-icon-margin-top@margin-top --field-decorator-outlined-normal-icon-margin-bottom@margin-bottom
+        middle: 'my-4',
+        affix: 'my-4',
       },
     },
     {
       variant: 'outlined',
       size: 'small',
       class: {
-        middle: 'my-2', // vue: --field-decorator-outlined-small-margin-top@margin-top --field-decorator-outlined-small-margin-bottom@margin-bottom
-        affix: 'my-2', // vue: --field-decorator-outlined-small-icon-margin-top@margin-top --field-decorator-outlined-small-icon-margin-bottom@margin-bottom
+        middle: 'my-2',
+        affix: 'my-2',
       },
     },
 
@@ -190,14 +187,14 @@ const fieldDecoratorTv = tv({
       variant: 'filled',
       size: 'normal',
       class: {
-        affix: 'my-4', // vue: --field-decorator-filled-normal-icon-margin-top@margin-top --field-decorator-filled-normal-icon-margin-bottom@margin-bottom
+        affix: 'my-4',
       },
     },
     {
       variant: 'filled',
       size: 'small',
       class: {
-        affix: 'my-2.5', // vue: --field-decorator-filled-small-icon-margin-top@margin-top --field-decorator-filled-small-icon-margin-bottom@margin-bottom
+        affix: 'my-2.5',
       },
     },
     {
@@ -205,7 +202,7 @@ const fieldDecoratorTv = tv({
       size: 'normal',
       hasLabel: true,
       class: {
-        middle: 'mt-6.5 mb-1.5', // vue: --field-decorator-filled-normal-margin-top@margin-top --field-decorator-filled-normal-margin-bottom@margin-bottom
+        middle: 'mt-6.5 mb-1.5',
       },
     },
     {
@@ -213,7 +210,7 @@ const fieldDecoratorTv = tv({
       size: 'normal',
       hasLabel: false,
       class: {
-        middle: 'my-4', // vue: --field-decorator-filled-normal-non-hint-margin-top@margin-top --field-decorator-filled-normal-non-hint-margin-bottom@margin-bottom
+        middle: 'my-4',
       },
     },
     {
@@ -221,7 +218,7 @@ const fieldDecoratorTv = tv({
       size: 'small',
       hasLabel: true,
       class: {
-        middle: 'mt-4.5 mb-0.5', // vue: --field-decorator-filled-small-margin-top@margin-top --field-decorator-filled-small-margin-bottom@margin-bottom
+        middle: 'mt-4.5 mb-0.5',
       },
     },
     {
@@ -229,7 +226,7 @@ const fieldDecoratorTv = tv({
       size: 'small',
       hasLabel: false,
       class: {
-        middle: 'my-2.5', // vue: --field-decorator-filled-small-non-hint-margin-top@margin-top --field-decorator-filled-small-non-hint-margin-bottom@margin-bottom
+        middle: 'my-2.5',
       },
     },
 
@@ -280,10 +277,10 @@ const fieldDecoratorTv = tv({
       class: {
         label: [
           '[transform:translate3d(calc(16px+var(--var-field-prefix-offset,0px)),0px,0)_scale(1)]',
-          'mt-4', // vue: --field-decorator-filled-normal-hint-margin-top@margin-top
+          'mt-4',
           'data-[floating]:max-w-[calc(133%-32px)]',
           'data-[floating]:[transform:translate3d(calc(16px+var(--var-field-prefix-offset,0px)),0px,0)_scale(0.75)]',
-          'data-[floating]:mt-1', // vue: --field-decorator-filled-normal-placeholder-hint-top@margin-top
+          'data-[floating]:mt-1',
         ],
       },
     },
@@ -293,10 +290,10 @@ const fieldDecoratorTv = tv({
       class: {
         label: [
           '[transform:translate3d(calc(12px+var(--var-field-prefix-offset,0px)),0px,0)_scale(1)]',
-          'mt-2.5', // vue: --field-decorator-filled-small-hint-margin-top@margin-top
+          'mt-2.5',
           'data-[floating]:max-w-[calc(133%-24px)]',
           'data-[floating]:[transform:translate3d(calc(12px+var(--var-field-prefix-offset,0px)),0px,0)_scale(0.75)]',
-          'data-[floating]:mt-0.5', // vue: --field-decorator-filled-small-placeholder-hint-top@margin-top
+          'data-[floating]:mt-0.5',
         ],
       },
     },

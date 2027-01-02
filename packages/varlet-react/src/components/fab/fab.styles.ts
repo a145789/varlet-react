@@ -7,21 +7,21 @@ export type FabTrigger = 'click' | 'hover'
 
 const fabTv = tv({
   slots: {
-    root: 'inline-flex items-center justify-center transition-[opacity,scale,transform] duration-250 ease-material-standard', // vue: --fab-transition-standard-easing@transition-timing-function
+    root: 'inline-flex items-center justify-center transition-[opacity,scale,transform] duration-250 ease-material-standard',
     trigger: [
-      'relative inline-flex size-14 shrink-0 cursor-pointer items-center justify-center', // vue: --fab-trigger-size
-      'overflow-hidden rounded-shape-lg select-none outline-none', // vue: --fab-trigger-border-radius
-      'transition-[background-color,color,box-shadow,scale,transform,opacity] duration-250 ease-material-standard', // vue: --fab-transition-standard-easing@transition-timing-function
+      'relative inline-flex size-14 shrink-0 cursor-pointer items-center justify-center',
+      'overflow-hidden rounded-shape-lg select-none outline-none',
+      'transition-[background-color,color,box-shadow,scale,transform,opacity] duration-250 ease-material-standard',
       'active:scale-95',
       'disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-disabled disabled:text-text-disabled disabled:shadow-none',
       'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:bg-disabled data-[disabled]:text-text-disabled data-[disabled]:shadow-none',
     ],
     actions: [
-      'pointer-events-none absolute z-10 flex items-center justify-center py-2.5', // vue: --fab-actions-padding
-      'opacity-0 scale-90 transition-[opacity,scale,translate,transform] duration-300 ease-material-standard', // vue: --fab-transition-standard-easing@transition-timing-function
+      'pointer-events-none absolute z-10 flex items-center justify-center py-2.5',
+      'opacity-0 scale-90 transition-[opacity,scale,translate,transform] duration-300 ease-material-standard',
       'data-[open]:pointer-events-auto data-[open]:opacity-100 data-[open]:scale-100',
-      '[&>button]:size-10 [&>button]:rounded-shape-md', // vue: --fab-action-size --fab-action-border-radius
-      '[&>*]:m-1.5 [&>*]:opacity-0 [&>*]:scale-75 [&>*]:transition-[opacity,scale,translate,transform] [&>*]:duration-250 [&>*]:ease-material-standard', // vue: --fab-action-margin --fab-transition-standard-easing@transition-timing-function
+      '[&>button]:size-10 [&>button]:rounded-shape-md',
+      '[&>*]:m-1.5 [&>*]:opacity-0 [&>*]:scale-75 [&>*]:transition-[opacity,scale,translate,transform] [&>*]:duration-250 [&>*]:ease-material-standard',
       'data-[open]:[&>*]:opacity-100 data-[open]:[&>*]:scale-100',
       'data-[open]:[&>*:nth-child(1)]:delay-[0ms]',
       'data-[open]:[&>*:nth-child(2)]:delay-[35ms]',
@@ -93,7 +93,7 @@ const fabTv = tv({
         actions:
           'top-full left-1/2 -translate-x-1/2 -translate-y-10 data-[open]:translate-y-0 flex-col',
       },
-      // Vue swaps the actions padding axes to 0 10px for left/right directions.
+      // Swaps the actions padding axes to 0 10px for left/right directions.
       left: {
         actions:
           'right-full top-1/2 -translate-y-1/2 translate-x-10 data-[open]:translate-x-0 flex-row-reverse px-2.5 py-0',
@@ -111,28 +111,28 @@ const fabTv = tv({
       customVertical: false,
       safeArea: false,
       position: 'left-top',
-      class: { root: 'top-17.5' }, // vue: --fab-top@top
+      class: { root: 'top-17.5' },
     },
     {
       fixed: true,
       customVertical: false,
       safeArea: false,
       position: 'right-top',
-      class: { root: 'top-17.5' }, // vue: --fab-top@top
+      class: { root: 'top-17.5' },
     },
     {
       fixed: true,
       customVertical: false,
       safeArea: false,
       position: 'left-bottom',
-      class: { root: 'bottom-4' }, // vue: --fab-bottom@bottom
+      class: { root: 'bottom-4' },
     },
     {
       fixed: true,
       customVertical: false,
       safeArea: false,
       position: 'right-bottom',
-      class: { root: 'bottom-4' }, // vue: --fab-bottom@bottom
+      class: { root: 'bottom-4' },
     },
 
     // fixed horizontal positions without safe-area insets
@@ -141,28 +141,28 @@ const fabTv = tv({
       customHorizontal: false,
       safeArea: false,
       position: 'left-top',
-      class: { root: 'left-4' }, // vue: --fab-left@left
+      class: { root: 'left-4' },
     },
     {
       fixed: true,
       customHorizontal: false,
       safeArea: false,
       position: 'right-top',
-      class: { root: 'right-4' }, // vue: --fab-right@right
+      class: { root: 'right-4' },
     },
     {
       fixed: true,
       customHorizontal: false,
       safeArea: false,
       position: 'left-bottom',
-      class: { root: 'left-4' }, // vue: --fab-left@left
+      class: { root: 'left-4' },
     },
     {
       fixed: true,
       customHorizontal: false,
       safeArea: false,
       position: 'right-bottom',
-      class: { root: 'right-4' }, // vue: --fab-right@right
+      class: { root: 'right-4' },
     },
 
     // fixed vertical positions with safe-area insets

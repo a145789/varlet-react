@@ -7,7 +7,7 @@ export type LoadingColor = LoadingSemanticColor | (string & {})
 
 export const LOADING_SEMANTIC_COLOR_CLASSES: Record<LoadingSemanticColor, string> = {
   default: 'text-on-surface-variant',
-  primary: 'text-primary', // vue: --loading-color@color --loading-desc-color@color
+  primary: 'text-primary',
   info: 'text-info',
   success: 'text-success',
   warning: 'text-warning',
@@ -19,7 +19,7 @@ const loadingTv = tv({
     root: 'inline-flex w-fit flex-col items-center justify-center',
     wrapper: 'relative',
     content: 'relative transition-opacity duration-300 opacity-100',
-    contentActive: 'opacity-[0.38]', // vue: --loading-opacity
+    contentActive: 'opacity-[0.38]',
     mask: 'absolute inset-0',
     overlay: 'absolute inset-0 z-10 flex flex-col items-center justify-center pointer-events-none',
     indicator: 'inline-flex items-center justify-center',
@@ -35,7 +35,7 @@ const loadingTv = tv({
     cubeItem: 'var-loading-cube-item inline-block bg-current first:ml-0',
     rect: 'inline-flex items-center justify-center flex-nowrap shrink-0',
     rectItem: 'animate-var-loading-rect motion-reduce:animate-none bg-current',
-    description: 'mt-2 leading-[inherit]', // vue: --loading-desc-margin
+    description: 'mt-2 leading-[inherit]',
   },
   variants: {
     size: {

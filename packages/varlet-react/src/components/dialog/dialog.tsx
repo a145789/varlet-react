@@ -210,7 +210,7 @@ export interface DialogProps extends Omit<
    */
   style?: CSSProperties
   /**
-   * Inline styles applied to the dialog popup surface (alias kept for Vue Varlet parity, merged after `style`).
+   * Inline styles applied to the dialog popup surface (merged after `style`).
    */
   dialogStyle?: CSSProperties
   /**

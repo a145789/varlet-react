@@ -91,7 +91,7 @@ export interface CollapseRootProps extends Omit<
    */
   divider?: boolean
   /**
-   * Adds MD3 vertical separation margin around expanded items matching Vue `collapseItem.less`.
+   * Adds MD3 vertical separation margin around expanded items.
    * @default true
    */
   offset?: boolean

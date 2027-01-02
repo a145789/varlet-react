@@ -58,10 +58,10 @@ const spaceTv = tv({
       'space-evenly': 'justify-evenly',
     },
     presetSize: {
-      mini: 'gap-1', // vue: --space-size-mini-x@gap --space-size-mini-y@gap
-      small: 'gap-1.5', // vue: --space-size-small-x@gap --space-size-small-y@gap
-      normal: 'gap-x-3 gap-y-2', // vue: --space-size-normal-x@column-gap --space-size-normal-y@row-gap
-      large: 'gap-x-5 gap-y-3', // vue: --space-size-large-x@column-gap --space-size-large-y@row-gap
+      mini: 'gap-1',
+      small: 'gap-1.5',
+      normal: 'gap-x-3 gap-y-2',
+      large: 'gap-x-5 gap-y-3',
     },
   },
   defaultVariants: {

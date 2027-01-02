@@ -15,12 +15,10 @@
     "check": "vp check",
     "generate:tokens": "node scripts/generate-tokens.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
-    "check:parity": "node scripts/check-vue-parity.mjs",
     "release": "node scripts/release.mjs",
     "prepare": "vp config --hooks-dir .vite-hooks"
   },
   "devDependencies": {
-    "@tailwindcss/node": "catalog:",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"

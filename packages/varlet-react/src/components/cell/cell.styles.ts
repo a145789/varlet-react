@@ -3,22 +3,22 @@ import { tv } from '../../utils/tv'
 const cellTv = tv({
   slots: {
     root: [
-      'relative box-border flex min-h-10 w-full items-center overflow-hidden px-3 py-2.5', // vue: --cell-min-height --cell-padding
-      'text-sm leading-[inherit] text-on-surface outline-none transition-[background-color,color] duration-200 ease-standard', // vue: --cell-font-size --cell-color@color
+      'relative box-border flex min-h-10 w-full items-center overflow-hidden px-3 py-2.5',
+      'text-sm leading-[inherit] text-on-surface outline-none transition-[background-color,color] duration-200 ease-standard',
     ],
-    icon: 'mr-2 flex shrink-0 items-center text-on-surface-variant', // vue: --cell-icon-right@margin-right
+    icon: 'mr-2 flex shrink-0 items-center text-on-surface-variant',
     content: 'min-w-0 flex-1',
-    title: 'truncate leading-[1.5] text-on-surface', // vue: --cell-title-line-height
-    description: 'mt-1 text-xs leading-[1.5] text-on-surface-variant', // vue: --cell-description-color@color --cell-description-font-size --cell-description-line-height --cell-description-margin-top@margin-top
-    extra: 'ml-2 flex shrink-0 items-center text-on-surface-variant', // vue: --cell-extra-left@margin-left
+    title: 'truncate leading-[1.5] text-on-surface',
+    description: 'mt-1 text-xs leading-[1.5] text-on-surface-variant',
+    extra: 'ml-2 flex shrink-0 items-center text-on-surface-variant',
   },
   variants: {
     border: {
       true: {
         root: [
           'after:pointer-events-none after:absolute after:bottom-0',
-          'after:left-[var(--var-cell-border-offset,12px)] after:right-[var(--var-cell-border-offset,12px)]', // vue: --cell-border-left@left --cell-border-right@right
-          'after:origin-bottom after:scale-y-50 after:border-b after:border-outline after:transition-[border-color] after:duration-250 after:content-[""]', // vue: --cell-border-color@border-color
+          'after:left-[var(--var-cell-border-offset,12px)] after:right-[var(--var-cell-border-offset,12px)]',
+          'after:origin-bottom after:scale-y-50 after:border-b after:border-outline after:transition-[border-color] after:duration-250 after:content-[""]',
         ],
       },
       false: {},

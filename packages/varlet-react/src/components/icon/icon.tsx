@@ -119,7 +119,7 @@ export function Icon({
         alt={alt}
         className={cn(
           getIconClasses(),
-          'size-5', // vue: --icon-size
+          'size-5',
           'object-cover',
           transitionClass,
           namespace,

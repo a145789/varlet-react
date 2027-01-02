@@ -78,7 +78,6 @@ export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'con
   disabled?: boolean
   /**
    * Whether to display the arrow pointing at the trigger element.
-   * Vue Varlet tooltips have no arrow, so this is opt-in.
    * @default false
    */
   arrow?: boolean

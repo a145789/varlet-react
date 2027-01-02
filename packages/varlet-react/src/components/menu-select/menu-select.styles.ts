@@ -17,7 +17,7 @@ const menuSelectTv = tv({
   slots: {
     positioner: 'z-[var(--z-popover)] outline-none',
     popup: [
-      'min-w-[140px] bg-surface-container p-0 text-on-surface outline-none', // vue: --menu-select-menu-background-color@background-color --menu-select-menu-padding
+      'min-w-[140px] bg-surface-container p-0 text-on-surface outline-none',
       'origin-[var(--transform-origin)]',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale,transform] duration-200 ease-standard',
@@ -26,47 +26,47 @@ const menuSelectTv = tv({
       'data-[instant]:transition-none',
     ],
     option: [
-      'group/option relative flex w-full min-w-0 cursor-pointer select-none items-center justify-between gap-2.5 overflow-hidden px-3 text-option-text outline-none [-webkit-tap-highlight-color:transparent]', // vue: --menu-option-text-color@color --menu-option-padding
+      'group/option relative flex w-full min-w-0 cursor-pointer select-none items-center justify-between gap-2.5 overflow-hidden px-3 text-option-text outline-none [-webkit-tap-highlight-color:transparent]',
       'transition-colors',
       'data-[highlighted]:bg-current/12 data-[popup-open]:bg-current/12',
-      'data-[child-selected]:text-primary', // vue: --menu-option-selected-background@color
-      'data-[selected]:text-primary', // vue: --menu-option-selected-background@color
-      'data-[disabled]:cursor-not-allowed data-[disabled]:text-text-disabled', // vue: --menu-option-disabled-color@color
+      'data-[child-selected]:text-primary',
+      'data-[selected]:text-primary',
+      'data-[disabled]:cursor-not-allowed data-[disabled]:text-text-disabled',
     ],
     cover:
-      'pointer-events-none absolute inset-0 bg-primary opacity-0 group-data-[selected]/option:opacity-20', // vue: --menu-option-selected-background@background-color
+      'pointer-events-none absolute inset-0 bg-primary opacity-0 group-data-[selected]/option:opacity-20',
     optionContent: 'flex min-w-0 flex-1 items-center gap-2',
     optionIcon: 'inline-flex shrink-0 items-center justify-center text-on-surface-variant',
     checkIcon: 'h-4 w-4 shrink-0 text-primary',
-    arrow: 'py-0 pr-1.5 pl-2', // vue: --menu-option-arrow-padding
-    submenuArrow: 'size-4.5 shrink-0 text-on-surface-variant', // vue: --menu-option-arrow-icon-size
+    arrow: 'py-0 pr-1.5 pl-2',
+    submenuArrow: 'size-4.5 shrink-0 text-on-surface-variant',
   },
   variants: {
     scrollable: {
       true: {
-        popup: 'max-h-[278px] overflow-y-auto', // vue: --menu-select-menu-max-height@max-height
+        popup: 'max-h-[278px] overflow-y-auto',
       },
     },
     radius: {
       normal: {
-        popup: 'rounded-shape-xs', // vue: --menu-select-menu-border-radius
+        popup: 'rounded-shape-xs',
       },
       large: {
-        popup: 'rounded-shape-lg', // vue: --menu-select-menu-large-border-radius
+        popup: 'rounded-shape-lg',
       },
     },
     size: {
       mini: {
-        option: 'h-6 text-2xs leading-[inherit]', // vue: --menu-option-mini-height --menu-option-mini-font-size
+        option: 'h-6 text-2xs leading-[inherit]',
       },
       small: {
-        option: 'h-7.5 text-xs leading-[inherit]', // vue: --menu-option-small-height --menu-option-small-font-size
+        option: 'h-7.5 text-xs leading-[inherit]',
       },
       normal: {
-        option: 'h-9.5 text-sm leading-[inherit]', // vue: --menu-option-normal-height --menu-option-normal-font-size
+        option: 'h-9.5 text-sm leading-[inherit]',
       },
       large: {
-        option: 'h-11.5 text-base leading-[inherit]', // vue: --menu-option-large-height --menu-option-large-font-size
+        option: 'h-11.5 text-base leading-[inherit]',
       },
     },
   },

@@ -7,7 +7,7 @@ const buttonTv = tv({
   base: [
     'relative inline-flex items-center justify-center',
     'cursor-pointer select-none whitespace-nowrap',
-    'rounded-full', // vue: --button-border-radius
+    'rounded-full',
     'transition-[box-shadow,background-color,border-radius] duration-250',
     'will-change-[box-shadow] outline-none [-webkit-tap-highlight-color:transparent]',
     'var-state-layer',
@@ -29,15 +29,15 @@ const buttonTv = tv({
       danger: '',
     },
     size: {
-      mini: 'h-5 px-2 text-2xs leading-[inherit]', // vue: --button-mini-height --button-mini-padding --button-mini-font-size
-      small: 'h-7 px-3 text-xs leading-[inherit]', // vue: --button-small-height --button-small-padding --button-small-font-size
-      normal: 'h-9 px-4 text-sm leading-[inherit]', // vue: --button-normal-height --button-normal-padding --button-normal-font-size
-      large: 'h-11 px-5.5 text-base leading-[inherit]', // vue: --button-large-height --button-large-padding --button-large-font-size
+      mini: 'h-5 px-2 text-2xs leading-[inherit]',
+      small: 'h-7 px-3 text-xs leading-[inherit]',
+      normal: 'h-9 px-4 text-sm leading-[inherit]',
+      large: 'h-11 px-5.5 text-base leading-[inherit]',
     },
     shape: {
       pill: '',
-      round: 'rounded-full h-auto p-1.5', // vue: --button-round-padding
-      fab: 'rounded-shape-lg size-14 p-0', // vue: --button-fab-border-radius --button-fab-size
+      round: 'rounded-full h-auto p-1.5',
+      fab: 'rounded-shape-lg size-14 p-0',
     },
     iconContainer: {
       true: 'aspect-square p-0',
@@ -63,42 +63,42 @@ const buttonTv = tv({
       color: 'default',
       iconContainer: false,
       disabled: false,
-      class: 'bg-surface-neutral-high text-primary', // vue: --button-default-filled-color --button-default-text-color
+      class: 'bg-surface-neutral-high text-primary',
     },
     {
       variant: 'filled',
       color: 'primary',
       iconContainer: false,
       disabled: false,
-      class: 'bg-primary text-on-primary', // vue: --button-primary-color --button-primary-text-color
+      class: 'bg-primary text-on-primary',
     },
     {
       variant: 'filled',
       color: 'info',
       iconContainer: false,
       disabled: false,
-      class: 'bg-info text-on-info', // vue: --button-info-color --button-info-text-color
+      class: 'bg-info text-on-info',
     },
     {
       variant: 'filled',
       color: 'success',
       iconContainer: false,
       disabled: false,
-      class: 'bg-success text-on-success', // vue: --button-success-color --button-success-text-color
+      class: 'bg-success text-on-success',
     },
     {
       variant: 'filled',
       color: 'warning',
       iconContainer: false,
       disabled: false,
-      class: 'bg-warning text-on-warning', // vue: --button-warning-color --button-warning-text-color
+      class: 'bg-warning text-on-warning',
     },
     {
       variant: 'filled',
       color: 'danger',
       iconContainer: false,
       disabled: false,
-      class: 'bg-danger text-on-danger', // vue: --button-danger-color --button-danger-text-color
+      class: 'bg-danger text-on-danger',
     },
 
     // tonal (disabled=false)
@@ -107,42 +107,42 @@ const buttonTv = tv({
       color: 'default',
       iconContainer: false,
       disabled: false,
-      class: 'bg-surface-neutral-highest text-on-surface-neutral', // vue: --button-default-icon-container-color --button-default-icon-color
+      class: 'bg-surface-neutral-highest text-on-surface-neutral',
     },
     {
       variant: 'tonal',
       color: 'primary',
       iconContainer: false,
       disabled: false,
-      class: 'bg-primary-container text-on-primary-container', // vue: --button-primary-icon-container-color --button-primary-icon-color
+      class: 'bg-primary-container text-on-primary-container',
     },
     {
       variant: 'tonal',
       color: 'info',
       iconContainer: false,
       disabled: false,
-      class: 'bg-info-container text-on-info-container', // vue: --button-info-icon-container-color --button-info-icon-color
+      class: 'bg-info-container text-on-info-container',
     },
     {
       variant: 'tonal',
       color: 'success',
       iconContainer: false,
       disabled: false,
-      class: 'bg-success-container text-on-success-container', // vue: --button-success-icon-container-color --button-success-icon-color
+      class: 'bg-success-container text-on-success-container',
     },
     {
       variant: 'tonal',
       color: 'warning',
       iconContainer: false,
       disabled: false,
-      class: 'bg-warning-container text-on-warning-container', // vue: --button-warning-icon-container-color --button-warning-icon-color
+      class: 'bg-warning-container text-on-warning-container',
     },
     {
       variant: 'tonal',
       color: 'danger',
       iconContainer: false,
       disabled: false,
-      class: 'bg-danger-container text-on-danger-container', // vue: --button-danger-icon-container-color --button-danger-icon-color
+      class: 'bg-danger-container text-on-danger-container',
     },
 
     // outlined (disabled=false)
@@ -158,35 +158,35 @@ const buttonTv = tv({
       color: 'primary',
       iconContainer: false,
       disabled: false,
-      class: 'border-current text-primary', // vue: --button-primary-color@color
+      class: 'border-current text-primary',
     },
     {
       variant: 'outlined',
       color: 'info',
       iconContainer: false,
       disabled: false,
-      class: 'border-current text-info', // vue: --button-info-color@color
+      class: 'border-current text-info',
     },
     {
       variant: 'outlined',
       color: 'success',
       iconContainer: false,
       disabled: false,
-      class: 'border-current text-success', // vue: --button-success-color@color
+      class: 'border-current text-success',
     },
     {
       variant: 'outlined',
       color: 'warning',
       iconContainer: false,
       disabled: false,
-      class: 'border-current text-warning', // vue: --button-warning-color@color
+      class: 'border-current text-warning',
     },
     {
       variant: 'outlined',
       color: 'danger',
       iconContainer: false,
       disabled: false,
-      class: 'border-current text-danger', // vue: --button-danger-color@color
+      class: 'border-current text-danger',
     },
 
     // text (disabled=false)
@@ -202,35 +202,35 @@ const buttonTv = tv({
       color: 'primary',
       iconContainer: false,
       disabled: false,
-      class: 'text-primary', // vue: --button-primary-color@color
+      class: 'text-primary',
     },
     {
       variant: 'text',
       color: 'info',
       iconContainer: false,
       disabled: false,
-      class: 'text-info', // vue: --button-info-color@color
+      class: 'text-info',
     },
     {
       variant: 'text',
       color: 'success',
       iconContainer: false,
       disabled: false,
-      class: 'text-success', // vue: --button-success-color@color
+      class: 'text-success',
     },
     {
       variant: 'text',
       color: 'warning',
       iconContainer: false,
       disabled: false,
-      class: 'text-warning', // vue: --button-warning-color@color
+      class: 'text-warning',
     },
     {
       variant: 'text',
       color: 'danger',
       iconContainer: false,
       disabled: false,
-      class: 'text-danger', // vue: --button-danger-color@color
+      class: 'text-danger',
     },
 
     // elevated (disabled=false)
@@ -239,69 +239,69 @@ const buttonTv = tv({
       color: 'default',
       iconContainer: false,
       disabled: false,
-      class: 'bg-surface-neutral text-primary', // vue: --button-default-color --button-default-text-color
+      class: 'bg-surface-neutral text-primary',
     },
     {
       variant: 'elevated',
       color: 'primary',
       iconContainer: false,
       disabled: false,
-      class: 'bg-primary text-on-primary', // vue: --button-primary-color --button-primary-text-color
+      class: 'bg-primary text-on-primary',
     },
     {
       variant: 'elevated',
       color: 'info',
       iconContainer: false,
       disabled: false,
-      class: 'bg-info text-on-info', // vue: --button-info-color --button-info-text-color
+      class: 'bg-info text-on-info',
     },
     {
       variant: 'elevated',
       color: 'success',
       iconContainer: false,
       disabled: false,
-      class: 'bg-success text-on-success', // vue: --button-success-color --button-success-text-color
+      class: 'bg-success text-on-success',
     },
     {
       variant: 'elevated',
       color: 'warning',
       iconContainer: false,
       disabled: false,
-      class: 'bg-warning text-on-warning', // vue: --button-warning-color --button-warning-text-color
+      class: 'bg-warning text-on-warning',
     },
     {
       variant: 'elevated',
       color: 'danger',
       iconContainer: false,
       disabled: false,
-      class: 'bg-danger text-on-danger', // vue: --button-danger-color --button-danger-text-color
+      class: 'bg-danger text-on-danger',
     },
 
     // disabled states (loading alone preserves semantic color)
     {
       variant: 'filled',
       disabled: true,
-      class: 'bg-disabled text-text-disabled', // vue: --button-disabled-color --button-disabled-text-color
+      class: 'bg-disabled text-text-disabled',
     },
     {
       variant: 'tonal',
       disabled: true,
-      class: 'bg-disabled text-text-disabled', // vue: --button-disabled-color --button-disabled-text-color
+      class: 'bg-disabled text-text-disabled',
     },
     {
       variant: 'elevated',
       disabled: true,
-      class: 'bg-disabled text-text-disabled', // vue: --button-disabled-color --button-disabled-text-color
+      class: 'bg-disabled text-text-disabled',
     },
     {
       variant: 'outlined',
       disabled: true,
-      class: 'border-current bg-transparent text-text-disabled', // vue: --button-disabled-text-color
+      class: 'border-current bg-transparent text-text-disabled',
     },
     {
       variant: 'text',
       disabled: true,
-      class: 'bg-transparent text-text-disabled', // vue: --button-disabled-text-color
+      class: 'bg-transparent text-text-disabled',
     },
 
     // icon-container semantic colors (all variants, disabled=false)
@@ -309,44 +309,44 @@ const buttonTv = tv({
       iconContainer: true,
       color: 'default',
       disabled: false,
-      class: 'bg-surface-neutral-highest text-on-surface-neutral', // vue: --button-default-icon-container-color --button-default-icon-color
+      class: 'bg-surface-neutral-highest text-on-surface-neutral',
     },
     {
       iconContainer: true,
       color: 'primary',
       disabled: false,
-      class: 'bg-primary-container text-on-primary-container', // vue: --button-primary-icon-container-color --button-primary-icon-color
+      class: 'bg-primary-container text-on-primary-container',
     },
     {
       iconContainer: true,
       color: 'info',
       disabled: false,
-      class: 'bg-info-container text-on-info-container', // vue: --button-info-icon-container-color --button-info-icon-color
+      class: 'bg-info-container text-on-info-container',
     },
     {
       iconContainer: true,
       color: 'success',
       disabled: false,
-      class: 'bg-success-container text-on-success-container', // vue: --button-success-icon-container-color --button-success-icon-color
+      class: 'bg-success-container text-on-success-container',
     },
     {
       iconContainer: true,
       color: 'warning',
       disabled: false,
-      class: 'bg-warning-container text-on-warning-container', // vue: --button-warning-icon-container-color --button-warning-icon-color
+      class: 'bg-warning-container text-on-warning-container',
     },
     {
       iconContainer: true,
       color: 'danger',
       disabled: false,
-      class: 'bg-danger-container text-on-danger-container', // vue: --button-danger-icon-container-color --button-danger-icon-color
+      class: 'bg-danger-container text-on-danger-container',
     },
 
-    // icon-container dimensions matching Vue Varlet size heights
-    { iconContainer: true, shape: 'pill', size: 'mini', class: 'w-5' }, // vue: --button-mini-height@width
-    { iconContainer: true, shape: 'pill', size: 'small', class: 'w-7' }, // vue: --button-small-height@width
-    { iconContainer: true, shape: 'pill', size: 'normal', class: 'w-9' }, // vue: --button-normal-height@width
-    { iconContainer: true, shape: 'pill', size: 'large', class: 'w-11' }, // vue: --button-large-height@width
+    // Icon-container dimensions matching button size heights
+    { iconContainer: true, shape: 'pill', size: 'mini', class: 'w-5' },
+    { iconContainer: true, shape: 'pill', size: 'small', class: 'w-7' },
+    { iconContainer: true, shape: 'pill', size: 'normal', class: 'w-9' },
+    { iconContainer: true, shape: 'pill', size: 'large', class: 'w-11' },
   ],
   defaultVariants: {
     variant: 'filled',

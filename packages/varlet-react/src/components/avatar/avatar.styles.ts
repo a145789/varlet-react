@@ -7,26 +7,26 @@ export type AvatarFit = 'fill' | 'contain' | 'cover' | 'none' | 'scale-down'
 const avatarTv = tv({
   base: [
     'relative inline-flex items-center justify-center overflow-hidden shrink-0 select-none',
-    'bg-primary text-avatar-text', // vue: --avatar-background-color@background-color --avatar-text-color@color
+    'bg-primary text-avatar-text',
     'transition-[background-color] duration-250',
   ],
   variants: {
     size: {
-      mini: 'size-7', // vue: --avatar-mini-size
-      small: 'size-9', // vue: --avatar-small-size
-      normal: 'size-12', // vue: --avatar-normal-size
-      large: 'size-16', // vue: --avatar-large-size
+      mini: 'size-7',
+      small: 'size-9',
+      normal: 'size-12',
+      large: 'size-16',
     },
     round: {
       true: 'rounded-full',
-      false: 'rounded-shape-xs', // vue: --avatar-border-radius
+      false: 'rounded-shape-xs',
     },
     bordered: {
-      true: '[border:2px_solid_var(--color-avatar-border)]', // vue: --avatar-border@border
+      true: '[border:2px_solid_var(--color-avatar-border)]',
       false: '',
     },
     hoverable: {
-      true: 'transition-[transform] duration-200 hover:[transform:scale(1.1)] cursor-pointer', // vue: --avatar-hover-transform@transform
+      true: 'transition-[transform] duration-200 hover:[transform:scale(1.1)] cursor-pointer',
       false: '',
     },
   },

@@ -12,8 +12,8 @@ const dialogTv = tv({
     viewport:
       'fixed inset-0 z-[var(--z-overlay)] flex items-center justify-center p-4 pointer-events-none',
     popup: [
-      'pointer-events-auto relative w-78 max-w-[calc(100vw-32px)] rounded-shape-xl', // vue: --dialog-width --dialog-border-radius
-      'bg-surface-container-high text-on-surface shadow-elevation-3 outline-none', // vue: --dialog-background@background-color
+      'pointer-events-auto relative w-78 max-w-[calc(100vw-32px)] rounded-shape-xl',
+      'bg-surface-container-high text-on-surface shadow-elevation-3 outline-none',
       'will-change-[opacity,scale,transform] transform-gpu',
       'transition-[opacity,scale,transform] duration-250 ease-standard',
       'data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.3]',
@@ -24,13 +24,13 @@ const dialogTv = tv({
       'text-on-surface-variant hover:bg-on-surface/12 transition-colors cursor-pointer',
       'outline-none',
     ],
-    title: 'px-6 pt-6 text-xl leading-[inherit] font-normal text-option-text', // vue: --dialog-title-padding --dialog-title-font-size --dialog-title-color@color
-    message: 'px-6 pt-4 pb-6 text-sm leading-6 text-on-surface-variant', // vue: --dialog-message-padding --dialog-message-font-size --dialog-message-line-height --dialog-message-color@color
-    actions: 'flex items-center justify-end gap-2 px-6 pb-6', // vue: --dialog-actions-padding
+    title: 'px-6 pt-6 text-xl leading-[inherit] font-normal text-option-text',
+    message: 'px-6 pt-4 pb-6 text-sm leading-6 text-on-surface-variant',
+    actions: 'flex items-center justify-end gap-2 px-6 pb-6',
     // Colors come from the default `<Button variant="text" color="primary">`; duplicating
     // text-primary here would override explicit confirmButtonProps/cancelButtonProps variants.
-    cancelButton: 'ml-2', // vue: --dialog-button-margin-left@margin-left
-    confirmButton: 'ml-2', // vue: --dialog-button-margin-left@margin-left
+    cancelButton: 'ml-2',
+    confirmButton: 'ml-2',
   },
   variants: {
     messageAlign: {

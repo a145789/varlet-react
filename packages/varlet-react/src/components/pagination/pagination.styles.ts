@@ -1,52 +1,52 @@
 import { tv } from '../../utils/tv'
 
 const simpleInputClasses = [
-  'h-7 w-8 rounded-none border-0 border-b border-outline bg-transparent px-0 text-center text-sm', // vue: --pagination-input-width --pagination-font-size
-  'text-pagination-text outline-none focus:border-b-2 focus:border-primary', // vue: --pagination-text-color
-  'disabled:cursor-not-allowed disabled:border-outline-variant disabled:text-text-disabled', // vue: --pagination-disabled-color@color
+  'h-7 w-8 rounded-none border-0 border-b border-outline bg-transparent px-0 text-center text-sm',
+  'text-pagination-text outline-none focus:border-b-2 focus:border-primary',
+  'disabled:cursor-not-allowed disabled:border-outline-variant disabled:text-text-disabled',
 ]
 
 const paginationTv = tv({
   slots: {
-    root: 'inline-flex w-fit flex-wrap items-center text-sm leading-[inherit] text-pagination-text', // vue: --pagination-font-size --pagination-text-color
-    total: 'mx-2.5 whitespace-nowrap text-sm leading-6 text-pagination-text', // vue: --pagination-total-margin --pagination-total-line-height --pagination-text-color
+    root: 'inline-flex w-fit flex-wrap items-center text-sm leading-[inherit] text-pagination-text',
+    total: 'mx-2.5 whitespace-nowrap text-sm leading-6 text-pagination-text',
     list: 'm-0 flex list-none items-center p-0 [&>li:first-child>button]:ml-0 [&>li:last-child>button]:mr-0',
     item: [
-      'relative isolate inline-flex h-8 min-w-8 cursor-pointer items-center justify-center overflow-hidden', // vue: --pagination-item-height --pagination-item-width@min-width
-      'mx-1.5 rounded-shape-xs border-0 bg-surface-container', // vue: --pagination-item-margin --pagination-item-border-radius --pagination-item-background@background-color
-      'text-sm font-normal text-pagination-text', // vue: --pagination-font-size --pagination-text-color
+      'relative isolate inline-flex h-8 min-w-8 cursor-pointer items-center justify-center overflow-hidden',
+      'mx-1.5 rounded-shape-xs border-0 bg-surface-container',
+      'text-sm font-normal text-pagination-text',
       'transition-[color,background-color,box-shadow] duration-250 ease-standard select-none',
-      'before:pointer-events-none before:absolute before:inset-0 before:z-[-1] before:bg-pagination-hover-bg before:opacity-0 before:transition-opacity before:duration-250 hover:before:opacity-100', // vue: --pagination-hover-bg-color
+      'before:pointer-events-none before:absolute before:inset-0 before:z-[-1] before:bg-pagination-hover-bg before:opacity-0 before:transition-opacity before:duration-250 hover:before:opacity-100',
     ],
-    simpleItem: 'rounded-[50%] bg-transparent shadow-none', // vue: --pagination-item-simple-border-radius
-    active: 'bg-primary text-on-primary hover:before:opacity-0', // vue: --pagination-active-bg-color --pagination-active-color@color
+    simpleItem: 'rounded-[50%] bg-transparent shadow-none',
+    active: 'bg-primary text-on-primary hover:before:opacity-0',
     disabledItem:
-      'cursor-not-allowed bg-transparent text-text-disabled shadow-none hover:before:opacity-0', // vue: --pagination-disabled-color@color
+      'cursor-not-allowed bg-transparent text-text-disabled shadow-none hover:before:opacity-0',
     disabledActive:
-      'cursor-not-allowed bg-disabled text-text-disabled shadow-none hover:before:opacity-0', // vue: --pagination-bg-disabled-color --pagination-disabled-color@color
+      'cursor-not-allowed bg-disabled text-text-disabled shadow-none hover:before:opacity-0',
     ellipsis:
-      'inline-flex h-8 min-w-8 select-none items-center justify-center text-sm text-pagination-text', // vue: --pagination-text-color --pagination-font-size --pagination-item-height --pagination-item-width@min-width
+      'inline-flex h-8 min-w-8 select-none items-center justify-center text-sm text-pagination-text',
     simple: 'inline-flex items-center gap-2',
     simpleInput: simpleInputClasses,
-    simpleDivider: 'whitespace-nowrap text-sm text-pagination-text', // vue: --pagination-text-color --pagination-font-size
-    sizeChangerWrapper: 'relative inline-flex items-center px-1 py-0 text-pagination-text', // vue: --pagination-size-padding --pagination-text-color
+    simpleDivider: 'whitespace-nowrap text-sm text-pagination-text',
+    sizeChangerWrapper: 'relative inline-flex items-center px-1 py-0 text-pagination-text',
     sizeChanger: [
-      'h-8 cursor-pointer appearance-none [-webkit-appearance:none] [-moz-appearance:none] border-0 bg-none bg-transparent pr-4 pl-0 text-sm leading-6', // vue: --pagination-size-line-height --pagination-font-size
-      'text-pagination-text outline-none [&::picker-icon]:hidden', // vue: --pagination-text-color
-      'disabled:cursor-not-allowed disabled:text-text-disabled', // vue: --pagination-disabled-color@color
+      'h-8 cursor-pointer appearance-none [-webkit-appearance:none] [-moz-appearance:none] border-0 bg-none bg-transparent pr-4 pl-0 text-sm leading-6',
+      'text-pagination-text outline-none [&::picker-icon]:hidden',
+      'disabled:cursor-not-allowed disabled:text-text-disabled',
     ],
     sizeChangerIcon: 'pointer-events-none absolute top-1/2 right-0 -translate-y-1/2',
     jumper:
-      'mx-2.5 inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-pagination-text', // vue: --pagination-quick-jumper-margin --pagination-text-color --pagination-font-size
+      'mx-2.5 inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-pagination-text',
     jumperInput: simpleInputClasses,
   },
   variants: {
     disabled: {
       true: {
-        total: 'text-text-disabled', // vue: --pagination-disabled-color@color
-        sizeChangerWrapper: 'text-text-disabled', // vue: --pagination-disabled-color@color
-        jumper: 'text-text-disabled', // vue: --pagination-disabled-color@color
-        simpleDivider: 'text-text-disabled', // vue: --pagination-disabled-color@color
+        total: 'text-text-disabled',
+        sizeChangerWrapper: 'text-text-disabled',
+        jumper: 'text-text-disabled',
+        simpleDivider: 'text-text-disabled',
       },
       false: {},
     },

@@ -143,12 +143,7 @@ const StepIndexContext = createContext<number>(0)
 
 function CheckIcon(): ReactNode {
   return (
-    <svg
-      className="size-4" // vue: --step-tag-icon-size
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg className="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
         d="M3.5 8.5 6.5 11.5 12.5 4.5"
         stroke="currentColor"
@@ -162,12 +157,7 @@ function CheckIcon(): ReactNode {
 
 function ErrorIcon(): ReactNode {
   return (
-    <svg
-      className="size-4" // vue: --step-tag-icon-size
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg className="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
         d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5"
         stroke="currentColor"

@@ -6,19 +6,19 @@ export type AlertColor = 'default' | 'primary' | 'info' | 'success' | 'warning' 
 const alertTv = tv({
   slots: {
     root: [
-      'relative flex w-full items-start rounded-shape-xs px-4 py-4 text-sm leading-normal', // vue: --alert-padding --alert-border-radius
+      'relative flex w-full items-start rounded-shape-xs px-4 py-4 text-sm leading-normal',
       'will-change-[opacity,scale,transform]',
       'transition-[background-color,color,border-color,box-shadow,opacity,scale,transform] duration-200 ease-standard',
       'data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.97] data-[ending-style]:pointer-events-none',
     ],
-    icon: 'mt-px mr-3 inline-flex size-5.5 shrink-0 items-start justify-center', // vue: --alert-icon-size --alert-icon-margin
+    icon: 'mt-px mr-3 inline-flex size-5.5 shrink-0 items-start justify-center',
     content: 'min-w-0 flex-1 break-words',
-    title: 'text-base font-medium leading-normal', // vue: --alert-title-font-size --alert-title-font-weight --alert-title-line-height
-    message: 'text-sm leading-normal', // vue: --alert-message-font-size --alert-message-line-height
+    title: 'text-base font-medium leading-normal',
+    message: 'text-sm leading-normal',
     action: 'ml-3 flex shrink-0 items-center gap-2 self-center',
     closeButton: [
-      'inline-flex size-5.5 shrink-0 cursor-pointer items-start justify-center bg-transparent', // vue: --alert-close-icon-size
-      'mt-px ml-3', // vue: --alert-close-icon-margin
+      'inline-flex size-5.5 shrink-0 cursor-pointer items-start justify-center bg-transparent',
+      'mt-px ml-3',
     ],
   },
   variants: {
@@ -46,28 +46,28 @@ const alertTv = tv({
       variant: 'filled',
       color: 'info',
       class: {
-        root: 'bg-info text-on-info', // vue: --alert-info-background@background-color --alert-standard-info-text-color
+        root: 'bg-info text-on-info',
       },
     },
     {
       variant: 'filled',
       color: 'success',
       class: {
-        root: 'bg-success text-on-success', // vue: --alert-success-background@background-color --alert-standard-success-text-color
+        root: 'bg-success text-on-success',
       },
     },
     {
       variant: 'filled',
       color: 'warning',
       class: {
-        root: 'bg-warning text-on-warning', // vue: --alert-warning-background@background-color --alert-standard-warning-text-color
+        root: 'bg-warning text-on-warning',
       },
     },
     {
       variant: 'filled',
       color: 'danger',
       class: {
-        root: 'bg-danger text-on-danger', // vue: --alert-danger-background@background-color --alert-standard-danger-text-color
+        root: 'bg-danger text-on-danger',
       },
     },
 
@@ -86,28 +86,28 @@ const alertTv = tv({
       variant: 'tonal',
       color: 'info',
       class: {
-        root: 'bg-info/12 text-info', // vue: --alert-tonal-info-background@background-color --alert-tonal-info-text-color
+        root: 'bg-info/12 text-info',
       },
     },
     {
       variant: 'tonal',
       color: 'success',
       class: {
-        root: 'bg-success/12 text-success', // vue: --alert-tonal-success-background@background-color --alert-tonal-success-text-color
+        root: 'bg-success/12 text-success',
       },
     },
     {
       variant: 'tonal',
       color: 'warning',
       class: {
-        root: 'bg-warning/12 text-warning', // vue: --alert-tonal-warning-background@background-color --alert-tonal-warning-text-color
+        root: 'bg-warning/12 text-warning',
       },
     },
     {
       variant: 'tonal',
       color: 'danger',
       class: {
-        root: 'bg-danger/12 text-danger', // vue: --alert-tonal-danger-background@background-color --alert-tonal-danger-text-color
+        root: 'bg-danger/12 text-danger',
       },
     },
 
@@ -118,28 +118,28 @@ const alertTv = tv({
       variant: 'outlined',
       color: 'info',
       class: {
-        root: 'border-info text-info', // vue: --alert-info-background@border-color --alert-info-background@color
+        root: 'border-info text-info',
       },
     },
     {
       variant: 'outlined',
       color: 'success',
       class: {
-        root: 'border-success text-success', // vue: --alert-success-background@border-color --alert-success-background@color
+        root: 'border-success text-success',
       },
     },
     {
       variant: 'outlined',
       color: 'warning',
       class: {
-        root: 'border-warning text-warning', // vue: --alert-warning-background@border-color --alert-warning-background@color
+        root: 'border-warning text-warning',
       },
     },
     {
       variant: 'outlined',
       color: 'danger',
       class: {
-        root: 'border-danger text-danger', // vue: --alert-danger-background@border-color --alert-danger-background@color
+        root: 'border-danger text-danger',
       },
     },
   ],

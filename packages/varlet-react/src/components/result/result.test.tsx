@@ -174,7 +174,7 @@ describe('Result', () => {
     expect(sweep).toHaveStyle({ animationDuration: '4250ms' })
     expect(sweep.className).toContain('transform-origin:0_50%')
 
-    // Success renders the Vue span check only; the icon SVG is used by the other 5 statuses.
+    // Success renders the span check only; the icon SVG is used by the other 5 statuses.
     expect(frame.querySelector('svg')).toBeNull()
     // The previous SVG-only animation utilities must not linger.
     expect(container.querySelector('.var-result-circle-pop')).not.toBeInTheDocument()

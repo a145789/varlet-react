@@ -98,10 +98,10 @@ interface ResultIllustrationProps {
 }
 
 /**
- * Built-in status illustration mirroring Vue Varlet's `Result.vue` structure: a content-box
- * bordered frame (`circleSize = size * 0.9`, `borderSize = size * 0.05`) wrapping the success
- * checkmark layers or the status icon. Only `success` gets the bordered sweep layers; the other
- * statuses render Vue's static tinted ring with a one-shot icon motion.
+ * Built-in status illustration: a content-box bordered frame
+ * (`circleSize = size * 0.9`, `borderSize = size * 0.05`) wrapping the success checkmark layers
+ * or the status icon. Only `success` gets the bordered sweep layers; the other statuses render
+ * a static tinted ring with a one-shot icon motion.
  */
 function ResultIllustration({ type, animation, size, styles }: ResultIllustrationProps): ReactNode {
   const palette = RESULT_COLOR_MAP[type]
@@ -145,9 +145,8 @@ function ResultIllustration({ type, animation, size, styles }: ResultIllustratio
               borderWidth: borderSize,
             }}
           />
-          {/* Vue's success-line-fix is a background-colored bar over the check elbow. It also
-              seals the cover-left/cover-right seam gaps, keeping the solid base frame hidden
-              at rest. */}
+          {/* Background-colored bar over the check elbow that also seals the
+              cover-left/cover-right seam gaps, keeping the solid base frame hidden at rest. */}
           <span data-result-part="line-fix" className={styles.lineFix} />
           <span
             data-result-part="cover-right"
